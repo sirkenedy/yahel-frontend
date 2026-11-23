@@ -2020,6 +2020,38 @@
       "w": 390,
       "x": 5550,
       "y": 29218
+    },
+    "accounts/screens/switcher/AccountMenu.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 7 Account switcher / 01 Account menu / Desktop, light",
+      "w": 1440,
+      "x": 0,
+      "y": 32072
+    },
+    "accounts/screens/switcher/AccountMenuDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 7 Account switcher / 01 Account menu / Desktop, dark",
+      "w": 1440,
+      "x": 1520,
+      "y": 32072
+    },
+    "accounts/screens/switcher/AccountMenuMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 7 Account switcher / 01 Account menu / Mobile, light",
+      "w": 390,
+      "x": 3040,
+      "y": 32072
+    },
+    "accounts/screens/switcher/AccountMenuMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 7 Account switcher / 01 Account menu / Mobile, dark",
+      "w": 390,
+      "x": 3510,
+      "y": 32072
     }
   },
   "createdOnFiles": {
@@ -2136,7 +2168,7 @@
       "fill": "blue",
       "page": "accounts",
       "size": 40,
-      "text": "How this page is organised\n\n1 Clickable prototype: press Play. Every button, field and choice works. Use the moon for dark mode and the eye button to blur personal details while sharing your screen. The dark bar jumps between Sign in, Personal and Business.\n\n2 Every screen, four ways: desktop light, desktop dark, mobile light, mobile dark.\n\n5 Business: after checkout the admin signs in to Admin (password, phone code), accepts a plain-language notice about admin-managed accounts, and is offered a passkey. Admin, domain verification and mail setup move to the Onboarding collection.\n\n6 Feedback states: nine patterns (input states, field message, banner, toast, connection bar, busy button, countdown, dialog, full page), the backend code map, and every full-page state four ways. In the prototype, press States on the dark bar to go offline, slow the network, fail a step, end the session or open any full-page state. Hints under fields show test values, like nobody@example.com or the password wrong.\n\nPrivacy by design: the progress card never shows what you typed, and the review screen hides birthday and recovery details until you choose Show.",
+      "text": "How this page is organised\n\n1 Clickable prototype: press Play. Every button, field and choice works. Use the moon for dark mode and the eye button to blur personal details while sharing your screen. The dark bar jumps between Sign in, Personal and Business.\n\n2 Every screen, four ways: desktop light, desktop dark, mobile light, mobile dark.\n\n5 Business: after checkout the admin signs in to Admin (password, phone code), accepts a plain-language notice about admin-managed accounts, and is offered a passkey. Admin, domain verification and mail setup move to the Onboarding collection.\n\n6 Feedback states: nine patterns (input states, field message, banner, toast, connection bar, busy button, countdown, dialog, full page), the backend code map, and every full-page state four ways. In the prototype, press States on the dark bar to go offline, slow the network, fail a step, end the session or open any full-page state. Hints under fields show test values, like nobody@example.com or the password wrong.\n\n7 Account switcher: the avatar menu in every signed-in Yahel screen. It shows the current account, other accounts on this device (signed in or signed out), per-account sign out, Add another account and Sign out of all accounts. In the prototype, open it from the avatar on the Welcome back or You’re in screens.\n\nPrivacy by design: the progress card never shows what you typed, and the review screen hides birthday and recovery details until you choose Show.",
       "w": 1400,
       "x": 1520,
       "y": 0
@@ -2842,6 +2874,15 @@
       "w": 240,
       "x": 0,
       "y": 25792
+    },
+    "accounts-switcher": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "accounts",
+      "text": "Onboarding · 7 Account switcher",
+      "w": 240,
+      "x": 0,
+      "y": 31752
     }
   },
   "order": [
@@ -3094,7 +3135,11 @@
     "accounts/screens/states/StateOrgpausedMobileDark.dc.html",
     "accounts/screens/states/StateExpiredMobileDark.dc.html",
     "accounts/screens/states/StateErrorMobileDark.dc.html",
-    "accounts/screens/states/StateMaintMobileDark.dc.html"
+    "accounts/screens/states/StateMaintMobileDark.dc.html",
+    "accounts/screens/switcher/AccountMenu.dc.html",
+    "accounts/screens/switcher/AccountMenuDark.dc.html",
+    "accounts/screens/switcher/AccountMenuMobile.dc.html",
+    "accounts/screens/switcher/AccountMenuMobileDark.dc.html"
   ],
   "pages": [
     {
