@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Website section patterns</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+body{margin:0}
+a{color:#0064E0}a:hover{color:#004FB3}
+[data-step]{transition:opacity 280ms cubic-bezier(0.2,0,0,1)}
+[data-scene]{opacity:0;transform:translateY(16px) scale(0.985);transition:opacity 280ms cubic-bezier(0.4,0,1,1),transform 420ms cubic-bezier(0.2,0,0,1)}
+[data-scene][data-active="true"]{opacity:1;transform:none;transition:opacity 420ms cubic-bezier(0.2,0,0,1) 90ms,transform 620ms cubic-bezier(0.2,0,0,1) 90ms}
+[data-scroller]:focus-visible{outline:3px solid #0064E0;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){[data-scene]{transform:none !important;transition:opacity 180ms linear}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1600px; box-sizing: border-box; padding: 56px 72px; background: #F3F4F8; color: #0B0B0D; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0064E0">Website</div>
+<h1 style="margin: 0; font-size: 48px; line-height: 52px; font-weight: 700; letter-spacing: -0.025em">Section patterns <span style="color: #6A6C77">for pacing a page</span></h1>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 24px; color: #4E4F59; max-width: 560px">Building blocks for the website rethink. A page should change pace as it scrolls: one scene that follows the scroll, one big number, one dark band. Not six card grids in a row.</p>
+</div>
+
+<div style="box-sizing: border-box; padding: 28px 32px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">1 · Scroll scene</div><div style="font-size: 14px; color: #4E4F59">The product stays pinned while the story scrolls past it. Scroll inside the frame to try it.</div></div>
+<div style="font-size: 13px; color: #4E4F59">One per page · 3 to 4 steps · swaps on the existing panel motion</div>
+</div>
+
+<div data-scroller tabindex="0" aria-label="Scroll scene demo" onScroll="{{ onScroll }}" style="height: 520px; overflow-y: auto; border-radius: 20px; background: #F3F4F8; overscroll-behavior: contain">
+<div style="display: flex; gap: 48px; padding: 0 48px">
+
+<div style="flex: 1 1 0; min-width: 0; padding: 120px 0 260px; display: flex; flex-direction: column">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+<div data-step style="height: 300px; display: flex; flex-direction: column; gap: 14px; opacity: {{ s.op }}">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4E4F59"><span style="width: 10px; height: 10px; border-radius: 999px; background: {{ s.color }}"></span>{{ s.app }}</div>
+<div style="font-size: 44px; line-height: 47px; font-weight: 700; letter-spacing: -0.03em">{{ s.title }} <span style="color: #6A6C77">{{ s.tail }}</span></div>
+<div style="font-size: 19px; line-height: 28px; color: #4E4F59; max-width: 440px">{{ s.body }}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="width: 560px; flex-shrink: 0; position: sticky; top: 0; height: 520px; align-self: flex-start; display: flex; align-items: center; justify-content: center; isolation: isolate">
+<div aria-hidden="true" style="position: absolute; inset: 20px -40px; z-index: -1; border-radius: 999px; background: radial-gradient(closest-side, rgba(0,100,224,0.16), rgba(0,100,224,0.05) 60%, rgba(0,100,224,0))"></div>
+<div style="width: 520px; display: grid">
+
+<div data-scene data-active="{{ s0 }}" style="grid-area: 1 / 1; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(11,11,13,0.08); box-shadow: 0 2px 6px rgba(11,11,13,0.06), 0 24px 56px rgba(11,11,13,0.14); overflow: hidden; font-size: 13px; line-height: 18px">
+<div style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4E4F59; border-bottom: 1px solid rgba(11,11,13,0.08)">mail.yahel.com</div>
+<div role="img" aria-label="Mail inbox" style="padding: 10px; display: flex; flex-direction: column; gap: 2px">
+<div style="padding: 6px 8px 8px; font-size: 17px; font-weight: 700">Inbox</div>
+<sc-for list="{{ mail }}" as="m" hint-placeholder-count="5">
+<div style="display: flex; gap: 10px; padding: 9px 8px; border-radius: 10px; background: {{ m.bg }}"><span style="width: 7px; height: 7px; margin-top: 6px; border-radius: 999px; background: {{ m.dot }}; flex-shrink: 0"></span><span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: {{ m.weight }}">{{ m.from }}</span><span style="font-size: 11px; color: #4E4F59">{{ m.time }}</span></span><span style="color: #4E4F59; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.subject }}</span></span></div>
+</sc-for>
+</div>
+</div>
+
+<div data-scene data-active="{{ s1 }}" style="grid-area: 1 / 1; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(11,11,13,0.08); box-shadow: 0 2px 6px rgba(11,11,13,0.06), 0 24px 56px rgba(11,11,13,0.14); overflow: hidden; font-size: 13px; line-height: 18px">
+<div style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4E4F59; border-bottom: 1px solid rgba(11,11,13,0.08)">calendar.yahel.com</div>
+<div role="img" aria-label="Calendar for Thursday" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 17px; font-weight: 700">Thursday</div>
+<div style="display: flex; gap: 12px; align-items: stretch"><span style="width: 44px; font-size: 11px; color: #6A6C77">10:00</span><span style="flex: 1 1 0; height: 64px; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; background: #FBE4E5; color: #7A0309; display: flex; flex-direction: column"><span style="font-weight: 600">Design review</span><span style="font-size: 12px">Northwind Studio</span></span></div>
+<div style="display: flex; gap: 12px; align-items: stretch"><span style="width: 44px; font-size: 11px; color: #6A6C77">13:00</span><span style="flex: 1 1 0; height: 40px; box-sizing: border-box; padding: 10px; border-radius: 8px; background: #FDE9DA; color: #7A3300; font-weight: 600">Lunch with Tobi</span></div>
+<div style="display: flex; gap: 12px; align-items: stretch"><span style="width: 44px; font-size: 11px; color: #6A6C77">15:30</span><span style="flex: 1 1 0; height: 40px; box-sizing: border-box; padding: 10px; border-radius: 8px; background: #E4F4DE; color: #1F5C0B; font-weight: 600">Budget check-in</span></div>
+<div style="display: flex; gap: 12px; align-items: stretch"><span style="width: 44px; font-size: 11px; color: #6A6C77">17:00</span><span style="flex: 1 1 0; height: 40px; box-sizing: border-box; border-radius: 8px; border: 1px dashed rgba(11,11,13,0.18)"></span></div>
+</div>
+</div>
+
+<div data-scene data-active="{{ s2 }}" style="grid-area: 1 / 1; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(11,11,13,0.08); box-shadow: 0 2px 6px rgba(11,11,13,0.06), 0 24px 56px rgba(11,11,13,0.14); overflow: hidden; font-size: 13px; line-height: 19px">
+<div style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4E4F59; border-bottom: 1px solid rgba(11,11,13,0.08)">docs.yahel.com</div>
+<div role="img" aria-label="A shared document being edited by two people" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 20px; font-weight: 700; letter-spacing: -0.012em">Launch plan</span><span style="display: flex"><span style="width: 26px; height: 26px; border-radius: 999px; background: #0064E0; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF">AO</span><span style="width: 26px; height: 26px; margin-left: -6px; border-radius: 999px; background: #0C7B60; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF">TB</span></span></div>
+<span style="font-size: 14px; font-weight: 600">Goals</span>
+<span>Move Northwind Studio to Yahel before the offsite, with mail on their own domain from day one.</span>
+<span><span style="background: #FFF1DC; border-radius: 3px">Run the workshop on the second morning</span>, then hand admin access to Kofi.<span style="display: inline-block; width: 2px; height: 15px; margin-left: 2px; background: #0C7B60; vertical-align: -3px"></span></span>
+<span style="font-size: 14px; font-weight: 600">Owners</span>
+<span>Amara: rollout · Tunde: offsite · Priya: contract</span>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; font-size: 14px; line-height: 20px; color: #4E4F59">
+<div><span style="font-weight: 600; color: #0B0B0D">Pinned, not hijacked.</span> The page scrolls at normal speed; only the window stays put. Nothing traps the scroll wheel.</div>
+<div><span style="font-weight: 600; color: #0B0B0D">The step in view leads.</span> Other steps drop to 32% opacity. The window swaps with the panel motion: out 280, in 420 to 620.</div>
+<div><span style="font-weight: 600; color: #0B0B0D">Phones stack it.</span> Under 860 px each step shows its own screen below its text, and nothing is pinned.</div>
+</div>
+</div>
+
+<div style="display: flex; gap: 24px; flex-grow: 1; min-height: 0">
+
+<div style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 28px 32px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">2 · Number band</div><div style="font-size: 14px; color: #4E4F59">One fact, set huge, with a few supporting lines. A pause between busier sections.</div></div>
+<div style="font-size: 13px; color: #4E4F59">Real figures only</div>
+</div>
+<div style="flex-grow: 1; box-sizing: border-box; padding: 40px 44px; border-radius: 20px; background: #F3F4F8; display: flex; align-items: center; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<div style="font-size: 160px; line-height: 140px; font-weight: 700; letter-spacing: -0.055em">15<span style="font-size: 72px; letter-spacing: -0.03em"> GB</span></div>
+<div style="font-size: 28px; line-height: 32px; font-weight: 700; letter-spacing: -0.02em">Free. <span style="color: #6A6C77">For every account.</span></div>
+</div>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 14px 0; border-top: 1px solid rgba(11,11,13,0.14); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Nine apps, one sign-in</span><span style="font-size: 14px; color: #4E4F59">Mail to Admin on the same account</span></div>
+<div style="padding: 14px 0; border-top: 1px solid rgba(11,11,13,0.14); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Personal and work, together</span><span style="font-size: 14px; color: #4E4F59">Switch without signing out</span></div>
+<div style="padding: 14px 0; border-top: 1px solid rgba(11,11,13,0.14); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">100 GB from $1.99</span><span style="font-size: 14px; color: #4E4F59">When you need more</span></div>
+</div>
+</div>
+</div>
+
+<div style="width: 470px; flex-shrink: 0; box-sizing: border-box; padding: 28px 32px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">3 · Page rhythm</div><div style="font-size: 14px; color: #4E4F59">A reference order. Surfaces alternate; weight builds to one dark close.</div></div>
+<div style="display: flex; gap: 20px; flex-grow: 1; min-height: 0">
+<div style="width: 150px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="flex: 3 1 0; position: relative; overflow: hidden; border-radius: 10px 10px 4px 4px; background: #F3F4F8; border: 1px solid rgba(11,11,13,0.08)"><svg aria-hidden="true" width="150" height="150" viewBox="0 0 150 150" fill="none" style="position: absolute; left: 0; top: 10px"><g stroke="#0064E0" stroke-opacity="0.22"><circle cx="75" cy="75" r="22"/><circle cx="75" cy="75" r="40"/><circle cx="75" cy="75" r="60"/></g></svg></div>
+<div style="flex: 4 1 0; border-radius: 4px; background: #FFFFFF; border: 1px solid rgba(11,11,13,0.08); display: flex; padding: 10px; gap: 8px"><span style="flex: 1 1 0; display: flex; flex-direction: column; gap: 5px; justify-content: center"><span style="height: 5px; border-radius: 3px; background: #AEB0BA"></span><span style="height: 5px; width: 70%; border-radius: 3px; background: #D5D6DD"></span></span><span style="width: 56px; border-radius: 6px; background: #E6F0FE"></span></div>
+<div style="flex: 1.6 1 0; border-radius: 4px; background: #ECEDF2; display: flex; align-items: center; padding: 0 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.03em">15</div>
+<div style="flex: 2 1 0; border-radius: 4px; background: #FFFFFF; border: 1px solid rgba(11,11,13,0.08); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px"><span style="border-radius: 5px; background: #F3F4F8"></span><span style="border-radius: 5px; background: #0B0B0D"></span></div>
+<div style="flex: 2 1 0; position: relative; overflow: hidden; border-radius: 4px; background: #07080B"><svg aria-hidden="true" width="150" height="120" viewBox="0 0 150 120" fill="none" style="position: absolute; left: 0; top: -10px"><g stroke="#FFFFFF" stroke-opacity="0.18"><circle cx="75" cy="60" r="20"/><circle cx="75" cy="60" r="38"/><circle cx="75" cy="60" r="58"/></g></svg></div>
+<div style="flex: 0.8 1 0; border-radius: 4px 4px 10px 10px; background: #FFFFFF; border: 1px solid rgba(11,11,13,0.08)"></div>
+</div>
+<ol style="margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; font-size: 14px; line-height: 19px; color: #4E4F59">
+<li><span style="font-weight: 600; color: #0B0B0D">Hero.</span> Display XL, two-tone, the orbit and light behind the product.</li>
+<li><span style="font-weight: 600; color: #0B0B0D">Scroll scene.</span> The product, shown working.</li>
+<li><span style="font-weight: 600; color: #0B0B0D">Number band.</span> A pause.</li>
+<li><span style="font-weight: 600; color: #0B0B0D">Split.</span> Two audiences, light and dark cards.</li>
+<li><span style="font-weight: 600; color: #0B0B0D">Dark band.</span> The only one on the page; the last call to act.</li>
+<li><span style="font-weight: 600; color: #0B0B0D">Footer.</span></li>
+</ol>
+</div>
+<div style="font-size: 13px; line-height: 18px; color: #4E4F59; padding-top: 12px; border-top: 1px solid rgba(11,11,13,0.10)">No two sections in a row share a surface or a layout. At most one scroll scene, one number band and one dark band per page.</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { step: 0 };
+}
+renderVals() {
+const step = this.state.step;
+const steps = [
+{ app: 'Mail', color: '#2389E2', title: 'Your inbox,', tail: 'in order.', body: 'Unread mail first, everything else one step away. On your own address or your organisation’s domain.' },
+{ app: 'Calendar', color: '#AC040C', title: 'Your day,', tail: 'at a glance.', body: 'Meetings, lunch and the gaps between them. Find a time that works for everyone without the back and forth.' },
+{ app: 'Docs', color: '#5335CF', title: 'Write together,', tail: 'at the same time.', body: 'See who is in the document, where they are typing and what they think, in the margin.' }
+];
+return {
+steps: steps.map((s, i) => ({ ...s, op: i === step ? 1 : 0.32 })),
+s0: String(step === 0),
+s1: String(step === 1),
+s2: String(step === 2),
+mail: [
+['Lena Moreau', '09:41', 'Brand refresh: final files and next steps', true, true],
+['Tunde Bakare', '09:12', 'Re: Lagos offsite agenda', true, false],
+['Calendar', '08:30', 'Invitation: Design review, Thursday', true, false],
+['Priya Nair', 'Yesterday', 'Contract draft v3', false, false],
+['Drive', 'Yesterday', 'Kofi shared a folder with you', false, false]
+].map((m) => ({ from: m[0], time: m[1], subject: m[2], weight: m[3] ? 600 : 400, dot: m[3] ? '#0064E0' : 'transparent', bg: m[4] ? '#E6F0FE' : 'transparent' })),
+onScroll: (e) => {
+const y = e && e.currentTarget ? e.currentTarget.scrollTop : 0;
+const next = y < 200 ? 0 : (y < 500 ? 1 : 2);
+if (next !== this.state.step) this.setState({ step: next });
+}
+};
+}
+}
+</script>
+</body>
+</html>

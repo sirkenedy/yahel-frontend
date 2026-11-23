@@ -1,188 +1,14 @@
 {
   "v": 3,
-  "createdOnFiles": {
-    "v": 1,
-    "at": "2026-11-11T12:00:00Z"
-  },
-  "title": "Yahel Design System",
-  "launch": {
-    "view": "canvas",
-    "page": "overview"
-  },
-  "pages": [
-    {
-      "id": "overview",
-      "name": "0 Overview"
-    },
-    {
-      "id": "foundations",
-      "name": "1 Foundations"
-    },
-    {
-      "id": "components",
-      "name": "2 Components and patterns"
-    },
-    {
-      "id": "products",
-      "name": "3 Products"
-    },
-    {
-      "id": "website",
-      "name": "4 Website"
-    },
-    {
-      "id": "accounts",
-      "name": "4 Sign-in and onboarding"
-    },
-    {
-      "id": "decisions",
-      "name": "6 Decisions"
-    }
-  ],
+  "attachments": {},
   "boards": {
     "Main.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
       "h": 900,
+      "page": "overview",
       "title": "Overview / Overview",
-      "page": "overview"
-    },
-    "foundations/Color.dc.html": {
+      "w": 1440,
       "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Foundations / Color",
-      "page": "foundations"
-    },
-    "foundations/Typography.dc.html": {
-      "x": 1520,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Foundations / Typography",
-      "page": "foundations"
-    },
-    "foundations/ShapeDepth.dc.html": {
-      "x": 3040,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Foundations / Space, shape, depth and motion",
-      "page": "foundations"
-    },
-    "foundations/Icons.dc.html": {
-      "x": 4560,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Foundations / Icons, app icons and mark",
-      "page": "foundations"
-    },
-    "foundations/Charts.dc.html": {
-      "x": 6080,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Foundations / Data visualisation",
-      "page": "foundations"
-    },
-    "components/Components.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Components and patterns / Components",
-      "page": "components"
-    },
-    "components/States.dc.html": {
-      "x": 1520,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Components and patterns / States and feedback",
-      "page": "components"
-    },
-    "components/Patterns.dc.html": {
-      "x": 3040,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Components and patterns / Experience patterns",
-      "page": "components"
-    },
-    "website/Landing.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 5000,
-      "title": "Website / Home page, web",
-      "page": "website",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "decisions/Decisions.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Decisions / Decisions, tested",
-      "page": "decisions"
-    },
-    "website/WebsiteSystem.dc.html": {
-      "x": 1520,
-      "y": 0,
-      "w": 1440,
-      "h": 1100,
-      "title": "Website / Type, layout and scroll motion",
-      "page": "website",
-      "is_interactive": true
-    },
-    "website/About.dc.html": {
-      "x": 3040,
-      "y": 0,
-      "w": 1440,
-      "h": 2300,
-      "title": "Website / About",
-      "page": "website",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "website/Careers.dc.html": {
-      "x": 4560,
-      "y": 0,
-      "w": 1440,
-      "h": 2200,
-      "title": "Website / Careers",
-      "page": "website",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "products/mail/MailWeb.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1440,
-      "h": 900,
-      "title": "Products / Mail / Web",
-      "expand": "fill",
-      "page": "products"
-    },
-    "products/drive/DrivePhone.dc.html": {
-      "x": 1520,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Products / Drive / Phone, light",
-      "page": "products"
-    },
-    "products/home/HomePhoneDark.dc.html": {
-      "x": 1990,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Products / Home / Phone, dark",
-      "page": "products"
+      "y": 0
     },
     "accounts/DaylightBrief.dc.html": {
       "h": 1320,
@@ -202,26 +28,6 @@
       "x": 0,
       "y": 1760
     },
-    "accounts/flow/PrototypeDark.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "page": "accounts",
-      "title": "Onboarding / Prototype / Create account · desktop, dark",
-      "w": 1440,
-      "x": 1520,
-      "y": 1760
-    },
-    "accounts/flow/PrototypeSignIn.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "page": "accounts",
-      "title": "Onboarding / Prototype / Sign in · desktop, light",
-      "w": 1440,
-      "x": 3040,
-      "y": 1760
-    },
     "accounts/flow/PrototypeBusiness.dc.html": {
       "expand": "fill",
       "h": 900,
@@ -230,6 +36,16 @@
       "title": "Onboarding / Prototype / Business sign-up · desktop, light",
       "w": 1440,
       "x": 4560,
+      "y": 1760
+    },
+    "accounts/flow/PrototypeDark.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "accounts",
+      "title": "Onboarding / Prototype / Create account · desktop, dark",
+      "w": 1440,
+      "x": 1520,
       "y": 1760
     },
     "accounts/flow/PrototypeMobile.dc.html": {
@@ -250,1285 +66,15 @@
       "x": 6550,
       "y": 1760
     },
-    "accounts/screens/signin/SignInChooser.dc.html": {
+    "accounts/flow/PrototypeSignIn.dc.html": {
+      "expand": "fill",
       "h": 900,
+      "is_interactive": true,
       "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 01 Choose an account / Desktop, light",
-      "w": 1440,
-      "x": 0,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInEmail.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 02 Email / Desktop, light",
-      "w": 1440,
-      "x": 1520,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInPasskey.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 03 Passkey / Desktop, light",
+      "title": "Onboarding / Prototype / Sign in · desktop, light",
       "w": 1440,
       "x": 3040,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInPassword.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 04 Password / Desktop, light",
-      "w": 1440,
-      "x": 4560,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInCode.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 05 Two-step code / Desktop, light",
-      "w": 1440,
-      "x": 6080,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInRecover.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 06 Recovery / Desktop, light",
-      "w": 1440,
-      "x": 7600,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInRcode.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 07 Recovery code / Desktop, light",
-      "w": 1440,
-      "x": 9120,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInNewpass.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 08 New password / Desktop, light",
-      "w": 1440,
-      "x": 10640,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInHelp.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 09 Other ways back / Desktop, light",
-      "w": 1440,
-      "x": 12160,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInHelpsent.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 10 Request sent / Desktop, light",
-      "w": 1440,
-      "x": 13680,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInDone.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 11 Signed in / Desktop, light",
-      "w": 1440,
-      "x": 15200,
-      "y": 3220
-    },
-    "accounts/screens/signin/SignInChooserDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 01 Choose an account / Desktop, dark",
-      "w": 1440,
-      "x": 0,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInEmailDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 02 Email / Desktop, dark",
-      "w": 1440,
-      "x": 1520,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInPasskeyDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 03 Passkey / Desktop, dark",
-      "w": 1440,
-      "x": 3040,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInPasswordDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 04 Password / Desktop, dark",
-      "w": 1440,
-      "x": 4560,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInCodeDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 05 Two-step code / Desktop, dark",
-      "w": 1440,
-      "x": 6080,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInRecoverDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 06 Recovery / Desktop, dark",
-      "w": 1440,
-      "x": 7600,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInRcodeDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 07 Recovery code / Desktop, dark",
-      "w": 1440,
-      "x": 9120,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInNewpassDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 08 New password / Desktop, dark",
-      "w": 1440,
-      "x": 10640,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInHelpDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 09 Other ways back / Desktop, dark",
-      "w": 1440,
-      "x": 12160,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInHelpsentDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 10 Request sent / Desktop, dark",
-      "w": 1440,
-      "x": 13680,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInDoneDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 11 Signed in / Desktop, dark",
-      "w": 1440,
-      "x": 15200,
-      "y": 4240
-    },
-    "accounts/screens/signin/SignInChooserMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 01 Choose an account / Mobile, light",
-      "w": 390,
-      "x": 0,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInEmailMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 02 Email / Mobile, light",
-      "w": 390,
-      "x": 470,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInPasskeyMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 03 Passkey / Mobile, light",
-      "w": 390,
-      "x": 940,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInPasswordMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 04 Password / Mobile, light",
-      "w": 390,
-      "x": 1410,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInCodeMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 05 Two-step code / Mobile, light",
-      "w": 390,
-      "x": 1880,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInRecoverMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 06 Recovery / Mobile, light",
-      "w": 390,
-      "x": 2350,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInRcodeMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 07 Recovery code / Mobile, light",
-      "w": 390,
-      "x": 2820,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInNewpassMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 08 New password / Mobile, light",
-      "w": 390,
-      "x": 3290,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInHelpMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 09 Other ways back / Mobile, light",
-      "w": 390,
-      "x": 3760,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInHelpsentMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 10 Request sent / Mobile, light",
-      "w": 390,
-      "x": 4230,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInDoneMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 11 Signed in / Mobile, light",
-      "w": 390,
-      "x": 4700,
-      "y": 5260
-    },
-    "accounts/screens/signin/SignInChooserMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 01 Choose an account / Mobile, dark",
-      "w": 390,
-      "x": 0,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInEmailMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 02 Email / Mobile, dark",
-      "w": 390,
-      "x": 470,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInPasskeyMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 03 Passkey / Mobile, dark",
-      "w": 390,
-      "x": 940,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInPasswordMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 04 Password / Mobile, dark",
-      "w": 390,
-      "x": 1410,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInCodeMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 05 Two-step code / Mobile, dark",
-      "w": 390,
-      "x": 1880,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInRecoverMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 06 Recovery / Mobile, dark",
-      "w": 390,
-      "x": 2350,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInRcodeMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 07 Recovery code / Mobile, dark",
-      "w": 390,
-      "x": 2820,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInNewpassMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 08 New password / Mobile, dark",
-      "w": 390,
-      "x": 3290,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInHelpMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 09 Other ways back / Mobile, dark",
-      "w": 390,
-      "x": 3760,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInHelpsentMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 10 Request sent / Mobile, dark",
-      "w": 390,
-      "x": 4230,
-      "y": 6224
-    },
-    "accounts/screens/signin/SignInDoneMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 2 Sign in / 11 Signed in / Mobile, dark",
-      "w": 390,
-      "x": 4700,
-      "y": 6224
-    },
-    "accounts/screens/personal/PersonalType.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 01 Who is it for / Desktop, light",
-      "w": 1440,
-      "x": 0,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalName.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 02 Name / Desktop, light",
-      "w": 1440,
-      "x": 1520,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalBirth.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 03 Basics / Desktop, light",
-      "w": 1440,
-      "x": 3040,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalAddress.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 04 Address / Desktop, light",
-      "w": 1440,
-      "x": 4560,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalOwnemail.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 05 Use your email / Desktop, light",
-      "w": 1440,
-      "x": 6080,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalOwncode.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 06 Confirm email / Desktop, light",
-      "w": 1440,
-      "x": 7600,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalPasskey.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 07 Create passkey / Desktop, light",
-      "w": 1440,
-      "x": 9120,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalPassword.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 08 Password / Desktop, light",
-      "w": 1440,
-      "x": 10640,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalAddpasskey.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 09 Add a passkey / Desktop, light",
-      "w": 1440,
-      "x": 12160,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalRecovery.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 10 Recovery / Desktop, light",
-      "w": 1440,
-      "x": 13680,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalCode.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 11 Recovery code / Desktop, light",
-      "w": 1440,
-      "x": 15200,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalReview.dc.html": {
-      "h": 999,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 12 Review and agree / Desktop, light",
-      "w": 1440,
-      "x": 16720,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalCreating.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 13 Creating / Desktop, light",
-      "w": 1440,
-      "x": 18240,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalReady.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 14 Ready / Desktop, light",
-      "w": 1440,
-      "x": 19760,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalContact.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 15 Trusted contact (after sign-up) / Desktop, light",
-      "w": 1440,
-      "x": 21280,
-      "y": 7708
-    },
-    "accounts/screens/personal/PersonalTypeDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 01 Who is it for / Desktop, dark",
-      "w": 1440,
-      "x": 0,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalNameDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 02 Name / Desktop, dark",
-      "w": 1440,
-      "x": 1520,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalBirthDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 03 Basics / Desktop, dark",
-      "w": 1440,
-      "x": 3040,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalAddressDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 04 Address / Desktop, dark",
-      "w": 1440,
-      "x": 4560,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalOwnemailDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 05 Use your email / Desktop, dark",
-      "w": 1440,
-      "x": 6080,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalOwncodeDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 06 Confirm email / Desktop, dark",
-      "w": 1440,
-      "x": 7600,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalPasskeyDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 07 Create passkey / Desktop, dark",
-      "w": 1440,
-      "x": 9120,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalPasswordDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 08 Password / Desktop, dark",
-      "w": 1440,
-      "x": 10640,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalAddpasskeyDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 09 Add a passkey / Desktop, dark",
-      "w": 1440,
-      "x": 12160,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalRecoveryDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 10 Recovery / Desktop, dark",
-      "w": 1440,
-      "x": 13680,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalCodeDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 11 Recovery code / Desktop, dark",
-      "w": 1440,
-      "x": 15200,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalReviewDark.dc.html": {
-      "h": 999,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 12 Review and agree / Desktop, dark",
-      "w": 1440,
-      "x": 16720,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalCreatingDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 13 Creating / Desktop, dark",
-      "w": 1440,
-      "x": 18240,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalReadyDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 14 Ready / Desktop, dark",
-      "w": 1440,
-      "x": 19760,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalContactDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 15 Trusted contact (after sign-up) / Desktop, dark",
-      "w": 1440,
-      "x": 21280,
-      "y": 8827
-    },
-    "accounts/screens/personal/PersonalTypeMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 01 Who is it for / Mobile, light",
-      "w": 390,
-      "x": 0,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalNameMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 02 Name / Mobile, light",
-      "w": 390,
-      "x": 470,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalBirthMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 03 Basics / Mobile, light",
-      "w": 390,
-      "x": 940,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalAddressMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 04 Address / Mobile, light",
-      "w": 390,
-      "x": 1410,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalOwnemailMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 05 Use your email / Mobile, light",
-      "w": 390,
-      "x": 1880,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalOwncodeMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 06 Confirm email / Mobile, light",
-      "w": 390,
-      "x": 2350,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalPasskeyMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 07 Create passkey / Mobile, light",
-      "w": 390,
-      "x": 2820,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalPasswordMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 08 Password / Mobile, light",
-      "w": 390,
-      "x": 3290,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalAddpasskeyMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 09 Add a passkey / Mobile, light",
-      "w": 390,
-      "x": 3760,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalRecoveryMobile.dc.html": {
-      "h": 884,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 10 Recovery / Mobile, light",
-      "w": 390,
-      "x": 4230,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalCodeMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 11 Recovery code / Mobile, light",
-      "w": 390,
-      "x": 4700,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalReviewMobile.dc.html": {
-      "h": 1043,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 12 Review and agree / Mobile, light",
-      "w": 390,
-      "x": 5170,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalCreatingMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 13 Creating / Mobile, light",
-      "w": 390,
-      "x": 5640,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalReadyMobile.dc.html": {
-      "h": 884,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 14 Ready / Mobile, light",
-      "w": 390,
-      "x": 6110,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalContactMobile.dc.html": {
-      "h": 886,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 15 Trusted contact (after sign-up) / Mobile, light",
-      "w": 390,
-      "x": 6580,
-      "y": 9946
-    },
-    "accounts/screens/personal/PersonalTypeMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 01 Who is it for / Mobile, dark",
-      "w": 390,
-      "x": 0,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalNameMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 02 Name / Mobile, dark",
-      "w": 390,
-      "x": 470,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalBirthMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 03 Basics / Mobile, dark",
-      "w": 390,
-      "x": 940,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalAddressMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 04 Address / Mobile, dark",
-      "w": 390,
-      "x": 1410,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalOwnemailMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 05 Use your email / Mobile, dark",
-      "w": 390,
-      "x": 1880,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalOwncodeMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 06 Confirm email / Mobile, dark",
-      "w": 390,
-      "x": 2350,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalPasskeyMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 07 Create passkey / Mobile, dark",
-      "w": 390,
-      "x": 2820,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalPasswordMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 08 Password / Mobile, dark",
-      "w": 390,
-      "x": 3290,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalAddpasskeyMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 09 Add a passkey / Mobile, dark",
-      "w": 390,
-      "x": 3760,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalRecoveryMobileDark.dc.html": {
-      "h": 884,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 10 Recovery / Mobile, dark",
-      "w": 390,
-      "x": 4230,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalCodeMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 11 Recovery code / Mobile, dark",
-      "w": 390,
-      "x": 4700,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalReviewMobileDark.dc.html": {
-      "h": 1043,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 12 Review and agree / Mobile, dark",
-      "w": 390,
-      "x": 5170,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalCreatingMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 13 Creating / Mobile, dark",
-      "w": 390,
-      "x": 5640,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalReadyMobileDark.dc.html": {
-      "h": 884,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 14 Ready / Mobile, dark",
-      "w": 390,
-      "x": 6110,
-      "y": 11109
-    },
-    "accounts/screens/personal/PersonalContactMobileDark.dc.html": {
-      "h": 886,
-      "page": "accounts",
-      "title": "Onboarding / 3 Personal account / 15 Trusted contact (after sign-up) / Mobile, dark",
-      "w": 390,
-      "x": 6580,
-      "y": 11109
-    },
-    "accounts/screens/business/BusinessStart.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 01 Your business / Desktop, light",
-      "w": 1440,
-      "x": 0,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessYou.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 02 About you / Desktop, light",
-      "w": 1440,
-      "x": 1520,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessDomainq.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 03 Domain / Desktop, light",
-      "w": 1440,
-      "x": 3040,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessDomain.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Desktop, light",
-      "w": 1440,
-      "x": 4560,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessDomainok.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Desktop, light",
-      "w": 1440,
-      "x": 6080,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessFind.dc.html": {
-      "h": 965,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Desktop, light",
-      "w": 1440,
-      "x": 7600,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessRegistrant.dc.html": {
-      "h": 930,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 07 Business address / Desktop, light",
-      "w": 1440,
-      "x": 9120,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessAdmin.dc.html": {
-      "h": 1014,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Desktop, light",
-      "w": 1440,
-      "x": 10640,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessPlan.dc.html": {
-      "h": 908,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 09 Plan / Desktop, light",
-      "w": 1440,
-      "x": 12160,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessCheckout.dc.html": {
-      "h": 1553,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Desktop, light",
-      "w": 1440,
-      "x": 13680,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessCardotp.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Desktop, light",
-      "w": 1440,
-      "x": 15200,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessCreating.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 12 Creating / Desktop, light",
-      "w": 1440,
-      "x": 16720,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessReady.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 13 Ready / Desktop, light",
-      "w": 1440,
-      "x": 18240,
-      "y": 12792
-    },
-    "accounts/screens/business/BusinessStartDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 01 Your business / Desktop, dark",
-      "w": 1440,
-      "x": 0,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessYouDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 02 About you / Desktop, dark",
-      "w": 1440,
-      "x": 1520,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessDomainqDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 03 Domain / Desktop, dark",
-      "w": 1440,
-      "x": 3040,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessDomainDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Desktop, dark",
-      "w": 1440,
-      "x": 4560,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessDomainokDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Desktop, dark",
-      "w": 1440,
-      "x": 6080,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessFindDark.dc.html": {
-      "h": 965,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Desktop, dark",
-      "w": 1440,
-      "x": 7600,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessRegistrantDark.dc.html": {
-      "h": 930,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 07 Business address / Desktop, dark",
-      "w": 1440,
-      "x": 9120,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessAdminDark.dc.html": {
-      "h": 1014,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Desktop, dark",
-      "w": 1440,
-      "x": 10640,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessPlanDark.dc.html": {
-      "h": 908,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 09 Plan / Desktop, dark",
-      "w": 1440,
-      "x": 12160,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessCheckoutDark.dc.html": {
-      "h": 1553,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Desktop, dark",
-      "w": 1440,
-      "x": 13680,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessCardotpDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Desktop, dark",
-      "w": 1440,
-      "x": 15200,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessCreatingDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 12 Creating / Desktop, dark",
-      "w": 1440,
-      "x": 16720,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessReadyDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 13 Ready / Desktop, dark",
-      "w": 1440,
-      "x": 18240,
-      "y": 14465
-    },
-    "accounts/screens/business/BusinessStartMobile.dc.html": {
-      "h": 960,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 01 Your business / Mobile, light",
-      "w": 390,
-      "x": 0,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessYouMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 02 About you / Mobile, light",
-      "w": 390,
-      "x": 470,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessDomainqMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 03 Domain / Mobile, light",
-      "w": 390,
-      "x": 940,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessDomainMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Mobile, light",
-      "w": 390,
-      "x": 1410,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessDomainokMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Mobile, light",
-      "w": 390,
-      "x": 1880,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessFindMobile.dc.html": {
-      "h": 1013,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Mobile, light",
-      "w": 390,
-      "x": 2350,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessRegistrantMobile.dc.html": {
-      "h": 1198,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 07 Business address / Mobile, light",
-      "w": 390,
-      "x": 2820,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessAdminMobile.dc.html": {
-      "h": 1062,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Mobile, light",
-      "w": 390,
-      "x": 3290,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessPlanMobile.dc.html": {
-      "h": 1015,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 09 Plan / Mobile, light",
-      "w": 390,
-      "x": 3760,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessCheckoutMobile.dc.html": {
-      "h": 2261,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Mobile, light",
-      "w": 390,
-      "x": 4230,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessCardotpMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Mobile, light",
-      "w": 390,
-      "x": 4700,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessCreatingMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 12 Creating / Mobile, light",
-      "w": 390,
-      "x": 5170,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessReadyMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 13 Ready / Mobile, light",
-      "w": 390,
-      "x": 5640,
-      "y": 16138
-    },
-    "accounts/screens/business/BusinessStartMobileDark.dc.html": {
-      "h": 960,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 01 Your business / Mobile, dark",
-      "w": 390,
-      "x": 0,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessYouMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 02 About you / Mobile, dark",
-      "w": 390,
-      "x": 470,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessDomainqMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 03 Domain / Mobile, dark",
-      "w": 390,
-      "x": 940,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessDomainMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Mobile, dark",
-      "w": 390,
-      "x": 1410,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessDomainokMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Mobile, dark",
-      "w": 390,
-      "x": 1880,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessFindMobileDark.dc.html": {
-      "h": 1013,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Mobile, dark",
-      "w": 390,
-      "x": 2350,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessRegistrantMobileDark.dc.html": {
-      "h": 1198,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 07 Business address / Mobile, dark",
-      "w": 390,
-      "x": 2820,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessAdminMobileDark.dc.html": {
-      "h": 1062,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Mobile, dark",
-      "w": 390,
-      "x": 3290,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessPlanMobileDark.dc.html": {
-      "h": 1015,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 09 Plan / Mobile, dark",
-      "w": 390,
-      "x": 3760,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessCheckoutMobileDark.dc.html": {
-      "h": 2261,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Mobile, dark",
-      "w": 390,
-      "x": 4230,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessCardotpMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Mobile, dark",
-      "w": 390,
-      "x": 4700,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessCreatingMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 12 Creating / Mobile, dark",
-      "w": 390,
-      "x": 5170,
-      "y": 18519
-    },
-    "accounts/screens/business/BusinessReadyMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 13 Ready / Mobile, dark",
-      "w": 390,
-      "x": 5640,
-      "y": 18519
-    },
-    "accounts/screens/admin/AdminSignin.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 01 Sign in / Desktop, light",
-      "w": 1440,
-      "x": 0,
-      "y": 21420
-    },
-    "accounts/screens/admin/AdminPhone.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Desktop, light",
-      "w": 1440,
-      "x": 1520,
-      "y": 21420
-    },
-    "accounts/screens/admin/AdminCode.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Desktop, light",
-      "w": 1440,
-      "x": 3040,
-      "y": 21420
-    },
-    "accounts/screens/admin/AdminWelcome.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Desktop, light",
-      "w": 1440,
-      "x": 4560,
-      "y": 21420
+      "y": 1760
     },
     "accounts/screens/admin/AdminAddpasskey.dc.html": {
       "h": 900,
@@ -1538,12 +84,132 @@
       "x": 6080,
       "y": 21420
     },
+    "accounts/screens/admin/AdminAddpasskeyDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Desktop, dark",
+      "w": 1440,
+      "x": 6080,
+      "y": 22440
+    },
+    "accounts/screens/admin/AdminAddpasskeyMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Mobile, light",
+      "w": 390,
+      "x": 1880,
+      "y": 23460
+    },
+    "accounts/screens/admin/AdminAddpasskeyMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Mobile, dark",
+      "w": 390,
+      "x": 1880,
+      "y": 24526
+    },
+    "accounts/screens/admin/AdminCode.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Desktop, light",
+      "w": 1440,
+      "x": 3040,
+      "y": 21420
+    },
+    "accounts/screens/admin/AdminCodeDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Desktop, dark",
+      "w": 1440,
+      "x": 3040,
+      "y": 22440
+    },
+    "accounts/screens/admin/AdminCodeMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Mobile, light",
+      "w": 390,
+      "x": 940,
+      "y": 23460
+    },
+    "accounts/screens/admin/AdminCodeMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Mobile, dark",
+      "w": 390,
+      "x": 940,
+      "y": 24526
+    },
     "accounts/screens/admin/AdminPasskey.dc.html": {
       "h": 900,
       "page": "accounts",
       "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Desktop, light",
       "w": 1440,
       "x": 7600,
+      "y": 21420
+    },
+    "accounts/screens/admin/AdminPasskeyDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Desktop, dark",
+      "w": 1440,
+      "x": 7600,
+      "y": 22440
+    },
+    "accounts/screens/admin/AdminPasskeyMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Mobile, light",
+      "w": 390,
+      "x": 2350,
+      "y": 23460
+    },
+    "accounts/screens/admin/AdminPasskeyMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Mobile, dark",
+      "w": 390,
+      "x": 2350,
+      "y": 24526
+    },
+    "accounts/screens/admin/AdminPhone.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Desktop, light",
+      "w": 1440,
+      "x": 1520,
+      "y": 21420
+    },
+    "accounts/screens/admin/AdminPhoneDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Desktop, dark",
+      "w": 1440,
+      "x": 1520,
+      "y": 22440
+    },
+    "accounts/screens/admin/AdminPhoneMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Mobile, light",
+      "w": 390,
+      "x": 470,
+      "y": 23460
+    },
+    "accounts/screens/admin/AdminPhoneMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Mobile, dark",
+      "w": 390,
+      "x": 470,
+      "y": 24526
+    },
+    "accounts/screens/admin/AdminSignin.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 01 Sign in / Desktop, light",
+      "w": 1440,
+      "x": 0,
       "y": 21420
     },
     "accounts/screens/admin/AdminSigninDark.dc.html": {
@@ -1554,92 +220,12 @@
       "x": 0,
       "y": 22440
     },
-    "accounts/screens/admin/AdminPhoneDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Desktop, dark",
-      "w": 1440,
-      "x": 1520,
-      "y": 22440
-    },
-    "accounts/screens/admin/AdminCodeDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Desktop, dark",
-      "w": 1440,
-      "x": 3040,
-      "y": 22440
-    },
-    "accounts/screens/admin/AdminWelcomeDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Desktop, dark",
-      "w": 1440,
-      "x": 4560,
-      "y": 22440
-    },
-    "accounts/screens/admin/AdminAddpasskeyDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Desktop, dark",
-      "w": 1440,
-      "x": 6080,
-      "y": 22440
-    },
-    "accounts/screens/admin/AdminPasskeyDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Desktop, dark",
-      "w": 1440,
-      "x": 7600,
-      "y": 22440
-    },
     "accounts/screens/admin/AdminSigninMobile.dc.html": {
       "h": 844,
       "page": "accounts",
       "title": "Onboarding / 5 Business: first sign-in to Admin / 01 Sign in / Mobile, light",
       "w": 390,
       "x": 0,
-      "y": 23460
-    },
-    "accounts/screens/admin/AdminPhoneMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Mobile, light",
-      "w": 390,
-      "x": 470,
-      "y": 23460
-    },
-    "accounts/screens/admin/AdminCodeMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Mobile, light",
-      "w": 390,
-      "x": 940,
-      "y": 23460
-    },
-    "accounts/screens/admin/AdminWelcomeMobile.dc.html": {
-      "h": 946,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Mobile, light",
-      "w": 390,
-      "x": 1410,
-      "y": 23460
-    },
-    "accounts/screens/admin/AdminAddpasskeyMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Mobile, light",
-      "w": 390,
-      "x": 1880,
-      "y": 23460
-    },
-    "accounts/screens/admin/AdminPasskeyMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Mobile, light",
-      "w": 390,
-      "x": 2350,
       "y": 23460
     },
     "accounts/screens/admin/AdminSigninMobileDark.dc.html": {
@@ -1650,21 +236,29 @@
       "x": 0,
       "y": 24526
     },
-    "accounts/screens/admin/AdminPhoneMobileDark.dc.html": {
-      "h": 844,
+    "accounts/screens/admin/AdminWelcome.dc.html": {
+      "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Mobile, dark",
-      "w": 390,
-      "x": 470,
-      "y": 24526
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Desktop, light",
+      "w": 1440,
+      "x": 4560,
+      "y": 21420
     },
-    "accounts/screens/admin/AdminCodeMobileDark.dc.html": {
-      "h": 844,
+    "accounts/screens/admin/AdminWelcomeDark.dc.html": {
+      "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Mobile, dark",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Desktop, dark",
+      "w": 1440,
+      "x": 4560,
+      "y": 22440
+    },
+    "accounts/screens/admin/AdminWelcomeMobile.dc.html": {
+      "h": 946,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Mobile, light",
       "w": 390,
-      "x": 940,
-      "y": 24526
+      "x": 1410,
+      "y": 23460
     },
     "accounts/screens/admin/AdminWelcomeMobileDark.dc.html": {
       "h": 946,
@@ -1674,21 +268,1550 @@
       "x": 1410,
       "y": 24526
     },
-    "accounts/screens/admin/AdminAddpasskeyMobileDark.dc.html": {
+    "accounts/screens/business/BusinessAdmin.dc.html": {
+      "h": 1014,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Desktop, light",
+      "w": 1440,
+      "x": 10640,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessAdminDark.dc.html": {
+      "h": 1014,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Desktop, dark",
+      "w": 1440,
+      "x": 10640,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessAdminMobile.dc.html": {
+      "h": 1062,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Mobile, light",
+      "w": 390,
+      "x": 3290,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessAdminMobileDark.dc.html": {
+      "h": 1062,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Mobile, dark",
+      "w": 390,
+      "x": 3290,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessCardotp.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Desktop, light",
+      "w": 1440,
+      "x": 15200,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessCardotpDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Desktop, dark",
+      "w": 1440,
+      "x": 15200,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessCardotpMobile.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Mobile, dark",
+      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Mobile, light",
+      "w": 390,
+      "x": 4700,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessCardotpMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Mobile, dark",
+      "w": 390,
+      "x": 4700,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessCheckout.dc.html": {
+      "h": 1553,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Desktop, light",
+      "w": 1440,
+      "x": 13680,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessCheckoutDark.dc.html": {
+      "h": 1553,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Desktop, dark",
+      "w": 1440,
+      "x": 13680,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessCheckoutMobile.dc.html": {
+      "h": 2261,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Mobile, light",
+      "w": 390,
+      "x": 4230,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessCheckoutMobileDark.dc.html": {
+      "h": 2261,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Mobile, dark",
+      "w": 390,
+      "x": 4230,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessCreating.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 12 Creating / Desktop, light",
+      "w": 1440,
+      "x": 16720,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessCreatingDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 12 Creating / Desktop, dark",
+      "w": 1440,
+      "x": 16720,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessCreatingMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 12 Creating / Mobile, light",
+      "w": 390,
+      "x": 5170,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessCreatingMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 12 Creating / Mobile, dark",
+      "w": 390,
+      "x": 5170,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessDomain.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Desktop, light",
+      "w": 1440,
+      "x": 4560,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessDomainDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Desktop, dark",
+      "w": 1440,
+      "x": 4560,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessDomainMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Mobile, light",
+      "w": 390,
+      "x": 1410,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessDomainMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Mobile, dark",
+      "w": 390,
+      "x": 1410,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessDomainok.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Desktop, light",
+      "w": 1440,
+      "x": 6080,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessDomainokDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Desktop, dark",
+      "w": 1440,
+      "x": 6080,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessDomainokMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Mobile, light",
       "w": 390,
       "x": 1880,
-      "y": 24526
+      "y": 16138
     },
-    "accounts/screens/admin/AdminPasskeyMobileDark.dc.html": {
+    "accounts/screens/business/BusinessDomainokMobileDark.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Mobile, dark",
+      "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Mobile, dark",
+      "w": 390,
+      "x": 1880,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessDomainq.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 03 Domain / Desktop, light",
+      "w": 1440,
+      "x": 3040,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessDomainqDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 03 Domain / Desktop, dark",
+      "w": 1440,
+      "x": 3040,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessDomainqMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 03 Domain / Mobile, light",
+      "w": 390,
+      "x": 940,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessDomainqMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 03 Domain / Mobile, dark",
+      "w": 390,
+      "x": 940,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessFind.dc.html": {
+      "h": 965,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Desktop, light",
+      "w": 1440,
+      "x": 7600,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessFindDark.dc.html": {
+      "h": 965,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Desktop, dark",
+      "w": 1440,
+      "x": 7600,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessFindMobile.dc.html": {
+      "h": 1013,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Mobile, light",
       "w": 390,
       "x": 2350,
-      "y": 24526
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessFindMobileDark.dc.html": {
+      "h": 1013,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Mobile, dark",
+      "w": 390,
+      "x": 2350,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessPlan.dc.html": {
+      "h": 908,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 09 Plan / Desktop, light",
+      "w": 1440,
+      "x": 12160,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessPlanDark.dc.html": {
+      "h": 908,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 09 Plan / Desktop, dark",
+      "w": 1440,
+      "x": 12160,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessPlanMobile.dc.html": {
+      "h": 1015,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 09 Plan / Mobile, light",
+      "w": 390,
+      "x": 3760,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessPlanMobileDark.dc.html": {
+      "h": 1015,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 09 Plan / Mobile, dark",
+      "w": 390,
+      "x": 3760,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessReady.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 13 Ready / Desktop, light",
+      "w": 1440,
+      "x": 18240,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessReadyDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 13 Ready / Desktop, dark",
+      "w": 1440,
+      "x": 18240,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessReadyMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 13 Ready / Mobile, light",
+      "w": 390,
+      "x": 5640,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessReadyMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 13 Ready / Mobile, dark",
+      "w": 390,
+      "x": 5640,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessRegistrant.dc.html": {
+      "h": 930,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 07 Business address / Desktop, light",
+      "w": 1440,
+      "x": 9120,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessRegistrantDark.dc.html": {
+      "h": 930,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 07 Business address / Desktop, dark",
+      "w": 1440,
+      "x": 9120,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessRegistrantMobile.dc.html": {
+      "h": 1198,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 07 Business address / Mobile, light",
+      "w": 390,
+      "x": 2820,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessRegistrantMobileDark.dc.html": {
+      "h": 1198,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 07 Business address / Mobile, dark",
+      "w": 390,
+      "x": 2820,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessStart.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 01 Your business / Desktop, light",
+      "w": 1440,
+      "x": 0,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessStartDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 01 Your business / Desktop, dark",
+      "w": 1440,
+      "x": 0,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessStartMobile.dc.html": {
+      "h": 960,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 01 Your business / Mobile, light",
+      "w": 390,
+      "x": 0,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessStartMobileDark.dc.html": {
+      "h": 960,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 01 Your business / Mobile, dark",
+      "w": 390,
+      "x": 0,
+      "y": 18519
+    },
+    "accounts/screens/business/BusinessYou.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 02 About you / Desktop, light",
+      "w": 1440,
+      "x": 1520,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessYouDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 02 About you / Desktop, dark",
+      "w": 1440,
+      "x": 1520,
+      "y": 14465
+    },
+    "accounts/screens/business/BusinessYouMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 02 About you / Mobile, light",
+      "w": 390,
+      "x": 470,
+      "y": 16138
+    },
+    "accounts/screens/business/BusinessYouMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 02 About you / Mobile, dark",
+      "w": 390,
+      "x": 470,
+      "y": 18519
+    },
+    "accounts/screens/personal/PersonalAddpasskey.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 09 Add a passkey / Desktop, light",
+      "w": 1440,
+      "x": 12160,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalAddpasskeyDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 09 Add a passkey / Desktop, dark",
+      "w": 1440,
+      "x": 12160,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalAddpasskeyMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 09 Add a passkey / Mobile, light",
+      "w": 390,
+      "x": 3760,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalAddpasskeyMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 09 Add a passkey / Mobile, dark",
+      "w": 390,
+      "x": 3760,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalAddress.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 04 Address / Desktop, light",
+      "w": 1440,
+      "x": 4560,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalAddressDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 04 Address / Desktop, dark",
+      "w": 1440,
+      "x": 4560,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalAddressMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 04 Address / Mobile, light",
+      "w": 390,
+      "x": 1410,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalAddressMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 04 Address / Mobile, dark",
+      "w": 390,
+      "x": 1410,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalBirth.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 03 Basics / Desktop, light",
+      "w": 1440,
+      "x": 3040,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalBirthDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 03 Basics / Desktop, dark",
+      "w": 1440,
+      "x": 3040,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalBirthMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 03 Basics / Mobile, light",
+      "w": 390,
+      "x": 940,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalBirthMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 03 Basics / Mobile, dark",
+      "w": 390,
+      "x": 940,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalCode.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 11 Recovery code / Desktop, light",
+      "w": 1440,
+      "x": 15200,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalCodeDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 11 Recovery code / Desktop, dark",
+      "w": 1440,
+      "x": 15200,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalCodeMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 11 Recovery code / Mobile, light",
+      "w": 390,
+      "x": 4700,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalCodeMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 11 Recovery code / Mobile, dark",
+      "w": 390,
+      "x": 4700,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalContact.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 15 Trusted contact (after sign-up) / Desktop, light",
+      "w": 1440,
+      "x": 21280,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalContactDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 15 Trusted contact (after sign-up) / Desktop, dark",
+      "w": 1440,
+      "x": 21280,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalContactMobile.dc.html": {
+      "h": 886,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 15 Trusted contact (after sign-up) / Mobile, light",
+      "w": 390,
+      "x": 6580,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalContactMobileDark.dc.html": {
+      "h": 886,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 15 Trusted contact (after sign-up) / Mobile, dark",
+      "w": 390,
+      "x": 6580,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalCreating.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 13 Creating / Desktop, light",
+      "w": 1440,
+      "x": 18240,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalCreatingDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 13 Creating / Desktop, dark",
+      "w": 1440,
+      "x": 18240,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalCreatingMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 13 Creating / Mobile, light",
+      "w": 390,
+      "x": 5640,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalCreatingMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 13 Creating / Mobile, dark",
+      "w": 390,
+      "x": 5640,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalName.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 02 Name / Desktop, light",
+      "w": 1440,
+      "x": 1520,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalNameDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 02 Name / Desktop, dark",
+      "w": 1440,
+      "x": 1520,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalNameMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 02 Name / Mobile, light",
+      "w": 390,
+      "x": 470,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalNameMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 02 Name / Mobile, dark",
+      "w": 390,
+      "x": 470,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalOwncode.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 06 Confirm email / Desktop, light",
+      "w": 1440,
+      "x": 7600,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalOwncodeDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 06 Confirm email / Desktop, dark",
+      "w": 1440,
+      "x": 7600,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalOwncodeMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 06 Confirm email / Mobile, light",
+      "w": 390,
+      "x": 2350,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalOwncodeMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 06 Confirm email / Mobile, dark",
+      "w": 390,
+      "x": 2350,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalOwnemail.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 05 Use your email / Desktop, light",
+      "w": 1440,
+      "x": 6080,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalOwnemailDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 05 Use your email / Desktop, dark",
+      "w": 1440,
+      "x": 6080,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalOwnemailMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 05 Use your email / Mobile, light",
+      "w": 390,
+      "x": 1880,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalOwnemailMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 05 Use your email / Mobile, dark",
+      "w": 390,
+      "x": 1880,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalPasskey.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 07 Create passkey / Desktop, light",
+      "w": 1440,
+      "x": 9120,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalPasskeyDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 07 Create passkey / Desktop, dark",
+      "w": 1440,
+      "x": 9120,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalPasskeyMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 07 Create passkey / Mobile, light",
+      "w": 390,
+      "x": 2820,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalPasskeyMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 07 Create passkey / Mobile, dark",
+      "w": 390,
+      "x": 2820,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalPassword.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 08 Password / Desktop, light",
+      "w": 1440,
+      "x": 10640,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalPasswordDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 08 Password / Desktop, dark",
+      "w": 1440,
+      "x": 10640,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalPasswordMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 08 Password / Mobile, light",
+      "w": 390,
+      "x": 3290,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalPasswordMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 08 Password / Mobile, dark",
+      "w": 390,
+      "x": 3290,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalReady.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 14 Ready / Desktop, light",
+      "w": 1440,
+      "x": 19760,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalReadyDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 14 Ready / Desktop, dark",
+      "w": 1440,
+      "x": 19760,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalReadyMobile.dc.html": {
+      "h": 884,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 14 Ready / Mobile, light",
+      "w": 390,
+      "x": 6110,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalReadyMobileDark.dc.html": {
+      "h": 884,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 14 Ready / Mobile, dark",
+      "w": 390,
+      "x": 6110,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalRecovery.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 10 Recovery / Desktop, light",
+      "w": 1440,
+      "x": 13680,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalRecoveryDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 10 Recovery / Desktop, dark",
+      "w": 1440,
+      "x": 13680,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalRecoveryMobile.dc.html": {
+      "h": 884,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 10 Recovery / Mobile, light",
+      "w": 390,
+      "x": 4230,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalRecoveryMobileDark.dc.html": {
+      "h": 884,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 10 Recovery / Mobile, dark",
+      "w": 390,
+      "x": 4230,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalReview.dc.html": {
+      "h": 999,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 12 Review and agree / Desktop, light",
+      "w": 1440,
+      "x": 16720,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalReviewDark.dc.html": {
+      "h": 999,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 12 Review and agree / Desktop, dark",
+      "w": 1440,
+      "x": 16720,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalReviewMobile.dc.html": {
+      "h": 1043,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 12 Review and agree / Mobile, light",
+      "w": 390,
+      "x": 5170,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalReviewMobileDark.dc.html": {
+      "h": 1043,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 12 Review and agree / Mobile, dark",
+      "w": 390,
+      "x": 5170,
+      "y": 11109
+    },
+    "accounts/screens/personal/PersonalType.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 01 Who is it for / Desktop, light",
+      "w": 1440,
+      "x": 0,
+      "y": 7708
+    },
+    "accounts/screens/personal/PersonalTypeDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 01 Who is it for / Desktop, dark",
+      "w": 1440,
+      "x": 0,
+      "y": 8827
+    },
+    "accounts/screens/personal/PersonalTypeMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 01 Who is it for / Mobile, light",
+      "w": 390,
+      "x": 0,
+      "y": 9946
+    },
+    "accounts/screens/personal/PersonalTypeMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 3 Personal account / 01 Who is it for / Mobile, dark",
+      "w": 390,
+      "x": 0,
+      "y": 11109
+    },
+    "accounts/screens/signin/SignInChooser.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 01 Choose an account / Desktop, light",
+      "w": 1440,
+      "x": 0,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInChooserDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 01 Choose an account / Desktop, dark",
+      "w": 1440,
+      "x": 0,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInChooserMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 01 Choose an account / Mobile, light",
+      "w": 390,
+      "x": 0,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInChooserMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 01 Choose an account / Mobile, dark",
+      "w": 390,
+      "x": 0,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInCode.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 05 Two-step code / Desktop, light",
+      "w": 1440,
+      "x": 6080,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInCodeDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 05 Two-step code / Desktop, dark",
+      "w": 1440,
+      "x": 6080,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInCodeMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 05 Two-step code / Mobile, light",
+      "w": 390,
+      "x": 1880,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInCodeMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 05 Two-step code / Mobile, dark",
+      "w": 390,
+      "x": 1880,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInDone.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 11 Signed in / Desktop, light",
+      "w": 1440,
+      "x": 15200,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInDoneDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 11 Signed in / Desktop, dark",
+      "w": 1440,
+      "x": 15200,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInDoneMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 11 Signed in / Mobile, light",
+      "w": 390,
+      "x": 4700,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInDoneMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 11 Signed in / Mobile, dark",
+      "w": 390,
+      "x": 4700,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInEmail.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 02 Email / Desktop, light",
+      "w": 1440,
+      "x": 1520,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInEmailDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 02 Email / Desktop, dark",
+      "w": 1440,
+      "x": 1520,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInEmailMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 02 Email / Mobile, light",
+      "w": 390,
+      "x": 470,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInEmailMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 02 Email / Mobile, dark",
+      "w": 390,
+      "x": 470,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInHelp.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 09 Other ways back / Desktop, light",
+      "w": 1440,
+      "x": 12160,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInHelpDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 09 Other ways back / Desktop, dark",
+      "w": 1440,
+      "x": 12160,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInHelpMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 09 Other ways back / Mobile, light",
+      "w": 390,
+      "x": 3760,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInHelpMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 09 Other ways back / Mobile, dark",
+      "w": 390,
+      "x": 3760,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInHelpsent.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 10 Request sent / Desktop, light",
+      "w": 1440,
+      "x": 13680,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInHelpsentDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 10 Request sent / Desktop, dark",
+      "w": 1440,
+      "x": 13680,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInHelpsentMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 10 Request sent / Mobile, light",
+      "w": 390,
+      "x": 4230,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInHelpsentMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 10 Request sent / Mobile, dark",
+      "w": 390,
+      "x": 4230,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInNewpass.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 08 New password / Desktop, light",
+      "w": 1440,
+      "x": 10640,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInNewpassDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 08 New password / Desktop, dark",
+      "w": 1440,
+      "x": 10640,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInNewpassMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 08 New password / Mobile, light",
+      "w": 390,
+      "x": 3290,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInNewpassMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 08 New password / Mobile, dark",
+      "w": 390,
+      "x": 3290,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInPasskey.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 03 Passkey / Desktop, light",
+      "w": 1440,
+      "x": 3040,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInPasskeyDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 03 Passkey / Desktop, dark",
+      "w": 1440,
+      "x": 3040,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInPasskeyMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 03 Passkey / Mobile, light",
+      "w": 390,
+      "x": 940,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInPasskeyMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 03 Passkey / Mobile, dark",
+      "w": 390,
+      "x": 940,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInPassword.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 04 Password / Desktop, light",
+      "w": 1440,
+      "x": 4560,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInPasswordDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 04 Password / Desktop, dark",
+      "w": 1440,
+      "x": 4560,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInPasswordMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 04 Password / Mobile, light",
+      "w": 390,
+      "x": 1410,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInPasswordMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 04 Password / Mobile, dark",
+      "w": 390,
+      "x": 1410,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInRcode.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 07 Recovery code / Desktop, light",
+      "w": 1440,
+      "x": 9120,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInRcodeDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 07 Recovery code / Desktop, dark",
+      "w": 1440,
+      "x": 9120,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInRcodeMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 07 Recovery code / Mobile, light",
+      "w": 390,
+      "x": 2820,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInRcodeMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 07 Recovery code / Mobile, dark",
+      "w": 390,
+      "x": 2820,
+      "y": 6224
+    },
+    "accounts/screens/signin/SignInRecover.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 06 Recovery / Desktop, light",
+      "w": 1440,
+      "x": 7600,
+      "y": 3220
+    },
+    "accounts/screens/signin/SignInRecoverDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 06 Recovery / Desktop, dark",
+      "w": 1440,
+      "x": 7600,
+      "y": 4240
+    },
+    "accounts/screens/signin/SignInRecoverMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 06 Recovery / Mobile, light",
+      "w": 390,
+      "x": 2350,
+      "y": 5260
+    },
+    "accounts/screens/signin/SignInRecoverMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 2 Sign in / 06 Recovery / Mobile, dark",
+      "w": 390,
+      "x": 2350,
+      "y": 6224
+    },
+    "brand/guide/Brand01Cover.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 01 Cover",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "brand/guide/Brand02Contents.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 02 Contents",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "brand/guide/Brand03Story.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 03 The story",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "brand/guide/Brand04Idea.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 04 The idea",
+      "w": 1280,
+      "x": 4080,
+      "y": 0
+    },
+    "brand/guide/Brand05Platform.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 05 Brand platform",
+      "w": 1280,
+      "x": 5440,
+      "y": 0
+    },
+    "brand/guide/Brand06LogoMeaning.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 06 What the logo means",
+      "w": 1280,
+      "x": 0,
+      "y": 840
+    },
+    "brand/guide/Brand07Construction.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 07 Construction",
+      "w": 1280,
+      "x": 1360,
+      "y": 840
+    },
+    "brand/guide/Brand08Versions.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 08 Logo versions",
+      "w": 1280,
+      "x": 2720,
+      "y": 840
+    },
+    "brand/guide/Brand09ClearSpace.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 09 Clear space and minimum size",
+      "w": 1280,
+      "x": 4080,
+      "y": 840
+    },
+    "brand/guide/Brand10ColourVersions.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 10 Logo colour",
+      "w": 1280,
+      "x": 5440,
+      "y": 840
+    },
+    "brand/guide/Brand11Misuse.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 11 Misuse",
+      "w": 1280,
+      "x": 0,
+      "y": 1680
+    },
+    "brand/guide/Brand12Palette.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 12 Colour palette",
+      "w": 1280,
+      "x": 1360,
+      "y": 1680
+    },
+    "brand/guide/Brand13TextContrast.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 13 Colour for text",
+      "w": 1280,
+      "x": 2720,
+      "y": 1680
+    },
+    "brand/guide/Brand14Typography.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 14 Typography",
+      "w": 1280,
+      "x": 4080,
+      "y": 1680
+    },
+    "brand/guide/Brand15ProductIcons.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 15 Product icons",
+      "w": 1280,
+      "x": 5440,
+      "y": 1680
+    },
+    "brand/guide/Brand16Naming.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 16 Naming",
+      "w": 1280,
+      "x": 0,
+      "y": 2520
+    },
+    "brand/guide/Brand17Voice.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 17 Voice",
+      "w": 1280,
+      "x": 1360,
+      "y": 2520
+    },
+    "brand/guide/Brand18InUse.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 18 In use",
+      "w": 1280,
+      "x": 2720,
+      "y": 2520
+    },
+    "brand/guide/Brand19Closing.dc.html": {
+      "h": 720,
+      "page": "brand",
+      "title": "Brand / 19 Closing",
+      "w": 1280,
+      "x": 4080,
+      "y": 2520
+    },
+    "components/Components.dc.html": {
+      "h": 1100,
+      "page": "components",
+      "title": "Components and patterns / Components",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "components/Patterns.dc.html": {
+      "h": 1100,
+      "page": "components",
+      "title": "Components and patterns / Experience patterns",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "components/States.dc.html": {
+      "h": 1100,
+      "page": "components",
+      "title": "Components and patterns / States and feedback",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "decisions/Decisions.dc.html": {
+      "h": 1100,
+      "page": "decisions",
+      "title": "Decisions / Decisions, tested",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "foundations/Charts.dc.html": {
+      "h": 1100,
+      "page": "foundations",
+      "title": "Foundations / Data visualisation",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "foundations/Color.dc.html": {
+      "h": 1420,
+      "page": "foundations",
+      "title": "Foundations / Color",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "foundations/Icons.dc.html": {
+      "h": 1100,
+      "page": "foundations",
+      "title": "Foundations / Icons, app icons and mark",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "foundations/ShapeDepth.dc.html": {
+      "h": 1100,
+      "page": "foundations",
+      "title": "Foundations / Space, shape, depth and motion",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "foundations/Typography.dc.html": {
+      "h": 1500,
+      "page": "foundations",
+      "title": "Foundations / Typography",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "products/drive/DrivePhone.dc.html": {
+      "h": 844,
+      "page": "drive",
+      "title": "Drive / 01 Core views / My files / Phone, light",
+      "w": 390,
+      "x": 5248,
+      "y": 0
+    },
+    "products/home/HomePhoneDark.dc.html": {
+      "h": 844,
+      "page": "home",
+      "title": "Home / 01 Core views / Today / Phone, dark",
+      "w": 390,
+      "x": 5718,
+      "y": 0
+    },
+    "products/mail/MailWeb.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "mail",
+      "title": "Mail / 01 Core views / Inbox / Web, light",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "website/About.dc.html": {
+      "expand": "fill",
+      "h": 2300,
+      "is_interactive": true,
+      "page": "website",
+      "title": "Website / About",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "website/Careers.dc.html": {
+      "expand": "fill",
+      "h": 2200,
+      "is_interactive": true,
+      "page": "website",
+      "title": "Website / Careers",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "website/Landing.dc.html": {
+      "expand": "fill",
+      "h": 5000,
+      "is_interactive": true,
+      "page": "website",
+      "title": "Website / Home page, web",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "website/SectionPatterns.dc.html": {
+      "h": 1600,
+      "is_interactive": true,
+      "page": "website",
+      "title": "Website / Section patterns",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "website/WebsiteSystem.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "page": "website",
+      "title": "Website / Type, layout and scroll motion",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
     },
     "accounts/states/FeedbackStates.dc.html": {
       "h": 5320,
@@ -1899,6 +2022,828 @@
       "y": 29218
     }
   },
+  "createdOnFiles": {
+    "at": "2026-11-11T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "overview",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "home-guide",
+    "home-s1",
+    "home-s2",
+    "home-s3",
+    "home-s4",
+    "home-s5",
+    "home-s6",
+    "mail-guide",
+    "mail-s1",
+    "mail-s2",
+    "mail-s3",
+    "mail-s4",
+    "mail-s5",
+    "mail-s6",
+    "calendar-guide",
+    "calendar-s1",
+    "calendar-s2",
+    "calendar-s3",
+    "calendar-s4",
+    "calendar-s5",
+    "calendar-s6",
+    "drive-guide",
+    "drive-s1",
+    "drive-s2",
+    "drive-s3",
+    "drive-s4",
+    "drive-s5",
+    "drive-s6",
+    "docs-guide",
+    "docs-s1",
+    "docs-s2",
+    "docs-s3",
+    "docs-s4",
+    "docs-s5",
+    "docs-s6",
+    "sheets-guide",
+    "sheets-s1",
+    "sheets-s2",
+    "sheets-s3",
+    "sheets-s4",
+    "sheets-s5",
+    "sheets-s6",
+    "slides-guide",
+    "slides-s1",
+    "slides-s2",
+    "slides-s3",
+    "slides-s4",
+    "slides-s5",
+    "slides-s6",
+    "chat-guide",
+    "chat-s1",
+    "chat-s2",
+    "chat-s3",
+    "chat-s4",
+    "chat-s5",
+    "chat-s6",
+    "meet-guide",
+    "meet-s1",
+    "meet-s2",
+    "meet-s3",
+    "meet-s4",
+    "meet-s5",
+    "meet-s6",
+    "admin-guide",
+    "admin-s1",
+    "admin-s2",
+    "admin-s3",
+    "admin-s4",
+    "admin-s5",
+    "admin-s6",
+    "overview-organisation",
+    "accounts-s0",
+    "accounts-guide",
+    "brand-title",
+    "brand-kit",
+    "accounts-proto",
+    "accounts-signin",
+    "accounts-personal",
+    "accounts-business",
+    "accounts-admin"
+  ],
+  "notes": {
+    "accounts-admin": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "accounts",
+      "text": "Onboarding · 5 Business: first sign-in to Admin",
+      "w": 240,
+      "x": 0,
+      "y": 21100
+    },
+    "accounts-business": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "accounts",
+      "text": "Onboarding · 4 Business sign-up",
+      "w": 240,
+      "x": 0,
+      "y": 12472
+    },
+    "accounts-guide": {
+      "fill": "blue",
+      "page": "accounts",
+      "size": 40,
+      "text": "How this page is organised\n\n1 Clickable prototype: press Play. Every button, field and choice works. Use the moon for dark mode and the eye button to blur personal details while sharing your screen. The dark bar jumps between Sign in, Personal and Business.\n\n2 Every screen, four ways: desktop light, desktop dark, mobile light, mobile dark.\n\n5 Business: after checkout the admin signs in to Admin (password, phone code), accepts a plain-language notice about admin-managed accounts, and is offered a passkey. Admin, domain verification and mail setup move to the Onboarding collection.\n\n6 Feedback states: nine patterns (input states, field message, banner, toast, connection bar, busy button, countdown, dialog, full page), the backend code map, and every full-page state four ways. In the prototype, press States on the dark bar to go offline, slow the network, fail a step, end the session or open any full-page state. Hints under fields show test values, like nobody@example.com or the password wrong.\n\nPrivacy by design: the progress card never shows what you typed, and the review screen hides birthday and recovery details until you choose Show.",
+      "w": 1400,
+      "x": 1520,
+      "y": 0
+    },
+    "accounts-personal": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "accounts",
+      "text": "Onboarding · 3 Personal account",
+      "w": 240,
+      "x": 0,
+      "y": 7388
+    },
+    "accounts-proto": {
+      "kind": "title1",
+      "maxW": 7000,
+      "page": "accounts",
+      "text": "Onboarding · 1 Clickable prototype",
+      "w": 240,
+      "x": 0,
+      "y": 1440
+    },
+    "accounts-s0": {
+      "kind": "title1",
+      "maxW": 4400,
+      "page": "accounts",
+      "text": "Onboarding · Daylight brief",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "accounts-signin": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "accounts",
+      "text": "Onboarding · 2 Sign in",
+      "w": 240,
+      "x": 0,
+      "y": 2900
+    },
+    "admin-guide": {
+      "fill": "blue",
+      "page": "admin",
+      "size": 40,
+      "text": "Admin: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Admin / Section / Screen / Platform, theme\nFile path: products/admin/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "admin-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "admin",
+      "text": "Admin · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "admin-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "admin",
+      "text": "Admin · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "admin-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "admin",
+      "text": "Admin · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "admin-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "admin",
+      "text": "Admin · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "admin-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "admin",
+      "text": "Admin · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "admin-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "admin",
+      "text": "Admin · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "brand-kit": {
+      "fill": "blue",
+      "page": "brand",
+      "size": 24,
+      "text": "The approved logo collection\n\nOne indigo, four lights. These 19 boards are the brand guidelines, page for page.\n\nFiles: Yahel-Brand-Guidelines.pdf and Yahel-Brand-Kit.zip (SVG and PNG lockups, mark, app icon, product icons) were delivered in the chat.\n\nEarlier logo rounds have been removed.",
+      "w": 520,
+      "x": 6880,
+      "y": 0
+    },
+    "brand-title": {
+      "kind": "title1",
+      "maxW": 6720,
+      "page": "brand",
+      "text": "Yahel brand guidelines · v1.0",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "calendar-guide": {
+      "fill": "blue",
+      "page": "calendar",
+      "size": 40,
+      "text": "Calendar: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Calendar / Section / Screen / Platform, theme\nFile path: products/calendar/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "calendar-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "calendar",
+      "text": "Calendar · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "calendar-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "calendar",
+      "text": "Calendar · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "calendar-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "calendar",
+      "text": "Calendar · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "calendar-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "calendar",
+      "text": "Calendar · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "calendar-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "calendar",
+      "text": "Calendar · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "calendar-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "calendar",
+      "text": "Calendar · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "chat-guide": {
+      "fill": "blue",
+      "page": "chat",
+      "size": 40,
+      "text": "Chat: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Chat / Section / Screen / Platform, theme\nFile path: products/chat/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "chat-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "chat",
+      "text": "Chat · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "chat-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "chat",
+      "text": "Chat · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "chat-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "chat",
+      "text": "Chat · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "chat-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "chat",
+      "text": "Chat · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "chat-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "chat",
+      "text": "Chat · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "chat-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "chat",
+      "text": "Chat · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "docs-guide": {
+      "fill": "blue",
+      "page": "docs",
+      "size": 40,
+      "text": "Docs: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Docs / Section / Screen / Platform, theme\nFile path: products/docs/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "docs-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "docs",
+      "text": "Docs · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "docs-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "docs",
+      "text": "Docs · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "docs-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "docs",
+      "text": "Docs · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "docs-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "docs",
+      "text": "Docs · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "docs-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "docs",
+      "text": "Docs · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "docs-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "docs",
+      "text": "Docs · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "drive-guide": {
+      "fill": "blue",
+      "page": "drive",
+      "size": 40,
+      "text": "Drive: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Drive / Section / Screen / Platform, theme\nFile path: products/drive/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "drive-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "drive",
+      "text": "Drive · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "drive-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "drive",
+      "text": "Drive · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "drive-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "drive",
+      "text": "Drive · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "drive-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "drive",
+      "text": "Drive · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "drive-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "drive",
+      "text": "Drive · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "drive-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "drive",
+      "text": "Drive · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "home-guide": {
+      "fill": "blue",
+      "page": "home",
+      "size": 40,
+      "text": "Home: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Home / Section / Screen / Platform, theme\nFile path: products/home/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "home-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "home",
+      "text": "Home · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "home-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "home",
+      "text": "Home · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "home-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "home",
+      "text": "Home · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "home-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "home",
+      "text": "Home · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "home-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "home",
+      "text": "Home · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "home-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "home",
+      "text": "Home · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "mail-guide": {
+      "fill": "blue",
+      "page": "mail",
+      "size": 40,
+      "text": "Mail: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Mail / Section / Screen / Platform, theme\nFile path: products/mail/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "mail-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "mail",
+      "text": "Mail · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "mail-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "mail",
+      "text": "Mail · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "mail-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "mail",
+      "text": "Mail · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "mail-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "mail",
+      "text": "Mail · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "mail-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "mail",
+      "text": "Mail · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "mail-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "mail",
+      "text": "Mail · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "meet-guide": {
+      "fill": "blue",
+      "page": "meet",
+      "size": 40,
+      "text": "Meet: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Meet / Section / Screen / Platform, theme\nFile path: products/meet/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "meet-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "meet",
+      "text": "Meet · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "meet-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "meet",
+      "text": "Meet · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "meet-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "meet",
+      "text": "Meet · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "meet-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "meet",
+      "text": "Meet · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "meet-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "meet",
+      "text": "Meet · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "meet-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "meet",
+      "text": "Meet · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "overview-organisation": {
+      "fill": "orange",
+      "page": "overview",
+      "size": 40,
+      "text": "How this file is organised\n\nPages 1 to 4 are the shared system: brand and logo, foundations, components and patterns, sign-in and onboarding. Every app builds only from these.\n\nPages 5 to 14 are one page per app. Each app page has the same six sections as rows and the same six platform and theme columns, so any screen is found the same way in every app.\n\nNames: App / Section / Screen / Platform, theme. Files live under products/<app>/<section>/.\n\nScale: one canvas holds at most 512 files. When an app grows past about 150 screens it moves to its own canvas that uses this system, and its page here keeps a link to it.",
+      "w": 1100,
+      "x": 1520,
+      "y": 0
+    },
+    "sheets-guide": {
+      "fill": "blue",
+      "page": "sheets",
+      "size": 40,
+      "text": "Sheets: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Sheets / Section / Screen / Platform, theme\nFile path: products/sheets/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "sheets-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "sheets",
+      "text": "Sheets · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "sheets-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "sheets",
+      "text": "Sheets · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "sheets-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "sheets",
+      "text": "Sheets · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "sheets-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "sheets",
+      "text": "Sheets · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "sheets-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "sheets",
+      "text": "Sheets · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "sheets-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "sheets",
+      "text": "Sheets · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "slides-guide": {
+      "fill": "blue",
+      "page": "slides",
+      "size": 40,
+      "text": "Slides: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Slides / Section / Screen / Platform, theme\nFile path: products/slides/<section>/<Screen><Platform><Theme>.dc.html",
+      "w": 1400,
+      "x": 0,
+      "y": -2300
+    },
+    "slides-s1": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "slides",
+      "text": "Slides · 01 Core views",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "slides-s2": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "slides",
+      "text": "Slides · 02 Create and edit",
+      "w": 240,
+      "x": 0,
+      "y": 1380
+    },
+    "slides-s3": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "slides",
+      "text": "Slides · 03 Sharing and people",
+      "w": 240,
+      "x": 0,
+      "y": 3080
+    },
+    "slides-s4": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "slides",
+      "text": "Slides · 04 Search and filters",
+      "w": 240,
+      "x": 0,
+      "y": 4780
+    },
+    "slides-s5": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "slides",
+      "text": "Slides · 05 Settings",
+      "w": 240,
+      "x": 0,
+      "y": 6480
+    },
+    "slides-s6": {
+      "kind": "title1",
+      "maxW": 6108,
+      "page": "slides",
+      "text": "Slides · 06 Empty, loading and error states",
+      "w": 240,
+      "x": 0,
+      "y": 8180
+    },
+    "accounts-states": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "accounts",
+      "text": "Onboarding · 6 Feedback states",
+      "w": 240,
+      "x": 0,
+      "y": 25792
+    }
+  },
   "order": [
     "Main.dc.html",
     "foundations/Color.dc.html",
@@ -1917,7 +2862,27 @@
     "website/WebsiteSystem.dc.html",
     "website/About.dc.html",
     "website/Careers.dc.html",
+    "website/SectionPatterns.dc.html",
     "accounts/DaylightBrief.dc.html",
+    "brand/guide/Brand01Cover.dc.html",
+    "brand/guide/Brand02Contents.dc.html",
+    "brand/guide/Brand03Story.dc.html",
+    "brand/guide/Brand04Idea.dc.html",
+    "brand/guide/Brand05Platform.dc.html",
+    "brand/guide/Brand06LogoMeaning.dc.html",
+    "brand/guide/Brand07Construction.dc.html",
+    "brand/guide/Brand08Versions.dc.html",
+    "brand/guide/Brand09ClearSpace.dc.html",
+    "brand/guide/Brand10ColourVersions.dc.html",
+    "brand/guide/Brand11Misuse.dc.html",
+    "brand/guide/Brand12Palette.dc.html",
+    "brand/guide/Brand13TextContrast.dc.html",
+    "brand/guide/Brand14Typography.dc.html",
+    "brand/guide/Brand15ProductIcons.dc.html",
+    "brand/guide/Brand16Naming.dc.html",
+    "brand/guide/Brand17Voice.dc.html",
+    "brand/guide/Brand18InUse.dc.html",
+    "brand/guide/Brand19Closing.dc.html",
     "accounts/flow/Prototype.dc.html",
     "accounts/flow/PrototypeDark.dc.html",
     "accounts/flow/PrototypeSignIn.dc.html",
@@ -2131,79 +3096,75 @@
     "accounts/screens/states/StateErrorMobileDark.dc.html",
     "accounts/screens/states/StateMaintMobileDark.dc.html"
   ],
-  "notes": {
-    "accounts-admin": {
-      "kind": "title1",
-      "maxW": 8000,
-      "page": "accounts",
-      "text": "Onboarding · 5 Business: first sign-in to Admin",
-      "w": 240,
-      "x": 0,
-      "y": 21100
+  "pages": [
+    {
+      "id": "overview",
+      "name": "0 Overview"
     },
-    "accounts-business": {
-      "kind": "title1",
-      "maxW": 8000,
-      "page": "accounts",
-      "text": "Onboarding · 4 Business sign-up",
-      "w": 240,
-      "x": 0,
-      "y": 12472
+    {
+      "id": "brand",
+      "name": "1 Brand and logo"
     },
-    "accounts-guide": {
-      "fill": "blue",
-      "page": "accounts",
-      "size": 40,
-      "text": "How this page is organised\n\n1 Clickable prototype: press Play. Every button, field and choice works. Use the moon for dark mode and the eye button to blur personal details while sharing your screen. The dark bar jumps between Sign in, Personal and Business.\n\n2 Every screen, four ways: desktop light, desktop dark, mobile light, mobile dark.\n\n5 Business: after checkout the admin signs in to Admin (password, phone code), accepts a plain-language notice about admin-managed accounts, and is offered a passkey. Admin, domain verification and mail setup move to the Onboarding collection.\n\n6 Feedback states: nine patterns (input states, field message, banner, toast, connection bar, busy button, countdown, dialog, full page), the backend code map, and every full-page state four ways. In the prototype, press States on the dark bar to go offline, slow the network, fail a step, end the session or open any full-page state. Hints under fields show test values, like nobody@example.com or the password wrong.\n\nPrivacy by design: the progress card never shows what you typed, and the review screen hides birthday and recovery details until you choose Show.",
-      "w": 1400,
-      "x": 1520,
-      "y": 0
+    {
+      "id": "foundations",
+      "name": "2 Foundations"
     },
-    "accounts-personal": {
-      "kind": "title1",
-      "maxW": 8000,
-      "page": "accounts",
-      "text": "Onboarding · 3 Personal account",
-      "w": 240,
-      "x": 0,
-      "y": 7388
+    {
+      "id": "components",
+      "name": "3 Components and patterns"
     },
-    "accounts-proto": {
-      "kind": "title1",
-      "maxW": 7000,
-      "page": "accounts",
-      "text": "Onboarding · 1 Clickable prototype",
-      "w": 240,
-      "x": 0,
-      "y": 1440
+    {
+      "id": "accounts",
+      "name": "4 Sign-in and onboarding"
     },
-    "accounts-s0": {
-      "kind": "title1",
-      "maxW": 4400,
-      "page": "accounts",
-      "text": "Onboarding · Daylight brief",
-      "w": 240,
-      "x": 0,
-      "y": -320
+    {
+      "id": "home",
+      "name": "5 App · Home"
     },
-    "accounts-signin": {
-      "kind": "title1",
-      "maxW": 8000,
-      "page": "accounts",
-      "text": "Onboarding · 2 Sign in",
-      "w": 240,
-      "x": 0,
-      "y": 2900
+    {
+      "id": "mail",
+      "name": "6 App · Mail"
     },
-    "accounts-states": {
-      "kind": "title1",
-      "maxW": 8000,
-      "page": "accounts",
-      "text": "Onboarding · 6 Feedback states",
-      "w": 240,
-      "x": 0,
-      "y": 25792
+    {
+      "id": "calendar",
+      "name": "7 App · Calendar"
+    },
+    {
+      "id": "drive",
+      "name": "8 App · Drive"
+    },
+    {
+      "id": "docs",
+      "name": "9 App · Docs"
+    },
+    {
+      "id": "sheets",
+      "name": "10 App · Sheets"
+    },
+    {
+      "id": "slides",
+      "name": "11 App · Slides"
+    },
+    {
+      "id": "chat",
+      "name": "12 App · Chat"
+    },
+    {
+      "id": "meet",
+      "name": "13 App · Meet"
+    },
+    {
+      "id": "admin",
+      "name": "14 App · Admin"
+    },
+    {
+      "id": "website",
+      "name": "15 Website"
+    },
+    {
+      "id": "decisions",
+      "name": "16 Decisions"
     }
-  },
-  "designSystems": []
+  ],
+  "title": "Yahel Design System"
 }

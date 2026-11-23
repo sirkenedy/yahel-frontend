@@ -8,103 +8,20 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#0064E0}a:hover{color:#004FB3}
+a{color:#2C38C4}a:hover{color:#141846}
 </style>
 </helmet>
-<div style="width: 1440px; height: 1100px; box-sizing: border-box; padding: 56px 72px; background: #FFFFFF; color: #0B0B0D; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; display: flex; flex-direction: column; gap: 32px">
-
-<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
-<div style="display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0064E0">02 Typography</div>
-<h1 style="margin: 0; font-size: 48px; line-height: 52px; font-weight: 700; letter-spacing: -0.025em">Eleven roles, two size classes</h1>
-</div>
-<p style="margin: 0; font-size: 17px; line-height: 24px; color: #4E4F59; max-width: 560px">Roles follow the iOS text styles so native and web share one vocabulary. Touch sizes match iOS at the default Dynamic Type setting. Pointer sizes are denser for desktop work.</p>
-</div>
-
-<div style="display: flex; gap: 32px; flex-grow: 1; min-height: 0">
-
-<div style="width: 400px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px">
-<div style="box-sizing: border-box; padding: 28px 32px; border-radius: 28px; background: #F3F4F8; display: flex; flex-direction: column; gap: 16px">
-<div style="font-size: 152px; line-height: 150px; font-weight: 700; letter-spacing: -0.04em">Aa</div>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<div style="font-size: 20px; font-weight: 600; letter-spacing: -0.01em">System first</div>
-<div style="font-size: 15px; line-height: 21px; color: #4E4F59">San Francisco on Apple platforms, where the OS supplies it. Inter everywhere else, chosen for near-identical proportions. No licensed font files ship with the product.</div>
-</div>
-<div style="font-size: 12px; line-height: 18px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #4E4F59; padding: 12px 14px; border-radius: 12px; background: #FFFFFF">-apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif</div>
-</div>
-
-<div style="box-sizing: border-box; padding: 24px 32px; border-radius: 28px; background: #F3F4F8; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
-<div style="font-size: 13px; font-weight: 600; color: #4E4F59">Weights</div>
-<div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 24px; font-weight: 400">Regular</div><div style="font-size: 13px; color: #6A6C77">400, body</div></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 24px; font-weight: 500">Medium</div><div style="font-size: 13px; color: #6A6C77">500, labels</div></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 24px; font-weight: 600">Semibold</div><div style="font-size: 13px; color: #6A6C77">600, emphasis</div></div>
-<div style="display: flex; justify-content: space-between; align-items: baseline"><div style="font-size: 24px; font-weight: 700">Bold</div><div style="font-size: 13px; color: #6A6C77">700, titles</div></div>
-<div style="font-size: 13px; line-height: 18px; color: #6A6C77; margin-top: auto">Monospace for code, IDs and tabular data: SF Mono, then the platform's default.</div>
-</div>
-</div>
-
-<div style="flex: 1 1 0; min-width: 0; box-sizing: border-box; border-radius: 28px; border: 1px solid rgba(11,11,13,0.10); padding: 12px 32px; display: flex; flex-direction: column">
-<div style="display: flex; align-items: center; gap: 24px; padding: 12px 0; border-bottom: 1px solid rgba(11,11,13,0.10); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6A6C77">
-<div style="flex: 1 1 0">Role, shown at touch size</div>
-<div style="width: 96px; text-align: right">Touch</div>
-<div style="width: 96px; text-align: right">Pointer</div>
-<div style="width: 88px; text-align: right">Weight</div>
-</div>
-<sc-for list="{{roles}}" as="r" hint-placeholder-count="11">
-<div style="display: flex; align-items: center; gap: 24px; flex: 1 1 0; border-bottom: 1px solid {{r.rule}}">
-<div style="flex: 1 1 0; min-width: 0; font-size: {{r.size}}; line-height: {{r.line}}; font-weight: {{r.weight}}; letter-spacing: {{r.track}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</div>
-<div style="width: 96px; text-align: right; font-size: 13px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #4E4F59">{{r.touch}}</div>
-<div style="width: 96px; text-align: right; font-size: 13px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #4E4F59">{{r.pointer}}</div>
-<div style="width: 88px; text-align: right; font-size: 13px; color: #6A6C77">{{r.weightName}}</div>
-</div>
-</sc-for>
-</div>
-
-</div>
-
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
-<div style="border-top: 1px solid rgba(11,11,13,0.14); padding-top: 16px; display: flex; flex-direction: column; gap: 6px">
-<div style="font-size: 17px; font-weight: 600">Scales with the reader</div>
-<div style="font-size: 15px; line-height: 21px; color: #4E4F59">Sizes are tokens in rem. Dynamic Type on iOS and browser zoom on web resize every role together, and layouts reflow.</div>
-</div>
-<div style="border-top: 1px solid rgba(11,11,13,0.14); padding-top: 16px; display: flex; flex-direction: column; gap: 6px">
-<div style="font-size: 17px; font-weight: 600">Tracking tightens as size grows</div>
-<div style="font-size: 15px; line-height: 21px; color: #4E4F59">Titles from 20 px up tighten slightly. Body stays at zero. All-caps labels open up. Each role carries its own value.</div>
-</div>
-<div style="border-top: 1px solid rgba(11,11,13,0.14); padding-top: 16px; display: flex; flex-direction: column; gap: 6px">
-<div style="font-size: 17px; font-weight: 600">Hierarchy by weight, then size</div>
-<div style="font-size: 15px; line-height: 21px; color: #4E4F59">Headline and Body share a size and differ by weight. Colour is the last tool for emphasis, never the first.</div>
-</div>
-</div>
-
+<div style="width: 1440px; min-height: 1500px; box-sizing: border-box; padding: 64px 72px; background: #F6F5F1; color: #0D0F1A; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px"><div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #2C38C4">02 · Typography</span><h1 style="margin: 0; font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.035em">Bricolage speaks. Inter works.</h1></div><p style="margin: 0; max-width: 560px; font-size: 17px; line-height: 1.55; color: #3A3D4F">Two families. Bricolage Grotesque gives headlines a warm, human voice, tightly set. Inter carries everything you read and type. No other fonts, no italics for emphasis, sentence case everywhere.</p></div><div style="display: flex; gap: 24px"><div style="flex: 1 1 0; padding: 36px; border-radius: 28px; background: #141846; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 280px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #C9D5FF">Display · Bricolage Grotesque</span><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 150px; line-height: 0.9; font-weight: 700; letter-spacing: -0.05em">Aa</span><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; color: #C9D5FF">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ₦</span></div><div style="flex: 1 1 0; padding: 36px; border-radius: 28px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 280px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #2C38C4">Interface · Inter</span><span style="font-size: 150px; line-height: 0.9; font-weight: 600; letter-spacing: -0.04em">Aa</span><span style="font-size: 20px; font-weight: 500; color: #3A3D4F">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ₦</span></div></div><div style="border-radius: 28px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); padding: 8px 32px"><div style="display: flex; align-items: center; gap: 32px; padding: 22px 0; border-top: 0"><span style="width: 120px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #5B5E6B">Display</span><span style="flex: 1 1 0; min-width: 0; font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -0.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Your own light.</span><span style="width: 360px; flex-shrink: 0; font-size: 13px; line-height: 19px; color: #5B5E6B; text-align: right">Bricolage Grotesque 700 · 76/76 · −3.5% · website heroes, brand moments</span></div><div style="display: flex; align-items: center; gap: 32px; padding: 22px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="width: 120px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #5B5E6B">Headline</span><span style="flex: 1 1 0; min-width: 0; font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 46px; line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pick your address.</span><span style="width: 360px; flex-shrink: 0; font-size: 13px; line-height: 19px; color: #5B5E6B; text-align: right">Bricolage Grotesque 700 · 46/48 · −3% · one per screen (34 on phones)</span></div><div style="display: flex; align-items: center; gap: 32px; padding: 22px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="width: 120px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #5B5E6B">Title</span><span style="flex: 1 1 0; min-width: 0; font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Your workspace</span><span style="width: 360px; flex-shrink: 0; font-size: 13px; line-height: 19px; color: #5B5E6B; text-align: right">Bricolage Grotesque 700 · 24/29 · −2% · cards, sections, dialogs</span></div><div style="display: flex; align-items: center; gap: 32px; padding: 22px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="width: 120px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #5B5E6B">Body large</span><span style="flex: 1 1 0; min-width: 0; font-family: 'Inter', sans-serif; font-size: 17px; line-height: 1.55; font-weight: 400; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">It’s your email and how you sign in.</span><span style="width: 360px; flex-shrink: 0; font-size: 13px; line-height: 19px; color: #5B5E6B; text-align: right">Inter 400 · 17/26 · intros under a headline, form inputs</span></div><div style="display: flex; align-items: center; gap: 32px; padding: 22px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="width: 120px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #5B5E6B">Body</span><span style="flex: 1 1 0; min-width: 0; font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.5; font-weight: 400; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Each person gets an address and signs in with a passkey.</span><span style="width: 360px; flex-shrink: 0; font-size: 13px; line-height: 19px; color: #5B5E6B; text-align: right">Inter 400 · 15/22 · default reading text</span></div><div style="display: flex; align-items: center; gap: 32px; padding: 22px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="width: 120px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #5B5E6B">Label</span><span style="flex: 1 1 0; min-width: 0; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Business name</span><span style="width: 360px; flex-shrink: 0; font-size: 13px; line-height: 19px; color: #5B5E6B; text-align: right">Inter 600 · 14/20 · field labels, buttons at 16</span></div><div style="display: flex; align-items: center; gap: 32px; padding: 22px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="width: 120px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #5B5E6B">Caption</span><span style="flex: 1 1 0; min-width: 0; font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.45; font-weight: 500; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">About 90 sec left</span><span style="width: 360px; flex-shrink: 0; font-size: 13px; line-height: 19px; color: #5B5E6B; text-align: right">Inter 500 · 13/19 · hints, meta, help text</span></div><div style="display: flex; align-items: center; gap: 32px; padding: 22px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="width: 120px; flex-shrink: 0; font-size: 13px; font-weight: 600; color: #5B5E6B">Overline</span><span style="flex: 1 1 0; min-width: 0; font-family: 'Inter', sans-serif; font-size: 12px; line-height: 1.3; font-weight: 700; letter-spacing: 0.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">YOUR ACCOUNT</span><span style="width: 360px; flex-shrink: 0; font-size: 13px; line-height: 19px; color: #5B5E6B; text-align: right">Inter 700 · 12/16 · +10% · uppercase · section labels</span></div></div><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px"><div style="padding: 22px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 8px"><span style="font-size: 16px; font-weight: 700">One headline per screen</span><span style="font-size: 14px; line-height: 21px; color: #5B5E6B">It asks or tells one thing and ends with a full stop or question mark.</span></div><div style="padding: 22px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 8px"><span style="font-size: 16px; font-weight: 700">Tight display, open body</span><span style="font-size: 14px; line-height: 21px; color: #5B5E6B">Headlines are set tight; body text keeps 1.5 line height for easy reading.</span></div><div style="padding: 22px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 8px"><span style="font-size: 16px; font-weight: 700">Numbers in Inter</span><span style="font-size: 14px; line-height: 21px; color: #5B5E6B">Prices, codes and counts use Inter so ₦5,000 and 4 8 2 9 line up clearly.</span></div><div style="padding: 22px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 8px"><span style="font-size: 16px; font-weight: 700">Sentence case</span><span style="font-size: 14px; line-height: 21px; color: #5B5E6B">Never Title Case. Uppercase only for overlines, with wide tracking.</span></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
 class Component extends DCLogic {
 renderVals() {
-const rows = [
-['Large Title', 34, 41, 700, 'Bold', '28 / 34', '-0.022em'],
-['Title 1', 28, 34, 700, 'Bold', '22 / 28', '-0.02em'],
-['Title 2', 22, 28, 700, 'Bold', '18 / 24', '-0.015em'],
-['Title 3', 20, 25, 600, 'Semibold', '16 / 22', '-0.012em'],
-['Headline', 17, 22, 600, 'Semibold', '14 / 20', '-0.005em'],
-['Body', 17, 22, 400, 'Regular', '14 / 20', '0'],
-['Callout', 16, 21, 400, 'Regular', '13 / 18', '0'],
-['Subhead', 15, 20, 400, 'Regular', '13 / 18', '0'],
-['Footnote', 13, 18, 400, 'Regular', '12 / 16', '0'],
-['Caption 1', 12, 16, 400, 'Regular', '11 / 14', '0'],
-['Caption 2', 11, 13, 500, 'Medium', '11 / 14', '0.005em']
-];
-return {
-roles: rows.map((r, i) => ({
-name: r[0], size: r[1] + 'px', line: r[2] + 'px', weight: r[3], weightName: r[4],
-touch: r[1] + ' / ' + r[2], pointer: r[5], track: r[6],
-rule: i === rows.length - 1 ? 'transparent' : 'rgba(11,11,13,0.08)'
-}))
-};
+return {};
 }
 }
 </script>
