@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Business · Confirm with your bank</title>
+<title>Payment partner · Bank code</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -32,7 +32,13 @@ body{margin:0}
 [data-btnspin]{border-color:color-mix(in srgb,var(--on-accent) 30%,transparent)!important;border-top-color:var(--on-accent)!important}
 [data-cta][aria-busy="true"]{cursor:progress;filter:none!important;transform:none!important}
 [data-resend][aria-disabled="true"]{color:var(--mute)!important;cursor:default}
+[data-card][aria-checked="true"]{background:var(--sel)!important;box-shadow:inset 0 0 0 2px var(--accent)!important}[data-card][aria-checked="true"] [data-dot]{border:7px solid var(--accent)!important;background:var(--surface)}
 [data-simmenu] button:hover{background:rgba(255,255,255,0.10)!important}
+[data-menurow]{transition:background-color 140ms ease}[data-menurow]:hover,[data-menurow]:focus-visible{background:var(--sel)!important}
+[data-acctmenu]{top:52px!important;animation:ymenu 220ms cubic-bezier(0.2,0.9,0.3,1) both;transform-origin:top right}@keyframes ymenu{from{opacity:0;transform:translateY(-6px) scale(0.97)}to{opacity:1;transform:none}}
+[data-dim="true"]{opacity:0.45;filter:grayscale(0.4)}
+[data-avatar]{transition:box-shadow 160ms ease}[data-avatarbtn]:hover [data-avatar]{box-shadow:0 0 0 3px var(--tint)}[data-avatarbtn][aria-expanded="true"] [data-avatar]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}[data-avatarbtn]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:560px){[data-acctmenu]{position:fixed!important;left:12px!important;right:12px!important;top:76px!important;width:auto!important}}
 @media (max-width:560px){[data-dialog] [data-cta],[data-dialog] [data-ghost]{flex:1 1 100%;white-space:nowrap}[data-protobar]>span{display:none}[data-protobar]{gap:3px!important}[data-protobar] button{padding:0 9px!important}[data-netbar]{justify-content:flex-start!important}}
 [data-root]{transition:background-color 320ms cubic-bezier(0.2,0,0,1),color 320ms cubic-bezier(0.2,0,0,1)}
 [data-in]{animation:yin 480ms cubic-bezier(0.2,0,0,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
@@ -93,7 +99,7 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 [data-ddopt][aria-selected="false"] [data-ck]{visibility:hidden}
 [data-private="true"] [data-dd][data-sensitive][aria-expanded="false"]:not(:focus) [data-ddval]{filter:blur(7px)}
 [data-solo="true"] [data-col]{max-width:540px!important}
-[data-screen]>[data-in]:focus-within,[data-cobody]>*:focus-within{position:relative;z-index:6}
+[data-screen]>[data-in]:has([data-ddpanel]),[data-cobody]>*:has([data-ddpanel]),[data-dbody]>*:has([data-ddpanel]){position:relative;z-index:42}
 [data-root]{--glow:rgba(111,134,247,0.22);--ring-1:rgba(44,56,196,0.10);--ring-2:rgba(111,134,247,0.22);--ring-3:rgba(111,134,247,0.38);--ring-4:rgba(44,56,196,0.55)}[data-root][data-theme="dark"]{--glow:rgba(124,144,250,0.30);--ring-1:rgba(201,213,255,0.10);--ring-2:rgba(201,213,255,0.20);--ring-3:rgba(124,144,250,0.40);--ring-4:rgba(201,213,255,0.60)}
 [data-moment] [data-mk]{animation:ymk 900ms cubic-bezier(0.2,0.9,0.2,1) both}
 [data-moment] [data-ring]{animation:yring 1200ms cubic-bezier(0.2,0.9,0.2,1) both;animation-delay:calc(300ms + (3 - var(--d))*110ms)}
@@ -189,6 +195,7 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 
 
 
+
 <section data-screen="" aria-labelledby="h-b-cardotp" style="display: flex; flex-direction: column; gap: 26px">
 
 <div data-in="" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--mute)"><span style="font-weight: 600; color: var(--soft)">06 / 06 · Checkout</span><span aria-hidden="true" style="display: flex; gap: 4px"><span style="width: 18px; height: 4px; border-radius: 999px; background: var(--accent)"></span><span style="width: 18px; height: 4px; border-radius: 999px; background: var(--accent)"></span><span style="width: 18px; height: 4px; border-radius: 999px; background: var(--accent)"></span><span style="width: 18px; height: 4px; border-radius: 999px; background: var(--accent)"></span><span style="width: 18px; height: 4px; border-radius: 999px; background: var(--accent)"></span><span style="width: 18px; height: 4px; border-radius: 999px; background: var(--accent)"></span></span></div>
@@ -208,6 +215,8 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 
 <div data-in="" style="--i: 4; display: flex; flex-wrap: wrap; gap: 0 24px"><button type="button" data-link="" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--link); cursor: pointer">Send a new code</button><button type="button" data-link="" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--link); cursor: pointer">Use a different card</button></div>
 </section>
+
+
 
 
 

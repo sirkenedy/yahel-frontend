@@ -79,322 +79,290 @@
     "accounts/screens/admin/AdminAddpasskey.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Desktop, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 09 Add a passkey / Desktop, light",
       "w": 1440,
-      "x": 6080,
-      "y": 21420
+      "x": 12160,
+      "y": 18216
     },
     "accounts/screens/admin/AdminAddpasskeyDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Desktop, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 09 Add a passkey / Desktop, dark",
       "w": 1440,
-      "x": 6080,
-      "y": 22440
+      "x": 12160,
+      "y": 19551
     },
     "accounts/screens/admin/AdminAddpasskeyMobile.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 09 Add a passkey / Mobile, light",
       "w": 390,
-      "x": 1880,
-      "y": 23460
+      "x": 3760,
+      "y": 20886
     },
     "accounts/screens/admin/AdminAddpasskeyMobileDark.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 05 Add a passkey / Mobile, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 09 Add a passkey / Mobile, dark",
       "w": 390,
-      "x": 1880,
-      "y": 24526
+      "x": 3760,
+      "y": 22977
     },
     "accounts/screens/admin/AdminCode.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Desktop, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 02 Code / Desktop, light",
       "w": 1440,
-      "x": 3040,
-      "y": 21420
+      "x": 1520,
+      "y": 18216
     },
     "accounts/screens/admin/AdminCodeDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Desktop, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 02 Code / Desktop, dark",
       "w": 1440,
-      "x": 3040,
-      "y": 22440
+      "x": 1520,
+      "y": 19551
     },
     "accounts/screens/admin/AdminCodeMobile.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 02 Code / Mobile, light",
       "w": 390,
-      "x": 940,
-      "y": 23460
+      "x": 470,
+      "y": 20886
     },
     "accounts/screens/admin/AdminCodeMobileDark.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 03 Code / Mobile, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 02 Code / Mobile, dark",
       "w": 390,
-      "x": 940,
-      "y": 24526
+      "x": 470,
+      "y": 22977
     },
     "accounts/screens/admin/AdminPasskey.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Desktop, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 10 Create passkey / Desktop, light",
       "w": 1440,
-      "x": 7600,
-      "y": 21420
+      "x": 13680,
+      "y": 18216
     },
     "accounts/screens/admin/AdminPasskeyDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Desktop, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 10 Create passkey / Desktop, dark",
       "w": 1440,
-      "x": 7600,
-      "y": 22440
+      "x": 13680,
+      "y": 19551
     },
     "accounts/screens/admin/AdminPasskeyMobile.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 10 Create passkey / Mobile, light",
       "w": 390,
-      "x": 2350,
-      "y": 23460
+      "x": 4230,
+      "y": 20886
     },
     "accounts/screens/admin/AdminPasskeyMobileDark.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 06 Create passkey / Mobile, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 10 Create passkey / Mobile, dark",
       "w": 390,
-      "x": 2350,
-      "y": 24526
+      "x": 4230,
+      "y": 22977
     },
     "accounts/screens/admin/AdminPhone.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Desktop, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 01 Verify it’s you / Desktop, light",
       "w": 1440,
-      "x": 1520,
-      "y": 21420
+      "x": 0,
+      "y": 18216
     },
     "accounts/screens/admin/AdminPhoneDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Desktop, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 01 Verify it’s you / Desktop, dark",
       "w": 1440,
-      "x": 1520,
-      "y": 22440
+      "x": 0,
+      "y": 19551
     },
     "accounts/screens/admin/AdminPhoneMobile.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 01 Verify it’s you / Mobile, light",
       "w": 390,
-      "x": 470,
-      "y": 23460
+      "x": 0,
+      "y": 20886
     },
     "accounts/screens/admin/AdminPhoneMobileDark.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 02 Verify it’s you / Mobile, dark",
-      "w": 390,
-      "x": 470,
-      "y": 24526
-    },
-    "accounts/screens/admin/AdminSignin.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 01 Sign in / Desktop, light",
-      "w": 1440,
-      "x": 0,
-      "y": 21420
-    },
-    "accounts/screens/admin/AdminSigninDark.dc.html": {
-      "h": 900,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 01 Sign in / Desktop, dark",
-      "w": 1440,
-      "x": 0,
-      "y": 22440
-    },
-    "accounts/screens/admin/AdminSigninMobile.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 01 Sign in / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 01 Verify it’s you / Mobile, dark",
       "w": 390,
       "x": 0,
-      "y": 23460
-    },
-    "accounts/screens/admin/AdminSigninMobileDark.dc.html": {
-      "h": 844,
-      "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 01 Sign in / Mobile, dark",
-      "w": 390,
-      "x": 0,
-      "y": 24526
+      "y": 22977
     },
     "accounts/screens/admin/AdminWelcome.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Desktop, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 03 Welcome / Desktop, light",
       "w": 1440,
-      "x": 4560,
-      "y": 21420
+      "x": 3040,
+      "y": 18216
     },
     "accounts/screens/admin/AdminWelcomeDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Desktop, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 03 Welcome / Desktop, dark",
       "w": 1440,
-      "x": 4560,
-      "y": 22440
+      "x": 3040,
+      "y": 19551
     },
     "accounts/screens/admin/AdminWelcomeMobile.dc.html": {
       "h": 946,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 03 Welcome / Mobile, light",
       "w": 390,
-      "x": 1410,
-      "y": 23460
+      "x": 940,
+      "y": 20886
     },
     "accounts/screens/admin/AdminWelcomeMobileDark.dc.html": {
       "h": 946,
       "page": "accounts",
-      "title": "Onboarding / 5 Business: first sign-in to Admin / 04 Welcome / Mobile, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 03 Welcome / Mobile, dark",
       "w": 390,
-      "x": 1410,
-      "y": 24526
+      "x": 940,
+      "y": 22977
     },
     "accounts/screens/business/BusinessAdmin.dc.html": {
       "h": 1014,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Desktop, light",
+      "title": "Onboarding / 4 Business sign-up / 09 Admin sign-in / Desktop, light",
       "w": 1440,
-      "x": 10640,
+      "x": 12160,
       "y": 12792
     },
     "accounts/screens/business/BusinessAdminDark.dc.html": {
       "h": 1014,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Desktop, dark",
+      "title": "Onboarding / 4 Business sign-up / 09 Admin sign-in / Desktop, dark",
       "w": 1440,
-      "x": 10640,
-      "y": 14465
+      "x": 12160,
+      "y": 13926
     },
     "accounts/screens/business/BusinessAdminMobile.dc.html": {
       "h": 1062,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Mobile, light",
+      "title": "Onboarding / 4 Business sign-up / 09 Admin sign-in / Mobile, light",
       "w": 390,
-      "x": 3290,
-      "y": 16138
+      "x": 3760,
+      "y": 15060
     },
     "accounts/screens/business/BusinessAdminMobileDark.dc.html": {
       "h": 1062,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 08 Admin sign-in / Mobile, dark",
+      "title": "Onboarding / 4 Business sign-up / 09 Admin sign-in / Mobile, dark",
       "w": 390,
-      "x": 3290,
-      "y": 18519
+      "x": 3760,
+      "y": 16378
     },
     "accounts/screens/business/BusinessCardotp.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Desktop, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 07 Bank code / Desktop, light",
       "w": 1440,
-      "x": 15200,
-      "y": 12792
+      "x": 9120,
+      "y": 18216
     },
     "accounts/screens/business/BusinessCardotpDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Desktop, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 07 Bank code / Desktop, dark",
       "w": 1440,
-      "x": 15200,
-      "y": 14465
+      "x": 9120,
+      "y": 19551
     },
     "accounts/screens/business/BusinessCardotpMobile.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 07 Bank code / Mobile, light",
       "w": 390,
-      "x": 4700,
-      "y": 16138
+      "x": 2820,
+      "y": 20886
     },
     "accounts/screens/business/BusinessCardotpMobileDark.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 11 Confirm with your bank / Mobile, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 07 Bank code / Mobile, dark",
       "w": 390,
-      "x": 4700,
-      "y": 18519
+      "x": 2820,
+      "y": 22977
     },
     "accounts/screens/business/BusinessCheckout.dc.html": {
-      "h": 1553,
+      "h": 1215,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Desktop, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 05 Checkout / Desktop, light",
       "w": 1440,
-      "x": 13680,
-      "y": 12792
+      "x": 6080,
+      "y": 18216
     },
     "accounts/screens/business/BusinessCheckoutDark.dc.html": {
-      "h": 1553,
+      "h": 1215,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Desktop, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 05 Checkout / Desktop, dark",
       "w": 1440,
-      "x": 13680,
-      "y": 14465
+      "x": 6080,
+      "y": 19551
     },
     "accounts/screens/business/BusinessCheckoutMobile.dc.html": {
-      "h": 2261,
+      "h": 1971,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 05 Checkout / Mobile, light",
       "w": 390,
-      "x": 4230,
-      "y": 16138
+      "x": 1880,
+      "y": 20886
     },
     "accounts/screens/business/BusinessCheckoutMobileDark.dc.html": {
-      "h": 2261,
+      "h": 1971,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 10 Checkout / Mobile, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 05 Checkout / Mobile, dark",
       "w": 390,
-      "x": 4230,
-      "y": 18519
+      "x": 1880,
+      "y": 22977
     },
     "accounts/screens/business/BusinessCreating.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 12 Creating / Desktop, light",
+      "title": "Onboarding / 4 Business sign-up / 10 Creating / Desktop, light",
       "w": 1440,
-      "x": 16720,
+      "x": 13680,
       "y": 12792
     },
     "accounts/screens/business/BusinessCreatingDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 12 Creating / Desktop, dark",
+      "title": "Onboarding / 4 Business sign-up / 10 Creating / Desktop, dark",
       "w": 1440,
-      "x": 16720,
-      "y": 14465
+      "x": 13680,
+      "y": 13926
     },
     "accounts/screens/business/BusinessCreatingMobile.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 12 Creating / Mobile, light",
+      "title": "Onboarding / 4 Business sign-up / 10 Creating / Mobile, light",
       "w": 390,
-      "x": 5170,
-      "y": 16138
+      "x": 4230,
+      "y": 15060
     },
     "accounts/screens/business/BusinessCreatingMobileDark.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 12 Creating / Mobile, dark",
+      "title": "Onboarding / 4 Business sign-up / 10 Creating / Mobile, dark",
       "w": 390,
-      "x": 5170,
-      "y": 18519
+      "x": 4230,
+      "y": 16378
     },
     "accounts/screens/business/BusinessDomain.dc.html": {
       "h": 900,
@@ -410,7 +378,7 @@
       "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Desktop, dark",
       "w": 1440,
       "x": 4560,
-      "y": 14465
+      "y": 13926
     },
     "accounts/screens/business/BusinessDomainMobile.dc.html": {
       "h": 844,
@@ -418,7 +386,7 @@
       "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Mobile, light",
       "w": 390,
       "x": 1410,
-      "y": 16138
+      "y": 15060
     },
     "accounts/screens/business/BusinessDomainMobileDark.dc.html": {
       "h": 844,
@@ -426,7 +394,7 @@
       "title": "Onboarding / 4 Business sign-up / 04 Enter domain / Mobile, dark",
       "w": 390,
       "x": 1410,
-      "y": 18519
+      "y": 16378
     },
     "accounts/screens/business/BusinessDomainok.dc.html": {
       "h": 900,
@@ -442,7 +410,7 @@
       "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Desktop, dark",
       "w": 1440,
       "x": 6080,
-      "y": 14465
+      "y": 13926
     },
     "accounts/screens/business/BusinessDomainokMobile.dc.html": {
       "h": 844,
@@ -450,7 +418,7 @@
       "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Mobile, light",
       "w": 390,
       "x": 1880,
-      "y": 16138
+      "y": 15060
     },
     "accounts/screens/business/BusinessDomainokMobileDark.dc.html": {
       "h": 844,
@@ -458,12 +426,12 @@
       "title": "Onboarding / 4 Business sign-up / 05 Confirm domain / Mobile, dark",
       "w": 390,
       "x": 1880,
-      "y": 18519
+      "y": 16378
     },
     "accounts/screens/business/BusinessDomainq.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 03 Domain / Desktop, light",
+      "title": "Onboarding / 4 Business sign-up / 03 Choose a way / Desktop, light",
       "w": 1440,
       "x": 3040,
       "y": 12792
@@ -471,26 +439,26 @@
     "accounts/screens/business/BusinessDomainqDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 03 Domain / Desktop, dark",
+      "title": "Onboarding / 4 Business sign-up / 03 Choose a way / Desktop, dark",
       "w": 1440,
       "x": 3040,
-      "y": 14465
+      "y": 13926
     },
     "accounts/screens/business/BusinessDomainqMobile.dc.html": {
-      "h": 844,
+      "h": 921,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 03 Domain / Mobile, light",
+      "title": "Onboarding / 4 Business sign-up / 03 Choose a way / Mobile, light",
       "w": 390,
       "x": 940,
-      "y": 16138
+      "y": 15060
     },
     "accounts/screens/business/BusinessDomainqMobileDark.dc.html": {
-      "h": 844,
+      "h": 921,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 03 Domain / Mobile, dark",
+      "title": "Onboarding / 4 Business sign-up / 03 Choose a way / Mobile, dark",
       "w": 390,
       "x": 940,
-      "y": 18519
+      "y": 16378
     },
     "accounts/screens/business/BusinessFind.dc.html": {
       "h": 965,
@@ -506,119 +474,119 @@
       "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Desktop, dark",
       "w": 1440,
       "x": 7600,
-      "y": 14465
+      "y": 13926
     },
     "accounts/screens/business/BusinessFindMobile.dc.html": {
-      "h": 1013,
+      "h": 988,
       "page": "accounts",
       "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Mobile, light",
       "w": 390,
       "x": 2350,
-      "y": 16138
+      "y": 15060
     },
     "accounts/screens/business/BusinessFindMobileDark.dc.html": {
-      "h": 1013,
+      "h": 988,
       "page": "accounts",
       "title": "Onboarding / 4 Business sign-up / 06 Find a domain / Mobile, dark",
       "w": 390,
       "x": 2350,
-      "y": 18519
+      "y": 16378
     },
     "accounts/screens/business/BusinessPlan.dc.html": {
       "h": 908,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 09 Plan / Desktop, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 04 Plan / Desktop, light",
       "w": 1440,
-      "x": 12160,
-      "y": 12792
+      "x": 4560,
+      "y": 18216
     },
     "accounts/screens/business/BusinessPlanDark.dc.html": {
       "h": 908,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 09 Plan / Desktop, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 04 Plan / Desktop, dark",
       "w": 1440,
-      "x": 12160,
-      "y": 14465
+      "x": 4560,
+      "y": 19551
     },
     "accounts/screens/business/BusinessPlanMobile.dc.html": {
       "h": 1015,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 09 Plan / Mobile, light",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 04 Plan / Mobile, light",
       "w": 390,
-      "x": 3760,
-      "y": 16138
+      "x": 1410,
+      "y": 20886
     },
     "accounts/screens/business/BusinessPlanMobileDark.dc.html": {
       "h": 1015,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 09 Plan / Mobile, dark",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 04 Plan / Mobile, dark",
       "w": 390,
-      "x": 3760,
-      "y": 18519
+      "x": 1410,
+      "y": 22977
     },
     "accounts/screens/business/BusinessReady.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 13 Ready / Desktop, light",
+      "title": "Onboarding / 4 Business sign-up / 11 Account created / Desktop, light",
       "w": 1440,
-      "x": 18240,
+      "x": 15200,
       "y": 12792
     },
     "accounts/screens/business/BusinessReadyDark.dc.html": {
       "h": 900,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 13 Ready / Desktop, dark",
+      "title": "Onboarding / 4 Business sign-up / 11 Account created / Desktop, dark",
       "w": 1440,
-      "x": 18240,
-      "y": 14465
+      "x": 15200,
+      "y": 13926
     },
     "accounts/screens/business/BusinessReadyMobile.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 13 Ready / Mobile, light",
+      "title": "Onboarding / 4 Business sign-up / 11 Account created / Mobile, light",
       "w": 390,
-      "x": 5640,
-      "y": 16138
+      "x": 4700,
+      "y": 15060
     },
     "accounts/screens/business/BusinessReadyMobileDark.dc.html": {
       "h": 844,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 13 Ready / Mobile, dark",
+      "title": "Onboarding / 4 Business sign-up / 11 Account created / Mobile, dark",
       "w": 390,
-      "x": 5640,
-      "y": 18519
+      "x": 4700,
+      "y": 16378
     },
     "accounts/screens/business/BusinessRegistrant.dc.html": {
       "h": 930,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 07 Business address / Desktop, light",
+      "title": "Onboarding / 4 Business sign-up / 08 Business address / Desktop, light",
       "w": 1440,
-      "x": 9120,
+      "x": 10640,
       "y": 12792
     },
     "accounts/screens/business/BusinessRegistrantDark.dc.html": {
       "h": 930,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 07 Business address / Desktop, dark",
+      "title": "Onboarding / 4 Business sign-up / 08 Business address / Desktop, dark",
       "w": 1440,
-      "x": 9120,
-      "y": 14465
+      "x": 10640,
+      "y": 13926
     },
     "accounts/screens/business/BusinessRegistrantMobile.dc.html": {
       "h": 1198,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 07 Business address / Mobile, light",
+      "title": "Onboarding / 4 Business sign-up / 08 Business address / Mobile, light",
       "w": 390,
-      "x": 2820,
-      "y": 16138
+      "x": 3290,
+      "y": 15060
     },
     "accounts/screens/business/BusinessRegistrantMobileDark.dc.html": {
       "h": 1198,
       "page": "accounts",
-      "title": "Onboarding / 4 Business sign-up / 07 Business address / Mobile, dark",
+      "title": "Onboarding / 4 Business sign-up / 08 Business address / Mobile, dark",
       "w": 390,
-      "x": 2820,
-      "y": 18519
+      "x": 3290,
+      "y": 16378
     },
     "accounts/screens/business/BusinessStart.dc.html": {
       "h": 900,
@@ -634,7 +602,7 @@
       "title": "Onboarding / 4 Business sign-up / 01 Your business / Desktop, dark",
       "w": 1440,
       "x": 0,
-      "y": 14465
+      "y": 13926
     },
     "accounts/screens/business/BusinessStartMobile.dc.html": {
       "h": 960,
@@ -642,7 +610,7 @@
       "title": "Onboarding / 4 Business sign-up / 01 Your business / Mobile, light",
       "w": 390,
       "x": 0,
-      "y": 16138
+      "y": 15060
     },
     "accounts/screens/business/BusinessStartMobileDark.dc.html": {
       "h": 960,
@@ -650,7 +618,7 @@
       "title": "Onboarding / 4 Business sign-up / 01 Your business / Mobile, dark",
       "w": 390,
       "x": 0,
-      "y": 18519
+      "y": 16378
     },
     "accounts/screens/business/BusinessYou.dc.html": {
       "h": 900,
@@ -666,7 +634,7 @@
       "title": "Onboarding / 4 Business sign-up / 02 About you / Desktop, dark",
       "w": 1440,
       "x": 1520,
-      "y": 14465
+      "y": 13926
     },
     "accounts/screens/business/BusinessYouMobile.dc.html": {
       "h": 844,
@@ -674,7 +642,7 @@
       "title": "Onboarding / 4 Business sign-up / 02 About you / Mobile, light",
       "w": 390,
       "x": 470,
-      "y": 16138
+      "y": 15060
     },
     "accounts/screens/business/BusinessYouMobileDark.dc.html": {
       "h": 844,
@@ -682,7 +650,7 @@
       "title": "Onboarding / 4 Business sign-up / 02 About you / Mobile, dark",
       "w": 390,
       "x": 470,
-      "y": 18519
+      "y": 16378
     },
     "accounts/screens/personal/PersonalAddpasskey.dc.html": {
       "h": 900,
@@ -1819,7 +1787,7 @@
       "title": "Onboarding / 6 Feedback states / 00 Patterns",
       "w": 1440,
       "x": 0,
-      "y": 26112
+      "y": 25588
     },
     "accounts/states/FeedbackCodeMap.dc.html": {
       "h": 3190,
@@ -1827,7 +1795,7 @@
       "title": "Onboarding / 6 Feedback states / 00 Backend code map",
       "w": 1440,
       "x": 1520,
-      "y": 26112
+      "y": 25588
     },
     "accounts/screens/states/StateLocked.dc.html": {
       "h": 900,
@@ -1835,7 +1803,7 @@
       "title": "Onboarding / 6 Feedback states / 01 Sign-in paused / Desktop, light",
       "w": 1440,
       "x": 3200,
-      "y": 26112
+      "y": 25588
     },
     "accounts/screens/states/StateSuspended.dc.html": {
       "h": 900,
@@ -1843,7 +1811,7 @@
       "title": "Onboarding / 6 Feedback states / 02 Account suspended / Desktop, light",
       "w": 1440,
       "x": 4720,
-      "y": 26112
+      "y": 25588
     },
     "accounts/screens/states/StateOrgpaused.dc.html": {
       "h": 900,
@@ -1851,7 +1819,7 @@
       "title": "Onboarding / 6 Feedback states / 03 Organisation paused / Desktop, light",
       "w": 1440,
       "x": 6240,
-      "y": 26112
+      "y": 25588
     },
     "accounts/screens/states/StateExpired.dc.html": {
       "h": 900,
@@ -1859,7 +1827,7 @@
       "title": "Onboarding / 6 Feedback states / 04 Link expired / Desktop, light",
       "w": 1440,
       "x": 7760,
-      "y": 26112
+      "y": 25588
     },
     "accounts/screens/states/StateError.dc.html": {
       "h": 900,
@@ -1867,7 +1835,7 @@
       "title": "Onboarding / 6 Feedback states / 05 Something went wrong / Desktop, light",
       "w": 1440,
       "x": 9280,
-      "y": 26112
+      "y": 25588
     },
     "accounts/screens/states/StateMaint.dc.html": {
       "h": 900,
@@ -1875,7 +1843,7 @@
       "title": "Onboarding / 6 Feedback states / 06 Down for maintenance / Desktop, light",
       "w": 1440,
       "x": 10800,
-      "y": 26112
+      "y": 25588
     },
     "accounts/screens/states/StateLockedDark.dc.html": {
       "h": 900,
@@ -1883,7 +1851,7 @@
       "title": "Onboarding / 6 Feedback states / 01 Sign-in paused / Desktop, dark",
       "w": 1440,
       "x": 3200,
-      "y": 27132
+      "y": 26608
     },
     "accounts/screens/states/StateSuspendedDark.dc.html": {
       "h": 900,
@@ -1891,7 +1859,7 @@
       "title": "Onboarding / 6 Feedback states / 02 Account suspended / Desktop, dark",
       "w": 1440,
       "x": 4720,
-      "y": 27132
+      "y": 26608
     },
     "accounts/screens/states/StateOrgpausedDark.dc.html": {
       "h": 900,
@@ -1899,7 +1867,7 @@
       "title": "Onboarding / 6 Feedback states / 03 Organisation paused / Desktop, dark",
       "w": 1440,
       "x": 6240,
-      "y": 27132
+      "y": 26608
     },
     "accounts/screens/states/StateExpiredDark.dc.html": {
       "h": 900,
@@ -1907,7 +1875,7 @@
       "title": "Onboarding / 6 Feedback states / 04 Link expired / Desktop, dark",
       "w": 1440,
       "x": 7760,
-      "y": 27132
+      "y": 26608
     },
     "accounts/screens/states/StateErrorDark.dc.html": {
       "h": 900,
@@ -1915,7 +1883,7 @@
       "title": "Onboarding / 6 Feedback states / 05 Something went wrong / Desktop, dark",
       "w": 1440,
       "x": 9280,
-      "y": 27132
+      "y": 26608
     },
     "accounts/screens/states/StateMaintDark.dc.html": {
       "h": 900,
@@ -1923,7 +1891,7 @@
       "title": "Onboarding / 6 Feedback states / 06 Down for maintenance / Desktop, dark",
       "w": 1440,
       "x": 10800,
-      "y": 27132
+      "y": 26608
     },
     "accounts/screens/states/StateLockedMobile.dc.html": {
       "h": 844,
@@ -1931,7 +1899,7 @@
       "title": "Onboarding / 6 Feedback states / 01 Sign-in paused / Mobile, light",
       "w": 390,
       "x": 3200,
-      "y": 28152
+      "y": 27628
     },
     "accounts/screens/states/StateSuspendedMobile.dc.html": {
       "h": 844,
@@ -1939,7 +1907,7 @@
       "title": "Onboarding / 6 Feedback states / 02 Account suspended / Mobile, light",
       "w": 390,
       "x": 3670,
-      "y": 28152
+      "y": 27628
     },
     "accounts/screens/states/StateOrgpausedMobile.dc.html": {
       "h": 844,
@@ -1947,7 +1915,7 @@
       "title": "Onboarding / 6 Feedback states / 03 Organisation paused / Mobile, light",
       "w": 390,
       "x": 4140,
-      "y": 28152
+      "y": 27628
     },
     "accounts/screens/states/StateExpiredMobile.dc.html": {
       "h": 844,
@@ -1955,7 +1923,7 @@
       "title": "Onboarding / 6 Feedback states / 04 Link expired / Mobile, light",
       "w": 390,
       "x": 4610,
-      "y": 28152
+      "y": 27628
     },
     "accounts/screens/states/StateErrorMobile.dc.html": {
       "h": 844,
@@ -1963,7 +1931,7 @@
       "title": "Onboarding / 6 Feedback states / 05 Something went wrong / Mobile, light",
       "w": 390,
       "x": 5080,
-      "y": 28152
+      "y": 27628
     },
     "accounts/screens/states/StateMaintMobile.dc.html": {
       "h": 844,
@@ -1971,7 +1939,7 @@
       "title": "Onboarding / 6 Feedback states / 06 Down for maintenance / Mobile, light",
       "w": 390,
       "x": 5550,
-      "y": 28152
+      "y": 27628
     },
     "accounts/screens/states/StateLockedMobileDark.dc.html": {
       "h": 844,
@@ -1979,7 +1947,7 @@
       "title": "Onboarding / 6 Feedback states / 01 Sign-in paused / Mobile, dark",
       "w": 390,
       "x": 3200,
-      "y": 29218
+      "y": 28694
     },
     "accounts/screens/states/StateSuspendedMobileDark.dc.html": {
       "h": 844,
@@ -1987,7 +1955,7 @@
       "title": "Onboarding / 6 Feedback states / 02 Account suspended / Mobile, dark",
       "w": 390,
       "x": 3670,
-      "y": 29218
+      "y": 28694
     },
     "accounts/screens/states/StateOrgpausedMobileDark.dc.html": {
       "h": 844,
@@ -1995,7 +1963,7 @@
       "title": "Onboarding / 6 Feedback states / 03 Organisation paused / Mobile, dark",
       "w": 390,
       "x": 4140,
-      "y": 29218
+      "y": 28694
     },
     "accounts/screens/states/StateExpiredMobileDark.dc.html": {
       "h": 844,
@@ -2003,7 +1971,7 @@
       "title": "Onboarding / 6 Feedback states / 04 Link expired / Mobile, dark",
       "w": 390,
       "x": 4610,
-      "y": 29218
+      "y": 28694
     },
     "accounts/screens/states/StateErrorMobileDark.dc.html": {
       "h": 844,
@@ -2011,7 +1979,7 @@
       "title": "Onboarding / 6 Feedback states / 05 Something went wrong / Mobile, dark",
       "w": 390,
       "x": 5080,
-      "y": 29218
+      "y": 28694
     },
     "accounts/screens/states/StateMaintMobileDark.dc.html": {
       "h": 844,
@@ -2019,7 +1987,7 @@
       "title": "Onboarding / 6 Feedback states / 06 Down for maintenance / Mobile, dark",
       "w": 390,
       "x": 5550,
-      "y": 29218
+      "y": 28694
     },
     "accounts/screens/switcher/AccountMenu.dc.html": {
       "h": 900,
@@ -2027,7 +1995,7 @@
       "title": "Onboarding / 7 Account switcher / 01 Account menu / Desktop, light",
       "w": 1440,
       "x": 0,
-      "y": 32072
+      "y": 31548
     },
     "accounts/screens/switcher/AccountMenuDark.dc.html": {
       "h": 900,
@@ -2035,7 +2003,7 @@
       "title": "Onboarding / 7 Account switcher / 01 Account menu / Desktop, dark",
       "w": 1440,
       "x": 1520,
-      "y": 32072
+      "y": 31548
     },
     "accounts/screens/switcher/AccountMenuMobile.dc.html": {
       "h": 844,
@@ -2043,7 +2011,7 @@
       "title": "Onboarding / 7 Account switcher / 01 Account menu / Mobile, light",
       "w": 390,
       "x": 3040,
-      "y": 32072
+      "y": 31548
     },
     "accounts/screens/switcher/AccountMenuMobileDark.dc.html": {
       "h": 844,
@@ -2051,7 +2019,103 @@
       "title": "Onboarding / 7 Account switcher / 01 Account menu / Mobile, dark",
       "w": 390,
       "x": 3510,
-      "y": 32072
+      "y": 31548
+    },
+    "accounts/screens/business/BusinessFound.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 07 Domain available / Desktop, light",
+      "w": 1440,
+      "x": 9120,
+      "y": 12792
+    },
+    "accounts/screens/business/BusinessFoundDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 07 Domain available / Desktop, dark",
+      "w": 1440,
+      "x": 9120,
+      "y": 13926
+    },
+    "accounts/screens/business/BusinessFoundMobile.dc.html": {
+      "h": 929,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 07 Domain available / Mobile, light",
+      "w": 390,
+      "x": 2820,
+      "y": 15060
+    },
+    "accounts/screens/business/BusinessFoundMobileDark.dc.html": {
+      "h": 929,
+      "page": "accounts",
+      "title": "Onboarding / 4 Business sign-up / 07 Domain available / Mobile, dark",
+      "w": 390,
+      "x": 2820,
+      "y": 16378
+    },
+    "accounts/screens/business/BusinessGateway.dc.html": {
+      "h": 942,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 06 Card / Desktop, light",
+      "w": 1440,
+      "x": 7600,
+      "y": 18216
+    },
+    "accounts/screens/business/BusinessPaid.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 08 All set / Desktop, light",
+      "w": 1440,
+      "x": 10640,
+      "y": 18216
+    },
+    "accounts/screens/business/BusinessGatewayDark.dc.html": {
+      "h": 942,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 06 Card / Desktop, dark",
+      "w": 1440,
+      "x": 7600,
+      "y": 19551
+    },
+    "accounts/screens/business/BusinessPaidDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 08 All set / Desktop, dark",
+      "w": 1440,
+      "x": 10640,
+      "y": 19551
+    },
+    "accounts/screens/business/BusinessGatewayMobile.dc.html": {
+      "h": 1031,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 06 Card / Mobile, light",
+      "w": 390,
+      "x": 2350,
+      "y": 20886
+    },
+    "accounts/screens/business/BusinessPaidMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 08 All set / Mobile, light",
+      "w": 390,
+      "x": 3290,
+      "y": 20886
+    },
+    "accounts/screens/business/BusinessGatewayMobileDark.dc.html": {
+      "h": 1031,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 06 Card / Mobile, dark",
+      "w": 390,
+      "x": 2350,
+      "y": 22977
+    },
+    "accounts/screens/business/BusinessPaidMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 5 Business: verify, trial and checkout / 08 All set / Mobile, dark",
+      "w": 390,
+      "x": 3290,
+      "y": 22977
     }
   },
   "createdOnFiles": {
@@ -2150,10 +2214,10 @@
       "kind": "title1",
       "maxW": 8000,
       "page": "accounts",
-      "text": "Onboarding · 5 Business: first sign-in to Admin",
+      "text": "Onboarding · 5 Business: verify, trial and checkout",
       "w": 240,
       "x": 0,
-      "y": 21100
+      "y": 17896
     },
     "accounts-business": {
       "kind": "title1",
@@ -2168,7 +2232,7 @@
       "fill": "blue",
       "page": "accounts",
       "size": 40,
-      "text": "How this page is organised\n\n1 Clickable prototype: press Play. Every button, field and choice works. Use the moon for dark mode and the eye button to blur personal details while sharing your screen. The dark bar jumps between Sign in, Personal and Business.\n\n2 Every screen, four ways: desktop light, desktop dark, mobile light, mobile dark.\n\n5 Business: after checkout the admin signs in to Admin (password, phone code), accepts a plain-language notice about admin-managed accounts, and is offered a passkey. Admin, domain verification and mail setup move to the Onboarding collection.\n\n6 Feedback states: nine patterns (input states, field message, banner, toast, connection bar, busy button, countdown, dialog, full page), the backend code map, and every full-page state four ways. In the prototype, press States on the dark bar to go offline, slow the network, fail a step, end the session or open any full-page state. Hints under fields show test values, like nobody@example.com or the password wrong.\n\n7 Account switcher: the avatar menu in every signed-in Yahel screen. It shows the current account, other accounts on this device (signed in or signed out), per-account sign out, Add another account and Sign out of all accounts. In the prototype, open it from the avatar on the Welcome back or You’re in screens.\n\nPrivacy by design: the progress card never shows what you typed, and the review screen hides birthday and recovery details until you choose Show.",
+      "text": "How this page is organised\n\n1 Clickable prototype: press Play. Every button, field and choice works. Use the moon for dark mode and the eye button to blur personal details while sharing your screen. The dark bar jumps between Sign in, Personal and Business.\n\n2 Every screen, four ways: desktop light, desktop dark, mobile light, mobile dark.\n\n4 Business sign-up follows Google’s order: business, contact, choose a way (buy a domain or use your own), domain, then the admin username. Agree and continue creates the account.\n\n5 Business: verify, trial and checkout: the admin is signed in automatically after Agree and continue, verifies a phone, accepts the admin-managed notice, picks the trial and checks out. The card is added on the payment partner’s secure page (bank code included), then a passkey is offered. Domain verification and mail setup are in the Onboarding collection.\n\n6 Feedback states: nine patterns (input states, field message, banner, toast, connection bar, busy button, countdown, dialog, full page), the backend code map, and every full-page state four ways. In the prototype, press States on the dark bar to go offline, slow the network, fail a step, end the session or open any full-page state. Hints under fields show test values, like nobody@example.com or the password wrong.\n\n7 Account switcher: the avatar menu in every signed-in Yahel screen. It shows the current account, other accounts on this device (signed in or signed out), per-account sign out, Add another account and Sign out of all accounts. In the prototype, open it from the avatar on the Welcome back or You’re in screens.\n\nPrivacy by design: the progress card never shows what you typed, and the review screen hides birthday and recovery details until you choose Show.",
       "w": 1400,
       "x": 1520,
       "y": 0
@@ -2873,7 +2937,7 @@
       "text": "Onboarding · 6 Feedback states",
       "w": 240,
       "x": 0,
-      "y": 25792
+      "y": 25268
     },
     "accounts-switcher": {
       "kind": "title1",
@@ -2882,7 +2946,7 @@
       "text": "Onboarding · 7 Account switcher",
       "w": 240,
       "x": 0,
-      "y": 31752
+      "y": 31228
     }
   },
   "order": [
@@ -3086,25 +3150,21 @@
     "accounts/screens/business/BusinessCardotpMobileDark.dc.html",
     "accounts/screens/business/BusinessCreatingMobileDark.dc.html",
     "accounts/screens/business/BusinessReadyMobileDark.dc.html",
-    "accounts/screens/admin/AdminSignin.dc.html",
     "accounts/screens/admin/AdminPhone.dc.html",
     "accounts/screens/admin/AdminCode.dc.html",
     "accounts/screens/admin/AdminWelcome.dc.html",
     "accounts/screens/admin/AdminAddpasskey.dc.html",
     "accounts/screens/admin/AdminPasskey.dc.html",
-    "accounts/screens/admin/AdminSigninDark.dc.html",
     "accounts/screens/admin/AdminPhoneDark.dc.html",
     "accounts/screens/admin/AdminCodeDark.dc.html",
     "accounts/screens/admin/AdminWelcomeDark.dc.html",
     "accounts/screens/admin/AdminAddpasskeyDark.dc.html",
     "accounts/screens/admin/AdminPasskeyDark.dc.html",
-    "accounts/screens/admin/AdminSigninMobile.dc.html",
     "accounts/screens/admin/AdminPhoneMobile.dc.html",
     "accounts/screens/admin/AdminCodeMobile.dc.html",
     "accounts/screens/admin/AdminWelcomeMobile.dc.html",
     "accounts/screens/admin/AdminAddpasskeyMobile.dc.html",
     "accounts/screens/admin/AdminPasskeyMobile.dc.html",
-    "accounts/screens/admin/AdminSigninMobileDark.dc.html",
     "accounts/screens/admin/AdminPhoneMobileDark.dc.html",
     "accounts/screens/admin/AdminCodeMobileDark.dc.html",
     "accounts/screens/admin/AdminWelcomeMobileDark.dc.html",
@@ -3139,7 +3199,19 @@
     "accounts/screens/switcher/AccountMenu.dc.html",
     "accounts/screens/switcher/AccountMenuDark.dc.html",
     "accounts/screens/switcher/AccountMenuMobile.dc.html",
-    "accounts/screens/switcher/AccountMenuMobileDark.dc.html"
+    "accounts/screens/switcher/AccountMenuMobileDark.dc.html",
+    "accounts/screens/business/BusinessFound.dc.html",
+    "accounts/screens/business/BusinessFoundDark.dc.html",
+    "accounts/screens/business/BusinessFoundMobile.dc.html",
+    "accounts/screens/business/BusinessFoundMobileDark.dc.html",
+    "accounts/screens/business/BusinessGateway.dc.html",
+    "accounts/screens/business/BusinessPaid.dc.html",
+    "accounts/screens/business/BusinessGatewayDark.dc.html",
+    "accounts/screens/business/BusinessPaidDark.dc.html",
+    "accounts/screens/business/BusinessGatewayMobile.dc.html",
+    "accounts/screens/business/BusinessPaidMobile.dc.html",
+    "accounts/screens/business/BusinessGatewayMobileDark.dc.html",
+    "accounts/screens/business/BusinessPaidMobileDark.dc.html"
   ],
   "pages": [
     {
