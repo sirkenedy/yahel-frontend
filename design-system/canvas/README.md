@@ -69,7 +69,7 @@ Sign-in, personal sign-up, business sign-up and the first admin sign-in ("Daylig
 | `project/accounts/screens/business/` | Business (workspace) creation, page "4 Business sign-up": business details, domain, business address, administrator, then the account is created. Plan, checkout, card, bank code and All set (Plan, Checkout, Gateway, Cardotp, Paid) sit on page "5 Business: verify, trial and checkout" | 16: Start, You, Domainq, Domain, Domainok, Find, Found, Registrant, Admin, Creating, Ready, Plan, Checkout, Gateway, Cardotp, Paid |
 | `project/accounts/screens/admin/` | The new administrator after the account is created, page "5 Business: verify, trial and checkout": verify a phone, its code, welcome, then a passkey after checkout. AdminSignin is no longer on the canvas or published and was removed | 5: Phone, Code, Welcome, Addpasskey, Passkey |
 | `project/accounts/screens/states/` | Whole-screen states that can interrupt any flow | 6: Locked, Suspended, Orgpaused, Expired, Error, Maint |
-| `project/accounts/screens/switcher/` | The account switcher: the menu under the header avatar once signed in, with the current account, other accounts on this device, add another and sign out of all | 1: AccountMenu |
+| `project/accounts/screens/switcher/` | The account switcher: the compact menu under the header avatar once signed in. The current account card with a chevron that shows or hides the other accounts on this device (a scrolling list), add another and sign out of all | 1: AccountMenu |
 | `project/accounts/states/` | `FeedbackStates.dc.html`: every inline error, warning and notice state the flows use. `FeedbackCodeMap.dc.html`: which server answer leads to which state and wording | 2 |
 
 ## 5 to 14 Apps
