@@ -1,5 +1,5 @@
 import { Button, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ButtonProps } from 'react-aria-components';
 import type { ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
@@ -28,6 +28,28 @@ export function SelectBox({ label, isSelected, isIndeterminate = false, onChange
         <FlowIcon name="check" />
       </span>
     </label>
+  );
+}
+
+export interface SearchFieldProps {
+  /** Read by assistive technology; the placeholder and the icon say what the field is for on screen. */
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+/** A pill-shaped search box with the icon inside, as filters at the top of a list use. */
+export function SearchField({ label, placeholder, value, onChange }: SearchFieldProps) {
+  const id = useId();
+  return (
+    <div className="ws-console-searchfield">
+      <FlowIcon name="search" />
+      <label className="ws-console-hidden" htmlFor={id}>
+        {label}
+      </label>
+      <input id={id} type="search" autoComplete="off" spellCheck={false} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} />
+    </div>
   );
 }
 
@@ -177,10 +199,12 @@ export interface ConsoleMenuProps {
 export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDisabled }: ConsoleMenuProps) {
   return (
     <MenuTrigger>
-      <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet'} isDisabled={isDisabled}>
+      <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled}>
         {icon ? <FlowIcon name={icon} /> : null}
         {label}
-        <FlowIcon name="chevron-down" />
+        <span className="ws-console-menu__chevron">
+          <FlowIcon name="chevron-down" />
+        </span>
       </Button>
       <Popover className="ws-console-menu" placement="bottom end">
         <Menu className="ws-console-menu__list" onAction={(key) => onAction(String(key))} disabledKeys={items.filter((item) => item.isDisabled).map((item) => item.id)}>

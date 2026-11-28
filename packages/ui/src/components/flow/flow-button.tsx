@@ -2,6 +2,7 @@ import { Button as AriaButton, Link } from 'react-aria-components';
 import type { ButtonProps as AriaButtonProps, LinkProps as AriaLinkProps } from 'react-aria-components';
 import type { ReactNode, Ref } from 'react';
 import { FlowIcon } from './flow-icon';
+import type { FlowIconName } from './flow-icon';
 
 /**
  * `primary`: the one indigo action of the screen. `quiet`: the outlined action beside it.
@@ -11,22 +12,32 @@ import { FlowIcon } from './flow-icon';
  */
 export type FlowButtonVariant = 'primary' | 'quiet' | 'field' | 'link' | 'round' | 'destructive' | 'chip';
 
-const className = (variant: FlowButtonVariant) => `ws-flow-button ws-flow-button--${variant}`;
+/** `small`: 40 px tall, for a row of secondary page actions beside the primary one. */
+export type FlowButtonSize = 'regular' | 'small';
+
+const className = (variant: FlowButtonVariant, size: FlowButtonSize = 'regular') => `ws-flow-button ws-flow-button--${variant}${size === 'small' ? ' ws-flow-button--small' : ''}`;
+
+/** What an action starts with: a leading icon replaces the primary action's trailing arrow. */
+const trailing = (variant: FlowButtonVariant, icon?: FlowIconName) => (variant === 'primary' && !icon ? <FlowIcon name="forward" /> : null);
 
 export interface FlowButtonProps extends Omit<AriaButtonProps, 'className' | 'children'> {
   variant?: FlowButtonVariant;
   children: ReactNode;
   /** Shown in place of children while `isPending`, so the button says what is happening. */
   pendingLabel?: string;
+  /** An icon before the words, such as `plus` for "Add people". */
+  icon?: FlowIconName;
+  size?: FlowButtonSize;
   ref?: Ref<HTMLButtonElement>;
 }
 
 /** An action. While pending it says what is happening and ignores further presses. */
-export function FlowButton({ variant = 'quiet', pendingLabel, children, isPending, ...props }: FlowButtonProps) {
+export function FlowButton({ variant = 'quiet', pendingLabel, children, isPending, icon, size, ...props }: FlowButtonProps) {
   return (
-    <AriaButton {...props} isPending={isPending} className={className(variant)}>
+    <AriaButton {...props} isPending={isPending} className={className(variant, size)}>
+      {icon && !isPending ? <FlowIcon name={icon} /> : null}
       {isPending && pendingLabel ? pendingLabel : children}
-      {isPending ? <span className="ws-flow-button__spinner" aria-hidden="true" /> : variant === 'primary' ? <FlowIcon name="forward" /> : null}
+      {isPending ? <span className="ws-flow-button__spinner" aria-hidden="true" /> : trailing(variant, icon)}
     </AriaButton>
   );
 }
@@ -34,15 +45,19 @@ export function FlowButton({ variant = 'quiet', pendingLabel, children, isPendin
 export interface FlowLinkProps extends Omit<AriaLinkProps, 'className' | 'children'> {
   href: string;
   variant?: FlowButtonVariant;
+  /** An icon before the words; on a primary link it replaces the trailing arrow. */
+  icon?: FlowIconName;
+  size?: FlowButtonSize;
   children: ReactNode;
 }
 
 /** Navigation that looks like a flow action. It is a real link, so it can be opened in a new tab. */
-export function FlowLink({ variant = 'link', children, ...props }: FlowLinkProps) {
+export function FlowLink({ variant = 'link', icon, size, children, ...props }: FlowLinkProps) {
   return (
-    <Link {...props} className={className(variant)}>
+    <Link {...props} className={className(variant, size)}>
+      {icon ? <FlowIcon name={icon} /> : null}
       {children}
-      {variant === 'primary' ? <FlowIcon name="forward" /> : null}
+      {trailing(variant, icon)}
     </Link>
   );
 }

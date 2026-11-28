@@ -6,7 +6,7 @@ import { actionMessages as m, roleWords as r, userMessages as u, usersMessages }
 import type { Person } from './people';
 import { groupsQuery } from './queries';
 import type { useMemberChange } from './user-actions';
-import { treeOf, unitOf } from './units';
+import { ORGANISATION_UNIT, treeOf, unitOf } from './units';
 import type { Unit } from './units';
 
 type Run = ReturnType<typeof useMemberChange>;
@@ -63,7 +63,7 @@ export function EditPanel({ isOpen, onClose, name, person, run }: PanelProps & {
 export function UnitPanel({ isOpen, onClose, name, person, units, everyone, run }: PanelProps & { units: readonly Unit[]; everyone: readonly Person[]; run: Run }) {
   const now = unitOf(person.member, units);
   const [picked, setPicked] = useState(now?._id ?? '');
-  const target = units.find((unit) => unit._id === picked && unit._id !== now?._id);
+  const target = units.find((unit) => unit._id === picked && unit._id !== now?._id && unit._id !== ORGANISATION_UNIT);
   return (
     <ConsolePanel
       isOpen={isOpen}

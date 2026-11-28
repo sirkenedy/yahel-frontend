@@ -5,7 +5,7 @@ import type { ConsoleCrumb } from '@yahel/ui';
 import { useState } from 'react';
 import { addMessages as m } from './messages';
 import { domainsQuery, unitsQuery } from './queries';
-import { rootOf } from './units';
+import { rootOf, unitsOrRoot } from './units';
 
 export interface NewPerson {
   first: string;
@@ -46,6 +46,7 @@ export const withSpareRow = (rows: NewPerson[], domain: string) => (rows.length 
 export interface AddPeoplePageProps {
   session: Session;
   tenantId: string;
+  organisation: string;
   slot: string;
   crumbs: ConsoleCrumb[];
   crumbsLabel: string;
@@ -55,9 +56,10 @@ export interface AddPeoplePageProps {
  * Adding people with a new address on the organisation's domain. The form is as designed, but creating such
  * accounts has no endpoint yet, so the last step is disabled and says so (backend gap).
  */
-export function AddPeoplePage({ session, tenantId, slot, crumbs, crumbsLabel }: AddPeoplePageProps) {
+export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, crumbsLabel }: AddPeoplePageProps) {
   const domains = useQuery(domainsQuery(session, tenantId));
-  const units = useQuery(unitsQuery(session, tenantId));
+  const unitList = useQuery(unitsQuery(session, tenantId));
+  const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const verified = (domains.data ?? []).filter((domain) => domain.status === 'verified').sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
   const first = verified[0]?.domain ?? '';
   const [rows, setRows] = useState<NewPerson[]>([]);
@@ -65,7 +67,7 @@ export function AddPeoplePage({ session, tenantId, slot, crumbs, crumbsLabel }: 
   const shownRows = withSpareRow(rows.map((row) => (row.domain ? row : { ...row, domain: first })), first);
   const problems = problemsOf(shownRows);
   const ready = shownRows.filter((row, index) => filled(row) && !problems[index]).length;
-  const root = rootOf(units.data ?? []);
+  const root = rootOf(units);
 
   const change = (index: number, patch: Partial<NewPerson>) => {
     const next = shownRows.map((row, at) => {
@@ -111,10 +113,10 @@ export function AddPeoplePage({ session, tenantId, slot, crumbs, crumbsLabel }: 
           </li>
         ))}
       </ol>
-      {units.data?.length ? (
+      {units.length ? (
         <span className="add-people__unit">
           <FlowSelect label={m.unit} value={unit || root?._id || ''} onChange={setUnit}>
-            {units.data.map((one) => (
+            {units.map((one) => (
               <option key={one._id} value={one._id}>
                 {one.name}
               </option>
@@ -127,7 +129,7 @@ export function AddPeoplePage({ session, tenantId, slot, crumbs, crumbsLabel }: 
         <FlowLink variant="quiet" href={`/u/${slot}/users`}>
           {m.cancel}
         </FlowLink>
-        <FlowButton variant="primary" isDisabled>
+        <FlowButton variant="primary" icon="plus" isDisabled>
           {m.add(ready)}
         </FlowButton>
       </div>

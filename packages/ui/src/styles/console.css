@@ -133,8 +133,8 @@
 /* Table */
 .ws-console-table-wrap { border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); overflow: hidden; }
 .ws-console-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.ws-console-table th { padding: var(--ws-space-12) var(--ws-space-16); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-caption-size); line-height: var(--ws-type-console-caption-line); font-weight: var(--ws-type-console-caption-weight); text-align: start; white-space: nowrap; border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
-.ws-console-table td, .ws-console-table tbody th { padding: var(--ws-space-12) var(--ws-space-16); vertical-align: middle; text-align: start; font-weight: inherit; color: inherit; font-size: inherit; white-space: normal; border: 0; }
+.ws-console-table th { padding: var(--ws-space-12) var(--ws-space-16); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-label-size); line-height: var(--ws-type-console-label-line); font-weight: var(--ws-type-console-label-weight); letter-spacing: var(--ws-type-console-label-tracking); text-transform: uppercase; text-align: start; white-space: nowrap; border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
+.ws-console-table td, .ws-console-table tbody th { padding: var(--ws-space-8) var(--ws-space-12); vertical-align: middle; text-align: start; font-weight: inherit; color: inherit; font-size: inherit; line-height: inherit; letter-spacing: normal; text-transform: none; white-space: normal; border: 0; }
 .ws-console-table tbody tr + tr th { border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
 .ws-console-table tbody tr { position: relative; }
 .ws-console-table tbody tr + tr td { border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
@@ -244,6 +244,16 @@
 .ws-console-menu__item[data-disabled] { color: var(--ws-color-daylight-mute); cursor: default; }
 .ws-console-menu__detail { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); font-weight: var(--ws-weight-regular); }
 .ws-console-drawer-head { display: none; }
+.ws-console-searchfield { display: flex; align-items: center; gap: var(--ws-space-8); box-sizing: border-box; min-height: var(--ws-target-touch); padding: 0 var(--ws-space-16); border: var(--ws-border-hairline) solid var(--ws-color-daylight-line-strong); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-field); color: var(--ws-color-daylight-mute); }
+.ws-console-searchfield:focus-within { border-color: var(--ws-color-daylight-accent); box-shadow: 0 0 0 var(--ws-border-focus-strong) var(--ws-color-daylight-ring); }
+.ws-console-searchfield input { flex: 1 1 auto; min-width: 0; min-height: var(--ws-space-40); padding: 0; border: 0; outline: 0; background: transparent; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-console-body-size); }
+.ws-console-searchfield input::placeholder { color: var(--ws-color-daylight-mute); opacity: 1; }
+.ws-console-menu__chevron { display: flex; color: var(--ws-color-daylight-mute); }
+.ws-console-table__sort { display: inline-flex; align-items: center; gap: var(--ws-space-4); min-height: var(--ws-target-pointer); margin-inline-start: calc(var(--ws-space-8) * -1); padding: 0 var(--ws-space-8); border: 0; border-radius: var(--ws-radius-sm); background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.ws-console-table__sort:hover { background: var(--ws-color-daylight-selected); }
+.ws-console-table__sort:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); }
+.ws-console-table__sort .ws-flow-icon { width: var(--ws-space-12); height: var(--ws-space-12); }
+.ws-console-table th[aria-sort='descending'] .ws-console-table__sort .ws-flow-icon { transform: rotate(180deg); }
 .ws-console-hidden { position: absolute; width: var(--ws-border-hairline); height: var(--ws-border-hairline); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ws-console-menu__text { display: flex; flex-direction: column; gap: var(--ws-space-2); }
 

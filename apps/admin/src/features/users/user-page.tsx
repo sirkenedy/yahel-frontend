@@ -13,7 +13,7 @@ import { lockOf, useMemberChange } from './user-actions';
 import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, RestoreDataDialog, SuspendDialog } from './user-dialogs';
 import { AliasesPanel, EditPanel, GroupsPanel, RolePanel, UnitPanel } from './user-panels';
 import { PersonFace, PersonStatus } from './users-page';
-import { unitOf } from './units';
+import { unitOf, unitsOrRoot } from './units';
 
 export interface UserPageProps {
   session: Session;
@@ -69,7 +69,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
 
   const { member: data } = person;
   const people = (everyone.data ?? []).map((other) => personOf(other, me));
-  const units = unitList.data ?? [];
+  const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const unit = unitOf(data, units);
   const name = nameOf(person);
   const lock = everyone.data ? lockOf(person, people, short) : a.working;

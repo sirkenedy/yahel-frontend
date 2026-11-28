@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@yahel/auth';
-import { AccountFace, ConsolePage, ConsolePanel, ConsolePlaceholder, DataTable, FilterChip, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, FlowTextField, StatusTag, useCompactConsole } from '@yahel/ui';
-import type { ConsoleCrumb, DataTableColumn } from '@yahel/ui';
+import { AccountFace, ConsolePage, ConsolePanel, ConsolePlaceholder, DataTable, FilterChip, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SearchField, StatusTag, useCompactConsole } from '@yahel/ui';
+import type { ConsoleCrumb, DataTableColumn, DataTableSort } from '@yahel/ui';
 import { useState } from 'react';
 import { useStore } from 'zustand';
 import { BulkActions } from './bulk-actions';
@@ -13,7 +13,7 @@ import type { Person, StatusFilter } from './people';
 import { membersQuery, unitsQuery } from './queries';
 import { UnitsPanel } from './units-panel';
 import type { UnitPick } from './units-panel';
-import { isInUnits, rootOf, treeOf, unitOf } from './units';
+import { isInUnits, movableUnits, rootOf, treeOf, unitOf, unitsOrRoot } from './units';
 
 export interface UsersSearch {
   q: string;
@@ -61,15 +61,18 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const [unitsOpen, setUnitsOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [order, setOrder] = useState<'ascending' | 'descending'>('ascending');
 
-  const units = unitList.data ?? [];
+  const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const root = rootOf(units);
   const people = (members.data ?? []).map((member) => personOf(member, me)).sort((a, b) => Number(b.isYou) - Number(a.isYou));
   const picked = search.units.filter((id) => units.some((unit) => unit._id === id) && !(search.pick === 'one' && id === root?._id));
   const inScope = picked.length ? people.filter(({ member }) => isInUnits(member, picked, units)) : people;
   const unitName = (person: Person) => unitOf(person.member, units)?.name ?? '';
   const counts = countsOf(inScope);
-  const shown = filterPeople(inScope, search.q, search.status, unitName);
+  const byName = (a: Person, b: Person) => Number(b.isYou) - Number(a.isYou) || Number(!a.name) - Number(!b.name) || nameOf(a).localeCompare(nameOf(b)) || (a.member.createdAt ?? '').localeCompare(b.member.createdAt ?? '');
+  const shown = filterPeople(inScope, search.q, search.status, unitName).sort((a, b) => (order === 'ascending' ? byName(a, b) : byName(b, a)));
+  const sort: DataTableSort = { columnId: 'name', direction: order, onChange: (next) => setOrder(next.direction) };
   const chosen = people.filter((person) => selected.has(person.member._id));
   const guests = people.filter(({ member }) => member.type === 'guest').length;
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -82,6 +85,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
     {
       id: 'name',
       header: m.columns.name,
+      sortable: true,
       cell: (person) => (
         <span className="ws-console-person">
           <PersonFace person={person} />
@@ -122,12 +126,11 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
       lede={members.data ? m.count(people.length - guests, guests, organisation) : undefined}
       actions={
         <>
-          <FlowButton variant="quiet" onPress={() => setDownloading(true)} isDisabled={!members.data}>
-            <FlowIcon name="download" />
+          <FlowButton variant="quiet" size="small" icon="download" onPress={() => setDownloading(true)} isDisabled={!members.data}>
             {m.download}
           </FlowButton>
           <MoreMenu session={session} tenantId={tenantId} slot={slot} />
-          <FlowLink variant="primary" href={`/u/${slot}/users/add`}>
+          <FlowLink variant="primary" icon="plus" href={`/u/${slot}/users/add`}>
             {m.add}
           </FlowLink>
         </>
@@ -167,9 +170,9 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
             {unitList.isError ? <p className="ws-console-note">{m.units.failed}</p> : null}
             <div className="users-tools">
               <span className="users-tools__search">
-                <FlowTextField label={m.search} help={m.searchPlaceholder} value={search.q} onChange={(q) => onSearch({ ...search, q })} type="search" autoComplete="off" spellCheck="false" />
+                <SearchField label={m.search} placeholder={m.searchPlaceholder} value={search.q} onChange={(q) => onSearch({ ...search, q })} />
               </span>
-              <FlowChips label={m.filter} isLabelHidden value={search.status} onChange={(status) => onSearch({ ...search, status })} layout="compact">
+              <FlowChips label={m.filter} isLabelHidden value={search.status} onChange={(status) => onSearch({ ...search, status })} layout="filter">
                 {statusFilters.map((status) => (
                   <FlowChip key={status} value={status} badge={String(counts[status])}>
                     {status === 'all' ? m.all : w.status[status]}
@@ -177,7 +180,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
                 ))}
               </FlowChips>
             </div>
-            {chosen.length ? <BulkActions session={session} tenantId={tenantId} organisation={organisation} selected={chosen} everyone={people} units={units} onClear={() => setSelected(new Set())} /> : null}
+            {chosen.length ? <BulkActions session={session} tenantId={tenantId} organisation={organisation} selected={chosen} everyone={people} units={movableUnits(units)} onClear={() => setSelected(new Set())} /> : null}
             <DataTable
               label={m.table}
               columns={columns}
@@ -186,6 +189,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
               rowHref={(person) => `/u/${slot}/users/${person.member._id}`}
               empty={empty}
               selection={{ selected, onChange: setSelected, allLabel: m.selectAll, rowLabel: (person) => m.select(nameOf(person)) }}
+              sort={sort}
             />
             <p className="ws-console-note users-foot">
               <span>{shown.length === people.length ? m.shown(shown.length) : m.shownOf(shown.length, people.length)}</span>

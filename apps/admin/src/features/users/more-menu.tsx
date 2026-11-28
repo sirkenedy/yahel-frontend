@@ -22,6 +22,7 @@ export function MoreMenu({ session, tenantId, slot }: MoreMenuProps) {
   return (
     <>
       <ConsoleMenu
+        icon="more"
         label={m.more}
         items={[
           { id: 'fields', label: m.fields, detail: m.fieldsDetail },

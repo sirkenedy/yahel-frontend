@@ -26,3 +26,13 @@ export const treeOf = (units: readonly Unit[], members: readonly WorkspaceMember
     parentId: unit.parentId,
     count: members.filter((member) => isInUnits(member, [unit._id], units)).length,
   }));
+
+/** The organisation's own unit, for a workspace whose units were never set up: Google always has a top-level unit. It cannot be moved into. */
+export const ORGANISATION_UNIT = 'organisation';
+
+/** The units, or the organisation alone when the server has none. */
+export const unitsOrRoot = (units: readonly Unit[], tenantId: string, organisation: string): Unit[] =>
+  units.length ? [...units] : [{ _id: ORGANISATION_UNIT, tenantId, name: organisation, path: '/', parentId: null, isGuest: false, memberCount: 0 }];
+
+/** The units someone can be moved into. */
+export const movableUnits = (units: readonly Unit[]) => units.filter((unit) => unit._id !== ORGANISATION_UNIT);

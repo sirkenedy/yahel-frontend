@@ -59,7 +59,7 @@ export function BulkActions({ session, tenantId, organisation, selected, everyon
           icon="unit"
           label={m.move}
           items={units.map((unit) => ({ id: unit._id, label: unit.name }))}
-          isDisabled={run.isPending}
+          isDisabled={run.isPending || units.length === 0}
           onAction={(id) => {
             const unit = units.find((one) => one._id === id);
             if (unit) run.mutate({ kind: 'move', unit });

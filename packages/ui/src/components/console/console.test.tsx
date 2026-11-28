@@ -11,7 +11,7 @@ import { SetupRail } from './setup';
 import { DataTable } from './data-table';
 import { ConsoleDialog } from './console-dialog';
 import { ConsolePanel } from './console-panel';
-import { BulkBar, ConsoleMenu, FilterChip, UnitTree } from './console-controls';
+import { BulkBar, ConsoleMenu, FilterChip, SearchField, UnitTree } from './console-controls';
 
 const items: ConsoleNavItem[] = [
   { id: 'home', label: 'Home', icon: 'home', href: '/home' },
@@ -283,5 +283,27 @@ describe('ConsolePanel', () => {
     expect(panel).toHaveTextContent('Name and profile.');
     await userEvent.click(within(panel).getByRole('button', { name: 'Close' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('SearchField and sorting', () => {
+  it('names the search field for assistive technology and reports what is typed', async () => {
+    const onChange = vi.fn();
+    render(<SearchField label="Search people" placeholder="Search by name or email" value="" onChange={onChange} />);
+    const box = screen.getByRole('searchbox', { name: 'Search people' });
+    expect(box).toHaveAttribute('placeholder', 'Search by name or email');
+    await userEvent.type(box, 'k');
+    expect(onChange).toHaveBeenCalledWith('k');
+  });
+
+  it('sorts from the column header and says which way', async () => {
+    const onChange = vi.fn();
+    render(
+      <DataTable label="Users" columns={[{ id: 'name', header: 'Name', sortable: true, cell: (row: { id: string }) => row.id }]} rows={[{ id: 'a' }]} rowKey={(row) => row.id} rowHref={() => '/'} sort={{ columnId: 'name', direction: 'ascending', onChange }} />,
+    );
+    const header = screen.getByRole('columnheader', { name: 'Name' });
+    expect(header).toHaveAttribute('aria-sort', 'ascending');
+    await userEvent.click(within(header).getByRole('button', { name: 'Name' }));
+    expect(onChange).toHaveBeenCalledWith({ columnId: 'name', direction: 'descending' });
   });
 });

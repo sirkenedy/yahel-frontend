@@ -8,7 +8,7 @@ export const usersMessages = {
   download: 'Download',
   more: 'More',
   search: 'Search people',
-  searchPlaceholder: 'By name, email, unit, role or status',
+  searchPlaceholder: 'Search by name or email',
   filter: 'Filter by status',
   all: 'All',
   table: 'People',

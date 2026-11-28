@@ -62,6 +62,24 @@ describe('UsersPage', () => {
     expect(screen.getByText(m.noneInUnits)).toBeInTheDocument();
   });
 
+  it('shows the organisation as the one unit when the server has none, and sorts by name', async () => {
+    const { session, wrapper, api } = testSession([owner, designer, lagos]);
+    api.tenants.units.list.mockResolvedValue([]);
+    render(<Page session={session} />, { wrapper });
+    const tree = await screen.findByRole('radiogroup', { name: m.units.tree });
+    expect(within(tree).getAllByRole('radio')).toHaveLength(1);
+    expect(within(tree).getByRole('radio', { name: /Northwind Studio/ })).toHaveTextContent('3');
+    expect(bodyRows().every((row) => row.textContent?.includes('Northwind Studio'))).toBe(true);
+    const name = screen.getByRole('columnheader', { name: m.columns.name });
+    expect(name).toHaveAttribute('aria-sort', 'ascending');
+    expect(bodyRows()[0]).toHaveTextContent('Amara Okafor');
+    await userEvent.click(within(name).getByRole('button', { name: m.columns.name }));
+    expect(name).toHaveAttribute('aria-sort', 'descending');
+    expect(bodyRows()[2]).toHaveTextContent('Amara Okafor');
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Amara Okafor') }));
+    expect(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Move to unit' })).toBeDisabled();
+  });
+
   it('moves the selected people to a unit, and keeps suspend and delete off when yourself is selected', async () => {
     const { session, wrapper, api } = testSession([owner, designer, lagos]);
     render(<Page session={session} />, { wrapper });

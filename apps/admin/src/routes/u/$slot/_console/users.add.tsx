@@ -8,5 +8,5 @@ export const Route = createFileRoute('/u/$slot/_console/users/add')({ component:
 function AddPeople() {
   const { session, workspace } = Route.useRouteContext();
   const { slot } = Route.useParams();
-  return <AddPeoplePage session={session} tenantId={workspace.tenantId} slot={slot} crumbs={crumbsOf(slot, 'users')} crumbsLabel={consoleMessages.crumbs} />;
+  return <AddPeoplePage session={session} tenantId={workspace.tenantId} organisation={workspace.name} slot={slot} crumbs={crumbsOf(slot, 'users')} crumbsLabel={consoleMessages.crumbs} />;
 }

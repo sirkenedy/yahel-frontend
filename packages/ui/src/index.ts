@@ -15,7 +15,7 @@ export type { FlowShellFooterProps, FlowShellHeaderProps, FlowShellLanguageProps
 export { FlowStep } from './components/flow/flow-step';
 export type { FlowDirection, FlowRowLayout, FlowStepProps } from './components/flow/flow-step';
 export { FlowButton, FlowLink, FlowLinkCard } from './components/flow/flow-button';
-export type { FlowButtonProps, FlowButtonVariant, FlowLinkCardProps, FlowLinkProps } from './components/flow/flow-button';
+export type { FlowButtonProps, FlowButtonSize, FlowButtonVariant, FlowLinkCardProps, FlowLinkProps } from './components/flow/flow-button';
 export { FlowPasswordField, FlowTextField, UsernameHint } from './components/flow/flow-field';
 export type { FlowPasswordFieldProps, FlowTextFieldProps, UsernameHintProps } from './components/flow/flow-field';
 export { CodeInput } from './components/flow/code-input';
@@ -57,11 +57,11 @@ export type { ConsoleCardProps, ConsoleCrumb, ConsoleFactsProps, ConsolePageProp
 export { ConsoleDialog } from './components/console/console-dialog';
 export type { ConsoleDialogProps } from './components/console/console-dialog';
 export { DataTable } from './components/console/data-table';
-export type { DataTableColumn, DataTableProps, DataTableSelection } from './components/console/data-table';
+export type { DataTableColumn, DataTableProps, DataTableSelection, DataTableSort } from './components/console/data-table';
 export { ConsolePanel } from './components/console/console-panel';
 export type { ConsolePanelProps } from './components/console/console-panel';
-export { BulkBar, BulkButton, ConsoleMenu, FilterChip, SelectBox, UnitTree } from './components/console/console-controls';
-export type { BulkBarProps, ConsoleMenuItem, ConsoleMenuProps, FilterChipProps, SelectBoxProps, UnitTreeProps, UnitTreeUnit } from './components/console/console-controls';
+export { BulkBar, BulkButton, ConsoleMenu, FilterChip, SearchField, SelectBox, UnitTree } from './components/console/console-controls';
+export type { BulkBarProps, ConsoleMenuItem, ConsoleMenuProps, FilterChipProps, SearchFieldProps, SelectBoxProps, UnitTreeProps, UnitTreeUnit } from './components/console/console-controls';
 export { SetupRail, SetupStepList } from './components/console/setup';
 export type { SetupRailProps, SetupStepListProps, SetupStepState } from './components/console/setup';
 export { RouterProvider as LinkRouter } from 'react-aria-components';

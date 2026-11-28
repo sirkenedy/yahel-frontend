@@ -1,5 +1,6 @@
 import { Link } from 'react-aria-components';
 import type { ReactNode } from 'react';
+import { FlowIcon } from '../flow/flow-icon';
 import { SelectBox } from './console-controls';
 
 export interface DataTableColumn<Row> {
@@ -8,6 +9,14 @@ export interface DataTableColumn<Row> {
   cell: (row: Row) => ReactNode;
   /** Left out on a narrow screen, where the row shows only its name and the most useful values. */
   secondary?: boolean;
+  /** The header is a button that sorts by this column. */
+  sortable?: boolean;
+}
+
+export interface DataTableSort {
+  columnId: string;
+  direction: 'ascending' | 'descending';
+  onChange: (next: { columnId: string; direction: 'ascending' | 'descending' }) => void;
 }
 
 export interface DataTableProps<Row> {
@@ -24,6 +33,8 @@ export interface DataTableProps<Row> {
   empty?: ReactNode;
   /** Rows can be ticked to act on several at once. */
   selection?: DataTableSelection<Row>;
+  /** Which column the rows are sorted by; the caller sorts them. */
+  sort?: DataTableSort;
 }
 
 export interface DataTableSelection<Row> {
@@ -36,7 +47,7 @@ export interface DataTableSelection<Row> {
 }
 
 /** A table of things that each open a page of their own: a sticky first column that names the row, tabular figures. */
-export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel, empty, selection }: DataTableProps<Row>) {
+export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel, empty, selection, sort }: DataTableProps<Row>) {
   const [first, ...rest] = columns;
   if (!first) return null;
   const keys = rows.map(rowKey);
@@ -64,11 +75,21 @@ export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel
                 />
               </td>
             ) : null}
-            {columns.map((column) => (
-              <th key={column.id} scope="col">
-                {column.header}
-              </th>
-            ))}
+            {columns.map((column) => {
+              const sorted = sort?.columnId === column.id ? sort.direction : undefined;
+              return (
+                <th key={column.id} scope="col" aria-sort={column.sortable ? (sorted ?? 'none') : undefined}>
+                  {column.sortable && sort ? (
+                    <button type="button" className="ws-console-table__sort" onClick={() => sort.onChange({ columnId: column.id, direction: sorted === 'ascending' ? 'descending' : 'ascending' })}>
+                      {column.header}
+                      <FlowIcon name="chevron-down" />
+                    </button>
+                  ) : (
+                    column.header
+                  )}
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>

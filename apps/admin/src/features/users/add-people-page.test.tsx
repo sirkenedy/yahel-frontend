@@ -19,7 +19,7 @@ describe('AddPeoplePage', () => {
 
   it('adds a row as one is filled in, and keeps adding people off until the server can create accounts', async () => {
     const { session, wrapper } = testSession([owner]);
-    render(<AddPeoplePage session={session} tenantId="t-1" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" />, { wrapper });
+    render(<AddPeoplePage session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" />, { wrapper });
     const list = screen.getByRole('list', { name: m.rows });
     await userEvent.type(within(list).getAllByRole('textbox', { name: m.first })[0]!, 'Femi');
     await userEvent.type(within(list).getAllByRole('textbox', { name: m.last })[0]!, 'Adebayo');

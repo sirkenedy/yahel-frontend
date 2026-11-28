@@ -22,6 +22,7 @@
     "console-title": { "weight": 650, "tracking": "-0.025em", "touch": [29,34], "pointer": [34,38], "emphasized": 700 },
     "console-section": { "weight": 650, "tracking": "-0.015em", "touch": [19,23], "pointer": [19,23], "emphasized": 700 },
     "console-body": { "weight": 400, "tracking": "0", "touch": [15,22], "pointer": [14.5,21], "emphasized": 600 },
-    "console-caption": { "weight": 600, "tracking": "0", "touch": [12.5,16], "pointer": [12.5,16], "emphasized": 700 }
+    "console-caption": { "weight": 600, "tracking": "0", "touch": [12.5,16], "pointer": [12.5,16], "emphasized": 700 },
+    "console-label": { "weight": 700, "tracking": "0.05em", "touch": [12,16], "pointer": [12,16], "emphasized": 700 }
   }
 }

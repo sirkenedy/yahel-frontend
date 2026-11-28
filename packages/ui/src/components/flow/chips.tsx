@@ -9,7 +9,7 @@ interface FlowChipsState {
 
 const FlowChipsContext = createContext<FlowChipsState | null>(null);
 
-export type FlowChipsLayout = 'wrap' | 'compact' | 'segmented';
+export type FlowChipsLayout = 'wrap' | 'compact' | 'segmented' | 'filter';
 
 export interface FlowChipsProps<Value extends string> {
   /** The question the chips answer. Shown above them unless `isLabelHidden`. */
@@ -18,7 +18,7 @@ export interface FlowChipsProps<Value extends string> {
   isLabelHidden?: boolean;
   value: Value;
   onChange: (value: Value) => void;
-  /** `wrap`: separate pills that flow onto further lines. `compact`: the same, closer together, for a run of numbers. `segmented`: two or three joined in one track. */
+  /** `wrap`: separate pills that flow onto further lines. `compact`: the same, closer together, for a run of numbers. `segmented`: two or three joined in one track. `filter`: a row of filters, the chosen one filled, each with a plain count. */
   layout?: FlowChipsLayout;
   children: ReactNode;
 }
