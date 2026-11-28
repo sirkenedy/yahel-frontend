@@ -7,7 +7,7 @@ import type { AccountKind } from '@yahel/ui';
 export const accountsQuery = (directory: AccountDirectory) =>
   queryOptions({
     queryKey: ACCOUNTS_KEY,
-    queryFn: ({ signal }) => directory.list(signal),
+    queryFn: () => directory.list(),
     staleTime: Infinity,
     retry: false,
     // A list that could not be read stays unread until the person asks again: the chooser says so and offers to.
