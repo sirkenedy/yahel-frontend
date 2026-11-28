@@ -13,7 +13,7 @@ export interface ConsoleWorkspace {
 
 /** The session's contexts, for the account in this tab. The key names the account, so another account's never answer. */
 export const contextsQuery = (session: Pick<Session, 'api'>, handle: string | null) =>
-  queryOptions({ queryKey: ['console', 'contexts', handle], queryFn: ({ signal }) => session.api.auth.contexts(signal), staleTime: 60_000 });
+  queryOptions({ queryKey: ['console', 'contexts', handle], queryFn: () => session.api.auth.contexts(), staleTime: 60_000 });
 
 /**
  * Whether the session may use Admin: its current context is a workspace in which it is an owner or an

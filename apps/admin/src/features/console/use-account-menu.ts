@@ -9,7 +9,7 @@ import { useStore } from 'zustand';
 import { accountWords as w } from './messages';
 
 /** The accounts this browser remembers. They belong to the browser, so the key carries no account. */
-export const accountsQuery = (session: Pick<Session, 'accounts'>) => queryOptions({ queryKey: ACCOUNTS_KEY, queryFn: ({ signal }) => session.accounts(signal), staleTime: Infinity, retry: false });
+export const accountsQuery = (session: Pick<Session, 'accounts'>) => queryOptions({ queryKey: ACCOUNTS_KEY, queryFn: () => session.accounts(), staleTime: Infinity, retry: false });
 
 const nameOf = (account: Pick<ClientAccount, 'displayName' | 'email'>) => account.displayName?.trim() || account.email;
 
