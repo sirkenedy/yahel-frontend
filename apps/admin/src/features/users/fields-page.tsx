@@ -16,7 +16,7 @@ export function FieldsPage({ crumbs, crumbsLabel }: FieldsPageProps) {
       title={m.title}
       lede={m.lede}
       actions={
-        <FlowButton variant="primary" isDisabled aria-describedby="fields-later">
+        <FlowButton variant="primary" icon="plus" isDisabled aria-describedby="fields-later">
           {m.add}
         </FlowButton>
       }

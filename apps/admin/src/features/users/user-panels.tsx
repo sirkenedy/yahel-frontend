@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@yahel/auth';
-import { Choice, ChoiceGroup, ConsolePanel, FlowButton, FlowCheckbox, FlowNotice, FlowTextField, UnitTree } from '@yahel/ui';
+import { Choice, ChoiceGroup, ConsolePanel, FlowButton, FlowCheckbox, FlowNotice, FlowTextField, SearchField, UnitTree } from '@yahel/ui';
 import { useState } from 'react';
 import { actionMessages as m, roleWords as r, userMessages as u, usersMessages } from './messages';
 import type { Person } from './people';
@@ -141,9 +141,13 @@ export function AliasesPanel({ isOpen, onClose, name, person }: PanelProps) {
 export function GroupsPanel({ isOpen, onClose, name, session, tenantId }: Omit<PanelProps, 'person'> & { session: Session; tenantId: string }) {
   const g = m.groups;
   const groups = useQuery({ ...groupsQuery(session, tenantId), enabled: isOpen });
+  const [query, setQuery] = useState('');
+  const words = query.trim().toLowerCase();
+  const found = (groups.data ?? []).filter((group) => !words || `${group.name} ${group.email}`.toLowerCase().includes(words));
   return (
     <ConsolePanel isOpen={isOpen} onOpenChange={(open) => (open ? undefined : onClose())} title={g.title(name)} lede={g.lede} closeLabel={m.close} actions={<Actions onClose={onClose} run={null} label={m.save} isDisabled />}>
       <FlowNotice tone="info">{g.later}</FlowNotice>
+      <SearchField label={g.search} placeholder={g.search} value={query} onChange={setQuery} />
       {groups.isPending ? (
         <div role="status" aria-label={u.groups} className="ws-skeleton console__placeholder" />
       ) : groups.isError ? (
@@ -151,7 +155,7 @@ export function GroupsPanel({ isOpen, onClose, name, session, tenantId }: Omit<P
       ) : groups.data.length === 0 ? (
         <p className="ws-console-muted">{g.none}</p>
       ) : (
-        groups.data.map((group) => (
+        found.map((group) => (
           <FlowCheckbox key={group._id} isSelected={false} isDisabled onChange={() => undefined}>
             <span className="ws-console-person__text">
               <span>{group.name}</span>
