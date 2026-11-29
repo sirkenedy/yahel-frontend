@@ -158,7 +158,8 @@ describe('SetupRail', () => {
     const items = within(screen.getByRole('list', { name: 'Setup steps' })).getAllByRole('listitem');
     expect(items[0]).toHaveTextContent('Verify domain, done');
     expect(items[1]).toHaveAttribute('aria-current', 'step');
-    expect(items[2]).toHaveTextContent('3Protect mail');
+    expect(items[2]).toHaveTextContent('Protect mail');
+    expect(items[2]).not.toHaveAttribute('aria-current');
   });
 });
 
