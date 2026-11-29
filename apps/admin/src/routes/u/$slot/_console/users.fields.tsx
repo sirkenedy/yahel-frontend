@@ -7,5 +7,5 @@ export const Route = createFileRoute('/u/$slot/_console/users/fields')({ compone
 
 function Fields() {
   const { slot } = Route.useParams();
-  return <FieldsPage crumbs={crumbsOf(slot, 'users')} crumbsLabel={consoleMessages.crumbs} />;
+  return <FieldsPage slot={slot} crumbs={crumbsOf(slot, 'users')} crumbsLabel={consoleMessages.crumbs} />;
 }

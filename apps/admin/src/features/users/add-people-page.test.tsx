@@ -20,13 +20,25 @@ describe('AddPeoplePage', () => {
   it('adds a row as one is filled in, and keeps adding people off until the server can create accounts', async () => {
     const { session, wrapper } = testSession([owner]);
     render(<AddPeoplePage session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" />, { wrapper });
-    const list = screen.getByRole('list', { name: m.rows });
-    await userEvent.type(within(list).getAllByRole('textbox', { name: m.first })[0]!, 'Femi');
-    await userEvent.type(within(list).getAllByRole('textbox', { name: m.last })[0]!, 'Adebayo');
-    expect(within(list).getAllByRole('textbox', { name: m.username })[0]).toHaveValue('femi.adebayo');
-    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    const table = screen.getByRole('table', { name: m.rows });
+    await userEvent.type(within(table).getByRole('textbox', { name: m.cell(m.first, 1) }), 'Femi');
+    await userEvent.type(within(table).getByRole('textbox', { name: m.cell(m.last, 1) }), 'Adebayo');
+    expect(within(table).getByRole('textbox', { name: m.cell(m.username, 1) })).toHaveValue('femi.adebayo');
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
     expect(screen.getByText(m.ready(1))).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: m.add(1) })).toBeDisabled();
+    const add = screen.getByRole('button', { name: m.add(1) });
+    expect(add).toBeDisabled();
+    expect(add).toHaveAccessibleDescription(m.later);
     expect(screen.getByText(m.later)).toBeInTheDocument();
+  });
+
+  it('marks a missing first name only once the row is left, on the field itself', async () => {
+    const { session, wrapper } = testSession([owner]);
+    render(<AddPeoplePage session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" />, { wrapper });
+    await userEvent.type(screen.getByRole('textbox', { name: m.cell(m.last, 1) }), 'Musa');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await userEvent.click(document.body);
+    expect(screen.getByRole('alert')).toHaveTextContent(m.needFirst(1));
+    expect(screen.getByRole('textbox', { name: m.cell(m.first, 1) })).toHaveAccessibleDescription(m.needFirst(1));
   });
 });
