@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@yahel/auth';
 import { AccountFace, ConsolePage, ConsolePlaceholder, DataTable, FilterChip, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SearchField, StatusTag, useCompactConsole } from '@yahel/ui';
 import type { ConsoleCrumb, DataTableColumn, DataTableSort } from '@yahel/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { BulkActions } from './bulk-actions';
 import { DownloadDialog } from './download-dialog';
@@ -64,13 +64,12 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const order = search.sort;
   const showRef = useRef<HTMLButtonElement>(null);
   const scopeRef = useRef<HTMLDivElement>(null);
-  const [focusNext, setFocusNext] = useState<'show' | 'panel' | 'scope' | null>(null);
-  useEffect(() => {
-    if (!focusNext) return;
-    const target = focusNext === 'show' ? showRef.current : focusNext === 'panel' ? document.querySelector<HTMLElement>('.users-units [role="radio"], .users-units button') : (scopeRef.current?.querySelector<HTMLElement>('button') ?? document.querySelector<HTMLElement>('.users-tools input'));
-    target?.focus();
-    setFocusNext(null);
-  }, [focusNext]);
+  // After the panel or a filter chip goes, focus moves to what took its place, once it has been drawn.
+  const setFocusNext = (which: 'show' | 'panel' | 'scope') =>
+    requestAnimationFrame(() => {
+      const target = which === 'show' ? showRef.current : which === 'panel' ? document.querySelector<HTMLElement>('.users-units [role="radio"], .users-units button') : (scopeRef.current?.querySelector<HTMLElement>('button') ?? document.querySelector<HTMLElement>('.users-tools input'));
+      target?.focus();
+    });
 
   const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const root = rootOf(units);
