@@ -117,7 +117,8 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
           {m.exit}
         </FlowLink>
       </FlowShell.Header>
-      <SetupRail
+      <section aria-label={m.rail}>
+        <SetupRail
         label={m.rail}
         doneLabel={m.done}
         nowLabel={m.now}
@@ -126,7 +127,8 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
           { label: m.steps.mail, state: railState('mail') },
           { label: m.steps.protect, state: railState('protect') },
         ]}
-      />
+        />
+      </section>
       <FlowShell.Main>
         <FlowShell.Question>{body}</FlowShell.Question>
       </FlowShell.Main>
@@ -186,13 +188,15 @@ function Screen({ screen, domain, check, home, at, onCheck, onShowRecords }: Scr
                   {m.recordCard}
                   <StatusTag tone="info">{record.type}</StatusTag>
                 </p>
-                <dl className="setup-record__rows">
-                  <div className="setup-record__pair">
+                <div className="setup-record__rows">
+                  <dl className="setup-record__pair">
                     <RecordValue label={m.type} value={record.type} copyable={false} />
                     <RecordValue label={m.host} value={record.host ?? '@'} />
-                  </div>
-                  <RecordValue label={record.type === 'CNAME' ? m.pointsTo : m.value} value={record.value} />
-                </dl>
+                  </dl>
+                  <dl className="setup-record__rows">
+                    <RecordValue label={record.type === 'CNAME' ? m.pointsTo : m.value} value={record.value} />
+                  </dl>
+                </div>
                 <p className="setup-record__ttl">{m.ttl}</p>
               </section>
               {record.type === 'TXT' ? (

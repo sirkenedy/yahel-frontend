@@ -10,7 +10,7 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .setup-record { display: flex; flex-direction: column; gap: calc(var(--ws-space-12) + var(--ws-space-2)); padding: var(--ws-space-20); border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
 .setup-record__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ws-space-12); margin: 0; font-size: var(--ws-type-console-domain-size); font-weight: var(--ws-type-console-domain-weight); }
 .setup-record__rows { display: flex; flex-direction: column; gap: var(--ws-space-12); margin: 0; }
-.setup-record__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--ws-space-64) * 2.5), 1fr)); gap: var(--ws-space-12); }
+.setup-record__pair { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--ws-space-64) * 2.5), 1fr)); gap: var(--ws-space-12); }
 .setup-record__row { display: flex; flex-direction: column; gap: calc(var(--ws-space-4) + var(--ws-space-2)); }
 .setup-record__row dt { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-small-size); font-weight: var(--ws-weight-semibold); }
 .setup-record__row dd { display: flex; flex-direction: column; gap: var(--ws-space-4); margin: 0; }
@@ -200,3 +200,6 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .user-empty { color: var(--ws-color-daylight-mute); font-weight: var(--ws-weight-medium); font-style: italic; }
 .user-switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--ws-space-16); padding-block-start: var(--ws-space-12); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); font-weight: var(--ws-weight-semibold); }
 .user-subsection { display: flex; flex-direction: column; gap: var(--ws-space-12); padding-block-start: var(--ws-space-12); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
+.home-faces__row .ws-flow-avatar { width: calc(var(--ws-space-32) + var(--ws-space-2)); height: calc(var(--ws-space-32) + var(--ws-space-2)); font-size: var(--ws-type-console-small-size); }
+.home-faces__row .ws-flow-avatar--outline { background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-link); }
+.home-faces__row .ws-flow-avatar--outline .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
