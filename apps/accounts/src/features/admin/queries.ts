@@ -13,8 +13,8 @@ export const membershipQuery = (access: AdminAccess, account: string) => queryOp
 export const phoneVerifiedQuery = (api: Pick<ApiClient, 'me'>, account: string) =>
   queryOptions({
     queryKey: ['admin', account, 'phone-verified'],
-    queryFn: async ({ signal }) => {
-      const { phone } = await api.me.recovery.get(signal);
+    queryFn: async () => {
+      const { phone } = await api.me.recovery.get();
       return (phone.configured && phone.verified) || phone.pending?.verified === true;
     },
   });

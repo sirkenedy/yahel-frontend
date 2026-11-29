@@ -12,7 +12,7 @@ function AccountPage() {
   const handle = useStore(session.store, (state) => state.handle);
   const initial = session.store.getState().profile ?? undefined;
   // Keyed by the account's handle, so one account's details are never shown as another's.
-  const profile = useQuery({ queryKey: ['account', handle, 'me'], queryFn: ({ signal }) => session.api.me.get(signal), initialData: initial });
+  const profile = useQuery({ queryKey: ['account', handle, 'me'], queryFn: () => session.api.me.get(), initialData: initial });
 
   return (
     <div className="page">
