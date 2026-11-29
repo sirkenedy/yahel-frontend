@@ -30,9 +30,9 @@ export function ConsolePanel({ isOpen, onOpenChange, title, lede, closeLabel, ch
               <Heading slot="title" className="ws-console-dialog__title">
                 {title}
               </Heading>
-              {lede ? <span className="ws-console-muted">{lede}</span> : null}
+              {lede ? <span className="ws-console-dialog__lede">{lede}</span> : null}
             </span>
-            <Button className="ws-console-iconbutton" aria-label={closeLabel} onPress={() => onOpenChange(false)}>
+            <Button className="ws-console-dialog__close" aria-label={closeLabel} onPress={() => onOpenChange(false)}>
               <FlowIcon name="close" />
             </Button>
           </div>

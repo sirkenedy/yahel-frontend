@@ -1,7 +1,7 @@
 import { Button, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ButtonProps } from 'react-aria-components';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
 import type { FlowIconName } from '../flow/flow-icon';
 
@@ -169,9 +169,10 @@ export const BulkBar = ({ label, count, clearLabel, onClear, children }: BulkBar
   </div>
 );
 
-/** A button in the selection bar. */
-export const BulkButton = ({ children, ...props }: Omit<ButtonProps, 'className' | 'children'> & { children: ReactNode }) => (
-  <Button {...props} className="ws-console-bulk__button">
+/** A button in the selection bar. `danger` for one that removes. */
+export const BulkButton = ({ children, icon, tone, ...props }: Omit<ButtonProps, 'className' | 'children'> & { children: ReactNode; icon?: FlowIconName; tone?: 'danger' }) => (
+  <Button {...props} className="ws-console-bulk__button" data-tone={tone}>
+    {icon ? <FlowIcon name={icon} /> : null}
     {children}
   </Button>
 );
@@ -197,6 +198,10 @@ export interface ConsoleMenuItem {
   /** One line under the label. */
   detail?: string;
   isDisabled?: boolean;
+  /** An accent icon before the label. */
+  icon?: FlowIconName;
+  /** How far in it sits, for a tree such as units. */
+  depth?: number;
 }
 
 export interface ConsoleMenuProps {
@@ -208,12 +213,19 @@ export interface ConsoleMenuProps {
   /** `bulk`: a button in the selection bar. `quiet`: an outlined page action. */
   look?: 'quiet' | 'bulk';
   isDisabled?: boolean;
+  /** A small heading over the choices: "Move to". */
+  heading?: string;
+  /** Drawn wider, as the board's menus of choices with details are. */
+  wide?: boolean;
+  /** On a phone the list rises from the bottom over a scrim. */
+  sheet?: boolean;
 }
 
 /** A button that opens a short list of choices. */
-export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDisabled }: ConsoleMenuProps) {
+export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDisabled, heading, wide, sheet }: ConsoleMenuProps) {
+  const [open, setOpen] = useState(false);
   return (
-    <MenuTrigger>
+    <MenuTrigger isOpen={open} onOpenChange={setOpen}>
       <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled}>
         {icon ? <FlowIcon name={icon} /> : null}
         {label}
@@ -221,10 +233,21 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
           <FlowIcon name="chevron-down" />
         </span>
       </Button>
-      <Popover className="ws-console-menu" placement="bottom end">
-        <Menu className="ws-console-menu__list" onAction={(key) => onAction(String(key))} disabledKeys={items.filter((item) => item.isDisabled).map((item) => item.id)}>
+      {open && sheet ? <div className="ws-console-menu-scrim" aria-hidden="true" /> : null}
+      <Popover className="ws-console-menu" placement="bottom end" data-wide={wide || undefined} data-sheet={sheet || undefined}>
+        {heading ? (
+          <div className="ws-console-menu__heading" aria-hidden="true">
+            {heading}
+          </div>
+        ) : null}
+        <Menu className="ws-console-menu__list" aria-label={heading} onAction={(key) => onAction(String(key))} disabledKeys={items.filter((item) => item.isDisabled).map((item) => item.id)}>
           {items.map((item) => (
-            <MenuItem key={item.id} id={item.id} className="ws-console-menu__item" textValue={item.label}>
+            <MenuItem key={item.id} id={item.id} className="ws-console-menu__item" textValue={item.label} data-depth={item.depth || undefined} style={item.depth ? ({ '--depth': item.depth } as CSSProperties) : undefined}>
+              {item.icon ? (
+                <span className="ws-console-menu__icon" aria-hidden="true">
+                  <FlowIcon name={item.icon} />
+                </span>
+              ) : null}
               <Text slot="label" className="ws-console-menu__text">
                 <span>{item.label}</span>
                 {item.detail ? <span className="ws-console-menu__detail">{item.detail}</span> : null}

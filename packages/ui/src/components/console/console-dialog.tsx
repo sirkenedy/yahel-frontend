@@ -1,6 +1,7 @@
 import { Button, Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import type { ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
+import type { FlowIconName } from '../flow/flow-icon';
 
 export interface ConsoleDialogProps {
   isOpen: boolean;
@@ -17,23 +18,33 @@ export interface ConsoleDialogProps {
   lede?: ReactNode;
   /** Shows a close button with this name in the corner. */
   closeLabel?: string;
+  /** The board's width: `sm` 520, `md` 560, `lg` 600. */
+  size?: 'sm' | 'md' | 'lg';
+  /** A tile before the title, in the dialog's tone: a pause for suspending, a bin for removing. */
+  icon?: FlowIconName;
+  tone?: 'info' | 'warning' | 'danger' | 'success';
 }
 
 /** A modal dialog over the console: a title, what it means, and the choices. Escape closes it; focus stays inside. */
-export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, role = 'alertdialog', lede, closeLabel }: ConsoleDialogProps) {
+export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, role = 'alertdialog', lede, closeLabel, size = 'sm', icon, tone = 'info' }: ConsoleDialogProps) {
   return (
     <ModalOverlay className="ws-console-overlay" isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={role === 'dialog'}>
-      <Modal className="ws-console-modal">
-        <Dialog className="ws-console-dialog" role={role}>
-          <div className="ws-console-panel__head ws-console-dialog__head">
-            <span className="ws-console-panel__titles">
+      <Modal className="ws-console-modal" data-size={size}>
+        <Dialog className="ws-console-dialog" role={role} data-icon={icon ? true : undefined}>
+          <div className="ws-console-dialog__head">
+            {icon ? (
+              <span className="ws-console-dialog__glyph" data-tone={tone} aria-hidden="true">
+                <FlowIcon name={icon} />
+              </span>
+            ) : null}
+            <span className="ws-console-dialog__titles">
               <Heading slot="title" className="ws-console-dialog__title">
                 {title}
               </Heading>
-              {lede ? <span className="ws-console-muted">{lede}</span> : null}
+              {lede ? <span className="ws-console-dialog__lede">{lede}</span> : null}
             </span>
             {closeLabel ? (
-              <Button className="ws-console-iconbutton" aria-label={closeLabel} onPress={() => onOpenChange(false)}>
+              <Button className="ws-console-dialog__close" aria-label={closeLabel} onPress={() => onOpenChange(false)}>
                 <FlowIcon name="close" />
               </Button>
             ) : null}
@@ -43,5 +54,19 @@ export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, 
         </Dialog>
       </Modal>
     </ModalOverlay>
+  );
+}
+
+/** A list of what something means, each line led by a small accent icon. */
+export function ConsolePoints({ items, icon = 'check' }: { items: readonly string[]; icon?: FlowIconName }) {
+  return (
+    <ul className="ws-console-points">
+      {items.map((item) => (
+        <li key={item}>
+          <FlowIcon name={icon} />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

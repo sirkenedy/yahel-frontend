@@ -16,6 +16,10 @@ export interface ConsolePageProps {
   title: ReactNode;
   /** Under the title: what the page is for, or a count. */
   lede?: ReactNode;
+  /** `meta`: a short muted line such as a count. `prose`: a sentence about the page. `page`: a page whose screens come later. */
+  ledeLook?: 'meta' | 'prose' | 'page';
+  /** A way back above the crumbs, such as "← Users"; on a phone it replaces them. */
+  back?: { href: string; label: string };
   /** Before the title, such as a face. */
   leading?: ReactNode;
   /** At the end of the title row: at most two buttons. */
@@ -31,11 +35,17 @@ export interface ConsolePageProps {
 }
 
 /** One console page: where it is, its title and actions, then its content. The title is the page's only h1. */
-export function ConsolePage({ crumbs, crumbsLabel, title, lede, leading, actions, wide, headCard, headExtra, notice, children }: ConsolePageProps) {
+export function ConsolePage({ crumbs, crumbsLabel, title, lede, ledeLook = 'meta', back, leading, actions, wide, headCard, headExtra, notice, children }: ConsolePageProps) {
   return (
     <section className="ws-console-page" aria-labelledby="ws-console-title" data-wide={wide || undefined}>
+      {back ? (
+        <Link className="ws-console-back" href={back.href}>
+          <FlowIcon name="back" />
+          <span>{back.label}</span>
+        </Link>
+      ) : null}
       {crumbs?.length ? (
-        <nav aria-label={crumbsLabel}>
+        <nav aria-label={crumbsLabel} className="ws-console-crumbs-nav" data-hasback={back ? true : undefined}>
           <ol className="ws-console-crumbs">
             {crumbs.map((crumb, index) => {
               const last = index === crumbs.length - 1;
@@ -70,13 +80,17 @@ export function ConsolePage({ crumbs, crumbsLabel, title, lede, leading, actions
           {headExtra}
         </div>
       ) : (
-        <div className="ws-console-page__head">
+        <div className="ws-console-page__head" data-leading={leading ? true : undefined}>
           {leading}
           <div className="ws-console-page__titles">
             <h1 id="ws-console-title" className="ws-console-title" tabIndex={-1}>
               {title}
             </h1>
-            {lede ? <p className="ws-console-lede">{lede}</p> : null}
+            {lede ? (
+              <p className="ws-console-lede" data-look={ledeLook === 'meta' ? undefined : ledeLook}>
+                {lede}
+              </p>
+            ) : null}
           </div>
           {actions ? <div className="ws-flow-step__actions">{actions}</div> : null}
         </div>
@@ -145,23 +159,23 @@ export interface ConsolePlaceholderProps {
   action?: ReactNode;
   /** Centred, for an empty table or a search with no results. */
   align?: 'start' | 'center';
+  /** A whole page drawn for later: `section` (Billing, Security, Apps) or `page` (any other page of the menu). */
+  look?: 'section' | 'page';
 }
 
 /** A page or a region with nothing to show yet: what it is, why it is empty, and a way on. */
-export function ConsolePlaceholder({ icon = 'clock', title, children, planned, plannedLabel, action, align = 'start' }: ConsolePlaceholderProps) {
+export function ConsolePlaceholder({ icon = 'clock', title, children, planned, plannedLabel, action, align = 'start', look }: ConsolePlaceholderProps) {
   return (
-    <div className="ws-console-empty" data-align={align}>
+    <div className="ws-console-empty" data-align={align} data-look={look}>
       <span className="ws-console-empty__icon" aria-hidden="true">
         <FlowIcon name={icon} />
       </span>
       <p className="ws-console-empty__title">{title}</p>
       <div className="ws-console-empty__body">{children}</div>
       {planned?.length ? (
-        <ul className="ws-console-empty__planned" aria-label={plannedLabel}>
-          {planned.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <p className="ws-console-empty__planned">
+          {plannedLabel}: {planned.join(' · ')}
+        </p>
       ) : null}
       {action}
     </div>
@@ -185,5 +199,32 @@ export function StatusTag({ tone = 'neutral', icon, children }: StatusTagProps) 
       {icon ? <FlowIcon name={icon} /> : null}
       {children}
     </span>
+  );
+}
+
+export interface ConsoleBannerProps {
+  tone?: 'info' | 'warning' | 'danger' | 'success';
+  icon: FlowIconName;
+  title: string;
+  children?: ReactNode;
+  /** At the end of the row: one or two buttons. */
+  action?: ReactNode;
+  /** `large`: the setup banner on Home. */
+  size?: 'regular' | 'large';
+}
+
+/** A banner across a page about its state: one row with an icon, what it means, and the way forward at the end. */
+export function ConsoleBanner({ tone = 'info', icon, title, children, action, size = 'regular' }: ConsoleBannerProps) {
+  return (
+    <section className="ws-console-banner" data-tone={tone} data-size={size === 'large' ? 'large' : undefined} aria-label={title}>
+      <span className="ws-console-banner__icon" aria-hidden="true">
+        <FlowIcon name={icon} />
+      </span>
+      <span className="ws-console-banner__text">
+        <span className="ws-console-banner__title">{title}</span>
+        {children ? <span className="ws-console-banner__body">{children}</span> : null}
+      </span>
+      {action ? <span className="ws-console-banner__action">{action}</span> : null}
+    </section>
   );
 }

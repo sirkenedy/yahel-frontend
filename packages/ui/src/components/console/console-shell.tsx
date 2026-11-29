@@ -69,16 +69,38 @@ export function ConsoleShell({ labels, brand, search, actions, nav, toast, child
 
   const overlay = compact && open;
 
+  const closeDrawer = () => {
+    setOpen(false);
+    toggleRef.current?.focus();
+  };
+
   useEffect(() => {
     if (!overlay) return;
-    navRef.current?.querySelector<HTMLElement>('.ws-console-nav a, .ws-console-nav button')?.focus();
+    const frame = requestAnimationFrame(() => navRef.current?.querySelector<HTMLElement>('.ws-console-drawer-head button, .ws-console-nav a, .ws-console-nav button')?.focus());
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      toggleRef.current?.focus();
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== 'Tab' || !navRef.current) return;
+      const stops = [...navRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [overlay]);
 
   return (
@@ -86,7 +108,7 @@ export function ConsoleShell({ labels, brand, search, actions, nav, toast, child
       <a className="ws-console__skip" href={`#${MAIN_ID}`}>
         {labels.skip}
       </a>
-      <header className="ws-console__bar">
+      <header className="ws-console__bar" inert={overlay ? true : undefined}>
         <span className="ws-console__start">
           <Button ref={toggleRef} className="ws-console-iconbutton" aria-controls={navId} aria-expanded={shown} aria-label={shown ? labels.hideMenu : labels.showMenu} onPress={() => (compact ? setOpen(!open) : setCollapsed(!collapsed))}>
             <FlowIcon name="menu" />
@@ -97,18 +119,15 @@ export function ConsoleShell({ labels, brand, search, actions, nav, toast, child
         <span className="ws-console__actions">{actions}</span>
       </header>
       <div className="ws-console__shell">
-        {overlay ? <button type="button" className="ws-console__scrim" data-open tabIndex={-1} aria-label={labels.hideMenu} onClick={() => setOpen(false)} /> : null}
-        <aside ref={navRef} className="ws-console-nav-host" aria-label={labels.menu} data-open={overlay || undefined} inert={compact && !open ? true : undefined}>
+        {overlay ? <button type="button" className="ws-console__scrim" data-open tabIndex={-1} aria-label={labels.hideMenu} onClick={closeDrawer} /> : null}
+        <aside ref={navRef} className="ws-console-nav-host" aria-label={labels.menu} role={overlay ? 'dialog' : undefined} aria-modal={overlay || undefined} data-open={overlay || undefined} inert={compact && !open ? true : undefined}>
           {compact ? (
             <div className="ws-console-drawer-head">
               {brand}
               <Button
                 className="ws-console-iconbutton"
                 aria-label={labels.closeMenu}
-                onPress={() => {
-                  setOpen(false);
-                  toggleRef.current?.focus();
-                }}
+                onPress={closeDrawer}
               >
                 <FlowIcon name="close" />
               </Button>
@@ -116,7 +135,7 @@ export function ConsoleShell({ labels, brand, search, actions, nav, toast, child
           ) : null}
           {nav({ collapsed: !compact && collapsed, id: navId, onExpand: () => setCollapsed(false), onNavigate: () => setOpen(false) })}
         </aside>
-        <main id={MAIN_ID} className="ws-console__main" tabIndex={-1}>
+        <main id={MAIN_ID} className="ws-console__main" tabIndex={-1} inert={overlay ? true : undefined}>
           {children}
         </main>
       </div>

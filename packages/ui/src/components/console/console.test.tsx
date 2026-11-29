@@ -136,7 +136,7 @@ describe('ConsolePage and its parts', () => {
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Alert center' })).toBeInTheDocument();
     expect(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByText('Alert center')).toHaveAttribute('aria-current', 'page');
-    expect(within(screen.getByRole('list', { name: 'Planned' })).getByText('Audit log')).toBeInTheDocument();
+    expect(screen.getByText('Planned: Audit log')).toBeInTheDocument();
     expect(screen.getByText('Active')).toBeInTheDocument();
   });
 });
