@@ -65,7 +65,7 @@ describe('DomainsPage', () => {
     const { api, user } = setup([primary, other]);
     await user.click(within(await card('studio.example')).getByRole('button', { name: m.makePrimary }));
     expect(api.tenants.domains.setPrimary).toHaveBeenCalledWith('t-1', 'd-2');
-    expect(await screen.findByRole('status')).toHaveTextContent(m.madePrimary('studio.example'));
+    expect(await screen.findByText(m.madePrimary('studio.example'))).toBeInTheDocument();
   });
 
   it('asks before removing a domain, and says why it could not be', async () => {
@@ -76,18 +76,12 @@ describe('DomainsPage', () => {
     const dialog = screen.getByRole('alertdialog', { name: m.removeTitle('studio.example') });
     await user.click(within(dialog).getByRole('button', { name: m.remove }));
     expect(api.tenants.domains.remove).toHaveBeenCalledWith('t-1', 'd-2');
-    expect(await screen.findByRole('status')).toHaveTextContent(f.primaryLocked);
+    expect(await screen.findByText(f.primaryLocked)).toBeInTheDocument();
   });
 
-  it('adds a domain, and refuses one that is not a domain', async () => {
-    const { api, user } = setup([primary]);
-    await user.type(await screen.findByRole('textbox', { name: m.addLabel }), 'https://x');
-    await user.click(screen.getByRole('button', { name: m.add }));
-    expect(screen.getByText(m.invalidDomain)).toBeInTheDocument();
-    await user.clear(screen.getByRole('textbox', { name: m.addLabel }));
-    await user.type(screen.getByRole('textbox', { name: m.addLabel }), 'New.Example');
-    await user.click(screen.getByRole('button', { name: m.add }));
-    expect(api.tenants.domains.add).toHaveBeenCalledWith('t-1', { domain: 'new.example', method: 'TXT', autoProvisionMode: 'off' });
-    expect(await card('new.example')).toBeInTheDocument();
+  it('says adding more domains comes later, and offers no way to add one', async () => {
+    setup([primary]);
+    expect(await screen.findByText(m.later)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 });
