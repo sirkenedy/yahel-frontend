@@ -11,6 +11,9 @@ import { accountWords as w } from './messages';
 /** The accounts this browser remembers. They belong to the browser, so the key carries no account. */
 export const accountsQuery = (session: Pick<Session, 'accounts'>) => queryOptions({ queryKey: ACCOUNTS_KEY, queryFn: () => session.accounts(), staleTime: Infinity, retry: false });
 
+/** The person's initials, from their first and last name: "AO". */
+const initialsOf = (profile: { firstName?: string | null; lastName?: string | null }) => [profile.firstName, profile.lastName].map((part) => part?.trim()[0]).filter(Boolean).join('').toUpperCase() || undefined;
+
 const nameOf = (account: Pick<ClientAccount, 'displayName' | 'email'>) => account.displayName?.trim() || account.email;
 
 /** "Admin · {organisation}", the organisation, "Work account", or `personal` for a personal account. */
@@ -68,7 +71,7 @@ export function useAccountMenu(session: Session, go: ConsoleMenuRoutes): Omit<Ac
   };
 
   return {
-    current: { name: current ? nameOf(current) : profile.displayName?.trim() || profile.email, email: profile.email, kind: standing && standing.type !== 'personal' ? 'organisation' : 'person', initials: current?.initials, avatarUrl: current?.avatarUrl ?? profile.photo?.urls?.thumbnail ?? profile.photo?.url, badge: standing && labelOf(standing, w.personalAccount) },
+    current: { name: current ? nameOf(current) : profile.displayName?.trim() || profile.email, email: profile.email, kind: 'person', initials: current?.initials ?? initialsOf(profile), avatarUrl: current?.avatarUrl ?? profile.photo?.urls?.thumbnail ?? profile.photo?.url, badge: standing && labelOf(standing, w.personalAccount) },
     others: others.map((account) => ({ id: account.handle, name: nameOf(account), email: account.email, kind: account.kind === 'business' ? 'organisation' : 'person', initials: account.initials, avatarUrl: account.avatarUrl, signedIn: account.signedIn })),
     manageHref: go.manage(slot),
     isBusy: action.isPending,

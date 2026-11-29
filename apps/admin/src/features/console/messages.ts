@@ -1,6 +1,7 @@
 export const consoleMessages = {
   loading: 'Loading',
   brand: 'Yahel Admin',
+  docTitle: (page: string) => `${page} · Yahel Admin`,
   word: 'yahel',
   product: 'admin',
   home: 'Yahel Admin home',
@@ -31,29 +32,32 @@ export const consoleMessages = {
 } as const;
 
 export const laterMessages = {
-  title: 'Coming in a later version',
-  body: 'This page is in the menu so you can see everything Admin will cover. Its screens come in a later version.',
+  title: 'Designed in a later version',
+  body: (where: string) => `This page is in the menu so the structure is complete. Its screens come when we design ${where}.`,
+  coming: 'Coming in a later version',
   planned: 'Planned',
   backHome: 'Back to Home',
-  notFound: 'This page is not in the menu.',
+  notFoundTitle: 'Page not found',
+  notFound: 'There’s no page at this address. It may have moved, or the link may be wrong.',
 } as const;
 
 /** The designed pages for sections whose screens come later, with what is planned for each. */
 export const plannedPages = {
   billing: {
     title: 'Billing',
-    body: 'Invoices, payment method and seats arrive when payments go live in Yahel.',
-    planned: ['Subscription and seats', 'Invoices with VAT', 'Payment method on the partner’s secure page'],
+    body: 'Invoices, payment method and seats arrive with Phase 4, when payments go live.',
+    trialUnknown: 'The end date of your free trial isn’t available yet.',
+    planned: ['subscription and seats', 'invoices with VAT', 'payment method on the partner’s secure page'],
   },
   security: {
     title: 'Security',
     body: (organisation: string) => `Rules for 2-step verification, passkeys and sign-in alerts for ${organisation} come in a later version.`,
-    planned: ['Require 2-step verification', 'Passkey policy', 'Sign-in and device alerts', 'Audit log'],
+    planned: ['require 2-step verification', 'passkey policy', 'sign-in and device alerts', 'audit log'],
   },
   apps: {
     title: 'Apps',
     body: 'Choose which Yahel apps your team can use. Everything is on for now.',
-    planned: ['Turn apps on or off for everyone or for groups', 'Mail, Calendar, Drive, Docs, Sheets, Slides, Chat, Meet'],
+    planned: ['turn apps on or off for everyone or for groups', 'Mail, Calendar, Drive, Docs, Sheets, Slides, Chat, Meet'],
   },
 } as const;
 
@@ -120,6 +124,10 @@ export const navWords = {
   domManage: { label: "Manage domains", about: "Add, verify and remove domains." },
   allowlist: { label: "Allowlisted domains", about: "Outside domains your people may share files with when sharing is limited." },
 
+} as const;
+
+export const navTitles = {
+  overviewOf: (section: string) => `${section} overview`,
 } as const;
 
 export const menuMessages = {

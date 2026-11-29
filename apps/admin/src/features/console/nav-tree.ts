@@ -1,6 +1,6 @@
 import type { ConsoleCrumb, ConsoleNavItem, FlowIconName } from '@yahel/ui';
 import { pathTo } from '@yahel/ui';
-import { navWords } from './messages';
+import { navTitles, navWords } from './messages';
 
 export type NavId = keyof typeof navWords;
 
@@ -12,11 +12,11 @@ interface Node {
 
 /** The whole Workspace-style menu, as designed. Pages that are built have their own address; the rest open the "later" page. */
 const tree: readonly Node[] = [
-  { id: 'home', icon: 'home' },
-  { id: 'dashboard', icon: 'dashboard' },
+  { id: 'home', icon: 'home-outline' },
+  { id: 'dashboard', icon: 'bar-chart' },
   {
     id: 'directory',
-    icon: 'people',
+    icon: 'people-outline',
     kids: [{ id: 'users' }, { id: 'guests' }, { id: 'groups' }, { id: 'audiences' }, { id: 'ous' }, { id: 'resources' }, { id: 'dirsettings' }, { id: 'extdirs' }, { id: 'unmanaged' }],
   },
   {
@@ -29,7 +29,7 @@ const tree: readonly Node[] = [
   },
   {
     id: 'security',
-    icon: 'shield',
+    icon: 'shield-outline',
     kids: [
       { id: 'secOverview' },
       { id: 'advisor' },
@@ -40,11 +40,11 @@ const tree: readonly Node[] = [
   },
   {
     id: 'data',
-    icon: 'database',
+    icon: 'folder',
     kids: [{ id: 'dataOverview' }, { id: 'compliance', kids: [{ id: 'guides' }, { id: 'location' }, { id: 'cse' }] }, { id: 'impexp', kids: [{ id: 'import' }, { id: 'export' }, { id: 'download' }] }],
   },
   { id: 'billing', icon: 'card', kids: [{ id: 'subs' }, { id: 'payments' }, { id: 'buy' }, { id: 'upgradeSettings' }] },
-  { id: 'account', icon: 'building', kids: [{ id: 'acctSettings' }, { id: 'roles' }, { id: 'domains', kids: [{ id: 'domOverview' }, { id: 'domManage' }, { id: 'allowlist' }] }] },
+  { id: 'account', icon: 'at', kids: [{ id: 'acctSettings' }, { id: 'roles' }, { id: 'domains', kids: [{ id: 'domOverview' }, { id: 'domManage' }, { id: 'allowlist' }] }] },
 ];
 
 /** The pages with screens of their own, by the path after `/u/<slot>/`. */
@@ -92,4 +92,11 @@ export const navPages = (slot: string) => {
   };
   walk(navItems(slot), []);
   return pages;
+};
+
+/** A page's own name: an "Overview" is named after its section ("Data overview"), so no two pages share a title. */
+export const pageTitleOf = (slot: string, id: NavId) => {
+  const trail = pathTo(navItems(slot), id).map((item) => item.label);
+  const label = trail[trail.length - 1] ?? navWords[id].label;
+  return id.endsWith('Overview') && trail.length > 1 ? navTitles.overviewOf(trail[trail.length - 2] ?? label) : label;
 };

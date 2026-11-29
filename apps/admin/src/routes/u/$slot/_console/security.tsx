@@ -7,5 +7,5 @@ export const Route = createFileRoute('/u/$slot/_console/security')({ component: 
 function Security() {
   const { workspace } = Route.useRouteContext();
   const { slot } = Route.useParams();
-  return <PlannedPage slot={slot} id="secOverview" title={plannedPages.security.title} body={plannedPages.security.body(workspace.name)} planned={plannedPages.security.planned} />;
+  return <PlannedPage slot={slot} id="secOverview" icon="shield-outline" title={plannedPages.security.title} body={plannedPages.security.body(workspace.name)} planned={plannedPages.security.planned} />;
 }

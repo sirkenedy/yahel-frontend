@@ -1,14 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
+import { Link, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { forgetAccountData, refreshAccounts } from '@yahel/auth';
 import type { AccountsApp, Session } from '@yahel/auth';
 import { AccountMenu, AdminMark, ConsoleNav, ConsoleNavFooter, ConsoleSearch, ConsoleShell, FlowButton, FlowIcon, FlowLink, FlowToast } from '@yahel/ui';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { dismissToast, useToast } from '../../toast';
 import type { ConsoleWorkspace } from './access';
 import { consoleMessages as m, menuMessages } from './messages';
-import { navIdOf, navItems, navPages } from './nav-tree';
+import { navIdOf, navItems, navPages, pageTitleOf } from './nav-tree';
 import { useAccountMenu } from './use-account-menu';
 
 export interface ConsoleLinks {
@@ -49,6 +49,20 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
     signInTo: (handle) => window.location.assign(accountsApp.signInTo(handle)),
   });
 
+  const pageId = navIdOf(pathname);
+  const pageLabel = pageId ? pageTitleOf(slot, pageId) : null;
+  const firstPath = useRef(pathname);
+  useEffect(() => {
+    document.title = pageLabel ? m.docTitle(pageLabel) : m.brand;
+  }, [pageLabel]);
+  // After moving to another page, focus goes to its heading so a screen reader starts there; not on the first load.
+  useEffect(() => {
+    if (firstPath.current === pathname) return;
+    firstPath.current = pathname;
+    const frame = requestAnimationFrame(() => document.getElementById('ws-console-title')?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+
   // Another tab signed this account out, or gave its slot to another account: drop what it cached and let the guard decide again.
   useEffect(
     () =>
@@ -69,7 +83,7 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
     <ConsoleNavFooter hideLabel={m.footHide} showLabel={m.footShow}>
       {trial ? (
         <a className="ws-console-nav__upgrade" href={trial.href}>
-          <FlowIcon name="card" />
+          <FlowIcon name="crown" />
           <span className="ws-console-nav__label">
             {m.upgrade}
             <small>{m.trialLeft(trial.daysLeft)}</small>
@@ -79,12 +93,12 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
       ) : null}
       {links.feedbackUrl ? (
         <a className="ws-console-nav__item" href={links.feedbackUrl}>
-          <FlowIcon name="mail" />
+          <FlowIcon name="chat" />
           <span className="ws-console-nav__label">{m.feedback}</span>
         </a>
       ) : (
         <span className="ws-console-nav__item" aria-disabled="true">
-          <FlowIcon name="mail" />
+          <FlowIcon name="chat" />
           <span className="ws-console-nav__label">{m.feedback}</span>
         </span>
       )}
@@ -104,9 +118,9 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
     <ConsoleShell
       labels={{ skip: m.skip, showMenu: m.showMenu, hideMenu: m.hideMenu, closeMenu: m.closeMenu, menu: m.menu }}
       brand={
-        <FlowLink href={`/u/${slot}/`} variant="link" aria-label={m.home}>
+        <Link to="/u/$slot" params={{ slot }} className="ws-console__home" aria-label={m.home}>
           <AdminMark label={m.brand} word={m.word} product={m.product} />
-        </FlowLink>
+        </Link>
       }
       search={<ConsoleSearch label={m.search} placeholder={m.searchPlaceholder} emptyLabel={m.searchEmpty} items={pages} onSelect={(id) => void router.navigate({ href: pages.find((page) => page.id === id)?.href ?? `/u/${slot}/` })} />}
       actions={

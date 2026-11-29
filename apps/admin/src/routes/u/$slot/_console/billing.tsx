@@ -6,5 +6,5 @@ export const Route = createFileRoute('/u/$slot/_console/billing')({ component: B
 
 function Billing() {
   const { slot } = Route.useParams();
-  return <PlannedPage slot={slot} id="subs" title={plannedPages.billing.title} body={plannedPages.billing.body} planned={plannedPages.billing.planned} />;
+  return <PlannedPage slot={slot} id="subs" icon="card" title={plannedPages.billing.title} body={`${plannedPages.billing.body} ${plannedPages.billing.trialUnknown}`} planned={plannedPages.billing.planned} />;
 }
