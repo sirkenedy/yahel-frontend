@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { WorkspaceDomain } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
-import { AdminMark, ConsolePlaceholder, FlowButton, FlowLink, FlowNotice, FlowShell, FlowStep, FlowWaiting, SetupRail, SetupStepList, StatusTag } from '@yahel/ui';
+import { AdminMark, ConsolePlaceholder, FlowButton, FlowIcon, FlowLink, FlowNotice, FlowShell, FlowStep, FlowWaiting, SetupRail, SetupStepList, StatusTag } from '@yahel/ui';
 import type { SetupStepState } from '@yahel/ui';
 import { useState } from 'react';
 import { needsRecord, recordOf } from './domain-record';
@@ -41,7 +41,7 @@ export function setupDomainOf(domains: readonly WorkspaceDomain[], domainId?: st
 
 type Check = { state: 'idle' } | { state: 'not-found'; at: Date } | { state: 'failed'; problem: string };
 
-const timeOf = (date: Date) => new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(date);
+const timeOf = (date: Date) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(date);
 
 /**
  * Setting up a domain, full screen and outside the console: verify ownership by adding a DNS record and
@@ -108,7 +108,7 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
             <FlowShell.BrandLink href={home} label={m.home}>
               <AdminMark label={m.brand} word={m.word} product={m.product} />
             </FlowShell.BrandLink>
-            <span className="ws-console-mark__label">{m.context}</span>
+            <span className="ws-console-mark__label">{screen === 'verified' || screen === 'mail' || screen === 'protect' ? m.mailContext : m.context}</span>
           </>
         }
       >
@@ -116,7 +116,6 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
           {m.exit}
         </FlowLink>
       </FlowShell.Header>
-      <section aria-label={m.rail}>
       <SetupRail
         label={m.rail}
         doneLabel={m.done}
@@ -127,7 +126,6 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
           { label: m.steps.protect, state: railState('protect') },
         ]}
       />
-      </section>
       <FlowShell.Main>
         <FlowShell.Question>{body}</FlowShell.Question>
       </FlowShell.Main>
@@ -161,12 +159,12 @@ function Screen({ screen, domain, check, home, at, onCheck, onShowRecords }: Scr
             <FlowStep.Heading>{m.introTitle(name)}</FlowStep.Heading>
             <FlowStep.Lede>{m.introLede}</FlowStep.Lede>
           </FlowStep.Intro>
-          <SetupStepList steps={m.introSteps(name)} />
+          <SetupStepList steps={m.introSteps(name).map((item, index) => ({ ...item, state: index === 0 ? 'now' : 'next' }))} />
           <FlowStep.Actions>
             <FlowLink href={at('record')} variant="primary">
               {m.getStarted}
             </FlowLink>
-            <FlowLink href={home} variant="quiet">
+            <FlowLink href={home} variant="link">
               {m.doLater}
             </FlowLink>
           </FlowStep.Actions>
@@ -181,27 +179,33 @@ function Screen({ screen, domain, check, home, at, onCheck, onShowRecords }: Scr
           </FlowStep.Intro>
           {check.state === 'failed' ? <FlowNotice tone="danger">{check.problem}</FlowNotice> : null}
           {record.value ? (
-            <section className="setup-record" aria-label={m.recordCard}>
-              <p className="setup-record__head">
-                {m.recordCard}
-                <StatusTag tone="info" icon="key">
-                  {record.type}
-                </StatusTag>
-              </p>
-              <dl className="setup-record__rows">
-                <div className="setup-record__row">
-                  <dt>{m.type}</dt>
-                  <dd>
-                    <code translate="no">{record.type}</code>
-                  </dd>
+            <div className="setup-record-block">
+              <section className="setup-record" aria-label={m.recordCard}>
+                <p className="setup-record__head">
+                  {m.recordCard}
+                  <StatusTag tone="info">{record.type}</StatusTag>
+                </p>
+                <dl className="setup-record__rows">
+                  <div className="setup-record__pair">
+                    <RecordValue label={m.type} value={record.type} copyable={false} />
+                    <RecordValue label={m.host} value={record.host ?? '@'} />
+                  </div>
+                  <RecordValue label={record.type === 'CNAME' ? m.pointsTo : m.value} value={record.value} />
+                </dl>
+                <p className="setup-record__ttl">{m.ttl}</p>
+              </section>
+              {record.type === 'TXT' ? (
+                <div className="setup-record__links">
+                  <FlowButton variant="link" isDisabled aria-describedby="setup-cname-why">
+                    {m.cname}
+                  </FlowButton>
+                  <span id="setup-cname-why" className="ws-flow-hidden">
+                    {m.cnameWhy}
+                  </span>
                 </div>
-                <RecordValue label={m.host} value={record.host ?? '@'} />
-                <RecordValue label={record.type === 'CNAME' ? m.pointsTo : m.value} value={record.value} />
-              </dl>
-              <p className="ws-console-note">{m.ttl}</p>
-              <p className="ws-console-note">{m.hostTip}</p>
-              {record.type === 'TXT' ? <p className="ws-console-note">{m.cnameLater}</p> : null}
-            </section>
+              ) : null}
+              <FlowNotice tone="info">{m.hostTip}</FlowNotice>
+            </div>
           ) : (
             <FlowNotice tone="warning">{m.noValue}</FlowNotice>
           )}
@@ -229,12 +233,17 @@ function Screen({ screen, domain, check, home, at, onCheck, onShowRecords }: Scr
             <FlowStep.Heading>{m.notFoundTitle}</FlowStep.Heading>
             <FlowStep.Lede>{m.notFoundLede}</FlowStep.Lede>
           </FlowStep.Intro>
-          <ul className="setup-causes" aria-label={m.causes}>
-            {m.notFoundCauses(name).map((cause) => (
-              <li key={cause}>{cause}</li>
-            ))}
-          </ul>
-          {check.state === 'not-found' ? <p className="ws-console-note">{m.lastChecked(timeOf(check.at))}</p> : null}
+          <section className="setup-record" aria-label={m.causes}>
+            <ul className="setup-causes">
+              {m.notFoundCauses(name).map((cause) => (
+                <li key={cause}>
+                  <FlowIcon name="check" />
+                  <span>{cause}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {check.state === 'not-found' ? <FlowNotice tone="info" icon="clock">{m.lastChecked(timeOf(check.at))}</FlowNotice> : null}
           <FlowStep.Actions>
             <FlowButton variant="primary" onPress={onCheck}>
               {m.checkAgain}
@@ -248,19 +257,25 @@ function Screen({ screen, domain, check, home, at, onCheck, onShowRecords }: Scr
     case 'verified':
       return (
         <FlowStep key="verified">
+          <span className="setup-done" aria-hidden="true">
+            <FlowIcon name="check" />
+          </span>
           <FlowStep.Intro>
             <FlowStep.Heading>{m.verifiedTitle(name)}</FlowStep.Heading>
             <FlowStep.Lede>{m.verifiedLede(name)}</FlowStep.Lede>
           </FlowStep.Intro>
-          <SetupStepList steps={m.introSteps(name).map((item, index) => (index === 0 ? { ...item, time: m.stepDone, done: true } : item))} />
+          <SetupStepList steps={m.introSteps(name).map((item, index) => (index === 0 ? { ...item, time: m.stepDone, state: 'done' } : { ...item, state: index === 1 ? 'now' : 'next' }))} />
           <FlowStep.Actions>
-            <FlowLink href={at('mail')} variant="primary">
+            <FlowButton variant="primary" isDisabled aria-describedby="setup-mail-why">
               {m.switchOnMail}
-            </FlowLink>
-            <FlowLink href={home} variant="quiet">
+            </FlowButton>
+            <FlowLink href={home} variant="link">
               {m.doLater}
             </FlowLink>
           </FlowStep.Actions>
+          <p id="setup-mail-why" className="ws-console-note">
+            {m.mailWhy}
+          </p>
         </FlowStep>
       );
     case 'mail':

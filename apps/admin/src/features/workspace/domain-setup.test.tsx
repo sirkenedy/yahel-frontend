@@ -27,7 +27,7 @@ describe('DomainSetup', () => {
   it('starts with the three steps, saying which come later', async () => {
     setup('intro', async () => ({}));
     expect(await screen.findByRole('heading', { level: 1, name: m.introTitle('northwind.example') })).toBeInTheDocument();
-    expect(screen.getAllByText(m.later)).toHaveLength(2);
+    expect(screen.getByText('About 10 min')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: m.getStarted })).toHaveAttribute('href', '/u/0/setup?step=record');
     expect(screen.getByRole('list', { name: m.rail })).toHaveTextContent(m.steps.verify);
   });
@@ -50,7 +50,9 @@ describe('DomainSetup', () => {
     const { user } = setup('record', async () => ({ verified: true }));
     await user.click(await screen.findByRole('button', { name: m.check }));
     expect(await screen.findByRole('heading', { level: 1, name: m.verifiedTitle('northwind.example') })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: m.switchOnMail })).toHaveAttribute('href', '/u/0/setup?step=mail');
+    const mail = screen.getByRole('button', { name: m.switchOnMail });
+    expect(mail).toBeDisabled();
+    expect(mail).toHaveAccessibleDescription(m.mailWhy);
   });
 
   it('keeps the record in view when DNS cannot be read, with what happened', async () => {
