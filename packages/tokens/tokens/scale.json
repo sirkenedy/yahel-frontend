@@ -102,6 +102,10 @@
   "size": {
     "sidebar": "264px",
     "pane-min": "280px",
+    "console-nav": "252px",
+    "console-units": "260px",
+    "console-page": "1040px",
+    "console-wide": "1280px",
     "measure": "68ch",
     "layer-sm": "320px",
     "layer-md": "480px",

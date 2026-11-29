@@ -10,7 +10,6 @@ import type { ConsoleWorkspace } from './access';
 import { consoleMessages as m, menuMessages } from './messages';
 import { navIdOf, navItems, navPages } from './nav-tree';
 import { useAccountMenu } from './use-account-menu';
-import { useTheme } from '../../theme';
 
 export interface ConsoleLinks {
   /** The main app as the account in `slot`. */
@@ -19,25 +18,27 @@ export interface ConsoleLinks {
   feedbackUrl: string | null;
   privacyUrl: string | null;
   termsUrl: string | null;
+  billingTermsUrl: string | null;
 }
 
 export interface ConsoleFrameProps {
   session: Session;
   accountsApp: AccountsApp;
   links: ConsoleLinks;
+  /** The free trial, once the server can say how long is left; until then Upgrade is not shown. */
+  trial?: { daysLeft: number; href: string } | null;
   workspace: ConsoleWorkspace;
   slot: string;
   children: ReactNode;
 }
 
-/** Admin's frame: the bar (menu, mark, search, help, theme, account), the side menu, the page and its toast. */
-export function ConsoleFrame({ session, accountsApp, links, workspace, slot, children }: ConsoleFrameProps) {
+/** Admin's frame: the bar (menu, mark, search, help, account), the side menu, the page and its toast. */
+export function ConsoleFrame({ session, accountsApp, links, workspace, slot, trial = null, children }: ConsoleFrameProps) {
   const navigate = useNavigate();
   const router = useRouter();
   const queryClient = useQueryClient();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const toast = useToast();
-  const { theme, toggle } = useTheme();
   const items = useMemo(() => navItems(slot), [slot]);
   const pages = useMemo(() => navPages(slot), [slot]);
   const menu = useAccountMenu(session, {
@@ -62,33 +63,42 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, chi
     [session, queryClient, router],
   );
 
-  const legal = links.privacyUrl || links.termsUrl;
-  const footer =
-    links.feedbackUrl || legal ? (
-      <ConsoleNavFooter hideLabel={m.footHide} showLabel={m.footShow}>
-        {links.feedbackUrl ? (
-          <a className="ws-console-nav__item" href={links.feedbackUrl}>
-            <FlowIcon name="mail" />
-            <span className="ws-console-nav__label">{m.feedback}</span>
-          </a>
-        ) : null}
-        <p className="ws-console-nav__legal">
-          {m.copyright(new Date().getFullYear())}
-          {links.termsUrl ? (
-            <>
-              <br />
-              <a href={links.termsUrl}>{m.terms}</a>
-            </>
-          ) : null}
-          {links.privacyUrl ? (
-            <>
-              {links.termsUrl ? ' · ' : <br />}
-              <a href={links.privacyUrl}>{m.privacy}</a>
-            </>
-          ) : null}
-        </p>
-      </ConsoleNavFooter>
-    ) : null;
+  // Each footer item is drawn as designed; one whose address is not configured shows as plain text, not a link.
+  const legalLink = (href: string | null, label: string) => (href ? <a href={href}>{label}</a> : <span>{label}</span>);
+  const footer = (
+    <ConsoleNavFooter hideLabel={m.footHide} showLabel={m.footShow}>
+      {trial ? (
+        <a className="ws-console-nav__upgrade" href={trial.href}>
+          <FlowIcon name="card" />
+          <span className="ws-console-nav__label">
+            {m.upgrade}
+            <small>{m.trialLeft(trial.daysLeft)}</small>
+          </span>
+          <FlowIcon name="forward" />
+        </a>
+      ) : null}
+      {links.feedbackUrl ? (
+        <a className="ws-console-nav__item" href={links.feedbackUrl}>
+          <FlowIcon name="mail" />
+          <span className="ws-console-nav__label">{m.feedback}</span>
+        </a>
+      ) : (
+        <span className="ws-console-nav__item" aria-disabled="true">
+          <FlowIcon name="mail" />
+          <span className="ws-console-nav__label">{m.feedback}</span>
+        </span>
+      )}
+      <p className="ws-console-nav__legal">
+        {m.copyright(new Date().getFullYear())}
+        <br />
+        {legalLink(links.termsUrl, m.terms)}
+        {' · '}
+        {legalLink(links.billingTermsUrl, m.billingTerms)}
+        {' · '}
+        {legalLink(links.privacyUrl, m.privacy)}
+      </p>
+    </ConsoleNavFooter>
+  );
 
   return (
     <ConsoleShell
@@ -106,9 +116,6 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, chi
               <FlowIcon name="help" />
             </FlowLink>
           ) : null}
-          <FlowButton variant="round" aria-label={theme === 'dark' ? m.switchToLight : m.switchToDark} onPress={toggle}>
-            <FlowIcon name={theme === 'dark' ? 'sun' : 'moon'} />
-          </FlowButton>
           {menu ? <AccountMenu {...menu} privacyHref={links.privacyUrl} termsHref={links.termsUrl} labels={menuMessages} /> : null}
         </>
       }

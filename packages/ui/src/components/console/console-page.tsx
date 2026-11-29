@@ -20,13 +20,15 @@ export interface ConsolePageProps {
   leading?: ReactNode;
   /** At the end of the title row: at most two buttons. */
   actions?: ReactNode;
+  /** A page of lists and forms that uses the wider measure (1280 rather than 1040). */
+  wide?: boolean;
   children?: ReactNode;
 }
 
 /** One console page: where it is, its title and actions, then its content. The title is the page's only h1. */
-export function ConsolePage({ crumbs, crumbsLabel, title, lede, leading, actions, children }: ConsolePageProps) {
+export function ConsolePage({ crumbs, crumbsLabel, title, lede, leading, actions, wide, children }: ConsolePageProps) {
   return (
-    <section className="ws-console-page" aria-labelledby="ws-console-title">
+    <section className="ws-console-page" aria-labelledby="ws-console-title" data-wide={wide || undefined}>
       {crumbs?.length ? (
         <nav aria-label={crumbsLabel}>
           <ol className="ws-console-crumbs">

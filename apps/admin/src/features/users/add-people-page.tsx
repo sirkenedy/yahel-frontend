@@ -79,7 +79,7 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
   };
 
   return (
-    <ConsolePage crumbs={[...crumbs, { label: m.title }]} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede}>
+    <ConsolePage wide crumbs={[...crumbs, { label: m.title }]} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede}>
       <FlowNotice tone="info">{m.later}</FlowNotice>
       {domains.data && !first ? <FlowNotice tone="warning">{m.noDomain}</FlowNotice> : null}
       <ol className="add-people" aria-label={m.rows}>

@@ -12,10 +12,10 @@ import type { FlowIconName } from './flow-icon';
  */
 export type FlowButtonVariant = 'primary' | 'quiet' | 'field' | 'link' | 'round' | 'destructive' | 'chip';
 
-/** `small`: 40 px tall, for a row of secondary page actions beside the primary one. */
-export type FlowButtonSize = 'regular' | 'small';
+/** `small`: 40 px tall, for a row of secondary page actions beside the primary one. `pill`: 32 px, a control inside a line of text. */
+export type FlowButtonSize = 'regular' | 'small' | 'pill';
 
-const className = (variant: FlowButtonVariant, size: FlowButtonSize = 'regular') => `ws-flow-button ws-flow-button--${variant}${size === 'small' ? ' ws-flow-button--small' : ''}`;
+const className = (variant: FlowButtonVariant, size: FlowButtonSize = 'regular') => `ws-flow-button ws-flow-button--${variant}${size === 'regular' ? '' : ` ws-flow-button--${size}`}`;
 
 /** What an action starts with: a leading icon replaces the primary action's trailing arrow. */
 const trailing = (variant: FlowButtonVariant, icon?: FlowIconName) => (variant === 'primary' && !icon ? <FlowIcon name="forward" /> : null);

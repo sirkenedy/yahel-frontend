@@ -42,6 +42,8 @@ const outlines = {
   copy: 'M8.5 8.5h11v11h-11zM15.5 8.5v-4h-11v11h4',
   external: 'M13.5 4.5h6v6M19.5 4.5 11 13M17 13.5v6h-12.5v-12.5h6',
   more: 'M6 12v.1M12 12v.1M18 12v.1',
+  filter: 'M4.5 5.5h15M4.5 12h9M4.5 18.5h5',
+  'arrow-up': 'M12 19V5M6 11l6-6 6 6',
   download: 'M12 4.5v11M7 11l5 5 5-5M5 19.5h14',
   edit: 'M4.5 19.5h4l10-10-4-4-10 10zM13 7l4 4',
   trash: 'M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5',

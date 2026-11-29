@@ -33,9 +33,11 @@ export function UnitsPanel({ tree, pick, selected, onChange, manageHref, onHide 
         <FlowChip value="several">{m.several}</FlowChip>
       </FlowChips>
       <UnitTree label={m.tree} units={tree} mode={pick} selected={selected} onChange={(units) => onChange({ pick, units })} toggleLabel={m.toggle} />
-      <FlowLink href={manageHref} variant="link">
-        {m.manage}
-      </FlowLink>
+      <div className="users-units__foot">
+        <FlowLink href={manageHref} variant="link">
+          {m.manage}
+        </FlowLink>
+      </div>
     </section>
   );
 }

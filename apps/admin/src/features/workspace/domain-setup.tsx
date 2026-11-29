@@ -2,10 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { WorkspaceDomain } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
-import { AdminMark, ConsolePlaceholder, FlowButton, FlowIcon, FlowLink, FlowNotice, FlowShell, FlowStep, FlowWaiting, SetupRail, SetupStepList, StatusTag } from '@yahel/ui';
+import { AdminMark, ConsolePlaceholder, FlowButton, FlowLink, FlowNotice, FlowShell, FlowStep, FlowWaiting, SetupRail, SetupStepList, StatusTag } from '@yahel/ui';
 import type { SetupStepState } from '@yahel/ui';
 import { useState } from 'react';
-import { useTheme } from '../../theme';
 import { needsRecord, recordOf } from './domain-record';
 import { failureOf } from './feedback';
 import { setupMessages as m } from './messages';
@@ -51,7 +50,6 @@ const timeOf = (date: Date) => new Intl.DateTimeFormat(undefined, { hour: '2-dig
  */
 export function DomainSetup({ session, tenantId, slot, step, domainId, links }: DomainSetupProps) {
   const queryClient = useQueryClient();
-  const { theme, toggle } = useTheme();
   const domains = useQuery(domainsQuery(session, tenantId));
   const [check, setCheck] = useState<Check>({ state: 'idle' });
   const domain = domains.data ? setupDomainOf(domains.data, domainId) : null;
@@ -114,9 +112,6 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
           </>
         }
       >
-        <FlowButton variant="round" aria-label={theme === 'dark' ? m.switchToLight : m.switchToDark} onPress={toggle}>
-          <FlowIcon name={theme === 'dark' ? 'sun' : 'moon'} />
-        </FlowButton>
         <FlowLink href={home} variant="quiet">
           {m.exit}
         </FlowLink>

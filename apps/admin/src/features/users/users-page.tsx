@@ -8,7 +8,7 @@ import { BulkActions } from './bulk-actions';
 import { DownloadDialog } from './download-dialog';
 import { personWords as w, usersMessages as m } from './messages';
 import { MoreMenu } from './more-menu';
-import { countsOf, filterPeople, nameOf, personOf, statusFilters, statusIcon, statusTone, whenOf } from './people';
+import { countsOf, filterPeople, nameOf, personOf, statusFilters, statusTone, whenOf } from './people';
 import type { Person, StatusFilter } from './people';
 import { membersQuery, unitsQuery } from './queries';
 import { UnitsPanel } from './units-panel';
@@ -46,7 +46,7 @@ export function PersonFace({ person, size = 'small' }: { person: Person; size?: 
 }
 
 export const PersonStatus = ({ person }: { person: Person }) => (
-  <StatusTag tone={statusTone[person.member.status]} icon={statusIcon[person.member.status]}>
+  <StatusTag tone={statusTone[person.member.status]}>
     {w.status[person.member.status]}
   </StatusTag>
 );
@@ -57,7 +57,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const members = useQuery(membersQuery(session, tenantId));
   const unitList = useQuery(unitsQuery(session, tenantId));
   const compact = useCompactConsole();
-  const [unitsHidden, setUnitsHidden] = useState(false);
+  const [unitsShown, setUnitsShown] = useState<boolean | null>(null);
   const [unitsOpen, setUnitsOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -116,10 +116,13 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const panel = (onHide?: () => void) => (
     <UnitsPanel tree={treeOf(units, people.map(({ member }) => member))} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/later/ous`} onHide={onHide} />
   );
+  // As designed: the panel starts open where the organisation has units of its own, and closed where it has none yet.
+  const unitsHidden = !(unitsShown ?? movableUnits(units).length > 0);
   const showPanel = !compact && !unitsHidden && units.length > 0;
 
   return (
     <ConsolePage
+      wide
       crumbs={crumbs}
       crumbsLabel={crumbsLabel}
       title={m.title}
@@ -144,21 +147,20 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </FlowNotice>
       ) : (
         <div className="users-layout">
-          {showPanel ? panel(() => setUnitsHidden(true)) : null}
+          {showPanel ? panel(() => setUnitsShown(false)) : null}
           <div className="users-main">
             {people.some((person) => !person.name) ? <FlowNotice tone="info">{m.namesNotice}</FlowNotice> : null}
             <div className="users-scope">
               {units.length && (compact || unitsHidden) ? (
-                <FlowButton variant="quiet" onPress={() => (compact ? setUnitsOpen(true) : setUnitsHidden(false))}>
-                  <FlowIcon name="unit" />
+                <FlowButton variant="quiet" size="pill" icon="filter" onPress={() => (compact ? setUnitsOpen(true) : setUnitsShown(true))}>
                   {m.units.show}
                 </FlowButton>
               ) : null}
               {pickedUnits.length === 0 ? (
-                <span>{m.scope.everyone(organisation)}</span>
+                <span className="users-scope__text">{m.scope.everyone(organisation)}</span>
               ) : (
                 <>
-                  <span>{search.pick === 'one' ? m.scope.oneLabel : m.scope.several(pickedUnits.length)}</span>
+                  <span className="users-scope__text">{search.pick === 'one' ? m.scope.oneLabel : m.scope.several(pickedUnits.length)}</span>
                   {pickedUnits.map((unit) => (
                     <FilterChip key={unit._id} removeLabel={m.scope.stop} onRemove={() => stop(unit._id)}>
                       {search.pick === 'one' ? m.scope.withInside(unit.name) : unit.name}

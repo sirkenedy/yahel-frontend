@@ -115,8 +115,6 @@ export const setupMessages = {
   brand: 'Yahel Admin',
   word: 'yahel',
   product: 'admin',
-  switchToDark: 'Use dark mode',
-  switchToLight: 'Use light mode',
   home: 'Yahel Admin home',
   context: 'Domain setup',
   exit: 'Exit setup',

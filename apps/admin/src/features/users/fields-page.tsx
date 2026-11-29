@@ -11,6 +11,7 @@ export interface FieldsPageProps {
 export function FieldsPage({ crumbs, crumbsLabel }: FieldsPageProps) {
   return (
     <ConsolePage
+      wide
       crumbs={[...crumbs, { label: m.title }]}
       crumbsLabel={crumbsLabel}
       title={m.title}

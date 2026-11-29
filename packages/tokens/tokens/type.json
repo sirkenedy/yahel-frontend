@@ -23,6 +23,17 @@
     "console-section": { "weight": 650, "tracking": "-0.015em", "touch": [19,23], "pointer": [19,23], "emphasized": 700 },
     "console-body": { "weight": 400, "tracking": "0", "touch": [15,22], "pointer": [14.5,21], "emphasized": 600 },
     "console-caption": { "weight": 600, "tracking": "0", "touch": [12.5,16], "pointer": [12.5,16], "emphasized": 700 },
-    "console-label": { "weight": 700, "tracking": "0.05em", "touch": [12,16], "pointer": [12,16], "emphasized": 700 }
+    "console-label": { "weight": 700, "tracking": "0.05em", "touch": [12,16], "pointer": [12,16], "emphasized": 700 },
+    "console-lede": { "weight": 400, "tracking": "0", "touch": [15,22], "pointer": [15,22], "emphasized": 700 },
+    "console-nav": { "weight": 600, "tracking": "0", "touch": [14,20], "pointer": [14,20], "emphasized": 700 },
+    "console-nav-sub": { "weight": 500, "tracking": "0", "touch": [13.5,18], "pointer": [13.5,18], "emphasized": 700 },
+    "console-org": { "weight": 700, "tracking": "0.1em", "touch": [11.5,16], "pointer": [11.5,16], "emphasized": 700 },
+    "console-cell": { "weight": 400, "tracking": "0", "touch": [14.5,21], "pointer": [14.5,21], "emphasized": 700 },
+    "console-name": { "weight": 600, "tracking": "0", "touch": [15,20], "pointer": [15,20], "emphasized": 700 },
+    "console-small": { "weight": 400, "tracking": "0", "touch": [13,18], "pointer": [13,18], "emphasized": 700 },
+    "console-pill": { "weight": 650, "tracking": "0", "touch": [12.5,16], "pointer": [12.5,16], "emphasized": 700 },
+    "console-chip": { "weight": 600, "tracking": "0", "touch": [13.5,18], "pointer": [13.5,18], "emphasized": 700 },
+    "console-button": { "weight": 600, "tracking": "0", "touch": [14,20], "pointer": [14,20], "emphasized": 700 },
+    "console-cta": { "weight": 600, "tracking": "0", "touch": [15,20], "pointer": [15,20], "emphasized": 700 }
   }
 }

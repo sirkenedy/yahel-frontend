@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   /** The privacy policy and terms of service, linked from the side menu and the account menu. Unset, not shown. */
   readonly VITE_PRIVACY_URL?: string;
   readonly VITE_TERMS_URL?: string;
+  readonly VITE_BILLING_TERMS_URL?: string;
   /** `local` lets a build fall back to development addresses. Set by `pnpm build`; never by a release. */
   readonly VITE_LOCAL_BUILD?: string;
 }

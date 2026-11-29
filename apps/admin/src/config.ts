@@ -24,4 +24,5 @@ export const config = {
   feedbackUrl: webAddress(env.VITE_FEEDBACK_URL),
   privacyUrl: webAddress(env.VITE_PRIVACY_URL),
   termsUrl: webAddress(env.VITE_TERMS_URL),
+  billingTermsUrl: webAddress(env.VITE_BILLING_TERMS_URL),
 } as const;

@@ -66,7 +66,9 @@ describe('UsersPage', () => {
     const { session, wrapper, api } = testSession([owner, designer, lagos]);
     api.tenants.units.list.mockResolvedValue([]);
     render(<Page session={session} />, { wrapper });
-    const tree = await screen.findByRole('radiogroup', { name: m.units.tree });
+    expect(screen.queryByRole('radiogroup', { name: m.units.tree })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: m.units.show }));
+    const tree = screen.getByRole('radiogroup', { name: m.units.tree });
     expect(within(tree).getAllByRole('radio')).toHaveLength(1);
     expect(within(tree).getByRole('radio', { name: /Northwind Studio/ })).toHaveTextContent('3');
     expect(bodyRows().every((row) => row.textContent?.includes('Northwind Studio'))).toBe(true);

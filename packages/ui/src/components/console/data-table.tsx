@@ -82,7 +82,7 @@ export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel
                   {column.sortable && sort ? (
                     <button type="button" className="ws-console-table__sort" onClick={() => sort.onChange({ columnId: column.id, direction: sorted === 'ascending' ? 'descending' : 'ascending' })}>
                       {column.header}
-                      <FlowIcon name="chevron-down" />
+                      <FlowIcon name="arrow-up" />
                     </button>
                   ) : (
                     column.header

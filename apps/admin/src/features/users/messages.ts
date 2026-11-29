@@ -40,7 +40,7 @@ export const usersMessages = {
     label: 'Organisational units',
     tree: 'Unit tree',
     hide: 'Hide units',
-    show: 'Units',
+    show: 'Show units',
     how: 'How to pick units',
     one: 'One unit',
     several: 'Several',
