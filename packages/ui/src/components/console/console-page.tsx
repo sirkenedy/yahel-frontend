@@ -131,7 +131,8 @@ export function ConsoleCard({ title, icon, action, children, level = 2 }: Consol
 
 export interface ConsoleFactsProps {
   /** Label and value pairs, in order. A value may be a tag. */
-  facts: readonly { label: string; value: ReactNode }[];
+  /** `empty`: the value is not known yet; it is drawn muted and italic, as the boards draw an empty value. */
+  facts: readonly { label: string; value: ReactNode; empty?: boolean }[];
 }
 
 /** Facts about one thing: "Ownership: Verified". */
@@ -141,7 +142,7 @@ export function ConsoleFacts({ facts }: ConsoleFactsProps) {
       {facts.map((fact) => (
         <div key={fact.label}>
           <dt>{fact.label}</dt>
-          <dd>{fact.value}</dd>
+          <dd data-empty={fact.empty || undefined}>{fact.value}</dd>
         </div>
       ))}
     </dl>

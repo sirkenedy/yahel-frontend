@@ -33,8 +33,9 @@ describe('HomePage', () => {
     expect(await screen.findByText(m.verifyTitle('northwind.example'))).toBeInTheDocument();
     expect(screen.getByRole('link', { name: m.verifyAction })).toHaveAttribute('href', '/u/0/setup');
     const steps = within(screen.getByRole('list', { name: m.checklistLabel }));
-    expect(steps.getAllByText(m.stepLater)).toHaveLength(3);
-    expect(screen.getByText(m.checklistProgress(1, 5), { exact: false })).toBeInTheDocument();
+    expect(steps.getAllByText(m.stepToDoLabel)).toHaveLength(3);
+    expect(await screen.findByText(m.checklistLeft(3, 20))).toBeInTheDocument();
+    expect(steps.getByRole('link', { name: m.verify })).toHaveAttribute('href', '/u/0/setup');
   });
 
   it('counts the people, and reports the domain as the API knows it', async () => {
@@ -44,7 +45,7 @@ describe('HomePage', () => {
     expect(within(card).getByText(m.verified)).toBeInTheDocument();
     expect(within(card).getByText(m.off)).toBeInTheDocument();
     expect(screen.queryByText(m.verifyTitle('northwind.example'))).not.toBeInTheDocument();
-    expect(screen.getByText(m.billingLater)).toBeInTheDocument();
+    expect(screen.getByText(m.billingUnknown)).toBeInTheDocument();
   });
 
   it('asks for a domain when there is none', async () => {

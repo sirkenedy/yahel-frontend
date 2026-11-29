@@ -133,10 +133,11 @@
 .ws-console-card__head { display: flex; align-items: center; gap: var(--ws-space-12); min-width: 0; }
 .ws-console-card__head > .ws-console-section-title { flex: 1 1 auto; min-width: 0; }
 .ws-console-card__icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: calc(var(--ws-space-32) + var(--ws-space-4)); height: calc(var(--ws-space-32) + var(--ws-space-4)); border-radius: calc(var(--ws-radius-sm) + var(--ws-space-2)); background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-accent); }
-.ws-console-facts { display: grid; gap: var(--ws-space-12); margin: 0; }
-.ws-console-facts > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ws-space-4) var(--ws-space-16); }
+.ws-console-facts { display: grid; margin: 0; font-size: var(--ws-type-console-row-size); line-height: var(--ws-type-console-row-line); }
+.ws-console-facts > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ws-space-4) var(--ws-space-12); padding: calc(var(--ws-space-8) + var(--ws-space-2)) 0; border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
 .ws-console-facts dt { color: var(--ws-color-daylight-soft); }
 .ws-console-facts dd { margin: 0; font-weight: var(--ws-weight-semibold); text-align: end; }
+.ws-console-facts dd[data-empty] { color: var(--ws-color-daylight-mute); font-weight: var(--ws-weight-medium); font-style: italic; }
 
 /* Status tag */
 .ws-console-tag { display: inline-flex; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2)); box-sizing: border-box; height: calc(var(--ws-space-24) + var(--ws-space-2)); padding: 0 calc(var(--ws-space-8) + var(--ws-space-2)); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-pill-size); line-height: var(--ws-type-console-pill-line); font-weight: var(--ws-type-console-pill-weight); white-space: nowrap; }
