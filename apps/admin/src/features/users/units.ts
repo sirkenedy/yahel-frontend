@@ -19,13 +19,17 @@ export const isInUnits = (member: WorkspaceMember, ids: readonly string[], units
 };
 
 /** The units as a tree to pick from, each with how many of `members` are in it or the units inside it. */
-export const treeOf = (units: readonly Unit[], members: readonly WorkspaceMember[]): UnitTreeUnit[] =>
+export const treeOf = (units: readonly Unit[], members: readonly WorkspaceMember[], lockedLabel?: string): UnitTreeUnit[] =>
   units.map((unit) => ({
     id: unit._id,
     name: unit.name,
     parentId: unit.parentId,
     count: members.filter((member) => isInUnits(member, [unit._id], units)).length,
+    locked: unit.isGuest ? lockedLabel : undefined,
   }));
+
+/** How far down the tree a unit sits: the organisation is 0. */
+export const depthOf = (unit: Unit) => (unit.path === '/' ? 0 : unit.path.split('/').filter(Boolean).length);
 
 /** The organisation's own unit, for a workspace whose units were never set up: Google always has a top-level unit. It cannot be moved into. */
 export const ORGANISATION_UNIT = 'organisation';
@@ -34,5 +38,5 @@ export const ORGANISATION_UNIT = 'organisation';
 export const unitsOrRoot = (units: readonly Unit[], tenantId: string, organisation: string): Unit[] =>
   units.length ? [...units] : [{ _id: ORGANISATION_UNIT, tenantId, name: organisation, path: '/', parentId: null, isGuest: false, memberCount: 0 }];
 
-/** The units someone can be moved into. */
-export const movableUnits = (units: readonly Unit[]) => units.filter((unit) => unit._id !== ORGANISATION_UNIT);
+/** The units someone can be moved into: never the built-in Guests unit. */
+export const movableUnits = (units: readonly Unit[]) => units.filter((unit) => unit._id !== ORGANISATION_UNIT && !unit.isGuest);

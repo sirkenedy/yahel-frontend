@@ -13,7 +13,7 @@ const designer = member({ _id: 'm-5', globalIdentityId: 'g-5', ouPath: '/lagos/d
 const lagos = member({ _id: 'm-6', globalIdentityId: 'g-6', ouPath: '/lagos' });
 
 function Page({ session }: { session: ReturnType<typeof testSession>['session'] }) {
-  const [search, setSearch] = useState<UsersSearch>({ q: '', status: 'all', units: [], pick: 'one' });
+  const [search, setSearch] = useState<UsersSearch>({ q: '', status: 'all', units: [], pick: 'one', sort: 'ascending' });
   return <UsersPage session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" search={search} onSearch={setSearch} />;
 }
 
@@ -77,7 +77,7 @@ describe('UsersPage', () => {
     expect(bodyRows()[0]).toHaveTextContent('Amara Okafor');
     await userEvent.click(within(name).getByRole('button', { name: m.columns.name }));
     expect(name).toHaveAttribute('aria-sort', 'descending');
-    expect(bodyRows()[2]).toHaveTextContent('Amara Okafor');
+    expect(bodyRows()[0]).toHaveTextContent('Amara Okafor');
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Amara Okafor') }));
     expect(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Move to unit' })).toBeDisabled();
   });

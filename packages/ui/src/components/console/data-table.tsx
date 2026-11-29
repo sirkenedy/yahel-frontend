@@ -11,6 +11,10 @@ export interface DataTableColumn<Row> {
   secondary?: boolean;
   /** The header is a button that sorts by this column. */
   sortable?: boolean;
+  /** The column's share of the table, as the board's grid gives it: "40%". */
+  width?: string;
+  /** Left out between phone and desktop widths too, as the boards drop the 2-step column on a tablet. */
+  wideOnly?: boolean;
 }
 
 export interface DataTableSort {
@@ -35,6 +39,8 @@ export interface DataTableProps<Row> {
   selection?: DataTableSelection<Row>;
   /** Which column the rows are sorted by; the caller sorts them. */
   sort?: DataTableSort;
+  /** A line inside the card under the rows: how many are shown. */
+  footer?: ReactNode;
 }
 
 export interface DataTableSelection<Row> {
@@ -47,7 +53,7 @@ export interface DataTableSelection<Row> {
 }
 
 /** A table of things that each open a page of their own: a sticky first column that names the row, tabular figures. */
-export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel, empty, selection, sort }: DataTableProps<Row>) {
+export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel, empty, selection, sort, footer }: DataTableProps<Row>) {
   const [first, ...rest] = columns;
   if (!first) return null;
   const keys = rows.map(rowKey);
@@ -78,7 +84,7 @@ export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel
             {columns.map((column) => {
               const sorted = sort?.columnId === column.id ? sort.direction : undefined;
               return (
-                <th key={column.id} scope="col" aria-sort={column.sortable ? (sorted ?? 'none') : undefined}>
+                <th key={column.id} scope="col" aria-sort={column.sortable ? (sorted ?? 'none') : undefined} style={column.width ? { width: column.width } : undefined} data-secondary={column.secondary || undefined} data-hide-tablet={column.wideOnly || undefined}>
                   {column.sortable && sort ? (
                     <button type="button" className="ws-console-table__sort" onClick={() => sort.onChange({ columnId: column.id, direction: sorted === 'ascending' ? 'descending' : 'ascending' })}>
                       {column.header}
@@ -106,7 +112,7 @@ export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel
                 </Link>
               </th>
               {rest.map((column) => (
-                <td key={column.id} data-secondary={column.secondary || undefined}>
+                <td key={column.id} data-secondary={column.secondary || undefined} data-hide-tablet={column.wideOnly || undefined}>
                   {column.cell(row)}
                 </td>
               ))}
@@ -115,6 +121,7 @@ export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel
         </tbody>
       </table>
       {rows.length === 0 ? <div className="ws-console-table__empty">{empty}</div> : null}
+      {footer ? <div className="ws-console-table__foot">{footer}</div> : null}
     </div>
   );
 }

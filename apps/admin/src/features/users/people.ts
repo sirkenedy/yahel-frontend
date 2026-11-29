@@ -44,14 +44,21 @@ export const filterPeople = (people: readonly Person[], query: string, status: S
 };
 
 const day = (date: Date) => new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
-const time = (date: Date) => new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(date);
+/** A 24-hour time as the boards write it: "9:41". */
+const time = (date: Date) => `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+const DAY = 86_400_000;
+const midnight = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
-/** A date as a person reads it, in their own time zone: "Today, 09:41" or "3 Nov 2026". */
+/** A date as a person reads it, in their own time zone: "Today, 9:41", "Yesterday", "3 days ago", then "3 Nov 2026". */
 export const whenOf = (value: string | null | undefined, now = new Date()) => {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toDateString() === now.toDateString() ? w.today(time(date)) : day(date);
+  const days = Math.round((midnight(now) - midnight(date)) / DAY);
+  if (days <= 0) return w.today(time(date));
+  if (days === 1) return w.yesterday;
+  if (days < 7) return w.daysAgo(days);
+  return day(date);
 };
 
 export const dayOf = (value: string | null | undefined) => {

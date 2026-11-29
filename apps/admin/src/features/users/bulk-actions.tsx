@@ -6,6 +6,7 @@ import { notify } from '../../toast';
 import { bulkMessages as m } from './messages';
 import type { Person } from './people';
 import { lockOf } from './user-actions';
+import { depthOf } from './units';
 import type { Unit } from './units';
 
 type Change = { kind: 'move'; unit: Unit } | { kind: 'suspend' } | { kind: 'delete' };
@@ -28,6 +29,7 @@ export interface BulkActionsProps {
 export function BulkActions({ session, tenantId, organisation, selected, everyone, units, onClear }: BulkActionsProps) {
   const queryClient = useQueryClient();
   const reasonId = useId();
+  const resetId = useId();
   const [confirming, setConfirming] = useState<'suspend' | 'delete' | null>(null);
   const api = session.api.tenants.members;
   const locked = selected.some((person) => lockOf(person, everyone, '') !== null);
@@ -49,45 +51,51 @@ export function BulkActions({ session, tenantId, organisation, selected, everyon
     },
   });
 
-  const reasons = [locked ? m.locked : null, !locked && notActive ? m.notActive : null, m.resetLater].filter(Boolean);
+  const reason = locked ? m.locked : notActive ? m.notActive : null;
 
   return (
     <>
       <BulkBar label={m.label} count={m.count(selected.length)} clearLabel={m.clear} onClear={onClear}>
         <ConsoleMenu
           look="bulk"
-          icon="unit"
+          icon="folder-move"
           label={m.move}
-          items={units.map((unit) => ({ id: unit._id, label: unit.name }))}
+          heading={m.moveTo}
+          sheet
+          items={units.map((unit) => ({ id: unit._id, label: unit.name, depth: depthOf(unit) }))}
           isDisabled={run.isPending || units.length === 0}
           onAction={(id) => {
             const unit = units.find((one) => one._id === id);
             if (unit) run.mutate({ kind: 'move', unit });
           }}
         />
-        <BulkButton isDisabled aria-describedby={reasonId}>
+        <BulkButton icon="reset" isDisabled aria-describedby={resetId}>
           {m.resetPasswords}
         </BulkButton>
-        <BulkButton isDisabled={locked || notActive || run.isPending} aria-describedby={reasonId} onPress={() => setConfirming('suspend')}>
+        <BulkButton icon="pause-bars" isDisabled={locked || notActive || run.isPending} aria-describedby={locked || notActive ? reasonId : undefined} onPress={() => setConfirming('suspend')}>
           {m.suspend}
         </BulkButton>
-        <BulkButton isDisabled={locked || run.isPending} aria-describedby={reasonId} onPress={() => setConfirming('delete')}>
+        <BulkButton icon="trash" tone="danger" isDisabled={locked || run.isPending} aria-describedby={locked ? reasonId : undefined} onPress={() => setConfirming('delete')}>
           {m.delete}
         </BulkButton>
       </BulkBar>
-      <p id={reasonId} className="ws-console-note">
-        {reasons.join(' ')}
+      <p className="ws-console-note">
+        <span id={resetId}>{m.resetLater}</span>
+        {reason ? <span id={reasonId}> {reason}</span> : null}
       </p>
       <ConsoleDialog
         isOpen={!!confirming}
         onOpenChange={(open) => (open || run.isPending ? undefined : setConfirming(null))}
         title={confirming === 'delete' ? m.deleteTitle(selected.length) : m.suspendTitle(selected.length)}
+        icon={confirming === 'delete' ? 'trash' : 'pause-bars'}
+        tone={confirming === 'delete' ? 'danger' : 'warning'}
+        closeLabel={m.close}
         actions={
           <>
             <FlowButton variant="quiet" onPress={() => setConfirming(null)} isDisabled={run.isPending}>
               {m.cancel}
             </FlowButton>
-            <FlowButton variant="destructive" isPending={run.isPending} pendingLabel={m.working} onPress={() => confirming && run.mutate({ kind: confirming })}>
+            <FlowButton variant={confirming === 'delete' ? 'danger' : 'ink'} isPending={run.isPending} pendingLabel={m.working} onPress={() => confirming && run.mutate({ kind: confirming })}>
               {confirming === 'delete' ? m.delete : m.suspend}
             </FlowButton>
           </>

@@ -41,7 +41,8 @@ export function setupDomainOf(domains: readonly WorkspaceDomain[], domainId?: st
 
 type Check = { state: 'idle' } | { state: 'not-found'; at: Date } | { state: 'failed'; problem: string };
 
-const timeOf = (date: Date) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(date);
+/** A 24-hour time as the boards write it: "9:41". */
+const timeOf = (date: Date) => `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
 
 /**
  * Setting up a domain, full screen and outside the console: verify ownership by adding a DNS record and

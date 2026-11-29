@@ -25,6 +25,9 @@ describe('people', () => {
   it('says today’s sign-ins as a time and older ones as a date', () => {
     const now = new Date('2026-11-20T15:00:00');
     expect(whenOf('2026-11-20T09:41:00', now)).toMatch(/^Today, /);
+    expect(whenOf('2026-11-20T09:41:00', now)).toBe('Today, 9:41');
+    expect(whenOf('2026-11-19T22:00:00', now)).toBe('Yesterday');
+    expect(whenOf('2026-11-17T10:00:00', now)).toBe('3 days ago');
     expect(whenOf('2026-11-03T10:00:00', now)).toMatch(/2026/);
     expect(whenOf(null, now)).toBeNull();
   });

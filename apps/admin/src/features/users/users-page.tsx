@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@yahel/auth';
 import { AccountFace, ConsolePage, ConsolePlaceholder, DataTable, FilterChip, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SearchField, StatusTag, useCompactConsole } from '@yahel/ui';
 import type { ConsoleCrumb, DataTableColumn, DataTableSort } from '@yahel/ui';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { BulkActions } from './bulk-actions';
 import { DownloadDialog } from './download-dialog';
@@ -21,6 +21,7 @@ export interface UsersSearch {
   /** The units picked; none means everyone. */
   units: string[];
   pick: UnitPick;
+  sort: 'ascending' | 'descending';
 }
 
 export interface UsersPageProps {
@@ -60,7 +61,16 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const [unitsShown, setUnitsShown] = useState<boolean | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [order, setOrder] = useState<'ascending' | 'descending'>('ascending');
+  const order = search.sort;
+  const showRef = useRef<HTMLButtonElement>(null);
+  const scopeRef = useRef<HTMLDivElement>(null);
+  const [focusNext, setFocusNext] = useState<'show' | 'panel' | 'scope' | null>(null);
+  useEffect(() => {
+    if (!focusNext) return;
+    const target = focusNext === 'show' ? showRef.current : focusNext === 'panel' ? document.querySelector<HTMLElement>('.users-units [role="radio"], .users-units button') : (scopeRef.current?.querySelector<HTMLElement>('button') ?? document.querySelector<HTMLElement>('.users-tools input'));
+    target?.focus();
+    setFocusNext(null);
+  }, [focusNext]);
 
   const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const root = rootOf(units);
@@ -69,15 +79,18 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const inScope = picked.length ? people.filter(({ member }) => isInUnits(member, picked, units)) : people;
   const unitName = (person: Person) => unitOf(person.member, units)?.name ?? '';
   const counts = countsOf(inScope);
-  const byName = (a: Person, b: Person) => Number(b.isYou) - Number(a.isYou) || Number(!a.name) - Number(!b.name) || nameOf(a).localeCompare(nameOf(b)) || (a.member.createdAt ?? '').localeCompare(b.member.createdAt ?? '');
-  const shown = filterPeople(inScope, search.q, search.status, unitName).sort((a, b) => (order === 'ascending' ? byName(a, b) : byName(b, a)));
-  const sort: DataTableSort = { columnId: 'name', direction: order, onChange: (next) => setOrder(next.direction) };
+  const byName = (a: Person, b: Person) => Number(!a.name) - Number(!b.name) || nameOf(a).localeCompare(nameOf(b)) || (a.member.createdAt ?? '').localeCompare(b.member.createdAt ?? '');
+  // You stay at the top in either direction; only the others are reversed.
+  const shown = filterPeople(inScope, search.q, search.status, unitName).sort((a, b) => Number(b.isYou) - Number(a.isYou) || (order === 'ascending' ? byName(a, b) : byName(b, a)));
+  const sort: DataTableSort = { columnId: 'name', direction: order, onChange: (next) => onSearch({ ...search, sort: next.direction }) };
   const chosen = people.filter((person) => selected.has(person.member._id));
   const guests = people.filter(({ member }) => member.type === 'guest').length;
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const pickedUnits = units.filter((unit) => picked.includes(unit._id));
   const setUnits = (next: { pick: UnitPick; units: string[] }) => onSearch({ ...search, pick: next.pick, units: next.units });
-  const stop = (id: string) => setUnits({ pick: search.pick, units: picked.filter((one) => one !== id) });
+  const stop = (id: string) => {
+    setUnits({ pick: search.pick, units: picked.filter((one) => one !== id) });
+    setFocusNext('scope');
+  };
   const rowsOf = (list: readonly Person[]) => list.map((person) => ({ person, unit: unitName(person) }));
 
   const columns: DataTableColumn<Person>[] = [
@@ -85,6 +98,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
       id: 'name',
       header: m.columns.name,
       sortable: true,
+      width: '40%',
       cell: (person) => (
         <span className="ws-console-person">
           <PersonFace person={person} />
@@ -96,14 +110,27 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </span>
       ),
     },
-    { id: 'unit', header: m.columns.unit, cell: unitName, secondary: true },
-    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true },
-    { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} /> },
-    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastActiveAt) ?? w.notYet, secondary: true },
+    { id: 'unit', header: m.columns.unit, cell: unitName, secondary: true, width: '16.7%' },
+    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true, width: '9.2%' },
+    { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '12.5%' },
+    {
+      id: 'twoStep',
+      header: m.columns.twoStep,
+      secondary: true,
+      wideOnly: true,
+      width: '7.5%',
+      cell: () => (
+        <span className="users-unknown" title={m.twoStepUnknown}>
+          <span aria-hidden="true">—</span>
+          <span className="ws-console-hidden">{m.twoStepUnknown}</span>
+        </span>
+      ),
+    },
+    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastActiveAt) ?? w.notYet, secondary: true, width: '14.2%' },
   ];
 
   const reset = (
-    <FlowButton variant="quiet" onPress={() => onSearch({ q: '', status: 'all', units: [], pick: search.pick })}>
+    <FlowButton variant="quiet" onPress={() => onSearch({ q: '', status: 'all', units: [], pick: search.pick, sort: search.sort })}>
       {m.showAll}
     </FlowButton>
   );
@@ -114,7 +141,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   );
 
   const panel = (onHide?: () => void) => (
-    <UnitsPanel tree={treeOf(units, people.map(({ member }) => member))} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/later/ous`} onHide={onHide} />
+    <UnitsPanel tree={treeOf(units, people.map(({ member }) => member), m.units.guestsLocked)} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/later/ous`} onHide={onHide} />
   );
   // As designed: the panel starts open where the organisation has units of its own, and closed where it has none yet.
   const unitsHidden = !(unitsShown ?? (!compact && movableUnits(units).length > 0));
@@ -147,12 +174,26 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </FlowNotice>
       ) : (
         <div className="users-layout">
-          {showPanel ? panel(() => setUnitsShown(false)) : null}
+          {showPanel
+            ? panel(() => {
+                setUnitsShown(false);
+                setFocusNext('show');
+              })
+            : null}
           <div className="users-main">
             {people.some((person) => !person.name) ? <FlowNotice tone="info">{m.namesNotice}</FlowNotice> : null}
-            <div className="users-scope">
+            <div className="users-scope" ref={scopeRef}>
               {units.length && unitsHidden ? (
-                <FlowButton variant="quiet" size="pill" icon="filter" onPress={() => setUnitsShown(true)}>
+                <FlowButton
+                  ref={showRef}
+                  variant="quiet"
+                  size="small"
+                  icon="filter"
+                  onPress={() => {
+                    setUnitsShown(true);
+                    setFocusNext('panel');
+                  }}
+                >
                   {m.units.show}
                 </FlowButton>
               ) : null}
@@ -192,15 +233,14 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
               empty={empty}
               selection={{ selected, onChange: setSelected, allLabel: m.selectAll, rowLabel: (person) => m.select(nameOf(person)) }}
               sort={sort}
+              footer={
+                <>
+                  <span>{shown.length === people.length ? m.shown(shown.length) : m.shownOf(shown.length, people.length)}</span>
+                  <span>{m.clickHint}</span>
+                </>
+              }
             />
-            <p className="ws-console-note users-foot">
-              <span>{shown.length === people.length ? m.shown(shown.length) : m.shownOf(shown.length, people.length)}</span>
-              <span>{m.clickHint}</span>
-            </p>
-            <p className="ws-console-note">
-              {m.timeZone(zone)}
-              {people.length >= 100 ? ` ${m.firstHundred(people.length)}` : null}
-            </p>
+            {people.length >= 100 ? <p className="ws-console-note">{m.firstHundred(people.length)}</p> : null}
           </div>
         </div>
       )}

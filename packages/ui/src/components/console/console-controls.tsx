@@ -60,6 +60,8 @@ export interface UnitTreeUnit {
   parentId: string | null;
   /** How many people are in it and the units inside it. */
   count?: number;
+  /** A built-in unit that can't be changed, with why: a lock is drawn before its count. */
+  locked?: string;
 }
 
 export interface UnitTreeProps {
@@ -115,6 +117,12 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
             </span>
             <span className="ws-console-tree__name">{unit.name}</span>
             {note?.(unit)}
+            {unit.locked ? (
+              <span className="ws-console-tree__lock" title={unit.locked}>
+                <FlowIcon name="lock" />
+                <span className="ws-console-hidden">{unit.locked}</span>
+              </span>
+            ) : null}
             {unit.count === undefined ? null : <span className="ws-console-tree__count">{unit.count}</span>}
           </button>
         </div>,
@@ -259,3 +267,20 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
     </MenuTrigger>
   );
 }
+
+export interface FlowSwitchProps {
+  /** Names the setting: "Name". */
+  label: string;
+  isSelected: boolean;
+  onChange?: (isSelected: boolean) => void;
+  isDisabled?: boolean;
+  /** The id of the text that says why it is off. */
+  describedBy?: string;
+}
+
+/** An on-off setting that takes effect as a whole, drawn as a switch. */
+export const FlowSwitch = ({ label, isSelected, onChange, isDisabled, describedBy }: FlowSwitchProps) => (
+  <button type="button" role="switch" className="ws-console-switch" aria-label={label} aria-checked={isSelected} aria-describedby={describedBy} disabled={isDisabled} onClick={() => onChange?.(!isSelected)}>
+    <span className="ws-console-switch__knob" aria-hidden="true" />
+  </button>
+);
