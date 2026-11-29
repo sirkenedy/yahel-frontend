@@ -240,7 +240,7 @@
    "x": 0,
    "y": 2560,
    "w": 1440,
-   "h": 993,
+   "h": 989,
    "page": "setup",
    "title": "Admin / 2 Switch on mail / 01 Who gets mail / Web, light"
   },
@@ -248,7 +248,7 @@
    "x": 1520,
    "y": 2560,
    "w": 1440,
-   "h": 993,
+   "h": 989,
    "page": "setup",
    "title": "Admin / 2 Switch on mail / 02 Add a person / Web, light"
   },
@@ -256,7 +256,7 @@
    "x": 3040,
    "y": 2560,
    "w": 1440,
-   "h": 993,
+   "h": 989,
    "page": "setup",
    "title": "Admin / 2 Switch on mail / 03 Username taken / Web, light"
   },
@@ -264,7 +264,7 @@
    "x": 4560,
    "y": 2560,
    "w": 1440,
-   "h": 1029,
+   "h": 1025,
    "page": "setup",
    "title": "Admin / 2 Switch on mail / 04 MX records / Web, light"
   },
@@ -288,7 +288,7 @@
    "x": 0,
    "y": 3708,
    "w": 1440,
-   "h": 993,
+   "h": 989,
    "page": "setup",
    "title": "Admin / 2 Switch on mail / 01 Who gets mail / Web, dark"
   },
@@ -296,7 +296,7 @@
    "x": 1520,
    "y": 3708,
    "w": 1440,
-   "h": 993,
+   "h": 989,
    "page": "setup",
    "title": "Admin / 2 Switch on mail / 02 Add a person / Web, dark"
   },
@@ -304,7 +304,7 @@
    "x": 3040,
    "y": 3708,
    "w": 1440,
-   "h": 993,
+   "h": 989,
    "page": "setup",
    "title": "Admin / 2 Switch on mail / 03 Username taken / Web, dark"
   },
@@ -312,7 +312,7 @@
    "x": 4560,
    "y": 3708,
    "w": 1440,
-   "h": 1029,
+   "h": 1025,
    "page": "setup",
    "title": "Admin / 2 Switch on mail / 04 MX records / Web, dark"
   },
@@ -336,7 +336,7 @@
    "x": 0,
    "y": 5376,
    "w": 1440,
-   "h": 1307,
+   "h": 1303,
    "page": "setup",
    "title": "Admin / 3 Protect your mail / 01 SPF, DKIM, DMARC / Web, light"
   },
@@ -360,7 +360,7 @@
    "x": 0,
    "y": 6803,
    "w": 1440,
-   "h": 1307,
+   "h": 1303,
    "page": "setup",
    "title": "Admin / 3 Protect your mail / 01 SPF, DKIM, DMARC / Web, dark"
   },
@@ -432,7 +432,7 @@
    "x": 6080,
    "y": 0,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 01 Core views / 05 User details / Web, light"
   },
@@ -472,7 +472,7 @@
    "x": 6080,
    "y": 2520,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 01 Core views / 05 User details / Web, dark"
   },
@@ -488,13 +488,13 @@
    "x": 1520,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Web, light"
   },
   "console/UsersAddWebDark.dc.html": {
    "x": 0,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -502,15 +502,15 @@
   },
   "console/UserDeleteWebDark.dc.html": {
    "x": 1520,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Web, dark"
   },
   "console/UsersNoMatchWeb.dc.html": {
    "x": 0,
-   "y": 8976,
+   "y": 9128,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -518,7 +518,7 @@
   },
   "console/UsersNoMatchWebDark.dc.html": {
    "x": 0,
-   "y": 9996,
+   "y": 10148,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -526,7 +526,7 @@
   },
   "console/DomainsWeb.dc.html": {
    "x": 0,
-   "y": 11536,
+   "y": 11688,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -534,7 +534,7 @@
   },
   "console/BillingWeb.dc.html": {
    "x": 1520,
-   "y": 11536,
+   "y": 11688,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -542,7 +542,7 @@
   },
   "console/SecurityWeb.dc.html": {
    "x": 3040,
-   "y": 11536,
+   "y": 11688,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -550,7 +550,7 @@
   },
   "console/AppsWeb.dc.html": {
    "x": 4560,
-   "y": 11536,
+   "y": 11688,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -558,7 +558,7 @@
   },
   "console/DomainsWebDark.dc.html": {
    "x": 0,
-   "y": 12556,
+   "y": 12708,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -566,7 +566,7 @@
   },
   "console/BillingWebDark.dc.html": {
    "x": 1520,
-   "y": 12556,
+   "y": 12708,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -574,7 +574,7 @@
   },
   "console/SecurityWebDark.dc.html": {
    "x": 3040,
-   "y": 12556,
+   "y": 12708,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -582,7 +582,7 @@
   },
   "console/AppsWebDark.dc.html": {
    "x": 4560,
-   "y": 12556,
+   "y": 12708,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -592,7 +592,7 @@
    "x": 13680,
    "y": 0,
    "w": 1440,
-   "h": 1162,
+   "h": 1158,
    "page": "setup",
    "title": "Admin / 1 Verify your domain / 02 Domain host, choosing another / Web, light"
   },
@@ -600,7 +600,7 @@
    "x": 15200,
    "y": 0,
    "w": 1440,
-   "h": 1303,
+   "h": 1299,
    "page": "setup",
    "title": "Admin / 1 Verify your domain / 02 Domain host, not detected / Web, light"
   },
@@ -608,7 +608,7 @@
    "x": 13680,
    "y": 1423,
    "w": 1440,
-   "h": 1162,
+   "h": 1158,
    "page": "setup",
    "title": "Admin / 1 Verify your domain / 02 Domain host, choosing another / Web, dark"
   },
@@ -616,7 +616,7 @@
    "x": 15200,
    "y": 1423,
    "w": 1440,
-   "h": 1303,
+   "h": 1299,
    "page": "setup",
    "title": "Admin / 1 Verify your domain / 02 Domain host, not detected / Web, dark"
   },
@@ -710,7 +710,7 @@
   },
   "console/AddPeopleFilledWebDark.dc.html": {
    "x": 3040,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -726,7 +726,7 @@
   },
   "console/AddPeopleErrorsWebDark.dc.html": {
    "x": 4560,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -742,7 +742,7 @@
   },
   "console/AddPeopleDoneWebDark.dc.html": {
    "x": 6080,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -758,7 +758,7 @@
   },
   "console/CustomFieldAddWebDark.dc.html": {
    "x": 7600,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -774,7 +774,7 @@
   },
   "console/ProfileEditingWebDark.dc.html": {
    "x": 9120,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -782,7 +782,7 @@
   },
   "console/UsersUnitWeb.dc.html": {
    "x": 1520,
-   "y": 8976,
+   "y": 9128,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -790,7 +790,7 @@
   },
   "console/UsersUnitWebDark.dc.html": {
    "x": 1520,
-   "y": 9996,
+   "y": 10148,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -798,7 +798,7 @@
   },
   "console/UsersMultiWeb.dc.html": {
    "x": 3040,
-   "y": 8976,
+   "y": 9128,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -806,7 +806,7 @@
   },
   "console/UsersMultiWebDark.dc.html": {
    "x": 3040,
-   "y": 9996,
+   "y": 10148,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -814,7 +814,7 @@
   },
   "console/UsersSelectedWeb.dc.html": {
    "x": 4560,
-   "y": 8976,
+   "y": 9128,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -822,7 +822,7 @@
   },
   "console/UsersSelectedWebDark.dc.html": {
    "x": 4560,
-   "y": 9996,
+   "y": 10148,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -830,7 +830,7 @@
   },
   "console/UsersMoveWeb.dc.html": {
    "x": 6080,
-   "y": 8976,
+   "y": 9128,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -838,7 +838,7 @@
   },
   "console/UsersMoveWebDark.dc.html": {
    "x": 6080,
-   "y": 9996,
+   "y": 10148,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -846,7 +846,7 @@
   },
   "console/UsersMoreWeb.dc.html": {
    "x": 7600,
-   "y": 8976,
+   "y": 9128,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -854,7 +854,7 @@
   },
   "console/UsersMoreWebDark.dc.html": {
    "x": 7600,
-   "y": 9996,
+   "y": 10148,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -862,7 +862,7 @@
   },
   "console/UsersDownloadWeb.dc.html": {
    "x": 6080,
-   "y": 11536,
+   "y": 11688,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -870,7 +870,7 @@
   },
   "console/UsersDownloadWebDark.dc.html": {
    "x": 6080,
-   "y": 12556,
+   "y": 12708,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -878,7 +878,7 @@
   },
   "console/CustomFieldsWeb.dc.html": {
    "x": 7600,
-   "y": 11536,
+   "y": 11688,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -886,7 +886,7 @@
   },
   "console/CustomFieldsWebDark.dc.html": {
    "x": 7600,
-   "y": 12556,
+   "y": 12708,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -894,7 +894,7 @@
   },
   "console/RecentlyDeletedWeb.dc.html": {
    "x": 9120,
-   "y": 11536,
+   "y": 11688,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -902,7 +902,7 @@
   },
   "console/RecentlyDeletedWebDark.dc.html": {
    "x": 9120,
-   "y": 12556,
+   "y": 12708,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -912,7 +912,7 @@
    "x": 0,
    "y": 0,
    "w": 390,
-   "h": 946,
+   "h": 942,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 01 Start / Phone, light"
   },
@@ -920,7 +920,7 @@
    "x": 470,
    "y": 0,
    "w": 390,
-   "h": 946,
+   "h": 942,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 01 Start / Phone, dark"
   },
@@ -928,7 +928,7 @@
    "x": 1020,
    "y": 0,
    "w": 390,
-   "h": 1255,
+   "h": 1251,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 02 Domain host, choosing another / Phone, light"
   },
@@ -936,7 +936,7 @@
    "x": 1490,
    "y": 0,
    "w": 390,
-   "h": 1255,
+   "h": 1251,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 02 Domain host, choosing another / Phone, dark"
   },
@@ -960,7 +960,7 @@
    "x": 3060,
    "y": 0,
    "w": 390,
-   "h": 1458,
+   "h": 1454,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 02 Domain host, not detected / Phone, light"
   },
@@ -968,7 +968,7 @@
    "x": 3530,
    "y": 0,
    "w": 390,
-   "h": 1458,
+   "h": 1454,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 02 Domain host, not detected / Phone, dark"
   },
@@ -976,7 +976,7 @@
    "x": 4080,
    "y": 0,
    "w": 390,
-   "h": 947,
+   "h": 943,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 03 How to verify / Phone, light"
   },
@@ -984,7 +984,7 @@
    "x": 4550,
    "y": 0,
    "w": 390,
-   "h": 947,
+   "h": 943,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 03 How to verify / Phone, dark"
   },
@@ -1008,7 +1008,7 @@
    "x": 6120,
    "y": 0,
    "w": 390,
-   "h": 1093,
+   "h": 1089,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 05 Add TXT record / Phone, light"
   },
@@ -1016,7 +1016,7 @@
    "x": 6590,
    "y": 0,
    "w": 390,
-   "h": 1093,
+   "h": 1089,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 05 Add TXT record / Phone, dark"
   },
@@ -1024,7 +1024,7 @@
    "x": 7140,
    "y": 0,
    "w": 390,
-   "h": 1021,
+   "h": 1017,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 06 Add CNAME instead / Phone, light"
   },
@@ -1032,7 +1032,7 @@
    "x": 7610,
    "y": 0,
    "w": 390,
-   "h": 1021,
+   "h": 1017,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 06 Add CNAME instead / Phone, dark"
   },
@@ -1072,7 +1072,7 @@
    "x": 10200,
    "y": 0,
    "w": 390,
-   "h": 1060,
+   "h": 1056,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 09 Verified / Phone, light"
   },
@@ -1080,77 +1080,77 @@
    "x": 10670,
    "y": 0,
    "w": 390,
-   "h": 1060,
+   "h": 1056,
    "page": "setupPhone",
    "title": "Admin / 1 Verify your domain / 09 Verified / Phone, dark"
   },
   "setup/MailPeopleMobile.dc.html": {
    "x": 0,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1063,
+   "h": 1059,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 01 Who gets mail / Phone, light"
   },
   "setup/MailPeopleMobileDark.dc.html": {
    "x": 470,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1063,
+   "h": 1059,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 01 Who gets mail / Phone, dark"
   },
   "setup/MailAddPersonMobile.dc.html": {
    "x": 1020,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1063,
+   "h": 1059,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 02 Add a person / Phone, light"
   },
   "setup/MailAddPersonMobileDark.dc.html": {
    "x": 1490,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1063,
+   "h": 1059,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 02 Add a person / Phone, dark"
   },
   "setup/MailAddPersonErrorMobile.dc.html": {
    "x": 2040,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1063,
+   "h": 1059,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 03 Username taken / Phone, light"
   },
   "setup/MailAddPersonErrorMobileDark.dc.html": {
    "x": 2510,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1063,
+   "h": 1059,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 03 Username taken / Phone, dark"
   },
   "setup/MailRecordsMobile.dc.html": {
    "x": 3060,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1312,
+   "h": 1308,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 04 MX records / Phone, light"
   },
   "setup/MailRecordsMobileDark.dc.html": {
    "x": 3530,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1312,
+   "h": 1308,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 04 MX records / Phone, dark"
   },
   "setup/MailCheckingMobile.dc.html": {
    "x": 4080,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
    "h": 844,
    "page": "setupPhone",
@@ -1158,7 +1158,7 @@
   },
   "setup/MailCheckingMobileDark.dc.html": {
    "x": 4550,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
    "h": 844,
    "page": "setupPhone",
@@ -1166,39 +1166,39 @@
   },
   "setup/MailReadyMobile.dc.html": {
    "x": 5100,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1053,
+   "h": 1049,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 06 Mail is on / Phone, light"
   },
   "setup/MailReadyMobileDark.dc.html": {
    "x": 5570,
-   "y": 2098,
+   "y": 2094,
    "w": 390,
-   "h": 1053,
+   "h": 1049,
    "page": "setupPhone",
    "title": "Admin / 2 Switch on mail / 06 Mail is on / Phone, dark"
   },
   "setup/ProtectRecordsMobile.dc.html": {
    "x": 0,
-   "y": 4050,
+   "y": 4042,
    "w": 390,
-   "h": 1784,
+   "h": 1780,
    "page": "setupPhone",
    "title": "Admin / 3 Protect your mail / 01 SPF, DKIM, DMARC / Phone, light"
   },
   "setup/ProtectRecordsMobileDark.dc.html": {
    "x": 470,
-   "y": 4050,
+   "y": 4042,
    "w": 390,
-   "h": 1784,
+   "h": 1780,
    "page": "setupPhone",
    "title": "Admin / 3 Protect your mail / 01 SPF, DKIM, DMARC / Phone, dark"
   },
   "setup/ProtectCheckingMobile.dc.html": {
    "x": 1020,
-   "y": 4050,
+   "y": 4042,
    "w": 390,
    "h": 844,
    "page": "setupPhone",
@@ -1206,7 +1206,7 @@
   },
   "setup/ProtectCheckingMobileDark.dc.html": {
    "x": 1490,
-   "y": 4050,
+   "y": 4042,
    "w": 390,
    "h": 844,
    "page": "setupPhone",
@@ -1214,7 +1214,7 @@
   },
   "setup/ProtectDoneMobile.dc.html": {
    "x": 2040,
-   "y": 4050,
+   "y": 4042,
    "w": 390,
    "h": 844,
    "page": "setupPhone",
@@ -1222,7 +1222,7 @@
   },
   "setup/ProtectDoneMobileDark.dc.html": {
    "x": 2510,
-   "y": 4050,
+   "y": 4042,
    "w": 390,
    "h": 844,
    "page": "setupPhone",
@@ -1230,7 +1230,7 @@
   },
   "setup/BoughtAutoMobile.dc.html": {
    "x": 0,
-   "y": 6474,
+   "y": 6462,
    "w": 390,
    "h": 844,
    "page": "setupPhone",
@@ -1238,7 +1238,7 @@
   },
   "setup/BoughtAutoMobileDark.dc.html": {
    "x": 470,
-   "y": 6474,
+   "y": 6462,
    "w": 390,
    "h": 844,
    "page": "setupPhone",
@@ -1312,7 +1312,7 @@
    "x": 4080,
    "y": 0,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 05 User details / Phone, light"
   },
@@ -1320,7 +1320,7 @@
    "x": 4550,
    "y": 0,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 05 User details / Phone, dark"
   },
@@ -1374,7 +1374,7 @@
   },
   "console/UsersAddMobile.dc.html": {
    "x": 0,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1382,7 +1382,7 @@
   },
   "console/UsersAddMobileDark.dc.html": {
    "x": 470,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1390,55 +1390,55 @@
   },
   "console/UserDeleteMobile.dc.html": {
    "x": 1020,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Phone, light"
   },
   "console/UserDeleteMobileDark.dc.html": {
    "x": 1490,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Phone, dark"
   },
   "console/AddPeopleFilledMobile.dc.html": {
    "x": 2040,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 1309,
+   "h": 1321,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 03 Add people, filling in / Phone, light"
   },
   "console/AddPeopleFilledMobileDark.dc.html": {
    "x": 2510,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 1309,
+   "h": 1321,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 03 Add people, filling in / Phone, dark"
   },
   "console/AddPeopleErrorsMobile.dc.html": {
    "x": 3060,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 1434,
+   "h": 1446,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 04 Add people, problems to fix / Phone, light"
   },
   "console/AddPeopleErrorsMobileDark.dc.html": {
    "x": 3530,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 1434,
+   "h": 1446,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 04 Add people, problems to fix / Phone, dark"
   },
   "console/AddPeopleDoneMobile.dc.html": {
    "x": 4080,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1446,7 +1446,7 @@
   },
   "console/AddPeopleDoneMobileDark.dc.html": {
    "x": 4550,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1454,23 +1454,23 @@
   },
   "console/CustomFieldAddMobile.dc.html": {
    "x": 5100,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 983,
+   "h": 995,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 06 Add custom fields / Phone, light"
   },
   "console/CustomFieldAddMobileDark.dc.html": {
    "x": 5570,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 983,
+   "h": 995,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 06 Add custom fields / Phone, dark"
   },
   "console/ProfileEditingMobile.dc.html": {
    "x": 6120,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
    "h": 923,
    "page": "consolePhone",
@@ -1478,7 +1478,7 @@
   },
   "console/ProfileEditingMobileDark.dc.html": {
    "x": 6590,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
    "h": 923,
    "page": "consolePhone",
@@ -1486,7 +1486,7 @@
   },
   "console/UsersNoMatchMobile.dc.html": {
    "x": 0,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1494,7 +1494,7 @@
   },
   "console/UsersNoMatchMobileDark.dc.html": {
    "x": 470,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1502,7 +1502,7 @@
   },
   "console/UsersUnitMobile.dc.html": {
    "x": 1020,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1510,7 +1510,7 @@
   },
   "console/UsersUnitMobileDark.dc.html": {
    "x": 1490,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1518,7 +1518,7 @@
   },
   "console/UsersMultiMobile.dc.html": {
    "x": 2040,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1526,7 +1526,7 @@
   },
   "console/UsersMultiMobileDark.dc.html": {
    "x": 2510,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1534,7 +1534,7 @@
   },
   "console/UsersSelectedMobile.dc.html": {
    "x": 3060,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 1067,
    "page": "consolePhone",
@@ -1542,7 +1542,7 @@
   },
   "console/UsersSelectedMobileDark.dc.html": {
    "x": 3530,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 1067,
    "page": "consolePhone",
@@ -1550,7 +1550,7 @@
   },
   "console/UsersMoveMobile.dc.html": {
    "x": 4080,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 1067,
    "page": "consolePhone",
@@ -1558,7 +1558,7 @@
   },
   "console/UsersMoveMobileDark.dc.html": {
    "x": 4550,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 1067,
    "page": "consolePhone",
@@ -1566,7 +1566,7 @@
   },
   "console/UsersMoreMobile.dc.html": {
    "x": 5100,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 923,
    "page": "consolePhone",
@@ -1574,7 +1574,7 @@
   },
   "console/UsersMoreMobileDark.dc.html": {
    "x": 5570,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 923,
    "page": "consolePhone",
@@ -1582,7 +1582,7 @@
   },
   "console/UsersUnitsOpenMobile.dc.html": {
    "x": 6120,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 1289,
    "page": "consolePhone",
@@ -1590,7 +1590,7 @@
   },
   "console/UsersUnitsOpenMobileDark.dc.html": {
    "x": 6590,
-   "y": 5883,
+   "y": 6156,
    "w": 390,
    "h": 1289,
    "page": "consolePhone",
@@ -1598,7 +1598,7 @@
   },
   "console/DomainsMobile.dc.html": {
    "x": 0,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1606,7 +1606,7 @@
   },
   "console/DomainsMobileDark.dc.html": {
    "x": 470,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1614,7 +1614,7 @@
   },
   "console/BillingMobile.dc.html": {
    "x": 1020,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1622,7 +1622,7 @@
   },
   "console/BillingMobileDark.dc.html": {
    "x": 1490,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1630,7 +1630,7 @@
   },
   "console/SecurityMobile.dc.html": {
    "x": 2040,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1638,7 +1638,7 @@
   },
   "console/SecurityMobileDark.dc.html": {
    "x": 2510,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1646,7 +1646,7 @@
   },
   "console/AppsMobile.dc.html": {
    "x": 3060,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1654,7 +1654,7 @@
   },
   "console/AppsMobileDark.dc.html": {
    "x": 3530,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1662,7 +1662,7 @@
   },
   "console/UsersDownloadMobile.dc.html": {
    "x": 4080,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 1067,
    "page": "consolePhone",
@@ -1670,7 +1670,7 @@
   },
   "console/UsersDownloadMobileDark.dc.html": {
    "x": 4550,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 1067,
    "page": "consolePhone",
@@ -1678,23 +1678,23 @@
   },
   "console/CustomFieldsMobile.dc.html": {
    "x": 5100,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
-   "h": 983,
+   "h": 995,
    "page": "consolePhone",
    "title": "Admin / 05 Settings / 06 Custom profile fields / Phone, light"
   },
   "console/CustomFieldsMobileDark.dc.html": {
    "x": 5570,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
-   "h": 983,
+   "h": 995,
    "page": "consolePhone",
    "title": "Admin / 05 Settings / 06 Custom profile fields / Phone, dark"
   },
   "console/RecentlyDeletedMobile.dc.html": {
    "x": 6120,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 923,
    "page": "consolePhone",
@@ -1702,7 +1702,7 @@
   },
   "console/RecentlyDeletedMobileDark.dc.html": {
    "x": 6590,
-   "y": 7812,
+   "y": 8085,
    "w": 390,
    "h": 923,
    "page": "consolePhone",
@@ -1721,7 +1721,7 @@
    "x": 15200,
    "y": 0,
    "w": 1440,
-   "h": 1432,
+   "h": 1289,
    "page": "console",
    "title": "Admin / 01 Core views / 12 User details, invited / Web, light"
   },
@@ -1729,7 +1729,7 @@
    "x": 15200,
    "y": 2520,
    "w": 1440,
-   "h": 1432,
+   "h": 1289,
    "page": "console",
    "title": "Admin / 01 Core views / 12 User details, invited / Web, dark"
   },
@@ -1737,7 +1737,7 @@
    "x": 16720,
    "y": 0,
    "w": 1440,
-   "h": 1432,
+   "h": 1289,
    "page": "console",
    "title": "Admin / 01 Core views / 13 User details, suspended / Web, light"
   },
@@ -1745,7 +1745,7 @@
    "x": 16720,
    "y": 2520,
    "w": 1440,
-   "h": 1432,
+   "h": 1289,
    "page": "console",
    "title": "Admin / 01 Core views / 13 User details, suspended / Web, dark"
   },
@@ -1753,15 +1753,15 @@
    "x": 10640,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Web, light"
   },
   "console/UserRemoveHandoverWebDark.dc.html": {
    "x": 10640,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Web, dark"
   },
@@ -1769,15 +1769,15 @@
    "x": 12160,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 09 Edit details / Web, light"
   },
   "console/UserEditWebDark.dc.html": {
    "x": 12160,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 09 Edit details / Web, dark"
   },
@@ -1785,15 +1785,15 @@
    "x": 13680,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 10 Addresses and aliases / Web, light"
   },
   "console/UserAliasesWebDark.dc.html": {
    "x": 13680,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 10 Addresses and aliases / Web, dark"
   },
@@ -1801,15 +1801,15 @@
    "x": 15200,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 11 Groups / Web, light"
   },
   "console/UserGroupsWebDark.dc.html": {
    "x": 15200,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 11 Groups / Web, dark"
   },
@@ -1817,15 +1817,15 @@
    "x": 16720,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 12 Change unit / Web, light"
   },
   "console/UserUnitWebDark.dc.html": {
    "x": 16720,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 12 Change unit / Web, dark"
   },
@@ -1833,15 +1833,15 @@
    "x": 18240,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 13 Admin role / Web, light"
   },
   "console/UserRoleWebDark.dc.html": {
    "x": 18240,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 13 Admin role / Web, dark"
   },
@@ -1849,15 +1849,15 @@
    "x": 19760,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 14 Reset password / Web, light"
   },
   "console/ResetPasswordWebDark.dc.html": {
    "x": 19760,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 14 Reset password / Web, dark"
   },
@@ -1865,15 +1865,15 @@
    "x": 21280,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 15 Reset password, set it myself / Web, light"
   },
   "console/ResetPasswordOwnWebDark.dc.html": {
    "x": 21280,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 15 Reset password, set it myself / Web, dark"
   },
@@ -1881,15 +1881,15 @@
    "x": 22800,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 16 Reset password, done / Web, light"
   },
   "console/ResetPasswordDoneWebDark.dc.html": {
    "x": 22800,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 16 Reset password, done / Web, dark"
   },
@@ -1897,15 +1897,15 @@
    "x": 24320,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 17 Suspend / Web, light"
   },
   "console/UserSuspendWebDark.dc.html": {
    "x": 24320,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 17 Suspend / Web, dark"
   },
@@ -1913,15 +1913,15 @@
    "x": 25840,
    "y": 5560,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 18 Restore deleted data / Web, light"
   },
   "console/RestoreDataWebDark.dc.html": {
    "x": 25840,
-   "y": 7008,
+   "y": 7084,
    "w": 1440,
-   "h": 1328,
+   "h": 1291,
    "page": "console",
    "title": "Admin / 02 Create and edit / 18 Restore deleted data / Web, dark"
   },
@@ -1929,7 +1929,7 @@
    "x": 8160,
    "y": 0,
    "w": 390,
-   "h": 2336,
+   "h": 2237,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 12 User details, invited / Phone, light"
   },
@@ -1937,7 +1937,7 @@
    "x": 8630,
    "y": 0,
    "w": 390,
-   "h": 2336,
+   "h": 2237,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 12 User details, invited / Phone, dark"
   },
@@ -1945,7 +1945,7 @@
    "x": 9180,
    "y": 0,
    "w": 390,
-   "h": 2340,
+   "h": 2241,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 13 User details, suspended / Phone, light"
   },
@@ -1953,183 +1953,183 @@
    "x": 9650,
    "y": 0,
    "w": 390,
-   "h": 2340,
+   "h": 2241,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 13 User details, suspended / Phone, dark"
   },
   "console/UserRemoveHandoverMobile.dc.html": {
    "x": 7140,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Phone, light"
   },
   "console/UserRemoveHandoverMobileDark.dc.html": {
    "x": 7610,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Phone, dark"
   },
   "console/UserEditMobile.dc.html": {
    "x": 8160,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 09 Edit details / Phone, light"
   },
   "console/UserEditMobileDark.dc.html": {
    "x": 8630,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 09 Edit details / Phone, dark"
   },
   "console/UserAliasesMobile.dc.html": {
    "x": 9180,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 10 Addresses and aliases / Phone, light"
   },
   "console/UserAliasesMobileDark.dc.html": {
    "x": 9650,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 10 Addresses and aliases / Phone, dark"
   },
   "console/UserGroupsMobile.dc.html": {
    "x": 10200,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 11 Groups / Phone, light"
   },
   "console/UserGroupsMobileDark.dc.html": {
    "x": 10670,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 11 Groups / Phone, dark"
   },
   "console/UserUnitMobile.dc.html": {
    "x": 11220,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 12 Change unit / Phone, light"
   },
   "console/UserUnitMobileDark.dc.html": {
    "x": 11690,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 12 Change unit / Phone, dark"
   },
   "console/UserRoleMobile.dc.html": {
    "x": 12240,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 13 Admin role / Phone, light"
   },
   "console/UserRoleMobileDark.dc.html": {
    "x": 12710,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 13 Admin role / Phone, dark"
   },
   "console/ResetPasswordMobile.dc.html": {
    "x": 13260,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 14 Reset password / Phone, light"
   },
   "console/ResetPasswordMobileDark.dc.html": {
    "x": 13730,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 14 Reset password / Phone, dark"
   },
   "console/ResetPasswordOwnMobile.dc.html": {
    "x": 14280,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 15 Reset password, set it myself / Phone, light"
   },
   "console/ResetPasswordOwnMobileDark.dc.html": {
    "x": 14750,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 15 Reset password, set it myself / Phone, dark"
   },
   "console/ResetPasswordDoneMobile.dc.html": {
    "x": 15300,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 16 Reset password, done / Phone, light"
   },
   "console/ResetPasswordDoneMobileDark.dc.html": {
    "x": 15770,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 16 Reset password, done / Phone, dark"
   },
   "console/UserSuspendMobile.dc.html": {
    "x": 16320,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 17 Suspend / Phone, light"
   },
   "console/UserSuspendMobileDark.dc.html": {
    "x": 16790,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 17 Suspend / Phone, dark"
   },
   "console/RestoreDataMobile.dc.html": {
    "x": 17340,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 18 Restore deleted data / Phone, light"
   },
   "console/RestoreDataMobileDark.dc.html": {
    "x": 17810,
-   "y": 2980,
+   "y": 3078,
    "w": 390,
-   "h": 2263,
+   "h": 2211,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 18 Restore deleted data / Phone, dark"
   },
@@ -2201,7 +2201,7 @@
    "x": 7584,
    "y": 0,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 01 Core views / 05 User details / Tablet, light"
   },
@@ -2209,7 +2209,7 @@
    "x": 8472,
    "y": 0,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 01 Core views / 05 User details / Tablet, dark"
   },
@@ -2265,7 +2265,7 @@
    "x": 15168,
    "y": 0,
    "w": 768,
-   "h": 1425,
+   "h": 1379,
    "page": "consoleTablet",
    "title": "Admin / 01 Core views / 12 User details, invited / Tablet, light"
   },
@@ -2273,7 +2273,7 @@
    "x": 16056,
    "y": 0,
    "w": 768,
-   "h": 1425,
+   "h": 1379,
    "page": "consoleTablet",
    "title": "Admin / 01 Core views / 12 User details, invited / Tablet, dark"
   },
@@ -2281,7 +2281,7 @@
    "x": 17064,
    "y": 0,
    "w": 768,
-   "h": 1425,
+   "h": 1379,
    "page": "consoleTablet",
    "title": "Admin / 01 Core views / 13 User details, suspended / Tablet, light"
   },
@@ -2289,13 +2289,13 @@
    "x": 17952,
    "y": 0,
    "w": 768,
-   "h": 1425,
+   "h": 1379,
    "page": "consoleTablet",
    "title": "Admin / 01 Core views / 13 User details, suspended / Tablet, dark"
   },
   "console/UsersAddTablet.dc.html": {
    "x": 0,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2303,7 +2303,7 @@
   },
   "console/UsersAddTabletDark.dc.html": {
    "x": 888,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2311,55 +2311,55 @@
   },
   "console/UserDeleteTablet.dc.html": {
    "x": 1896,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Tablet, light"
   },
   "console/UserDeleteTabletDark.dc.html": {
    "x": 2784,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Tablet, dark"
   },
   "console/AddPeopleFilledTablet.dc.html": {
    "x": 3792,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1110,
+   "h": 1148,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 03 Add people, filling in / Tablet, light"
   },
   "console/AddPeopleFilledTabletDark.dc.html": {
    "x": 4680,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1110,
+   "h": 1148,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 03 Add people, filling in / Tablet, dark"
   },
   "console/AddPeopleErrorsTablet.dc.html": {
    "x": 5688,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1197,
+   "h": 1235,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 04 Add people, problems to fix / Tablet, light"
   },
   "console/AddPeopleErrorsTabletDark.dc.html": {
    "x": 6576,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1197,
+   "h": 1235,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 04 Add people, problems to fix / Tablet, dark"
   },
   "console/AddPeopleDoneTablet.dc.html": {
    "x": 7584,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2367,7 +2367,7 @@
   },
   "console/AddPeopleDoneTabletDark.dc.html": {
    "x": 8472,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2375,7 +2375,7 @@
   },
   "console/CustomFieldAddTablet.dc.html": {
    "x": 9480,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2383,7 +2383,7 @@
   },
   "console/CustomFieldAddTabletDark.dc.html": {
    "x": 10368,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2391,7 +2391,7 @@
   },
   "console/ProfileEditingTablet.dc.html": {
    "x": 11376,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2399,7 +2399,7 @@
   },
   "console/ProfileEditingTabletDark.dc.html": {
    "x": 12264,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2407,183 +2407,183 @@
   },
   "console/UserRemoveHandoverTablet.dc.html": {
    "x": 13272,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Tablet, light"
   },
   "console/UserRemoveHandoverTabletDark.dc.html": {
    "x": 14160,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Tablet, dark"
   },
   "console/UserEditTablet.dc.html": {
    "x": 15168,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 09 Edit details / Tablet, light"
   },
   "console/UserEditTabletDark.dc.html": {
    "x": 16056,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 09 Edit details / Tablet, dark"
   },
   "console/UserAliasesTablet.dc.html": {
    "x": 17064,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 10 Addresses and aliases / Tablet, light"
   },
   "console/UserAliasesTabletDark.dc.html": {
    "x": 17952,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 10 Addresses and aliases / Tablet, dark"
   },
   "console/UserGroupsTablet.dc.html": {
    "x": 18960,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 11 Groups / Tablet, light"
   },
   "console/UserGroupsTabletDark.dc.html": {
    "x": 19848,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 11 Groups / Tablet, dark"
   },
   "console/UserUnitTablet.dc.html": {
    "x": 20856,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 12 Change unit / Tablet, light"
   },
   "console/UserUnitTabletDark.dc.html": {
    "x": 21744,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 12 Change unit / Tablet, dark"
   },
   "console/UserRoleTablet.dc.html": {
    "x": 22752,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 13 Admin role / Tablet, light"
   },
   "console/UserRoleTabletDark.dc.html": {
    "x": 23640,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 13 Admin role / Tablet, dark"
   },
   "console/ResetPasswordTablet.dc.html": {
    "x": 24648,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 14 Reset password / Tablet, light"
   },
   "console/ResetPasswordTabletDark.dc.html": {
    "x": 25536,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 14 Reset password / Tablet, dark"
   },
   "console/ResetPasswordOwnTablet.dc.html": {
    "x": 26544,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 15 Reset password, set it myself / Tablet, light"
   },
   "console/ResetPasswordOwnTabletDark.dc.html": {
    "x": 27432,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 15 Reset password, set it myself / Tablet, dark"
   },
   "console/ResetPasswordDoneTablet.dc.html": {
    "x": 28440,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 16 Reset password, done / Tablet, light"
   },
   "console/ResetPasswordDoneTabletDark.dc.html": {
    "x": 29328,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 16 Reset password, done / Tablet, dark"
   },
   "console/UserSuspendTablet.dc.html": {
    "x": 30336,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 17 Suspend / Tablet, light"
   },
   "console/UserSuspendTabletDark.dc.html": {
    "x": 31224,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 17 Suspend / Tablet, dark"
   },
   "console/RestoreDataTablet.dc.html": {
    "x": 32232,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 18 Restore deleted data / Tablet, light"
   },
   "console/RestoreDataTabletDark.dc.html": {
    "x": 33120,
-   "y": 2065,
+   "y": 2141,
    "w": 768,
-   "h": 1321,
+   "h": 1426,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 18 Restore deleted data / Tablet, dark"
   },
   "console/UsersNoMatchTablet.dc.html": {
    "x": 0,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2591,7 +2591,7 @@
   },
   "console/UsersNoMatchTabletDark.dc.html": {
    "x": 888,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2599,7 +2599,7 @@
   },
   "console/UsersUnitTablet.dc.html": {
    "x": 1896,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2607,7 +2607,7 @@
   },
   "console/UsersUnitTabletDark.dc.html": {
    "x": 2784,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2615,7 +2615,7 @@
   },
   "console/UsersMultiTablet.dc.html": {
    "x": 3792,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2623,7 +2623,7 @@
   },
   "console/UsersMultiTabletDark.dc.html": {
    "x": 4680,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2631,7 +2631,7 @@
   },
   "console/UsersSelectedTablet.dc.html": {
    "x": 5688,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2639,7 +2639,7 @@
   },
   "console/UsersSelectedTabletDark.dc.html": {
    "x": 6576,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2647,7 +2647,7 @@
   },
   "console/UsersMoveTablet.dc.html": {
    "x": 7584,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2655,7 +2655,7 @@
   },
   "console/UsersMoveTabletDark.dc.html": {
    "x": 8472,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2663,7 +2663,7 @@
   },
   "console/UsersMoreTablet.dc.html": {
    "x": 9480,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2671,7 +2671,7 @@
   },
   "console/UsersMoreTabletDark.dc.html": {
    "x": 10368,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2679,7 +2679,7 @@
   },
   "console/UsersUnitsOpenTablet.dc.html": {
    "x": 11376,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1171,
    "page": "consoleTablet",
@@ -2687,7 +2687,7 @@
   },
   "console/UsersUnitsOpenTabletDark.dc.html": {
    "x": 12264,
-   "y": 4026,
+   "y": 4282,
    "w": 768,
    "h": 1171,
    "page": "consoleTablet",
@@ -2695,7 +2695,7 @@
   },
   "console/DomainsTablet.dc.html": {
    "x": 0,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2703,7 +2703,7 @@
   },
   "console/DomainsTabletDark.dc.html": {
    "x": 888,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2711,7 +2711,7 @@
   },
   "console/BillingTablet.dc.html": {
    "x": 1896,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2719,7 +2719,7 @@
   },
   "console/BillingTabletDark.dc.html": {
    "x": 2784,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2727,7 +2727,7 @@
   },
   "console/SecurityTablet.dc.html": {
    "x": 3792,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2735,7 +2735,7 @@
   },
   "console/SecurityTabletDark.dc.html": {
    "x": 4680,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2743,7 +2743,7 @@
   },
   "console/AppsTablet.dc.html": {
    "x": 5688,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2751,7 +2751,7 @@
   },
   "console/AppsTabletDark.dc.html": {
    "x": 6576,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2759,7 +2759,7 @@
   },
   "console/UsersDownloadTablet.dc.html": {
    "x": 7584,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2767,7 +2767,7 @@
   },
   "console/UsersDownloadTabletDark.dc.html": {
    "x": 8472,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2775,7 +2775,7 @@
   },
   "console/CustomFieldsTablet.dc.html": {
    "x": 9480,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2783,7 +2783,7 @@
   },
   "console/CustomFieldsTabletDark.dc.html": {
    "x": 10368,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2791,7 +2791,7 @@
   },
   "console/RecentlyDeletedTablet.dc.html": {
    "x": 11376,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2799,7 +2799,7 @@
   },
   "console/RecentlyDeletedTabletDark.dc.html": {
    "x": 12264,
-   "y": 5837,
+   "y": 6093,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2825,7 +2825,7 @@
    "x": 1896,
    "y": 0,
    "w": 768,
-   "h": 1162,
+   "h": 1158,
    "page": "setupTablet",
    "title": "Admin / 1 Verify your domain / 02 Domain host, choosing another / Tablet, light"
   },
@@ -2833,7 +2833,7 @@
    "x": 2784,
    "y": 0,
    "w": 768,
-   "h": 1162,
+   "h": 1158,
    "page": "setupTablet",
    "title": "Admin / 1 Verify your domain / 02 Domain host, choosing another / Tablet, dark"
   },
@@ -2857,7 +2857,7 @@
    "x": 5688,
    "y": 0,
    "w": 768,
-   "h": 1303,
+   "h": 1299,
    "page": "setupTablet",
    "title": "Admin / 1 Verify your domain / 02 Domain host, not detected / Tablet, light"
   },
@@ -2865,7 +2865,7 @@
    "x": 6576,
    "y": 0,
    "w": 768,
-   "h": 1303,
+   "h": 1299,
    "page": "setupTablet",
    "title": "Admin / 1 Verify your domain / 02 Domain host, not detected / Tablet, dark"
   },
@@ -2983,7 +2983,7 @@
   },
   "setup/MailPeopleTablet.dc.html": {
    "x": 0,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -2991,7 +2991,7 @@
   },
   "setup/MailPeopleTabletDark.dc.html": {
    "x": 888,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -2999,7 +2999,7 @@
   },
   "setup/MailAddPersonTablet.dc.html": {
    "x": 1896,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3007,7 +3007,7 @@
   },
   "setup/MailAddPersonTabletDark.dc.html": {
    "x": 2784,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3015,7 +3015,7 @@
   },
   "setup/MailAddPersonErrorTablet.dc.html": {
    "x": 3792,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3023,7 +3023,7 @@
   },
   "setup/MailAddPersonErrorTabletDark.dc.html": {
    "x": 4680,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3031,23 +3031,23 @@
   },
   "setup/MailRecordsTablet.dc.html": {
    "x": 5688,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
-   "h": 1029,
+   "h": 1025,
    "page": "setupTablet",
    "title": "Admin / 2 Switch on mail / 04 MX records / Tablet, light"
   },
   "setup/MailRecordsTabletDark.dc.html": {
    "x": 6576,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
-   "h": 1029,
+   "h": 1025,
    "page": "setupTablet",
    "title": "Admin / 2 Switch on mail / 04 MX records / Tablet, dark"
   },
   "setup/MailCheckingTablet.dc.html": {
    "x": 7584,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3055,7 +3055,7 @@
   },
   "setup/MailCheckingTabletDark.dc.html": {
    "x": 8472,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3063,7 +3063,7 @@
   },
   "setup/MailReadyTablet.dc.html": {
    "x": 9480,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3071,7 +3071,7 @@
   },
   "setup/MailReadyTabletDark.dc.html": {
    "x": 10368,
-   "y": 1943,
+   "y": 1939,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3079,23 +3079,23 @@
   },
   "setup/ProtectRecordsTablet.dc.html": {
    "x": 0,
-   "y": 3612,
+   "y": 3604,
    "w": 768,
-   "h": 1307,
+   "h": 1303,
    "page": "setupTablet",
    "title": "Admin / 3 Protect your mail / 01 SPF, DKIM, DMARC / Tablet, light"
   },
   "setup/ProtectRecordsTabletDark.dc.html": {
    "x": 888,
-   "y": 3612,
+   "y": 3604,
    "w": 768,
-   "h": 1307,
+   "h": 1303,
    "page": "setupTablet",
    "title": "Admin / 3 Protect your mail / 01 SPF, DKIM, DMARC / Tablet, dark"
   },
   "setup/ProtectCheckingTablet.dc.html": {
    "x": 1896,
-   "y": 3612,
+   "y": 3604,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3103,7 +3103,7 @@
   },
   "setup/ProtectCheckingTabletDark.dc.html": {
    "x": 2784,
-   "y": 3612,
+   "y": 3604,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3111,7 +3111,7 @@
   },
   "setup/ProtectDoneTablet.dc.html": {
    "x": 3792,
-   "y": 3612,
+   "y": 3604,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3119,7 +3119,7 @@
   },
   "setup/ProtectDoneTabletDark.dc.html": {
    "x": 4680,
-   "y": 3612,
+   "y": 3604,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3127,7 +3127,7 @@
   },
   "setup/BoughtAutoTablet.dc.html": {
    "x": 0,
-   "y": 5559,
+   "y": 5547,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
@@ -3135,11 +3135,203 @@
   },
   "setup/BoughtAutoTabletDark.dc.html": {
    "x": 888,
-   "y": 5559,
+   "y": 5547,
    "w": 768,
    "h": 1024,
    "page": "setupTablet",
    "title": "Admin / 4 Domain bought with Yahel / 01 Set up automatically / Tablet, dark"
+  },
+  "console/UserSecurityWeb.dc.html": {
+   "x": 18240,
+   "y": 0,
+   "w": 1440,
+   "h": 1404,
+   "page": "console",
+   "title": "Admin / 01 Core views / 14 User details, Security tab / Web, light"
+  },
+  "console/UserSecurityWebDark.dc.html": {
+   "x": 18240,
+   "y": 2520,
+   "w": 1440,
+   "h": 1404,
+   "page": "console",
+   "title": "Admin / 01 Core views / 14 User details, Security tab / Web, dark"
+  },
+  "console/UserActivityWeb.dc.html": {
+   "x": 19760,
+   "y": 0,
+   "w": 1440,
+   "h": 1182,
+   "page": "console",
+   "title": "Admin / 01 Core views / 15 User details, Activity tab / Web, light"
+  },
+  "console/UserActivityWebDark.dc.html": {
+   "x": 19760,
+   "y": 2520,
+   "w": 1440,
+   "h": 1182,
+   "page": "console",
+   "title": "Admin / 01 Core views / 15 User details, Activity tab / Web, dark"
+  },
+  "console/UserBackupCodesWeb.dc.html": {
+   "x": 27360,
+   "y": 5560,
+   "w": 1440,
+   "h": 1404,
+   "page": "console",
+   "title": "Admin / 02 Create and edit / 19 Backup codes / Web, light"
+  },
+  "console/UserBackupCodesWebDark.dc.html": {
+   "x": 27360,
+   "y": 7084,
+   "w": 1440,
+   "h": 1404,
+   "page": "console",
+   "title": "Admin / 02 Create and edit / 19 Backup codes / Web, dark"
+  },
+  "console/UserRecoveryWeb.dc.html": {
+   "x": 28880,
+   "y": 5560,
+   "w": 1440,
+   "h": 1404,
+   "page": "console",
+   "title": "Admin / 02 Create and edit / 20 Recovery details / Web, light"
+  },
+  "console/UserRecoveryWebDark.dc.html": {
+   "x": 28880,
+   "y": 7084,
+   "w": 1440,
+   "h": 1404,
+   "page": "console",
+   "title": "Admin / 02 Create and edit / 20 Recovery details / Web, dark"
+  },
+  "console/UserSecurityMobile.dc.html": {
+   "x": 10200,
+   "y": 0,
+   "w": 390,
+   "h": 2438,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 14 User details, Security tab / Phone, light"
+  },
+  "console/UserSecurityMobileDark.dc.html": {
+   "x": 10670,
+   "y": 0,
+   "w": 390,
+   "h": 2438,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 14 User details, Security tab / Phone, dark"
+  },
+  "console/UserActivityMobile.dc.html": {
+   "x": 11220,
+   "y": 0,
+   "w": 390,
+   "h": 1907,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 15 User details, Activity tab / Phone, light"
+  },
+  "console/UserActivityMobileDark.dc.html": {
+   "x": 11690,
+   "y": 0,
+   "w": 390,
+   "h": 1907,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 15 User details, Activity tab / Phone, dark"
+  },
+  "console/UserBackupCodesMobile.dc.html": {
+   "x": 18360,
+   "y": 3078,
+   "w": 390,
+   "h": 2438,
+   "page": "consolePhone",
+   "title": "Admin / 02 Create and edit / 19 Backup codes / Phone, light"
+  },
+  "console/UserBackupCodesMobileDark.dc.html": {
+   "x": 18830,
+   "y": 3078,
+   "w": 390,
+   "h": 2438,
+   "page": "consolePhone",
+   "title": "Admin / 02 Create and edit / 19 Backup codes / Phone, dark"
+  },
+  "console/UserRecoveryMobile.dc.html": {
+   "x": 19380,
+   "y": 3078,
+   "w": 390,
+   "h": 2438,
+   "page": "consolePhone",
+   "title": "Admin / 02 Create and edit / 20 Recovery details / Phone, light"
+  },
+  "console/UserRecoveryMobileDark.dc.html": {
+   "x": 19850,
+   "y": 3078,
+   "w": 390,
+   "h": 2438,
+   "page": "consolePhone",
+   "title": "Admin / 02 Create and edit / 20 Recovery details / Phone, dark"
+  },
+  "console/UserSecurityTablet.dc.html": {
+   "x": 18960,
+   "y": 0,
+   "w": 768,
+   "h": 1501,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 14 User details, Security tab / Tablet, light"
+  },
+  "console/UserSecurityTabletDark.dc.html": {
+   "x": 19848,
+   "y": 0,
+   "w": 768,
+   "h": 1501,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 14 User details, Security tab / Tablet, dark"
+  },
+  "console/UserActivityTablet.dc.html": {
+   "x": 20856,
+   "y": 0,
+   "w": 768,
+   "h": 1246,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 15 User details, Activity tab / Tablet, light"
+  },
+  "console/UserActivityTabletDark.dc.html": {
+   "x": 21744,
+   "y": 0,
+   "w": 768,
+   "h": 1246,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 15 User details, Activity tab / Tablet, dark"
+  },
+  "console/UserBackupCodesTablet.dc.html": {
+   "x": 34128,
+   "y": 2141,
+   "w": 768,
+   "h": 1501,
+   "page": "consoleTablet",
+   "title": "Admin / 02 Create and edit / 19 Backup codes / Tablet, light"
+  },
+  "console/UserBackupCodesTabletDark.dc.html": {
+   "x": 35016,
+   "y": 2141,
+   "w": 768,
+   "h": 1501,
+   "page": "consoleTablet",
+   "title": "Admin / 02 Create and edit / 19 Backup codes / Tablet, dark"
+  },
+  "console/UserRecoveryTablet.dc.html": {
+   "x": 36024,
+   "y": 2141,
+   "w": 768,
+   "h": 1501,
+   "page": "consoleTablet",
+   "title": "Admin / 02 Create and edit / 20 Recovery details / Tablet, light"
+  },
+  "console/UserRecoveryTabletDark.dc.html": {
+   "x": 36912,
+   "y": 2141,
+   "w": 768,
+   "h": 1501,
+   "page": "consoleTablet",
+   "title": "Admin / 02 Create and edit / 20 Recovery details / Tablet, dark"
   }
  },
  "order": [
@@ -3528,7 +3720,31 @@
   "setup/ProtectRecordsTabletDark.dc.html",
   "setup/ProtectCheckingTabletDark.dc.html",
   "setup/ProtectDoneTabletDark.dc.html",
-  "setup/BoughtAutoTabletDark.dc.html"
+  "setup/BoughtAutoTabletDark.dc.html",
+  "console/UserSecurityWeb.dc.html",
+  "console/UserActivityWeb.dc.html",
+  "console/UserBackupCodesWeb.dc.html",
+  "console/UserRecoveryWeb.dc.html",
+  "console/UserSecurityWebDark.dc.html",
+  "console/UserActivityWebDark.dc.html",
+  "console/UserBackupCodesWebDark.dc.html",
+  "console/UserRecoveryWebDark.dc.html",
+  "console/UserSecurityMobile.dc.html",
+  "console/UserActivityMobile.dc.html",
+  "console/UserBackupCodesMobile.dc.html",
+  "console/UserRecoveryMobile.dc.html",
+  "console/UserSecurityMobileDark.dc.html",
+  "console/UserActivityMobileDark.dc.html",
+  "console/UserBackupCodesMobileDark.dc.html",
+  "console/UserRecoveryMobileDark.dc.html",
+  "console/UserSecurityTablet.dc.html",
+  "console/UserActivityTablet.dc.html",
+  "console/UserBackupCodesTablet.dc.html",
+  "console/UserRecoveryTablet.dc.html",
+  "console/UserSecurityTabletDark.dc.html",
+  "console/UserActivityTabletDark.dc.html",
+  "console/UserBackupCodesTabletDark.dc.html",
+  "console/UserRecoveryTabletDark.dc.html"
  ],
  "notes": {
   "overview-guide": {
@@ -3598,166 +3814,6 @@
    "fill": "blue",
    "text": "Phone versions, 390 wide\n\nEach screen appears twice: light on the left, dark on the right. Rows match the desktop pages.\n\nOn phones the side menu becomes a drawer, lists become stacked rows, wide forms stack into cards and dialogs open as bottom sheets."
   },
-  "console-t1": {
-   "x": 0,
-   "y": -320,
-   "text": "Admin \u00b7 01 Core views",
-   "kind": "title1",
-   "maxW": 18160,
-   "page": "console"
-  },
-  "console-t2": {
-   "x": 0,
-   "y": 5240,
-   "text": "Admin \u00b7 02 Create and edit",
-   "kind": "title1",
-   "maxW": 27280,
-   "page": "console"
-  },
-  "console-t3": {
-   "x": 0,
-   "y": 8656,
-   "text": "Admin \u00b7 04 Search and filters",
-   "kind": "title1",
-   "maxW": 9040,
-   "page": "console"
-  },
-  "console-t4": {
-   "x": 0,
-   "y": 11216,
-   "text": "Admin \u00b7 05 Settings",
-   "kind": "title1",
-   "maxW": 10560,
-   "page": "console"
-  },
-  "consolePhone-t1": {
-   "x": 0,
-   "y": -320,
-   "text": "Admin \u00b7 01 Core views \u00b7 phone",
-   "kind": "title1",
-   "maxW": 10040,
-   "page": "consolePhone"
-  },
-  "consolePhone-t2": {
-   "x": 0,
-   "y": 2660,
-   "text": "Admin \u00b7 02 Create and edit \u00b7 phone",
-   "kind": "title1",
-   "maxW": 18200,
-   "page": "consolePhone"
-  },
-  "consolePhone-t3": {
-   "x": 0,
-   "y": 5563,
-   "text": "Admin \u00b7 04 Search and filters \u00b7 phone",
-   "kind": "title1",
-   "maxW": 6980,
-   "page": "consolePhone"
-  },
-  "consolePhone-t4": {
-   "x": 0,
-   "y": 7492,
-   "text": "Admin \u00b7 05 Settings \u00b7 phone",
-   "kind": "title1",
-   "maxW": 6980,
-   "page": "consolePhone"
-  },
-  "setupPhone-t1": {
-   "x": 0,
-   "y": -320,
-   "text": "Setup \u00b7 1 Verify your domain \u00b7 phone",
-   "kind": "title1",
-   "maxW": 11060,
-   "page": "setupPhone"
-  },
-  "setupPhone-t2": {
-   "x": 0,
-   "y": 1778,
-   "text": "Setup \u00b7 2 Switch on mail \u00b7 phone",
-   "kind": "title1",
-   "maxW": 5960,
-   "page": "setupPhone"
-  },
-  "setupPhone-t3": {
-   "x": 0,
-   "y": 3730,
-   "text": "Setup \u00b7 3 Protect your mail \u00b7 phone",
-   "kind": "title1",
-   "maxW": 2960,
-   "page": "setupPhone"
-  },
-  "setupPhone-t4": {
-   "x": 0,
-   "y": 6154,
-   "text": "Setup \u00b7 4 Domain bought with Yahel \u00b7 phone",
-   "kind": "title1",
-   "maxW": 2960,
-   "page": "setupPhone"
-  },
-  "consoleTablet-t1": {
-   "x": 0,
-   "y": -320,
-   "text": "Admin \u00b7 01 Core views \u00b7 tablet",
-   "kind": "title1",
-   "maxW": 18720,
-   "page": "consoleTablet"
-  },
-  "consoleTablet-t2": {
-   "x": 0,
-   "y": 1745,
-   "text": "Admin \u00b7 02 Create and edit \u00b7 tablet",
-   "kind": "title1",
-   "maxW": 33888,
-   "page": "consoleTablet"
-  },
-  "consoleTablet-t3": {
-   "x": 0,
-   "y": 3706,
-   "text": "Admin \u00b7 04 Search and filters \u00b7 tablet",
-   "kind": "title1",
-   "maxW": 13032,
-   "page": "consoleTablet"
-  },
-  "consoleTablet-t4": {
-   "x": 0,
-   "y": 5517,
-   "text": "Admin \u00b7 05 Settings \u00b7 tablet",
-   "kind": "title1",
-   "maxW": 13032,
-   "page": "consoleTablet"
-  },
-  "setupTablet-t1": {
-   "x": 0,
-   "y": -320,
-   "text": "Setup \u00b7 1 Verify your domain \u00b7 tablet",
-   "kind": "title1",
-   "maxW": 20616,
-   "page": "setupTablet"
-  },
-  "setupTablet-t2": {
-   "x": 0,
-   "y": 1623,
-   "text": "Setup \u00b7 2 Switch on mail \u00b7 tablet",
-   "kind": "title1",
-   "maxW": 11136,
-   "page": "setupTablet"
-  },
-  "setupTablet-t3": {
-   "x": 0,
-   "y": 3292,
-   "text": "Setup \u00b7 3 Protect your mail \u00b7 tablet",
-   "kind": "title1",
-   "maxW": 5448,
-   "page": "setupTablet"
-  },
-  "setupTablet-t4": {
-   "x": 0,
-   "y": 5239,
-   "text": "Setup \u00b7 4 Domain bought with Yahel \u00b7 tablet",
-   "kind": "title1",
-   "maxW": 2960,
-   "page": "setupTablet"
-  },
   "setupTablet-guide": {
    "x": 0,
    "y": -1760,
@@ -3775,6 +3831,166 @@
    "size": "l",
    "fill": "blue",
    "text": "Tablet versions, 768 wide\n\nEach screen appears twice: light on the left, dark on the right. Rows match the desktop pages.\n\nOn tablets the side menu becomes a drawer, the Users table drops the 2-step column, wide forms stack into two-column cards, and dialogs stay centred."
+  },
+  "console-t1": {
+   "x": 0,
+   "y": -320,
+   "text": "Admin \u00b7 01 Core views",
+   "kind": "title1",
+   "maxW": 21200,
+   "page": "console"
+  },
+  "console-t2": {
+   "x": 0,
+   "y": 5240,
+   "text": "Admin \u00b7 02 Create and edit",
+   "kind": "title1",
+   "maxW": 30320,
+   "page": "console"
+  },
+  "console-t3": {
+   "x": 0,
+   "y": 8808,
+   "text": "Admin \u00b7 04 Search and filters",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "console"
+  },
+  "console-t4": {
+   "x": 0,
+   "y": 11368,
+   "text": "Admin \u00b7 05 Settings",
+   "kind": "title1",
+   "maxW": 10560,
+   "page": "console"
+  },
+  "consolePhone-t1": {
+   "x": 0,
+   "y": -320,
+   "text": "Admin \u00b7 01 Core views \u00b7 phone",
+   "kind": "title1",
+   "maxW": 12080,
+   "page": "consolePhone"
+  },
+  "consolePhone-t2": {
+   "x": 0,
+   "y": 2758,
+   "text": "Admin \u00b7 02 Create and edit \u00b7 phone",
+   "kind": "title1",
+   "maxW": 20240,
+   "page": "consolePhone"
+  },
+  "consolePhone-t3": {
+   "x": 0,
+   "y": 5836,
+   "text": "Admin \u00b7 04 Search and filters \u00b7 phone",
+   "kind": "title1",
+   "maxW": 6980,
+   "page": "consolePhone"
+  },
+  "consolePhone-t4": {
+   "x": 0,
+   "y": 7765,
+   "text": "Admin \u00b7 05 Settings \u00b7 phone",
+   "kind": "title1",
+   "maxW": 6980,
+   "page": "consolePhone"
+  },
+  "setupPhone-t1": {
+   "x": 0,
+   "y": -320,
+   "text": "Setup \u00b7 1 Verify your domain \u00b7 phone",
+   "kind": "title1",
+   "maxW": 11060,
+   "page": "setupPhone"
+  },
+  "setupPhone-t2": {
+   "x": 0,
+   "y": 1774,
+   "text": "Setup \u00b7 2 Switch on mail \u00b7 phone",
+   "kind": "title1",
+   "maxW": 5960,
+   "page": "setupPhone"
+  },
+  "setupPhone-t3": {
+   "x": 0,
+   "y": 3722,
+   "text": "Setup \u00b7 3 Protect your mail \u00b7 phone",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "setupPhone"
+  },
+  "setupPhone-t4": {
+   "x": 0,
+   "y": 6142,
+   "text": "Setup \u00b7 4 Domain bought with Yahel \u00b7 phone",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "setupPhone"
+  },
+  "consoleTablet-t1": {
+   "x": 0,
+   "y": -320,
+   "text": "Admin \u00b7 01 Core views \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 22512,
+   "page": "consoleTablet"
+  },
+  "consoleTablet-t2": {
+   "x": 0,
+   "y": 1821,
+   "text": "Admin \u00b7 02 Create and edit \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 37680,
+   "page": "consoleTablet"
+  },
+  "consoleTablet-t3": {
+   "x": 0,
+   "y": 3962,
+   "text": "Admin \u00b7 04 Search and filters \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 13032,
+   "page": "consoleTablet"
+  },
+  "consoleTablet-t4": {
+   "x": 0,
+   "y": 5773,
+   "text": "Admin \u00b7 05 Settings \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 13032,
+   "page": "consoleTablet"
+  },
+  "setupTablet-t1": {
+   "x": 0,
+   "y": -320,
+   "text": "Setup \u00b7 1 Verify your domain \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 20616,
+   "page": "setupTablet"
+  },
+  "setupTablet-t2": {
+   "x": 0,
+   "y": 1619,
+   "text": "Setup \u00b7 2 Switch on mail \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 11136,
+   "page": "setupTablet"
+  },
+  "setupTablet-t3": {
+   "x": 0,
+   "y": 3284,
+   "text": "Setup \u00b7 3 Protect your mail \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 5448,
+   "page": "setupTablet"
+  },
+  "setupTablet-t4": {
+   "x": 0,
+   "y": 5227,
+   "text": "Setup \u00b7 4 Domain bought with Yahel \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "setupTablet"
   }
  },
  "designSystems": []

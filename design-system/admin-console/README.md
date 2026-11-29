@@ -26,7 +26,7 @@ Below 900 px the side menu is a drawer that slides over the page (its own header
 | Console, light | `ConsoleHome.dc.html` | The console home |
 | Phone | `ConsolePhone.dc.html` | Setup, own domain, at 390 wide |
 
-Where the logic lives in `Console.dc.html` (1088 lines): styles and colour variables, including the drawer, bottom-sheet, checkbox, segmented control, unit tree, chip and bulk-bar rules (lines 12-290), markup (291-547), logic (549-1087): host list (557-561), side menu tree with each page's one-line description and its routes (562-565), seed users (567-576), unit tree (577-578), groups, admin roles, password check and generator (581-584), add-people rows and custom-field types (585-587), seed data and the per-board starting states (590-654), navigation `go`/`back` (661-666), DNS checks and the "fail next check" switch (669-693), add a person in setup (698-709), user changes (710), add-people rows and submit (721-744), custom fields (745-753), edit details and aliases (754-767), `renderVals` (768-1086).
+Where the logic lives in `Console.dc.html` (line ranges are from the 2026-11-28 version, 1088 lines; the 2026-11-29 version is longer): styles and colour variables, including the drawer, bottom-sheet, checkbox, segmented control, unit tree, chip and bulk-bar rules (lines 12-290), markup (291-547), logic (549-1087): host list (557-561), side menu tree with each page's one-line description and its routes (562-565), seed users (567-576), unit tree (577-578), groups, admin roles, password check and generator (581-584), add-people rows and custom-field types (585-587), seed data and the per-board starting states (590-654), navigation `go`/`back` (661-666), DNS checks and the "fail next check" switch (669-693), add a person in setup (698-709), user changes (710), add-people rows and submit (721-744), custom fields (745-753), edit details and aliases (754-767), `renderVals` (768-1086).
 
 ## 2 Setup flow (`project/setup/`)
 
@@ -49,13 +49,15 @@ Full screen, outside the console, with a three-step rail (Verify domain, Switch 
 
 ## 3 Console (`project/console/`)
 
-The console frame: top bar (menu toggle, "yahel admin" mark, search "Search people, settings and help", Help, theme switch, account menu) and a collapsible side menu (workspace name, Home, Dashboard, Directory, Apps, Security, Data, Billing, Account; footer with Upgrade, Send feedback and legal links). Below 900 px the menu is a drawer with its own header and "Close menu".
+The console frame: top bar (menu toggle, "yahel admin" mark, search "Search people, settings and help", Help, account menu; the theme switch was removed in the 2026-11-29 update) and a collapsible side menu (workspace name, Home, Dashboard, Directory, Apps, Security, Data, Billing, Account; footer with Upgrade, Send feedback and legal links). Below 900 px the menu is a drawer with its own header and "Close menu".
 
 | Section | Boards | What each shows |
 |---|---|---|
 | 01 Core views | `HomeWeb`, `HomePartialWeb`, `HomeCompleteWeb` | Home with setup to do, domain verified, setup complete: setup checklist (5 steps), Users, Domain, Billing and Security cards |
 | | `UsersWeb` | Users: header with Download, More and Add people; a Units panel (tree with counts, "One unit" or "Several", Manage units); "Everyone in …" scope line; search; status segmented filter with counts (All, Active, Invited, Suspended); table with a select-all checkbox, name and address, unit, role, status, 2-step, last sign-in; footer count |
-| | `UserDetailsWeb` | One user: header (name with edit, address with copy, status, role, unit chip that changes unit, last sign-in and added); quick actions (Reset password, Send email, Sign out everywhere, Suspend); cards for Addresses (Manage), Groups (Manage), Admin role (Change), Storage, Profile (Edit), Security, Deleted data (Restore); "Remove … from …" with Remove user |
+| | `UserDetailsWeb` | One user, with Overview, Security and Activity tabs (the Groups card picks a role per group: Member, Manager, Owner): header (name with edit, address with copy, status, role, unit chip that changes unit, last sign-in and added); quick actions (Reset password, Send email, Sign out everywhere, Suspend); cards for Addresses (Manage), Groups (Manage), Admin role (Change), Storage, Profile (Edit), Security, Deleted data (Restore); "Remove … from …" with Remove user |
+| | `UserSecurityWeb` | Security tab: password (reset, ask for a new one at next sign-in), 2-step, backup codes, passkeys and security keys, recovery details, extra sign-in check, signed-in devices, connected apps |
+| | `UserActivityWeb` | Activity tab: a failed sign-ins alert, recent activity with a filter, "Check for problems" and the audit log link |
 | | `UserInvitedWeb`, `UserSuspendedWeb` | The same page for someone invited (banner "hasn't signed in yet", Resend sign-in details) and someone suspended (banner, Restore access; Restore replaces Suspend) |
 | | `HomeAccountMenuWeb` | The account menu open |
 | | `HomeMenuCollapsedWeb`, `MenuAllOpenWeb`, `HomeMenuFooterHiddenWeb` | Side menu collapsed, every section open, footer hidden |
@@ -70,6 +72,7 @@ The console frame: top bar (menu toggle, "yahel admin" mark, search "Search peop
 | | `UserRoleWeb` | Side panel: No admin role, Help desk, User admin, Groups admin, Super admin |
 | | `ResetPasswordWeb`, `ResetPasswordOwnWeb`, `ResetPasswordDoneWeb` | Reset password dialog: generate or set it, strength, "Ask them to change it", "Sign them out of every device"; the generated password with Copy and "Email it to them" |
 | | `UserSuspendWeb` | Suspend dialog listing what happens (signed out, mail held, everything kept, still a paid seat) |
+| | `UserBackupCodesWeb`, `UserRecoveryWeb` | Backup codes dialog (ten codes, copy, print, get new ones); recovery details panel (email and phone) |
 | | `RestoreDataWeb` | Restore deleted data: Mail and Files, a date range (last day, week, 25 days, dates) |
 | 04 Search and filters | `UsersNoMatchWeb` | No one matches the search, Show everyone |
 | | `UsersUnitWeb`, `UsersMultiWeb` | One unit picked ("People in Lagos office and its units" chip); several units picked (chips per unit) |
