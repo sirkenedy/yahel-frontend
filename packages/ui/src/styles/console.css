@@ -279,14 +279,6 @@
   .ws-console-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ws-space-8); padding: 0 0 var(--ws-space-12) var(--ws-space-8); }
   .ws-console__scrim[data-open] { display: block; position: fixed; inset: 0; z-index: var(--ws-z-sheet); padding: 0; border: 0; background: color-mix(in srgb, var(--ws-color-daylight-ink) 40%, transparent); }
   .ws-console-mark__label { display: none; }
-  .ws-console-table thead { display: none; }
-  .ws-console-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-4) var(--ws-space-12); padding: var(--ws-space-12) var(--ws-space-16); }
-  .ws-console-table td, .ws-console-table tbody th { padding: 0; border: 0; }
-  .ws-console-table tbody tr + tr th { border: 0; }
-  .ws-console-table tbody tr + tr { border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
-  .ws-console-table tbody tr + tr td { border: 0; }
-  .ws-console-table tbody th { flex: 1 1 100%; }
-  .ws-console-table td[data-secondary] { display: none; }
   .ws-console-dialog__actions > * { flex: 1 1 auto; }
 }
 @media (max-width: 599.98px) {
@@ -345,3 +337,18 @@
   .ws-console-quick { flex-direction: column; align-items: flex-start; justify-content: center; gap: calc(var(--ws-space-4) + var(--ws-space-2)); min-height: calc(var(--ws-space-64) + var(--ws-space-8)); padding: var(--ws-space-12) calc(var(--ws-space-12) + var(--ws-space-2)); font-size: var(--ws-type-console-chip-size); }
 }
 .ws-console-card .ws-console-section-title { font-size: var(--ws-type-console-card-size); line-height: var(--ws-type-console-card-line); font-weight: var(--ws-type-console-card-weight); letter-spacing: var(--ws-type-console-card-tracking); }
+
+/* Phones: a row is the box, the name with its meta line, and the status */
+.ws-console-person__meta { display: none; }
+@media (max-width: 639.98px) {
+  .ws-console-table thead { display: none; }
+  .ws-console-table tr { display: grid; grid-template-columns: var(--ws-target-touch) minmax(0, 1fr) auto; align-items: center; }
+  .ws-console-table tbody tr + tr { border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
+  .ws-console-table tbody tr + tr th, .ws-console-table tbody tr + tr td { border: 0; }
+  .ws-console-table td[data-secondary] { display: none; }
+  .ws-console-table__select { padding-inline-start: var(--ws-space-8) !important; }
+  .ws-console-table td:last-child { padding-inline-end: var(--ws-space-12); }
+  .ws-console-person__meta { display: block; color: var(--ws-color-daylight-soft); font-weight: var(--ws-weight-regular); font-size: var(--ws-type-console-pill-size); line-height: var(--ws-type-console-pill-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ws-console-title:not([data-size]) { font-size: var(--ws-type-console-title-phone-size); line-height: var(--ws-type-console-title-phone-line); }
+}
+.ws-console-table thead td { border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }

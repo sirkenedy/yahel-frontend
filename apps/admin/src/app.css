@@ -42,11 +42,16 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .add-people__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ws-space-12); }
 .add-people__foot > :first-child { margin-inline-end: auto; }
 @media (max-width: 899.98px) {
+  .users-layout { flex-direction: column; align-items: stretch; }
+  .users-units { position: static; flex: 1 1 auto; }
   .add-people__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .add-people__address { grid-column: 1 / -1; }
 }
 @media (max-width: 599.98px) {
   .add-people__row { grid-template-columns: minmax(0, 1fr); }
+  .ws-console-page__head > .ws-flow-step__actions { width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--ws-space-8); }
+  .ws-console-page__head > .ws-flow-step__actions > .ws-flow-button--primary { order: -1; flex: 1 1 100%; min-height: var(--ws-space-48); }
+  .ws-console-page__head > .ws-flow-step__actions > :not(.ws-flow-button--primary) { flex: 1 1 0; min-height: var(--ws-target-touch); }
   .add-people__foot > * { flex: 1 1 100%; }
 }
 .user-lede { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-8); }

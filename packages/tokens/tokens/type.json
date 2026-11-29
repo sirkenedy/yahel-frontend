@@ -37,6 +37,7 @@
     "console-cta": { "weight": 600, "tracking": "0", "touch": [15,20], "pointer": [15,20], "emphasized": 700 },
     "console-record": { "weight": 650, "tracking": "-0.025em", "touch": [28,32], "pointer": [32,35], "emphasized": 700 },
     "console-address": { "weight": 400, "tracking": "0", "touch": [15.5,22], "pointer": [15.5,22], "emphasized": 600 },
+    "console-title-phone": { "weight": 650, "tracking": "-0.025em", "touch": [29,32], "pointer": [29,32], "emphasized": 700 },
     "console-card": { "weight": 650, "tracking": "-0.015em", "touch": [17,20], "pointer": [17,20], "emphasized": 700 }
   }
 }

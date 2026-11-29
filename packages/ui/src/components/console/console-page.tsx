@@ -183,7 +183,7 @@ export interface StatusTagProps {
 export function StatusTag({ tone = 'neutral', icon, children }: StatusTagProps) {
   return (
     <span className="ws-console-tag" data-tone={tone}>
-      <FlowIcon name={icon ?? toneIcon[tone]} />
+      {icon ? <FlowIcon name={icon} /> : null}
       {children}
     </span>
   );

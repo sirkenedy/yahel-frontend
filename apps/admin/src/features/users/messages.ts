@@ -25,6 +25,7 @@ export const usersMessages = {
   shown: (count: number) => people(count),
   shownOf: (count: number, total: number) => `${people(count)} shown of ${total}`,
   clickHint: 'Click a name to see details',
+  meta: (unit: string, role: string) => (unit ? `${unit} · ${role}` : role),
   loading: 'Loading people',
   failed: 'People could not be loaded. Check your connection, then try again.',
   tryAgain: 'Try again',

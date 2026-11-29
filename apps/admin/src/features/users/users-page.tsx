@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@yahel/auth';
-import { AccountFace, ConsolePage, ConsolePanel, ConsolePlaceholder, DataTable, FilterChip, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SearchField, StatusTag, useCompactConsole } from '@yahel/ui';
+import { AccountFace, ConsolePage, ConsolePlaceholder, DataTable, FilterChip, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SearchField, StatusTag, useCompactConsole } from '@yahel/ui';
 import type { ConsoleCrumb, DataTableColumn, DataTableSort } from '@yahel/ui';
 import { useState } from 'react';
 import { useStore } from 'zustand';
@@ -58,7 +58,6 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const unitList = useQuery(unitsQuery(session, tenantId));
   const compact = useCompactConsole();
   const [unitsShown, setUnitsShown] = useState<boolean | null>(null);
-  const [unitsOpen, setUnitsOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [order, setOrder] = useState<'ascending' | 'descending'>('ascending');
@@ -92,12 +91,13 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
           <span className="ws-console-person__text">
             <span>{nameOf(person)}</span>
             <span className="ws-console-person__sub">{person.email ?? w.added(whenOf(person.member.createdAt) ?? w.notYet)}</span>
+            <span className="ws-console-person__meta">{m.meta(unitName(person), w.role[person.member.role])}</span>
           </span>
         </span>
       ),
     },
     { id: 'unit', header: m.columns.unit, cell: unitName, secondary: true },
-    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role] },
+    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true },
     { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} /> },
     { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastActiveAt) ?? w.notYet, secondary: true },
   ];
@@ -117,8 +117,8 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
     <UnitsPanel tree={treeOf(units, people.map(({ member }) => member))} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/later/ous`} onHide={onHide} />
   );
   // As designed: the panel starts open where the organisation has units of its own, and closed where it has none yet.
-  const unitsHidden = !(unitsShown ?? movableUnits(units).length > 0);
-  const showPanel = !compact && !unitsHidden && units.length > 0;
+  const unitsHidden = !(unitsShown ?? (!compact && movableUnits(units).length > 0));
+  const showPanel = !unitsHidden && units.length > 0;
 
   return (
     <ConsolePage
@@ -151,8 +151,8 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
           <div className="users-main">
             {people.some((person) => !person.name) ? <FlowNotice tone="info">{m.namesNotice}</FlowNotice> : null}
             <div className="users-scope">
-              {units.length && (compact || unitsHidden) ? (
-                <FlowButton variant="quiet" size="pill" icon="filter" onPress={() => (compact ? setUnitsOpen(true) : setUnitsShown(true))}>
+              {units.length && unitsHidden ? (
+                <FlowButton variant="quiet" size="pill" icon="filter" onPress={() => setUnitsShown(true)}>
                   {m.units.show}
                 </FlowButton>
               ) : null}
@@ -204,9 +204,6 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
           </div>
         </div>
       )}
-      <ConsolePanel isOpen={compact && unitsOpen} onOpenChange={setUnitsOpen} title={m.units.title} closeLabel={m.units.close}>
-        {panel()}
-      </ConsolePanel>
       {downloading ? <DownloadDialog isOpen onClose={() => setDownloading(false)} organisation={organisation} shown={rowsOf(shown)} picked={rowsOf(chosen)} /> : null}
     </ConsolePage>
   );
