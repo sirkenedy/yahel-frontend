@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dismissToast, useToast } from '../../toast';
-import { actionMessages as a, personWords as w, roleWords as r, userMessages as m } from './messages';
+import { actionMessages as a, activityMessages as act, personWords as w, roleWords as r, securityMessages as sec, tabMessages as t, userMessages as m } from './messages';
 import { admin, invited, member, owner, suspended, testSession } from './test-session';
 import { UserPage } from './user-page';
 
@@ -41,8 +41,13 @@ describe('UserPage', () => {
     expect(await screen.findByRole('button', { name: m.unitChip('Lagos office') })).toBeInTheDocument();
     expect(screen.getByText(r.MEMBER.name)).toBeInTheDocument();
     expect(screen.getByText('Operations lead')).toBeInTheDocument();
-    expect(screen.getByText(m.securityLater)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: a.signOut })).toBeDisabled();
+    await userEvent.click(screen.getByRole('tab', { name: t.security }));
+    expect(screen.getByText(sec.later)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: sec.allow })).toBeDisabled();
+    await userEvent.click(screen.getByRole('tab', { name: t.activity }));
+    expect(screen.getByText(act.later)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: act.viewLabel(act.checks[0]) })).toBeDisabled();
   });
 
   it('names the signed-in administrator and keeps their own access locked with the reason', async () => {

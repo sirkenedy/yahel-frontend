@@ -22,11 +22,16 @@ export interface ConsolePageProps {
   actions?: ReactNode;
   /** A page of lists and forms that uses the wider measure (1280 rather than 1040). */
   wide?: boolean;
+  /** A record's page: the head is a card with a larger face, and `headExtra` (such as quick actions) sits under a line inside it. */
+  headCard?: boolean;
+  headExtra?: ReactNode;
+  /** A banner above the head, such as "Tunde hasn't signed in yet". */
+  notice?: ReactNode;
   children?: ReactNode;
 }
 
 /** One console page: where it is, its title and actions, then its content. The title is the page's only h1. */
-export function ConsolePage({ crumbs, crumbsLabel, title, lede, leading, actions, wide, children }: ConsolePageProps) {
+export function ConsolePage({ crumbs, crumbsLabel, title, lede, leading, actions, wide, headCard, headExtra, notice, children }: ConsolePageProps) {
   return (
     <section className="ws-console-page" aria-labelledby="ws-console-title" data-wide={wide || undefined}>
       {crumbs?.length ? (
@@ -37,7 +42,7 @@ export function ConsolePage({ crumbs, crumbsLabel, title, lede, leading, actions
               return (
                 <li key={`${crumb.label}-${index}`}>
                   {crumb.href && !last ? (
-                    <Link className="ws-console-link" href={crumb.href}>
+                    <Link className="ws-console-crumbs__link" href={crumb.href}>
                       {crumb.label}
                     </Link>
                   ) : (
@@ -49,16 +54,33 @@ export function ConsolePage({ crumbs, crumbsLabel, title, lede, leading, actions
           </ol>
         </nav>
       ) : null}
-      <div className="ws-console-page__head">
-        {leading}
-        <div className="ws-console-page__titles">
-          <h1 id="ws-console-title" className="ws-console-title" tabIndex={-1}>
-            {title}
-          </h1>
-          {lede ? <p className="ws-console-lede">{lede}</p> : null}
+      {notice}
+      {headCard ? (
+        <div className="ws-console-page__card">
+          <div className="ws-console-page__head">
+            {leading}
+            <div className="ws-console-page__titles">
+              <h1 id="ws-console-title" className="ws-console-title" data-size="record" tabIndex={-1}>
+                {title}
+              </h1>
+              {lede ? <div className="ws-console-lede">{lede}</div> : null}
+            </div>
+            {actions ? <div className="ws-flow-step__actions">{actions}</div> : null}
+          </div>
+          {headExtra}
         </div>
-        {actions ? <div className="ws-flow-step__actions">{actions}</div> : null}
-      </div>
+      ) : (
+        <div className="ws-console-page__head">
+          {leading}
+          <div className="ws-console-page__titles">
+            <h1 id="ws-console-title" className="ws-console-title" tabIndex={-1}>
+              {title}
+            </h1>
+            {lede ? <p className="ws-console-lede">{lede}</p> : null}
+          </div>
+          {actions ? <div className="ws-flow-step__actions">{actions}</div> : null}
+        </div>
+      )}
       {children}
     </section>
   );

@@ -176,6 +176,21 @@ export const BulkButton = ({ children, ...props }: Omit<ButtonProps, 'className'
   </Button>
 );
 
+export interface QuickActionProps extends Omit<ButtonProps, 'className' | 'children'> {
+  icon: FlowIconName;
+  children: ReactNode;
+}
+
+/** One of a record's quick actions: a tile with an icon and a word. */
+export const QuickAction = ({ icon, children, ...props }: QuickActionProps) => (
+  <Button {...props} className="ws-console-quick">
+    <span className="ws-console-quick__icon" aria-hidden="true">
+      <FlowIcon name={icon} />
+    </span>
+    <span>{children}</span>
+  </Button>
+);
+
 export interface ConsoleMenuItem {
   id: string;
   label: string;

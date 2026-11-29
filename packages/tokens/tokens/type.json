@@ -34,6 +34,9 @@
     "console-pill": { "weight": 650, "tracking": "0", "touch": [12.5,16], "pointer": [12.5,16], "emphasized": 700 },
     "console-chip": { "weight": 600, "tracking": "0", "touch": [13.5,18], "pointer": [13.5,18], "emphasized": 700 },
     "console-button": { "weight": 600, "tracking": "0", "touch": [14,20], "pointer": [14,20], "emphasized": 700 },
-    "console-cta": { "weight": 600, "tracking": "0", "touch": [15,20], "pointer": [15,20], "emphasized": 700 }
+    "console-cta": { "weight": 600, "tracking": "0", "touch": [15,20], "pointer": [15,20], "emphasized": 700 },
+    "console-record": { "weight": 650, "tracking": "-0.025em", "touch": [28,32], "pointer": [32,35], "emphasized": 700 },
+    "console-address": { "weight": 400, "tracking": "0", "touch": [15.5,22], "pointer": [15.5,22], "emphasized": 600 },
+    "console-card": { "weight": 650, "tracking": "-0.015em", "touch": [17,20], "pointer": [17,20], "emphasized": 700 }
   }
 }
