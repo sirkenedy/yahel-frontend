@@ -170,7 +170,6 @@ export function ConsolePlaceholder({ icon = 'clock', title, children, planned, p
 
 export type StatusTagTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
-const toneIcon: Record<StatusTagTone, FlowIconName> = { neutral: 'clock', success: 'check-circle', warning: 'warning', danger: 'alert', info: 'info' };
 
 export interface StatusTagProps {
   tone?: StatusTagTone;
