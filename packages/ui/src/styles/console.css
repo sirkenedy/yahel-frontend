@@ -515,3 +515,4 @@
   .ws-console-table tbody tr { min-height: calc(var(--ws-space-64) + var(--ws-space-2) + var(--ws-border-hairline)); }
 }
 @media (min-width: 640px) and (max-width: 899.98px) { .ws-console-table th[data-hide-tablet], .ws-console-table td[data-hide-tablet] { display: none; } }
+.ws-console-page__titlerow { display: flex; align-items: center; gap: var(--ws-space-8); min-width: 0; }

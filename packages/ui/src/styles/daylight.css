@@ -418,3 +418,4 @@
 /* Tells a password manager which account a password belongs to, on steps that show no email field.
    Never seen, never focused, but a real text input: managers ignore type="hidden". */
 .ws-flow-username-hint { position: absolute; width: var(--ws-border-hairline); height: var(--ws-target-touch); margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.ws-flow-field__note { color: var(--ws-color-daylight-mute); font-weight: var(--ws-weight-medium); }

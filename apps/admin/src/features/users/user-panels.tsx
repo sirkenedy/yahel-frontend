@@ -48,13 +48,17 @@ export function EditPanel({ isOpen, onClose, name, person, run }: PanelProps & {
       actions={<Actions onClose={onClose} run={run} label={m.save} isDisabled={!changed} onSave={() => run.mutate({ kind: 'profile', jobTitle: jobTitle.trim(), department: department.trim() })} />}
     >
       <FlowNotice tone="info">{e.later}</FlowNotice>
-      <FlowTextField label={e.first} value={first ?? ''} isDisabled />
-      <FlowTextField label={e.last} value={rest.join(' ')} isDisabled />
+      <div className="ws-flow-step__row">
+        <FlowTextField label={e.first} value={first ?? ''} isDisabled />
+        <FlowTextField label={e.last} value={rest.join(' ')} isDisabled />
+      </div>
       <FlowTextField label={e.address} value={person.email ?? ''} isDisabled />
-      <FlowTextField label={e.phone} value="" isDisabled />
-      <FlowTextField label={e.jobTitle} value={jobTitle} onChange={setJobTitle} autoComplete="off" />
-      <FlowTextField label={e.department} value={department} onChange={setDepartment} autoComplete="off" />
-      <FlowTextField label={e.personalEmail} value="" isDisabled />
+      <FlowTextField label={e.phone} labelNote={e.optional} value="" isDisabled />
+      <div className="ws-flow-step__row">
+        <FlowTextField label={e.jobTitle} labelNote={e.optional} value={jobTitle} onChange={setJobTitle} autoComplete="off" />
+        <FlowTextField label={e.department} labelNote={e.optional} value={department} onChange={setDepartment} autoComplete="off" />
+      </div>
+      <FlowTextField label={e.personalEmail} labelNote={e.optional} value="" isDisabled />
     </ConsolePanel>
   );
 }

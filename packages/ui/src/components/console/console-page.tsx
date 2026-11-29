@@ -22,6 +22,8 @@ export interface ConsolePageProps {
   back?: { href: string; label: string };
   /** Before the title, such as a face. */
   leading?: ReactNode;
+  /** Beside the title, such as a pencil that edits the name. */
+  titleAction?: ReactNode;
   /** At the end of the title row: at most two buttons. */
   actions?: ReactNode;
   /** A page of lists and forms that uses the wider measure (1280 rather than 1040). */
@@ -35,7 +37,7 @@ export interface ConsolePageProps {
 }
 
 /** One console page: where it is, its title and actions, then its content. The title is the page's only h1. */
-export function ConsolePage({ crumbs, crumbsLabel, title, lede, ledeLook = 'meta', back, leading, actions, wide, headCard, headExtra, notice, children }: ConsolePageProps) {
+export function ConsolePage({ crumbs, crumbsLabel, title, titleAction, lede, ledeLook = 'meta', back, leading, actions, wide, headCard, headExtra, notice, children }: ConsolePageProps) {
   return (
     <section className="ws-console-page" aria-labelledby="ws-console-title" data-wide={wide || undefined}>
       {back ? (
@@ -70,9 +72,12 @@ export function ConsolePage({ crumbs, crumbsLabel, title, lede, ledeLook = 'meta
           <div className="ws-console-page__head">
             {leading}
             <div className="ws-console-page__titles">
-              <h1 id="ws-console-title" className="ws-console-title" data-size="record" tabIndex={-1}>
-                {title}
-              </h1>
+              <span className="ws-console-page__titlerow">
+                <h1 id="ws-console-title" className="ws-console-title" data-size="record" tabIndex={-1}>
+                  {title}
+                </h1>
+                {titleAction}
+              </span>
               {lede ? <div className="ws-console-lede">{lede}</div> : null}
             </div>
             {actions ? <div className="ws-flow-step__actions">{actions}</div> : null}

@@ -58,7 +58,7 @@ const said = (change: MemberChange, name: string) => {
   const done = m.done_;
   switch (change.kind) {
     case 'role':
-      return done.role(name, change.roleName);
+      return change.role === 'MEMBER' ? done.noRole(name) : done.role(name, change.roleName);
     case 'suspend':
       return done.suspended(name);
     case 'reactivate':

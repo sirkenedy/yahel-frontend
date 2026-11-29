@@ -1,4 +1,5 @@
-import { Choice, ChoiceGroup, ConsoleDialog, FlowButton, FlowCheckbox, FlowNotice } from '@yahel/ui';
+import { Choice, ChoiceGroup, ConsoleDialog, ConsolePoints, FlowButton, FlowCheckbox, FlowIcon, FlowNotice } from '@yahel/ui';
+import type { FlowIconName } from '@yahel/ui';
 import { useState } from 'react';
 import { actionMessages as m, userMessages as u } from './messages';
 import type { useMemberChange } from './user-actions';
@@ -21,22 +22,21 @@ export function SuspendDialog({ isOpen, onClose, name, address, run }: DialogPro
       onOpenChange={closeUnlessBusy(run, onClose)}
       title={m.suspendDialog.title(name)}
       lede={m.suspendDialog.lede}
+      icon="pause-bars"
+      tone="warning"
+      closeLabel={m.close}
       actions={
         <>
           <FlowButton variant="quiet" onPress={onClose} isDisabled={run.isPending}>
             {m.cancel}
           </FlowButton>
-          <FlowButton variant="destructive" isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'suspend' })}>
+          <FlowButton variant="ink" isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'suspend' })}>
             {m.suspend}
           </FlowButton>
         </>
       }
     >
-      <ul className="user-points">
-        {m.suspendDialog.points(address).map((point) => (
-          <li key={point}>{point}</li>
-        ))}
-      </ul>
+      <ConsolePoints items={m.suspendDialog.points(address)} />
     </ConsoleDialog>
   );
 }
@@ -56,6 +56,9 @@ export function RemoveDialog({ isOpen, onClose, name, run, canSuspend }: DialogP
         isOpen={isOpen}
         onOpenChange={closeUnlessBusy(run, close)}
         role="dialog"
+        size="lg"
+        icon="trash"
+        tone="danger"
         title={m.remove.title(name)}
         lede={m.remove.lede}
         closeLabel={m.close}
@@ -66,18 +69,8 @@ export function RemoveDialog({ isOpen, onClose, name, run, canSuspend }: DialogP
         }
       >
         <div className="user-choices">
-          <FlowButton variant="field" isDisabled={!canSuspend || run.isPending} onPress={() => run.mutate({ kind: 'suspend' })}>
-            <span className="ws-console-person__text">
-              <span>{m.remove.suspendInstead}</span>
-              <span className="ws-console-person__sub">{m.remove.suspendInsteadDetail}</span>
-            </span>
-          </FlowButton>
-          <FlowButton variant="field" isDisabled={run.isPending} onPress={() => setStep('delete')}>
-            <span className="ws-console-person__text">
-              <span>{m.remove.delete}</span>
-              <span className="ws-console-person__sub">{m.remove.deleteDetail}</span>
-            </span>
-          </FlowButton>
+          <RemoveChoice icon="pause-bars" tone="warning" title={m.remove.suspendInstead} detail={m.remove.suspendInsteadDetail} isDisabled={!canSuspend || run.isPending} onPress={() => run.mutate({ kind: 'suspend' })} />
+          <RemoveChoice icon="trash" tone="danger" title={m.remove.delete} detail={m.remove.deleteDetail} isDisabled={run.isPending} onPress={() => setStep('delete')} />
         </div>
       </ConsoleDialog>
     );
@@ -85,14 +78,18 @@ export function RemoveDialog({ isOpen, onClose, name, run, canSuspend }: DialogP
     <ConsoleDialog
       isOpen={isOpen}
       onOpenChange={closeUnlessBusy(run, close)}
+      size="lg"
+      icon="trash"
+      tone="danger"
       title={m.remove.handoverTitle(name)}
       lede={m.remove.handoverLede}
+      closeLabel={m.close}
       actions={
         <>
           <FlowButton variant="quiet" onPress={() => setStep('choose')} isDisabled={run.isPending}>
             {m.back}
           </FlowButton>
-          <FlowButton variant="destructive" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' })}>
+          <FlowButton variant="danger" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' })}>
             {m.remove.confirm(name)}
           </FlowButton>
         </>
@@ -112,13 +109,16 @@ export function CancelInviteDialog({ isOpen, onClose, name, run }: DialogProps &
     <ConsoleDialog
       isOpen={isOpen}
       onOpenChange={closeUnlessBusy(run, onClose)}
+      icon="trash"
+      tone="danger"
+      closeLabel={m.close}
       title={m.cancelInviteTitle(name)}
       actions={
         <>
           <FlowButton variant="quiet" onPress={onClose} isDisabled={run.isPending}>
             {m.back}
           </FlowButton>
-          <FlowButton variant="destructive" isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'cancelInvite' })}>
+          <FlowButton variant="danger" isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'cancelInvite' })}>
             {m.cancelInvite}
           </FlowButton>
         </>
@@ -193,5 +193,23 @@ export function RestoreDataDialog({ isOpen, onClose, name }: DialogProps) {
     >
       <FlowNotice tone="info">{m.restoreData.later}</FlowNotice>
     </ConsoleDialog>
+  );
+}
+
+/** One way to remove someone, drawn as a tinted row: a tile in its tone, what it does, and a chevron. */
+function RemoveChoice({ icon, tone, title, detail, isDisabled, onPress }: { icon: FlowIconName; tone: 'warning' | 'danger'; title: string; detail: string; isDisabled?: boolean; onPress: () => void }) {
+  return (
+    <FlowButton variant="field" isDisabled={isDisabled} onPress={onPress}>
+      <span className="ws-console-dialog__glyph" data-tone={tone} aria-hidden="true">
+        <FlowIcon name={icon} />
+      </span>
+      <span className="ws-console-person__text">
+        <span className="user-choice__title">{title}</span>
+        <span className="ws-console-person__sub">{detail}</span>
+      </span>
+      <span className="user-choice__chevron">
+        <FlowIcon name="chevron-forward" />
+      </span>
+    </FlowButton>
   );
 }

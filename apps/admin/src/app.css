@@ -79,7 +79,25 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .user-lede__address { display: inline-flex; align-items: center; gap: var(--ws-space-4); }
 .user-points { display: flex; flex-direction: column; gap: var(--ws-space-8); margin: 0; padding-inline-start: var(--ws-space-16); }
 .user-choices { display: flex; flex-direction: column; gap: var(--ws-space-8); }
-.user-choices .ws-flow-button { justify-content: flex-start; height: auto; min-height: var(--ws-target-touch); padding-block: var(--ws-space-12); text-align: start; }
+.user-choices { gap: calc(var(--ws-space-8) + var(--ws-space-2)); }
+.user-choices .ws-flow-button--field { justify-content: flex-start; gap: calc(var(--ws-space-12) + var(--ws-space-2)); height: auto; min-height: 0; padding: var(--ws-space-16); border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); text-align: start; }
+.user-choices .ws-flow-button--field:hover { background: var(--ws-color-daylight-selected); }
+.user-choices .ws-console-dialog__glyph .ws-flow-icon { color: inherit; }
+.user-choices .ws-console-person__text { flex: 1 1 auto; gap: calc(var(--ws-space-2) + var(--ws-border-hairline)); }
+.user-choice__title { font-size: var(--ws-type-console-cta-size); font-weight: var(--ws-weight-semibold); }
+.user-choice__chevron { display: flex; color: var(--ws-color-daylight-mute); }
+.user-choice__chevron .ws-flow-icon { color: inherit; }
+.user-role { display: flex; flex-direction: column; gap: var(--ws-space-4); margin: 0; }
+.user-role > :first-child { font-size: var(--ws-type-console-cta-size); font-weight: var(--ws-type-console-pill-weight); }
+.user-role > :last-child { color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-button-size); line-height: var(--ws-type-console-button-line); }
+.user-tab .ws-console-card .ws-flow-button--link { font-size: var(--ws-type-console-button-size); font-weight: var(--ws-type-console-pill-weight); }
+.user-remove { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ws-space-12) var(--ws-space-16); }
+.user-remove__text { flex: 1 1 calc(var(--ws-size-pane-min)); display: flex; flex-direction: column; gap: var(--ws-space-4); min-width: 0; }
+.user-remove__title { margin: 0; font-size: var(--ws-type-console-domain-size); line-height: var(--ws-type-console-domain-line); font-weight: var(--ws-type-console-domain-weight); }
+.user-remove__body { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-button-size); line-height: var(--ws-type-console-button-line); }
+.user-reasons > span:empty { display: none; }
+.ws-console-page__card .ws-console-lede { line-height: normal; }
+@media (max-width: 599.98px) { .ws-console-page__card .ws-console-title[data-size='record'] { font-size: var(--ws-type-console-title-phone-size); letter-spacing: -0.025em; } }
 .user-later-roles { display: flex; flex-direction: column; gap: var(--ws-space-8); margin: 0; padding: 0; list-style: none; color: var(--ws-color-daylight-mute); }
 .user-actions { display: flex; flex-wrap: wrap; gap: var(--ws-space-8); }
 
@@ -137,3 +155,6 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 @media (max-width: 639.98px) {
   .users-tools .ws-flow-pill, .users-units .ws-flow-pill { min-height: var(--ws-space-40); padding: 0 calc(var(--ws-space-12) + var(--ws-space-2)); }
 }
+.user-empty { color: var(--ws-color-daylight-mute); font-weight: var(--ws-weight-medium); font-style: italic; }
+.user-switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--ws-space-16); padding-block-start: var(--ws-space-12); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); font-weight: var(--ws-weight-semibold); }
+.user-subsection { display: flex; flex-direction: column; gap: var(--ws-space-12); padding-block-start: var(--ws-space-12); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }

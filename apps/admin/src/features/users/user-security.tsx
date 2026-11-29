@@ -1,4 +1,4 @@
-import { ConsoleCard, ConsoleDialog, ConsolePanel, FlowButton, FlowCheckbox, FlowLink, FlowNotice, FlowTextField } from '@yahel/ui';
+import { ConsoleCard, ConsoleDialog, ConsolePanel, FlowButton, FlowLink, FlowNotice, FlowSwitch, FlowTextField } from '@yahel/ui';
 import { useState } from 'react';
 import { securityMessages as m } from './messages';
 
@@ -10,7 +10,7 @@ export interface UserSecurityProps {
   onReset: () => void;
 }
 
-const NotShared = () => <span className="ws-console-muted">{m.notShared}</span>;
+const NotShared = () => <span className="user-empty">{m.notShared}</span>;
 
 /**
  * The Security tab as designed. No endpoint tells an administrator someone else's password age, 2-step state,
@@ -30,23 +30,36 @@ export function UserSecurity({ name, organisation, slot, onReset }: UserSecurity
             <span className="ws-console-person__sub">{m.resetBody}</span>
           </p>
           <div className="user-actions">
-            <FlowButton size="small" onPress={onReset}>
+            <FlowButton size="small" isDisabled aria-describedby="sec-reset-why" onPress={onReset}>
               {m.reset}
             </FlowButton>
           </div>
-          <FlowCheckbox isSelected={false} isDisabled onChange={() => undefined}>
-            {m.askNew}
-          </FlowCheckbox>
+          <p id="sec-reset-why" className="ws-console-note">
+            {m.resetWhy}
+          </p>
+          <div className="user-switch-row">
+            <span>{m.askNew}</span>
+            <FlowSwitch label={m.askNew} isSelected={false} isDisabled describedBy="sec-ask-why" />
+          </div>
+          <p id="sec-ask-why" className="ws-console-note">
+            {m.askWhy}
+          </p>
         </ConsoleCard>
-        <ConsoleCard title={m.twoStep} icon="shield" action={<FlowLink href={`/u/${slot}/later/twoStep`} variant="link">{m.twoStepRule}</FlowLink>}>
+        <ConsoleCard title={m.twoStep} icon="shield-outline" action={<FlowLink href={`/u/${slot}/later/twoStep`} variant="link">{m.twoStepRule}</FlowLink>}>
           <NotShared />
-        </ConsoleCard>
-        <ConsoleCard title={m.backup} icon="lock">
-          <p className="ws-console-muted">{m.backupBody(name)}</p>
-          <div className="user-actions">
-            <FlowButton size="small" onPress={() => setOpen('backup')}>
-              {m.getBackup}
-            </FlowButton>
+          <div className="user-subsection">
+            <p className="ws-console-person__text">
+              <span>{m.backup}</span>
+              <span className="ws-console-person__sub">{m.backupBody(name)}</span>
+            </p>
+            <div className="user-actions">
+              <FlowButton size="small" isDisabled aria-describedby="sec-backup-why" onPress={() => setOpen('backup')}>
+                {m.getBackup}
+              </FlowButton>
+            </div>
+            <p id="sec-backup-why" className="ws-console-note">
+              {m.backupWhy}
+            </p>
           </div>
         </ConsoleCard>
         <ConsoleCard title={m.keys} icon="passkey">
@@ -76,18 +89,24 @@ export function UserSecurity({ name, organisation, slot, onReset }: UserSecurity
             <span className="ws-console-person__sub">{m.skipBody}</span>
           </p>
           <div className="user-actions">
-            <FlowButton size="small" isDisabled>
+            <FlowButton size="small" isDisabled aria-describedby="sec-allow-why">
               {m.allow}
             </FlowButton>
           </div>
+          <p id="sec-allow-why" className="ws-console-note">
+            {m.allowWhy}
+          </p>
         </ConsoleCard>
         <ConsoleCard title={m.devices} icon="phone">
           <NotShared />
           <div className="user-actions">
-            <FlowButton size="small" isDisabled>
+            <FlowButton size="small" isDisabled aria-describedby="sec-signout-why">
               {m.signOut}
             </FlowButton>
           </div>
+          <p id="sec-signout-why" className="ws-console-note">
+            {m.signOutWhy}
+          </p>
         </ConsoleCard>
         <ConsoleCard title={m.apps} icon="grid">
           <p className="ws-console-muted">{m.appsBody(name)}</p>
