@@ -150,6 +150,7 @@
 .ws-console-card__head { display: flex; align-items: center; gap: var(--ws-space-12); min-width: 0; }
 .ws-console-card__head > .ws-console-section-title, .ws-console-card__titles { flex: 1 1 auto; min-width: 0; }
 .ws-console-card__titles { display: flex; flex-direction: column; gap: var(--ws-space-2); }
+.ws-console-card__head > :is(.ws-flow-button, a, button) { flex-shrink: 0; }
 .ws-console-card__subtitle { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-small-size); line-height: calc(var(--ws-space-16)); }
 .ws-console-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ws-size-layer-sm) + var(--ws-space-8) + var(--ws-space-2))), 1fr)); gap: var(--ws-space-16); align-items: start; }
 .ws-console-columns__column { display: flex; flex-direction: column; gap: var(--ws-space-16); min-width: 0; }

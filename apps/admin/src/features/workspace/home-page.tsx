@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@yahel/auth';
 import { AccountFace, ConsoleBanner, ConsoleCard, ConsoleFacts, ConsolePage, FlowButton, FlowIcon, FlowLink, FlowNotice, StatusTag } from '@yahel/ui';
+import { useId } from 'react';
 import { useStore } from 'zustand';
 import { needsRecord } from './domain-record';
 import { homeMessages as m } from './messages';
@@ -27,6 +28,8 @@ export function HomePage({ session, tenantId, name, slot }: HomePageProps) {
   const unverified = domains.data?.find(needsRecord);
   const setupHref = `/u/${slot}/setup`;
   const firstName = me?.firstName?.trim();
+  const mailWhy = useId();
+  const mailNext = verified && !primary?.mxConfigured;
 
   const steps: { key: string; title: string; detail: string; done: boolean; minutes: number; action?: { href: string; label: string } }[] = [
     { key: 'account', title: m.steps.account.title, detail: m.steps.account.detail, done: true, minutes: 0 },
@@ -83,6 +86,19 @@ export function HomePage({ session, tenantId, name, slot }: HomePageProps) {
             >
               {m.verifyText(unverified.domain)}
             </ConsoleBanner>
+          ) : mailNext && primary ? (
+            <ConsoleBanner
+              size="large"
+              icon="envelope"
+              title={m.mailTitle(primary.domain)}
+              action={
+                <FlowButton variant="primary" isDisabled aria-describedby={mailWhy}>
+                  {m.mailAction}
+                </FlowButton>
+              }
+            >
+              {m.mailText}
+            </ConsoleBanner>
           ) : !primary ? (
             <ConsoleBanner
               size="large"
@@ -128,11 +144,18 @@ export function HomePage({ session, tenantId, name, slot }: HomePageProps) {
                     <FlowLink href={step.action.href} variant="quiet" size="small">
                       {step.action.label}
                     </FlowLink>
+                  ) : step.key === 'mail' && mailNext ? (
+                    <FlowButton variant="quiet" size="small" isDisabled aria-describedby={mailWhy}>
+                      {m.mailStep}
+                    </FlowButton>
                   ) : null}
                 </li>
               ))}
             </ol>
           </section>
+          <span id={mailWhy} className="ws-console-hidden">
+            {m.mailWhy}
+          </span>
           <div className="ws-console-cards home-cards">
             <ConsoleCard
               title={m.users}
