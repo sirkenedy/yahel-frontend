@@ -82,6 +82,8 @@ One page per app: Home, Mail, Calendar, Drive, Docs, Sheets, Slides, Chat, Meet,
 | 6 App · Mail | Mail / 01 Core views / Inbox / Web, light | `project/products/mail/MailWeb.dc.html` |
 | 8 App · Drive | Drive / 01 Core views / My files / Phone, light | `project/products/drive/DrivePhone.dc.html` |
 
+The Admin page holds a note rather than boards (`admin-link` in `project/canvas.json`): the Admin console is a separate product on its own subdomain, so it has its own canvas and its own folder, `design-system/admin-console/`.
+
 ## 15 Website
 
 | Board | File |

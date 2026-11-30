@@ -2192,6 +2192,7 @@
     "meet-s5",
     "meet-s6",
     "admin-guide",
+    "admin-link",
     "admin-s1",
     "admin-s2",
     "admin-s3",
@@ -2280,6 +2281,15 @@
       "text": "Admin: how this page is organised\n\nRows are sections, the same six in every app, top to bottom:\n01 Core views\n02 Create and edit\n03 Sharing and people\n04 Search and filters\n05 Settings\n06 Empty, loading and error states\n\nColumns, left to right: Web light · Web dark · Tablet light · Tablet dark · Phone light · Phone dark.\n\nInside a section, one screen per row of columns; flows read left to right in the order a person meets them.\n\nBoard title: Admin / Section / Screen / Platform, theme\nFile path: products/admin/<section>/<Screen><Platform><Theme>.dc.html",
       "w": 1400,
       "x": 0,
+      "y": -2300
+    },
+    "admin-link": {
+      "fill": "green",
+      "page": "admin",
+      "size": "l",
+      "text": "The Admin console has its own canvas\n\nIt is a separate product on its own subdomain and will grow past 150 screens, so it lives in its own file: Yahel Admin console\nhttps://claude.ai/artifact/21LwGWDoiKJqaBwidA9QHh\n\nVersion 1 (web, light and dark): domain setup (verify, switch on mail, protect mail, bought-domain path), console Home, Users, user details, add and delete people, and placeholders for Domains, Billing, Security and Apps.\n\nThis page keeps the shared section layout for reference.",
+      "w": 1000,
+      "x": 1520,
       "y": -2300
     },
     "admin-s1": {
