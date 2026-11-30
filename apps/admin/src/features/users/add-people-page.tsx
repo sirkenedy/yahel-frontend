@@ -157,9 +157,11 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
                     ) : null}
                   </span>
                   {problem ? (
-                    <span id={errorId} role="alert" className="add-people__problem">
+                    <span role="cell" className="add-people__problem">
                       <FlowIcon name="alert" />
-                      {problem}
+                      <span id={errorId} role="alert">
+                        {problem}
+                      </span>
                     </span>
                   ) : null}
                 </div>
