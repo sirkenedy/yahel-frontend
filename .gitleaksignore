@@ -2,3 +2,5 @@
 ef75c8929df580fe2d5bc952fc200593d54f6376:packages/api-client/src/standins/passkey-registration.ts:generic-api-key:27
 # A test fixture, not a secret: a made-up domain verification TXT value, named `verificationToken` so the generic API key rule matched it.
 01d175ba288a3195c08b36e9c2329772d57526de:apps/admin/src/features/workspace/domain-setup.test.tsx:generic-api-key:12
+# The same fixture again: squash-merging #39 put it in a new commit on main.
+79ab1dd86e7d3157c7b7b30adc98e2a9651aad77:apps/admin/src/features/workspace/domain-setup.test.tsx:generic-api-key:12
