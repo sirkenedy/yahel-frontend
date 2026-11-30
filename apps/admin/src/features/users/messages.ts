@@ -373,7 +373,7 @@ export const addMessages = {
   none: 'Nobody added yet',
   ready: (count: number) => `${count} ${count === 1 ? 'person' : 'people'} ready`,
   cancel: 'Cancel',
-  add: (count: number) => (count > 1 ? `Add ${count} people` : 'Add people'),
+  add: (count: number) => (count ? `Add ${people(count)}` : 'Add people'),
   needFirst: (n: number) => `Add a first name for row ${n}.`,
   badEmail: (n: number) => `Check the email for row ${n}: it needs a full domain, like name@example.com.`,
   badUsername: (n: number) => `Use letters, numbers, dots, dashes or underscores in the address for row ${n}.`,

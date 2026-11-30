@@ -206,7 +206,7 @@ export function ConsolePlaceholder({ icon = 'clock', title, children, planned, p
       <div className="ws-console-empty__body">{children}</div>
       {planned?.length ? (
         <p className="ws-console-empty__planned">
-          {plannedLabel}: {planned.join(' · ')}
+          {`${plannedLabel}: ${planned.join(' · ')}`}
         </p>
       ) : null}
       {action}

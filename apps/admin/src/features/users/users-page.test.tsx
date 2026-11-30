@@ -89,8 +89,10 @@ describe('UsersPage', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: m.selectAll }));
     const bar = screen.getByRole('toolbar', { name: b.label });
     expect(bar).toHaveTextContent(b.count(3));
-    expect(within(bar).getByRole('button', { name: b.delete })).toBeDisabled();
-    expect(screen.getByText(new RegExp(b.locked))).toBeInTheDocument();
+    const del = within(bar).getByRole('button', { name: b.delete });
+    expect(del).toBeDisabled();
+    expect(del).toHaveAccessibleDescription(b.locked);
+    expect(within(bar).getByRole('button', { name: b.suspend })).toHaveAccessibleDescription(b.locked);
     await userEvent.click(within(bar).getByRole('button', { name: b.move }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
     expect(api.tenants.members.changeUnit).toHaveBeenCalledTimes(3);

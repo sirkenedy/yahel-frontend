@@ -178,15 +178,12 @@ export const BulkBar = ({ label, count, clearLabel, onClear, children }: BulkBar
 );
 
 /** A button in the selection bar. `danger` for one that removes. */
-/**
- * Why a control is off, kept out of the layout: the board draws no line for it. Assistive technology reads it
- * as the control's description and a pointer sees it as the control's title.
- */
+/** Why a control is off, kept out of the layout: the board draws no line for it, so it is the control's description. */
 function useReason(reason: string | null | undefined, describedBy: string | undefined) {
   const id = useId();
   if (!reason) return { props: { 'aria-describedby': describedBy }, text: null };
   return {
-    props: { 'aria-describedby': describedBy ? `${describedBy} ${id}` : id, title: reason },
+    props: { 'aria-describedby': describedBy ? `${describedBy} ${id}` : id },
     text: (
       <span id={id} className="ws-console-hidden">
         {reason}
@@ -219,7 +216,7 @@ export const BulkButton = ({ children, icon, tone, reason, 'aria-describedby': d
 export interface QuickActionProps extends Omit<ButtonProps, 'className' | 'children'> {
   icon: FlowIconName;
   children: ReactNode;
-  /** Why it is off, when it is. The tile keeps its drawn look; the reason is its description and title. */
+  /** Why it is off, when it is. The tile keeps its drawn look; the reason is its description. */
   reason?: string | null;
 }
 

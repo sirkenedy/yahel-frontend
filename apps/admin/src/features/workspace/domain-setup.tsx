@@ -71,6 +71,7 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
   const screen = step === 'mail' || step === 'protect' ? step : !domain ? 'none' : verified ? 'verified' : verify.isPending ? 'checking' : check.state === 'not-found' ? 'not-found' : step;
   const railState = (which: 'verify' | 'mail' | 'protect'): SetupStepState => {
     if (which === 'verify') return verified ? 'done' : screen === 'mail' || screen === 'protect' ? 'next' : 'now';
+    if (which === 'mail' && screen === 'verified') return 'now';
     return screen === which ? 'now' : 'next';
   };
 
@@ -278,9 +279,9 @@ function Screen({ screen, domain, check, home, at, onCheck, onShowRecords }: Scr
               {m.doLater}
             </FlowLink>
           </FlowStep.Actions>
-          <p id="setup-mail-why" className="ws-console-note">
+          <span id="setup-mail-why" className="ws-flow-hidden">
             {m.mailWhy}
-          </p>
+          </span>
         </FlowStep>
       );
     case 'mail':

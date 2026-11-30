@@ -1,4 +1,4 @@
-import { ConsolePage, FlowButton, FlowIcon, FlowNotice } from '@yahel/ui';
+import { ConsolePage, FlowButton, FlowIcon } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
 import { fieldsMessages as m, userMessages } from './messages';
 
@@ -24,9 +24,9 @@ export function FieldsPage({ slot, crumbs, crumbsLabel }: FieldsPageProps) {
         </FlowButton>
       }
     >
-      <FlowNotice tone="info">
-        <span id="fields-later">{m.later}</span>
-      </FlowNotice>
+      <span id="fields-later" className="ws-console-hidden">
+        {m.later}
+      </span>
       <section className="fields-section" aria-labelledby="fields-yours">
         <h2 id="fields-yours" className="ws-console-section-label">
           {m.yours}
