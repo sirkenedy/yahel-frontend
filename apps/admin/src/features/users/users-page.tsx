@@ -97,7 +97,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
       id: 'name',
       header: m.columns.name,
       sortable: true,
-      width: '40%',
+      width: '32.5%',
       cell: (person) => (
         <span className="ws-console-person">
           <PersonFace person={person} />
@@ -109,15 +109,15 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </span>
       ),
     },
-    { id: 'unit', header: m.columns.unit, cell: unitName, secondary: true, width: '16.7%' },
-    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true, width: '9.2%' },
-    { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '12.5%' },
+    { id: 'unit', header: m.columns.unit, cell: (person) => <span className="users-unit">{unitName(person)}</span>, secondary: true, width: '15.3%' },
+    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true, width: '8.9%' },
+    { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '13.9%' },
     {
       id: 'twoStep',
       header: m.columns.twoStep,
       secondary: true,
       wideOnly: true,
-      width: '7.5%',
+      width: '7.8%',
       cell: () => (
         <span className="users-unknown" title={m.twoStepUnknown}>
           <span aria-hidden="true">—</span>
@@ -125,11 +125,11 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </span>
       ),
     },
-    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastActiveAt) ?? w.notYet, secondary: true, width: '14.2%' },
+    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastActiveAt) ?? w.notYet, secondary: true, width: '14.4%' },
   ];
 
   const reset = (
-    <FlowButton variant="quiet" onPress={() => onSearch({ q: '', status: 'all', units: [], pick: search.pick, sort: search.sort })}>
+    <FlowButton variant="link" onPress={() => onSearch({ q: '', status: 'all', units: [], pick: search.pick, sort: search.sort })}>
       {m.showAll}
     </FlowButton>
   );
@@ -180,7 +180,6 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
               })
             : null}
           <div className="users-main">
-            {people.some((person) => !person.name) ? <FlowNotice tone="info">{m.namesNotice}</FlowNotice> : null}
             <div className="users-scope" ref={scopeRef}>
               {units.length && unitsHidden ? (
                 <FlowButton

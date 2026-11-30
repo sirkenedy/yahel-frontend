@@ -107,6 +107,8 @@ export function ConsolePage({ crumbs, crumbsLabel, title, titleAction, lede, led
 
 export interface ConsoleCardProps {
   title: string;
+  /** A short muted line under the title: "1 primary and 1 alias", or what is not known yet. */
+  subtitle?: ReactNode;
   icon?: FlowIconName;
   /** At the end of the heading: a link such as "View all". */
   action?: ReactNode;
@@ -116,7 +118,7 @@ export interface ConsoleCardProps {
 }
 
 /** A titled card of facts or shortcuts on a console page. */
-export function ConsoleCard({ title, icon, action, children, level = 2 }: ConsoleCardProps) {
+export function ConsoleCard({ title, subtitle, icon, action, children, level = 2 }: ConsoleCardProps) {
   const Heading = level === 2 ? 'h2' : 'h3';
   return (
     <section className="ws-console-card" aria-label={title}>
@@ -126,7 +128,14 @@ export function ConsoleCard({ title, icon, action, children, level = 2 }: Consol
             <FlowIcon name={icon} />
           </span>
         ) : null}
-        <Heading className="ws-console-section-title">{title}</Heading>
+        {subtitle ? (
+          <span className="ws-console-card__titles">
+            <Heading className="ws-console-section-title">{title}</Heading>
+            <span className="ws-console-card__subtitle">{subtitle}</span>
+          </span>
+        ) : (
+          <Heading className="ws-console-section-title">{title}</Heading>
+        )}
         {action}
       </div>
       {children}
@@ -134,9 +143,26 @@ export function ConsoleCard({ title, icon, action, children, level = 2 }: Consol
   );
 }
 
+export interface ConsoleColumnsProps {
+  /** The cards of the first column, top to bottom. */
+  start: ReactNode;
+  /** The cards of the second column; under the first where there is no room for two. */
+  end: ReactNode;
+}
+
+/** Two fixed columns of cards, as a record's page draws them; one column, first then second, where two don't fit. */
+export function ConsoleColumns({ start, end }: ConsoleColumnsProps) {
+  return (
+    <div className="ws-console-columns">
+      <div className="ws-console-columns__column">{start}</div>
+      <div className="ws-console-columns__column">{end}</div>
+    </div>
+  );
+}
+
 export interface ConsoleFactsProps {
   /** Label and value pairs, in order. A value may be a tag. */
-  /** `empty`: the value is not known yet; it is drawn muted and italic, as the boards draw an empty value. */
+  /** `empty`: the value is not known yet; it is drawn softer and lighter, as the boards draw an empty value. */
   facts: readonly { label: string; value: ReactNode; empty?: boolean }[];
 }
 

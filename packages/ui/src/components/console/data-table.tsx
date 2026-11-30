@@ -11,7 +11,8 @@ export interface DataTableColumn<Row> {
   secondary?: boolean;
   /** The header is a button that sorts by this column. */
   sortable?: boolean;
-  /** The column's share of the table, as the board's grid gives it: "40%". */
+  /** The column's share of the table, as the board's grid gives it: "40%". The table never narrows past 720 px on a
+   * desktop; it scrolls sideways inside its card instead, so each share is chosen to keep the board's least width there. */
   width?: string;
   /** Left out between phone and desktop widths too, as the boards drop the 2-step column on a tablet. */
   wideOnly?: boolean;
@@ -67,6 +68,7 @@ export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel
   };
   return (
     <div className="ws-console-table-wrap">
+      <div className="ws-console-table-scroll">
       <table className="ws-console-table" aria-label={label}>
         <thead>
           <tr>
@@ -120,6 +122,7 @@ export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel
           ))}
         </tbody>
       </table>
+      </div>
       {rows.length === 0 ? <div className="ws-console-table__empty">{empty}</div> : null}
       {footer ? <div className="ws-console-table__foot">{footer}</div> : null}
     </div>

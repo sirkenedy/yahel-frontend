@@ -137,6 +137,7 @@ export function ResetPasswordDialog({ isOpen, onClose, name }: DialogProps) {
       isOpen={isOpen}
       onOpenChange={(open) => (open ? undefined : onClose())}
       role="dialog"
+      titleSize="md"
       title={r.title(name)}
       lede={r.lede}
       closeLabel={m.close}
@@ -177,6 +178,7 @@ export function RestoreDataDialog({ isOpen, onClose, name }: DialogProps) {
       isOpen={isOpen}
       onOpenChange={(open) => (open ? undefined : onClose())}
       role="dialog"
+      titleSize="md"
       title={m.restoreData.title(name)}
       lede={m.restoreData.lede}
       closeLabel={m.close}

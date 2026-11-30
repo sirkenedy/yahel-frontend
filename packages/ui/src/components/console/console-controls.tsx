@@ -178,27 +178,66 @@ export const BulkBar = ({ label, count, clearLabel, onClear, children }: BulkBar
 );
 
 /** A button in the selection bar. `danger` for one that removes. */
-export const BulkButton = ({ children, icon, tone, ...props }: Omit<ButtonProps, 'className' | 'children'> & { children: ReactNode; icon?: FlowIconName; tone?: 'danger' }) => (
-  <Button {...props} className="ws-console-bulk__button" data-tone={tone}>
-    {icon ? <FlowIcon name={icon} /> : null}
-    {children}
-  </Button>
-);
+/**
+ * Why a control is off, kept out of the layout: the board draws no line for it. Assistive technology reads it
+ * as the control's description and a pointer sees it as the control's title.
+ */
+function useReason(reason: string | null | undefined, describedBy: string | undefined) {
+  const id = useId();
+  if (!reason) return { props: { 'aria-describedby': describedBy }, text: null };
+  return {
+    props: { 'aria-describedby': describedBy ? `${describedBy} ${id}` : id, title: reason },
+    text: (
+      <span id={id} className="ws-console-hidden">
+        {reason}
+      </span>
+    ),
+  };
+}
+
+export interface BulkButtonProps extends Omit<ButtonProps, 'className' | 'children'> {
+  children: ReactNode;
+  icon?: FlowIconName;
+  tone?: 'danger';
+  /** Why it is off, when it is. */
+  reason?: string | null;
+}
+
+export const BulkButton = ({ children, icon, tone, reason, 'aria-describedby': describedBy, ...props }: BulkButtonProps) => {
+  const why = useReason(reason, describedBy);
+  return (
+    <>
+      <Button {...props} {...why.props} className="ws-console-bulk__button" data-tone={tone}>
+        {icon ? <FlowIcon name={icon} /> : null}
+        {children}
+      </Button>
+      {why.text}
+    </>
+  );
+};
 
 export interface QuickActionProps extends Omit<ButtonProps, 'className' | 'children'> {
   icon: FlowIconName;
   children: ReactNode;
+  /** Why it is off, when it is. The tile keeps its drawn look; the reason is its description and title. */
+  reason?: string | null;
 }
 
 /** One of a record's quick actions: a tile with an icon and a word. */
-export const QuickAction = ({ icon, children, ...props }: QuickActionProps) => (
-  <Button {...props} className="ws-console-quick">
-    <span className="ws-console-quick__icon" aria-hidden="true">
-      <FlowIcon name={icon} />
-    </span>
-    <span>{children}</span>
-  </Button>
-);
+export const QuickAction = ({ icon, children, reason, 'aria-describedby': describedBy, ...props }: QuickActionProps) => {
+  const why = useReason(reason, describedBy);
+  return (
+    <>
+      <Button {...props} {...why.props} className="ws-console-quick">
+        <span className="ws-console-quick__icon" aria-hidden="true">
+          <FlowIcon name={icon} />
+        </span>
+        <span>{children}</span>
+      </Button>
+      {why.text}
+    </>
+  );
+};
 
 export interface ConsoleMenuItem {
   id: string;

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Session } from '@yahel/auth';
 import { BulkBar, BulkButton, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { notify } from '../../toast';
 import { bulkMessages as m } from './messages';
 import type { Person } from './people';
@@ -28,8 +28,6 @@ export interface BulkActionsProps {
  */
 export function BulkActions({ session, tenantId, organisation, selected, everyone, units, onClear }: BulkActionsProps) {
   const queryClient = useQueryClient();
-  const reasonId = useId();
-  const resetId = useId();
   const [confirming, setConfirming] = useState<'suspend' | 'delete' | null>(null);
   const api = session.api.tenants.members;
   const locked = selected.some((person) => lockOf(person, everyone, '') !== null);
@@ -69,20 +67,16 @@ export function BulkActions({ session, tenantId, organisation, selected, everyon
             if (unit) run.mutate({ kind: 'move', unit });
           }}
         />
-        <BulkButton icon="reset" isDisabled aria-describedby={resetId}>
+        <BulkButton icon="reset" isDisabled reason={m.resetLater}>
           {m.resetPasswords}
         </BulkButton>
-        <BulkButton icon="pause-bars" isDisabled={locked || notActive || run.isPending} aria-describedby={locked || notActive ? reasonId : undefined} onPress={() => setConfirming('suspend')}>
+        <BulkButton icon="pause-bars" isDisabled={locked || notActive || run.isPending} reason={reason} onPress={() => setConfirming('suspend')}>
           {m.suspend}
         </BulkButton>
-        <BulkButton icon="trash" tone="danger" isDisabled={locked || run.isPending} aria-describedby={locked ? reasonId : undefined} onPress={() => setConfirming('delete')}>
+        <BulkButton icon="trash" tone="danger" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('delete')}>
           {m.delete}
         </BulkButton>
       </BulkBar>
-      <p className="ws-console-note">
-        <span id={resetId}>{m.resetLater}</span>
-        {reason ? <span id={reasonId}> {reason}</span> : null}
-      </p>
       <ConsoleDialog
         isOpen={!!confirming}
         onOpenChange={(open) => (open || run.isPending ? undefined : setConfirming(null))}

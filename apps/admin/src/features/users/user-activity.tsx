@@ -1,44 +1,46 @@
-import { ConsoleCard, FlowButton, FlowChip, FlowChips, FlowLink, FlowNotice } from '@yahel/ui';
+import { ConsoleCard, ConsoleColumns, FlowChip, FlowChips, FlowLink } from '@yahel/ui';
 import { useState } from 'react';
 import { activityMessages as m } from './messages';
 
 type Filter = keyof typeof m.filters;
 
-/** The Activity tab as designed. No endpoint gives an administrator someone's sign-ins or changes yet, so the lists are empty and say why. */
-export function UserActivity({ name, slot }: { name: string; slot: string }) {
+/** The Activity tab as designed. No endpoint gives an administrator someone's sign-ins or changes yet, so the lists say so where the board puts them. */
+export function UserActivity({ name, organisation, slot }: { name: string; organisation: string; slot: string }) {
   const [filter, setFilter] = useState<Filter>('all');
+  const later = `/u/${slot}/later/alerts`;
   return (
     <div className="user-tab">
-      <FlowNotice tone="info">{m.later}</FlowNotice>
-      <div className="user-tab__columns">
-        <ConsoleCard title={m.recent} icon="clock">
-          <p className="ws-console-muted">{m.range}</p>
-          <FlowChips label={m.show} isLabelHidden value={filter} onChange={setFilter} layout="filter">
-            {(Object.keys(m.filters) as Filter[]).map((key) => (
-              <FlowChip key={key} value={key}>
-                {m.filters[key]}
-              </FlowChip>
-            ))}
-          </FlowChips>
-          <p className="ws-console-muted">{m.none}</p>
-        </ConsoleCard>
-        <ConsoleCard title={m.check} icon="shield">
-          <p className="ws-console-muted">{m.checkBody(name)}</p>
-          <ul className="user-checks">
-            {m.checks.map((check) => (
-              <li key={check}>
-                <span>{check}</span>
-                <FlowButton size="small" isDisabled aria-label={m.viewLabel(check)}>
-                  {m.view}
-                </FlowButton>
-              </li>
-            ))}
-          </ul>
-          <FlowLink href={`/u/${slot}/later/alerts`} variant="link">
-            {m.audit}
-          </FlowLink>
-        </ConsoleCard>
-      </div>
+      <ConsoleColumns
+        start={
+          <ConsoleCard title={m.recent} action={<span className="user-range">{m.range}</span>}>
+            <FlowChips label={m.show} isLabelHidden value={filter} onChange={setFilter} layout="filter">
+              {(Object.keys(m.filters) as Filter[]).map((key) => (
+                <FlowChip key={key} value={key}>
+                  {m.filters[key]}
+                </FlowChip>
+              ))}
+            </FlowChips>
+            <span className="user-empty">{m.none}</span>
+          </ConsoleCard>
+        }
+        end={
+          <ConsoleCard title={m.check} subtitle={m.checkBody(name)} icon="shield-outline">
+            <ul className="user-checks">
+              {m.checks(organisation).map((check) => (
+                <li key={check}>
+                  <span>{check}</span>
+                  <FlowLink href={later} variant="link" aria-label={m.viewLabel(check)}>
+                    {m.view}
+                  </FlowLink>
+                </li>
+              ))}
+            </ul>
+            <FlowLink href={later} variant="link">
+              {m.audit}
+            </FlowLink>
+          </ConsoleCard>
+        }
+      />
     </div>
   );
 }

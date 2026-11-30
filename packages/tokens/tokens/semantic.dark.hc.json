@@ -39,6 +39,7 @@
       "link": "{palette.daylight.indigo-pale}",
       "success": "{palette.daylight.green-night}",
       "danger": "{palette.daylight.red-night-hc}",
+      "danger-on-ink": "{palette.daylight.red-hc}",
       "warning": "{palette.daylight.amber-night}",
       "control-line": "{palette.daylight.mist-mute}"
     }
