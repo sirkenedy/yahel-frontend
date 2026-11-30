@@ -176,12 +176,12 @@ describe('createApiClient', () => {
   });
 
   it.each([
-    ['get', (api: ReturnType<typeof createApiClient>) => api.tenants.get('t-1'), 'GET', '/api/v1/tenants/t-1', { _id: 't-1', slug: 'northwind', displayName: 'Northwind Studio', status: 'pending_setup', primaryDomainId: null }],
-    ['domains.list', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.list('t-1'), 'GET', '/api/v1/tenants/t-1/domains', [{ _id: 'd-1', domain: 'northwind.example', method: 'TXT', status: 'pending', isPrimary: false }]],
-    ['domains.verify', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.verify('t-1', 'd-1'), 'POST', '/api/v1/tenants/t-1/domains/d-1/verify', { domain: { _id: 'd-1' }, verified: true, becamePrimary: true, tenantActivated: true }],
-    ['domains.setPrimary', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.setPrimary('t-1', 'd-1'), 'PATCH', '/api/v1/tenants/t-1/domains/d-1/set-primary', { _id: 'd-1', isPrimary: true }],
-    ['domains.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.remove('t-1', 'd-1'), 'DELETE', '/api/v1/tenants/t-1/domains/d-1', null],
-  ] as const)('tenants.%s sends %s to the workspace as the signed-in person', async (_, call, method, path, data) => {
+    ['get', (api: ReturnType<typeof createApiClient>) => api.tenants.get(), 'GET', '/api/v1/admin/tenants/me', { _id: 't-1', slug: 'northwind', displayName: 'Northwind Studio', status: 'pending_setup', primaryDomainId: null }],
+    ['domains.list', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.list(), 'GET', '/api/v1/admin/domains', [{ _id: 'd-1', domain: 'northwind.example', method: 'TXT', status: 'pending', isPrimary: false }]],
+    ['domains.verify', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.verify('d-1'), 'POST', '/api/v1/admin/domains/d-1/verify', { domain: { _id: 'd-1' }, verified: true, becamePrimary: true, tenantActivated: true }],
+    ['domains.setPrimary', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.setPrimary('d-1'), 'PATCH', '/api/v1/admin/domains/d-1/set-primary', { _id: 'd-1', isPrimary: true }],
+    ['domains.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.remove('d-1'), 'DELETE', '/api/v1/admin/domains/d-1', null],
+  ] as const)('tenants.%s sends %s to the signed-in workspace, named only by the token', async (_, call, method, path, data) => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
 
@@ -198,10 +198,10 @@ describe('createApiClient', () => {
     const fetchMock = vi.fn().mockResolvedValue(json(201, { success: true, data: added }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
 
-    await expect(api.tenants.domains.add('t-1', { domain: 'studio.example', method: 'TXT', autoProvisionMode: 'off' })).resolves.toEqual(added);
+    await expect(api.tenants.domains.add({ domain: 'studio.example', method: 'TXT', autoProvisionMode: 'off' })).resolves.toEqual(added);
 
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(url).toBe('http://api.test/api/v1/tenants/t-1/domains');
+    expect(url).toBe('http://api.test/api/v1/admin/domains');
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body)).toEqual({ domain: 'studio.example', method: 'TXT', autoProvisionMode: 'off' });
   });

@@ -166,18 +166,18 @@ export function createApiClient(options: ApiClientOptions) {
     tenants: {
       /** Whether a domain a business says it owns can still be claimed by a new workspace. Advice: registering decides. */
       checkDomainClaim: (body: Schemas['DomainClaimDto'], signal?: AbortSignal) => request<Schemas['DomainClaimResponseDto']>('POST', '/api/v1/tenants/domain-claims/check', { body, signal }),
-      /** The workspace, for a member of it. */
-      get: (tenantId: string, signal?: AbortSignal) => request<Workspace>('GET', '/api/v1/tenants/{tenantId}', { auth: true, params: { tenantId }, signal }),
-      /** A workspace's domains; an owner or admin only. */
+      /** The workspace of the signed-in organisation context; the backend takes it from the access token. */
+      get: (signal?: AbortSignal) => request<Workspace>('GET', '/api/v1/admin/tenants/me', { auth: true, signal }),
+      /** The signed-in workspace's domains; an owner or admin only. */
       domains: {
-        list: (tenantId: string, signal?: AbortSignal) => request<WorkspaceDomain[]>('GET', '/api/v1/tenants/{tenantId}/domains', { auth: true, params: { tenantId }, signal }),
-        add: (tenantId: string, body: Schemas['AddDomainDto']) => request<AddedDomain>('POST', '/api/v1/tenants/{tenantId}/domains', { auth: true, params: { tenantId }, body }),
+        list: (signal?: AbortSignal) => request<WorkspaceDomain[]>('GET', '/api/v1/admin/domains', { auth: true, signal }),
+        add: (body: Schemas['AddDomainDto']) => request<AddedDomain>('POST', '/api/v1/admin/domains', { auth: true, body }),
         /** Looks the record up in public DNS now. */
-        verify: (tenantId: string, domainId: string) => request<DomainVerified>('POST', '/api/v1/tenants/{tenantId}/domains/{domainId}/verify', { auth: true, params: { tenantId, domainId } }),
+        verify: (domainId: string) => request<DomainVerified>('POST', '/api/v1/admin/domains/{domainId}/verify', { auth: true, params: { domainId } }),
         /** Only a verified domain can be primary. */
-        setPrimary: (tenantId: string, domainId: string) => request<WorkspaceDomain>('PATCH', '/api/v1/tenants/{tenantId}/domains/{domainId}/set-primary', { auth: true, params: { tenantId, domainId } }),
+        setPrimary: (domainId: string) => request<WorkspaceDomain>('PATCH', '/api/v1/admin/domains/{domainId}/set-primary', { auth: true, params: { domainId } }),
         /** The primary domain cannot be removed (`PRIMARY_DOMAIN_LOCKED`). */
-        remove: (tenantId: string, domainId: string) => request<null>('DELETE', '/api/v1/tenants/{tenantId}/domains/{domainId}', { auth: true, params: { tenantId, domainId } }),
+        remove: (domainId: string) => request<null>('DELETE', '/api/v1/admin/domains/{domainId}', { auth: true, params: { domainId } }),
       },
     },
   };

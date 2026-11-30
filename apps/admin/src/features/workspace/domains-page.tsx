@@ -72,7 +72,7 @@ function DomainItem({ session, tenantId, domain, onNotice }: DomainItemProps) {
     void refresh();
   };
   const verify = useMutation({
-    mutationFn: () => session.api.tenants.domains.verify(tenantId, domain._id),
+    mutationFn: () => session.api.tenants.domains.verify(domain._id),
     onMutate: () => setProblem(null),
     onSuccess: () => {
       onNotice({ tone: 'neutral', text: m.verified(domain.domain) });
@@ -81,7 +81,7 @@ function DomainItem({ session, tenantId, domain, onNotice }: DomainItemProps) {
     onError: fail('verify'),
   });
   const primary = useMutation({
-    mutationFn: () => session.api.tenants.domains.setPrimary(tenantId, domain._id),
+    mutationFn: () => session.api.tenants.domains.setPrimary(domain._id),
     onMutate: () => setProblem(null),
     onSuccess: () => {
       onNotice({ tone: 'neutral', text: m.madePrimary(domain.domain) });
@@ -90,7 +90,7 @@ function DomainItem({ session, tenantId, domain, onNotice }: DomainItemProps) {
     onError: fail('primary'),
   });
   const remove = useMutation({
-    mutationFn: () => session.api.tenants.domains.remove(tenantId, domain._id),
+    mutationFn: () => session.api.tenants.domains.remove(domain._id),
     onMutate: () => setProblem(null),
     onSuccess: () => {
       onNotice({ tone: 'neutral', text: m.removed(domain.domain) });
@@ -208,7 +208,7 @@ function AddDomain({ session, tenantId, onNotice }: { session: Session; tenantId
   const [value, setValue] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const add = useMutation({
-    mutationFn: (domain: string) => session.api.tenants.domains.add(tenantId, { domain, method: 'TXT', autoProvisionMode: 'off' }),
+    mutationFn: (domain: string) => session.api.tenants.domains.add({ domain, method: 'TXT', autoProvisionMode: 'off' }),
     onSuccess: (added) => {
       setValue('');
       onNotice({ tone: 'neutral', text: m.added(added.domain.domain) });

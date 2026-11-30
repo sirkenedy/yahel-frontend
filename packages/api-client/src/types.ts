@@ -93,7 +93,7 @@ export interface AuthContext {
 }
 
 /**
- * `GET /tenants/{tenantId}`: the workspace, as the backend's lean document (`Tenant` schema). Only what the
+ * `GET /admin/tenants/me`: the signed-in workspace, as the backend's lean document (`Tenant` schema). Only what the
  * interface reads is typed.
  */
 export interface Workspace {
@@ -108,7 +108,7 @@ export interface Workspace {
 export type DomainStatus = 'pending' | 'verified' | 'failed' | 'revoked' | 'reverification_required' | 'suspended' | 'released';
 
 /**
- * One of a workspace's domains, as `GET /tenants/{tenantId}/domains` lists it (the `VerifiedDomain` schema).
+ * One of a workspace's domains, as `GET /admin/domains` lists it (the `VerifiedDomain` schema).
  * While the domain is `pending` or `reverification_required`, the list also carries the TXT record's value as
  * `verificationToken`; other rows omit it. A CNAME's alias and target are listed.
  */
@@ -133,7 +133,7 @@ export interface DomainVerificationRecord {
   ttlSeconds: number;
 }
 
-/** `POST /tenants/{tenantId}/domains`: the new domain and, once only, the record to publish. */
+/** `POST /admin/domains`: the new domain and, once only, the record to publish. */
 export interface AddedDomain {
   domain: WorkspaceDomain;
   verificationToken: string;

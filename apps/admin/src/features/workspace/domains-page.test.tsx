@@ -65,7 +65,7 @@ describe('DomainsPage', () => {
     await user.click(within(await itemFor('northwind.example')).getByRole('button', { name: m.verify }));
 
     expect(await screen.findByText(m.verified('northwind.example'))).toBeInTheDocument();
-    expect(api.tenants.domains.verify).toHaveBeenCalledWith('t-1', 'd-1');
+    expect(api.tenants.domains.verify).toHaveBeenCalledWith('d-1');
     expect(await screen.findByText(m.status.verified)).toBeInTheDocument();
   });
 
@@ -111,7 +111,7 @@ describe('DomainsPage', () => {
     add({ _id: 'd-3', domain: 'new.example', method: 'TXT', status: 'pending', isPrimary: false, verificationToken: 'worksync-site-verification=tok' });
     await user.click(screen.getByRole('button', { name: m.add }));
 
-    expect(api.tenants.domains.add).toHaveBeenCalledWith('t-1', { domain: 'new.example', method: 'TXT', autoProvisionMode: 'off' });
+    expect(api.tenants.domains.add).toHaveBeenCalledWith({ domain: 'new.example', method: 'TXT', autoProvisionMode: 'off' });
     expect(await within(await itemFor('new.example')).findByText('worksync-site-verification=tok')).toBeInTheDocument();
   });
 
@@ -123,6 +123,6 @@ describe('DomainsPage', () => {
     expect(api.tenants.domains.remove).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: m.remove }));
 
-    expect(api.tenants.domains.remove).toHaveBeenCalledWith('t-1', 'd-1');
+    expect(api.tenants.domains.remove).toHaveBeenCalledWith('d-1');
   });
 });
