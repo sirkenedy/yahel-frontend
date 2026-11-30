@@ -47,24 +47,19 @@
         ],
         "type": "object"
       },
-      "AddMemberDto": {
+      "AddMembersDto": {
         "properties": {
-          "ref": {
-            "description": "ObjectId of the user or group to add",
-            "type": "string"
-          },
-          "type": {
-            "description": "Kind of subject to add to the audience",
-            "enum": [
-              "user",
-              "group"
-            ],
-            "type": "string"
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MemberEmailDto"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "required": [
-          "type",
-          "ref"
+          "members"
         ],
         "type": "object"
       },
@@ -488,31 +483,6 @@
         },
         "required": [
           "name"
-        ],
-        "type": "object"
-      },
-      "CreateTenantDto": {
-        "properties": {
-          "country": {
-            "$ref": "#/components/schemas/CountryDto"
-          },
-          "displayName": {
-            "example": "Acme Corporation",
-            "type": "string"
-          },
-          "employeeCount": {
-            "example": 250,
-            "type": "number"
-          },
-          "slug": {
-            "description": "URL-safe unique identifier, 3–50 lowercase chars",
-            "example": "acme-corp",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug",
-          "displayName"
         ],
         "type": "object"
       },
@@ -956,6 +926,18 @@
         },
         "required": [
           "slot"
+        ],
+        "type": "object"
+      },
+      "MemberEmailDto": {
+        "properties": {
+          "email": {
+            "example": "alice@acme.com",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
         ],
         "type": "object"
       },
@@ -1465,8 +1447,8 @@
               "group.deleted",
               "target_audience.created",
               "target_audience.deleted",
-              "target_audience.member_added",
-              "target_audience.member_removed"
+              "target_audience.members_added",
+              "target_audience.members_removed"
             ],
             "type": "string"
           },
@@ -1900,6 +1882,22 @@
         ],
         "type": "object"
       },
+      "RemoveMembersDto": {
+        "properties": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MemberEmailDto"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "members"
+        ],
+        "type": "object"
+      },
       "ResendVerificationDto": {
         "properties": {
           "email": {
@@ -1981,8 +1979,8 @@
               "group.deleted",
               "target_audience.created",
               "target_audience.deleted",
-              "target_audience.member_added",
-              "target_audience.member_removed"
+              "target_audience.members_added",
+              "target_audience.members_removed"
             ],
             "type": "string"
           },
@@ -2527,6 +2525,1722 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/admin/domains": {
+      "get": {
+        "operationId": "AdminDomainsController_listDomains",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DomainListItemDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all domains for the tenant; pending rows include the TXT verificationToken",
+        "tags": [
+          "Domains"
+        ]
+      },
+      "post": {
+        "operationId": "AdminDomainsController_addDomain",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddDomainDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a domain and initiate verification",
+        "tags": [
+          "Domains"
+        ]
+      }
+    },
+    "/api/v1/admin/domains/{domainId}": {
+      "delete": {
+        "operationId": "AdminDomainsController_removeDomain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domainId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a domain (blocked if it is the primary domain)",
+        "tags": [
+          "Domains"
+        ]
+      }
+    },
+    "/api/v1/admin/domains/{domainId}/set-primary": {
+      "patch": {
+        "operationId": "AdminDomainsController_setPrimaryDomain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domainId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set a verified domain as the primary domain",
+        "tags": [
+          "Domains"
+        ]
+      }
+    },
+    "/api/v1/admin/domains/{domainId}/verify": {
+      "post": {
+        "operationId": "AdminDomainsController_verifyDomain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "domainId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trigger a live DNS verification check for a tenant domain",
+        "tags": [
+          "Domains"
+        ]
+      }
+    },
+    "/api/v1/admin/groups": {
+      "get": {
+        "operationId": "AdminGroupsController_findAll",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on name or email local-part",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated",
+            "in": "query",
+            "name": "labels",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "mailing",
+                  "security"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "accessType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "public",
+                "team",
+                "announcement_only",
+                "restricted",
+                "custom"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GroupResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List groups for the tenant (paginated)",
+        "tags": [
+          "Groups"
+        ]
+      },
+      "post": {
+        "operationId": "AdminGroupsController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGroupDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a group — creator becomes the implicit owner",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/email-availability": {
+      "get": {
+        "operationId": "AdminGroupsController_checkEmailAvailability",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "local",
+            "required": true,
+            "schema": {
+              "example": "engineering",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": true,
+            "schema": {
+              "example": "afscl.org",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailAvailabilityResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check whether a group email is available for this tenant",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}": {
+      "delete": {
+        "operationId": "AdminGroupsController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete the group",
+        "tags": [
+          "Groups"
+        ]
+      },
+      "get": {
+        "operationId": "AdminGroupsController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single group",
+        "tags": [
+          "Groups"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminGroupsController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update group name, description or labels",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}/access-settings": {
+      "patch": {
+        "operationId": "AdminGroupsController_updateAccessSettings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAccessSettingsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the access-settings matrix + join policy + external toggles; server detects the access type",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/members": {
+      "get": {
+        "operationId": "AdminMembersController_listMembers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort direction (default DESC)",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by member role",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "OWNER",
+                "ADMIN",
+                "MEMBER",
+                "GUEST"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to all except removed",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "invited",
+                "suspended",
+                "removed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by member type",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "internal",
+                "guest"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date — ISO 8601, e.g. 2024-01-01",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date — ISO 8601, e.g. 2024-12-31",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all members of the caller’s tenant",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/bulk-invite": {
+      "post": {
+        "operationId": "AuthAdminMembersController_bulkInviteMembers",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkInviteMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Invite up to 50 members in a single request (rejects all if seat limit would be exceeded)",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/invite": {
+      "post": {
+        "operationId": "AuthAdminMembersController_inviteMember",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteMemberDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Invite a single member by email",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}": {
+      "delete": {
+        "operationId": "AdminMembersController_removeMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a member from the tenant (soft delete — owner cannot be removed)",
+        "tags": [
+          "Members"
+        ]
+      },
+      "get": {
+        "operationId": "AdminMembersController_getMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single member",
+        "tags": [
+          "Members"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminMembersController_updateMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a member role, OU, department, or job title",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/invite": {
+      "delete": {
+        "operationId": "AuthAdminMembersController_cancelInvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a pending invitation",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/ou": {
+      "patch": {
+        "operationId": "AdminMembersController_changeMemberOu",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMemberOuDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move a member into a different organizational unit",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/reactivate": {
+      "post": {
+        "operationId": "AdminMembersController_reactivateMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reactivate a suspended member",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/resend-invite": {
+      "post": {
+        "operationId": "AuthAdminMembersController_resendInvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Re-send the invitation email for a pending member",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/suspend": {
+      "post": {
+        "operationId": "AdminMembersController_suspendMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suspend an active member",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/broadcasts": {
+      "post": {
+        "operationId": "AdminNotificationsController_sendBroadcast",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendBroadcastDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Broadcast a notification to recipients within the caller’s tenant",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/admin/notifications/broadcasts/{broadcastId}/cancel": {
+      "post": {
+        "operationId": "AdminNotificationsController_cancelBroadcast",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "broadcastId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a broadcast owned by the caller’s tenant",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/admin/organizational-units": {
+      "get": {
+        "operationId": "AdminOrganizationalUnitsController_listOus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OuResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all OUs for the tenant",
+        "tags": [
+          "Organizational Units"
+        ]
+      },
+      "post": {
+        "operationId": "AdminOrganizationalUnitsController_createOu",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOuDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OuResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an OU",
+        "tags": [
+          "Organizational Units"
+        ]
+      }
+    },
+    "/api/v1/admin/organizational-units/{ouId}": {
+      "delete": {
+        "operationId": "AdminOrganizationalUnitsController_deleteOu",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ouId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an OU — members moved to parent, blocked if child OUs exist or if root/guest",
+        "tags": [
+          "Organizational Units"
+        ]
+      },
+      "get": {
+        "operationId": "AdminOrganizationalUnitsController_getOu",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ouId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OuResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single OU",
+        "tags": [
+          "Organizational Units"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminOrganizationalUnitsController_updateOu",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ouId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOuDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OuResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update OU name, description or policies (blocked on the Workspace Guests OU)",
+        "tags": [
+          "Organizational Units"
+        ]
+      }
+    },
+    "/api/v1/admin/organizational-units/{ouId}/move": {
+      "patch": {
+        "operationId": "AdminOrganizationalUnitsController_moveOu",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ouId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveOuDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OuResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move an OU under a new parent — cascades the subtree path rewrite",
+        "tags": [
+          "Organizational Units"
+        ]
+      }
+    },
+    "/api/v1/admin/target-audiences": {
+      "get": {
+        "operationId": "AdminTargetAudiencesController_findAll",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort direction (default DESC)",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on audience name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter to only the default audience (or only non-default audiences)",
+            "in": "query",
+            "name": "isDefault",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Pagination mode — page (default) or cursor",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor returned by a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TargetAudienceResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List target audiences for the tenant",
+        "tags": [
+          "Target Audiences"
+        ]
+      },
+      "post": {
+        "operationId": "AdminTargetAudiencesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTargetAudienceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetAudienceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new target audience",
+        "tags": [
+          "Target Audiences"
+        ]
+      }
+    },
+    "/api/v1/admin/target-audiences/name-availability": {
+      "get": {
+        "operationId": "AdminTargetAudiencesController_checkNameAvailability",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "example": "Team managers",
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NameAvailabilityResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check whether a target audience name is available for this tenant",
+        "tags": [
+          "Target Audiences"
+        ]
+      }
+    },
+    "/api/v1/admin/target-audiences/{audienceId}": {
+      "delete": {
+        "operationId": "AdminTargetAudiencesController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audienceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a target audience",
+        "tags": [
+          "Target Audiences"
+        ]
+      },
+      "get": {
+        "operationId": "AdminTargetAudiencesController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audienceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetAudienceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single target audience",
+        "tags": [
+          "Target Audiences"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminTargetAudiencesController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audienceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTargetAudienceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetAudienceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update target audience name or description",
+        "tags": [
+          "Target Audiences"
+        ]
+      }
+    },
+    "/api/v1/admin/target-audiences/{audienceId}/members": {
+      "get": {
+        "operationId": "AdminTargetAudiencesController_findAllMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audienceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort direction (default DESC)",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on member email or display name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pagination mode — page (default) or cursor",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor returned by a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List members of the target audience (expanded via userset walk)",
+        "tags": [
+          "Target Audiences"
+        ]
+      },
+      "post": {
+        "operationId": "AdminTargetAudiencesController_addMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audienceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a batch of user and/or group members to the target audience",
+        "tags": [
+          "Target Audiences"
+        ]
+      }
+    },
+    "/api/v1/admin/target-audiences/{audienceId}/members/bulk-remove": {
+      "post": {
+        "operationId": "AdminTargetAudiencesController_removeMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audienceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a batch of members from the target audience",
+        "tags": [
+          "Target Audiences"
+        ]
+      }
+    },
+    "/api/v1/admin/tenants/me": {
+      "delete": {
+        "operationId": "AdminTenantsController_deleteTenant",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete the caller’s tenant (owner only)",
+        "tags": [
+          "Tenants"
+        ]
+      },
+      "get": {
+        "operationId": "AdminTenantsController_getTenant",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the caller’s tenant",
+        "tags": [
+          "Tenants"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminTenantsController_updateTenant",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update tenant settings or branding",
+        "tags": [
+          "Tenants"
+        ]
+      }
+    },
     "/api/v1/auth/accept-invite": {
       "post": {
         "operationId": "AuthController_acceptInvite",
@@ -4252,65 +5966,6 @@
         ]
       }
     },
-    "/api/v1/notifications/broadcasts": {
-      "post": {
-        "operationId": "NotificationsController_sendBroadcast",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendBroadcastDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Broadcast a notification to recipients within the caller’s tenant",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
-    "/api/v1/notifications/broadcasts/{broadcastId}/cancel": {
-      "post": {
-        "operationId": "NotificationsController_cancelBroadcast",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "broadcastId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cancel a broadcast owned by the caller’s tenant",
-        "tags": [
-          "Notifications"
-        ]
-      }
-    },
     "/api/v1/notifications/preferences": {
       "get": {
         "operationId": "NotificationsController_getGlobalPrefs",
@@ -4811,8 +6466,8 @@
                 "group.deleted",
                 "target_audience.created",
                 "target_audience.deleted",
-                "target_audience.member_added",
-                "target_audience.member_removed"
+                "target_audience.members_added",
+                "target_audience.members_removed"
               ],
               "type": "string"
             }
@@ -5037,36 +6692,6 @@
         ]
       }
     },
-    "/api/v1/tenants": {
-      "post": {
-        "operationId": "TenantsController_createTenant",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateTenantDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a new tenant (any authenticated user)",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
     "/api/v1/tenants/domain-claims/check": {
       "post": {
         "operationId": "TenantsController_checkDomainClaim",
@@ -5096,1754 +6721,6 @@
         "summary": "Whether a business domain can still be claimed by a new workspace",
         "tags": [
           "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}": {
-      "delete": {
-        "operationId": "TenantsController_deleteTenant",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Soft-delete tenant (org owner or super-admin)",
-        "tags": [
-          "Tenants"
-        ]
-      },
-      "get": {
-        "operationId": "TenantsController_getTenant",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get tenant details",
-        "tags": [
-          "Tenants"
-        ]
-      },
-      "patch": {
-        "operationId": "TenantsController_updateTenant",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateTenantDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Update tenant settings or branding (org admin)",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/domains": {
-      "get": {
-        "operationId": "TenantsController_listDomains",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/DomainListItemDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List all domains for the tenant; pending rows include the TXT verificationToken",
-        "tags": [
-          "Tenants"
-        ]
-      },
-      "post": {
-        "operationId": "TenantsController_addDomain",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddDomainDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Add a domain and initiate verification",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/domains/{domainId}": {
-      "delete": {
-        "operationId": "TenantsController_removeDomain",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "domainId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Remove a domain (blocked if it is the primary domain)",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/domains/{domainId}/set-primary": {
-      "patch": {
-        "operationId": "TenantsController_setPrimaryDomain",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "domainId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Set a verified domain as the primary domain",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/domains/{domainId}/verify": {
-      "post": {
-        "operationId": "TenantsController_verifyDomain",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "domainId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Trigger a live DNS verification check for a tenant domain",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/groups": {
-      "get": {
-        "operationId": "GroupsController_findAll",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "order",
-            "required": false,
-            "schema": {
-              "enum": [
-                "ASC",
-                "DESC"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Partial match on name or email local-part",
-            "in": "query",
-            "name": "search",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Comma-separated",
-            "in": "query",
-            "name": "labels",
-            "required": false,
-            "schema": {
-              "items": {
-                "enum": [
-                  "mailing",
-                  "security"
-                ],
-                "type": "string"
-              },
-              "type": "array"
-            }
-          },
-          {
-            "in": "query",
-            "name": "accessType",
-            "required": false,
-            "schema": {
-              "enum": [
-                "public",
-                "team",
-                "announcement_only",
-                "restricted",
-                "custom"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Defaults to page",
-            "in": "query",
-            "name": "paginationMode",
-            "required": false,
-            "schema": {
-              "enum": [
-                "page",
-                "cursor"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Opaque cursor from a previous cursor-mode response",
-            "in": "query",
-            "name": "cursor",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/GroupResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List groups for the tenant (paginated)",
-        "tags": [
-          "Groups"
-        ]
-      },
-      "post": {
-        "operationId": "GroupsController_create",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateGroupDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GroupResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a group — creator becomes the implicit owner",
-        "tags": [
-          "Groups"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/groups/email-availability": {
-      "get": {
-        "operationId": "GroupsController_checkEmailAvailability",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "local",
-            "required": true,
-            "schema": {
-              "example": "engineering",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "domain",
-            "required": true,
-            "schema": {
-              "example": "afscl.org",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EmailAvailabilityResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Check whether a group email is available for this tenant",
-        "tags": [
-          "Groups"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/groups/{groupId}": {
-      "delete": {
-        "operationId": "GroupsController_delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "groupId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Delete the group",
-        "tags": [
-          "Groups"
-        ]
-      },
-      "get": {
-        "operationId": "GroupsController_findOne",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "groupId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GroupResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get a single group",
-        "tags": [
-          "Groups"
-        ]
-      },
-      "patch": {
-        "operationId": "GroupsController_update",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "groupId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateGroupDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GroupResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Update group name, description or labels",
-        "tags": [
-          "Groups"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/groups/{groupId}/access-settings": {
-      "patch": {
-        "operationId": "GroupsController_updateAccessSettings",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "groupId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateAccessSettingsDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GroupResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Replace the access-settings matrix + join policy + external toggles; server detects the access type",
-        "tags": [
-          "Groups"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members": {
-      "get": {
-        "operationId": "TenantsController_listMembers",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "description": "Sort direction (default DESC)",
-            "in": "query",
-            "name": "order",
-            "required": false,
-            "schema": {
-              "enum": [
-                "ASC",
-                "DESC"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by member role",
-            "in": "query",
-            "name": "role",
-            "required": false,
-            "schema": {
-              "enum": [
-                "OWNER",
-                "ADMIN",
-                "MEMBER",
-                "GUEST"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Defaults to all except removed",
-            "in": "query",
-            "name": "status",
-            "required": false,
-            "schema": {
-              "enum": [
-                "active",
-                "invited",
-                "suspended",
-                "removed"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by member type",
-            "in": "query",
-            "name": "type",
-            "required": false,
-            "schema": {
-              "enum": [
-                "internal",
-                "guest"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Start date — ISO 8601, e.g. 2024-01-01",
-            "in": "query",
-            "name": "from",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "End date — ISO 8601, e.g. 2024-12-31",
-            "in": "query",
-            "name": "to",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List all members of the tenant (org admin)",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members/bulk-invite": {
-      "post": {
-        "operationId": "AuthTenantMembersController_bulkInviteMembers",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkInviteMembersDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Invite up to 50 members in a single request (rejects all if seat limit would be exceeded)",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members/invite": {
-      "post": {
-        "operationId": "AuthTenantMembersController_inviteMember",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InviteMemberDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Invite a single member by email",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members/{memberId}": {
-      "delete": {
-        "operationId": "TenantsController_removeMember",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "memberId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Remove a member from the tenant (soft delete — owner cannot be removed)",
-        "tags": [
-          "Tenants"
-        ]
-      },
-      "get": {
-        "operationId": "TenantsController_getMember",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "memberId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get a single member",
-        "tags": [
-          "Tenants"
-        ]
-      },
-      "patch": {
-        "operationId": "TenantsController_updateMember",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "memberId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateMemberDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Update a member role, OU, department, or job title",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members/{memberId}/invite": {
-      "delete": {
-        "operationId": "AuthTenantMembersController_cancelInvite",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "memberId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Cancel a pending invitation",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members/{memberId}/ou": {
-      "patch": {
-        "operationId": "TenantsController_changeMemberOu",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "memberId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeMemberOuDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Move a member into a different organizational unit",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members/{memberId}/reactivate": {
-      "post": {
-        "operationId": "TenantsController_reactivateMember",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "memberId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Reactivate a suspended member",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members/{memberId}/resend-invite": {
-      "post": {
-        "operationId": "AuthTenantMembersController_resendInvite",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "memberId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Re-send the invitation email for a pending member",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/members/{memberId}/suspend": {
-      "post": {
-        "operationId": "TenantsController_suspendMember",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "memberId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Suspend an active member",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/ous": {
-      "get": {
-        "operationId": "TenantsController_listOus",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/OuResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List all OUs for the tenant",
-        "tags": [
-          "Tenants"
-        ]
-      },
-      "post": {
-        "operationId": "TenantsController_createOu",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateOuDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OuResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create an OU",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/ous/{ouId}": {
-      "delete": {
-        "operationId": "TenantsController_deleteOu",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "ouId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Delete an OU — members moved to parent, blocked if child OUs exist or if root/guest",
-        "tags": [
-          "Tenants"
-        ]
-      },
-      "get": {
-        "operationId": "TenantsController_getOu",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "ouId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OuResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get a single OU",
-        "tags": [
-          "Tenants"
-        ]
-      },
-      "patch": {
-        "operationId": "TenantsController_updateOu",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "ouId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateOuDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OuResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Update OU name, description or policies (blocked on the Workspace Guests OU)",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/ous/{ouId}/move": {
-      "patch": {
-        "operationId": "TenantsController_moveOu",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "ouId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MoveOuDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OuResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Move an OU under a new parent — cascades the subtree path rewrite",
-        "tags": [
-          "Tenants"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/target-audiences": {
-      "get": {
-        "operationId": "TargetAudiencesController_findAll",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "description": "Sort direction (default DESC)",
-            "in": "query",
-            "name": "order",
-            "required": false,
-            "schema": {
-              "enum": [
-                "ASC",
-                "DESC"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Partial match on audience name",
-            "in": "query",
-            "name": "search",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter to only the default audience (or only non-default audiences)",
-            "in": "query",
-            "name": "isDefault",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Pagination mode — page (default) or cursor",
-            "in": "query",
-            "name": "paginationMode",
-            "required": false,
-            "schema": {
-              "enum": [
-                "page",
-                "cursor"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Opaque cursor returned by a previous cursor-mode response",
-            "in": "query",
-            "name": "cursor",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/TargetAudienceResponseDto"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List target audiences for the tenant",
-        "tags": [
-          "Target Audiences"
-        ]
-      },
-      "post": {
-        "operationId": "TargetAudiencesController_create",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateTargetAudienceDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TargetAudienceResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a new target audience",
-        "tags": [
-          "Target Audiences"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/target-audiences/name-availability": {
-      "get": {
-        "operationId": "TargetAudiencesController_checkNameAvailability",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "name",
-            "required": true,
-            "schema": {
-              "example": "Team managers",
-              "maxLength": 40,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NameAvailabilityResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Check whether a target audience name is available for this tenant",
-        "tags": [
-          "Target Audiences"
-        ]
-      }
-    },
-    "/api/v1/tenants/{tenantId}/target-audiences/{audienceId}": {
-      "delete": {
-        "operationId": "TargetAudiencesController_remove",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "audienceId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Delete a target audience",
-        "tags": [
-          "Target Audiences"
-        ]
-      },
-      "get": {
-        "operationId": "TargetAudiencesController_findOne",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "audienceId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TargetAudienceResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get a single target audience",
-        "tags": [
-          "Target Audiences"
-        ]
-      },
-      "patch": {
-        "operationId": "TargetAudiencesController_update",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "tenantId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "audienceId",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateTargetAudienceDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TargetAudienceResponseDto"
-                }
-              }
-            },
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Update target audience name or description",
-        "tags": [
-          "Target Audiences"
         ]
       }
     }

@@ -4,6 +4,497 @@
  */
 
 export interface paths {
+    "/api/v1/admin/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all domains for the tenant; pending rows include the TXT verificationToken */
+        get: operations["AdminDomainsController_listDomains"];
+        put?: never;
+        /** Add a domain and initiate verification */
+        post: operations["AdminDomainsController_addDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/domains/{domainId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a domain (blocked if it is the primary domain) */
+        delete: operations["AdminDomainsController_removeDomain"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/domains/{domainId}/set-primary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set a verified domain as the primary domain */
+        patch: operations["AdminDomainsController_setPrimaryDomain"];
+        trace?: never;
+    };
+    "/api/v1/admin/domains/{domainId}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trigger a live DNS verification check for a tenant domain */
+        post: operations["AdminDomainsController_verifyDomain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List groups for the tenant (paginated) */
+        get: operations["AdminGroupsController_findAll"];
+        put?: never;
+        /** Create a group — creator becomes the implicit owner */
+        post: operations["AdminGroupsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/email-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check whether a group email is available for this tenant */
+        get: operations["AdminGroupsController_checkEmailAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single group */
+        get: operations["AdminGroupsController_findOne"];
+        put?: never;
+        post?: never;
+        /** Delete the group */
+        delete: operations["AdminGroupsController_delete"];
+        options?: never;
+        head?: never;
+        /** Update group name, description or labels */
+        patch: operations["AdminGroupsController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}/access-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Replace the access-settings matrix + join policy + external toggles; server detects the access type */
+        patch: operations["AdminGroupsController_updateAccessSettings"];
+        trace?: never;
+    };
+    "/api/v1/admin/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all members of the caller’s tenant */
+        get: operations["AdminMembersController_listMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/bulk-invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite up to 50 members in a single request (rejects all if seat limit would be exceeded) */
+        post: operations["AuthAdminMembersController_bulkInviteMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a single member by email */
+        post: operations["AuthAdminMembersController_inviteMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single member */
+        get: operations["AdminMembersController_getMember"];
+        put?: never;
+        post?: never;
+        /** Remove a member from the tenant (soft delete — owner cannot be removed) */
+        delete: operations["AdminMembersController_removeMember"];
+        options?: never;
+        head?: never;
+        /** Update a member role, OU, department, or job title */
+        patch: operations["AdminMembersController_updateMember"];
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a pending invitation */
+        delete: operations["AuthAdminMembersController_cancelInvite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/ou": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move a member into a different organizational unit */
+        patch: operations["AdminMembersController_changeMemberOu"];
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate a suspended member */
+        post: operations["AdminMembersController_reactivateMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/resend-invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-send the invitation email for a pending member */
+        post: operations["AuthAdminMembersController_resendInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suspend an active member */
+        post: operations["AdminMembersController_suspendMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/broadcasts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Broadcast a notification to recipients within the caller’s tenant */
+        post: operations["AdminNotificationsController_sendBroadcast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/notifications/broadcasts/{broadcastId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a broadcast owned by the caller’s tenant */
+        post: operations["AdminNotificationsController_cancelBroadcast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizational-units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all OUs for the tenant */
+        get: operations["AdminOrganizationalUnitsController_listOus"];
+        put?: never;
+        /** Create an OU */
+        post: operations["AdminOrganizationalUnitsController_createOu"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizational-units/{ouId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single OU */
+        get: operations["AdminOrganizationalUnitsController_getOu"];
+        put?: never;
+        post?: never;
+        /** Delete an OU — members moved to parent, blocked if child OUs exist or if root/guest */
+        delete: operations["AdminOrganizationalUnitsController_deleteOu"];
+        options?: never;
+        head?: never;
+        /** Update OU name, description or policies (blocked on the Workspace Guests OU) */
+        patch: operations["AdminOrganizationalUnitsController_updateOu"];
+        trace?: never;
+    };
+    "/api/v1/admin/organizational-units/{ouId}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move an OU under a new parent — cascades the subtree path rewrite */
+        patch: operations["AdminOrganizationalUnitsController_moveOu"];
+        trace?: never;
+    };
+    "/api/v1/admin/target-audiences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List target audiences for the tenant */
+        get: operations["AdminTargetAudiencesController_findAll"];
+        put?: never;
+        /** Create a new target audience */
+        post: operations["AdminTargetAudiencesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/target-audiences/name-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check whether a target audience name is available for this tenant */
+        get: operations["AdminTargetAudiencesController_checkNameAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/target-audiences/{audienceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single target audience */
+        get: operations["AdminTargetAudiencesController_findOne"];
+        put?: never;
+        post?: never;
+        /** Delete a target audience */
+        delete: operations["AdminTargetAudiencesController_remove"];
+        options?: never;
+        head?: never;
+        /** Update target audience name or description */
+        patch: operations["AdminTargetAudiencesController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/target-audiences/{audienceId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List members of the target audience (expanded via userset walk) */
+        get: operations["AdminTargetAudiencesController_findAllMembers"];
+        put?: never;
+        /** Add a batch of user and/or group members to the target audience */
+        post: operations["AdminTargetAudiencesController_addMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/target-audiences/{audienceId}/members/bulk-remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove a batch of members from the target audience */
+        post: operations["AdminTargetAudiencesController_removeMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tenants/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the caller’s tenant */
+        get: operations["AdminTenantsController_getTenant"];
+        put?: never;
+        post?: never;
+        /** Soft-delete the caller’s tenant (owner only) */
+        delete: operations["AdminTenantsController_deleteTenant"];
+        options?: never;
+        head?: never;
+        /** Update tenant settings or branding */
+        patch: operations["AdminTenantsController_updateTenant"];
+        trace?: never;
+    };
     "/api/v1/auth/accept-invite": {
         parameters: {
             query?: never;
@@ -926,40 +1417,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/notifications/broadcasts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Broadcast a notification to recipients within the caller’s tenant */
-        post: operations["NotificationsController_sendBroadcast"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/notifications/broadcasts/{broadcastId}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel a broadcast owned by the caller’s tenant */
-        post: operations["NotificationsController_cancelBroadcast"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/notifications/preferences": {
         parameters: {
             query?: never;
@@ -1202,23 +1659,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tenants": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create a new tenant (any authenticated user) */
-        post: operations["TenantsController_createTenant"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/tenants/domain-claims/check": {
         parameters: {
             query?: never;
@@ -1234,428 +1674,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get tenant details */
-        get: operations["TenantsController_getTenant"];
-        put?: never;
-        post?: never;
-        /** Soft-delete tenant (org owner or super-admin) */
-        delete: operations["TenantsController_deleteTenant"];
-        options?: never;
-        head?: never;
-        /** Update tenant settings or branding (org admin) */
-        patch: operations["TenantsController_updateTenant"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/domains": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all domains for the tenant; pending rows include the TXT verificationToken */
-        get: operations["TenantsController_listDomains"];
-        put?: never;
-        /** Add a domain and initiate verification */
-        post: operations["TenantsController_addDomain"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/domains/{domainId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a domain (blocked if it is the primary domain) */
-        delete: operations["TenantsController_removeDomain"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/domains/{domainId}/set-primary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Set a verified domain as the primary domain */
-        patch: operations["TenantsController_setPrimaryDomain"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/domains/{domainId}/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Trigger a live DNS verification check for a tenant domain */
-        post: operations["TenantsController_verifyDomain"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/groups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List groups for the tenant (paginated) */
-        get: operations["GroupsController_findAll"];
-        put?: never;
-        /** Create a group — creator becomes the implicit owner */
-        post: operations["GroupsController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/groups/email-availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Check whether a group email is available for this tenant */
-        get: operations["GroupsController_checkEmailAvailability"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/groups/{groupId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a single group */
-        get: operations["GroupsController_findOne"];
-        put?: never;
-        post?: never;
-        /** Delete the group */
-        delete: operations["GroupsController_delete"];
-        options?: never;
-        head?: never;
-        /** Update group name, description or labels */
-        patch: operations["GroupsController_update"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/groups/{groupId}/access-settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Replace the access-settings matrix + join policy + external toggles; server detects the access type */
-        patch: operations["GroupsController_updateAccessSettings"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all members of the tenant (org admin) */
-        get: operations["TenantsController_listMembers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members/bulk-invite": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Invite up to 50 members in a single request (rejects all if seat limit would be exceeded) */
-        post: operations["AuthTenantMembersController_bulkInviteMembers"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members/invite": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Invite a single member by email */
-        post: operations["AuthTenantMembersController_inviteMember"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members/{memberId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a single member */
-        get: operations["TenantsController_getMember"];
-        put?: never;
-        post?: never;
-        /** Remove a member from the tenant (soft delete — owner cannot be removed) */
-        delete: operations["TenantsController_removeMember"];
-        options?: never;
-        head?: never;
-        /** Update a member role, OU, department, or job title */
-        patch: operations["TenantsController_updateMember"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members/{memberId}/invite": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Cancel a pending invitation */
-        delete: operations["AuthTenantMembersController_cancelInvite"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members/{memberId}/ou": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Move a member into a different organizational unit */
-        patch: operations["TenantsController_changeMemberOu"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members/{memberId}/reactivate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reactivate a suspended member */
-        post: operations["TenantsController_reactivateMember"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members/{memberId}/resend-invite": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Re-send the invitation email for a pending member */
-        post: operations["AuthTenantMembersController_resendInvite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/members/{memberId}/suspend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Suspend an active member */
-        post: operations["TenantsController_suspendMember"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/ous": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all OUs for the tenant */
-        get: operations["TenantsController_listOus"];
-        put?: never;
-        /** Create an OU */
-        post: operations["TenantsController_createOu"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/ous/{ouId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a single OU */
-        get: operations["TenantsController_getOu"];
-        put?: never;
-        post?: never;
-        /** Delete an OU — members moved to parent, blocked if child OUs exist or if root/guest */
-        delete: operations["TenantsController_deleteOu"];
-        options?: never;
-        head?: never;
-        /** Update OU name, description or policies (blocked on the Workspace Guests OU) */
-        patch: operations["TenantsController_updateOu"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/ous/{ouId}/move": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Move an OU under a new parent — cascades the subtree path rewrite */
-        patch: operations["TenantsController_moveOu"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/target-audiences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List target audiences for the tenant */
-        get: operations["TargetAudiencesController_findAll"];
-        put?: never;
-        /** Create a new target audience */
-        post: operations["TargetAudiencesController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/target-audiences/name-availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Check whether a target audience name is available for this tenant */
-        get: operations["TargetAudiencesController_checkNameAvailability"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/target-audiences/{audienceId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a single target audience */
-        get: operations["TargetAudiencesController_findOne"];
-        put?: never;
-        post?: never;
-        /** Delete a target audience */
-        delete: operations["TargetAudiencesController_remove"];
-        options?: never;
-        head?: never;
-        /** Update target audience name or description */
-        patch: operations["TargetAudiencesController_update"];
         trace?: never;
     };
 }
@@ -1685,14 +1703,8 @@ export interface components {
              */
             method: "TXT" | "CNAME";
         };
-        AddMemberDto: {
-            /** @description ObjectId of the user or group to add */
-            ref: string;
-            /**
-             * @description Kind of subject to add to the audience
-             * @enum {string}
-             */
-            type: "user" | "group";
+        AddMembersDto: {
+            members: components["schemas"]["MemberEmailDto"][];
         };
         AddressAvailabilityDto: {
             /**
@@ -1890,18 +1902,6 @@ export interface components {
             /** @example Team managers */
             name: string;
         };
-        CreateTenantDto: {
-            country?: components["schemas"]["CountryDto"];
-            /** @example Acme Corporation */
-            displayName: string;
-            /** @example 250 */
-            employeeCount?: number;
-            /**
-             * @description URL-safe unique identifier, 3–50 lowercase chars
-             * @example acme-corp
-             */
-            slug: string;
-        };
         DomainClaimDto: {
             /**
              * @description The company domain. A leading @, surrounding spaces and upper case are accepted and stripped.
@@ -2064,6 +2064,10 @@ export interface components {
              * @example 0
              */
             slot: number;
+        };
+        MemberEmailDto: {
+            /** @example alice@acme.com */
+            email: string;
         };
         MfaChallengeSubmitDto: {
             /**
@@ -2299,7 +2303,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.member_added" | "target_audience.member_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — any supported type; no tenant scope enforced */
             recipientQuery: Record<string, never>;
             /** @description Tag the broadcast with a tenantId for audit + ownership scoping (optional) */
@@ -2506,6 +2510,9 @@ export interface components {
              */
             trustedContactEmail?: string;
         };
+        RemoveMembersDto: {
+            members: components["schemas"]["MemberEmailDto"][];
+        };
         ResendVerificationDto: {
             /** @example jane@gmail.com */
             email: string;
@@ -2536,7 +2543,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.member_added" | "target_audience.member_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — { type: "tenantMembers" | "userIds" | ... }. Scope is enforced to the caller tenant. */
             recipientQuery: Record<string, never>;
         };
@@ -2767,6 +2774,948 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AdminDomainsController_listDomains: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainListItemDto"][];
+                };
+            };
+        };
+    };
+    AdminDomainsController_addDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddDomainDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminDomainsController_removeDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                domainId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminDomainsController_setPrimaryDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                domainId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminDomainsController_verifyDomain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                domainId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminGroupsController_findAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                order?: "ASC" | "DESC";
+                /** @description Partial match on name or email local-part */
+                search?: string;
+                /** @description Comma-separated */
+                labels?: ("mailing" | "security")[];
+                accessType?: "public" | "team" | "announcement_only" | "restricted" | "custom";
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminGroupsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGroupDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupResponseDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_checkEmailAvailability: {
+        parameters: {
+            query: {
+                local: string;
+                domain: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailAvailabilityResponseDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupResponseDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminGroupsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGroupDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupResponseDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_updateAccessSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAccessSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupResponseDto"];
+                };
+            };
+        };
+    };
+    AdminMembersController_listMembers: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Sort direction (default DESC) */
+                order?: "ASC" | "DESC";
+                /** @description Filter by member role */
+                role?: "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
+                /** @description Defaults to all except removed */
+                status?: "active" | "invited" | "suspended" | "removed";
+                /** @description Filter by member type */
+                type?: "internal" | "guest";
+                /** @description Start date — ISO 8601, e.g. 2024-01-01 */
+                from?: string;
+                /** @description End date — ISO 8601, e.g. 2024-12-31 */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_bulkInviteMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkInviteMembersDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_inviteMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteMemberDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_getMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_updateMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMemberDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_cancelInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_changeMemberOu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeMemberOuDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_reactivateMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_resendInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_suspendMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminNotificationsController_sendBroadcast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendBroadcastDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminNotificationsController_cancelBroadcast: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                broadcastId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminOrganizationalUnitsController_listOus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OuResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminOrganizationalUnitsController_createOu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOuDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OuResponseDto"];
+                };
+            };
+        };
+    };
+    AdminOrganizationalUnitsController_getOu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ouId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OuResponseDto"];
+                };
+            };
+        };
+    };
+    AdminOrganizationalUnitsController_deleteOu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ouId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminOrganizationalUnitsController_updateOu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ouId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOuDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OuResponseDto"];
+                };
+            };
+        };
+    };
+    AdminOrganizationalUnitsController_moveOu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ouId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveOuDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OuResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTargetAudiencesController_findAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Sort direction (default DESC) */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on audience name */
+                search?: string;
+                /** @description Filter to only the default audience (or only non-default audiences) */
+                isDefault?: boolean;
+                /** @description Pagination mode — page (default) or cursor */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor returned by a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetAudienceResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminTargetAudiencesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTargetAudienceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetAudienceResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTargetAudiencesController_checkNameAvailability: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameAvailabilityResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTargetAudiencesController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audienceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetAudienceResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTargetAudiencesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audienceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminTargetAudiencesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audienceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTargetAudienceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetAudienceResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTargetAudiencesController_findAllMembers: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Sort direction (default DESC) */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on member email or display name */
+                search?: string;
+                /** @description Pagination mode — page (default) or cursor */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor returned by a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                audienceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminTargetAudiencesController_addMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audienceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMembersDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminTargetAudiencesController_removeMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audienceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveMembersDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminTenantsController_getTenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminTenantsController_deleteTenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminTenantsController_updateTenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTenantDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthController_acceptInvite: {
         parameters: {
             query?: never;
@@ -3967,46 +4916,6 @@ export interface operations {
             };
         };
     };
-    NotificationsController_sendBroadcast: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SendBroadcastDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    NotificationsController_cancelBroadcast: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                broadcastId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     NotificationsController_getGlobalPrefs: {
         parameters: {
             query?: {
@@ -4294,7 +5203,7 @@ export interface operations {
                 /** @description Filter by recipient user ID */
                 userId?: string;
                 /** @description Filter by notification event */
-                event?: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.member_added" | "target_audience.member_removed";
+                event?: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
                 /** @description Filter by delivery channel */
                 channel?: "in_app" | "email" | "sms" | "push";
                 /** @description Filter by delivery status */
@@ -4384,27 +5293,6 @@ export interface operations {
             };
         };
     };
-    TenantsController_createTenant: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTenantDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     TenantsController_checkDomainClaim: {
         parameters: {
             query?: never;
@@ -4424,876 +5312,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DomainClaimResponseDto"];
-                };
-            };
-        };
-    };
-    TenantsController_getTenant: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_deleteTenant: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_updateTenant: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTenantDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_listDomains: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DomainListItemDto"][];
-                };
-            };
-        };
-    };
-    TenantsController_addDomain: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddDomainDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_removeDomain: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                domainId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_setPrimaryDomain: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                domainId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_verifyDomain: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                domainId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GroupsController_findAll: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-                order?: "ASC" | "DESC";
-                /** @description Partial match on name or email local-part */
-                search?: string;
-                /** @description Comma-separated */
-                labels?: ("mailing" | "security")[];
-                accessType?: "public" | "team" | "announcement_only" | "restricted" | "custom";
-                /** @description Defaults to page */
-                paginationMode?: "page" | "cursor";
-                /** @description Opaque cursor from a previous cursor-mode response */
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GroupResponseDto"][];
-                };
-            };
-        };
-    };
-    GroupsController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateGroupDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GroupResponseDto"];
-                };
-            };
-        };
-    };
-    GroupsController_checkEmailAvailability: {
-        parameters: {
-            query: {
-                local: string;
-                domain: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EmailAvailabilityResponseDto"];
-                };
-            };
-        };
-    };
-    GroupsController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GroupResponseDto"];
-                };
-            };
-        };
-    };
-    GroupsController_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    GroupsController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateGroupDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GroupResponseDto"];
-                };
-            };
-        };
-    };
-    GroupsController_updateAccessSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                groupId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateAccessSettingsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GroupResponseDto"];
-                };
-            };
-        };
-    };
-    TenantsController_listMembers: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-                /** @description Sort direction (default DESC) */
-                order?: "ASC" | "DESC";
-                /** @description Filter by member role */
-                role?: "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
-                /** @description Defaults to all except removed */
-                status?: "active" | "invited" | "suspended" | "removed";
-                /** @description Filter by member type */
-                type?: "internal" | "guest";
-                /** @description Start date — ISO 8601, e.g. 2024-01-01 */
-                from?: string;
-                /** @description End date — ISO 8601, e.g. 2024-12-31 */
-                to?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AuthTenantMembersController_bulkInviteMembers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkInviteMembersDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AuthTenantMembersController_inviteMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["InviteMemberDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_getMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_removeMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_updateMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMemberDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AuthTenantMembersController_cancelInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_changeMemberOu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeMemberOuDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_reactivateMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AuthTenantMembersController_resendInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_suspendMember: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                memberId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_listOus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OuResponseDto"][];
-                };
-            };
-        };
-    };
-    TenantsController_createOu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateOuDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OuResponseDto"];
-                };
-            };
-        };
-    };
-    TenantsController_getOu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                ouId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OuResponseDto"];
-                };
-            };
-        };
-    };
-    TenantsController_deleteOu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                ouId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TenantsController_updateOu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                ouId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateOuDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OuResponseDto"];
-                };
-            };
-        };
-    };
-    TenantsController_moveOu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                ouId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MoveOuDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OuResponseDto"];
-                };
-            };
-        };
-    };
-    TargetAudiencesController_findAll: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-                /** @description Sort direction (default DESC) */
-                order?: "ASC" | "DESC";
-                /** @description Partial match on audience name */
-                search?: string;
-                /** @description Filter to only the default audience (or only non-default audiences) */
-                isDefault?: boolean;
-                /** @description Pagination mode — page (default) or cursor */
-                paginationMode?: "page" | "cursor";
-                /** @description Opaque cursor returned by a previous cursor-mode response */
-                cursor?: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TargetAudienceResponseDto"][];
-                };
-            };
-        };
-    };
-    TargetAudiencesController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTargetAudienceDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TargetAudienceResponseDto"];
-                };
-            };
-        };
-    };
-    TargetAudiencesController_checkNameAvailability: {
-        parameters: {
-            query: {
-                name: string;
-            };
-            header?: never;
-            path: {
-                tenantId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NameAvailabilityResponseDto"];
-                };
-            };
-        };
-    };
-    TargetAudiencesController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                audienceId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TargetAudienceResponseDto"];
-                };
-            };
-        };
-    };
-    TargetAudiencesController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                audienceId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    TargetAudiencesController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                tenantId: string;
-                audienceId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTargetAudienceDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TargetAudienceResponseDto"];
                 };
             };
         };

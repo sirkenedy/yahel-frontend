@@ -63,7 +63,7 @@ describe('UserPage', () => {
     const dialog = screen.getByRole('alertdialog', { name: a.suspendDialog.title(a.thisPerson) });
     expect(dialog).toHaveTextContent(a.suspendDialog.points(null)[3]!);
     await userEvent.click(within(dialog).getByRole('button', { name: a.suspend }));
-    expect(api.suspend).toHaveBeenCalledWith('t-1', 'm-5');
+    expect(api.suspend).toHaveBeenCalledWith('m-5');
   });
 
   it('deletes only after the person ticks that nothing is handed over, then goes back to Users', async () => {
@@ -74,7 +74,7 @@ describe('UserPage', () => {
     expect(confirm).toBeDisabled();
     await userEvent.click(screen.getByRole('checkbox', { name: a.remove.understand(a.thisPerson) }));
     await userEvent.click(confirm);
-    expect(api.remove).toHaveBeenCalledWith('t-1', 'm-5');
+    expect(api.remove).toHaveBeenCalledWith('m-5');
     expect(navigate).toHaveBeenCalledWith({ to: '/u/$slot/users', params: { slot: '0' } });
   });
 
@@ -83,7 +83,7 @@ describe('UserPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: m.change }));
     await userEvent.click(screen.getByRole('radio', { name: new RegExp(r.ADMIN.name) }));
     await userEvent.click(screen.getByRole('button', { name: a.role.saveRole }));
-    expect(api.update).toHaveBeenCalledWith('t-1', 'm-5', { role: 'ADMIN' });
+    expect(api.update).toHaveBeenCalledWith('m-5', { role: 'ADMIN' });
   });
 
   it('moves someone to another unit', async () => {
@@ -91,7 +91,7 @@ describe('UserPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: m.unitChip('Lagos office') }));
     await userEvent.click(screen.getByRole('radio', { name: /Design team/ }));
     await userEvent.click(screen.getByRole('button', { name: a.unit.move('Design team') }));
-    expect(api.changeUnit).toHaveBeenCalledWith('t-1', 'm-5', 'ou-design');
+    expect(api.changeUnit).toHaveBeenCalledWith('m-5', 'ou-design');
   });
 
   it('resends sign-in details to someone invited', async () => {
@@ -104,7 +104,7 @@ describe('UserPage', () => {
   it('restores access for someone suspended', async () => {
     const api = show('m-4');
     await userEvent.click(await screen.findByRole('button', { name: a.restoreAccess }));
-    expect(api.reactivate).toHaveBeenCalledWith('t-1', 'm-4');
+    expect(api.reactivate).toHaveBeenCalledWith('m-4');
   });
 
   it('says when the person is no longer in the organisation', async () => {

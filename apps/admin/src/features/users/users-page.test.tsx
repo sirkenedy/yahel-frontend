@@ -94,7 +94,7 @@ describe('UsersPage', () => {
     await userEvent.click(within(bar).getByRole('button', { name: b.move }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
     expect(api.tenants.members.changeUnit).toHaveBeenCalledTimes(3);
-    expect(api.tenants.members.changeUnit).toHaveBeenCalledWith('t-1', 'm-6', 'ou-design');
+    expect(api.tenants.members.changeUnit).toHaveBeenCalledWith('m-6', 'ou-design');
   });
 
   it('suspends the selected people after asking', async () => {

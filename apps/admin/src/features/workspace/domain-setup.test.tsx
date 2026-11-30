@@ -39,7 +39,7 @@ describe('DomainSetup', () => {
     expect(await screen.findByText('yahel-verification=abc123')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: m.copyWhat(m.value) })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: m.check }));
-    expect(api.tenants.domains.verify).toHaveBeenCalledWith('t-1', 'd-1');
+    expect(api.tenants.domains.verify).toHaveBeenCalledWith('d-1');
     expect(await screen.findByRole('heading', { level: 1, name: m.notFoundTitle })).toBeInTheDocument();
     expect(screen.getByText(/^Last checked at /)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: m.showRecords }));

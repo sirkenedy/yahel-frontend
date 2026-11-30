@@ -66,13 +66,13 @@ function DomainCard({ session, tenantId, slot, domain, level = 2 }: DomainCardPr
   const [confirming, setConfirming] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: domainsQuery(session, tenantId).queryKey });
   const primary = useMutation({
-    mutationFn: () => session.api.tenants.domains.setPrimary(tenantId, domain._id),
+    mutationFn: () => session.api.tenants.domains.setPrimary(domain._id),
     onSuccess: () => notify(m.madePrimary(domain.domain)),
     onError: (error) => notify(failureOf(error, 'primary', domain.domain), 'danger'),
     onSettled: refresh,
   });
   const remove = useMutation({
-    mutationFn: () => session.api.tenants.domains.remove(tenantId, domain._id),
+    mutationFn: () => session.api.tenants.domains.remove(domain._id),
     onSuccess: () => notify(m.removed(domain.domain)),
     onError: (error) => notify(failureOf(error, 'remove', domain.domain), 'danger'),
     onSettled: () => {

@@ -38,7 +38,7 @@ export function BulkActions({ session, tenantId, organisation, selected, everyon
   const run = useMutation({
     mutationFn: async (change: Change) => {
       const results = await Promise.allSettled(
-        selected.map(({ member }) => (change.kind === 'move' ? api.changeUnit(tenantId, member._id, change.unit._id) : change.kind === 'suspend' ? api.suspend(tenantId, member._id) : api.remove(tenantId, member._id))),
+        selected.map(({ member }) => (change.kind === 'move' ? api.changeUnit(member._id, change.unit._id) : change.kind === 'suspend' ? api.suspend(member._id) : api.remove(member._id))),
       );
       return results.filter((result) => result.status === 'fulfilled').length;
     },

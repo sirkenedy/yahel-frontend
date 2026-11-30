@@ -85,7 +85,7 @@ Each is in `packages/api-client/src/standins/`, behind an interface in `capabili
 - [ ] Domains to buy (`domain-market.ts`): `GET /v1/domains/search?q=`, with yearly prices; the purchase and the registrant’s details go with the workspace order
 - [ ] Plans, prices, promo codes, quotes and checkout (`workspace-billing.ts`): `GET /v1/billing/plans?country=`, `POST /v1/billing/promo-codes/check`, `POST /v1/billing/quotes`, and a checkout session with a payment provider. **This stand-in is not a payment implementation, and the two screens built on it (checkout, the bank’s code) are the design only**
 - [x] Admin access: now real, from `GET /v1/auth/contexts` (the current tenant context: its name and the member's role) and `GET /v1/auth/passkey/list` (whether there is a passkey). `passkeyRequired` is false until the server enforces the passkey rule (`decisions.md` F-86, F-106). The stand-in is removed
-- [ ] Admin: names and addresses in `GET /v1/tenants/{id}/members` (or an admin lookup of identities), and each person's 2-step and passkey state (F-119)
+- [ ] Admin: names and addresses in `GET /v1/admin/members` (or an admin lookup of identities), and each person's 2-step and passkey state (F-119)
 - [ ] Admin: create a managed account (name@domain with sign-in details sent to another address) for "Add a person" (F-119)
 - [ ] Admin: refuse an admin suspending, removing or demoting themselves, and the last administrator (only the owner is refused today) (F-117)
 - [ ] Admin: transfer a person's mail and files before removal, and restore within a period (F-117)

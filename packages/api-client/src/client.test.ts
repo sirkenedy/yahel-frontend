@@ -176,24 +176,24 @@ describe('createApiClient', () => {
   });
 
   it.each([
-    ['get', (api: ReturnType<typeof createApiClient>) => api.tenants.get('t-1'), 'GET', '/api/v1/tenants/t-1', { _id: 't-1', slug: 'northwind', displayName: 'Northwind Studio', status: 'pending_setup', primaryDomainId: null }],
-    ['domains.list', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.list('t-1'), 'GET', '/api/v1/tenants/t-1/domains', [{ _id: 'd-1', domain: 'northwind.example', method: 'TXT', status: 'pending', isPrimary: false }]],
-    ['domains.verify', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.verify('t-1', 'd-1'), 'POST', '/api/v1/tenants/t-1/domains/d-1/verify', { domain: { _id: 'd-1' }, verified: true, becamePrimary: true, tenantActivated: true }],
-    ['domains.setPrimary', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.setPrimary('t-1', 'd-1'), 'PATCH', '/api/v1/tenants/t-1/domains/d-1/set-primary', { _id: 'd-1', isPrimary: true }],
-    ['domains.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.remove('t-1', 'd-1'), 'DELETE', '/api/v1/tenants/t-1/domains/d-1', null],
-    ['members.list', (api: ReturnType<typeof createApiClient>) => api.tenants.members.list('t-1'), 'GET', '/api/v1/tenants/t-1/members?limit=100', [{ _id: 'm-1', globalIdentityId: 'g-1', tenantId: 't-1', role: 'OWNER', type: 'internal', status: 'active' }]],
-    ['members.listRemoved', (api: ReturnType<typeof createApiClient>) => api.tenants.members.listRemoved('t-1'), 'GET', '/api/v1/tenants/t-1/members?limit=100&status=removed', []],
-    ['members.changeUnit', (api: ReturnType<typeof createApiClient>) => api.tenants.members.changeUnit('t-1', 'm-1', 'ou-2'), 'PATCH', '/api/v1/tenants/t-1/members/m-1/ou', { _id: 'm-1', ouPath: '/lagos' }],
-    ['units.list', (api: ReturnType<typeof createApiClient>) => api.tenants.units.list('t-1'), 'GET', '/api/v1/tenants/t-1/ous', [{ _id: 'ou-1', name: 'Northwind', path: '/', parentId: null }]],
-    ['groups.list', (api: ReturnType<typeof createApiClient>) => api.tenants.groups.list('t-1'), 'GET', '/api/v1/tenants/t-1/groups?limit=100', [{ _id: 'g-1', name: 'Everyone' }]],
-    ['members.get', (api: ReturnType<typeof createApiClient>) => api.tenants.members.get('t-1', 'm-1'), 'GET', '/api/v1/tenants/t-1/members/m-1', { _id: 'm-1' }],
-    ['members.update', (api: ReturnType<typeof createApiClient>) => api.tenants.members.update('t-1', 'm-1', { role: 'ADMIN' }), 'PATCH', '/api/v1/tenants/t-1/members/m-1', { _id: 'm-1', role: 'ADMIN' }],
-    ['members.suspend', (api: ReturnType<typeof createApiClient>) => api.tenants.members.suspend('t-1', 'm-1'), 'POST', '/api/v1/tenants/t-1/members/m-1/suspend', { _id: 'm-1', status: 'suspended' }],
-    ['members.reactivate', (api: ReturnType<typeof createApiClient>) => api.tenants.members.reactivate('t-1', 'm-1'), 'POST', '/api/v1/tenants/t-1/members/m-1/reactivate', { _id: 'm-1', status: 'active' }],
-    ['members.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.members.remove('t-1', 'm-1'), 'DELETE', '/api/v1/tenants/t-1/members/m-1', null],
-    ['members.resendInvite', (api: ReturnType<typeof createApiClient>) => api.tenants.members.resendInvite('t-1', 'm-1'), 'POST', '/api/v1/tenants/t-1/members/m-1/resend-invite', null],
-    ['members.cancelInvite', (api: ReturnType<typeof createApiClient>) => api.tenants.members.cancelInvite('t-1', 'm-1'), 'DELETE', '/api/v1/tenants/t-1/members/m-1/invite', null],
-  ] as const)('tenants.%s sends %s to the workspace as the signed-in person', async (_, call, method, path, data) => {
+    ['get', (api: ReturnType<typeof createApiClient>) => api.tenants.get(), 'GET', '/api/v1/admin/tenants/me', { _id: 't-1', slug: 'northwind', displayName: 'Northwind Studio', status: 'pending_setup', primaryDomainId: null }],
+    ['domains.list', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.list(), 'GET', '/api/v1/admin/domains', [{ _id: 'd-1', domain: 'northwind.example', method: 'TXT', status: 'pending', isPrimary: false }]],
+    ['domains.verify', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.verify('d-1'), 'POST', '/api/v1/admin/domains/d-1/verify', { domain: { _id: 'd-1' }, verified: true, becamePrimary: true, tenantActivated: true }],
+    ['domains.setPrimary', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.setPrimary('d-1'), 'PATCH', '/api/v1/admin/domains/d-1/set-primary', { _id: 'd-1', isPrimary: true }],
+    ['domains.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.remove('d-1'), 'DELETE', '/api/v1/admin/domains/d-1', null],
+    ['members.list', (api: ReturnType<typeof createApiClient>) => api.tenants.members.list(), 'GET', '/api/v1/admin/members?limit=100', [{ _id: 'm-1', globalIdentityId: 'g-1', tenantId: 't-1', role: 'OWNER', type: 'internal', status: 'active' }]],
+    ['members.listRemoved', (api: ReturnType<typeof createApiClient>) => api.tenants.members.listRemoved(), 'GET', '/api/v1/admin/members?limit=100&status=removed', []],
+    ['members.changeUnit', (api: ReturnType<typeof createApiClient>) => api.tenants.members.changeUnit('m-1', 'ou-2'), 'PATCH', '/api/v1/admin/members/m-1/ou', { _id: 'm-1', ouPath: '/lagos' }],
+    ['units.list', (api: ReturnType<typeof createApiClient>) => api.tenants.units.list(), 'GET', '/api/v1/admin/organizational-units', [{ _id: 'ou-1', name: 'Northwind', path: '/', parentId: null }]],
+    ['groups.list', (api: ReturnType<typeof createApiClient>) => api.tenants.groups.list(), 'GET', '/api/v1/admin/groups?limit=100', [{ _id: 'g-1', name: 'Everyone' }]],
+    ['members.get', (api: ReturnType<typeof createApiClient>) => api.tenants.members.get('m-1'), 'GET', '/api/v1/admin/members/m-1', { _id: 'm-1' }],
+    ['members.update', (api: ReturnType<typeof createApiClient>) => api.tenants.members.update('m-1', { role: 'ADMIN' }), 'PATCH', '/api/v1/admin/members/m-1', { _id: 'm-1', role: 'ADMIN' }],
+    ['members.suspend', (api: ReturnType<typeof createApiClient>) => api.tenants.members.suspend('m-1'), 'POST', '/api/v1/admin/members/m-1/suspend', { _id: 'm-1', status: 'suspended' }],
+    ['members.reactivate', (api: ReturnType<typeof createApiClient>) => api.tenants.members.reactivate('m-1'), 'POST', '/api/v1/admin/members/m-1/reactivate', { _id: 'm-1', status: 'active' }],
+    ['members.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.members.remove('m-1'), 'DELETE', '/api/v1/admin/members/m-1', null],
+    ['members.resendInvite', (api: ReturnType<typeof createApiClient>) => api.tenants.members.resendInvite('m-1'), 'POST', '/api/v1/admin/members/m-1/resend-invite', null],
+    ['members.cancelInvite', (api: ReturnType<typeof createApiClient>) => api.tenants.members.cancelInvite('m-1'), 'DELETE', '/api/v1/admin/members/m-1/invite', null],
+  ] as const)('tenants.%s sends %s to the signed-in workspace, named only by the token', async (_, call, method, path, data) => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
 
@@ -210,10 +210,10 @@ describe('createApiClient', () => {
     const fetchMock = vi.fn().mockResolvedValue(json(201, { success: true, data: added }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
 
-    await expect(api.tenants.domains.add('t-1', { domain: 'studio.example', method: 'TXT', autoProvisionMode: 'off' })).resolves.toEqual(added);
+    await expect(api.tenants.domains.add({ domain: 'studio.example', method: 'TXT', autoProvisionMode: 'off' })).resolves.toEqual(added);
 
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(url).toBe('http://api.test/api/v1/tenants/t-1/domains');
+    expect(url).toBe('http://api.test/api/v1/admin/domains');
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body)).toEqual({ domain: 'studio.example', method: 'TXT', autoProvisionMode: 'off' });
   });

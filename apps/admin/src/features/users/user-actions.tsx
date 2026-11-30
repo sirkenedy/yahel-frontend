@@ -87,21 +87,21 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name }:
     mutationFn: async (change: MemberChange) => {
       switch (change.kind) {
         case 'role':
-          return api.update(tenantId, id, { role: change.role });
+          return api.update(id, { role: change.role });
         case 'suspend':
-          return api.suspend(tenantId, id);
+          return api.suspend(id);
         case 'reactivate':
-          return api.reactivate(tenantId, id);
+          return api.reactivate(id);
         case 'delete':
-          return api.remove(tenantId, id);
+          return api.remove(id);
         case 'resend':
-          return api.resendInvite(tenantId, id);
+          return api.resendInvite(id);
         case 'cancelInvite':
-          return api.cancelInvite(tenantId, id);
+          return api.cancelInvite(id);
         case 'unit':
-          return api.changeUnit(tenantId, id, change.unit._id);
+          return api.changeUnit(id, change.unit._id);
         case 'profile':
-          return api.update(tenantId, id, { jobTitle: change.jobTitle, department: change.department });
+          return api.update(id, { jobTitle: change.jobTitle, department: change.department });
       }
     },
     onSuccess: async (_, change) => {

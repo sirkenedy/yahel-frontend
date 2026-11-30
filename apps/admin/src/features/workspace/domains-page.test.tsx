@@ -29,7 +29,7 @@ const setup = (domains: WorkspaceDomain[], remove: () => Promise<unknown> = asyn
           listed = listed.filter((domain) => domain._id !== 'd-2');
           return null;
         }),
-        add: vi.fn(async (_: string, body: { domain: string }) => {
+        add: vi.fn(async (body: { domain: string }) => {
           listed = [...listed, { _id: 'd-3', domain: body.domain, method: 'TXT', status: 'pending', isPrimary: false }];
           return { domain: listed.at(-1), verificationToken: 'tok', instructions: { method: 'TXT', host: '@', value: 'tok', ttlSeconds: 3600 } };
         }),
@@ -64,7 +64,7 @@ describe('DomainsPage', () => {
   it('makes a verified domain primary', async () => {
     const { api, user } = setup([primary, other]);
     await user.click(within(await card('studio.example')).getByRole('button', { name: m.makePrimary }));
-    expect(api.tenants.domains.setPrimary).toHaveBeenCalledWith('t-1', 'd-2');
+    expect(api.tenants.domains.setPrimary).toHaveBeenCalledWith('d-2');
     expect(await screen.findByText(m.madePrimary('studio.example'))).toBeInTheDocument();
   });
 
@@ -75,7 +75,7 @@ describe('DomainsPage', () => {
     await user.click(within(await card('studio.example')).getByRole('button', { name: m.removeLabel('studio.example') }));
     const dialog = screen.getByRole('alertdialog', { name: m.removeTitle('studio.example') });
     await user.click(within(dialog).getByRole('button', { name: m.remove }));
-    expect(api.tenants.domains.remove).toHaveBeenCalledWith('t-1', 'd-2');
+    expect(api.tenants.domains.remove).toHaveBeenCalledWith('d-2');
     expect(await screen.findByText(f.primaryLocked)).toBeInTheDocument();
   });
 

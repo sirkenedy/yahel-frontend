@@ -58,7 +58,7 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
   const at = (next: SetupStep) => `/u/${slot}/setup?step=${next}${domainId ? `&domain=${encodeURIComponent(domainId)}` : ''}`;
 
   const verify = useMutation({
-    mutationFn: (id: string) => session.api.tenants.domains.verify(tenantId, id),
+    mutationFn: (id: string) => session.api.tenants.domains.verify(id),
     onMutate: () => setCheck({ state: 'idle' }),
     onError: (error) => {
       if (isApiError(error) && error.code === 'DOMAIN_NOT_VERIFIED') setCheck({ state: 'not-found', at: new Date() });
