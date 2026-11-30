@@ -7,6 +7,8 @@ import { FlowIcon } from './flow-icon';
 export interface FlowTextFieldProps extends Omit<AriaTextFieldProps, 'className' | 'children'> {
   /** Always visible. */
   label: string;
+  /** A muted word after the label: "optional". */
+  labelNote?: string;
   help?: string;
   /** Says what is wrong and how to fix it. Setting it marks the field invalid. */
   error?: string;
@@ -32,11 +34,14 @@ interface FieldFrameProps extends FlowTextFieldProps {
   trailing?: ReactNode;
 }
 
-function FieldFrame({ label, help, error, trailing, inputRef, suffix, success, isValid, action, isSensitive, ...props }: FieldFrameProps) {
+function FieldFrame({ label, labelNote, help, error, trailing, inputRef, suffix, success, isValid, action, isSensitive, ...props }: FieldFrameProps) {
   const invalid = props.isInvalid ?? Boolean(error);
   return (
     <AriaTextField validationBehavior="aria" {...props} isInvalid={invalid} className="ws-flow-field">
-      <Label className="ws-flow-field__label">{label}</Label>
+      <Label className="ws-flow-field__label">
+        {label}
+        {labelNote ? <span className="ws-flow-field__note"> · {labelNote}</span> : null}
+      </Label>
       <div className="ws-flow-field__control" data-sensitive={isSensitive || undefined}>
         <Input ref={inputRef} className="ws-flow-field__input" />
         {suffix ? <span className="ws-flow-field__suffix">{suffix}</span> : null}

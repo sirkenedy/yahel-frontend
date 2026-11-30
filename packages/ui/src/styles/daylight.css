@@ -95,7 +95,8 @@
 .ws-flow-button--round { width: var(--ws-target-touch); height: var(--ws-target-touch); padding: 0; border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); color: var(--ws-color-daylight-ink); }
 .ws-flow-button--round .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); stroke-width: var(--ws-border-focus); }
 .ws-flow-button--round:hover, .ws-flow-button--destructive:hover { box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-accent); }
-.ws-flow-button--destructive { flex-shrink: 0; min-height: var(--ws-target-touch); padding: 0 var(--ws-space-12); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line-strong); color: var(--ws-color-daylight-danger); font-size: var(--ws-type-flow-note-size); }
+.ws-flow-button--destructive { flex-shrink: 0; min-height: var(--ws-target-touch); padding: 0 var(--ws-space-12); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line-strong); color: var(--ws-color-daylight-danger); font-size: var(--ws-type-flow-label-size); }
+.ws-flow-button__arrow { display: contents; }
 @keyframes ws-flow-spin { to { transform: rotate(360deg); } }
 
 /* Field */

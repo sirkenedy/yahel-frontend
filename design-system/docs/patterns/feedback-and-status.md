@@ -12,7 +12,7 @@ Every action gets a response, every wait gets an explanation, every mistake has 
 | Must decide before continuing; risk of unexpected, permanent loss | Dialog | A toast |
 | Something happened elsewhere (new mail, a mention) | Badge and notification | An interruption |
 
-Feedback is never colour alone: pair it with an icon and words, and on mobile a haptic where appropriate.
+Feedback is never colour alone: pair it with an icon and words, and on mobile a haptic where appropriate. A status pill whose word names the state ("Active", "Invited", "Suspended") may be word plus colour, without an icon (`decisions.md` F-123).
 
 ## Response times
 
