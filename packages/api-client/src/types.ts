@@ -131,7 +131,7 @@ export type MemberRole = 'OWNER' | 'ADMIN' | 'MEMBER' | 'GUEST';
 export type MemberStatus = 'active' | 'invited' | 'suspended' | 'removed';
 
 /**
- * One membership of a workspace, as `GET /tenants/{tenantId}/members` lists it and `GET …/members/{memberId}`
+ * One membership of a workspace, as `GET /admin/members` lists it and `GET …/members/{memberId}`
  * answers (the lean `TenantMembership` document). It carries no name or address: those belong to the person's
  * identity (`globalIdentityId`), which no endpoint an administrator can call resolves yet.
  */
@@ -155,7 +155,7 @@ export interface WorkspaceMember {
 }
 
 /**
- * One organisational unit, as `GET /tenants/{tenantId}/ous` lists it. The description declares `parentId` and
+ * One organisational unit, as `GET /admin/organizational-units` lists it. The description declares `parentId` and
  * `description` as objects; the lean `OrganizationalUnit` document carries the parent's id as a string and the
  * description as text.
  */

@@ -181,35 +181,35 @@ export function createApiClient(options: ApiClientOptions) {
         /** The primary domain cannot be removed (`PRIMARY_DOMAIN_LOCKED`). */
         remove: (domainId: string) => request<null>('DELETE', '/api/v1/admin/domains/{domainId}', { auth: true, params: { domainId } }),
       },
-      /** A workspace's people; an owner or admin only. The owner cannot be suspended, removed or have their role changed (`FORBIDDEN`). */
+      /** The signed-in workspace's people; an owner or admin only. The owner cannot be suspended, removed or have their role changed (`FORBIDDEN`). */
       members: {
         /** The first `limit` (at most 100) people, newest first; removed people are left out. */
-        list: (tenantId: string, signal?: AbortSignal, limit = 100) => request<WorkspaceMember[]>('GET', '/api/v1/tenants/{tenantId}/members', { auth: true, params: { tenantId }, query: { limit: String(limit) }, signal }),
+        list: (signal?: AbortSignal, limit = 100) => request<WorkspaceMember[]>('GET', '/api/v1/admin/members', { auth: true, query: { limit: String(limit) }, signal }),
         /** People removed from the workspace, newest first. */
-        listRemoved: (tenantId: string, signal?: AbortSignal, limit = 100) => request<WorkspaceMember[]>('GET', '/api/v1/tenants/{tenantId}/members', { auth: true, params: { tenantId }, query: { limit: String(limit), status: 'removed' }, signal }),
-        get: (tenantId: string, memberId: string, signal?: AbortSignal) => request<WorkspaceMember>('GET', '/api/v1/tenants/{tenantId}/members/{memberId}', { auth: true, params: { tenantId, memberId }, signal }),
+        listRemoved: (signal?: AbortSignal, limit = 100) => request<WorkspaceMember[]>('GET', '/api/v1/admin/members', { auth: true, query: { limit: String(limit), status: 'removed' }, signal }),
+        get: (memberId: string, signal?: AbortSignal) => request<WorkspaceMember>('GET', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId }, signal }),
         /** Only ADMIN, MEMBER or GUEST can be given. */
-        update: (tenantId: string, memberId: string, body: Schemas['UpdateMemberDto']) => request<WorkspaceMember>('PATCH', '/api/v1/tenants/{tenantId}/members/{memberId}', { auth: true, params: { tenantId, memberId }, body }),
+        update: (memberId: string, body: Schemas['UpdateMemberDto']) => request<WorkspaceMember>('PATCH', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId }, body }),
         /** Only an active member can be suspended. */
-        suspend: (tenantId: string, memberId: string) => request<WorkspaceMember>('POST', '/api/v1/tenants/{tenantId}/members/{memberId}/suspend', { auth: true, params: { tenantId, memberId } }),
+        suspend: (memberId: string) => request<WorkspaceMember>('POST', '/api/v1/admin/members/{memberId}/suspend', { auth: true, params: { memberId } }),
         /** Only a suspended member; refused with `SEAT_LIMIT_REACHED` when the plan is full. */
-        reactivate: (tenantId: string, memberId: string) => request<WorkspaceMember>('POST', '/api/v1/tenants/{tenantId}/members/{memberId}/reactivate', { auth: true, params: { tenantId, memberId } }),
+        reactivate: (memberId: string) => request<WorkspaceMember>('POST', '/api/v1/admin/members/{memberId}/reactivate', { auth: true, params: { memberId } }),
         /** Removes the person from the workspace (a soft delete); nothing they own is moved. */
-        remove: (tenantId: string, memberId: string) => request<null>('DELETE', '/api/v1/tenants/{tenantId}/members/{memberId}', { auth: true, params: { tenantId, memberId } }),
+        remove: (memberId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId } }),
         /** Sends a pending invitation again. Needs the acting administrator's second step (`MfaRequiredGuard`). */
-        resendInvite: (tenantId: string, memberId: string) => request<unknown>('POST', '/api/v1/tenants/{tenantId}/members/{memberId}/resend-invite', { auth: true, params: { tenantId, memberId } }),
+        resendInvite: (memberId: string) => request<unknown>('POST', '/api/v1/admin/members/{memberId}/resend-invite', { auth: true, params: { memberId } }),
         /** Withdraws a pending invitation. Needs the acting administrator's second step. */
-        cancelInvite: (tenantId: string, memberId: string) => request<unknown>('DELETE', '/api/v1/tenants/{tenantId}/members/{memberId}/invite', { auth: true, params: { tenantId, memberId } }),
+        cancelInvite: (memberId: string) => request<unknown>('DELETE', '/api/v1/admin/members/{memberId}/invite', { auth: true, params: { memberId } }),
         /** Moves one person into a unit; their `ouPath` becomes the unit's path. */
-        changeUnit: (tenantId: string, memberId: string, ouId: string) => request<WorkspaceMember>('PATCH', '/api/v1/tenants/{tenantId}/members/{memberId}/ou', { auth: true, params: { tenantId, memberId }, body: { ouId } satisfies Schemas['ChangeMemberOuDto'] }),
+        changeUnit: (memberId: string, ouId: string) => request<WorkspaceMember>('PATCH', '/api/v1/admin/members/{memberId}/ou', { auth: true, params: { memberId }, body: { ouId } satisfies Schemas['ChangeMemberOuDto'] }),
       },
-      /** The workspace's organisational units: the organisation itself, Guests, and the units inside them. */
+      /** The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. */
       units: {
-        list: (tenantId: string, signal?: AbortSignal) => request<WorkspaceUnit[]>('GET', '/api/v1/tenants/{tenantId}/ous', { auth: true, params: { tenantId }, signal }),
+        list: (signal?: AbortSignal) => request<WorkspaceUnit[]>('GET', '/api/v1/admin/organizational-units', { auth: true, signal }),
       },
-      /** The workspace's groups, each with its own address. */
+      /** The signed-in workspace's groups, each with its own address. */
       groups: {
-        list: (tenantId: string, signal?: AbortSignal) => request<Schemas['GroupResponseDto'][]>('GET', '/api/v1/tenants/{tenantId}/groups', { auth: true, params: { tenantId }, query: { limit: '100' }, signal }),
+        list: (signal?: AbortSignal) => request<Schemas['GroupResponseDto'][]>('GET', '/api/v1/admin/groups', { auth: true, query: { limit: '100' }, signal }),
       },
     },
   };

@@ -31,13 +31,13 @@ export function testSession(members: WorkspaceMember[], overrides: Record<string
     tenants: {
       members: {
         list: vi.fn(async () => listed),
-        get: vi.fn(async (_tenant: string, id: string) => {
+        get: vi.fn(async (id: string) => {
           const found = listed.find((one) => one._id === id);
           if (!found) throw new ApiError({ status: 404, code: 'RESOURCE_NOT_FOUND', message: 'gone' });
           return found;
         }),
         listRemoved: vi.fn(async () => []),
-        changeUnit: vi.fn(async (_tenant: string, id: string) => listed.find((one) => one._id === id)),
+        changeUnit: vi.fn(async (id: string) => listed.find((one) => one._id === id)),
         ...overrides,
       },
       units: { list: vi.fn(async () => units) },

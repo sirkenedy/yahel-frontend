@@ -29,7 +29,7 @@ const setup = (domains: WorkspaceDomain[], remove: () => Promise<unknown> = asyn
           listed = listed.filter((domain) => domain._id !== 'd-2');
           return null;
         }),
-        add: vi.fn(async (_: string, body: { domain: string }) => {
+        add: vi.fn(async (body: { domain: string }) => {
           listed = [...listed, { _id: 'd-3', domain: body.domain, method: 'TXT', status: 'pending', isPrimary: false }];
           return { domain: listed.at(-1), verificationToken: 'tok', instructions: { method: 'TXT', host: '@', value: 'tok', ttlSeconds: 3600 } };
         }),
