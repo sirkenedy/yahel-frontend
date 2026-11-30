@@ -89,7 +89,7 @@ export function HomePage({ session, tenantId, name, slot }: HomePageProps) {
           ) : mailNext && primary ? (
             <ConsoleBanner
               size="large"
-              icon="envelope"
+              icon="sparkle"
               title={m.mailTitle(primary.domain)}
               action={
                 <FlowButton variant="primary" isDisabled aria-describedby={mailWhy}>

@@ -97,7 +97,6 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
       id: 'name',
       header: m.columns.name,
       sortable: true,
-      width: '32.5%',
       cell: (person) => (
         <span className="ws-console-person">
           <PersonFace person={person} />

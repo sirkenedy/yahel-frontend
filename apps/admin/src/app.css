@@ -133,7 +133,8 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .user-choice__title { color: var(--ws-color-daylight-ink); font-size: var(--ws-type-flow-action-size); line-height: var(--ws-type-flow-action-line); font-weight: var(--ws-weight-bold); }
 .user-choices .ws-console-person__sub { font-size: var(--ws-type-console-fine-size); line-height: var(--ws-type-console-fine-line); }
 .ws-console-panel__dialog .ws-console-dialog__lede { font-size: var(--ws-type-console-button-size); line-height: var(--ws-type-console-button-line); }
-.user-group > span:first-child { color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-cta-size); line-height: var(--ws-type-console-cta-line); font-weight: var(--ws-weight-semibold); }
+.user-group > span:first-child { color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-row-size); line-height: var(--ws-type-console-row-line); font-weight: var(--ws-weight-bold); }
+.user-group > .ws-console-person__sub { font-size: var(--ws-type-console-pill-size); line-height: var(--ws-type-console-pill-line); }
 .user-now { display: inline-flex; align-items: center; height: var(--ws-space-20); padding: 0 var(--ws-space-8); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-pill-size); font-weight: var(--ws-weight-semibold); }
 .user-effect { color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-row-size); line-height: var(--ws-type-console-row-line); }
 .user-choice__chevron { display: flex; color: var(--ws-color-daylight-mute); }
@@ -195,7 +196,7 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .users-unknown { color: var(--ws-color-daylight-mute); }
 .users-scope .ws-flow-button--small { min-height: var(--ws-space-40); }
 .users-tools .ws-console-searchfield input { font-size: var(--ws-type-console-search-size); }
-.users-unit { font-size: var(--ws-type-console-button-size); }
+.users-unit { display: block; font-size: var(--ws-type-console-button-size); white-space: normal; overflow-wrap: normal; }
 .ws-console-modal .ws-console-group > .ws-flow-button--link { font-size: var(--ws-type-console-button-size); }
 .user-twostep { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-8) var(--ws-space-16); }
 .user-checks li > .ws-flow-button--link, .user-checks li > a { font-weight: var(--ws-weight-bold); }
