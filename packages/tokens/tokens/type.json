@@ -31,7 +31,7 @@
     "console-cell": { "weight": 400, "tracking": "0", "touch": [14.5,21], "pointer": [14.5,21], "emphasized": 700 },
     "console-name": { "weight": 600, "tracking": "0", "touch": [15,20], "pointer": [15,20], "emphasized": 700 },
     "console-small": { "weight": 400, "tracking": "0", "touch": [13,18], "pointer": [13,18], "emphasized": 700 },
-    "console-pill": { "weight": 650, "tracking": "0", "touch": [12.5,16], "pointer": [12.5,16], "emphasized": 700 },
+    "console-pill": { "weight": 700, "tracking": "0", "touch": [12.5,16], "pointer": [12.5,16], "emphasized": 700 },
     "console-chip": { "weight": 600, "tracking": "0", "touch": [13.5,18], "pointer": [13.5,18], "emphasized": 700 },
     "console-button": { "weight": 600, "tracking": "0", "touch": [14,20], "pointer": [14,20], "emphasized": 700 },
     "console-cta": { "weight": 600, "tracking": "0", "touch": [15,20], "pointer": [15,20], "emphasized": 700 },
@@ -47,14 +47,14 @@
     "console-lede-prose": { "weight": 400, "tracking": "0", "touch": [15.5,24], "pointer": [15.5,24], "emphasized": 600 },
     "console-lede-page": { "weight": 400, "tracking": "0", "touch": [16,24.8], "pointer": [16,24.8], "emphasized": 600 },
     "console-wordmark": { "weight": 700, "tracking": "-0.035em", "touch": [22,22], "pointer": [22,22], "emphasized": 700 },
-    "console-banner": { "weight": 650, "tracking": "0", "touch": [15.5,21], "pointer": [15.5,21], "emphasized": 700 },
-    "console-banner-sm": { "weight": 650, "tracking": "0", "touch": [14.5,20], "pointer": [14.5,20], "emphasized": 700 },
+    "console-banner": { "weight": 700, "tracking": "0", "touch": [15.5,21], "pointer": [15.5,21], "emphasized": 700 },
+    "console-banner-sm": { "weight": 700, "tracking": "0", "touch": [14.5,20], "pointer": [14.5,20], "emphasized": 700 },
     "console-empty": { "weight": 650, "tracking": "0", "touch": [22,27], "pointer": [22,27], "emphasized": 700 },
     "console-empty-sm": { "weight": 650, "tracking": "0", "touch": [21,26], "pointer": [21,26], "emphasized": 700 },
-    "console-domain": { "weight": 650, "tracking": "0", "touch": [16,22], "pointer": [16,22], "emphasized": 700 },
+    "console-domain": { "weight": 700, "tracking": "0", "touch": [16,22], "pointer": [16,22], "emphasized": 700 },
     "console-search": { "weight": 400, "tracking": "0", "touch": [15,20], "pointer": [15,20], "emphasized": 600 },
-    "console-fine": { "weight": 400, "tracking": "0", "touch": [13.5,20], "pointer": [13.5,20], "emphasized": 650 },
-    "console-row": { "weight": 600, "tracking": "0", "touch": [14.5,21], "pointer": [14.5,21], "emphasized": 650 },
+    "console-fine": { "weight": 400, "tracking": "0", "touch": [13.5,20], "pointer": [13.5,20], "emphasized": 700 },
+    "console-row": { "weight": 600, "tracking": "0", "touch": [14.5,21], "pointer": [14.5,21], "emphasized": 700 },
     "console-section-label": { "weight": 700, "tracking": "0.06em", "touch": [12.5,16], "pointer": [12.5,16], "emphasized": 700 }
   }
 }
