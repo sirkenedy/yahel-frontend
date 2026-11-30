@@ -42,16 +42,20 @@ export interface ChoiceProps {
   tag?: string;
   /** What the option costs or amounts to, at the far side: "₦18,500 a year". */
   meta?: ReactNode;
+  /** This option alone cannot be picked; name why with `describedBy`. */
+  isDisabled?: boolean;
+  /** The id of the text that says why it is off. */
+  describedBy?: string;
   children: ReactNode;
 }
 
 /** One option. The whole card is the radio's hit target. */
-export function Choice({ value, icon, detail, tag, meta, children }: ChoiceProps) {
+export function Choice({ value, icon, detail, tag, meta, isDisabled, describedBy, children }: ChoiceProps) {
   const group = use(ChoiceGroupContext);
   if (!group) throw new Error('<Choice> must be rendered inside <ChoiceGroup>.');
   return (
     <label className="ws-flow-choice">
-      <input className="ws-flow-choice__input" type="radio" name={group.name} value={value} checked={group.value === value} onChange={() => group.onChange(value)} disabled={group.isDisabled} />
+      <input className="ws-flow-choice__input" type="radio" name={group.name} value={value} checked={group.value === value} onChange={() => group.onChange(value)} disabled={group.isDisabled || isDisabled} aria-describedby={describedBy} />
       {icon ? <span className="ws-flow-choice__icon">{icon}</span> : null}
       <span className="ws-flow-choice__text">
         <span className="ws-flow-choice__title">{children}</span>

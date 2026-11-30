@@ -21,16 +21,18 @@ export interface FlowNoticeProps {
   children?: ReactNode;
   /** At most two actions, written as verbs. */
   actions?: ReactNode;
+  /** In place of the tone's own icon, where the meaning is more specific, such as a clock for a time. */
+  icon?: FlowIconName;
 }
 
 /**
  * A message inside a step. Without a title it is a short note: a reassurance or a confirmation. With one
  * it is the banner under the heading: what happened, what is safe, and the way forward.
  */
-export function FlowNotice({ tone = 'info', title, children, actions }: FlowNoticeProps) {
+export function FlowNotice({ tone = 'info', title, children, actions, icon }: FlowNoticeProps) {
   return (
     <div className="ws-flow-notice" data-tone={tone} data-banner={title ? true : undefined} role={interrupts(tone) ? 'alert' : 'status'}>
-      <FlowIcon name={toneIcons[tone]} />
+      <FlowIcon name={icon ?? toneIcons[tone]} />
       <span className="ws-flow-notice__text">
         {title ? <span className="ws-flow-notice__title">{title}</span> : null}
         {children ? <span>{children}</span> : null}

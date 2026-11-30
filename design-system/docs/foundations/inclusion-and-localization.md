@@ -9,7 +9,7 @@ A workspace is used by everyone in an organisation and by people everywhere. Des
 - **Imagery and examples.** Sample names, avatars and illustrations reflect a range of regions, ages and abilities, and include people with disabilities. No stereotypes of role, family or occupation. Settings and objects are ordinary and familiar, not only affluent ones.
 - **Circumstances.** Assume slow connections, older devices, shared devices and interrupted attention. Core tasks work on a low-bandwidth connection.
 - **Disability.** Write about the person first, and mention a disability only when it is relevant. Never use a disability as a figure of speech for something bad.
-- **Colour and culture.** Colours mean different things in different places. Status colours always come with an icon and a word, and any new use of colour as a signal is checked in each supported locale.
+- **Colour and culture.** Colours mean different things in different places. Status colours always come with a word, and with an icon unless the word itself names the state (a status pill such as "Active" or "Suspended" may be word plus colour, `decisions.md` F-123), and any new use of colour as a signal is checked in each supported locale.
 - **No dark patterns.** No pre-ticked consent, shaming decline buttons, hidden cancel paths or false urgency.
 
 ## Languages and regions
