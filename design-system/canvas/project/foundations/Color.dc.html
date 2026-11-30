@@ -2,148 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Color foundations</title>
+<title>Colour foundations</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;display=swap">
 <style>
 body{margin:0}
-a{color:#0064E0}a:hover{color:#004FB3}
+a{color:#2C38C4}a:hover{color:#141846}
 </style>
 </helmet>
-<div style="width: 1440px; height: 1100px; box-sizing: border-box; padding: 56px 72px; background: #FFFFFF; color: #0B0B0D; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; display: flex; flex-direction: column; gap: 32px">
-
-<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
-<div style="display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0064E0">01 Color</div>
-<h1 style="margin: 0; font-size: 48px; line-height: 52px; font-weight: 700; letter-spacing: -0.025em">Semantic, paired, accessible</h1>
-</div>
-<p style="margin: 0; font-size: 17px; line-height: 24px; color: #4E4F59; max-width: 560px">Every colour is a role with a light and a dark value. Product code names the role, never the hex. Text roles pass 4.5:1 on their surfaces, and 7:1 in the increased-contrast versions of both themes. The build checks all four.</p>
-</div>
-
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; flex-grow: 1">
-<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
-<div style="box-sizing: border-box; padding: 28px 32px; border-radius: 28px; background: {{t.grouped}}; border: 1px solid {{t.separator}}; color: {{t.primary}}; display: flex; flex-direction: column; gap: 24px">
-
-<div style="display: flex; justify-content: space-between; align-items: baseline">
-<div style="font-size: 22px; font-weight: 700; letter-spacing: -0.015em">{{t.name}}</div>
-<div style="font-size: 13px; color: {{t.tertiary}}">{{t.note}}</div>
-</div>
-
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 13px; font-weight: 600; color: {{t.secondary}}">Surfaces</div>
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
-<sc-for list="{{t.surfaces}}" as="s" hint-placeholder-count="4">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="height: 68px; border-radius: 14px; background: {{s.hex}}; border: 1px solid {{t.separator}}"></div>
-<div style="display: flex; flex-direction: column; gap: 2px">
-<div style="font-size: 13px; font-weight: 600">{{s.name}}</div>
-<div style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: {{t.tertiary}}">{{s.hex}}</div>
-</div>
-</div>
-</sc-for>
-</div>
-</div>
-
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 13px; font-weight: 600; color: {{t.secondary}}">Labels</div>
-<div style="border-radius: 16px; background: {{t.base}}; border: 1px solid {{t.separator}}; padding: 4px 18px; display: flex; flex-direction: column">
-<sc-for list="{{t.labels}}" as="l" hint-placeholder-count="4">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 11px 0; border-bottom: 1px solid {{l.rule}}">
-<div style="font-size: 17px; font-weight: 500; color: {{l.hex}}">{{l.sample}}</div>
-<div style="display: flex; gap: 14px; align-items: baseline; flex-shrink: 0">
-<div style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: {{t.tertiary}}">{{l.hex}}</div>
-<div style="font-size: 12px; font-weight: 600; color: {{t.secondary}}; width: 52px; text-align: right">{{l.ratio}}</div>
-</div>
-</div>
-</sc-for>
-</div>
-</div>
-
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 13px; font-weight: 600; color: {{t.secondary}}">Accent and system hues</div>
-<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px 8px">
-<sc-for list="{{t.hues}}" as="h" hint-placeholder-count="13">
-<div style="display: flex; flex-direction: column; gap: 4px">
-<div style="width: 32px; height: 32px; border-radius: 999px; background: {{h.hex}}; flex-shrink: 0"></div>
-<div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
-<div style="font-size: 12px; font-weight: 600">{{h.name}}</div>
-<div style="font-size: 11px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: {{t.tertiary}}">{{h.hex}}</div>
-</div>
-</div>
-</sc-for>
-</div>
-</div>
-
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 13px; font-weight: 600; color: {{t.secondary}}">Status, always paired with an icon or word</div>
-<div style="display: flex; gap: 10px; flex-wrap: wrap">
-<sc-for list="{{t.status}}" as="st" hint-placeholder-count="4">
-<div style="padding: 7px 14px; border-radius: 999px; background: {{st.soft}}; color: {{st.text}}; font-size: 13px; font-weight: 600">{{st.name}}</div>
-</sc-for>
-</div>
-</div>
-
-</div>
-</sc-for>
-</div>
-
+<div style="width: 1440px; min-height: 1420px; box-sizing: border-box; padding: 64px 72px; background: #F6F5F1; color: #0D0F1A; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px"><div style="display: flex; flex-direction: column; gap: 12px"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #2C38C4">01 · Colour</span><h1 style="margin: 0; font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.035em">One indigo, four lights.</h1></div><p style="margin: 0; max-width: 560px; font-size: 17px; line-height: 1.55; color: #3A3D4F">The brand is a single hue at four strengths of light, on Paper. In the product every colour is a role with a light and a dark value. Code names the role, never the hex. Every text role passes 4.5:1 on both the page and a surface.</p></div><div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px"><div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 20px; background: #141846; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; color: #FFFFFF; font-size: 12px; font-weight: 700">16.8:1 on white</div><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 20px; font-weight: 700">Night</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">#141846</span><span style="font-size: 13px; line-height: 18px; color: #3A3D4F">Deep surfaces, dark mode ground</span></div><div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 20px; background: #2C38C4; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; color: #FFFFFF; font-size: 12px; font-weight: 700">8.5:1 on white</div><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 20px; font-weight: 700">Indigo</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">#2C38C4</span><span style="font-size: 13px; line-height: 18px; color: #3A3D4F">The one action colour</span></div><div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 20px; background: #6F86F7; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; color: #FFFFFF; font-size: 12px; font-weight: 700">3.3:1 on white</div><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 20px; font-weight: 700">Dusk</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">#6F86F7</span><span style="font-size: 13px; line-height: 18px; color: #3A3D4F">Shapes, accents on dark</span></div><div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 20px; background: #C9D5FF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; color: #0D0F1A; font-size: 12px; font-weight: 700">1.5:1 on white</div><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 20px; font-weight: 700">Light</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">#C9D5FF</span><span style="font-size: 13px; line-height: 18px; color: #3A3D4F">Highlights, the top pane</span></div><div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 20px; background: #F6F5F1; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; color: #0D0F1A; font-size: 12px; font-weight: 700">1.1:1 on white</div><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 20px; font-weight: 700">Paper</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">#F6F5F1</span><span style="font-size: 13px; line-height: 18px; color: #3A3D4F">The page</span></div><div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 20px; background: #0D0F1A; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; color: #FFFFFF; font-size: 12px; font-weight: 700">19.1:1 on white</div><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 20px; font-weight: 700">Ink</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">#0D0F1A</span><span style="font-size: 13px; line-height: 18px; color: #3A3D4F">Text</span></div><div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; border-radius: 20px; background: #5B5E6B; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; color: #FFFFFF; font-size: 12px; font-weight: 700">6.4:1 on white</div><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 20px; font-weight: 700">Mute</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">#5B5E6B</span><span style="font-size: 13px; line-height: 18px; color: #3A3D4F">Supporting text</span></div></div><div style="display: flex; gap: 24px"><section style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 32px; border-radius: 28px; background: #F6F5F1; color: #0D0F1A; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Light</span><span style="font-size: 13px; color: #5B5E6B">Default. Paper, ink, one indigo.</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #3A3D4F">Surfaces</span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; border-radius: 14px; background: #F6F5F1; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10)"></div><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Page</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--bg #F6F5F1</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10)"></div><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Surface</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--surface #FFFFFF</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10)"></div><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Field</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--field #FFFFFF</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; border-radius: 14px; background: #EEF1FF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10)"></div><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Tint</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--tint #EEF1FF</span></div></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between"><span style="font-size: 13px; font-weight: 600; color: #3A3D4F">Text, with contrast on page · surface</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="font-size: 17px; font-weight: 500; color: #0D0F1A">Ink: headlines and body</span><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--ink #0D0F1A</span><span style="width: 120px; text-align: right; font-size: 12px; font-weight: 700; color: #3A3D4F">17.5:1 · 19.1:1</span></span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="font-size: 17px; font-weight: 500; color: #3A3D4F">Soft: supporting copy</span><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--soft #3A3D4F</span><span style="width: 120px; text-align: right; font-size: 12px; font-weight: 700; color: #3A3D4F">9.8:1 · 10.7:1</span></span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="font-size: 17px; font-weight: 500; color: #5B5E6B">Mute: captions and hints</span><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--mute #5B5E6B</span><span style="width: 120px; text-align: right; font-size: 12px; font-weight: 700; color: #3A3D4F">5.9:1 · 6.4:1</span></span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(13,15,26,0.10)"><span style="font-size: 17px; font-weight: 500; color: #2C38C4">Link: links and selected labels</span><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--link #2C38C4</span><span style="width: 120px; text-align: right; font-size: 12px; font-weight: 700; color: #3A3D4F">7.8:1 · 8.5:1</span></span></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #3A3D4F">Action</span><div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap"><span style="height: 52px; padding: 0 26px; border-radius: 999px; background: #2C38C4; color: #FFFFFF; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center">Continue →</span><span style="height: 52px; padding: 0 22px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.22); font-size: 16px; font-weight: 600; display: inline-flex; align-items: center">Secondary</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #5B5E6B">--accent #2C38C4 · label 8.5:1</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #3A3D4F">Status, always with an icon or a word</span><div style="display: flex; gap: 10px; flex-wrap: wrap"><span style="padding: 8px 14px; border-radius: 999px; background: #E8F4EC; color: #0F6B3A; font-size: 13px; font-weight: 600">Success · 5.8:1</span><span style="padding: 8px 14px; border-radius: 999px; background: #FFF4E5; color: #8A5300; font-size: 13px; font-weight: 600">Warning · 5.8:1</span><span style="padding: 8px 14px; border-radius: 999px; background: #FDECEA; color: #B32D22; font-size: 13px; font-weight: 600">Error · 5.5:1</span><span style="padding: 8px 14px; border-radius: 999px; background: #EEF1FF; color: #2C38C4; font-size: 13px; font-weight: 600">Info · 7.6:1</span></div></div>
+</section><section style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 32px; border-radius: 28px; background: #0B0D1F; color: #F2F3FA; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10); display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Dark</span><span style="font-size: 13px; color: #9DA3C2">Night, not black. Surfaces get lighter as they rise.</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #C7CBE0">Surfaces</span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; border-radius: 14px; background: #0B0D1F; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10)"></div><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Page</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--bg #0B0D1F</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; border-radius: 14px; background: #141833; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10)"></div><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Surface</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--surface #141833</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; border-radius: 14px; background: #10142B; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10)"></div><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Field</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--field #10142B</span></div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 64px; border-radius: 14px; background: #1E2452; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10)"></div><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">Tint</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--tint #1E2452</span></div></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between"><span style="font-size: 13px; font-weight: 600; color: #C7CBE0">Text, with contrast on page · surface</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.10)"><span style="font-size: 17px; font-weight: 500; color: #F2F3FA">Ink: headlines and body</span><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--ink #F2F3FA</span><span style="width: 120px; text-align: right; font-size: 12px; font-weight: 700; color: #C7CBE0">17.4:1 · 15.7:1</span></span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.10)"><span style="font-size: 17px; font-weight: 500; color: #C7CBE0">Soft: supporting copy</span><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--soft #C7CBE0</span><span style="width: 120px; text-align: right; font-size: 12px; font-weight: 700; color: #C7CBE0">12.0:1 · 10.8:1</span></span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.10)"><span style="font-size: 17px; font-weight: 500; color: #9DA3C2">Mute: captions and hints</span><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--mute #9DA3C2</span><span style="width: 120px; text-align: right; font-size: 12px; font-weight: 700; color: #C7CBE0">7.7:1 · 7.0:1</span></span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.10)"><span style="font-size: 17px; font-weight: 500; color: #A9B7FF">Link: links and selected labels</span><span style="display: flex; gap: 14px; align-items: baseline"><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--link #A9B7FF</span><span style="width: 120px; text-align: right; font-size: 12px; font-weight: 700; color: #C7CBE0">10.0:1 · 9.0:1</span></span></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #C7CBE0">Action</span><div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap"><span style="height: 52px; padding: 0 26px; border-radius: 999px; background: #7C90FA; color: #0B0D1F; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center">Continue →</span><span style="height: 52px; padding: 0 22px; border-radius: 999px; background: #141833; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 16px; font-weight: 600; display: inline-flex; align-items: center">Secondary</span><span style="font-size: 12px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: #9DA3C2">--accent #7C90FA · label 6.6:1</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 600; color: #C7CBE0">Status, always with an icon or a word</span><div style="display: flex; gap: 10px; flex-wrap: wrap"><span style="padding: 8px 14px; border-radius: 999px; background: #16302A; color: #6FD49A; font-size: 13px; font-weight: 600">Success · 7.8:1</span><span style="padding: 8px 14px; border-radius: 999px; background: #33291A; color: #F5B85C; font-size: 13px; font-weight: 600">Warning · 8.1:1</span><span style="padding: 8px 14px; border-radius: 999px; background: #3A1C24; color: #FF8F85; font-size: 13px; font-weight: 600">Error · 6.9:1</span><span style="padding: 8px 14px; border-radius: 999px; background: #1E2452; color: #A9B7FF; font-size: 13px; font-weight: 600">Info · 7.6:1</span></div></div>
+</section></div><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px"><div style="padding: 22px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 8px"><span style="font-size: 16px; font-weight: 700">One action colour</span><span style="font-size: 14px; line-height: 21px; color: #5B5E6B">Indigo marks the one thing to do next. Everything else is ink, soft or mute.</span></div><div style="padding: 22px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 8px"><span style="font-size: 16px; font-weight: 700">Dusk and Light are not text</span><span style="font-size: 14px; line-height: 21px; color: #5B5E6B">On Paper or white they fall below 4.5:1. Use them for shapes, fills and highlights.</span></div><div style="padding: 22px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 8px"><span style="font-size: 16px; font-weight: 700">Dark mode is Night</span><span style="font-size: 14px; line-height: 21px; color: #5B5E6B">Not black. Indigo lifts to #7C90FA so buttons stay bright, with Night text on them.</span></div><div style="padding: 22px; border-radius: 20px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(13,15,26,0.10); display: flex; flex-direction: column; gap: 8px"><span style="font-size: 16px; font-weight: 700">Status is product-only</span><span style="font-size: 14px; line-height: 21px; color: #5B5E6B">Success, warning and error never appear in brand work, and never alone without a word or icon.</span></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
 class Component extends DCLogic {
 renderVals() {
-const light = {
-name: 'Light', note: 'Default on every platform',
-base: '#FFFFFF', grouped: '#F3F4F8', separator: 'rgba(11,11,13,0.10)',
-primary: '#0B0B0D', secondary: '#4E4F59', tertiary: '#6A6C77',
-surfaces: [
-{ name: 'Base', hex: '#FFFFFF' }, { name: 'Grouped', hex: '#F3F4F8' },
-{ name: 'Elevated', hex: '#FFFFFF' }, { name: 'Sunken', hex: '#ECEDF2' }
-],
-labels: [
-{ sample: 'Primary: titles and body', hex: '#0B0B0D', ratio: '19.7:1' },
-{ sample: 'Secondary: supporting text', hex: '#4E4F59', ratio: '8.1:1' },
-{ sample: 'Tertiary: captions, placeholders', hex: '#6A6C77', ratio: '5.2:1' },
-{ sample: 'Quaternary: disabled, decorative', hex: '#AEB0BA', ratio: 'no text' }
-],
-hues: [
-{ name: 'Blue', hex: '#0064E0' }, { name: 'Indigo', hex: '#5146DE' }, { name: 'Purple', hex: '#9A45D6' }, { name: 'Pink', hex: '#D62A66' }, { name: 'Red', hex: '#D42C23' },
-{ name: 'Orange', hex: '#E8730A' }, { name: 'Yellow', hex: '#F2B600' }, { name: 'Green', hex: '#1FA24A' }, { name: 'Mint', hex: '#0A9B86' }, { name: 'Teal', hex: '#0A7F8A' }, { name: 'Cyan', hex: '#0A8FC4' }, { name: 'Brown', hex: '#946B4E' }, { name: 'Graphite', hex: '#6A6C77' }
-],
-status: [
-{ name: 'Success', soft: '#E3F5E9', text: '#157A37' }, { name: 'Warning', soft: '#FFF1DC', text: '#9A5200' },
-{ name: 'Danger', soft: '#FDE8E6', text: '#C2251D' }, { name: 'Info', soft: '#E6F0FE', text: '#0064E0' }
-]
-};
-const dark = {
-name: 'Dark', note: 'Raised surfaces get lighter, never shadowed',
-base: '#0E0E11', grouped: '#050506', separator: 'rgba(255,255,255,0.12)',
-primary: '#F5F5F7', secondary: '#B4B5BF', tertiary: '#8E909B',
-surfaces: [
-{ name: 'Base', hex: '#0E0E11' }, { name: 'Grouped', hex: '#050506' },
-{ name: 'Elevated', hex: '#1A1B1F' }, { name: 'Elevated 2', hex: '#25262B' }
-],
-labels: [
-{ sample: 'Primary: titles and body', hex: '#F5F5F7', ratio: '17.7:1' },
-{ sample: 'Secondary: supporting text', hex: '#B4B5BF', ratio: '9.5:1' },
-{ sample: 'Tertiary: captions, placeholders', hex: '#8E909B', ratio: '6.1:1' },
-{ sample: 'Quaternary: disabled, decorative', hex: '#5C5D68', ratio: 'no text' }
-],
-hues: [
-{ name: 'Blue', hex: '#4C9AFF' }, { name: 'Indigo', hex: '#8A82FF' }, { name: 'Purple', hex: '#C078F5' }, { name: 'Pink', hex: '#FF5C8D' }, { name: 'Red', hex: '#FF5A4F' },
-{ name: 'Orange', hex: '#FF9A2E' }, { name: 'Yellow', hex: '#FFD43A' }, { name: 'Green', hex: '#34D168' }, { name: 'Mint', hex: '#4FE0CB' }, { name: 'Teal', hex: '#3CC8D4' }, { name: 'Cyan', hex: '#5CCBF5' }, { name: 'Brown', hex: '#C79A78' }, { name: 'Graphite', hex: '#8E909B' }
-],
-status: [
-{ name: 'Success', soft: '#12301D', text: '#4ADE80' }, { name: 'Warning', soft: '#3A2708', text: '#FFB14A' },
-{ name: 'Danger', soft: '#3D1512', text: '#FF6B61' }, { name: 'Info', soft: '#0E2747', text: '#4C9AFF' }
-]
-};
-const withRules = (t) => ({ ...t, labels: t.labels.map((l, i) => ({ ...l, rule: i === t.labels.length - 1 ? 'transparent' : t.separator })) });
-return { themes: [withRules(light), withRules(dark)] };
+return {};
 }
 }
 </script>

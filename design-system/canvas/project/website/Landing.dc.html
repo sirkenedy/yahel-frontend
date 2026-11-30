@@ -9,10 +9,12 @@
 <x-dc>
 <helmet>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
 body{margin:0}
 a{color:#0064E0}a:hover{color:#004FB3}
 html{scroll-behavior:smooth}
+h1,h2,h3{font-optical-sizing:auto}
 [data-motion="on"] [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity 420ms cubic-bezier(0.2,0,0,1),transform 620ms cubic-bezier(0.2,0,0,1);transition-delay:calc(var(--i,0)*70ms)}
 [data-motion="on"] [data-reveal="pop"]{transform:translateY(18px) scale(0.86);transition-timing-function:cubic-bezier(0.2,0,0,1),cubic-bezier(0.3,1.3,0.4,1)}
 [data-motion="on"] [data-reveal][data-in]{opacity:1;transform:none}
@@ -65,8 +67,8 @@ html{scroll-behavior:auto}
 <div data-menu data-open="{{ menuOpen }}" style="position: absolute; top: 52px; left: -24px; width: 560px; box-sizing: border-box; padding: 16px; border-radius: 20px; background: rgba(255,255,255,0.94); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); border: 1px solid rgba(11,11,13,0.08); box-shadow: 0 2px 6px rgba(11,11,13,0.06), 0 24px 56px rgba(11,11,13,0.16); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
 <sc-for list="{{ apps }}" as="app" hint-placeholder-count="9">
 <a href="#products" onClick="{{ app.pickFromMenu }}" style="display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; text-decoration: none; color: #0B0B0D; min-height: 44px">
-<span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: {{ app.color }}; display: flex; align-items: center; justify-content: center">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ app.d }}"/></svg>
+<span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: linear-gradient(180deg, {{ app.light }} 0%, {{ app.color }} 100%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(11,11,13,0.14)">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{{ app.f1 }}" fill="#FFFFFF" fill-opacity="0.6"/><path d="{{ app.f2 }}" fill="#FFFFFF"/><path d="{{ app.ink }}" stroke="{{ app.color }}" stroke-width="{{ app.w }}"/></svg>
 </span>
 <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
 <span style="font-size: 15px; font-weight: 600">{{ app.name }}</span>
@@ -83,9 +85,16 @@ html{scroll-behavior:auto}
 </div>
 </header>
 
-<section id="top" style="max-width: 1200px; margin: 0 auto; padding: 72px 24px 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center">
+<section id="top" style="position: relative; isolation: isolate; max-width: 1200px; margin: 0 auto; padding: 72px 24px 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 500px; width: 1240px; height: 1240px; transform: translate(-50%, -50%); z-index: -1; pointer-events: none">
+<div style="position: absolute; inset: 20%; border-radius: 999px; background: radial-gradient(closest-side, rgba(0,100,224,0.16), rgba(0,100,224,0.05) 60%, rgba(0,100,224,0))"></div>
+<svg width="1240" height="1240" viewBox="0 0 1240 1240" fill="none" style="position: absolute; inset: 0">
+<g stroke="#0064E0" stroke-opacity="0.14" stroke-width="1"><circle cx="620" cy="620" r="170"/><circle cx="620" cy="620" r="290"/><circle cx="620" cy="620" r="420"/><circle cx="620" cy="620" r="560"/></g>
+<g stroke="#FFFFFF" stroke-width="2"><circle cx="858" cy="454" r="6" fill="#2389E2"/><circle cx="239" cy="442" r="6" fill="#5335CF"/><circle cx="917" cy="145" r="6" fill="#38A017"/><circle cx="298" cy="350" r="5" fill="#AC040C"/><circle cx="82" cy="465" r="5" fill="#EF6505"/><circle cx="1158" cy="465" r="5" fill="#92009C"/></g>
+</svg>
+</div>
 <div data-reveal style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0064E0">Yahel Workspace</div>
-<h1 data-reveal style="--i: 1; margin: 0; max-width: 980px; font-size: clamp(40px, 6.2vw, 88px); line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance">Everything your work needs. One account.</h1>
+<h1 data-reveal style="--i: 1; margin: 0; max-width: 980px; font-size: clamp(40px, 6.2vw, 88px); line-height: 1.02; font-weight: 700; letter-spacing: -0.035em; text-wrap: balance">Everything your work needs. <span style="color: #6A6C77">One account.</span></h1>
 <p data-reveal style="--i: 2; margin: 0; max-width: 640px; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; color: #4E4F59; text-wrap: pretty">Mail, calendar, files, documents and meetings that work together. Free for you, and built to run a whole organisation.</p>
 <div data-reveal style="--i: 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px">
 <a data-press data-cta href="/accounts/Auth.dc.html" style="font-size: 17px; font-weight: 600; color: #FFFFFF; background: #0064E0; text-decoration: none; min-height: 52px; padding: 0 28px; border-radius: 999px; display: flex; align-items: center">Create an account</a>
@@ -96,8 +105,8 @@ html{scroll-behavior:auto}
 
 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 14px 18px; margin-top: 12px; border-radius: 28px; background: rgba(255,255,255,0.72); border: 1px solid rgba(11,11,13,0.06); box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08)">
 <sc-for list="{{ apps }}" as="app" hint-placeholder-count="9">
-<a data-reveal="pop" data-lift href="#products" onClick="{{ app.pickFromMenu }}" aria-label="{{ app.name }}" style="--i: {{ app.delay }}; width: 60px; height: 60px; border-radius: 16px; background: {{ app.color }}; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 10px rgba(11,11,13,0.12)">
-<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ app.d }}"/></svg>
+<a data-reveal="pop" data-lift href="#products" onClick="{{ app.pickFromMenu }}" aria-label="{{ app.name }}" style="--i: {{ app.delay }}; width: 60px; height: 60px; border-radius: 16px; background: linear-gradient(180deg, {{ app.light }} 0%, {{ app.color }} 100%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(11,11,13,0.14), 0 4px 10px rgba(11,11,13,0.12)">
+<svg aria-hidden="true" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 1px 1px rgba(11,11,13,0.2))"><path d="{{ app.f1 }}" fill="#FFFFFF" fill-opacity="0.6"/><path d="{{ app.f2 }}" fill="#FFFFFF"/><path d="{{ app.ink }}" stroke="{{ app.color }}" stroke-width="{{ app.w }}"/></svg>
 </a>
 </sc-for>
 </div>
@@ -143,7 +152,7 @@ html{scroll-behavior:auto}
 <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 48px">
 <div data-reveal style="display: flex; flex-direction: column; gap: 16px; max-width: 720px">
 <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0064E0">Products</div>
-<h2 style="margin: 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance">Nine apps. One way of working.</h2>
+<h2 style="margin: 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance">Nine apps. <span style="color: #6A6C77">One way of working.</span></h2>
 <p style="margin: 0; font-size: 19px; line-height: 1.5; color: #4E4F59">Each app has its own address and opens with the same account. Sign in once and move between them.</p>
 </div>
 <div data-reveal style="--i: 1; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 20px; background: #ECEDF2; align-self: flex-start">
@@ -157,8 +166,8 @@ html{scroll-behavior:auto}
 <sc-for list="{{ apps }}" as="app" hint-placeholder-count="1">
 <div data-panel data-active="{{ app.active }}" aria-hidden="{{ app.hidden }}" style="grid-area: 1 / 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 40px; align-items: center; padding: 40px; border-radius: 28px; background: #F3F4F8">
 <div style="display: flex; flex-direction: column; gap: 20px; align-items: flex-start">
-<span style="width: 72px; height: 72px; border-radius: 18px; background: {{ app.color }}; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 10px rgba(11,11,13,0.12)">
-<svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="{{ app.d }}"/></svg>
+<span style="width: 72px; height: 72px; border-radius: 18px; background: linear-gradient(180deg, {{ app.light }} 0%, {{ app.color }} 100%); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(11,11,13,0.14), 0 4px 10px rgba(11,11,13,0.12)">
+<svg aria-hidden="true" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 1px 1px rgba(11,11,13,0.2))"><path d="{{ app.f1 }}" fill="#FFFFFF" fill-opacity="0.6"/><path d="{{ app.f2 }}" fill="#FFFFFF"/><path d="{{ app.ink }}" stroke="{{ app.color }}" stroke-width="{{ app.w }}"/></svg>
 </span>
 <h3 style="margin: 0; font-size: 34px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em">{{ app.name }}</h3>
 <p style="margin: 0; font-size: 19px; line-height: 1.5; color: #4E4F59; max-width: 440px">{{ app.line }}</p>
@@ -168,21 +177,155 @@ html{scroll-behavior:auto}
 </div>
 <div style="border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(11,11,13,0.08); box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08); overflow: hidden">
 <div style="height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4E4F59; border-bottom: 1px solid rgba(11,11,13,0.08)">{{ app.host }}</div>
-<div style="display: flex; min-height: 280px">
-<div style="width: 30%; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; border-right: 1px solid rgba(11,11,13,0.08)">
-<span style="height: 32px; border-radius: 10px; background: {{ app.color }}"></span>
-<span style="height: 10px; width: 80%; border-radius: 999px; background: #D5D6DD"></span>
-<span style="height: 10px; width: 60%; border-radius: 999px; background: #ECEDF2"></span>
-<span style="height: 10px; width: 70%; border-radius: 999px; background: #ECEDF2"></span>
+<sc-if value="{{ app.is.mail }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Mail: inbox beside an open message" style="display: flex; min-height: 340px; font-size: 13px; line-height: 18px; color: #0B0B0D">
+<div style="width: 42%; flex-shrink: 0; box-sizing: border-box; padding: 8px; border-right: 1px solid rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 2px">
+<div style="padding: 6px 8px 8px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em">Inbox</div>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 10px; background: #E6F0FE"><span style="width: 7px; height: 7px; margin-top: 6px; border-radius: 999px; background: #0064E0; flex-shrink: 0"></span><span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="display: flex; justify-content: space-between; gap: 6px"><span style="font-weight: 600">Lena Moreau</span><span style="font-size: 11px; color: #4E4F59">09:41</span></span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Brand refresh: final files</span></span></div>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 10px"><span style="width: 7px; height: 7px; margin-top: 6px; border-radius: 999px; background: #0064E0; flex-shrink: 0"></span><span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="display: flex; justify-content: space-between; gap: 6px"><span style="font-weight: 600">Tunde Bakare</span><span style="font-size: 11px; color: #4E4F59">09:12</span></span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Re: Lagos offsite agenda</span></span></div>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 10px"><span style="width: 7px; height: 7px; flex-shrink: 0"></span><span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="display: flex; justify-content: space-between; gap: 6px"><span>Priya Nair</span><span style="font-size: 11px; color: #4E4F59">Yesterday</span></span><span style="color: #4E4F59; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Contract draft v3</span></span></div>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 10px"><span style="width: 7px; height: 7px; flex-shrink: 0"></span><span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="display: flex; justify-content: space-between; gap: 6px"><span>Drive</span><span style="font-size: 11px; color: #4E4F59">Yesterday</span></span><span style="color: #4E4F59; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kofi shared a folder with you</span></span></div>
 </div>
-<div style="flex: 1 1 0; padding: 20px; display: flex; flex-direction: column; gap: 14px">
-<span style="height: 14px; width: 45%; border-radius: 999px; background: #0B0B0D"></span>
-<span style="height: 10px; width: 92%; border-radius: 999px; background: #ECEDF2"></span>
-<span style="height: 10px; width: 84%; border-radius: 999px; background: #ECEDF2"></span>
-<span style="height: 10px; width: 66%; border-radius: 999px; background: #ECEDF2"></span>
-<span style="height: 96px; border-radius: 14px; background: {{ app.tint }}"></span>
+<div style="flex: 1 1 0; min-width: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -0.01em">Brand refresh: final files and next steps</div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 28px; height: 28px; border-radius: 999px; background: #9A45D6; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">LM</span><span style="display: flex; flex-direction: column"><span style="font-weight: 600">Lena Moreau</span><span style="font-size: 11px; color: #4E4F59">to me, Tunde</span></span></div>
+<div>The final brand files are in the shared folder. I have kept the layered sources next to the exports.</div>
+<div>Two things before Friday: sign-off on the logo lockups, and who keeps edit access.</div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: #F3F4F8"><span style="width: 28px; height: 28px; border-radius: 8px; background: #0C7B60; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.5h7.4A2.5 2.5 0 0 1 21 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></svg></span><span style="display: flex; flex-direction: column"><span style="font-weight: 600">Brand refresh, final</span><span style="font-size: 11px; color: #4E4F59">Shared folder in Drive</span></span></div>
 </div>
 </div>
+</sc-if>
+<sc-if value="{{ app.is.calendar }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Calendar: Thursday's schedule" style="min-height: 340px; padding: 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 18px; color: #0B0B0D">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">Thursday</span><span style="font-size: 12px; color: #4E4F59">3 events</span></span><span style="display: flex; padding: 2px; border-radius: 8px; background: rgba(116,118,128,0.12); font-size: 12px"><span style="padding: 3px 10px; border-radius: 6px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(11,11,13,0.12); font-weight: 600">Day</span><span style="padding: 3px 10px">Week</span><span style="padding: 3px 10px">Month</span></span></div>
+<div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: repeat(8, 32px); column-gap: 10px">
+<span style="grid-column: 1; grid-row: 1; font-size: 11px; color: #6A6C77; transform: translateY(-8px)">09:00</span><span style="grid-column: 2; grid-row: 1; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+<span style="grid-column: 1; grid-row: 2; font-size: 11px; color: #6A6C77; transform: translateY(-8px)">10:00</span><span style="grid-column: 2; grid-row: 2; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+<span style="grid-column: 1; grid-row: 3; font-size: 11px; color: #6A6C77; transform: translateY(-8px)">11:00</span><span style="grid-column: 2; grid-row: 3; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+<span style="grid-column: 1; grid-row: 4; font-size: 11px; color: #6A6C77; transform: translateY(-8px)">12:00</span><span style="grid-column: 2; grid-row: 4; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+<span style="grid-column: 1; grid-row: 5; font-size: 11px; color: #6A6C77; transform: translateY(-8px)">13:00</span><span style="grid-column: 2; grid-row: 5; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+<span style="grid-column: 1; grid-row: 6; font-size: 11px; color: #6A6C77; transform: translateY(-8px)">14:00</span><span style="grid-column: 2; grid-row: 6; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+<span style="grid-column: 1; grid-row: 7; font-size: 11px; color: #6A6C77; transform: translateY(-8px)">15:00</span><span style="grid-column: 2; grid-row: 7; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+<span style="grid-column: 1; grid-row: 8; font-size: 11px; color: #6A6C77; transform: translateY(-8px)">16:00</span><span style="grid-column: 2; grid-row: 8; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+<span style="grid-column: 2; grid-row: 2 / span 2; margin: 2px 0; padding: 6px 10px; border-radius: 8px; background: #FBE4E5; color: #7A0309; display: flex; flex-direction: column"><span style="font-weight: 600">Design review</span><span style="font-size: 12px">10:00 to 12:00 · Northwind Studio</span></span>
+<span style="grid-column: 2; grid-row: 5; margin: 2px 0; padding: 6px 10px; border-radius: 8px; background: #FDE9DA; color: #7A3300; font-weight: 600">Lunch with Tobi</span>
+<span style="grid-column: 2; grid-row: 7 / span 2; margin: 18px 0 2px; padding: 6px 10px; border-radius: 8px; background: #E4F4DE; color: #1F5C0B; font-weight: 600">Budget check-in · 15:30</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ app.is.drive }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Drive: recent folders and files" style="min-height: 340px; padding: 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 18px; color: #0B0B0D">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">My files</span><span style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: rgba(116,118,128,0.12); font-size: 12px; color: #6A6C77"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#6A6C77" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg>Search files</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<span style="padding: 12px; border-radius: 14px; background: #F3F4F8; display: flex; flex-direction: column; gap: 10px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #0C7B60; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.5h7.4A2.5 2.5 0 0 1 21 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Brand refresh, final</span><span style="font-size: 11px; color: #4E4F59">Folder · Shared</span></span></span>
+<span style="padding: 12px; border-radius: 14px; background: #F3F4F8; display: flex; flex-direction: column; gap: 10px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #0C7B60; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.5h7.4A2.5 2.5 0 0 1 21 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Q4 planning</span><span style="font-size: 11px; color: #4E4F59">Folder · Kofi</span></span></span>
+<span style="padding: 12px; border-radius: 14px; background: #F3F4F8; display: flex; flex-direction: column; gap: 10px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #4A4B55; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.5h7.4A2.5 2.5 0 0 1 21 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Launch photos</span><span style="font-size: 11px; color: #4E4F59">Folder · Sofia</span></span></span>
+<span style="padding: 12px; border-radius: 14px; background: #F3F4F8; display: flex; flex-direction: column; gap: 10px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #5335CF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 12h6M9 16h6"/></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Launch plan</span><span style="font-size: 11px; color: #4E4F59">Edited today</span></span></span>
+<span style="padding: 12px; border-radius: 14px; background: #F3F4F8; display: flex; flex-direction: column; gap: 10px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #38A017; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM4 10h16M4 15h16M10 4v16"/></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Q3 budget</span><span style="font-size: 11px; color: #4E4F59">Edited yesterday</span></span></span>
+<span style="padding: 12px; border-radius: 14px; background: #F3F4F8; display: flex; flex-direction: column; gap: 10px"><span style="width: 30px; height: 30px; border-radius: 8px; background: #EF6505; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5h13A2.5 2.5 0 0 1 21 7.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 14.5v-7A2.5 2.5 0 0 1 5.5 5zM12 17v3M8.5 20h7"/></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Board update</span><span style="font-size: 11px; color: #4E4F59">Edited Monday</span></span></span>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between; font-size: 12px"><span style="font-weight: 600">Storage</span><span style="color: #4E4F59">10.2 of 15 GB</span></span><span style="display: flex; gap: 2px; height: 6px; border-radius: 999px; overflow: hidden; background: #ECEDF2"><span style="width: 34%; background: #0C7B60"></span><span style="width: 22%; background: #2389E2"></span><span style="width: 12%; background: #5335CF"></span></span></div>
+</div>
+</sc-if>
+<sc-if value="{{ app.is.docs }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Docs: a shared document with a comment" style="min-height: 340px; padding: 14px; box-sizing: border-box; background: #F3F4F8; display: flex; gap: 12px; font-size: 13px; line-height: 19px; color: #0B0B0D">
+<div style="flex: 1 1 0; min-width: 0; padding: 20px 22px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.06); display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 20px; line-height: 25px; font-weight: 700; letter-spacing: -0.012em">Launch plan</span>
+<span style="font-size: 11px; color: #4E4F59">Amara and Tunde are editing</span>
+<span style="font-size: 14px; font-weight: 600">Goals</span>
+<span>Move Northwind Studio to Yahel before the offsite, with mail on their own domain from day one.</span>
+<span><span style="background: #FFF1DC; border-radius: 3px">Run the workshop on the first morning</span>, then hand admin access to Kofi.<span style="display: inline-block; width: 2px; height: 15px; margin-left: 2px; background: #0C7B60; vertical-align: -3px"></span></span>
+<span style="font-size: 14px; font-weight: 600">Owners</span>
+<span>Amara: rollout · Tunde: offsite · Priya: contract</span>
+</div>
+<div style="width: 34%; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex"><span style="width: 26px; height: 26px; border-radius: 999px; background: #0064E0; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #F3F4F8">AO</span><span style="width: 26px; height: 26px; margin-left: -6px; border-radius: 999px; background: #0C7B60; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #F3F4F8">TB</span></span>
+<span style="padding: 10px 12px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(11,11,13,0.06), 0 8px 20px rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600">Tunde Bakare</span><span style="font-size: 12px; line-height: 17px">Can we move this to the second morning? Flights land late.</span><span style="font-size: 12px; font-weight: 600; color: #0064E0">Reply</span></span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ app.is.sheets }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Sheets: an offsite budget with a total" style="min-height: 340px; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 18px; color: #0B0B0D">
+<span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">Offsite budget</span>
+<span style="display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 10px; border-radius: 8px; background: rgba(116,118,128,0.12); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px"><span style="font-weight: 700; color: #1F5C0B">fx</span>=SUM(C2:C5)</span>
+<div style="display: grid; grid-template-columns: 28px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); border: 1px solid rgba(11,11,13,0.10); border-radius: 10px; overflow: hidden; font-variant-numeric: tabular-nums">
+<span style="padding: 7px 0; background: #F3F4F8; color: #6A6C77; font-size: 11px; text-align: center">1</span><span style="padding: 7px 8px; background: #F3F4F8; font-weight: 600">Item</span><span style="padding: 7px 8px; background: #F3F4F8; font-weight: 600">Owner</span><span style="padding: 7px 8px; background: #F3F4F8; font-weight: 600; text-align: right">USD</span><span style="padding: 7px 8px; background: #F3F4F8; font-weight: 600">Status</span>
+<span style="padding: 7px 0; background: #F3F4F8; color: #6A6C77; font-size: 11px; text-align: center; border-top: 1px solid rgba(11,11,13,0.08)">2</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)">Venue</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)">Tunde</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08); text-align: right">4,200</span><span style="padding: 5px 8px; border-top: 1px solid rgba(11,11,13,0.08)"><span style="padding: 2px 6px; border-radius: 5px; background: #E3F5E9; color: #157A37; font-size: 11px; font-weight: 600">Booked</span></span>
+<span style="padding: 7px 0; background: #F3F4F8; color: #6A6C77; font-size: 11px; text-align: center; border-top: 1px solid rgba(11,11,13,0.08)">3</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)">Travel</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)">Priya</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08); text-align: right">2,850</span><span style="padding: 5px 8px; border-top: 1px solid rgba(11,11,13,0.08)"><span style="padding: 2px 6px; border-radius: 5px; background: #FFF1DC; color: #9A5200; font-size: 11px; font-weight: 600">Pending</span></span>
+<span style="padding: 7px 0; background: #F3F4F8; color: #6A6C77; font-size: 11px; text-align: center; border-top: 1px solid rgba(11,11,13,0.08)">4</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)">Catering</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)">Amara</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08); text-align: right">1,600</span><span style="padding: 5px 8px; border-top: 1px solid rgba(11,11,13,0.08)"><span style="padding: 2px 6px; border-radius: 5px; background: #E3F5E9; color: #157A37; font-size: 11px; font-weight: 600">Booked</span></span>
+<span style="padding: 7px 0; background: #F3F4F8; color: #6A6C77; font-size: 11px; text-align: center; border-top: 1px solid rgba(11,11,13,0.08)">5</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)">Workshop kit</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)">Kofi</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08); text-align: right">640</span><span style="padding: 5px 8px; border-top: 1px solid rgba(11,11,13,0.08)"><span style="padding: 2px 6px; border-radius: 5px; background: #E6F0FE; color: #0064E0; font-size: 11px; font-weight: 600">Ordered</span></span>
+<span style="padding: 7px 0; background: #F3F4F8; color: #6A6C77; font-size: 11px; text-align: center; border-top: 1px solid rgba(11,11,13,0.08)">6</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08); font-weight: 600">Total</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)"></span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08); text-align: right; font-weight: 700; box-shadow: inset 0 0 0 2px #0064E0; background: #E6F0FE">9,290</span><span style="padding: 7px 8px; border-top: 1px solid rgba(11,11,13,0.08)"></span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ app.is.slides }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Slides: editing a board update deck" style="min-height: 340px; padding: 14px; box-sizing: border-box; background: #F3F4F8; display: flex; gap: 12px; font-size: 12px; line-height: 16px; color: #0B0B0D">
+<div style="width: 76px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+<span style="aspect-ratio: 16 / 9; box-sizing: border-box; border-radius: 6px; background: #FFFFFF; border: 2px solid #0064E0; padding: 6px; display: flex; flex-direction: column; gap: 3px"><span style="height: 4px; width: 70%; border-radius: 2px; background: #0B0B0D"></span><span style="height: 3px; width: 50%; border-radius: 2px; background: #AEB0BA"></span></span>
+<span style="aspect-ratio: 16 / 9; box-sizing: border-box; border-radius: 6px; background: #0B0B0D; padding: 6px; display: flex; align-items: flex-end"><span style="height: 4px; width: 60%; border-radius: 2px; background: #FFFFFF"></span></span>
+<span style="aspect-ratio: 16 / 9; box-sizing: border-box; border-radius: 6px; background: #FFFFFF; padding: 6px; display: flex; gap: 3px; align-items: flex-end"><span style="width: 8px; height: 40%; border-radius: 2px; background: #EF6505"></span><span style="width: 8px; height: 70%; border-radius: 2px; background: #EF6505"></span><span style="width: 8px; height: 55%; border-radius: 2px; background: #EF6505"></span></span>
+</div>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="aspect-ratio: 16 / 9; box-sizing: border-box; padding: 7%; border-radius: 10px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(11,11,13,0.06), 0 8px 20px rgba(11,11,13,0.08); display: flex; flex-direction: column; justify-content: center; gap: 10px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8A3A02">Board update · Q4</span>
+<span style="font-size: 24px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em">Three priorities for the quarter</span>
+<span style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 18px; color: #4E4F59"><span>1. Move Northwind Studio to Yahel</span><span>2. Open Business plans</span><span>3. Ship Calendar on phones</span></span>
+</div>
+<span style="padding: 8px 10px; border-radius: 8px; background: #FFFFFF; color: #4E4F59">Notes: keep this under five minutes.</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ app.is.chat }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Chat: the offsite channel" style="display: flex; min-height: 340px; font-size: 13px; line-height: 18px; color: #0B0B0D">
+<div style="width: 32%; flex-shrink: 0; box-sizing: border-box; padding: 10px 8px; border-right: 1px solid rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 2px">
+<span style="padding: 4px 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6A6C77">Channels</span>
+<span style="padding: 6px 8px; border-radius: 8px"># design</span>
+<span style="padding: 6px 8px; border-radius: 8px; background: #E6F0FE; font-weight: 600"># offsite</span>
+<span style="padding: 6px 8px; border-radius: 8px"># general</span>
+<span style="padding: 12px 8px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6A6C77">Direct</span>
+<span style="display: flex; align-items: center; gap: 8px; padding: 6px 8px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #1FA24A"></span>Lena Moreau</span>
+<span style="display: flex; align-items: center; gap: 8px; padding: 6px 8px"><span style="width: 8px; height: 8px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid #8B8D98"></span>Priya Nair</span>
+</div>
+<div style="flex: 1 1 0; min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px">
+<span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 15px; font-weight: 700"># offsite</span><span style="font-size: 11px; color: #4E4F59">6 members</span></span>
+<span style="display: flex; gap: 8px"><span style="width: 28px; height: 28px; border-radius: 999px; background: #0C7B60; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">TB</span><span style="display: flex; flex-direction: column"><span><span style="font-weight: 600">Tunde Bakare</span> <span style="font-size: 11px; color: #4E4F59">09:12</span></span><span>I moved the workshop to the second morning.</span></span></span>
+<span style="display: flex; gap: 8px"><span style="width: 28px; height: 28px; border-radius: 999px; background: #9A45D6; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">LM</span><span style="display: flex; flex-direction: column; gap: 6px"><span><span style="font-weight: 600">Lena Moreau</span> <span style="font-size: 11px; color: #4E4F59">09:40</span></span><span>Final brand files are up.</span><span style="display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 10px; background: #F3F4F8; align-self: flex-start"><span style="width: 22px; height: 22px; border-radius: 6px; background: #0C7B60"></span><span style="font-weight: 600">Brand refresh, final</span></span></span></span>
+<span style="align-self: flex-end; padding: 7px 12px; border-radius: 16px 16px 4px 16px; background: #0064E0; color: #FFFFFF">Perfect, thanks both.</span>
+<span style="margin-top: auto; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 4px 0 12px; border-radius: 999px; background: rgba(116,118,128,0.12); color: #6A6C77"><span style="flex: 1 1 0">Message #offsite</span><span style="width: 26px; height: 26px; border-radius: 999px; background: #0064E0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5"/></svg></span></span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ app.is.meet }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Meet: a four-person video meeting" style="min-height: 340px; padding: 12px; box-sizing: border-box; background: #0E0E11; color: #F5F5F7; display: flex; flex-direction: column; gap: 10px; font-size: 12px; line-height: 16px">
+<div style="flex-grow: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<span style="position: relative; min-height: 118px; border-radius: 12px; background: #1A1B1F; box-shadow: inset 0 0 0 2px #4C9AFF; display: flex; align-items: center; justify-content: center"><span style="width: 52px; height: 52px; border-radius: 999px; background: #9A45D6; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center">LM</span><span style="position: absolute; left: 10px; bottom: 8px; font-weight: 600">Lena Moreau</span></span>
+<span style="position: relative; min-height: 118px; border-radius: 12px; background: #1A1B1F; display: flex; align-items: center; justify-content: center"><span style="width: 52px; height: 52px; border-radius: 999px; background: #0C7B60; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center">TB</span><span style="position: absolute; left: 10px; bottom: 8px; font-weight: 600">Tunde Bakare</span></span>
+<span style="position: relative; min-height: 118px; border-radius: 12px; background: #1A1B1F; display: flex; align-items: center; justify-content: center"><span style="width: 52px; height: 52px; border-radius: 999px; background: #D62A66; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center">PN</span><span style="position: absolute; left: 10px; bottom: 8px; font-weight: 600">Priya Nair</span></span>
+<span style="position: relative; min-height: 118px; border-radius: 12px; background: #1A1B1F; display: flex; align-items: center; justify-content: center"><span style="width: 52px; height: 52px; border-radius: 999px; background: #0064E0; color: #FFFFFF; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center">AO</span><span style="position: absolute; left: 10px; bottom: 8px; font-weight: 600">You, muted</span></span>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="color: #B4B5BF">Design review · 10:24</span>
+<span style="display: flex; gap: 8px">
+<span style="width: 36px; height: 36px; border-radius: 999px; background: #25262B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5V20M4 4l16 16"/></svg></span>
+<span style="width: 36px; height: 36px; border-radius: 999px; background: #25262B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6.5h6a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3zM15 10.5l5.5-3v9l-5.5-3"/></svg></span>
+<span style="width: 36px; height: 36px; border-radius: 999px; background: #25262B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H4zM9 20h6M12 16v4"/></svg></span>
+<span style="height: 36px; padding: 0 16px; border-radius: 999px; background: #D42C23; color: #FFFFFF; font-weight: 600; display: flex; align-items: center">Leave</span>
+</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ app.is.admin }}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Admin: people in Northwind Studio" style="min-height: 340px; padding: 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 18px; color: #0B0B0D">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">People</span><span style="font-size: 12px; color: #4E4F59">Northwind Studio · 4 people</span></span><span style="height: 30px; padding: 0 14px; border-radius: 999px; background: #0064E0; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center">Invite people</span></div>
+<div style="display: flex; flex-direction: column">
+<span style="display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr); gap: 8px; padding: 6px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6A6C77"><span>Person</span><span>Role</span><span>Two-step</span></span>
+<span style="display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr); gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(11,11,13,0.08)"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="width: 28px; height: 28px; border-radius: 999px; background: #0064E0; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">AO</span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">Amara Okafor</span><span style="font-size: 11px; color: #4E4F59; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">amara@northwind.example</span></span></span><span>Admin</span><span><span style="padding: 2px 8px; border-radius: 5px; background: #E3F5E9; color: #157A37; font-size: 11px; font-weight: 600">On</span></span></span>
+<span style="display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr); gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(11,11,13,0.08)"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="width: 28px; height: 28px; border-radius: 999px; background: #0C7B60; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">TB</span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">Tunde Bakare</span><span style="font-size: 11px; color: #4E4F59; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">tunde@northwind.example</span></span></span><span>Member</span><span><span style="padding: 2px 8px; border-radius: 5px; background: #E3F5E9; color: #157A37; font-size: 11px; font-weight: 600">On</span></span></span>
+<span style="display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr); gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(11,11,13,0.08)"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="width: 28px; height: 28px; border-radius: 999px; background: #D62A66; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">PN</span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">Priya Nair</span><span style="font-size: 11px; color: #4E4F59; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">priya@northwind.example</span></span></span><span>Member</span><span><span style="padding: 2px 8px; border-radius: 5px; background: #FFF1DC; color: #9A5200; font-size: 11px; font-weight: 600">Pending</span></span></span>
+<span style="display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr); gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(11,11,13,0.08)"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="width: 28px; height: 28px; border-radius: 999px; background: #946B4E; color: #FFFFFF; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">KM</span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">Kofi Mensah</span><span style="font-size: 11px; color: #4E4F59; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">kofi@northwind.example</span></span></span><span>Member</span><span><span style="padding: 2px 8px; border-radius: 5px; background: #FDE8E6; color: #C2251D; font-size: 11px; font-weight: 600">Off</span></span></span>
+</div>
+</div>
+</sc-if>
 </div>
 </div>
 </sc-for>
@@ -194,7 +337,7 @@ html{scroll-behavior:auto}
 <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 48px">
 <div data-reveal style="display: flex; flex-direction: column; gap: 16px; max-width: 760px">
 <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0064E0">Accounts</div>
-<h2 style="margin: 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance">For you. For your whole organisation.</h2>
+<h2 style="margin: 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance">For you. <span style="color: #6A6C77">For your whole organisation.</span></h2>
 <p style="margin: 0; font-size: 19px; line-height: 1.5; color: #4E4F59">One identity holds your personal account and your work. Switch between them without signing out.</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 24px">
@@ -257,13 +400,23 @@ html{scroll-behavior:auto}
 <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0064E0">Plans</div>
 <h2 style="margin: 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -0.03em">Start free.</h2>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 24px">
 <div data-reveal style="padding: 32px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 14px">
 <div style="font-size: 17px; font-weight: 600">Personal</div>
 <div style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em">Free</div>
-<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4E4F59">Every app, with [STORAGE] of storage.</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4E4F59">Every app, with 15 GB of storage.</p>
 </div>
 <div data-reveal style="--i: 1; padding: 32px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 17px; font-weight: 600">Plus</div>
+<div style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em">$1.99</span><span style="font-size: 15px; color: #4E4F59">a month</span></div>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4E4F59">Everything in Personal, with 100 GB of storage.</p>
+</div>
+<div data-reveal style="--i: 2; padding: 32px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 17px; font-weight: 600">Max</div>
+<div style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em">$9.99</span><span style="font-size: 15px; color: #4E4F59">a month</span></div>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4E4F59">Everything in Personal, with 2 TB of storage.</p>
+</div>
+<div data-reveal style="--i: 3; padding: 32px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.04), 0 12px 32px rgba(11,11,13,0.08); display: flex; flex-direction: column; gap: 14px">
 <div style="font-size: 17px; font-weight: 600">Business</div>
 <div style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em">[YOUR PRICE]</div>
 <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4E4F59">Per person, each month. Your domain, admin controls and [STORAGE] each.</p>
@@ -273,8 +426,15 @@ html{scroll-behavior:auto}
 </section>
 
 <section style="padding: 0 24px 112px">
-<div data-reveal style="max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 88px 32px; border-radius: 32px; background: #0B0B0D; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center">
-<h2 style="margin: 0; max-width: 760px; font-size: clamp(32px, 4.6vw, 64px); line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance">One account for all of it.</h2>
+<div data-reveal style="position: relative; overflow: hidden; isolation: isolate; max-width: 1200px; margin: 0 auto; box-sizing: border-box; padding: 120px 32px; border-radius: 32px; background: #07080B; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 28px; text-align: center">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 1240px; height: 1240px; transform: translate(-50%, -50%); z-index: -1; pointer-events: none">
+<div style="position: absolute; inset: 22%; border-radius: 999px; background: radial-gradient(closest-side, rgba(76,154,255,0.30), rgba(0,100,224,0.10) 55%, rgba(0,100,224,0))"></div>
+<svg width="1240" height="1240" viewBox="0 0 1240 1240" fill="none" style="position: absolute; inset: 0">
+<g stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1"><circle cx="620" cy="620" r="170"/><circle cx="620" cy="620" r="290"/><circle cx="620" cy="620" r="420"/><circle cx="620" cy="620" r="560"/></g>
+<g stroke="#07080B" stroke-width="2"><circle cx="858" cy="454" r="6" fill="#4C9AFF"/><circle cx="239" cy="442" r="6" fill="#8A82FF"/><circle cx="876" cy="942" r="5" fill="#34D168"/><circle cx="298" cy="350" r="5" fill="#FF5A4F"/><circle cx="382" cy="786" r="5" fill="#FF9A2E"/><circle cx="1095" cy="420" r="5" fill="#C078F5"/></g>
+</svg>
+</div>
+<h2 style="margin: 0; max-width: 760px; font-size: clamp(32px, 4.6vw, 64px); line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance">One account. <span style="color: #8E909B">For all of it.</span></h2>
 <a data-press href="/accounts/Auth.dc.html" style="font-size: 17px; font-weight: 600; color: #0B0B0D; background: #FFFFFF; text-decoration: none; min-height: 52px; padding: 0 28px; border-radius: 999px; display: flex; align-items: center">Create an account</a>
 </div>
 </section>
@@ -339,6 +499,17 @@ if (this.onScroll) window.removeEventListener('scroll', this.onScroll, true);
 }
 renderVals() {
 const active = this.state.active;
+const icon = {
+Mail: { light: '#53A3E8', f1: 'M0 0', f2: 'M6 5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z', ink: 'M5.5 8.5 12 13l6.5-4.5', w: 1.8 },
+Calendar: { light: '#BE3B41', f1: 'M6 4.5h12a3 3 0 0 1 3 3V9H3V7.5a3 3 0 0 1 3-3z', f2: 'M3 10h18v7.5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z', ink: 'M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01', w: 2.4 },
+Drive: { light: '#419883', f1: 'M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2.5h7.4A2.5 2.5 0 0 1 21 10v.5H3z', f2: 'M3 11h18v5.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z', ink: 'M0 0', w: 1.8 },
+Docs: { light: '#7961DA', f1: 'M0 0', f2: 'M7 3h7l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', ink: 'M14 3v4h4M8.5 11.5h7M8.5 14.5h7M8.5 17.5h4.5', w: 1.6 },
+Sheets: { light: '#64B54A', f1: 'M0 0', f2: 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z', ink: 'M4 10h16M4 15h16M10 4v16', w: 1.5 },
+Slides: { light: '#F2873C', f1: 'M11 17h2v2.5h-2zM8 19.5h8V21H8z', f2: 'M5.5 4.5h13A2.5 2.5 0 0 1 21 7v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 14.5V7a2.5 2.5 0 0 1 2.5-2.5z', ink: 'M8 13.5v-2M12 13.5V8.5M16 13.5V10', w: 2 },
+Chat: { light: '#DA6AC8', f1: 'M0 0', f2: 'M12 4c4.7 0 8.5 3.2 8.5 7.2s-3.8 7.2-8.5 7.2c-.9 0-1.8-.1-2.6-.3L5 20l.9-3.5C4.4 15.2 3.5 13.3 3.5 11.2 3.5 7.2 7.3 4 12 4z', ink: 'M8.5 11.2h.01M12 11.2h.01M15.5 11.2h.01', w: 2.6 },
+Meet: { light: '#AA38B2', f1: 'M16 10.5l5-2.8v8.6l-5-2.8z', f2: 'M6 6.5h6a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z', ink: 'M0 0', w: 1.8 },
+Admin: { light: '#72737A', f1: 'M0 0', f2: 'M12 3 5 5.8v5.4c0 4.3 2.9 7.6 7 9.3 4.1-1.7 7-5 7-9.3V5.8z', ink: 'M9.2 12l2 2 3.6-3.8', w: 2 }
+};
 const list = [
 { id: 'mail', name: 'Mail', color: '#2389E2', tint: '#E3F0FB', line: 'Email on your personal address or your organisation’s domain.', d: 'M6 5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM4 8l8 6 8-6' },
 { id: 'calendar', name: 'Calendar', color: '#AC040C', tint: '#FBE4E5', line: 'Plan your day and find time with other people.', d: 'M6 4.5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-10a3 3 0 0 1 3-3zM3 9.5h18M8 3v3M16 3v3' },
@@ -352,7 +523,9 @@ const list = [
 ];
 const apps = list.map((app, index) => ({
 ...app,
+...icon[app.name],
 host: app.id + '.yahel.com',
+is: list.reduce((o, a) => { o[a.id] = a.id === app.id; return o; }, {}),
 delay: index + 4,
 active: String(app.id === active),
 pressed: String(app.id === active),

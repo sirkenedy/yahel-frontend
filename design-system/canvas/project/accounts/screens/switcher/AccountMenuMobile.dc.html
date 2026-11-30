@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Admin · Sign in · Mobile</title>
+<title>Account menu · Mobile</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -32,7 +32,16 @@ body{margin:0}
 [data-btnspin]{border-color:color-mix(in srgb,var(--on-accent) 30%,transparent)!important;border-top-color:var(--on-accent)!important}
 [data-cta][aria-busy="true"]{cursor:progress;filter:none!important;transform:none!important}
 [data-resend][aria-disabled="true"]{color:var(--mute)!important;cursor:default}
+[data-card][aria-checked="true"]{background:var(--sel)!important;box-shadow:inset 0 0 0 2px var(--accent)!important}[data-card][aria-checked="true"] [data-dot]{border:7px solid var(--accent)!important;background:var(--surface)}
 [data-simmenu] button:hover{background:rgba(255,255,255,0.10)!important}
+[data-menurow]{transition:background-color 140ms ease}[data-menurow]:hover,[data-menurow]:focus-visible{background:var(--sel)!important}
+[data-acctmenu]{top:52px!important;animation:ymenu 220ms cubic-bezier(0.2,0.9,0.3,1) both;transform-origin:top right}@keyframes ymenu{from{opacity:0;transform:translateY(-6px) scale(0.97)}to{opacity:1;transform:none}}
+[data-dim="true"]{opacity:0.45;filter:grayscale(0.4)}
+[data-chevbtn][aria-expanded="true"] [data-chev]{transform:rotate(180deg)}[data-chev]{transition:transform 160ms ease}
+[data-rowout]{opacity:0;transition:opacity 120ms ease,background-color 120ms ease}[data-acctrow]:hover [data-rowout],[data-rowout]:focus-visible{opacity:1}[data-rowout]:hover{background:var(--line)!important;color:var(--ink)!important}
+@media (hover:none){[data-rowout]{opacity:1}}
+[data-avatar]{transition:box-shadow 160ms ease}[data-avatarbtn]:hover [data-avatar]{box-shadow:0 0 0 3px var(--tint)}[data-avatarbtn][aria-expanded="true"] [data-avatar]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}[data-avatarbtn]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:560px){[data-acctmenu]{position:fixed!important;left:12px!important;right:12px!important;top:76px!important;width:auto!important}}
 @media (max-width:560px){[data-dialog] [data-cta],[data-dialog] [data-ghost]{flex:1 1 100%;white-space:nowrap}[data-protobar]>span{display:none}[data-protobar]{gap:3px!important}[data-protobar] button{padding:0 9px!important}[data-netbar]{justify-content:flex-start!important}}
 [data-root]{transition:background-color 320ms cubic-bezier(0.2,0,0,1),color 320ms cubic-bezier(0.2,0,0,1)}
 [data-in]{animation:yin 480ms cubic-bezier(0.2,0,0,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
@@ -50,7 +59,7 @@ body{margin:0}
 [data-vok],[data-vbad]{display:none;flex-shrink:0}
 [data-field][data-valid="true"] [data-vok]{display:flex;color:var(--ok);animation:ypop 360ms cubic-bezier(0.3,1.4,0.4,1) both}
 [data-field][data-invalid="true"] [data-vbad]{display:flex;color:var(--err)}
-div:has(> [data-field][data-invalid="true"]) > label{color:var(--err)!important}
+div:has(> [data-field][data-invalid="true"]) > label,div:has(> div > [data-field][data-invalid="true"]) > label{color:var(--err)!important}
 [data-field] input:disabled{color:var(--mute);cursor:not-allowed}
 [data-field]:has(input:disabled){background:var(--bg)!important;border-style:dashed!important}
 [data-msg]{animation:ymsg 220ms cubic-bezier(0.2,0,0,1) both}
@@ -93,7 +102,7 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 [data-ddopt][aria-selected="false"] [data-ck]{visibility:hidden}
 [data-private="true"] [data-dd][data-sensitive][aria-expanded="false"]:not(:focus) [data-ddval]{filter:blur(7px)}
 [data-solo="true"] [data-col]{max-width:540px!important}
-[data-screen]>[data-in]:focus-within,[data-cobody]>*:focus-within{position:relative;z-index:6}
+[data-screen]>[data-in]:has([data-ddpanel]),[data-cobody]>*:has([data-ddpanel]),[data-dbody]>*:has([data-ddpanel]){position:relative;z-index:42}
 [data-root]{--glow:rgba(111,134,247,0.22);--ring-1:rgba(44,56,196,0.10);--ring-2:rgba(111,134,247,0.22);--ring-3:rgba(111,134,247,0.38);--ring-4:rgba(44,56,196,0.55)}[data-root][data-theme="dark"]{--glow:rgba(124,144,250,0.30);--ring-1:rgba(201,213,255,0.10);--ring-2:rgba(201,213,255,0.20);--ring-3:rgba(124,144,250,0.40);--ring-4:rgba(201,213,255,0.60)}
 [data-moment] [data-mk]{animation:ymk 900ms cubic-bezier(0.2,0.9,0.2,1) both}
 [data-moment] [data-ring]{animation:yring 1200ms cubic-bezier(0.2,0.9,0.2,1) both;animation-delay:calc(300ms + (3 - var(--d))*110ms)}
@@ -144,8 +153,18 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 
 
 <button type="button" data-ghost="" aria-label="Switch to dark mode" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"></path></svg></button>
-
-
+<button type="button" data-avatarbtn="" aria-haspopup="menu" aria-expanded="true" aria-label="Account: amara.okafor@yahel.com" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><span data-avatar="" aria-hidden="true" style="width: 34px; height: 34px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: center">AO</span></button>
+<button type="button" tabindex="-1" aria-label="Close account menu" style="position: fixed; inset: 0; z-index: 24; border: 0; padding: 0; background: transparent; cursor: default"></button><div data-acctmenu="" role="dialog" aria-label="Accounts" style="position: absolute; right: 0; top: 52px; width: 344px; max-width: calc(100vw - 24px); max-height: calc(100vh - 80px); overflow-y: auto; box-sizing: border-box; padding: 6px; border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 24px 64px rgba(8,10,24,0.18), 0 4px 12px rgba(8,10,24,0.06); display: flex; flex-direction: column; gap: 2px; z-index: 25">
+<section aria-label="Signed in as" style="padding: 14px 14px 12px; border-radius: 17px; background: var(--bg); display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px; min-width: 0"><span style="position: relative; flex-shrink: 0"><span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">AO</span><button type="button" aria-label="Change profile photo" style="position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--line); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"></path></svg></button></span><span style="flex: 1 1 0; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 15px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Amara Okafor</span><span data-sensitive="" style="font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">amara.okafor@yahel.com</span><span style="align-self: flex-start; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--tint); color: var(--link); font-size: 11px; font-weight: 650">Personal account</span></span><button type="button" data-ghost="" aria-expanded="true" aria-label="Hide more accounts" title="Hide more accounts" data-chevbtn="" style="flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); display: flex; align-items: center; justify-content: center; cursor: pointer"><span data-chev="" style="display: flex"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"></path></svg></span></button></div>
+<div style="display: flex; gap: 8px"><button type="button" data-first="" data-ghost="" style="flex: 1 1 auto; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer">Manage your account</button><button type="button" data-ghost="" style="flex: 0 0 auto; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer">Sign out</button></div>
+</section>
+<ul aria-label="Other accounts on this device" data-acctlist="" style="margin: 0; padding: 4px 0 0; list-style: none; display: flex; flex-direction: column; max-height: 236px; overflow-y: auto; overscroll-behavior: contain"><li data-acctrow="" style="position: relative; display: flex; align-items: center; border-radius: 12px"><button type="button" data-menurow="" aria-label="Switch to amara@northwind.example" style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer; min-height: 52px; padding-right: 44px"><span style="position: relative; flex-shrink: 0"><span aria-hidden="true" data-dim="false" style="width: 32px; height: 32px; border-radius: 10px; background: var(--soft); color: var(--on-accent); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">N</span><span aria-hidden="true" style="position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 0 2px var(--surface)"></span></span><span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0"><span style="font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Amara Okafor</span><span style="display: flex; gap: 6px; min-width: 0; font-size: 12.5px; font-weight: 400; color: var(--mute)"><span data-sensitive="" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">amara@northwind.example</span></span></span></button><button type="button" data-rowout="" aria-label="Sign out of amara@northwind.example" title="Sign out of this account" style="position: absolute; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--mute); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M14.5 8l4 4-4 4M18.5 12H9"></path></svg></button></li><li data-acctrow="" style="position: relative; display: flex; align-items: center; border-radius: 12px"><button type="button" data-menurow="" aria-label="Switch to tunde.bakare@yahel.com" style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer; min-height: 52px; padding-right: 44px"><span style="position: relative; flex-shrink: 0"><span aria-hidden="true" data-dim="true" style="width: 32px; height: 32px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">TB</span></span><span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0"><span style="font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Tunde Bakare</span><span style="display: flex; gap: 6px; min-width: 0; font-size: 12.5px; font-weight: 400; color: var(--mute)"><span data-sensitive="" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">tunde.bakare@yahel.com</span><span style="flex-shrink: 0">· Signed out</span></span></span></button></li></ul>
+<div style="height: 1px; margin: 4px 10px; background: var(--line)"></div>
+<button type="button" data-menurow="" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 999px; background: var(--tint); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg></span>Add another account</button>
+<button type="button" data-menurow="" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M14.5 8l4 4-4 4M18.5 12H9"></path></svg></span>Sign out of all accounts</button>
+<div style="display: flex; justify-content: center; gap: 6px; padding: 6px 0 6px; font-size: 12px; color: var(--mute)"><span>Privacy</span><span aria-hidden="true">·</span><span>Terms</span></div>
+</div>
 </div>
 </header>
 <main data-main="" data-pad="" style="flex: 1 0 auto; display: flex; align-items: center; justify-content: center; padding: 24px 48px 40px">
@@ -163,65 +182,59 @@ a{color:var(--link)}a:hover{color:var(--ink)}
 
 
 
+<section data-screen="" aria-labelledby="h-si-done" style="display: flex; flex-direction: column; gap: 26px">
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<section data-screen="" aria-labelledby="h-a-signin" style="display: flex; flex-direction: column; gap: 26px">
-
-
-
-<div style="align-self: flex-start; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 6px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; font-weight: 500; max-width: 100%; box-sizing: border-box"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0">A</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">amara@northwind.example</span></div>
 <div data-in="" style="--i: 1; display: flex; flex-direction: column; gap: 12px">
-<h1 id="h-a-signin" data-h1="" style="margin: 0; font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 36px; line-height: 1.1; font-weight: 650; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere">Sign in to Admin.</h1>
-<p style="margin: 0; font-size: 16px; line-height: 1.55; color: var(--soft); max-width: 500px; text-wrap: pretty">Use the password you just created.</p>
+<h1 id="h-si-done" data-h1="" style="margin: 0; font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 36px; line-height: 1.1; font-weight: 650; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere">Welcome back, Amara.</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: var(--soft); max-width: 500px; text-wrap: pretty">You’re signed in on this device. Every Yahel app is open to you.</p>
 </div>
 
-<div data-in="" style="--i: 2; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-width: 0">
-<label for="i-signPass" style="font-size: 14px; font-weight: 600; color: var(--ink)">Password</label>
-<div data-field="" data-invalid="false" data-valid="" style="display: flex; align-items: center; gap: 8px; height: 56px; box-sizing: border-box; border-radius: var(--r-1); background: var(--field); border: 1px solid var(--line-strong); padding: 0 16px"><input id="i-signPass" type="password" autocomplete="current-password" aria-describedby="i-signPass-n" aria-invalid="false" style="flex: 1 1 0; min-width: 0; height: 52px; border: 0; outline: 0; padding: 0; background: transparent; font: inherit; font-size: 17px; color: var(--ink)" value=""><span data-vok="" aria-hidden="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM8.2 12.2l2.6 2.6 5-5.2"></path></svg></span><span data-vbad="" aria-hidden="true"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 7.8v5M12 16.2v.1"></path></svg></span><button type="button" data-link="" style="min-height: 40px; padding: 0 4px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">Show</button></div>
-<div id="i-signPass-n" aria-live="polite" style="display: flex; flex-direction: column; gap: 4px">
+<div data-in="" style="--i: 2; display: flex; flex-direction: column; gap: 18px"><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px"><button type="button" data-ghost="" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px; border: 0; border-radius: var(--r-2); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" style="width:36px;height:auto;display:block" width="40" height="40" viewBox="0 0 48 48"><defs><mask id="n25m" maskUnits="userSpaceOnUse" x="-4" y="-4" width="56" height="56"><rect x="-4" y="-4" width="56" height="56" fill="#FFFFFF"></rect><path d="M3 9.4 24 25.5 45 9.4M24 25.5V40" stroke="#000000" stroke-width="2.6" fill="none"></path></mask><clipPath id="n25c0"><path d="M9 10h30a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z"></path></clipPath><clipPath id="n25c1"><path d="M9 10h30a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z"></path></clipPath><clipPath id="n25c2"><path d="M9 10h30a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z"></path></clipPath></defs><g mask="url(#n25m)"><g clip-path="url(#n25c0)"><path d="M4 10h40L24 25.5z" fill="#C9D5FF"></path></g><g clip-path="url(#n25c1)"><path d="M4 10l20 15.5V40H4z" fill="#6F86F7"></path></g><g clip-path="url(#n25c2)"><path d="M44 10 24 25.5V40h20z" fill="#2C38C4"></path></g></g></svg>Mail</button><button type="button" data-ghost="" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px; border: 0; border-radius: var(--r-2); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" style="width:36px;height:auto;display:block" width="40" height="40" viewBox="0 0 48 48"><defs><mask id="n27m" maskUnits="userSpaceOnUse" x="-4" y="-4" width="56" height="56"><rect x="-4" y="-4" width="56" height="56" fill="#FFFFFF"></rect><path d="M4 19h40M24 19v26M12 13h24" stroke="#000000" stroke-width="2.6" fill="none"></path></mask><clipPath id="n27c0"><path d="M13 9h22a7 7 0 0 1 7 7v19a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7V16a7 7 0 0 1 7-7z"></path></clipPath><clipPath id="n27c1"><path d="M13 9h22a7 7 0 0 1 7 7v19a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7V16a7 7 0 0 1 7-7z"></path></clipPath><clipPath id="n27c2"><path d="M13 9h22a7 7 0 0 1 7 7v19a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7V16a7 7 0 0 1 7-7z"></path></clipPath></defs><g mask="url(#n27m)"><g clip-path="url(#n27c0)"><path d="M0 0h48v19H0z" fill="#C9D5FF"></path></g><g clip-path="url(#n27c1)"><path d="M0 19h48v29H0z" fill="#2C38C4"></path></g><g clip-path="url(#n27c2)"><path d="M24 19h24v29H24z" fill="#6F86F7"></path></g><g><path d="M14 6.5a2.5 2.5 0 0 1 5 0V12h-5zM29 6.5a2.5 2.5 0 0 1 5 0V12h-5z" fill="#2C38C4"></path></g></g></svg>Calendar</button><button type="button" data-ghost="" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px; border: 0; border-radius: var(--r-2); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" style="width:36px;height:auto;display:block" width="40" height="40" viewBox="0 0 48 48"><defs><mask id="n29m" maskUnits="userSpaceOnUse" x="-4" y="-4" width="56" height="56"><rect x="-4" y="-4" width="56" height="56" fill="#FFFFFF"></rect><path d="M3 19.5h42M24 19v23" stroke="#000000" stroke-width="2.6" fill="none"></path></mask></defs><g mask="url(#n29m)"><g><path d="M5 14a5 5 0 0 1 5-5h9.2a5 5 0 0 1 3.9 1.9L25.5 14H38a5 5 0 0 1 5 5v4H5z" fill="#C9D5FF"></path></g><g><path d="M5 20h38v15a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z" fill="#2C38C4"></path></g><g><path d="M5 20h19v20H10a5 5 0 0 1-5-5z" fill="#6F86F7"></path></g></g></svg>Drive</button><button type="button" data-ghost="" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px; border: 0; border-radius: var(--r-2); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer"><svg aria-hidden="true" style="width:36px;height:auto;display:block" width="40" height="40" viewBox="0 0 48 48"><defs><mask id="n31m" maskUnits="userSpaceOnUse" x="-4" y="-4" width="56" height="56"><rect x="-4" y="-4" width="56" height="56" fill="#FFFFFF"></rect><path d="M26.7 2V17.3H42M6 18h30" stroke="#000000" stroke-width="2.6" fill="none"></path></mask></defs><g mask="url(#n31m)"><g><path d="M14 4h14l12 12v22a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z" fill="#2C38C4"></path></g><g><path d="M14 4h14v12h12v2H8v-8a6 6 0 0 1 6-6z" fill="#6F86F7"></path></g><g><path d="M28 4v12h12z" fill="#C9D5FF"></path></g></g></svg>Docs</button></div></div>
+
+<div data-in="" data-actions="" style="--i: 3; display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap"><button type="button" data-cta="" aria-busy="false" aria-disabled="false" style="height: 54px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">Open Yahel Mail<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button><button type="button" data-ghost="" style="height: 54px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">Use another account</button></div>
 
 
-
-</div>
-</div></div>
-
-<div data-in="" data-actions="" style="--i: 3; display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap"><button type="button" data-cta="" aria-busy="false" aria-disabled="false" style="height: 54px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">Sign in<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button></div>
-
-<div data-in="" style="--i: 4; display: flex; flex-wrap: wrap; gap: 0 24px"><button type="button" data-link="" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--link); cursor: pointer">Forgot password?</button><button type="button" data-link="" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--link); cursor: pointer">Use your passkey</button></div>
 </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

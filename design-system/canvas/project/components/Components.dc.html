@@ -23,7 +23,7 @@ input{font-family:inherit}
 <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #0064E0">04 Components</div>
 <h1 style="margin: 0; font-size: 48px; line-height: 52px; font-weight: 700; letter-spacing: -0.025em">The first set, built only from tokens</h1>
 </div>
-<p style="margin: 0; font-size: 17px; line-height: 24px; color: #4E4F59; max-width: 520px">Shown at touch size in light. Every part has a pointer size, a dark value and focus, pressed and disabled states defined in the component specs.</p>
+<p style="margin: 0; font-size: 17px; line-height: 24px; color: #4E4F59; max-width: 520px">Shown at touch size in light. Every part has a pointer size, a dark value and focus, pressed and disabled states defined in the component specs. Buttons are always capsules.</p>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; flex-grow: 1; min-height: 0">
@@ -32,20 +32,22 @@ input{font-family:inherit}
 <div style="box-sizing: border-box; padding: 24px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,11,13,0.06), 0 1px 1px rgba(11,11,13,0.04); display: flex; flex-direction: column; gap: 16px">
 <div style="font-size: 13px; font-weight: 600; color: #4E4F59">Buttons</div>
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
-<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #0064E0; color: #FFFFFF; font-size: 17px; font-weight: 600">Continue</button>
-<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #E6F0FE; color: #0064E0; font-size: 17px; font-weight: 600">Share</button>
-<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: rgba(116,118,128,0.12); color: #0B0B0D; font-size: 17px; font-weight: 600">Cancel</button>
+<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #0064E0; color: #FFFFFF; font-size: 17px; font-weight: 600">Continue</button>
+<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #E6F0FE; color: #0064E0; font-size: 17px; font-weight: 600">Share</button>
+<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(116,118,128,0.12); color: #0B0B0D; font-size: 17px; font-weight: 600">Cancel</button>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
-<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #FDE8E6; color: #C2251D; font-size: 17px; font-weight: 600">Delete</button>
+<button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #FDE8E6; color: #C2251D; font-size: 17px; font-weight: 600">Delete</button>
 <button type="button" style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: #0064E0; font-size: 17px; font-weight: 500">Learn more</button>
-<button type="button" disabled style="height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: rgba(116,118,128,0.08); color: #AEB0BA; font-size: 17px; font-weight: 600">Disabled</button>
+<button type="button" disabled style="height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(116,118,128,0.08); color: #AEB0BA; font-size: 17px; font-weight: 600">Disabled</button>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
 <button type="button" style="height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: #0064E0; color: #FFFFFF; font-size: 14px; font-weight: 600">New</button>
 <button type="button" style="height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(116,118,128,0.12); color: #0B0B0D; font-size: 14px; font-weight: 600">Filter</button>
 <button type="button" aria-label="Add" style="width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgba(116,118,128,0.12); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#0064E0" stroke-width="2" stroke-linecap="round"><path d="M9 3v12M3 9h12"/></svg></button>
 <div style="font-size: 12px; color: #6A6C77">Pointer size, 32 tall</div>
+</div>
+<div style="font-size: 13px; line-height: 18px; color: #4E4F59">Every button is a capsule, at every size, in the apps and on the website. Rounded rectangles are for fields, segmented controls, menus and cards, so a shape alone tells you what can be pressed.
 </div>
 </div>
 
@@ -140,7 +142,7 @@ input{font-family:inherit}
 <div style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #2389E2"></span>Mail</div>
 <div style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 999px; background: #5335CF"></span>Docs</div>
 </div>
-<button type="button" style="height: 44px; border: 0; border-radius: 12px; background: #E6F0FE; color: #0064E0; font-size: 17px; font-weight: 600; margin-top: auto">Get more storage</button>
+<button type="button" style="height: 44px; border: 0; border-radius: 999px; background: #E6F0FE; color: #0064E0; font-size: 17px; font-weight: 600; margin-top: auto">Get more storage</button>
 </div>
 </div>
 
