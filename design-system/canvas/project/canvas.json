@@ -2116,6 +2116,369 @@
       "w": 390,
       "x": 3290,
       "y": 22977
+    },
+    "accounts/invite/InviteSpec.dc.html": {
+      "h": 4146,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / 00 Copy and build notes",
+      "w": 1440,
+      "x": 0,
+      "y": 33368
+    },
+    "accounts/flow/PrototypeInvite.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / Prototype · desktop",
+      "w": 1440,
+      "x": 1520,
+      "y": 33368,
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "accounts/flow/PrototypeInviteMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / Prototype · phone",
+      "w": 390,
+      "x": 3040,
+      "y": 33368,
+      "is_interactive": true
+    },
+    "accounts/screens/invite/InviteCheck.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / a Checking / Desktop, light",
+      "w": 1440,
+      "x": 1520,
+      "y": 34468
+    },
+    "accounts/screens/invite/InvitePassword.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / b Choose a password / Desktop, light",
+      "w": 1440,
+      "x": 3040,
+      "y": 34468
+    },
+    "accounts/screens/invite/InviteWelcome.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / c Welcome / Desktop, light",
+      "w": 1440,
+      "x": 4560,
+      "y": 34468
+    },
+    "accounts/screens/invite/InviteExpired.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / d Expired / Desktop, light",
+      "w": 1440,
+      "x": 6080,
+      "y": 34468
+    },
+    "accounts/screens/invite/InviteAccepted.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / e Already accepted / Desktop, light",
+      "w": 1440,
+      "x": 7600,
+      "y": 34468
+    },
+    "accounts/screens/invite/InviteInvalid.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / f Link not valid / Desktop, light",
+      "w": 1440,
+      "x": 9120,
+      "y": 34468
+    },
+    "accounts/screens/invite/InviteError.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / g Something went wrong / Desktop, light",
+      "w": 1440,
+      "x": 10640,
+      "y": 34468
+    },
+    "accounts/screens/invite/InviteCheckDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / a Checking / Desktop, dark",
+      "w": 1440,
+      "x": 1520,
+      "y": 35488
+    },
+    "accounts/screens/invite/InvitePasswordDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / b Choose a password / Desktop, dark",
+      "w": 1440,
+      "x": 3040,
+      "y": 35488
+    },
+    "accounts/screens/invite/InviteWelcomeDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / c Welcome / Desktop, dark",
+      "w": 1440,
+      "x": 4560,
+      "y": 35488
+    },
+    "accounts/screens/invite/InviteExpiredDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / d Expired / Desktop, dark",
+      "w": 1440,
+      "x": 6080,
+      "y": 35488
+    },
+    "accounts/screens/invite/InviteAcceptedDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / e Already accepted / Desktop, dark",
+      "w": 1440,
+      "x": 7600,
+      "y": 35488
+    },
+    "accounts/screens/invite/InviteInvalidDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / f Link not valid / Desktop, dark",
+      "w": 1440,
+      "x": 9120,
+      "y": 35488
+    },
+    "accounts/screens/invite/InviteErrorDark.dc.html": {
+      "h": 900,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / g Something went wrong / Desktop, dark",
+      "w": 1440,
+      "x": 10640,
+      "y": 35488
+    },
+    "accounts/screens/invite/InviteCheckTablet.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / a Checking / Tablet, light",
+      "w": 834,
+      "x": 1520,
+      "y": 36508
+    },
+    "accounts/screens/invite/InvitePasswordTablet.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / b Choose a password / Tablet, light",
+      "w": 834,
+      "x": 2434,
+      "y": 36508
+    },
+    "accounts/screens/invite/InviteWelcomeTablet.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / c Welcome / Tablet, light",
+      "w": 834,
+      "x": 3348,
+      "y": 36508
+    },
+    "accounts/screens/invite/InviteExpiredTablet.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / d Expired / Tablet, light",
+      "w": 834,
+      "x": 4262,
+      "y": 36508
+    },
+    "accounts/screens/invite/InviteAcceptedTablet.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / e Already accepted / Tablet, light",
+      "w": 834,
+      "x": 5176,
+      "y": 36508
+    },
+    "accounts/screens/invite/InviteInvalidTablet.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / f Link not valid / Tablet, light",
+      "w": 834,
+      "x": 6090,
+      "y": 36508
+    },
+    "accounts/screens/invite/InviteErrorTablet.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / g Something went wrong / Tablet, light",
+      "w": 834,
+      "x": 7004,
+      "y": 36508
+    },
+    "accounts/screens/invite/InviteCheckTabletDark.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / a Checking / Tablet, dark",
+      "w": 834,
+      "x": 1520,
+      "y": 37740
+    },
+    "accounts/screens/invite/InvitePasswordTabletDark.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / b Choose a password / Tablet, dark",
+      "w": 834,
+      "x": 2434,
+      "y": 37740
+    },
+    "accounts/screens/invite/InviteWelcomeTabletDark.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / c Welcome / Tablet, dark",
+      "w": 834,
+      "x": 3348,
+      "y": 37740
+    },
+    "accounts/screens/invite/InviteExpiredTabletDark.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / d Expired / Tablet, dark",
+      "w": 834,
+      "x": 4262,
+      "y": 37740
+    },
+    "accounts/screens/invite/InviteAcceptedTabletDark.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / e Already accepted / Tablet, dark",
+      "w": 834,
+      "x": 5176,
+      "y": 37740
+    },
+    "accounts/screens/invite/InviteInvalidTabletDark.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / f Link not valid / Tablet, dark",
+      "w": 834,
+      "x": 6090,
+      "y": 37740
+    },
+    "accounts/screens/invite/InviteErrorTabletDark.dc.html": {
+      "h": 1112,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / g Something went wrong / Tablet, dark",
+      "w": 834,
+      "x": 7004,
+      "y": 37740
+    },
+    "accounts/screens/invite/InviteCheckMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / a Checking / Phone, light",
+      "w": 390,
+      "x": 1520,
+      "y": 38972
+    },
+    "accounts/screens/invite/InvitePasswordMobile.dc.html": {
+      "h": 845,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / b Choose a password / Phone, light",
+      "w": 390,
+      "x": 1990,
+      "y": 38972
+    },
+    "accounts/screens/invite/InviteWelcomeMobile.dc.html": {
+      "h": 872,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / c Welcome / Phone, light",
+      "w": 390,
+      "x": 2460,
+      "y": 38972
+    },
+    "accounts/screens/invite/InviteExpiredMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / d Expired / Phone, light",
+      "w": 390,
+      "x": 2930,
+      "y": 38972
+    },
+    "accounts/screens/invite/InviteAcceptedMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / e Already accepted / Phone, light",
+      "w": 390,
+      "x": 3400,
+      "y": 38972
+    },
+    "accounts/screens/invite/InviteInvalidMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / f Link not valid / Phone, light",
+      "w": 390,
+      "x": 3870,
+      "y": 38972
+    },
+    "accounts/screens/invite/InviteErrorMobile.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / g Something went wrong / Phone, light",
+      "w": 390,
+      "x": 4340,
+      "y": 38972
+    },
+    "accounts/screens/invite/InviteCheckMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / a Checking / Phone, dark",
+      "w": 390,
+      "x": 1520,
+      "y": 39964
+    },
+    "accounts/screens/invite/InvitePasswordMobileDark.dc.html": {
+      "h": 845,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / b Choose a password / Phone, dark",
+      "w": 390,
+      "x": 1990,
+      "y": 39964
+    },
+    "accounts/screens/invite/InviteWelcomeMobileDark.dc.html": {
+      "h": 872,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / c Welcome / Phone, dark",
+      "w": 390,
+      "x": 2460,
+      "y": 39964
+    },
+    "accounts/screens/invite/InviteExpiredMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / d Expired / Phone, dark",
+      "w": 390,
+      "x": 2930,
+      "y": 39964
+    },
+    "accounts/screens/invite/InviteAcceptedMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / e Already accepted / Phone, dark",
+      "w": 390,
+      "x": 3400,
+      "y": 39964
+    },
+    "accounts/screens/invite/InviteInvalidMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / f Link not valid / Phone, dark",
+      "w": 390,
+      "x": 3870,
+      "y": 39964
+    },
+    "accounts/screens/invite/InviteErrorMobileDark.dc.html": {
+      "h": 844,
+      "page": "accounts",
+      "title": "Onboarding / 8 Invitation / g Something went wrong / Phone, dark",
+      "w": 390,
+      "x": 4340,
+      "y": 39964
     }
   },
   "createdOnFiles": {
@@ -2208,7 +2571,8 @@
     "accounts-signin",
     "accounts-personal",
     "accounts-business",
-    "accounts-admin"
+    "accounts-admin",
+    "accounts-invite"
   ],
   "notes": {
     "accounts-admin": {
@@ -2233,7 +2597,7 @@
       "fill": "blue",
       "page": "accounts",
       "size": 40,
-      "text": "How this page is organised\n\n1 Clickable prototype: press Play. Every button, field and choice works. Use the moon for dark mode and the eye button to blur personal details while sharing your screen. The dark bar jumps between Sign in, Personal and Business.\n\n2 Every screen, four ways: desktop light, desktop dark, mobile light, mobile dark.\n\n4 Business sign-up follows Google’s order: business, contact, choose a way (buy a domain or use your own), domain, then the admin username. Agree and continue creates the account.\n\n5 Business: verify, trial and checkout: the admin is signed in automatically after Agree and continue, verifies a phone, accepts the admin-managed notice, picks the trial and checks out. The card is added on the payment partner’s secure page (bank code included), then a passkey is offered. Domain verification and mail setup are in the Onboarding collection.\n\n6 Feedback states: nine patterns (input states, field message, banner, toast, connection bar, busy button, countdown, dialog, full page), the backend code map, and every full-page state four ways. In the prototype, press States on the dark bar to go offline, slow the network, fail a step, end the session or open any full-page state. Hints under fields show test values, like nobody@example.com or the password wrong.\n\n7 Account switcher: the avatar menu in every signed-in Yahel screen. It shows the current account, other accounts on this device (signed in or signed out), per-account sign out, Add another account and Sign out of all accounts. In the prototype, open it from the avatar on the Welcome back or You’re in screens.\n\nPrivacy by design: the progress card never shows what you typed, and the review screen hides birthday and recovery details until you choose Show.",
+      "text": "How this page is organised\n\n1 Clickable prototype: press Play. Every button, field and choice works. Use the moon for dark mode and the eye button to blur personal details while sharing your screen. The dark bar jumps between Sign in, Personal and Business.\n\n2 Every screen, four ways: desktop light, desktop dark, mobile light, mobile dark.\n\n4 Business sign-up follows Google’s order: business, contact, choose a way (buy a domain or use your own), domain, then the admin username. Agree and continue creates the account.\n\n5 Business: verify, trial and checkout: the admin is signed in automatically after Agree and continue, verifies a phone, accepts the admin-managed notice, picks the trial and checks out. The card is added on the payment partner’s secure page (bank code included), then a passkey is offered. Domain verification and mail setup are in the Onboarding collection.\n\n6 Feedback states: nine patterns (input states, field message, banner, toast, connection bar, busy button, countdown, dialog, full page), the backend code map, and every full-page state four ways. In the prototype, press States on the dark bar to go offline, slow the network, fail a step, end the session or open any full-page state. Hints under fields show test values, like nobody@example.com or the password wrong.\n\n7 Account switcher: the avatar menu in every signed-in Yahel screen. It shows the current account, other accounts on this device (signed in or signed out), per-account sign out, Add another account and Sign out of all accounts. In the prototype, open it from the avatar on the Welcome back or You’re in screens.\n\n8 Accepting an invitation: the page someone opens from an admin’s invitation email. Seven states in desktop, tablet and phone, light and dark, a clickable prototype (Invite in the dark bar; the States menu shows the error pages), and one board with the copy and the build notes.\n\nPrivacy by design: the progress card never shows what you typed, and the review screen hides birthday and recovery details until you choose Show.",
       "w": 1400,
       "x": 1520,
       "y": 0
@@ -2957,6 +3321,15 @@
       "w": 240,
       "x": 0,
       "y": 31228
+    },
+    "accounts-invite": {
+      "kind": "title1",
+      "maxW": 12000,
+      "page": "accounts",
+      "w": 240,
+      "x": 0,
+      "y": 33048,
+      "text": "Onboarding · 8 Accepting an invitation"
     }
   },
   "order": [
@@ -3221,7 +3594,52 @@
     "accounts/screens/business/BusinessGatewayMobile.dc.html",
     "accounts/screens/business/BusinessPaidMobile.dc.html",
     "accounts/screens/business/BusinessGatewayMobileDark.dc.html",
-    "accounts/screens/business/BusinessPaidMobileDark.dc.html"
+    "accounts/screens/business/BusinessPaidMobileDark.dc.html",
+    "accounts/invite/InviteSpec.dc.html",
+    "accounts/flow/PrototypeInvite.dc.html",
+    "accounts/flow/PrototypeInviteMobile.dc.html",
+    "accounts/screens/invite/InviteCheck.dc.html",
+    "accounts/screens/invite/InvitePassword.dc.html",
+    "accounts/screens/invite/InviteWelcome.dc.html",
+    "accounts/screens/invite/InviteExpired.dc.html",
+    "accounts/screens/invite/InviteAccepted.dc.html",
+    "accounts/screens/invite/InviteInvalid.dc.html",
+    "accounts/screens/invite/InviteError.dc.html",
+    "accounts/screens/invite/InviteCheckDark.dc.html",
+    "accounts/screens/invite/InvitePasswordDark.dc.html",
+    "accounts/screens/invite/InviteWelcomeDark.dc.html",
+    "accounts/screens/invite/InviteExpiredDark.dc.html",
+    "accounts/screens/invite/InviteAcceptedDark.dc.html",
+    "accounts/screens/invite/InviteInvalidDark.dc.html",
+    "accounts/screens/invite/InviteErrorDark.dc.html",
+    "accounts/screens/invite/InviteCheckTablet.dc.html",
+    "accounts/screens/invite/InvitePasswordTablet.dc.html",
+    "accounts/screens/invite/InviteWelcomeTablet.dc.html",
+    "accounts/screens/invite/InviteExpiredTablet.dc.html",
+    "accounts/screens/invite/InviteAcceptedTablet.dc.html",
+    "accounts/screens/invite/InviteInvalidTablet.dc.html",
+    "accounts/screens/invite/InviteErrorTablet.dc.html",
+    "accounts/screens/invite/InviteCheckTabletDark.dc.html",
+    "accounts/screens/invite/InvitePasswordTabletDark.dc.html",
+    "accounts/screens/invite/InviteWelcomeTabletDark.dc.html",
+    "accounts/screens/invite/InviteExpiredTabletDark.dc.html",
+    "accounts/screens/invite/InviteAcceptedTabletDark.dc.html",
+    "accounts/screens/invite/InviteInvalidTabletDark.dc.html",
+    "accounts/screens/invite/InviteErrorTabletDark.dc.html",
+    "accounts/screens/invite/InviteCheckMobile.dc.html",
+    "accounts/screens/invite/InvitePasswordMobile.dc.html",
+    "accounts/screens/invite/InviteWelcomeMobile.dc.html",
+    "accounts/screens/invite/InviteExpiredMobile.dc.html",
+    "accounts/screens/invite/InviteAcceptedMobile.dc.html",
+    "accounts/screens/invite/InviteInvalidMobile.dc.html",
+    "accounts/screens/invite/InviteErrorMobile.dc.html",
+    "accounts/screens/invite/InviteCheckMobileDark.dc.html",
+    "accounts/screens/invite/InvitePasswordMobileDark.dc.html",
+    "accounts/screens/invite/InviteWelcomeMobileDark.dc.html",
+    "accounts/screens/invite/InviteExpiredMobileDark.dc.html",
+    "accounts/screens/invite/InviteAcceptedMobileDark.dc.html",
+    "accounts/screens/invite/InviteInvalidMobileDark.dc.html",
+    "accounts/screens/invite/InviteErrorMobileDark.dc.html"
   ],
   "pages": [
     {

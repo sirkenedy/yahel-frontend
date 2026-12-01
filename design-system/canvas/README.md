@@ -58,18 +58,20 @@ The brand guidelines, v1.0, one board per page: "One indigo, four lights".
 
 ## 4 Sign-in and onboarding
 
-Sign-in, personal sign-up, business sign-up and the first admin sign-in ("Daylight"). Each screen is drawn four times: desktop light (the plain name), `Dark`, `Mobile` and `MobileDark`.
+Sign-in, personal sign-up, business sign-up, the first admin sign-in ("Daylight") and accepting an invitation. Each screen is drawn four times: desktop light (the plain name), `Dark`, `Mobile` and `MobileDark`. The invitation screens add `Tablet` and `TabletDark`, so they are drawn six times.
 
 | Folder | What it holds | Screens |
 |---|---|---|
 | `project/accounts/` | The design brief: principles and house rules | DaylightBrief |
-| `project/accounts/flow/` | The working prototype (`Prototype.dc.html`) and thin wrappers that open it at sign-in, personal, business, dark and mobile | Prototype, PrototypeSignIn, PrototypeBusiness |
+| `project/accounts/flow/` | The working prototype (`Prototype.dc.html`) and thin wrappers that open it at sign-in, personal, business, invitation, dark and mobile | Prototype, PrototypeSignIn, PrototypeBusiness, PrototypeInvite, PrototypeInviteMobile |
 | `project/accounts/screens/signin/` | Sign in: email, password, passkey, code, account chooser, recovery and help | 11: Chooser, Email, Passkey, Password, Code, Recover, Rcode, Newpass, Help, Helpsent, Done |
 | `project/accounts/screens/personal/` | Personal account creation, step by step | 15: Type, Name, Birth, Address, Ownemail, Owncode, Passkey, Password, Addpasskey, Recovery, Code, Review, Creating, Ready, Contact |
 | `project/accounts/screens/business/` | Business (workspace) creation, page "4 Business sign-up": business details, domain, business address, administrator, then the account is created. Plan, checkout, card, bank code and All set (Plan, Checkout, Gateway, Cardotp, Paid) sit on page "5 Business: verify, trial and checkout" | 16: Start, You, Domainq, Domain, Domainok, Find, Found, Registrant, Admin, Creating, Ready, Plan, Checkout, Gateway, Cardotp, Paid |
 | `project/accounts/screens/admin/` | The new administrator after the account is created, page "5 Business: verify, trial and checkout": verify a phone, its code, welcome, then a passkey after checkout. AdminSignin is no longer on the canvas or published and was removed | 5: Phone, Code, Welcome, Addpasskey, Passkey |
 | `project/accounts/screens/states/` | Whole-screen states that can interrupt any flow | 6: Locked, Suspended, Orgpaused, Expired, Error, Maint |
 | `project/accounts/screens/switcher/` | The account switcher: the compact menu under the header avatar once signed in. The current account card with a chevron that shows or hides the other accounts on this device (a scrolling list), add another and sign out of all | 1: AccountMenu |
+| `project/accounts/invite/` | Page "8 Accepting an invitation": `InviteSpec.dc.html`, the copy for every invitation screen and the build notes (endpoints, which answer shows which screen, the password rule) | 1: InviteSpec |
+| `project/accounts/screens/invite/` | Accepting an invitation, the page an admin's invitation email opens: checking the link, choose a password, welcome, and the expired, already accepted, link not valid and something went wrong pages | 7: Check, Password, Welcome, Expired, Accepted, Invalid, Error |
 | `project/accounts/states/` | `FeedbackStates.dc.html`: every inline error, warning and notice state the flows use. `FeedbackCodeMap.dc.html`: which server answer leads to which state and wording | 2 |
 
 ## 5 to 14 Apps
