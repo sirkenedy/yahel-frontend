@@ -253,7 +253,7 @@ describe('createApiClient', () => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: [], meta: { limit: 50, nextCursor: 'c-2', hasMore: true, requestId: 'r-1' } }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
 
-    const page = await api.tenants.members.list({ paginationMode: 'cursor', cursor: 'c-1', ouIds: [] });
+    const page = await api.tenants.members.list({ paginationMode: 'cursor', cursor: 'c-1', ouIds: [], search: '' });
 
     expect(page).toEqual({ items: [], meta: { limit: 50, nextCursor: 'c-2', hasMore: true } });
     expect(page.meta.nextCursor).toBe('c-2');
