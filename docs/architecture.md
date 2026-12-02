@@ -157,4 +157,4 @@ Every pull request must pass all of these. They are what makes unattended mergin
 
 ## 7. Not built yet
 
-Recorded so nobody assumes otherwise: Admin's users, groups, billing and settings (only Home and Domains exist), Admin's browser tests and bundle budget (`playwright.config.ts` and `scripts/check-bundle-budget.mjs` are a maintainer's to change), any enforcement of passkeys for Admin (the backend's, F-81, F-98), payment for a workspace (the checkout is a design stand-in, `decisions.md` F-73), translation and locale handling, the app launcher, offline storage, real-time (Socket.IO) wiring, error reporting, and every product app. They are in `roadmap.md`.
+Recorded so nobody assumes otherwise: Admin's users, groups, billing and settings (only Home and Domains exist), Admin's bundle budget (`scripts/check-bundle-budget.mjs` is a maintainer's to change), any enforcement of passkeys for Admin (the backend's, F-81, F-98), payment for a workspace (the checkout is a design stand-in, `decisions.md` F-73), translation and locale handling, the app launcher, offline storage, real-time (Socket.IO) wiring, error reporting, and every product app. They are in `roadmap.md`.

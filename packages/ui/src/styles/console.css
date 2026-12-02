@@ -100,6 +100,11 @@
 .ws-console-nav__foot-toggle { align-self: center; display: flex; align-items: center; justify-content: center; width: var(--ws-target-touch); min-height: calc(var(--ws-target-pointer-min) + var(--ws-space-2)); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: transparent; color: var(--ws-color-daylight-mute); cursor: pointer; }
 .ws-console-nav__foot-toggle:hover { background: var(--ws-color-daylight-selected); }
 .ws-console-nav__foot-toggle[aria-expanded='false'] .ws-flow-icon { transform: rotate(180deg); }
+/* On touch screens the menu's rows are 44 px tall (an approved change from the boards' 32 to 36), and the footer toggle keeps its drawn 30 px inside a 44 px tap area. */
+@media (pointer: coarse) {
+  .ws-console-nav__item, .ws-console-nav__item[data-depth] { min-height: var(--ws-target-touch); }
+  .ws-console-nav__foot-toggle { --tap-gap: calc((var(--ws-target-touch) - var(--ws-target-pointer-min) - var(--ws-space-2)) / 2); min-height: var(--ws-target-touch); margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+}
 .ws-console-nav__legal { margin: var(--ws-space-4) 0; padding: 0 var(--ws-space-12); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-label-size); line-height: var(--ws-type-console-org-line); font-weight: var(--ws-weight-regular); }
 .ws-console-nav__legal a { color: var(--ws-color-daylight-link); text-decoration: none; }
 .ws-console-nav__legal a:hover { text-decoration: underline; }
@@ -116,7 +121,7 @@
 .ws-console-nav[data-collapsed] .ws-console-nav__legal { display: none; }
 .ws-console-nav[data-collapsed] .ws-console-nav__foot > .ws-console-nav__group { display: flex; }
 .ws-console-nav[data-collapsed] .ws-console-nav__upgrade { justify-content: center; width: var(--ws-target-touch); padding: 0; }
-.ws-console-nav[data-collapsed] .ws-console-nav__upgrade > :not(.ws-flow-icon:first-child) { display: none; }
+.ws-console-nav[data-collapsed] .ws-console-nav__upgrade > :not(.ws-flow-icon:first-child, .ws-console-nav__label) { display: none; }
 
 /* Pages */
 .ws-console-page { display: flex; flex-direction: column; gap: calc(var(--ws-space-24) + var(--ws-space-4)); min-width: 0; }

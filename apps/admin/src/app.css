@@ -177,6 +177,10 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .home-checklist__title { font-size: var(--ws-type-console-lede-prose-size); line-height: var(--ws-type-console-banner-line); font-weight: var(--ws-weight-semibold); }
 .home-checklist__note { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-fine-size); line-height: calc(var(--ws-type-console-fine-line) - var(--ws-border-hairline)); }
 .home-checklist .ws-flow-button--small { min-height: calc(var(--ws-space-32) + var(--ws-space-4) + var(--ws-space-2)); }
+/* On touch screens the step's button keeps its drawn 38 px pill inside a 44 px tap area: a transparent border above and below, which the background and outline stop short of. */
+@media (pointer: coarse) {
+  .home-checklist .ws-flow-button--small { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-32) - var(--ws-space-4) - var(--ws-space-2)) / 2); min-height: var(--ws-target-touch); margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+}
 .home-domain { font-size: var(--ws-type-console-domain-size); line-height: var(--ws-type-console-domain-line); font-weight: var(--ws-type-console-domain-weight); }
 .home-faces { display: flex; align-items: center; gap: var(--ws-space-12); }
 .home-faces__row { display: flex; }
