@@ -90,7 +90,7 @@ Each is in `packages/api-client/src/standins/`, behind an interface in `capabili
 - [ ] Admin: refuse an admin suspending, removing or demoting themselves, and the last administrator (only the owner is refused today) (F-117)
 - [ ] Admin: transfer a person's mail and files before removal, and restore within a period (F-117)
 - [ ] Admin: domain host detection and connection, switching a TXT verification to CNAME, MX setup and SPF/DKIM/DMARC records and checks (F-118)
-- [ ] Admin: reset a person's password; billing, plan and trial data for Home and Billing
+- [ ] Admin: reset a person's password; a price, first payment and checkout for Home and Billing (the trial, seats and plan are real since F-126)
 - [ ] Admin: each person's 2-step state in the member list, for the designed 2-step column (F-121); seed the root and Guests units for workspaces created before backend 5c44a61 (F-121)
 - [ ] Admin: bulk endpoints for moving, suspending and deleting several people (one request per person today) (F-120)
 - [ ] Admin: sign a person out everywhere; a person's aliases (add, remove); which groups a person is in and changing them; a person's phone and personal email; changing a person's name and address (F-120)
