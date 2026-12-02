@@ -12,6 +12,8 @@ export interface AdminConsoleOptions {
   members?: WorkspaceMemberDetails[];
   domains?: WorkspaceDomain[];
   units?: WorkspaceUnit[];
+  /** The people a bulk action (`POST …/members/bulk-*`) refuses, each with the backend's code; the rest go through. */
+  bulkRefusals?: { memberId: string; code: string }[];
   /** Changes to the workspace's billing, in `GET /admin/tenants/me` and the dashboard alike. A trial with 12 days left by default. */
   billing?: Partial<BillingSummary>;
   /** Home's setup steps in place of those worked out from the people and domains; the counts follow them. */
@@ -129,12 +131,19 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/api/, '');
+    const bulk = request.method() === 'POST' && /^\/v1\/admin\/members\/bulk-(move|suspend|reactivate|remove)$/.test(path);
     // What the backend's guards answer without a session; the accounts mock checks the token itself on its own paths.
     if (request.headers()['x-yahel-client'] !== 'web') return route.fallback();
     const authorization = request.headers()['authorization'];
     const body: unknown = request.method() === 'GET' || request.method() === 'DELETE' ? null : request.postDataJSON();
     api.calls.push({ method: request.method(), path, body, authorization, client: 'web' });
     if (!authorization?.startsWith('Bearer ')) return fail(route, 401, 'SESSION_EXPIRED');
+
+    if (bulk) {
+      const { memberIds } = body as { memberIds: string[]; ouId?: string };
+      const failed = (options.bulkRefusals ?? []).filter((one) => memberIds.includes(one.memberId));
+      return ok(route, { succeeded: memberIds.filter((id) => !failed.some((one) => one.memberId === id)), failed });
+    }
 
     if (options.subscriptionRequired?.includes(path)) return fail(route, 402, 'SUBSCRIPTION_REQUIRED');
     if (request.method() !== 'GET') return write(route, request.method(), path, body);

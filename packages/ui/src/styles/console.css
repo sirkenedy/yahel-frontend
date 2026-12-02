@@ -11,7 +11,12 @@
 .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill:has(:checked) { background: var(--ws-color-daylight-ink); box-shadow: none; color: var(--ws-color-daylight-canvas); }
 .ws-flow-chips__list[data-layout='filter'] .ws-flow-badge { padding: 0; background: none; color: var(--ws-color-daylight-mute); font-size: inherit; font-weight: inherit; font-variant-numeric: tabular-nums; }
 .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill:has(:checked) .ws-flow-badge { color: inherit; opacity: 0.7; }
-@media (pointer: coarse) { .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill { min-height: var(--ws-target-touch); } }
+/* The count follows its label as a word does. On touch screens a chip is drawn 40 px tall inside a 44 px tap area, which its input fills. */
+.ws-flow-chips__list[data-layout='filter'] .ws-flow-pill { gap: var(--ws-space-4); }
+@media (pointer: coarse) {
+  .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-40)) / 2); min-height: var(--ws-target-touch); margin-block: calc(var(--tap-gap) * -1); padding: 0 calc(var(--ws-space-12) + var(--ws-space-2)); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+  .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill input { inset-block-start: calc(var(--tap-gap) * -1); height: calc(100% + var(--tap-gap) * 2); }
+}
 .ws-flow-button--small { min-height: var(--ws-space-40); padding: 0 var(--ws-space-16); font-size: var(--ws-type-console-button-size); line-height: var(--ws-type-console-button-line); font-weight: var(--ws-type-console-button-weight); }
 .ws-flow-button--pill { min-height: var(--ws-space-32); padding: 0 var(--ws-space-12); gap: calc(var(--ws-space-4) + var(--ws-space-2)); font-size: var(--ws-type-console-chip-size); line-height: var(--ws-type-console-chip-line); font-weight: var(--ws-type-console-chip-weight); }
 .ws-flow-button--small .ws-flow-icon, .ws-flow-button--pill .ws-flow-icon { width: var(--ws-space-16); height: var(--ws-space-16); }
@@ -349,8 +354,8 @@
 .ws-console-filter-chip .ws-flow-icon { width: var(--ws-space-16); height: var(--ws-space-16); }
 .ws-console-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2)); min-height: var(--ws-space-48); box-sizing: border-box; padding: calc(var(--ws-space-4) + var(--ws-space-2)) calc(var(--ws-space-4) + var(--ws-space-2)) calc(var(--ws-space-4) + var(--ws-space-2)) var(--ws-space-16); border-radius: var(--ws-radius-lg); background: var(--ws-color-daylight-ink); color: var(--ws-color-daylight-canvas); }
 .ws-console-bulk__count { margin-inline-end: auto; font-size: var(--ws-type-console-row-size); font-weight: var(--ws-type-console-row-weight-emphasized); }
-.ws-console-bulk__button { display: inline-flex; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2) + var(--ws-border-hairline)); min-height: calc(var(--ws-space-32) + var(--ws-space-4)); padding: 0 var(--ws-space-12); border: 0; border-radius: var(--ws-radius-full); background: color-mix(in srgb, currentColor 18%, transparent); color: inherit; font: inherit; font-size: var(--ws-type-console-chip-size); line-height: var(--ws-type-console-chip-line); font-weight: var(--ws-weight-semibold); white-space: nowrap; cursor: pointer; }
-.ws-console-bulk__button:hover, .ws-console-bulk__button[data-hovered] { background: color-mix(in srgb, currentColor 30%, transparent); }
+.ws-console-bulk__button { display: inline-flex; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2) + var(--ws-border-hairline)); min-height: calc(var(--ws-space-32) + var(--ws-space-4)); padding: 0 var(--ws-space-12); border: 0; border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-ink-fill); color: inherit; font: inherit; font-size: var(--ws-type-console-chip-size); line-height: var(--ws-type-console-chip-line); font-weight: var(--ws-weight-semibold); white-space: nowrap; cursor: pointer; }
+.ws-console-bulk__button:hover, .ws-console-bulk__button[data-hovered] { background: var(--ws-color-daylight-ink-fill-hover); }
 .ws-console-bulk__button[data-disabled], .ws-console-bulk__button:disabled { opacity: 0.6; cursor: default; }
 .ws-console-bulk__button:focus-visible { outline: var(--ws-border-focus) solid currentColor; outline-offset: var(--ws-border-focus); }
 .ws-console-bulk__button .ws-flow-icon { width: var(--ws-space-16); height: var(--ws-space-16); }
@@ -555,15 +560,27 @@
 .ws-console-page__titlerow > .ws-flow-button--round:hover, .ws-console-page__titlerow > .ws-flow-button--round[data-hovered] { background: var(--ws-color-daylight-selected); color: var(--ws-color-daylight-ink); }
 .ws-console-page__titlerow > .ws-flow-button--round .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
 /*
- * Tap areas larger than what is drawn: a transparent border above and below, taken back by a negative margin, so
- * the layout and the drawn size stay as on the boards. The background and ring stop at the padding box.
- * Desktop pointers get at least 28 px, touch screens 44 px.
+ * On touch screens the console's small controls keep their drawn size inside a 44 px tap area: a transparent border
+ * above and below, which the background stops short of, and a matching negative margin so the layout doesn't move.
+ * A choice's hidden input reaches into the same area; the search box's input grows inside its 44 px field.
+ */
+@media (pointer: coarse) {
+  .ws-console .ws-flow-button--small, .ws-console-modal .ws-flow-button--small, .ws-console-dialog__close { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-40)) / 2); }
+  .ws-console-filter-chip, .ws-console-tree__toggle { --tap-gap: calc((var(--ws-target-touch) - var(--ws-target-pointer)) / 2); }
+  .ws-console .ws-flow-button--small, .ws-console-modal .ws-flow-button--small, .ws-console-dialog__close, .ws-console-filter-chip, .ws-console-tree__toggle { box-sizing: border-box; min-height: var(--ws-target-touch); margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+  .ws-console-dialog__close, .ws-console-tree__toggle { box-sizing: border-box; height: var(--ws-target-touch); }
+  .ws-console .ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill input { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-32) - var(--ws-space-2)) / 2); inset-block-start: calc(var(--tap-gap) * -1); height: calc(100% + var(--tap-gap) * 2); }
+  .ws-console-modal .ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill input { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-40)) / 2); inset-block-start: calc(var(--tap-gap) * -1); height: calc(100% + var(--tap-gap) * 2); }
+  .ws-console-searchfield input { min-height: var(--ws-target-touch); margin-block: calc((var(--ws-target-touch) - var(--ws-space-40)) / -2); }
+}
+/*
+ * Tap areas larger than what is drawn, as above, for the rest of the console's controls: at least 28 px for a
+ * desktop pointer, 44 px on touch screens.
  */
 .ws-console-crumbs__link, .ws-console-crumbs a { --tap-gap: calc((var(--ws-target-pointer-min) - var(--ws-type-console-small-line)) / 2); display: inline-flex; align-items: center; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; }
 .ws-console-switch { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-24) - var(--ws-space-2)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
 @media (pointer: coarse) {
   .ws-console-crumbs__link, .ws-console-crumbs a { --tap-gap: calc((var(--ws-target-touch) - var(--ws-type-console-small-line)) / 2); }
-  .ws-console-back, .ws-console-dialog__close, .ws-console .ws-flow-button--quiet, .ws-console .ws-flow-button--small { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-40)) / 2); margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
-  .ws-console-back, .ws-console-dialog__close, .ws-console .ws-flow-button--quiet, .ws-console .ws-flow-button--small { box-sizing: content-box; }
+  .ws-console-back, .ws-console .ws-flow-button--quiet:not(.ws-flow-button--small) { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-40)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
   .ws-console-page__titlerow > .ws-flow-button--round { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-32) - var(--ws-space-4)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
 }

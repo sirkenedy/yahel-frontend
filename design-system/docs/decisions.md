@@ -242,3 +242,12 @@ The reasons are in `docs/decisions.md` F-80 to F-84.
 - **After the passkey**, "Admin is protected." with "Continue to Admin", with the drawn toast.
 - **Not offered in a release build** until the backend can say who administers a workspace and save a passkey: a new administrator then signs in through sign-in.
 
+### Admin console Users list: brought to the boards (2026-12-02)
+
+Measured against the Users boards (`design-system/admin-console/project/console/Users*`) with the on-demand comparison in `e2e/admin-design.spec.ts`.
+
+- **Console lede line height 18, not 22.** Every console board sets its 15 px lede at the font's normal line height (about 18 px). The token `console-lede` follows, which moves every console page's lede to the boards'.
+- **Bulk-bar buttons on a neutral fill.** The boards fill them with 18% neutral grey (30% on hover). The console uses the opaque tokens `ink-fill` and `ink-fill-hover`, which look like that grey on the ink bar. In dark mode they are a step lighter than the boards' (about 12% at rest and 18% on hover), so the red Delete label keeps 4.5:1 at rest and on hover, and 7:1 with increased contrast. The pairs are in `contrast-pairs.json`. A wash of the button's own colour, used before, left Delete under 4.5:1. A translucent `color-mix` read differently in WebKit's accessibility check.
+- **A filter chip's count follows its label as a word does** (4 px), as drawn.
+- **Small console controls on touch screens keep their drawn size inside a 44 px tap area**: a transparent border above and below that the background stops short of, and a matching negative margin, so nothing moves (the owner's rule for touch targets, as F-126 does for the menu). It covers small buttons, the dialog's Close, filter chips and their remove buttons, the unit tree's toggles, segmented choices and the search field. Status chips are drawn 40 px tall on touch screens, as the boards draw them below 900 px.
+- **The More menu on the Users page opens as a bottom sheet on phones**, as every menu below 560 px does on the boards.
