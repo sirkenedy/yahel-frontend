@@ -75,4 +75,71 @@ test.describe('Admin console: Add people', () => {
     await page.getByRole('link', { name: 'Back to Users' }).click();
     await expect(page.getByText('Femi Adebayo', { exact: true }).first()).toBeVisible();
   });
+
+  test('a row’s own mistakes stop the batch before anything is sent', async ({ page }) => {
+    const api = await openAdminConsole(page, '/users/add');
+
+    await cell(page, 'Last name', 1).fill('Musa');
+    await typePerson(page, 2, 'Kofi', 'Asante', 'kofi@example');
+    await page.getByRole('button', { name: /^Add \d+ (person|people)$/ }).click();
+
+    await expect(page.getByRole('alert').filter({ hasText: 'Add a first name for row 1.' })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'Check the email for row 2: it needs a full domain, like name@example.com.' })).toBeVisible();
+    expect(api.calls.filter((call) => call.method === 'POST' && call.path === '/v1/admin/members')).toHaveLength(0);
+  });
+
+  test('a refusal lands on the row the server names', async ({ page }) => {
+    await openAdminConsole(page, '/users/add');
+    // Taken between the last check and the create: the server names the row in `meta.rows`.
+    await page.route('**/api/v1/admin/members', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({ status: 422, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Server said: VALIDATION_ERROR' }, meta: { rows: [{ index: 1, field: 'username', code: 'ADDRESS_UNAVAILABLE' }], requestId } }) })
+        : route.fallback(),
+    );
+
+    await typePerson(page, 1, 'Femi', 'Adebayo');
+    await typePerson(page, 2, 'Kwame', '');
+    await page.getByRole('button', { name: 'Add 2 people' }).click();
+
+    await expect(page.getByRole('alert').filter({ hasText: `kwame@${northwind.domain} is taken.` })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: `femi.adebayo@${northwind.domain}` })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Add people' })).toBeVisible();
+  });
+
+  test('past the free trial’s seats, says how many it covers', async ({ page }) => {
+    await openAdminConsole(page, '/users/add');
+    await page.route('**/api/v1/admin/members', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({ status: 402, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'TRIAL_SEAT_LIMIT_EXCEEDED', message: 'Server said: TRIAL_SEAT_LIMIT_EXCEEDED' }, meta: { maxSeats: 10, requested: 11, requestId } }) })
+        : route.fallback(),
+    );
+
+    await typePerson(page, 1, 'Femi', 'Adebayo');
+    await page.getByRole('button', { name: 'Add 1 person' }).click();
+    await expect(page.getByText('The free trial covers up to 10 people. Adding more needs a paid subscription, which isn’t available yet.')).toBeVisible();
+  });
+
+  test('a refusal for want of a trial leads to Billing', async ({ page }) => {
+    await openAdminConsole(page, '/users/add');
+    // A 402 the console doesn't treat as "start your trial": the line says so and links to Billing.
+    await page.route('**/api/v1/admin/members', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({ status: 402, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'PAYMENT_REQUIRED', message: 'Server said: PAYMENT_REQUIRED' }, meta: { requestId } }) })
+        : route.fallback(),
+    );
+
+    await typePerson(page, 1, 'Femi', 'Adebayo');
+    await page.getByRole('button', { name: 'Add 1 person' }).click();
+    const line = page.getByRole('alert').filter({ hasText: 'Start your free trial in Billing to add people.' });
+    await expect(line).toBeVisible();
+    await expect(line.getByRole('link', { name: 'Go to Billing' })).toHaveAttribute('href', /\/billing$/);
+  });
+
+  test('before a trial starts, adding people asks for the trial, as every admin change does', async ({ page }) => {
+    await openAdminConsole(page, '/users/add', { subscriptionRequired: ['/v1/admin/members'] });
+
+    await typePerson(page, 1, 'Femi', 'Adebayo');
+    await page.getByRole('button', { name: 'Add 1 person' }).click();
+    await expect(page.getByRole('button', { name: 'Start your free trial' })).toBeVisible();
+  });
 });

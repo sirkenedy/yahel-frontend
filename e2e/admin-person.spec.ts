@@ -154,6 +154,19 @@ test.describe('Admin console: a person’s page', () => {
     await expect(quick(page, 'Sign out everywhere')).toBeDisabled();
   });
 
+  test('the owner’s password and sign-ins stay off for another administrator, with the reason', async ({ page }) => {
+    const owner = { ...structuredClone(people.kofi), role: 'OWNER' as const };
+    const amaraAdmin = { ...structuredClone(people.amara), role: 'ADMIN' as const };
+    await openAdminConsole(page, kofi, { members: [amaraAdmin, owner, ...Object.values(people).filter((one) => one !== people.amara && one !== people.kofi)] });
+
+    const reason = 'The owner’s password and sign-ins can’t be changed here.';
+    await expect(quick(page, 'Reset password')).toBeDisabled();
+    await expect(quick(page, 'Reset password')).toHaveAccessibleDescription(reason);
+    await expect(quick(page, 'Sign out everywhere')).toHaveAccessibleDescription(reason);
+    await page.getByRole('tab', { name: 'Security' }).click();
+    await expect(page.getByRole('switch', { name: 'Ask for a new password at next sign-in' })).toBeDisabled();
+  });
+
   test('sign out everywhere asks first', async ({ page }) => {
     const api = await openAdminConsole(page, kofi);
 
