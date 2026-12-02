@@ -115,6 +115,28 @@ describe('useConsoleBilling', () => {
     expect(result.current.subscriptionRequired).toBe(true);
   });
 
+  it('lets the console through once the workspace, read as it opens, says the trial has started after an earlier 402', async () => {
+    const { client, wrapper } = clientAndWrapper();
+    await client.prefetchQuery({ queryKey: ['workspace', 't-1', 'domains'], queryFn: () => Promise.reject(refusal()) });
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    const { result } = renderHook(() => useConsoleBilling(sessionFor(billing()), 't-1', '/u/0/billing'), { wrapper });
+    await waitFor(() => expect(result.current.trial).not.toBeNull());
+    expect(result.current.subscriptionRequired).toBe(false);
+  });
+
+  it('ignores an admin change refused before this workspace’s console opened', async () => {
+    const { client, wrapper } = clientAndWrapper();
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.reject(refusal()) })
+      .execute(undefined)
+      .catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    const { result } = renderHook(() => useConsoleBilling(sessionFor(billing()), 't-2', '/u/0/billing'), { wrapper });
+    await waitFor(() => expect(result.current.trial).not.toBeNull());
+    expect(result.current.subscriptionRequired).toBe(false);
+  });
+
   it('asks for the trial when an admin change is refused with 402', async () => {
     const { client, wrapper } = clientAndWrapper();
     const { result } = renderHook(() => useConsoleBilling(sessionFor(billing()), 't-1', '/u/0/billing'), { wrapper });

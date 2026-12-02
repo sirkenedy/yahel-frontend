@@ -25,8 +25,11 @@ export const trialOf = (billing: BillingSummary | undefined, href: string): Cons
 
 const ofTenant = (tenantId: string) => (query: Query) => query.queryKey[1] === tenantId;
 
-/** When this workspace's data was last refused for want of a trial or subscription (402), or 0. */
-export const lastRefusedAt = (client: QueryClient, tenantId: string) => {
+/**
+ * When this workspace's data was last refused for want of a trial or subscription (402), or 0. Changes carry no
+ * workspace in their key, so only those sent since `changesSince` (when this workspace's console opened) count.
+ */
+export const lastRefusedAt = (client: QueryClient, tenantId: string, changesSince: number) => {
   const queries = client
     .getQueryCache()
     .findAll({ predicate: ofTenant(tenantId) })
@@ -35,7 +38,7 @@ export const lastRefusedAt = (client: QueryClient, tenantId: string) => {
   const mutations = client
     .getMutationCache()
     .getAll()
-    .filter((mutation) => isSubscriptionRequired(mutation.state.error))
+    .filter((mutation) => mutation.state.submittedAt >= changesSince && isSubscriptionRequired(mutation.state.error))
     .map((mutation) => mutation.state.submittedAt);
   return Math.max(0, ...queries, ...mutations);
 };
@@ -49,10 +52,15 @@ export function useConsoleBilling(session: Pick<Session, 'api'>, tenantId: strin
   const client = useQueryClient();
   const workspace = useQuery(consoleWorkspaceQuery(session, tenantId));
   const workspaceHash = hashKey(consoleWorkspaceQuery(session, tenantId).queryKey);
-  // When the workspace was last asked for; a read already in flight when a 402 arrives does not answer it.
+  // When this workspace's console started watching, and when the workspace was last asked for: a read already in flight when a 402 arrives does not answer it.
+  const openedAt = useRef(Number.POSITIVE_INFINITY);
   const askedAt = useRef(0);
   const subscribe = useCallback(
     (onChange: () => void) => {
+      openedAt.current = Date.now();
+      // A read started before this listener existed: one in flight began as the console opened; a finished one, no later than its answer.
+      const state = client.getQueryCache().get(workspaceHash)?.state;
+      askedAt.current = state ? (state.fetchStatus === 'fetching' ? openedAt.current : state.dataUpdatedAt) : 0;
       const stopQueries = client.getQueryCache().subscribe((event) => {
         if (event.type === 'updated' && event.action.type === 'fetch' && event.query.queryHash === workspaceHash) askedAt.current = Date.now();
         onChange();
@@ -66,7 +74,7 @@ export function useConsoleBilling(session: Pick<Session, 'api'>, tenantId: strin
     [client, workspaceHash],
   );
   const refused = useSyncExternalStore(subscribe, () => {
-    const refusedAt = lastRefusedAt(client, tenantId);
+    const refusedAt = lastRefusedAt(client, tenantId, openedAt.current);
     return refusedAt > 0 && refusedAt >= askedAt.current;
   });
   const billing = workspace.data?.billing;
