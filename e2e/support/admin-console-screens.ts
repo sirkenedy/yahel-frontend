@@ -52,6 +52,17 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('person, security', `/users/${people.kofi._id}?tab=security`, 'Kofi Mensah'),
   consolePage('person, activity', `/users/${people.kofi._id}?tab=activity`, 'Kofi Mensah'),
   consolePage('add people', '/users/add', 'Add people'),
+  consolePage('add people, done', '/users/add', 'Add people', {}, async (page) => {
+    await page.getByRole('textbox', { name: 'First name, row 1' }).fill('Femi');
+    await page.getByRole('textbox', { name: 'Last name, row 1' }).fill('Adebayo');
+    await page.getByRole('button', { name: 'Add 1 person' }).click();
+    await page.getByRole('heading', { level: 1, name: '1 person added' }).waitFor();
+  }),
+  // A confirmation can't be dismissed by pressing outside, so it has no hidden Dismiss button; the dialogs that can are listed in the follow-up.
+  consolePage('person, sign out everywhere', `/users/${people.kofi._id}`, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('toolbar', { name: 'Quick actions' }).getByRole('button', { name: 'Sign out everywhere' }).click();
+    await page.getByRole('alertdialog', { name: 'Sign Kofi out everywhere?' }).waitFor();
+  }),
 ];
 
 /**

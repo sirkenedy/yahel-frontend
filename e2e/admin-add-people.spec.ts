@@ -13,11 +13,8 @@ async function typePerson(page: Page, row: number, first: string, last: string, 
   if (sendTo) await cell(page, 'Send sign-in details to', row).fill(sendTo);
 }
 
-const TYPE_AHEAD = 'The address check is type-ahead: a newer set of addresses replaces the request still on its way.';
-
 test.describe('Admin console: Add people', () => {
-  test('checks the address as it is typed, and offers free ones when it is taken', async ({ page, requestGuard }) => {
-    requestGuard.allowCancelledRequests(TYPE_AHEAD);
+  test('checks the address as it is typed, and offers free ones when it is taken', async ({ page }) => {
     const api = await openAdminConsole(page, '/users/add');
 
     await typePerson(page, 1, 'Kofi', '');
@@ -30,8 +27,7 @@ test.describe('Admin console: Add people', () => {
     expect(api.calls.some((call) => call.method === 'POST' && call.path === '/v1/admin/members/address-availability')).toBe(true);
   });
 
-  test('says when the domain isn’t verified', async ({ page, requestGuard }) => {
-    requestGuard.allowCancelledRequests(TYPE_AHEAD);
+  test('says when the domain isn’t verified', async ({ page }) => {
     await openAdminConsole(page, '/users/add');
     // The domain stopped being verified after the page listed it.
     await page.route('**/api/v1/admin/members/address-availability', (route) => {
@@ -43,8 +39,7 @@ test.describe('Admin console: Add people', () => {
     await expect(page.getByRole('alert').filter({ hasText: `${northwind.domain} isn’t a verified domain of your organisation. Choose another, or verify it in Domains.` })).toBeVisible();
   });
 
-  test('refuses past the seat limit, saying how many seats are used', async ({ page, requestGuard }) => {
-    requestGuard.allowCancelledRequests(TYPE_AHEAD);
+  test('refuses past the seat limit, saying how many seats are used', async ({ page }) => {
     const api = await openAdminConsole(page, '/users/add', { seatLimit: 5 });
 
     await typePerson(page, 1, 'Femi', 'Adebayo');
@@ -53,8 +48,7 @@ test.describe('Admin console: Add people', () => {
     expect(api.calls.filter((call) => call.method === 'POST' && call.path === '/v1/admin/members')).toHaveLength(1);
   });
 
-  test('creates the accounts and shows where each one’s sign-in details went', async ({ page, requestGuard }) => {
-    requestGuard.allowCancelledRequests(TYPE_AHEAD);
+  test('creates the accounts and shows where each one’s sign-in details went', async ({ page }) => {
     const api = await openAdminConsole(page, '/users/add');
 
     await typePerson(page, 1, 'Femi', 'Adebayo', 'femi.a@mail.example');
