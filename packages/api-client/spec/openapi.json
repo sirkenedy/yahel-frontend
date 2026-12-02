@@ -3110,6 +3110,17 @@
             "nullable": true,
             "type": "string"
           },
+          "plan": {
+            "description": "The plan being trialled, shown during the trial (for example Yahel Business) while `plan` stays free until a payment is made. Null until a trial starts",
+            "enum": [
+              "free",
+              "starter",
+              "business",
+              "enterprise"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "startedAt": {
             "format": "date-time",
             "nullable": true,
@@ -3117,6 +3128,7 @@
           }
         },
         "required": [
+          "plan",
           "startedAt",
           "endsAt",
           "convertedAt",
