@@ -554,3 +554,16 @@
 .ws-console-page__titlerow > .ws-flow-button--round { flex-shrink: 0; width: calc(var(--ws-space-32) + var(--ws-space-4)); min-width: calc(var(--ws-space-32) + var(--ws-space-4)); height: calc(var(--ws-space-32) + var(--ws-space-4)); min-height: calc(var(--ws-space-32) + var(--ws-space-4)); background: transparent; box-shadow: none; color: var(--ws-color-daylight-soft); }
 .ws-console-page__titlerow > .ws-flow-button--round:hover, .ws-console-page__titlerow > .ws-flow-button--round[data-hovered] { background: var(--ws-color-daylight-selected); color: var(--ws-color-daylight-ink); }
 .ws-console-page__titlerow > .ws-flow-button--round .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+/*
+ * Tap areas larger than what is drawn: a transparent border above and below, taken back by a negative margin, so
+ * the layout and the drawn size stay as on the boards. The background and ring stop at the padding box.
+ * Desktop pointers get at least 28 px, touch screens 44 px.
+ */
+.ws-console-crumbs__link, .ws-console-crumbs a { --tap-gap: calc((var(--ws-target-pointer-min) - var(--ws-type-console-small-line)) / 2); display: inline-flex; align-items: center; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; }
+.ws-console-switch { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-24) - var(--ws-space-2)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+@media (pointer: coarse) {
+  .ws-console-crumbs__link, .ws-console-crumbs a { --tap-gap: calc((var(--ws-target-touch) - var(--ws-type-console-small-line)) / 2); }
+  .ws-console-back, .ws-console-dialog__close, .ws-console .ws-flow-button--quiet, .ws-console .ws-flow-button--small { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-40)) / 2); margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+  .ws-console-back, .ws-console-dialog__close, .ws-console .ws-flow-button--quiet, .ws-console .ws-flow-button--small { box-sizing: content-box; }
+  .ws-console-page__titlerow > .ws-flow-button--round { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-32) - var(--ws-space-4)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+}

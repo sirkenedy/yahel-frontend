@@ -136,7 +136,11 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .user-lede__when { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-chip-size); line-height: var(--ws-type-console-chip-line); }
 .user-lede .ws-flow-button--chip { min-height: calc(var(--ws-space-24) + var(--ws-space-4)); padding: 0 calc(var(--ws-space-8) + var(--ws-space-2)); gap: calc(var(--ws-space-4) + var(--ws-space-2)); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-pill-size); font-weight: var(--ws-type-console-pill-weight); }
 .user-lede .ws-flow-button--chip .ws-flow-icon { width: var(--ws-space-12); height: var(--ws-space-12); }
-@media (pointer: coarse) { .user-lede .ws-flow-button--chip { min-height: calc(var(--ws-space-32) + var(--ws-space-4)); } }
+/* On touch screens the header's chip and copy button keep their drawn size inside a 44 px tap area (see the console's tap areas). */
+@media (pointer: coarse) {
+  .user-lede .ws-flow-button--chip { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-24) - var(--ws-space-4)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+  .user-lede__address .ws-flow-button--round { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-32)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+}
 .user-tab { display: flex; flex-direction: column; gap: calc(var(--ws-space-24) + var(--ws-space-4)); }
 .user-checks { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .user-checks li { display: flex; align-items: center; justify-content: space-between; gap: var(--ws-space-12); padding: calc(var(--ws-space-8) + var(--ws-space-2)) 0; border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
@@ -263,3 +267,8 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .user-password__label { flex: 1 0 100%; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-fine-size); line-height: var(--ws-type-console-fine-line); }
 .user-password__value { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: var(--ws-type-console-cta-size); line-height: var(--ws-type-console-cta-line); font-weight: var(--ws-weight-semibold); }
 .user-password-field { display: flex; flex-direction: column; gap: var(--ws-space-8); }
+/* The address input fills its 44 px cell, border included, so its own box is a full tap target. */
+.add-people__addr input { height: calc(100% + var(--ws-border-hairline) * 2); margin-block: calc(var(--ws-border-hairline) * -1); }
+/* A suggested address sits inside a sentence: its tap area grows above and below the line without moving it. */
+.add-people__suggestion { --tap-gap: calc((var(--ws-target-pointer-min) - 1lh) / 2); display: inline-block; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; }
+@media (pointer: coarse) { .add-people__suggestion { --tap-gap: calc((var(--ws-target-touch) - 1lh) / 2); } }

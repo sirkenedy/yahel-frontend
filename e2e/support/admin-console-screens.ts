@@ -44,20 +44,6 @@ export const adminConsoleScreens: Screen[] = [
   }),
   consolePage('billing', '/billing', 'Billing'),
   consolePage('start your free trial', '/', 'Billing', { billing: { status: 'none', trial: { startedAt: null, endsAt: null, daysLeft: null, ended: false, convertedAt: null } }, subscriptionRequired: ['/v1/admin/dashboard', '/v1/admin/domains'] }),
-];
-
-/**
- * Screens that pass the accessibility check in every theme but not yet the layout check, kept ready for the
- * slices that fix them: each moves into `adminConsoleScreens` once it passes. The side menu itself now passes on
- * phones (44 px rows and tap area, F-126); what remains is each page's own small controls. On desktop the person pages, Add people and Custom profile fields fail on the 18 px "Users" crumb, and the
- * Security tab on its 26 px "Ask for a new password at next sign-in" checkbox. Domain setup fails on phones only,
- * on its 40 px "Yahel Admin home" and "Exit setup".
- */
-export const adminConsoleScreensToFix: Screen[] = [
-  consolePage('users', '/users', 'Users'),
-  consolePage('users, invited', '/users?status=invited', 'Users'),
-  consolePage('users, no match', '/users?q=zz', 'Users'),
-  consolePage('users, in the design team', `/users?units=${units.design._id}`, 'Users'),
   consolePage('person', `/users/${people.kofi._id}`, 'Kofi Mensah'),
   consolePage('person, invited', `/users/${people.tunde._id}`, 'Tunde Bakare'),
   consolePage('person, suspended', `/users/${people.ngozi._id}`, 'Ngozi Adeyemi'),
@@ -66,6 +52,20 @@ export const adminConsoleScreensToFix: Screen[] = [
   consolePage('person, security', `/users/${people.kofi._id}?tab=security`, 'Kofi Mensah'),
   consolePage('person, activity', `/users/${people.kofi._id}?tab=activity`, 'Kofi Mensah'),
   consolePage('add people', '/users/add', 'Add people'),
+];
+
+/**
+ * Screens that pass the accessibility check in every theme but not yet the layout check, kept ready for the
+ * slices that fix them: each moves into `adminConsoleScreens` once it passes. The side menu itself now passes on
+ * phones (44 px rows and tap area, F-126), and the console's crumbs, back link, switches, quiet and small buttons, the
+ * dialog close button and a person's header controls have tap areas larger than drawn. Custom profile fields and
+ * Domains still need checking; Domain setup fails on phones only, on its 40 px "Yahel Admin home" and "Exit setup".
+ */
+export const adminConsoleScreensToFix: Screen[] = [
+  consolePage('users', '/users', 'Users'),
+  consolePage('users, invited', '/users?status=invited', 'Users'),
+  consolePage('users, no match', '/users?q=zz', 'Users'),
+  consolePage('users, in the design team', `/users?units=${units.design._id}`, 'Users'),
   consolePage('custom profile fields', '/users/fields', 'Custom profile fields'),
   consolePage('domains', '/domains', 'Domains'),
   consolePage('domain setup', '/setup', `Let’s set up ${northwind.otherDomain}`),
