@@ -117,6 +117,7 @@ test.describe('Admin console: Home', () => {
     await openAdminConsole(page, '/', { billing: { status: 'trial_ended', trial: { ...noTrial, plan: 'business', daysLeft: 0, ended: true } } });
 
     await expect(card(page, 'Billing').getByText('Free trial ended')).toBeVisible();
+    await expect(card(page, 'Billing').getByText(/^Yahel Business, /)).toBeVisible();
     await expect(card(page, 'Billing')).not.toContainText('days left');
     await expect(await upgradeLink(page, isMobile)).toContainText('Free trial ended');
   });

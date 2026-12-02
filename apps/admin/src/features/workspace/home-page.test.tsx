@@ -140,9 +140,14 @@ describe('HomePage', () => {
     expect(within(card).queryByText(/days left/)).not.toBeInTheDocument();
   });
 
-  it('names the plan being trialled, and the plan paid for once there is no trial', async () => {
+  it('still names the plan that was trialled once the trial has ended', async () => {
     setup(dashboard(['account'], { billing: billing({ status: 'trial_ended', trial: { plan: 'business', convertedAt: null, daysLeft: 0, ended: true, endsAt: '2026-11-30T00:00:00Z', startedAt: '2026-11-16T00:00:00Z' } }) }));
     expect(await screen.findByText('Yahel Business, 4 of 10 people. First payment: Not available yet.')).toBeInTheDocument();
+  });
+
+  it('falls back to the plan paid for when a trial names none', async () => {
+    setup(dashboard(['account'], { billing: billing({ plan: 'starter', trial: { plan: null, convertedAt: null, daysLeft: 14, ended: false, endsAt: '2026-12-12T00:00:00Z', startedAt: '2026-11-28T00:00:00Z' } }) }));
+    expect(await screen.findByText('Yahel Starter, 4 of 10 people. First payment: Not available yet.')).toBeInTheDocument();
   });
 
   it('names the plan paid for outside a trial', async () => {
