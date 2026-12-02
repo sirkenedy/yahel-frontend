@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { countsOf, filterPeople, personOf, whenOf } from './people';
-import { invited, me, owner, suspended } from './test-session';
+import { invited, me, member, owner, suspended } from './test-session';
 
 describe('people', () => {
   const people = [owner, invited, suspended].map((one) => personOf(one, me));
 
-  it('knows the signed-in administrator by their identity, and nobody else’s name', () => {
+  it('knows the signed-in administrator by their identity, and everyone else by the person their membership carries', () => {
     expect(people[0]).toMatchObject({ isYou: true, name: 'Amara Okafor', email: 'amara@northwind.example', initials: 'AO' });
-    expect(people[1]).toMatchObject({ isYou: false, name: null, email: null });
+    expect(people[1]).toMatchObject({ isYou: false, name: null, email: null, initials: null });
+    const kofi = member({ person: { displayName: null, firstName: 'Kofi', lastName: 'Asante', email: 'kofi.asante@northwind.example', photoUrl: null, accountType: 'managed' } });
+    expect(personOf(kofi, me)).toMatchObject({ isYou: false, name: 'Kofi Asante', email: 'kofi.asante@northwind.example', initials: 'KA' });
   });
 
   it('counts each status for the chips', () => {

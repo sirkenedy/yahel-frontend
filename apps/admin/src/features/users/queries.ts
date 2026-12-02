@@ -4,7 +4,7 @@ import type { Session } from '@yahel/auth';
 type Api = Pick<Session, 'api'>;
 
 // The backend takes the workspace from the access token; the keys still name it, so one workspace's people never answer for another's after a switch.
-export const membersQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'members'], queryFn: () => api.tenants.members.list() });
+export const membersQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'members'], queryFn: () => api.tenants.members.list({ limit: 100 }) });
 
 export const memberQuery = ({ api }: Api, tenantId: string, memberId: string) =>
   queryOptions({ queryKey: ['users', tenantId, 'member', memberId], queryFn: () => api.tenants.members.get(memberId) });

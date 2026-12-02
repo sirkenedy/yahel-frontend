@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@yahel/api-client';
-import type { Profile, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
+import type { MemberProfile, Page, Profile, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { LinkRouter } from '@yahel/ui';
 import type { ReactNode } from 'react';
@@ -9,9 +9,32 @@ import { createStore } from 'zustand';
 
 export const me: Profile = { id: 'g-me', globalId: 'G1', email: 'amara@northwind.example', firstName: 'Amara', lastName: 'Okafor', displayName: 'Amara Okafor', photo: null, accountType: 'business' };
 
-export const member = (over: Partial<WorkspaceMember>): WorkspaceMember => ({ _id: 'm-1', globalIdentityId: 'g-1', tenantId: 't-1', role: 'MEMBER', type: 'internal', status: 'active', createdAt: '2026-11-03T10:00:00Z', ...over });
+export const blankProfile: MemberProfile = {
+  contact: { email: null, phone: null, address: { line1: null, line2: null, city: null, region: null, postalCode: null, country: null } },
+  employee: { employeeId: null, jobTitle: null, type: null, manager: null, department: null, costCenter: null, location: { buildingId: null, floorName: null, floorSection: null } },
+};
 
-export const owner = member({ _id: 'm-me', globalIdentityId: 'g-me', role: 'OWNER', lastActiveAt: '2026-11-20T09:41:00Z' });
+export const member = (over: Partial<WorkspaceMember>): WorkspaceMember => ({
+  _id: 'm-1',
+  globalIdentityId: 'g-1',
+  tenantId: 't-1',
+  role: 'MEMBER',
+  type: 'internal',
+  status: 'active',
+  ou: null,
+  person: null,
+  profile: blankProfile,
+  twoStep: { enrolled: false, methods: [], required: false },
+  lastSignInAt: null,
+  inviteSentTo: null,
+  createdAt: '2026-11-03T10:00:00Z',
+  ...over,
+});
+
+/** A page of people as the server answers one, with all of them counted. */
+export const pageOf = (items: WorkspaceMember[]): Page<WorkspaceMember> => ({ items, meta: { page: 1, limit: 100, total: items.length, totalPages: 1, nextPage: null, previousPage: null } });
+
+export const owner = member({ _id: 'm-me', globalIdentityId: 'g-me', role: 'OWNER', lastSignInAt: '2026-11-20T09:41:00Z' });
 export const invited = member({ _id: 'm-2', globalIdentityId: 'g-2', status: 'invited', inviteExpiresAt: '2026-12-01T00:00:00Z' });
 export const admin = member({ _id: 'm-3', globalIdentityId: 'g-3', role: 'ADMIN' });
 export const suspended = member({ _id: 'm-4', globalIdentityId: 'g-4', status: 'suspended', suspendedAt: '2026-11-10T00:00:00Z' });
@@ -30,13 +53,13 @@ export function testSession(members: WorkspaceMember[], overrides: Record<string
   const api = {
     tenants: {
       members: {
-        list: vi.fn(async () => listed),
+        list: vi.fn(async () => pageOf(listed)),
         get: vi.fn(async (id: string) => {
           const found = listed.find((one) => one._id === id);
           if (!found) throw new ApiError({ status: 404, code: 'RESOURCE_NOT_FOUND', message: 'gone' });
           return found;
         }),
-        listRemoved: vi.fn(async () => []),
+        listRemoved: vi.fn(async () => pageOf([])),
         changeUnit: vi.fn(async (id: string) => listed.find((one) => one._id === id)),
         ...overrides,
       },

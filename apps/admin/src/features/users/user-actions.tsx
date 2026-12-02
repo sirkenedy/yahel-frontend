@@ -101,7 +101,7 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name }:
         case 'unit':
           return api.changeUnit(id, change.unit._id);
         case 'profile':
-          return api.update(id, { jobTitle: change.jobTitle, department: change.department });
+          return api.update(id, { profile: { employee: { jobTitle: change.jobTitle || null, department: change.department || null } } });
       }
     },
     onSuccess: async (_, change) => {

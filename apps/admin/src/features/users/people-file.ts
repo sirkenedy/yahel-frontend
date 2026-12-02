@@ -21,7 +21,7 @@ export function peopleFile(rows: readonly PeopleRow[], format: PeopleFormat) {
     unit,
     role: w.role[person.member.role],
     status: w.status[person.member.status],
-    lastSignIn: person.member.lastActiveAt ?? '',
+    lastSignIn: person.member.lastSignInAt ?? '',
   }));
   if (format === 'json') return { type: 'application/json', text: `${JSON.stringify(records, null, 2)}\n` };
   const c = m.columns;

@@ -1,7 +1,7 @@
 import type { MemberStatus, Profile, WorkspaceMember } from '@yahel/api-client';
 import { personWords as w } from './messages';
 
-/** A member as Admin shows them: the name and address are known only for the signed-in administrator. */
+/** A member as Admin shows them: the signed-in administrator from their own profile, everyone else from the person the membership carries. */
 export interface Person {
   member: WorkspaceMember;
   isYou: boolean;
@@ -10,12 +10,19 @@ export interface Person {
   initials: string | null;
 }
 
+const initialsOf = (firstName: string | null | undefined, lastName: string | null | undefined) =>
+  [firstName, lastName]
+    .map((part) => part?.trim()[0])
+    .filter(Boolean)
+    .join('')
+    .toUpperCase();
+
 export const personOf = (member: WorkspaceMember, me: Profile | null): Person => {
   const isYou = !!me && member.globalIdentityId === me.id;
-  if (!isYou || !me) return { member, isYou, name: null, email: null, initials: null };
-  const name = me.displayName?.trim() || [me.firstName, me.lastName].filter(Boolean).join(' ') || me.email;
-  const initials = [me.firstName, me.lastName].map((part) => part?.trim()[0]).filter(Boolean).join('').toUpperCase() || name[0]!.toUpperCase();
-  return { member, isYou, name, email: me.email, initials };
+  const known = isYou && me ? { displayName: me.displayName, firstName: me.firstName, lastName: me.lastName, email: me.email } : member.person;
+  const name = known?.displayName?.trim() || [known?.firstName, known?.lastName].filter(Boolean).join(' ') || known?.email || null;
+  const initials = initialsOf(known?.firstName, known?.lastName) || name?.[0]?.toUpperCase() || null;
+  return { member, isYou, name, email: known?.email ?? null, initials };
 };
 
 export const nameOf = (person: Person) => person.name ?? w.unnamed;

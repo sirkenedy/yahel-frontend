@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dismissToast, useToast } from '../../toast';
 import { actionMessages as a, activityMessages as act, personWords as w, roleWords as r, securityMessages as sec, tabMessages as t, userMessages as m } from './messages';
-import { admin, invited, member, owner, suspended, testSession } from './test-session';
+import { whenOf } from './people';
+import { admin, blankProfile, invited, member, owner, suspended, testSession } from './test-session';
 import { UserPage } from './user-page';
 
 const navigate = vi.fn();
@@ -14,11 +15,13 @@ function Toast() {
   return toast ? <p role="status">{toast.text}</p> : null;
 }
 
-const kofi = member({ _id: 'm-5', globalIdentityId: 'g-5', ouPath: '/lagos', jobTitle: 'Operations lead' });
+const kofi = member({ _id: 'm-5', globalIdentityId: 'g-5', ouPath: '/lagos', profile: { ...blankProfile, employee: { ...blankProfile.employee, jobTitle: 'Operations lead' } } });
+
+const named = member({ _id: 'm-6', globalIdentityId: 'g-6', lastSignInAt: '2026-11-03T10:00:00Z', person: { displayName: 'Kofi Asante', firstName: 'Kofi', lastName: 'Asante', email: 'kofi.asante@northwind.example', photoUrl: null, accountType: 'managed' } });
 
 const show = (id: string, overrides: Record<string, unknown> = {}) => {
   const all = { update: vi.fn(async () => ({})), suspend: vi.fn(async () => ({})), reactivate: vi.fn(async () => ({})), remove: vi.fn(async () => null), resendInvite: vi.fn(async () => null), cancelInvite: vi.fn(async () => null), ...overrides };
-  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi], all);
+  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named], all);
   render(
     <>
       <UserPage session={session} tenantId="t-1" memberId={id} slot="0" organisation="Northwind Studio" crumbs={[{ label: 'Users' }]} crumbsLabel="Breadcrumb" />
@@ -95,6 +98,22 @@ describe('UserPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: new RegExp(r.ADMIN.name) }));
     await userEvent.click(screen.getByRole('button', { name: a.role.saveRole }));
     expect(api.update).toHaveBeenCalledWith('m-5', { role: 'ADMIN' });
+  });
+
+  it('saves the job title and department as employee information, clearing what is emptied', async () => {
+    const api = show('m-5');
+    await userEvent.click(await screen.findByRole('button', { name: m.edit }));
+    const panel = screen.getByRole('dialog', { name: a.edit.title(a.thisPerson) });
+    await userEvent.clear(within(panel).getByRole('textbox', { name: new RegExp(a.edit.jobTitle) }));
+    await userEvent.type(within(panel).getByRole('textbox', { name: new RegExp(a.edit.department) }), 'Operations');
+    await userEvent.click(within(panel).getByRole('button', { name: a.save }));
+    expect(api.update).toHaveBeenCalledWith('m-5', { profile: { employee: { jobTitle: null, department: 'Operations' } } });
+  });
+
+  it('names someone and shows their last sign-in from what the membership carries', async () => {
+    show('m-6');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kofi Asante' })).toBeInTheDocument();
+    expect(screen.getByText(m.lastSignedIn(whenOf('2026-11-03T10:00:00Z') ?? ''), { exact: false })).toBeInTheDocument();
   });
 
   it('moves someone to another unit', async () => {
