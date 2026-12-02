@@ -1,55 +1,79 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { BulkResult } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { BulkBar, BulkButton, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
 import { useState } from 'react';
 import { notify } from '../../toast';
 import { bulkMessages as m } from './messages';
+import { nameOf } from './people';
 import type { Person } from './people';
-import { lockOf } from './user-actions';
 import { depthOf } from './units';
 import type { Unit } from './units';
 
 type Change = { kind: 'move'; unit: Unit } | { kind: 'suspend' } | { kind: 'delete' };
+
+/** What a bulk action left undone: who, and why, in words. */
+export interface BulkReport {
+  done: number;
+  total: number;
+  failed: { id: string; name: string; reason: string }[];
+}
 
 export interface BulkActionsProps {
   session: Session;
   tenantId: string;
   organisation: string;
   selected: readonly Person[];
-  everyone: readonly Person[];
   units: readonly Unit[];
   onClear: () => void;
+  /** Called when the server refused some of the people, with each one's reason. */
+  onReport: (report: BulkReport) => void;
 }
 
+const whyOf = (code: string, kind: Change['kind']) => {
+  if (code === 'VALIDATION_ERROR' && kind === 'suspend') return m.why.notActive;
+  return code in m.why ? m.why[code as keyof typeof m.why] : m.why.other;
+};
+
+/** The server's per-person refusals, named and explained. */
+export const reportOf = (result: BulkResult, people: readonly Person[], kind: Change['kind']): BulkReport => ({
+  done: result.succeeded.length,
+  total: people.length,
+  failed: result.failed.map(({ memberId, code }) => {
+    const person = people.find(({ member }) => member._id === memberId);
+    return { id: memberId, name: person ? nameOf(person) : memberId, reason: whyOf(code, kind) };
+  }),
+});
+
 /**
- * What can be done to several people at once. Each change is one request per person, because the API has no
- * bulk endpoint for them; suspending and deleting are confirmed first, and the people who can't be changed
- * (yourself, the owner, the last administrator) keep those two actions disabled with the reason.
+ * What can be done to several people at once, each in one request. Suspending and deleting are confirmed first.
+ * Yourself and the owner keep those two actions off with the reason; anyone else the server refuses (the last
+ * administrator, someone not active) is named afterwards with why.
  */
-export function BulkActions({ session, tenantId, organisation, selected, everyone, units, onClear }: BulkActionsProps) {
+export function BulkActions({ session, tenantId, organisation, selected, units, onClear, onReport }: BulkActionsProps) {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<'suspend' | 'delete' | null>(null);
   const api = session.api.tenants.members;
-  const locked = selected.some((person) => lockOf(person, everyone, '') !== null);
-  const notActive = selected.some((person) => person.member.status !== 'active');
+  const locked = selected.some(({ isYou, member }) => isYou || member.role === 'OWNER');
 
   const run = useMutation({
-    mutationFn: async (change: Change) => {
-      const results = await Promise.allSettled(
-        selected.map(({ member }) => (change.kind === 'move' ? api.changeUnit(member._id, change.unit._id) : change.kind === 'suspend' ? api.suspend(member._id) : api.remove(member._id))),
-      );
-      return results.filter((result) => result.status === 'fulfilled').length;
+    mutationFn: (change: Change) => {
+      const ids = selected.map(({ member }) => member._id);
+      return change.kind === 'move' ? api.bulkMove(ids, change.unit._id) : change.kind === 'suspend' ? api.bulkSuspend(ids) : api.bulkRemove(ids);
     },
-    onSuccess: async (done, change) => {
+    onSuccess: async (result, change) => {
       setConfirming(null);
-      if (done < selected.length) notify(m.partly(done, selected.length), 'danger');
-      else notify(change.kind === 'move' ? m.moved(done, change.unit.name) : change.kind === 'suspend' ? m.suspended(done) : m.deleted(done));
+      const report = reportOf(result, selected, change.kind);
+      if (report.failed.length) onReport(report);
+      else notify(change.kind === 'move' ? m.moved(report.done, change.unit.name) : change.kind === 'suspend' ? m.suspended(report.done) : m.deleted(report.done));
       onClear();
       await queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
     },
+    onError: () => {
+      setConfirming(null);
+      notify(m.failed, 'danger');
+    },
   });
-
-  const reason = locked ? m.locked : notActive ? m.notActive : null;
 
   return (
     <>
@@ -70,7 +94,7 @@ export function BulkActions({ session, tenantId, organisation, selected, everyon
         <BulkButton icon="reset" isDisabled reason={m.resetLater}>
           {m.resetPasswords}
         </BulkButton>
-        <BulkButton icon="pause-bars" isDisabled={locked || notActive || run.isPending} reason={reason} onPress={() => setConfirming('suspend')}>
+        <BulkButton icon="pause-bars" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('suspend')}>
           {m.suspend}
         </BulkButton>
         <BulkButton icon="trash" tone="danger" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('delete')}>

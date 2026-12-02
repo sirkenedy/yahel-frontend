@@ -3,7 +3,8 @@ const people = (count: number) => `${count} ${count === 1 ? 'person' : 'people'}
 export const usersMessages = {
   title: 'Users',
   count: (members: number, guests: number, organisation: string) => (guests ? `${people(members)} and ${guests} ${guests === 1 ? 'guest' : 'guests'} in ${organisation}` : `${people(members)} in ${organisation}`),
-  firstHundred: (count: number) => `Showing the first ${count} people.`,
+  showMore: 'Show more people',
+  loadingMore: 'Loading more people',
   add: 'Add people',
   download: 'Download',
   more: 'More',
@@ -15,7 +16,6 @@ export const usersMessages = {
   selectAll: 'Select everyone shown',
   select: (name: string) => `Select ${name}`,
   columns: { name: 'Name', email: 'Email', unit: 'Unit', role: 'Role', status: 'Status', twoStep: '2-step', lastSignIn: 'Last sign-in' },
-  twoStepUnknown: 'Not available yet',
   sort: { ascending: 'Sorted A to Z', descending: 'Sorted Z to A' },
   timeZone: (zone: string) => `Times are in your time zone (${zone}).`,
   noMatchTitle: (query: string) => `No one matches “${query}”`,
@@ -65,8 +65,7 @@ export const bulkMessages = {
   suspend: 'Suspend',
   delete: 'Delete',
   resetLater: 'Resetting passwords isn’t available yet.',
-  locked: 'You, the owner and the last administrator can’t be suspended or deleted. Untick them to continue.',
-  notActive: 'Only people who are active can be suspended. Untick the others to suspend the rest.',
+  locked: 'You and the owner can’t be suspended or deleted. Untick them to continue.',
   cancel: 'Cancel',
   working: 'Working…',
   suspendTitle: (count: number) => `Suspend ${people(count)}?`,
@@ -76,7 +75,21 @@ export const bulkMessages = {
   moved: (count: number, unit: string) => `${people(count)} moved to ${unit}.`,
   suspended: (count: number) => `${people(count)} suspended.`,
   deleted: (count: number) => `${people(count)} deleted.`,
-  partly: (done: number, total: number) => `${done} of ${total} changed. The rest could not be changed; the list has been refreshed.`,
+  partly: (done: number, total: number) => `${done} of ${total} changed`,
+  notChanged: (count: number) => `${count === 1 ? 'This person' : `These ${count} people`} couldn’t be changed:`,
+  failedFor: (name: string, reason: string) => `${name}: ${reason}`,
+  dismiss: 'Dismiss',
+  failed: 'Nothing was changed. Check your connection, then try again.',
+  why: {
+    MEMBER_OWNER_PROTECTED: 'They own the organisation, so this can’t be done to them.',
+    MEMBER_SELF_ACTION_FORBIDDEN: 'You can’t do this to your own account. Ask another administrator.',
+    LAST_SUPER_ADMIN: 'They’re the only administrator. Make someone else an administrator first.',
+    SEAT_LIMIT_REACHED: 'Every paid seat is taken. Add seats in Billing first.',
+    RESOURCE_NOT_FOUND: 'They’re no longer in the organisation.',
+    FORBIDDEN: 'You aren’t allowed to change them.',
+    notActive: 'Only people who are active can be suspended.',
+    other: 'Something went wrong on our side. Try again later.',
+  },
 } as const;
 
 export const personWords = {
@@ -90,6 +103,7 @@ export const personWords = {
   today: (time: string) => `Today, ${time}`,
   yesterday: 'Yesterday',
   daysAgo: (days: number) => `${days} days ago`,
+  twoStep: { on: 'On', off: 'Off' },
 } as const;
 
 export const userMessages = {
@@ -312,6 +326,8 @@ export const downloadMessages = {
   download: 'Download',
   fileName: (organisation: string) => `${organisation} people`,
   done: 'Your file is downloading.',
+  preparing: 'Preparing your file…',
+  failed: 'The list could not be downloaded. Check your connection, then try again.',
 } as const;
 
 export const moreMessages = {

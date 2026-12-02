@@ -9,18 +9,36 @@ export interface DownloadDialogProps {
   isOpen: boolean;
   onClose: () => void;
   organisation: string;
-  shown: readonly PeopleRow[];
+  /** How many people are shown now, on every page of the list. */
+  shownCount: number;
+  /** Everyone shown now, fetched in full when the file is made. */
+  loadShown: () => Promise<readonly PeopleRow[]>;
   picked: readonly PeopleRow[];
 }
 
 /** Download the people on screen, or the ones selected, as CSV or JSON. Every field is drawn and off; Yahel Sheets is the board's default and can't download until it exists. */
-export function DownloadDialog({ isOpen, onClose, organisation, shown, picked }: DownloadDialogProps) {
+export function DownloadDialog({ isOpen, onClose, organisation, shownCount, loadShown, picked }: DownloadDialogProps) {
   const [who, setWho] = useState<'shown' | 'picked'>(picked.length ? 'picked' : 'shown');
   const [format, setFormat] = useState<PeopleFormat | 'sheets'>('sheets');
   const pickedWhy = useId();
   const fieldsWhy = useId();
   const sheetsWhy = useId();
-  const rows = who === 'picked' && picked.length ? picked : shown;
+  const [preparing, setPreparing] = useState(false);
+  const onlyPicked = who === 'picked' && picked.length > 0;
+  const count = onlyPicked ? picked.length : shownCount;
+  const download = async (type: PeopleFormat) => {
+    setPreparing(true);
+    try {
+      const rows = onlyPicked ? picked : await loadShown();
+      saveFile(`${m.fileName(organisation)}.${type}`, peopleFile(rows, type));
+      notify(m.done);
+      onClose();
+    } catch {
+      notify(m.failed, 'danger');
+    } finally {
+      setPreparing(false);
+    }
+  };
 
   return (
     <ConsoleDialog
@@ -39,13 +57,12 @@ export function DownloadDialog({ isOpen, onClose, organisation, shown, picked }:
           <FlowButton
             variant="primary"
             icon="download"
-            isDisabled={rows.length === 0 || format === 'sheets'}
+            isDisabled={count === 0 || format === 'sheets'}
+            isPending={preparing}
+            pendingLabel={m.preparing}
             aria-describedby={format === 'sheets' ? sheetsWhy : undefined}
             onPress={() => {
-              if (format === 'sheets') return;
-              saveFile(`${m.fileName(organisation)}.${format}`, peopleFile(rows, format));
-              notify(m.done);
-              onClose();
+              if (format !== 'sheets') void download(format);
             }}
           >
             {m.download}
@@ -58,7 +75,7 @@ export function DownloadDialog({ isOpen, onClose, organisation, shown, picked }:
           {m.who}
         </p>
         <ChoiceGroup label={m.who} value={who} onChange={setWho}>
-          <Choice value="shown" detail={m.shownDetail(shown.length)}>
+          <Choice value="shown" detail={m.shownDetail(shownCount)}>
             {m.shown}
           </Choice>
           <Choice value="picked" detail={picked.length ? m.pickedDetail(picked.length) : m.pickedNone} isDisabled={!picked.length} describedBy={picked.length ? undefined : pickedWhy}>
