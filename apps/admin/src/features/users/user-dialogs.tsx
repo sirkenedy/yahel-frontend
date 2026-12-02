@@ -159,6 +159,7 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
   const [change, setChange] = useState(true);
   const [signOut, setSignOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   // The new password lives only here: the mutation's result, which React Query keeps, never carries it.
   const [shown, setShown] = useState('');
@@ -173,7 +174,7 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
       setRevealed(mode === 'generate');
       void refresh();
     },
-    onError: (failure) => setError(resetFailureOf(failure, Name)),
+    onError: (failure) => setNotice(resetFailureOf(failure, Name)),
   });
   const email = useMutation({
     mutationFn: (resetId: string) => api.emailPassword(memberId, resetId, { sendTo: 'personal_email' }),
@@ -182,9 +183,9 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
       close();
     },
     onError: (failure) => {
-      if (isApiError(failure) && failure.code === 'VALIDATION_ERROR') setError(r.noPersonalEmail(Name));
-      else if (isApiError(failure) && failure.code === 'INVALID_TOKEN') setError(r.emailExpired);
-      else setError(failureOf(failure));
+      if (isApiError(failure) && failure.code === 'VALIDATION_ERROR') setNotice(r.noPersonalEmail(Name));
+      else if (isApiError(failure) && failure.code === 'INVALID_TOKEN') setNotice(r.emailExpired);
+      else setNotice(failureOf(failure));
     },
   });
   const close = () => {
@@ -195,6 +196,7 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
     setChange(true);
     setSignOut(false);
     setError(null);
+    setNotice(null);
     setCopied(false);
     reset.reset();
     email.reset();
@@ -210,11 +212,13 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
       return;
     }
     setError(null);
+    setNotice(null);
     reset.mutate();
   };
   const copy = () => {
-    if (!navigator.clipboard) return;
-    void navigator.clipboard.writeText(shown).then(() => setCopied(true));
+    const failed = () => setNotice(r.copyFailed);
+    if (!navigator.clipboard) return failed();
+    void navigator.clipboard.writeText(shown).then(() => setCopied(true), failed);
   };
 
   return (
@@ -265,13 +269,14 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
             </FlowButton>
           </div>
           <p className="user-effect">{r.doneNote(Name, done.requireChangeAtNextSignIn, done.revokedSessions !== undefined)}</p>
-          {error ? <FlowNotice tone="danger">{error}</FlowNotice> : null}
+          {notice ? <FlowNotice tone="danger">{notice}</FlowNotice> : null}
         </>
       ) : (
         <>
           <ChoiceGroup label={r.password} value={mode} onChange={(next) => {
               setMode(next);
               setError(null);
+              setNotice(null);
             }} isDisabled={busy}>
             <Choice value="generate" detail={r.generateDetail} tag={r.recommended}>
               {r.generate}
@@ -288,6 +293,7 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
                 onChange={(next) => {
                   setPassword(next);
                   setError(null);
+                  setNotice(null);
                 }}
                 showText={r.show}
                 hideText={r.hide}
@@ -316,7 +322,7 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
               <FlowSwitch label={r.signOut} isSelected={signOut} onChange={setSignOut} isDisabled={busy} />
             </li>
           </ul>
-          {error && mode === 'generate' ? <FlowNotice tone="danger">{error}</FlowNotice> : null}
+          {notice ? <FlowNotice tone="danger">{notice}</FlowNotice> : null}
         </>
       )}
     </ConsoleDialog>

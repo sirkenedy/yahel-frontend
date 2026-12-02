@@ -83,7 +83,7 @@ describe('add people: checking addresses as they are typed', () => {
     await settle();
     await waitFor(() => expect(addressAvailability).toHaveBeenCalled());
     expect(addressAvailability.mock.lastCall![0]).toEqual({ addresses: [{ username: 'femi.adebayo', domain: 'northwind.example' }, { username: 'kwame', domain: 'northwind.example' }] });
-    expect(addressAvailability.mock.lastCall![1]).toBeInstanceOf(AbortSignal);
+    expect(addressAvailability.mock.lastCall![1]).toBeUndefined();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 

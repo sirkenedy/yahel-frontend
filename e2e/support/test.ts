@@ -7,14 +7,6 @@ const CANCELLED = /ERR_ABORTED|NS_BINDING_ABORTED|cancelled/i;
 const isApi = (url: string) => new URL(url).pathname.startsWith('/api/');
 const nameOf = (request: Request) => `${request.method()} ${request.url()}`;
 
-/**
- * Type-ahead endpoints, where CLAUDE.md lets a newer request replace (cancel) the one still on its way: Add
- * people's address check is asked again as each address is typed. Only these exact requests are exempt; any other
- * cancelled request on the same page still fails the test.
- */
-const TYPE_AHEAD = new Set(['POST /api/v1/admin/members/address-availability']);
-const isTypeAhead = (request: Request) => TYPE_AHEAD.has(`${request.method()} ${new URL(request.url()).pathname}`);
-
 export interface RequestGuard {
   /**
    * Turns the guard off for this test, for one where a cancelled request is the behaviour under test.
@@ -38,10 +30,10 @@ export const test = base.extend<{ requestGuard: RequestGuard }>({
       let cancelled = new Set<string>();
       const sent = (request: Request) => {
         if (request.isNavigationRequest() && request.frame() === page.mainFrame()) cancelled = new Set();
-        else if (isApi(request.url()) && !isTypeAhead(request) && cancelled.delete(nameOf(request))) repeated.push(nameOf(request));
+        else if (isApi(request.url()) && cancelled.delete(nameOf(request))) repeated.push(nameOf(request));
       };
       const failed = (request: Request) => {
-        if (isApi(request.url()) && !isTypeAhead(request) && CANCELLED.test(request.failure()?.errorText ?? '')) cancelled.add(nameOf(request));
+        if (isApi(request.url()) && CANCELLED.test(request.failure()?.errorText ?? '')) cancelled.add(nameOf(request));
       };
       page.on('request', sent);
       page.on('requestfailed', failed);

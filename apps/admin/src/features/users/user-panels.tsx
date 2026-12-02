@@ -92,7 +92,13 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
   const save = useMutation({
     mutationFn: async () => {
       const moved = addressChanged ? await api.changePrimaryAddress(member._id, { username, domain }) : null;
-      if (Object.keys(body).length) await api.update(member._id, body);
+      try {
+        if (Object.keys(body).length) await api.update(member._id, body);
+      } catch (error) {
+        // The address has already changed: say so, rather than that nothing was saved.
+        if (moved) throw new HalfSaved(moved.email, error);
+        throw error;
+      }
       return moved;
     },
     onSuccess: async (moved) => {
@@ -100,9 +106,11 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
       notify((moved?.previousEmailKeptAsAlias ? e.savedAlias(moved.previousEmailKeptAsAlias) : e.saved) + (moved?.signInDetailsResent ? e.resent(name) : ''));
       await refresh();
     },
-    onError: async (error) => {
+    onError: async (failure) => {
+      const error = failure instanceof HalfSaved ? failure.cause : failure;
       const code = isApiError(error) ? error.code : null;
-      if (code === 'ADDRESS_UNAVAILABLE') {
+      if (failure instanceof HalfSaved) setNotice(e.halfSaved(failure.address));
+      else if (code === 'ADDRESS_UNAVAILABLE') {
         setAddressError(e.taken(`${username}@${domain}`));
         setSuggestions(isApiError(error) ? (error.suggestions ?? []) : []);
       } else if (code === 'DOMAIN_NOT_VERIFIED') setAddressError(e.domainNotVerified);
@@ -168,6 +176,16 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
       <FlowTextField label={e.personalEmail} labelNote={e.optional} value={form.email} onChange={set('email')} type="email" autoComplete="off" />
     </ConsolePanel>
   );
+}
+
+/** The address changed, but the details sent after it were refused. */
+class HalfSaved extends Error {
+  constructor(
+    readonly address: string,
+    override readonly cause: unknown,
+  ) {
+    super('The address changed; the other details were not saved.');
+  }
 }
 
 /** Only the fields that are set, or `undefined` when none is: what was not changed is not sent. */
@@ -252,8 +270,9 @@ export function AliasesPanel({ isOpen, onClose, name, person, session, tenantId,
   const username = alias.trim().toLowerCase();
   const add = useMutation({
     mutationFn: (body: { username: string; domain: string }) => api.add(id, body),
-    onSuccess: async () => {
+    onSuccess: async (added) => {
       setAlias('');
+      notify(a.added(added.address));
       await refresh();
     },
     onError: (failure, body) => {

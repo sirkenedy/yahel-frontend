@@ -309,3 +309,29 @@ describe('the one-time password', () => {
     expect(screen.queryByText('Harmattan-lagoon-47!')).not.toBeInTheDocument();
   });
 });
+
+describe('half a save', () => {
+  it('says the address changed when the details after it are refused', async () => {
+    show('m-6', { update: vi.fn(async () => Promise.reject(new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'x' }))) });
+    await userEvent.click(await screen.findByRole('button', { name: m.editName }));
+    const panel = screen.getByRole('dialog', { name: a.edit.title('Kofi') });
+    const address = within(panel).getByRole('textbox', { name: a.edit.address });
+    await userEvent.clear(address);
+    await userEvent.type(address, 'kofi.mensah');
+    await userEvent.type(within(panel).getByRole('textbox', { name: new RegExp(a.edit.department) }), 'Ops');
+    await userEvent.click(within(panel).getByRole('button', { name: a.edit.saveAndChange }));
+    expect(await within(panel).findByText(a.edit.halfSaved('kofi.mensah@northwind.example'))).toBeInTheDocument();
+  });
+
+  it('shows a refused reset as a notice, not as the password field’s error', async () => {
+    show('m-6', { resetPassword: vi.fn(async () => Promise.reject(new ApiError({ status: 403, code: 'MEMBER_NOT_MANAGED', message: 'x' }))) });
+    await userEvent.click(await screen.findByRole('button', { name: a.resetPassword }));
+    const dialog = screen.getByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('radio', { name: new RegExp(a.reset.own) }));
+    const field = within(dialog).getByLabelText(a.reset.password, { selector: 'input' });
+    await userEvent.type(field, 'Lagos2026!');
+    await userEvent.click(within(dialog).getByRole('button', { name: a.resetPassword }));
+    expect(await within(dialog).findByText(a.failed.notManaged)).toBeInTheDocument();
+    expect(field).not.toHaveAccessibleDescription(a.failed.notManaged);
+  });
+});

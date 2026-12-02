@@ -195,7 +195,8 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
       const limit = options.seatLimit ?? SEAT_LIMIT;
       if (seats + toAdd.length > limit) return fail(route, 402, 'SEAT_LIMIT_REACHED', { limit, used: seats, requested: toAdd.length });
       const rows = toAdd.flatMap((one, index) => (!verified(one.domain) ? [{ index, field: 'domain', code: 'DOMAIN_NOT_VERIFIED' }] : inUse(`${one.username}@${one.domain}`) ? [{ index, field: 'username', code: 'ADDRESS_UNAVAILABLE' }] : []));
-      if (rows.length) return fail(route, 409, rows[0]!.code, { rows });
+      // As the backend refuses a batch: one VALIDATION_ERROR, each row's problem in `meta.rows`.
+      if (rows.length) return fail(route, 422, 'VALIDATION_ERROR', { rows });
       const unit = unitList.find((known) => known._id === ouId) ?? unitList.find((known) => known.path === '/')!;
       const items = toAdd.map((one) => {
         const memberId = `64f0000000000000000009${String(++made).padStart(2, '0')}`;
