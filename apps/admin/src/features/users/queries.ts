@@ -20,3 +20,11 @@ export const domainsQuery = ({ api }: Api, tenantId: string) => queryOptions({ q
 /** A person's aliases; 30 is the most anyone can have, so one page holds them all. */
 export const aliasesQuery = ({ api }: Api, tenantId: string, memberId: string) =>
   queryOptions({ queryKey: ['users', tenantId, 'member', memberId, 'aliases'], queryFn: () => api.tenants.members.aliases.list(memberId, { limit: 30 }) });
+
+/** Whether addresses can be had, with free ones close to each. Type-ahead: a newer set of addresses replaces the older request, so it may be cancelled. */
+export const addressCheckQuery = ({ api }: Api, tenantId: string, addresses: readonly string[]) =>
+  queryOptions({
+    queryKey: ['users', tenantId, 'address-check', addresses],
+    queryFn: ({ signal }) => api.tenants.members.addressAvailability({ addresses: addresses.map((address) => ({ username: address.slice(0, address.lastIndexOf('@')), domain: address.slice(address.lastIndexOf('@') + 1) })) }, signal),
+    enabled: addresses.length > 0,
+  });

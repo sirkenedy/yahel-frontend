@@ -37,6 +37,9 @@ const suggestionsOf = (value: unknown) => (Array.isArray(value) && value.every((
 /** What the envelope's `meta` says about the request itself rather than the list. */
 const REQUEST_DETAILS = new Set(['requestId', 'timestamp', 'validationErrors']);
 
+/** The envelope's `meta` without the request's own details: on a list its paging, on a refusal what the refusal is about. */
+const detailsOf = (envelope: Envelope) => Object.fromEntries(Object.entries(envelope.meta ?? {}).filter(([key]) => !REQUEST_DETAILS.has(key)));
+
 /** A list query as the backend reads it: lists as comma-separated text, booleans as `true`/`false`, nothing for what is unset or empty. */
 const queryOf = (query: object): Record<string, string> =>
   Object.fromEntries(
@@ -112,6 +115,7 @@ export function createApiClient(options: ApiClientOptions) {
       validationErrors: envelope.meta?.validationErrors,
       retryAfter: retryAfterOf(response),
       suggestions: suggestionsOf(envelope.meta?.suggestions),
+      details: detailsOf(envelope),
     });
   }
 
@@ -120,8 +124,7 @@ export function createApiClient(options: ApiClientOptions) {
   /** A list with its paging: the backend sends the items as `data` and the paging in the envelope's `meta`. */
   const requestList = async <T, Query extends ListQuery>(path: Path, query: Query, requestOptions: Omit<RequestOptions, 'query'> = {}) => {
     const envelope = await send('GET', path, { ...requestOptions, query: queryOf(query) }, false);
-    const meta = Object.fromEntries(Object.entries(envelope.meta ?? {}).filter(([key]) => !REQUEST_DETAILS.has(key)));
-    return { items: (envelope.data ?? []) as T[], meta } as unknown as ListOf<T, Query>;
+    return { items: (envelope.data ?? []) as T[], meta: detailsOf(envelope) } as unknown as ListOf<T, Query>;
   };
 
   return {

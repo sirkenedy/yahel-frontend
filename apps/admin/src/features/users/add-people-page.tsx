@@ -1,53 +1,22 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Schemas } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { ConsolePage, FlowButton, FlowIcon, FlowLink, FlowNotice } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
-import { useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import type { FocusEvent } from 'react';
+import { AddPeopleDone } from './add-people-done';
+import type { AddedPerson } from './add-people-done';
+import { BATCH_MAX, addressesToCheck, checkedProblem, failureOf, filled, problemsOf, refusalOf, refusedRows, suggestUsername, withSpareRow } from './add-people';
+import type { NewPerson, PersonField, RowProblem } from './add-people';
 import { addMessages, userMessages } from './messages';
+import { domainsQuery, unitsQuery } from './queries';
+import { ORGANISATION_UNIT, rootOf, unitsOrRoot } from './units';
+import { useAddressCheck } from './use-address-check';
 
 const m = { ...addMessages, usersBack: userMessages.usersBack };
-import { domainsQuery, unitsQuery } from './queries';
-import { rootOf, unitsOrRoot } from './units';
 
-export interface NewPerson {
-  first: string;
-  last: string;
-  username: string;
-  /** Whether the username was typed rather than suggested from the name. */
-  typed: boolean;
-  domain: string;
-  sendTo: string;
-}
-
-const blank = (domain: string): NewPerson => ({ first: '', last: '', username: '', typed: false, domain, sendTo: '' });
-const filled = (row: NewPerson) => !!(row.first || row.last || row.username || row.sendTo);
-
-/** The address a name suggests: "Femi Adebayo" becomes "femi.adebayo". */
-export const suggestUsername = (first: string, last: string) =>
-  [first, last]
-    .map((part) => part.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ''))
-    .filter(Boolean)
-    .join('.');
-
-/** What is wrong with each filled row, by row index. */
-export const problemsOf = (rows: readonly NewPerson[]) => {
-  const problems: Record<number, string> = {};
-  rows.forEach((row, index) => {
-    if (!filled(row)) return;
-    const n = index + 1;
-    if (!row.first.trim()) problems[index] = m.needFirst(n);
-    else if (!/^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$/.test(row.username)) problems[index] = m.badUsername(n);
-    else if (row.sendTo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.sendTo)) problems[index] = m.badEmail(n);
-  });
-  return problems;
-};
-
-/** Rows typed in, with one empty row always waiting at the end. */
-export const withSpareRow = (rows: NewPerson[], domain: string) => (rows.length && !filled(rows[rows.length - 1]!) ? rows : [...rows, blank(domain)]);
-
-/** Which field of a row a problem is about, so that field is the one marked. */
-const fieldOf = (row: NewPerson): 'first' | 'username' | 'sendTo' => (!row.first.trim() ? 'first' : !/^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$/.test(row.username) ? 'username' : 'sendTo');
+type CreateBody = Schemas['CreateMembersDto'];
 
 export interface AddPeoplePageProps {
   session: Session;
@@ -59,11 +28,11 @@ export interface AddPeoplePageProps {
 }
 
 /**
- * Adding people with a new address on the organisation's domain. The form is as designed, but creating such
- * accounts has no endpoint yet, so the last step is disabled and says so (backend gap). A row is checked once
- * the person leaves it, not while they type.
+ * Adding people with a new address on one of the organisation's verified domains. Addresses are checked as they are
+ * typed; a row's own mistakes show once the person leaves it, or when they try to add. Adding is all or nothing.
  */
 export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, crumbsLabel }: AddPeoplePageProps) {
+  const queryClient = useQueryClient();
   const domains = useQuery(domainsQuery(session, tenantId));
   const unitList = useQuery(unitsQuery(session, tenantId));
   const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
@@ -71,19 +40,63 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
   const first = verified[0]?.domain ?? '';
   const [rows, setRows] = useState<NewPerson[]>([]);
   const [left, setLeft] = useState<ReadonlySet<number>>(new Set());
+  const [tried, setTried] = useState(false);
   const [unit, setUnit] = useState('');
+  const [added, setAdded] = useState<AddedPerson[] | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
-  const laterId = useId();
   const id = useId();
   const shownRows = withSpareRow(rows.map((row) => (row.domain ? row : { ...row, domain: first })), first);
   const problems = problemsOf(shownRows);
-  const ready = shownRows.filter((row, index) => filled(row) && !problems[index]).length;
+  const checks = useAddressCheck(session, tenantId, addressesToCheck(shownRows));
   const root = rootOf(units);
+  const chosenUnit = units.find((one) => one._id === (unit || root?._id)) ?? null;
+  const ready = shownRows.filter(filled).length;
+
+  const problemOf = (row: NewPerson, index: number): RowProblem | undefined => {
+    if (!filled(row)) return undefined;
+    const own = tried || left.has(index) ? problems[index] : undefined;
+    return own ?? checkedProblem(row, checks) ?? row.refused;
+  };
+
+  const focusRow = (index: number, field: PersonField) =>
+    requestAnimationFrame(() => tableRef.current?.querySelectorAll<HTMLElement>(`[data-field='${field}']`)[index]?.focus());
+
+  const create = useMutation({
+    mutationFn: ({ body }: { body: CreateBody; sent: number[] }) => session.api.tenants.members.create(body),
+    onSuccess: (answer, { sent }) => {
+      setAdded(
+        answer.items.map((item, at) => {
+          const row = shownRows[sent[at]!]!;
+          return { name: [row.first.trim(), row.last.trim()].filter(Boolean).join(' '), email: item.email, unit: item.ou.name, sentTo: row.sendTo ? item.sentTo : null };
+        }),
+      );
+      void queryClient.invalidateQueries({ queryKey: ['users', tenantId, 'members'] });
+    },
+    onError: (error, { sent }) => {
+      const refused = refusedRows(error);
+      if (!refused.length) return;
+      const next = [...shownRows];
+      for (const problem of refused) {
+        const at = sent[problem.index];
+        if (at === undefined || next[at]!.refused) continue;
+        next[at] = { ...next[at]!, refused: refusalOf(problem, next[at]!, at + 1) };
+      }
+      setRows(next);
+      // A taken address comes back without suggestions; asking again brings them.
+      void queryClient.invalidateQueries({ queryKey: ['users', tenantId, 'address-check'] });
+      focusRow(sent[refused[0]!.index] ?? 0, refused[0]!.field);
+    },
+  });
+  const refusedAll = create.error && !refusedRows(create.error).length ? failureOf(create.error) : null;
+
+  useEffect(() => {
+    if (added) document.getElementById('ws-console-title')?.focus();
+  }, [added]);
 
   const change = (index: number, patch: Partial<NewPerson>) => {
     const next = shownRows.map((row, at) => {
       if (at !== index) return row;
-      const merged = { ...row, ...patch };
+      const merged = { ...row, ...patch, refused: undefined };
       return merged.typed ? merged : { ...merged, username: suggestUsername(merged.first, merged.last) };
     });
     setRows(withSpareRow(next, first));
@@ -95,8 +108,37 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
   const remove = (index: number) => {
     setRows(withSpareRow(shownRows.filter((_, at) => at !== index), first));
     setLeft(new Set([...left].filter((at) => at !== index).map((at) => (at > index ? at - 1 : at))));
-    requestAnimationFrame(() => tableRef.current?.querySelectorAll<HTMLInputElement>('[data-first]')[index]?.focus());
+    focusRow(index, 'first');
   };
+  const submit = () => {
+    if (create.isPending || !first || ready > BATCH_MAX) return;
+    setTried(true);
+    const sent = shownRows.flatMap((row, index) => (filled(row) ? [index] : []));
+    const blocked = sent.map((index) => [index, problems[index] ?? checkedProblem(shownRows[index]!, checks)] as const).find(([, problem]) => problem);
+    if (blocked) {
+      focusRow(blocked[0], blocked[1]!.field);
+      return;
+    }
+    if (!sent.length) return;
+    const ouId = chosenUnit && chosenUnit._id !== ORGANISATION_UNIT ? chosenUnit._id : undefined;
+    const people = sent.map((index) => {
+      const row = shownRows[index]!;
+      return { firstName: row.first.trim(), lastName: row.last.trim() || undefined, username: row.username, domain: row.domain, sendTo: row.sendTo || undefined };
+    });
+    create.mutate({ body: { ouId, people }, sent });
+  };
+  const again = () => {
+    setRows([]);
+    setLeft(new Set());
+    setTried(false);
+    setAdded(null);
+    create.reset();
+    focusRow(0, 'first');
+  };
+
+  if (added) return <AddPeopleDone added={added} slot={slot} crumbs={crumbs} crumbsLabel={crumbsLabel} onMore={again} />;
+
+  const pageProblem = tried && !ready ? { text: m.needOne } : ready > BATCH_MAX ? { text: m.tooMany(BATCH_MAX) } : refusedAll;
 
   return (
     <ConsolePage wide back={{ href: `/u/${slot}/users`, label: m.usersBack }} crumbs={[...crumbs, { label: m.title }]} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede} ledeLook="prose">
@@ -119,23 +161,24 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
             </div>
             {shownRows.map((row, index) => {
               const n = index + 1;
-              const problem = left.has(index) ? problems[index] : undefined;
-              const bad = problem ? fieldOf(row) : null;
+              const problem = problemOf(row, index);
+              const bad = problem?.field ?? null;
               const errorId = `${id}-e${index}`;
-              const described = (field: 'first' | 'username' | 'sendTo') => (bad === field ? { 'aria-invalid': true, 'aria-describedby': errorId } : { 'aria-invalid': false });
+              const described = (field: PersonField) => (bad === field ? { 'aria-invalid': true, 'aria-describedby': errorId } : { 'aria-invalid': false });
+              const suggestions = problem?.suggestions ?? [];
               return (
                 <div key={index} role="row" className="add-people__row" onBlur={leave(index)}>
                   <span role="cell">
-                    <input className="add-people__cell" data-first="" type="text" autoComplete="off" placeholder={m.first} aria-label={m.cell(m.first, n)} value={row.first} onChange={(event) => change(index, { first: event.target.value })} {...described('first')} />
+                    <input className="add-people__cell" data-field="first" type="text" autoComplete="off" placeholder={m.first} aria-label={m.cell(m.first, n)} value={row.first} onChange={(event) => change(index, { first: event.target.value })} {...described('first')} />
                   </span>
                   <span role="cell">
                     <input className="add-people__cell" type="text" autoComplete="off" placeholder={m.last} aria-label={m.cell(m.last, n)} value={row.last} onChange={(event) => change(index, { last: event.target.value })} />
                   </span>
                   <span role="cell" className="add-people__addrcell">
-                    <span className="add-people__addr" data-invalid={bad === 'username' || undefined}>
-                      <input type="text" autoComplete="off" spellCheck={false} placeholder={m.usernamePlaceholder} aria-label={m.cell(m.username, n)} value={row.username} onChange={(event) => change(index, { username: event.target.value.trim().toLowerCase(), typed: !!event.target.value })} {...described('username')} />
+                    <span className="add-people__addr" data-invalid={bad === 'username' || bad === 'domain' || undefined}>
+                      <input type="text" data-field="username" autoComplete="off" spellCheck={false} placeholder={m.usernamePlaceholder} aria-label={m.cell(m.username, n)} value={row.username} onChange={(event) => change(index, { username: event.target.value.trim().toLowerCase(), typed: !!event.target.value })} {...described('username')} />
                       <span className="add-people__domain">
-                        <select aria-label={m.domainFor(n)} value={row.domain} onChange={(event) => change(index, { domain: event.target.value })} disabled={verified.length < 2}>
+                        <select data-field="domain" aria-label={m.domainFor(n)} value={row.domain} onChange={(event) => change(index, { domain: event.target.value })} disabled={verified.length < 2} {...described('domain')}>
                           {verified.map((domain) => (
                             <option key={domain._id} value={domain.domain}>
                               {m.at(domain.domain)}
@@ -147,7 +190,7 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
                     </span>
                   </span>
                   <span role="cell">
-                    <input className="add-people__cell" type="email" autoComplete="off" placeholder={m.sendToPlaceholder} aria-label={m.cell(m.sendTo, n)} value={row.sendTo} onChange={(event) => change(index, { sendTo: event.target.value.trim() })} {...described('sendTo')} />
+                    <input className="add-people__cell" data-field="sendTo" type="email" autoComplete="off" placeholder={m.sendToPlaceholder} aria-label={m.cell(m.sendTo, n)} value={row.sendTo} onChange={(event) => change(index, { sendTo: event.target.value.trim() })} {...described('sendTo')} />
                   </span>
                   <span role="cell" className="add-people__rm">
                     {filled(row) ? (
@@ -160,7 +203,16 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
                     <span role="cell" className="add-people__problem">
                       <FlowIcon name="alert" />
                       <span id={errorId} role="alert">
-                        {problem}
+                        {problem.text}
+                        {suggestions.map((suggestion, at) => (
+                          <Fragment key={suggestion}>
+                            {m.tryBefore(at, suggestions.length)}
+                            <button type="button" className="add-people__suggestion" onClick={() => change(index, { username: suggestion, typed: true })}>
+                              {suggestion}
+                            </button>
+                          </Fragment>
+                        ))}
+                        {suggestions.length ? m.tryEnd : null}
                       </span>
                     </span>
                   ) : null}
@@ -175,7 +227,7 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
               <span>{m.unit}</span>
               <span className="add-people__pill">
                 <FlowIcon name="folder" />
-                <select value={unit || root?._id || ''} onChange={(event) => setUnit(event.target.value)}>
+                <select value={chosenUnit?._id ?? ''} onChange={(event) => setUnit(event.target.value)}>
                   {units.map((one) => (
                     <option key={one._id} value={one._id}>
                       {one.name}
@@ -191,16 +243,24 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
           <span className="add-people__ready">{ready ? m.ready(ready) : m.none}</span>
         </div>
       </div>
+      {pageProblem ? (
+        <p className="add-people__failure" role="alert">
+          <FlowIcon name="alert" />
+          <span>{pageProblem.text}</span>
+          {'billing' in pageProblem && pageProblem.billing ? (
+            <FlowLink variant="link" href={`/u/${slot}/billing`}>
+              {m.failed.billing}
+            </FlowLink>
+          ) : null}
+        </p>
+      ) : null}
       <div className="add-people__actions">
         <FlowLink variant="quiet" href={`/u/${slot}/users`}>
           {m.cancel}
         </FlowLink>
-        <FlowButton variant="primary" isDisabled aria-describedby={laterId}>
+        <FlowButton variant="primary" isDisabled={!first} isPending={create.isPending} pendingLabel={m.adding} onPress={submit}>
           {m.add(ready)}
         </FlowButton>
-        <span id={laterId} className="ws-console-hidden">
-          {m.later}
-        </span>
       </div>
     </ConsolePage>
   );
