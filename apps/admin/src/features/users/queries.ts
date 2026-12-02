@@ -16,3 +16,7 @@ export const groupsQuery = ({ api }: Api, tenantId: string) => queryOptions({ qu
 export const removedQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'removed'], queryFn: () => api.tenants.members.listRemoved() });
 
 export const domainsQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'domains'], queryFn: () => api.tenants.domains.list() });
+
+/** A person's aliases; 30 is the most anyone can have, so one page holds them all. */
+export const aliasesQuery = ({ api }: Api, tenantId: string, memberId: string) =>
+  queryOptions({ queryKey: ['users', tenantId, 'member', memberId, 'aliases'], queryFn: () => api.tenants.members.aliases.list(memberId, { limit: 30 }) });

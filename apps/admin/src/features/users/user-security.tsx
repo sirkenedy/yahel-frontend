@@ -1,12 +1,23 @@
-import { ConsoleCard, ConsoleColumns, ConsolePanel, FlowButton, FlowLink, FlowNotice, FlowSwitch, FlowTextField } from '@yahel/ui';
+import type { WorkspaceMemberDetails } from '@yahel/api-client';
+import { ConsoleCard, ConsoleColumns, ConsolePanel, FlowButton, FlowLink, FlowNotice, FlowSwitch, FlowTextField, StatusTag } from '@yahel/ui';
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { securityMessages as m } from './messages';
+import { whenOf } from './people';
+import type { useMemberChange } from './user-actions';
 
 export interface UserSecurityProps {
   name: string;
   organisation: string;
   slot: string;
+  member: WorkspaceMemberDetails;
+  /** Why the password, sign-ins and the switch can't be changed for this person (yourself, the owner), or `null`. */
+  guard: string | null;
+  /** Why the password can't be reset (also someone who hasn't signed in yet), or `null`. */
+  resetGuard: string | null;
+  run: ReturnType<typeof useMemberChange>;
+  onReset: () => void;
+  onSignOut: () => void;
 }
 
 /** A row of a card as the board draws it: what it is on the left, its one control on the right. */
@@ -24,12 +35,12 @@ function Row({ title, body, small, line, children }: { title: string; body: stri
   );
 }
 
-/** A button the API can't serve yet: drawn as designed, off, with its reason read out rather than shown. */
-export function OffButton({ label, reason, icon }: { label: string; reason: string; icon?: 'sign-out' }) {
+/** A button that may be off for a reason the board doesn't show: the reason is read out rather than shown. */
+export function OffButton({ label, reason }: { label: string; reason: string }) {
   const id = useId();
   return (
     <>
-      <FlowButton variant="quiet" icon={icon} isDisabled aria-describedby={id}>
+      <FlowButton variant="quiet" isDisabled aria-describedby={id}>
         {label}
       </FlowButton>
       <span id={id} className="ws-console-hidden">
@@ -40,33 +51,49 @@ export function OffButton({ label, reason, icon }: { label: string; reason: stri
 }
 
 /**
- * The Security tab as designed. No endpoint tells an administrator someone else's password age, 2-step state,
- * keys, recovery details, devices or connected apps, so each card says so where the board puts that value, and
- * its actions are off.
+ * The Security tab as designed: the password's age, its reset and the new-password switch, the 2-step state, and
+ * signing out everywhere. Keys, recovery details, devices and connected apps have no endpoint yet, so each card
+ * says so where the board puts that value, and its actions are off.
  */
-export function UserSecurity({ name, organisation, slot }: UserSecurityProps) {
+export function UserSecurity({ name, organisation, slot, member, guard, resetGuard, run, onReset, onSignOut }: UserSecurityProps) {
   const [recovery, setRecovery] = useState(false);
   const askId = useId();
+  const resetId = useId();
+  const signOutId = useId();
   const close = () => setRecovery(false);
+  const changed = whenOf(member.security.passwordChangedAt);
+  const asking = run.isPending && run.variables?.kind === 'askNew' ? run.variables.on : member.security.requirePasswordChange;
+  const { twoStep } = member;
+  const methods = (twoStep.methods ?? []).map((method) => m.methods[method]).join(' · ');
   return (
     <div className="user-tab">
       <ConsoleColumns
         start={
           <>
-            <ConsoleCard title={m.password} subtitle={m.notShared} icon="key">
+            <ConsoleCard title={m.password} subtitle={changed ? m.lastChanged(changed) : m.notShared} icon="key">
               <Row title={m.resetTitle} body={m.resetBody}>
-                <OffButton label={m.reset} reason={m.resetWhy} />
+                <FlowButton variant="quiet" onPress={onReset} isDisabled={!!resetGuard} aria-describedby={resetGuard ? resetId : undefined}>
+                  {m.reset}
+                </FlowButton>
+                {resetGuard ? (
+                  <span id={resetId} className="ws-console-hidden">
+                    {resetGuard}
+                  </span>
+                ) : null}
               </Row>
-              <Row title={m.askNew} body={m.notShared} small line>
-                <FlowSwitch label={m.askNew} isSelected={false} isDisabled describedBy={askId} />
-                <span id={askId} className="ws-console-hidden">
-                  {m.askWhy}
-                </span>
+              <Row title={m.askNew} body={asking ? m.askOn : m.askOff} small line>
+                <FlowSwitch label={m.askNew} isSelected={asking} onChange={(on) => run.mutate({ kind: 'askNew', on })} isDisabled={!!guard || run.isPending} describedBy={guard ? askId : undefined} />
+                {guard ? (
+                  <span id={askId} className="ws-console-hidden">
+                    {guard}
+                  </span>
+                ) : null}
               </Row>
             </ConsoleCard>
-            <ConsoleCard title={m.twoStep} subtitle={m.notShared} icon="shield-outline">
+            <ConsoleCard title={m.twoStep} subtitle={twoStep.required ? m.required(organisation) : m.notRequired(organisation)} icon="shield-outline">
               <div className="user-twostep">
-                <span className="user-empty">{m.notShared}</span>
+                <StatusTag tone={twoStep.enrolled ? 'success' : 'warning'}>{twoStep.enrolled ? m.on : m.off}</StatusTag>
+                {twoStep.enrolled && methods ? <span className="user-range">{methods}</span> : null}
                 <FlowLink href={`/u/${slot}/later/twoStep`} variant="link">
                   {m.twoStepRule}
                 </FlowLink>
@@ -101,7 +128,14 @@ export function UserSecurity({ name, organisation, slot }: UserSecurityProps) {
             </ConsoleCard>
             <ConsoleCard title={m.devices} subtitle={m.notShared} icon="phone">
               <div className="user-actions">
-                <OffButton label={m.signOut} reason={m.signOutWhy} icon="sign-out" />
+                <FlowButton variant="quiet" icon="sign-out" onPress={onSignOut} isDisabled={!!guard || run.isPending} aria-describedby={guard ? signOutId : undefined}>
+                  {m.signOut}
+                </FlowButton>
+                {guard ? (
+                  <span id={signOutId} className="ws-console-hidden">
+                    {guard}
+                  </span>
+                ) : null}
               </div>
             </ConsoleCard>
             <ConsoleCard title={m.apps} subtitle={m.appsBody(name)} icon="people-outline">

@@ -233,3 +233,11 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .home-faces__row .ws-flow-avatar { width: calc(var(--ws-space-32) + var(--ws-space-2)); height: calc(var(--ws-space-32) + var(--ws-space-2)); font-size: var(--ws-type-console-small-size); }
 .home-faces__row .ws-flow-avatar--outline { background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-link); }
 .home-faces__row .ws-flow-avatar--outline .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+.user-alias-add { display: flex; align-items: flex-start; gap: var(--ws-space-8); }
+.user-alias-add > .ws-flow-field { flex: 1 1 auto; min-width: 0; }
+.user-alias-add > .ws-flow-button { flex-shrink: 0; margin-block-start: calc(var(--ws-space-24) + var(--ws-space-2)); }
+.user-addresses li > .ws-flow-button--round { flex-shrink: 0; background: transparent; box-shadow: none; color: var(--ws-color-daylight-mute); }
+.user-password { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-8) var(--ws-space-12); padding: var(--ws-space-16); border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.user-password__label { flex: 1 0 100%; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-fine-size); line-height: var(--ws-type-console-fine-line); }
+.user-password__value { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: var(--ws-type-console-cta-size); line-height: var(--ws-type-console-cta-line); font-weight: var(--ws-weight-semibold); }
+.user-password-field { display: flex; flex-direction: column; gap: var(--ws-space-8); }

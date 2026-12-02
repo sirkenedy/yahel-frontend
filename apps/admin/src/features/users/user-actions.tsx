@@ -8,6 +8,13 @@ import type { Person } from './people';
 import { memberQuery } from './queries';
 import type { Unit } from './units';
 
+/** Why an administrator may not reset `person`'s password, sign them out or change their address, or `null` when they may. */
+export function guardOf(person: Person) {
+  if (person.isYou) return m.whyNot.you;
+  if (person.member.role === 'OWNER') return m.whyNot.owner;
+  return null;
+}
+
 /** Why an administrator may not change `person`'s role or access, or `null` when they may. Shown beside the disabled controls. */
 export function lockOf(person: Person, everyone: readonly Person[], name: string) {
   if (person.member.role === 'OWNER') return m.why.owner;
@@ -31,6 +38,14 @@ export const failureOf = (error: unknown) => {
       return m.failed.gone;
     case 'VALIDATION_ERROR':
       return m.failed.state;
+    case 'MEMBER_SELF_ACTION_FORBIDDEN':
+      return m.failed.you;
+    case 'MEMBER_OWNER_PROTECTED':
+      return m.failed.owner;
+    case 'MEMBER_NOT_MANAGED':
+      return m.failed.notManaged;
+    case 'MEMBER_INVITE_PENDING':
+      return m.failed.invitePending;
     default:
       return m.failed.server;
   }
@@ -44,7 +59,8 @@ export type MemberChange =
   | { kind: 'resend' }
   | { kind: 'cancelInvite' }
   | { kind: 'unit'; unit: Unit }
-  | { kind: 'profile'; jobTitle: string; department: string };
+  | { kind: 'signOut' }
+  | { kind: 'askNew'; on: boolean };
 
 export interface MemberChangeContext {
   session: Session;
@@ -71,17 +87,25 @@ const said = (change: MemberChange, name: string) => {
       return done.cancelled(name);
     case 'unit':
       return done.moved(name, change.unit.name);
-    case 'profile':
-      return done.saved(name);
+    case 'signOut':
+      return done.signedOut(name);
+    case 'askNew':
+      return done.askNew(name, change.on);
   }
 };
+
+/** Fetches the people lists, this person and their aliases again, without cancelling what is already on its way. */
+export function useRefreshUsers(tenantId: string) {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
+}
 
 /** One change to one person, on the endpoints that exist: a toast says what happened, and the people lists are fetched again. */
 export function useMemberChange({ session, tenantId, slot, memberId: id, name }: MemberChangeContext, onDone?: () => void) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const api = session.api.tenants.members;
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
+  const refresh = useRefreshUsers(tenantId);
 
   return useMutation({
     mutationFn: async (change: MemberChange) => {
@@ -100,8 +124,10 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name }:
           return api.cancelInvite(id);
         case 'unit':
           return api.changeUnit(id, change.unit._id);
-        case 'profile':
-          return api.update(id, { profile: { employee: { jobTitle: change.jobTitle || null, department: change.department || null } } });
+        case 'signOut':
+          return api.signOut(id);
+        case 'askNew':
+          return api.updateSecurity(id, { requirePasswordChange: change.on });
       }
     },
     onSuccess: async (_, change) => {

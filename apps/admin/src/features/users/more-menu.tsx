@@ -3,9 +3,10 @@ import { useNavigate } from '@tanstack/react-router';
 import type { Session } from '@yahel/auth';
 import { ConsoleDialog, ConsoleMenu, FlowButton, FlowNotice, FlowSwitch } from '@yahel/ui';
 import { useState } from 'react';
-import { moreMessages as m, personWords as w } from './messages';
-import { dayOf } from './people';
+import { moreMessages as m } from './messages';
+import { nameOf, personOf } from './people';
 import { removedQuery } from './queries';
+import { PersonFace } from './users-page';
 
 export interface MoreMenuProps {
   session: Session;
@@ -102,14 +103,13 @@ function RecentlyDeleted({ session, tenantId, onClose }: { session: Session; ten
         <p className="ws-console-muted">{m.deletedNone}</p>
       ) : (
         <ul className="users-removed">
-          {removed.data.items.map((member) => (
-            <li key={member._id}>
-              <span className="ws-console-person__text">
-                <span>{w.unnamed}</span>
-                <span className="ws-console-person__sub">
-                  {w.role[member.role]}
-                  {dayOf(member.updatedAt) ? ` · ${m.removedOn(dayOf(member.updatedAt) ?? '')}` : null}
-                  {` · ${m.daysLeftUnknown}`}
+          {removed.data.items.map((member) => personOf(member, null)).map((person) => (
+            <li key={person.member._id}>
+              <span className="ws-console-person">
+                <PersonFace person={person} />
+                <span className="ws-console-person__text">
+                  <span>{nameOf(person)}</span>
+                  <span className="ws-console-person__sub">{person.email ? `${person.email} · ${m.daysLeftUnknown}` : m.daysLeftUnknown}</span>
                 </span>
               </span>
               <FlowButton variant="quiet" size="small" isDisabled aria-describedby="restore-why">

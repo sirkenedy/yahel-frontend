@@ -57,7 +57,7 @@ export function testSession(members: WorkspaceMember[], overrides: Record<string
         get: vi.fn(async (id: string) => {
           const found = listed.find((one) => one._id === id);
           if (!found) throw new ApiError({ status: 404, code: 'RESOURCE_NOT_FOUND', message: 'gone' });
-          return found;
+          return { security: { requirePasswordChange: false, passwordChangedAt: null }, ...found };
         }),
         listRemoved: vi.fn(async () => pageOf([])),
         changeUnit: vi.fn(async (id: string) => listed.find((one) => one._id === id)),
