@@ -1,3 +1,6 @@
+/** The backend's answer (402) to any admin request but reading the workspace, until the workspace has started its trial or subscribed. */
+export const SUBSCRIPTION_REQUIRED = 'SUBSCRIPTION_REQUIRED';
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -23,6 +26,12 @@ export class ApiError extends Error {
   get isNetwork() {
     return this.status === 0;
   }
+
+  get isSubscriptionRequired() {
+    return this.status === 402 && this.code === SUBSCRIPTION_REQUIRED;
+  }
 }
 
 export const isApiError = (value: unknown): value is ApiError => value instanceof ApiError;
+
+export const isSubscriptionRequired = (value: unknown): value is ApiError => isApiError(value) && value.isSubscriptionRequired;

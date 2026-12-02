@@ -103,7 +103,37 @@ export interface Workspace {
   status: 'pending_setup' | 'active' | 'suspended' | 'cancelled' | (string & {});
   primaryDomainId: string | null;
   logoUrl?: string | null;
+  settings: WorkspaceSettings;
+  billing: BillingSummary;
 }
+
+/**
+ * What a workspace's administrators set, grouped by area, with the defaults filled in (backend `TenantSettings`).
+ * Hand-written: the description declares it as an untyped object.
+ */
+export interface WorkspaceSettings {
+  signIn: {
+    mfaRequired: boolean;
+    enforceSSO: boolean;
+    allowedAuthMethods: string[];
+    session: { ttlHours: number };
+  };
+  passwords: {
+    /** Days a temporary password works before it must be replaced; `null` means it never expires. */
+    temporary: { ttlDays: number | null };
+  };
+  members: {
+    defaultRole: MemberRole;
+    guests: { allowed: boolean };
+    emails: { blockPersonal: boolean; allowedDomains: string[] };
+  };
+}
+
+/** The workspace's plan, trial and seats, as `GET /admin/tenants/me` and `GET /admin/dashboard` carry it. `seats.limit` is `null` when there is none. */
+export type BillingSummary = Schemas['TenantBillingResponseDto'];
+
+/** `GET /admin/dashboard`: everything Home shows, in one answer. A setup item with `available: false` is not built yet. */
+export type AdminDashboard = Schemas['AdminDashboardResponseDto'];
 
 export type DomainStatus = 'pending' | 'verified' | 'failed' | 'revoked' | 'reverification_required' | 'suspended' | 'released';
 
@@ -130,10 +160,78 @@ export interface WorkspaceDomain {
 export type MemberRole = 'OWNER' | 'ADMIN' | 'MEMBER' | 'GUEST';
 export type MemberStatus = 'active' | 'invited' | 'suspended' | 'removed';
 
+export type TwoStepMethod = 'totp' | 'passkey';
+
+/** The person behind a membership, copied onto it so the list can be searched and sorted. `null` until the backend has filled it. */
+export interface MemberPerson {
+  displayName: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+  photoUrl: string | null;
+  accountType: 'personal' | 'business' | 'managed' | null;
+}
+
+/** The unit a member is in. */
+export interface MemberUnit {
+  _id: string;
+  name: string;
+  path: string;
+}
+
+/** 2-step verification as it stands now. `methods` is `null` for an account the organisation does not own; `required` comes from the member's unit or the workspace. */
+export interface MemberTwoStep {
+  enrolled: boolean;
+  methods: TwoStepMethod[] | null;
+  required: boolean;
+}
+
+/** Someone a response names who may have left: a removed member keeps their name until purged; a purged one reads `null` for both. */
+export interface MemberRef {
+  memberId: string;
+  isFormerMember: boolean;
+  displayName: string | null;
+  email: string | null;
+}
+
+export interface MemberProfileAddress {
+  line1: string | null;
+  line2: string | null;
+  city: string | null;
+  region: string | null;
+  postalCode: string | null;
+  /** ISO 3166-1 alpha-2. */
+  country: string | null;
+}
+
+/** Google's "User information": contact details and employee information. It belongs to this workspace's membership. The home email is a contact only. */
+export interface MemberProfile {
+  contact: {
+    email: string | null;
+    phone: string | null;
+    address: MemberProfileAddress;
+  };
+  employee: {
+    employeeId: string | null;
+    jobTitle: string | null;
+    /** "Type of employee", free text. */
+    type: string | null;
+    manager: MemberRef | null;
+    department: string | null;
+    costCenter: string | null;
+    location: { buildingId: string | null; floorName: string | null; floorSection: string | null };
+  };
+}
+
+/** The password state `GET …/members/{memberId}` adds for one person. */
+export interface MemberSecurity {
+  requirePasswordChange: boolean;
+  passwordChangedAt: string | null;
+}
+
 /**
- * One membership of a workspace, as `GET /admin/members` lists it and `GET …/members/{memberId}`
- * answers (the lean `TenantMembership` document). It carries no name or address: those belong to the person's
- * identity (`globalIdentityId`), which no endpoint an administrator can call resolves yet.
+ * One membership of a workspace, as `GET /admin/members` lists it and `PATCH …/members/{memberId}` answers
+ * (backend `shapeMembers`): the membership with the person, their unit, live 2-step state and profile.
  */
 export interface WorkspaceMember {
   _id: string;
@@ -143,16 +241,137 @@ export interface WorkspaceMember {
   type: 'internal' | 'guest';
   status: MemberStatus;
   ouPath?: string | null;
-  department?: string | null;
-  jobTitle?: string | null;
+  ou: MemberUnit | null;
+  person: MemberPerson | null;
+  profile: MemberProfile;
+  twoStep: MemberTwoStep;
+  lastSignInAt: string | null;
+  /** Where the sign-in details of a created account went. */
+  inviteSentTo: string | null;
   inviteExpiresAt?: string | null;
   invitedBy?: string | null;
   joinedAt?: string | null;
-  lastActiveAt?: string | null;
   suspendedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
+
+/** `GET …/members/{memberId}`: one member, with their password state. */
+export interface WorkspaceMemberDetails extends WorkspaceMember {
+  security: MemberSecurity;
+}
+
+/** The stored membership, as suspend, reactivate and a unit move answer: no unit, live 2-step state or resolved manager. */
+export type MembershipRecord = Pick<WorkspaceMember, '_id' | 'globalIdentityId' | 'tenantId' | 'role' | 'type' | 'status' | 'ouPath' | 'inviteExpiresAt' | 'invitedBy' | 'joinedAt' | 'suspendedAt' | 'createdAt' | 'updatedAt'> & {
+  person?: MemberPerson | null;
+  lastSignInAt?: string | null;
+  inviteSentTo?: string | null;
+};
+
+/**
+ * The body of `PATCH …/members/{memberId}`. Only what is sent changes; `null` clears a field. The name changes only for
+ * an account the workspace owns. Hand-written: the description types the nullable strings as objects.
+ */
+export interface UpdateMemberBody {
+  firstName?: string;
+  lastName?: string | null;
+  role?: 'ADMIN' | 'MEMBER' | 'GUEST';
+  profile?: {
+    contact?: {
+      email?: string | null;
+      phone?: string | null;
+      /** The country of a national phone number; not stored. */
+      phoneCountryCode?: string;
+      address?: Partial<MemberProfileAddress> | null;
+    } | null;
+    employee?: {
+      employeeId?: string | null;
+      jobTitle?: string | null;
+      type?: string | null;
+      /** The sign-in address of an active or suspended member of this workspace, other than this person. */
+      managerEmail?: string | null;
+      department?: string | null;
+      costCenter?: string | null;
+      location?: Partial<MemberProfile['employee']['location']> | null;
+    } | null;
+  };
+}
+
+export type MemberSortKey = 'name' | 'createdAt' | 'lastSignInAt';
+
+/** What `GET /admin/members` can be asked for. Every filter runs on the server; without `status`, removed people are left out. */
+export interface MemberListQuery extends ListQuery {
+  /** A prefix of the name or the address. */
+  search?: string;
+  ouIds?: readonly string[];
+  /** Whether `ouIds` counts the units inside them; the server's default is yes. */
+  includeSubUnits?: boolean;
+  status?: MemberStatus;
+  role?: MemberRole;
+  type?: 'internal' | 'guest';
+  isTwoStepEnrolled?: boolean;
+  sort?: MemberSortKey;
+}
+
+/** Paging every list endpoint takes. `page` mode (the default) counts; `cursor` mode only says whether there is more. */
+export interface ListQuery {
+  order?: 'ASC' | 'DESC';
+  paginationMode?: 'page' | 'cursor';
+  page?: number;
+  limit?: number;
+  cursor?: string;
+}
+
+export interface PageMeta {
+  page: number;
+  limit: number;
+  /** Everything that matches, on every page. */
+  total: number;
+  totalPages: number;
+  nextPage: number | null;
+  previousPage: number | null;
+}
+
+export interface CursorMeta {
+  limit: number;
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
+export interface Page<T> {
+  items: T[];
+  meta: PageMeta;
+}
+
+export interface CursorPage<T> {
+  items: T[];
+  meta: CursorMeta;
+}
+
+/** A list answer, by the mode it was asked in. */
+export type ListOf<T, Query extends ListQuery> = Query extends { paginationMode: 'cursor' } ? CursorPage<T> : Page<T>;
+
+/** What a bulk action answers: the ids that went through, and each refused one with the backend's code. */
+export interface BulkResult {
+  succeeded: string[];
+  failed: { memberId: string; code: string }[];
+}
+
+/** `POST …/members/{memberId}/password-reset`. `password` and `resetId` come back only for a generated password, which is shown once. */
+export interface PasswordReset {
+  resetId: string | null;
+  password?: string;
+  requireChangeAtNextSignIn: boolean;
+  /** Present when the person was signed out everywhere. */
+  revokedSessions?: number;
+}
+
+/** `POST …/members/{memberId}/sign-out`. */
+export interface SignedOut {
+  revokedSessions: number;
+}
+
+export type MemberAlias = Schemas['MemberAliasResponseDto'];
 
 /**
  * One organisational unit, as `GET /admin/organizational-units` lists it. The description declares `parentId` and

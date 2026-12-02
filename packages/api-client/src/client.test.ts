@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MAX_RETRY_AFTER, createApiClient } from './client';
-import { ApiError } from './errors';
+import { ApiError, SUBSCRIPTION_REQUIRED, isSubscriptionRequired } from './errors';
 import { isPhoneRequired } from './types';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from './types';
 
@@ -176,13 +176,12 @@ describe('createApiClient', () => {
   });
 
   it.each([
-    ['get', (api: ReturnType<typeof createApiClient>) => api.tenants.get(), 'GET', '/api/v1/admin/tenants/me', { _id: 't-1', slug: 'northwind', displayName: 'Northwind Studio', status: 'pending_setup', primaryDomainId: null }],
+    ['get', (api: ReturnType<typeof createApiClient>) => api.tenants.get(), 'GET', '/api/v1/admin/tenants/me', { _id: 't-1', slug: 'northwind', displayName: 'Northwind Studio', status: 'pending_setup', primaryDomainId: null, settings: { passwords: { temporary: { ttlDays: 7 } } }, billing: { id: 'b-1', plan: 'business', status: 'trialing', trial: { daysLeft: 12, ended: false }, seats: { used: 6, limit: 10 } } }],
+    ['dashboard', (api: ReturnType<typeof createApiClient>) => api.tenants.dashboard(), 'GET', '/api/v1/admin/dashboard', { people: { total: 6, active: 4, invited: 1, suspended: 1, guests: 0, faces: [] }, twoStep: { enrolled: 2, total: 4, required: 0, requiredNotEnrolled: 0 }, primaryDomain: null, setup: { items: [{ id: 'account', done: true, available: true }], done: 1, available: 3 }, billing: { status: 'trialing' } }],
     ['domains.list', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.list(), 'GET', '/api/v1/admin/domains', [{ _id: 'd-1', domain: 'northwind.example', method: 'TXT', status: 'pending', isPrimary: false }]],
     ['domains.verify', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.verify('d-1'), 'POST', '/api/v1/admin/domains/d-1/verify', { domain: { _id: 'd-1' }, verified: true, becamePrimary: true, tenantActivated: true }],
     ['domains.setPrimary', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.setPrimary('d-1'), 'PATCH', '/api/v1/admin/domains/d-1/set-primary', { _id: 'd-1', isPrimary: true }],
     ['domains.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.domains.remove('d-1'), 'DELETE', '/api/v1/admin/domains/d-1', null],
-    ['members.list', (api: ReturnType<typeof createApiClient>) => api.tenants.members.list(), 'GET', '/api/v1/admin/members?limit=100', [{ _id: 'm-1', globalIdentityId: 'g-1', tenantId: 't-1', role: 'OWNER', type: 'internal', status: 'active' }]],
-    ['members.listRemoved', (api: ReturnType<typeof createApiClient>) => api.tenants.members.listRemoved(), 'GET', '/api/v1/admin/members?limit=100&status=removed', []],
     ['members.changeUnit', (api: ReturnType<typeof createApiClient>) => api.tenants.members.changeUnit('m-1', 'ou-2'), 'PATCH', '/api/v1/admin/members/m-1/ou', { _id: 'm-1', ouPath: '/lagos' }],
     ['units.list', (api: ReturnType<typeof createApiClient>) => api.tenants.units.list(), 'GET', '/api/v1/admin/organizational-units', [{ _id: 'ou-1', name: 'Northwind', path: '/', parentId: null }]],
     ['groups.list', (api: ReturnType<typeof createApiClient>) => api.tenants.groups.list(), 'GET', '/api/v1/admin/groups?limit=100', [{ _id: 'g-1', name: 'Everyone' }]],
@@ -192,6 +191,8 @@ describe('createApiClient', () => {
     ['members.reactivate', (api: ReturnType<typeof createApiClient>) => api.tenants.members.reactivate('m-1'), 'POST', '/api/v1/admin/members/m-1/reactivate', { _id: 'm-1', status: 'active' }],
     ['members.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.members.remove('m-1'), 'DELETE', '/api/v1/admin/members/m-1', null],
     ['members.resendInvite', (api: ReturnType<typeof createApiClient>) => api.tenants.members.resendInvite('m-1'), 'POST', '/api/v1/admin/members/m-1/resend-invite', null],
+    ['members.signOut', (api: ReturnType<typeof createApiClient>) => api.tenants.members.signOut('m-1'), 'POST', '/api/v1/admin/members/m-1/sign-out', { revokedSessions: 3 }],
+    ['members.aliases.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.members.aliases.remove('m-1', 'a-1'), 'DELETE', '/api/v1/admin/members/m-1/aliases/a-1', null],
     ['members.cancelInvite', (api: ReturnType<typeof createApiClient>) => api.tenants.members.cancelInvite('m-1'), 'DELETE', '/api/v1/admin/members/m-1/invite', null],
   ] as const)('tenants.%s sends %s to the signed-in workspace, named only by the token', async (_, call, method, path, data) => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
@@ -203,6 +204,95 @@ describe('createApiClient', () => {
     expect(url).toBe(`http://api.test${path}`);
     expect(init.method).toBe(method);
     expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it.each([
+    ['members.update', (api: ReturnType<typeof createApiClient>) => api.tenants.members.update('m-1', { profile: { employee: { jobTitle: 'Operations lead', department: null } } }), 'PATCH', '/api/v1/admin/members/m-1', { profile: { employee: { jobTitle: 'Operations lead', department: null } } }, { _id: 'm-1' }],
+    ['members.create', (api: ReturnType<typeof createApiClient>) => api.tenants.members.create({ ouId: 'ou-2', people: [{ firstName: 'Kofi', lastName: 'Asante', username: 'kofi.asante', domain: 'northwind.example', sendTo: 'kofi@example.com' }] }), 'POST', '/api/v1/admin/members', { ouId: 'ou-2', people: [{ firstName: 'Kofi', lastName: 'Asante', username: 'kofi.asante', domain: 'northwind.example', sendTo: 'kofi@example.com' }] }, { items: [{ memberId: 'm-9', email: 'kofi.asante@northwind.example', sentTo: 'kofi@example.com', ou: { _id: 'ou-2', name: 'Lagos office' } }] }],
+    ['members.addressAvailability', (api: ReturnType<typeof createApiClient>) => api.tenants.members.addressAvailability({ addresses: [{ username: 'kofi', domain: 'northwind.example' }] }), 'POST', '/api/v1/admin/members/address-availability', { addresses: [{ username: 'kofi', domain: 'northwind.example' }] }, { items: [{ address: 'kofi@northwind.example', available: false, suggestions: ['kofi.a@northwind.example'] }] }],
+    ['members.bulkMove', (api: ReturnType<typeof createApiClient>) => api.tenants.members.bulkMove(['m-1', 'm-2'], 'ou-2'), 'POST', '/api/v1/admin/members/bulk-move', { memberIds: ['m-1', 'm-2'], ouId: 'ou-2' }, { succeeded: ['m-1'], failed: [{ memberId: 'm-2', code: 'FORBIDDEN' }] }],
+    ['members.bulkSuspend', (api: ReturnType<typeof createApiClient>) => api.tenants.members.bulkSuspend(['m-1']), 'POST', '/api/v1/admin/members/bulk-suspend', { memberIds: ['m-1'] }, { succeeded: ['m-1'], failed: [] }],
+    ['members.bulkReactivate', (api: ReturnType<typeof createApiClient>) => api.tenants.members.bulkReactivate(['m-1']), 'POST', '/api/v1/admin/members/bulk-reactivate', { memberIds: ['m-1'] }, { succeeded: [], failed: [{ memberId: 'm-1', code: 'SEAT_LIMIT_REACHED' }] }],
+    ['members.bulkRemove', (api: ReturnType<typeof createApiClient>) => api.tenants.members.bulkRemove(['m-1']), 'POST', '/api/v1/admin/members/bulk-remove', { memberIds: ['m-1'] }, { succeeded: ['m-1'], failed: [] }],
+    ['members.resetPassword', (api: ReturnType<typeof createApiClient>) => api.tenants.members.resetPassword('m-1', { mode: 'generate', requireChangeAtNextSignIn: true, signOutEverywhere: true }), 'POST', '/api/v1/admin/members/m-1/password-reset', { mode: 'generate', requireChangeAtNextSignIn: true, signOutEverywhere: true }, { resetId: 'r-1', password: 'Kx7#mPq2', requireChangeAtNextSignIn: true, revokedSessions: 2 }],
+    ['members.emailPassword', (api: ReturnType<typeof createApiClient>) => api.tenants.members.emailPassword('m-1', 'r-1', { sendTo: 'personal_email' }), 'POST', '/api/v1/admin/members/m-1/password-reset/r-1/email', { sendTo: 'personal_email' }, null],
+    ['members.updateSecurity', (api: ReturnType<typeof createApiClient>) => api.tenants.members.updateSecurity('m-1', { requirePasswordChange: true }), 'PATCH', '/api/v1/admin/members/m-1/security', { requirePasswordChange: true }, { requirePasswordChange: true }],
+    ['members.changePrimaryAddress', (api: ReturnType<typeof createApiClient>) => api.tenants.members.changePrimaryAddress('m-1', { username: 'amaka.bello', domain: 'northwind.example' }), 'PUT', '/api/v1/admin/members/m-1/primary-address', { username: 'amaka.bello', domain: 'northwind.example' }, { email: 'amaka.bello@northwind.example', previousEmailKeptAsAlias: 'amaka.obi@northwind.example', signInDetailsResent: false }],
+    ['members.aliases.add', (api: ReturnType<typeof createApiClient>) => api.tenants.members.aliases.add('m-1', { username: 'billing', domain: 'northwind.example' }), 'POST', '/api/v1/admin/members/m-1/aliases', { username: 'billing', domain: 'northwind.example' }, { _id: 'a-1', address: 'billing@northwind.example', domain: 'northwind.example', createdAt: '2026-12-01T10:00:00.000Z' }],
+  ] as const)('tenants.%s sends its body to the signed-in workspace and answers with what the server says', async (_, call, method, path, body, data) => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(call(api)).resolves.toEqual(data);
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe(`http://api.test${path}`);
+    expect(init.method).toBe(method);
+    expect(JSON.parse(init.body)).toEqual(body);
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('members.list asks the server to filter, sort and page, and keeps the paging the envelope carries', async () => {
+    const items = [{ _id: 'm-1', person: { displayName: 'Kofi Asante' } }];
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: items, meta: { page: 2, limit: 25, total: 31, totalPages: 2, nextPage: null, previousPage: 1, requestId: 'r-1', timestamp: '2026-12-02T10:00:00.000Z' } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    const page = await api.tenants.members.list({ search: 'kofi', ouIds: ['ou-1', 'ou-2'], includeSubUnits: false, status: 'active', role: 'MEMBER', type: 'internal', isTwoStepEnrolled: true, sort: 'lastSignInAt', order: 'ASC', page: 2, limit: 25 });
+
+    expect(page).toEqual({ items, meta: { page: 2, limit: 25, total: 31, totalPages: 2, nextPage: null, previousPage: 1 } });
+    expect(page.meta.total).toBe(31);
+    const [url, init] = fetchMock.mock.calls[0]!;
+    const sent = new URL(url);
+    expect(sent.pathname).toBe('/api/v1/admin/members');
+    expect(Object.fromEntries(sent.searchParams)).toEqual({ search: 'kofi', ouIds: 'ou-1,ou-2', includeSubUnits: 'false', status: 'active', role: 'MEMBER', type: 'internal', isTwoStepEnrolled: 'true', sort: 'lastSignInAt', order: 'ASC', page: '2', limit: '25' });
+    expect(init.method).toBe('GET');
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('members.list in cursor mode passes the cursor on and answers with the next one', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: [], meta: { limit: 50, nextCursor: 'c-2', hasMore: true, requestId: 'r-1' } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    const page = await api.tenants.members.list({ paginationMode: 'cursor', cursor: 'c-1', ouIds: [] });
+
+    expect(page).toEqual({ items: [], meta: { limit: 50, nextCursor: 'c-2', hasMore: true } });
+    expect(page.meta.nextCursor).toBe('c-2');
+    expect(fetchMock.mock.calls[0]![0]).toBe('http://api.test/api/v1/admin/members?paginationMode=cursor&cursor=c-1');
+  });
+
+  it('members.list sends no query when asked for nothing, and listRemoved asks for removed people only', async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => json(200, { success: true, data: [], meta: { page: 1, limit: 100, total: 0, totalPages: 1, nextPage: null, previousPage: null } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await api.tenants.members.list();
+    await expect(api.tenants.members.listRemoved()).resolves.toEqual({ items: [], meta: { page: 1, limit: 100, total: 0, totalPages: 1, nextPage: null, previousPage: null } });
+
+    expect(fetchMock.mock.calls[0]![0]).toBe('http://api.test/api/v1/admin/members');
+    expect(fetchMock.mock.calls[1]![0]).toBe('http://api.test/api/v1/admin/members?limit=100&status=removed');
+  });
+
+  it('members.aliases.list reads one person’s aliases with their count', async () => {
+    const alias = { _id: 'a-1', address: 'billing@northwind.example', domain: 'northwind.example', createdAt: '2026-12-01T10:00:00.000Z' };
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: [alias], meta: { page: 1, limit: 30, total: 1, totalPages: 1, nextPage: null, previousPage: null } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    const page = await api.tenants.members.aliases.list('m/1', { limit: 30 });
+
+    expect(page.items).toEqual([alias]);
+    expect(page.meta.total).toBe(1);
+    expect(fetchMock.mock.calls[0]![0]).toBe('http://api.test/api/v1/admin/members/m%2F1/aliases?limit=30');
+  });
+
+  it('marks the 402 an organisation gets before its trial starts, so the console can send the administrator to billing', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(402, { success: false, error: { code: 'SUBSCRIPTION_REQUIRED', message: 'Start your free trial to set up your organisation' } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    const error = await api.tenants.dashboard().catch((e: unknown) => e);
+
+    expect(isSubscriptionRequired(error)).toBe(true);
+    expect(error).toMatchObject({ status: 402, code: SUBSCRIPTION_REQUIRED, isSubscriptionRequired: true });
+    expect(isSubscriptionRequired(new ApiError({ status: 403, code: 'FORBIDDEN', message: 'no' }))).toBe(false);
+    expect(isSubscriptionRequired(new Error('x'))).toBe(false);
   });
 
   it('adds a domain with its verification method and keeps the record the answer carries', async () => {
