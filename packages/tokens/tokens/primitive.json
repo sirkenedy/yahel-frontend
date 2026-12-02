@@ -135,6 +135,11 @@
       "red-night-hc": "#FFB3AC",
       "amber-night": "#F5B85C",
       "ink-line": "#8A8C99",
+      "ink-fill": "#212329",
+      "ink-fill-hover": "#2F3138",
+      "mist-fill": "#E6E7EC",
+      "mist-fill-hover": "#DDDEE4",
+      "mist-fill-hc": "#EDEEF2",
       "mist-line": "#6F7494"
     }
   }

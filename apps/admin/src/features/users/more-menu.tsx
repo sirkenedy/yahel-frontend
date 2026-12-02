@@ -26,6 +26,7 @@ export function MoreMenu({ session, tenantId, slot }: MoreMenuProps) {
         icon="more"
         label={m.more}
         wide
+        sheet
         items={[
           { id: 'fields', label: m.fields, detail: m.fieldsDetail, icon: 'add-field' },
           { id: 'editing', label: m.editing, detail: m.editingDetail, icon: 'pencil' },

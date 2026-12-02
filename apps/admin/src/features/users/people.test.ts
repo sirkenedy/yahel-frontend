@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countsOf, filterPeople, personOf, whenOf } from './people';
+import { personOf, whenOf } from './people';
 import { invited, me, member, owner, suspended } from './test-session';
 
 describe('people', () => {
@@ -10,18 +10,8 @@ describe('people', () => {
     expect(people[1]).toMatchObject({ isYou: false, name: null, email: null, initials: null });
     const kofi = member({ person: { displayName: null, firstName: 'Kofi', lastName: 'Asante', email: 'kofi.asante@northwind.example', photoUrl: null, accountType: 'managed' } });
     expect(personOf(kofi, me)).toMatchObject({ isYou: false, name: 'Kofi Asante', email: 'kofi.asante@northwind.example', initials: 'KA' });
-  });
-
-  it('counts each status for the chips', () => {
-    expect(countsOf(people)).toEqual({ all: 3, active: 1, invited: 1, suspended: 1 });
-  });
-
-  it('filters by every word of the search and by the chip', () => {
-    expect(filterPeople(people, 'amara', 'all')).toHaveLength(1);
-    expect(filterPeople(people, 'okafor owner', 'all')).toHaveLength(1);
-    expect(filterPeople(people, 'invited', 'all')).toEqual([people[1]]);
-    expect(filterPeople(people, '', 'suspended')).toEqual([people[2]]);
-    expect(filterPeople(people, 'zainab', 'all')).toEqual([]);
+    const pictured = member({ person: { displayName: 'Kofi Asante', firstName: 'Kofi', lastName: 'Asante', email: 'k@northwind.example', photoUrl: 'https://img.example/k.png', accountType: 'managed' } });
+    expect(personOf(pictured, me).photo).toBe('https://img.example/k.png');
   });
 
   it('says today’s sign-ins as a time and older ones as a date', () => {

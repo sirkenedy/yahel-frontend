@@ -1,19 +1,22 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
+import type { MemberListQuery } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { AccountFace, ConsolePage, ConsolePlaceholder, DataTable, FilterChip, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SearchField, StatusTag, useCompactConsole } from '@yahel/ui';
 import type { ConsoleCrumb, DataTableColumn, DataTableSort } from '@yahel/ui';
 import { useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { BulkActions } from './bulk-actions';
+import type { BulkReport } from './bulk-actions';
 import { DownloadDialog } from './download-dialog';
-import { personWords as w, usersMessages as m } from './messages';
+import { bulkMessages as b, personWords as w, usersMessages as m } from './messages';
 import { MoreMenu } from './more-menu';
-import { countsOf, filterPeople, nameOf, personOf, statusFilters, statusTone, whenOf } from './people';
+import { nameOf, personOf, statusFilters, statusTone, whenOf } from './people';
 import type { Person, StatusFilter } from './people';
-import { membersQuery, unitsQuery } from './queries';
+import { everyoneMatching, peopleCountQuery, peopleQuery, unitsQuery } from './queries';
 import { UnitsPanel } from './units-panel';
 import type { UnitPick } from './units-panel';
-import { isInUnits, movableUnits, rootOf, treeOf, unitOf, unitsOrRoot } from './units';
+import { countedTree, movableUnits, ORGANISATION_UNIT, rootOf, unitFilterOf, unitOf, unitsOrRoot } from './units';
+import { useDebouncedValue } from './use-debounced-value';
 
 export interface UsersSearch {
   q: string;
@@ -36,9 +39,12 @@ export interface UsersPageProps {
   onSearch: (next: UsersSearch) => void;
 }
 
+/** How long typing has to pause before the server is asked. */
+const SEARCH_PAUSE = 300;
+
 /** A person's face: their picture or initials when Admin knows them, otherwise a plain outline. */
 export function PersonFace({ person, size = 'small' }: { person: Person; size?: 'small' | 'large' }) {
-  if (person.name && person.email) return <AccountFace name={person.name} email={person.email} initials={person.initials} size={size} />;
+  if (person.name && person.email) return <AccountFace name={person.name} email={person.email} initials={person.initials} avatarUrl={person.photo} size={size} />;
   return (
     <span className={`ws-flow-avatar ws-flow-avatar--outline${size === 'small' ? ' ws-flow-avatar--small' : ''}`} aria-hidden="true">
       <FlowIcon name="person" />
@@ -52,16 +58,15 @@ export const PersonStatus = ({ person }: { person: Person }) => (
   </StatusTag>
 );
 
-/** Who is in the organisation: units to narrow by, a table with search and status, and actions on the people selected. */
+/** Who is in the organisation: units to narrow by, a table the server searches, filters, sorts and counts, and actions on the people selected. */
 export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumbsLabel, search, onSearch }: UsersPageProps) {
   const me = useStore(session.store, (state) => state.profile);
-  const members = useQuery(membersQuery(session, tenantId));
   const unitList = useQuery(unitsQuery(session, tenantId));
   const compact = useCompactConsole();
   const [unitsShown, setUnitsShown] = useState<boolean | null>(null);
   const [downloading, setDownloading] = useState(false);
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const order = search.sort;
+  const [chosen, setChosen] = useState<ReadonlyMap<string, Person>>(new Map());
+  const [report, setReport] = useState<BulkReport | null>(null);
   const showRef = useRef<HTMLButtonElement>(null);
   const scopeRef = useRef<HTMLDivElement>(null);
   // After the panel or a filter chip goes, focus moves to what took its place, once it has been drawn.
@@ -73,23 +78,48 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
 
   const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const root = rootOf(units);
-  const people = (members.data?.items ?? []).map((member) => personOf(member, me)).sort((a, b) => Number(b.isYou) - Number(a.isYou));
   const picked = search.units.filter((id) => units.some((unit) => unit._id === id) && !(search.pick === 'one' && id === root?._id));
-  const inScope = picked.length ? people.filter(({ member }) => isInUnits(member, picked, units)) : people;
-  const unitName = (person: Person) => unitOf(person.member, units)?.name ?? '';
-  const counts = countsOf(inScope);
-  const byName = (a: Person, b: Person) => Number(!a.name) - Number(!b.name) || nameOf(a).localeCompare(nameOf(b)) || (a.member.createdAt ?? '').localeCompare(b.member.createdAt ?? '');
-  // You stay at the top in either direction; only the others are reversed.
-  const shown = filterPeople(inScope, search.q, search.status, unitName).sort((a, b) => Number(b.isYou) - Number(a.isYou) || (order === 'ascending' ? byName(a, b) : byName(b, a)));
-  const sort: DataTableSort = { columnId: 'name', direction: order, onChange: (next) => onSearch({ ...search, sort: next.direction }) };
-  const chosen = people.filter((person) => selected.has(person.member._id));
-  const guests = people.filter(({ member }) => member.type === 'guest').length;
+  const ouIds = unitFilterOf(picked);
+  // Units in the address are only known once the units are; until then nothing is asked, so the list isn't fetched twice.
+  const ready = !search.units.length || !unitList.isPending;
+  const scope: MemberListQuery = ouIds.length ? { ouIds, includeSubUnits: true } : {};
+  const q = useDebouncedValue(search.q.trim(), SEARCH_PAUSE);
+  const listQuery: MemberListQuery = { ...scope, search: q || undefined, status: search.status === 'all' ? undefined : search.status, sort: 'name', order: search.sort === 'ascending' ? 'ASC' : 'DESC' };
+
+  const list = useInfiniteQuery({ ...peopleQuery(session, tenantId, listQuery), enabled: ready, placeholderData: keepPreviousData });
+  // Without units picked, the All chip is everyone, so it isn't asked for twice.
+  const chipQueries = statusFilters.filter((status) => status !== 'all' || ouIds.length).map((status): MemberListQuery => ({ ...scope, status: status === 'all' ? undefined : status }));
+  const [everyone, guests, ...asked] = useQueries({
+    queries: [{}, { type: 'guest' as const }, ...chipQueries].map((query) => ({ ...peopleCountQuery(session, tenantId, query), enabled: ready })),
+  });
+  const chips = ouIds.length ? asked : [everyone, ...asked];
+  const counted = units.filter((unit) => unit._id !== root?._id && unit._id !== ORGANISATION_UNIT);
+  const unitCounts = useQueries({ queries: counted.map((unit) => peopleCountQuery(session, tenantId, { ouIds: [unit._id], includeSubUnits: true })) });
+  const countOf = (unit: { _id: string }) => (unit._id === root?._id ? everyone?.data : unitCounts[counted.findIndex((one) => one._id === unit._id)]?.data);
+
+  const people = (list.data?.pages ?? []).flatMap((page) => page.items).map((member) => personOf(member, me));
+  const shownTotal = list.data?.pages[0]?.meta.total ?? 0;
+  const total = everyone?.data;
+  const unitName = (person: Person) => unitOf(person.member, units)?.name ?? person.member.ou?.name ?? '';
+  const sort: DataTableSort = { columnId: 'name', direction: search.sort, onChange: (next) => onSearch({ ...search, sort: next.direction }) };
+  // The ticked people as the list now shows them; one no longer shown keeps how they were when ticked.
+  const selected = [...chosen.keys()].map((id) => people.find(({ member }) => member._id === id) ?? chosen.get(id)!);
+  const countsFailed = [everyone, guests, ...asked, ...unitCounts].some((count) => count?.isError);
   const pickedUnits = units.filter((unit) => picked.includes(unit._id));
   const setUnits = (next: { pick: UnitPick; units: string[] }) => onSearch({ ...search, pick: next.pick, units: next.units });
   const stop = (id: string) => {
     setUnits({ pick: search.pick, units: picked.filter((one) => one !== id) });
     setFocusNext('scope');
   };
+  const choose = (ids: Set<string>) =>
+    setChosen((before) => {
+      const next = new Map<string, Person>();
+      for (const id of ids) {
+        const person = people.find(({ member }) => member._id === id) ?? before.get(id);
+        if (person) next.set(id, person);
+      }
+      return next;
+    });
   const rowsOf = (list: readonly Person[]) => list.map((person) => ({ person, unit: unitName(person) }));
 
   const columns: DataTableColumn<Person>[] = [
@@ -108,23 +138,11 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </span>
       ),
     },
-    { id: 'unit', header: m.columns.unit, cell: (person) => <span className="users-unit">{unitName(person)}</span>, secondary: true, width: '15.3%' },
-    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true, width: '8.9%' },
-    { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '13.9%' },
-    {
-      id: 'twoStep',
-      header: m.columns.twoStep,
-      secondary: true,
-      wideOnly: true,
-      width: '7.8%',
-      cell: () => (
-        <span className="users-unknown" title={m.twoStepUnknown}>
-          <span aria-hidden="true">—</span>
-          <span className="ws-console-hidden">{m.twoStepUnknown}</span>
-        </span>
-      ),
-    },
-    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastSignInAt) ?? w.notYet, secondary: true, width: '14.4%' },
+    { id: 'unit', header: m.columns.unit, cell: (person) => <span className="users-unit">{unitName(person)}</span>, secondary: true, width: '15.6%' },
+    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true, width: '8.5%' },
+    { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '12%' },
+    { id: 'twoStep', header: m.columns.twoStep, secondary: true, wideOnly: true, width: '7%', cell: (person) => (person.member.twoStep.enrolled ? w.twoStep.on : w.twoStep.off) },
+    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastSignInAt) ?? w.notYet, secondary: true, width: '13.2%' },
   ];
 
   const reset = (
@@ -133,13 +151,13 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
     </FlowButton>
   );
   const empty = (
-    <ConsolePlaceholder icon={search.q ? 'search' : 'people'} align="center" title={search.q ? m.noMatchTitle(search.q) : search.status !== 'all' ? m.noneWithStatus(w.status[search.status]) : m.noneInUnits} action={reset}>
-      {search.q ? m.noMatch : null}
+    <ConsolePlaceholder icon={q ? 'search' : 'people'} align="center" title={q ? m.noMatchTitle(q) : search.status !== 'all' ? m.noneWithStatus(w.status[search.status]) : m.noneInUnits} action={reset}>
+      {q ? m.noMatch : null}
     </ConsolePlaceholder>
   );
 
   const panel = (onHide?: () => void) => (
-    <UnitsPanel tree={treeOf(units, people.map(({ member }) => member), m.units.guestsLocked)} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/later/ous`} onHide={onHide} />
+    <UnitsPanel tree={countedTree(units, countOf, m.units.guestsLocked)} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/later/ous`} onHide={onHide} />
   );
   // As designed: the panel starts open where the organisation has units of its own, and closed where it has none yet.
   const unitsHidden = !(unitsShown ?? (!compact && movableUnits(units).length > 0));
@@ -151,10 +169,10 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
       crumbs={crumbs}
       crumbsLabel={crumbsLabel}
       title={m.title}
-      lede={members.data ? m.count(people.length - guests, guests, organisation) : undefined}
+      lede={total !== undefined && guests?.data !== undefined ? m.count(total - guests.data, guests.data, organisation) : undefined}
       actions={
         <>
-          <FlowButton variant="quiet" size="small" icon="download" onPress={() => setDownloading(true)} isDisabled={!members.data}>
+          <FlowButton variant="quiet" size="small" icon="download" onPress={() => setDownloading(true)} isDisabled={!list.data}>
             {m.download}
           </FlowButton>
           <MoreMenu session={session} tenantId={tenantId} slot={slot} />
@@ -164,12 +182,12 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </>
       }
     >
-      {members.isPending ? (
-        <div role="status" aria-label={m.loading} className="ws-skeleton console__placeholder" />
-      ) : members.isError ? (
-        <FlowNotice tone="danger" actions={<FlowButton onPress={() => void members.refetch()}>{m.tryAgain}</FlowButton>}>
+      {!list.data && list.isError ? (
+        <FlowNotice tone="danger" actions={<FlowButton onPress={() => void list.refetch()}>{m.tryAgain}</FlowButton>}>
           {m.failed}
         </FlowNotice>
+      ) : !list.data ? (
+        <div role="status" aria-label={m.loading} className="ws-skeleton console__placeholder" />
       ) : (
         <div className="users-layout">
           {showPanel
@@ -210,38 +228,86 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
             {unitList.isError ? <p className="ws-console-note">{m.units.failed}</p> : null}
             <div className="users-tools">
               <span className="users-tools__search">
-                <SearchField label={m.search} placeholder={m.searchPlaceholder} value={search.q} onChange={(q) => onSearch({ ...search, q })} />
+                <SearchField label={m.search} placeholder={m.searchPlaceholder} value={search.q} onChange={(next) => onSearch({ ...search, q: next })} />
               </span>
               <FlowChips label={m.filter} isLabelHidden value={search.status} onChange={(status) => onSearch({ ...search, status })} layout="filter">
-                {statusFilters.map((status) => (
-                  <FlowChip key={status} value={status} badge={String(counts[status])}>
+                {statusFilters.map((status, index) => (
+                  <FlowChip key={status} value={status} badge={chips[index]?.data === undefined ? undefined : String(chips[index].data)}>
                     {status === 'all' ? m.all : w.status[status]}
                   </FlowChip>
                 ))}
               </FlowChips>
             </div>
-            {chosen.length ? <BulkActions session={session} tenantId={tenantId} organisation={organisation} selected={chosen} everyone={people} units={movableUnits(units)} onClear={() => setSelected(new Set())} /> : null}
+            {report ? (
+              <FlowNotice
+                tone="danger"
+                title={b.partly(report.done, report.total)}
+                actions={
+                  <FlowButton variant="quiet" size="small" onPress={() => setReport(null)}>
+                    {b.dismiss}
+                  </FlowButton>
+                }
+              >
+                <p>{b.notChanged(report.failed.length)}</p>
+                <ul className="users-failed">
+                  {report.failed.map((one) => (
+                    <li key={one.id}>{b.failedFor(one.name, one.reason)}</li>
+                  ))}
+                </ul>
+              </FlowNotice>
+            ) : null}
+            {selected.length ? (
+              <BulkActions
+                session={session}
+                tenantId={tenantId}
+                organisation={organisation}
+                selected={selected}
+                units={movableUnits(units)}
+                onClear={() => setChosen(new Map())}
+                onReport={setReport}
+              />
+            ) : null}
             <DataTable
               label={m.table}
               columns={columns}
-              rows={shown}
+              rows={people}
               rowKey={(person) => person.member._id}
               rowHref={(person) => `/u/${slot}/users/${person.member._id}`}
               empty={empty}
-              selection={{ selected, onChange: setSelected, allLabel: m.selectAll, rowLabel: (person) => m.select(nameOf(person)) }}
+              selection={{ selected: new Set(chosen.keys()), onChange: choose, allLabel: m.selectAll, rowLabel: (person) => m.select(nameOf(person)) }}
               sort={sort}
               footer={
                 <>
-                  <span>{shown.length === people.length ? m.shown(shown.length) : m.shownOf(shown.length, people.length)}</span>
+                  <span>{total === undefined || shownTotal === total ? m.shown(shownTotal) : m.shownOf(shownTotal, total)}</span>
                   <span>{m.clickHint}</span>
                 </>
               }
             />
-            {people.length >= 100 ? <p className="ws-console-note">{m.firstHundred(people.length)}</p> : null}
+            {countsFailed ? <p className="ws-console-note">{m.countsFailed}</p> : null}
+            {list.isFetchNextPageError ? (
+              <FlowNotice tone="danger" actions={<FlowButton onPress={() => void list.fetchNextPage()}>{m.tryAgain}</FlowButton>}>
+                {m.moreFailed}
+              </FlowNotice>
+            ) : list.hasNextPage ? (
+              <div className="users-more">
+                <FlowButton variant="quiet" onPress={() => void list.fetchNextPage()} isPending={list.isFetchingNextPage} pendingLabel={m.loadingMore}>
+                  {m.showMore}
+                </FlowButton>
+              </div>
+            ) : null}
           </div>
         </div>
       )}
-      {downloading ? <DownloadDialog isOpen onClose={() => setDownloading(false)} organisation={organisation} shown={rowsOf(shown)} picked={rowsOf(chosen)} /> : null}
+      {downloading ? (
+        <DownloadDialog
+          isOpen
+          onClose={() => setDownloading(false)}
+          organisation={organisation}
+          shownCount={shownTotal}
+          loadShown={async () => rowsOf((await everyoneMatching(session, listQuery)).map((member) => personOf(member, me)))}
+          picked={rowsOf(selected)}
+        />
+      ) : null}
     </ConsolePage>
   );
 }

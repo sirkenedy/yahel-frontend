@@ -87,6 +87,8 @@
       "success": "{palette.daylight.green-night}",
       "danger": "{palette.daylight.red-night}",
       "danger-on-ink": "{palette.daylight.red}",
+      "ink-fill": "{palette.daylight.mist-fill}",
+      "ink-fill-hover": "{palette.daylight.mist-fill-hover}",
       "warning": "{palette.daylight.amber-night}",
       "mark-pale": "{palette.daylight.indigo-pale}",
       "mark-left": "{palette.daylight.indigo}",

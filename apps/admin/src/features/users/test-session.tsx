@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@yahel/api-client';
-import type { MemberProfile, Page, Profile, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
+import type { MemberListQuery, MemberProfile, Page, Profile, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { LinkRouter } from '@yahel/ui';
 import type { ReactNode } from 'react';
@@ -47,13 +47,33 @@ export const units: WorkspaceUnit[] = [
   unit({ _id: 'ou-design', name: 'Design team', path: '/lagos/design', parentId: 'ou-lagos' }),
 ];
 
+const nameKey = (one: WorkspaceMember) => (one.person?.displayName ?? [one.person?.firstName, one.person?.lastName].filter(Boolean).join(' ')) || one.person?.email || '';
+
+/** The people a list query leaves, filtered, sorted and paged the way the server does it; units count the ones inside them. */
+export const answerList = (people: WorkspaceMember[], query: MemberListQuery = {}): Page<WorkspaceMember> => {
+  const paths = units.filter((one) => query.ouIds?.includes(one._id)).map((one) => one.path);
+  const pathOf = (one: WorkspaceMember) => one.ou?.path ?? one.ouPath ?? '/';
+  const search = query.search?.toLowerCase();
+  const found = people
+    .filter((one) => (query.status ? one.status === query.status : one.status !== 'removed'))
+    .filter((one) => !query.type || one.type === query.type)
+    .filter((one) => query.isTwoStepEnrolled === undefined || one.twoStep.enrolled === query.isTwoStepEnrolled)
+    .filter((one) => !search || nameKey(one).toLowerCase().startsWith(search) || (one.person?.email ?? '').toLowerCase().startsWith(search))
+    .filter((one) => !query.ouIds?.length || paths.some((path) => pathOf(one) === path || (query.includeSubUnits !== false && (path === '/' || pathOf(one).startsWith(`${path}/`)))));
+  if (query.sort === 'name') found.sort((a, b) => nameKey(a).localeCompare(nameKey(b)) * (query.order === 'DESC' ? -1 : 1));
+  const limit = query.limit ?? 100;
+  const page = query.page ?? 1;
+  const totalPages = Math.max(1, Math.ceil(found.length / limit));
+  return { items: found.slice((page - 1) * limit, page * limit), meta: { page, limit, total: found.length, totalPages, nextPage: page < totalPages ? page + 1 : null, previousPage: page > 1 ? page - 1 : null } };
+};
+
 /** A session whose API answers from `members`, as an owner signed in as `me`; and a wrapper with a query client and links that go nowhere. */
 export function testSession(members: WorkspaceMember[], overrides: Record<string, unknown> = {}) {
   let listed = members;
   const api = {
     tenants: {
       members: {
-        list: vi.fn(async () => pageOf(listed)),
+        list: vi.fn(async (query?: MemberListQuery) => answerList(listed, query)),
         get: vi.fn(async (id: string) => {
           const found = listed.find((one) => one._id === id);
           if (!found) throw new ApiError({ status: 404, code: 'RESOURCE_NOT_FOUND', message: 'gone' });
@@ -61,6 +81,9 @@ export function testSession(members: WorkspaceMember[], overrides: Record<string
         }),
         listRemoved: vi.fn(async () => pageOf([])),
         changeUnit: vi.fn(async (id: string) => listed.find((one) => one._id === id)),
+        bulkMove: vi.fn(async (ids: readonly string[]) => ({ succeeded: [...ids], failed: [] })),
+        bulkSuspend: vi.fn(async (ids: readonly string[]) => ({ succeeded: [...ids], failed: [] })),
+        bulkRemove: vi.fn(async (ids: readonly string[]) => ({ succeeded: [...ids], failed: [] })),
         ...overrides,
       },
       units: { list: vi.fn(async () => units) },

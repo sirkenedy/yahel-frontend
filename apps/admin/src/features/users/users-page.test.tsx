@@ -1,113 +1,253 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import { ApiError } from '@yahel/api-client';
 import userEvent from '@testing-library/user-event';
+import type { WorkspaceMember } from '@yahel/api-client';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { bulkMessages as b, personWords as w, usersMessages as m } from './messages';
-import { testSession, invited, member, owner, suspended } from './test-session';
+import { bulkMessages as b, downloadMessages as d, personWords as w, usersMessages as m } from './messages';
+import { notify } from '../../toast';
+import { saveFile } from './people-file';
+import type * as PeopleFile from './people-file';
+import type * as Toast from '../../toast';
+import { answerList, member, owner, testSession } from './test-session';
 import { UsersPage } from './users-page';
 import type { UsersSearch } from './users-page';
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('../../toast', async (original) => ({ ...(await original<typeof Toast>()), notify: vi.fn() }));
+vi.mock('./people-file', async (original) => ({ ...(await original<typeof PeopleFile>()), saveFile: vi.fn() }));
 
-const designer = member({ _id: 'm-5', globalIdentityId: 'g-5', ouPath: '/lagos/design' });
-const lagos = member({ _id: 'm-6', globalIdentityId: 'g-6', ouPath: '/lagos' });
+const ou = { root: { _id: 'ou-root', name: 'Northwind Studio', path: '/' }, guests: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, lagos: { _id: 'ou-lagos', name: 'Lagos office', path: '/lagos' }, design: { _id: 'ou-design', name: 'Design team', path: '/lagos/design' } };
+const personNamed = (name: string, email: string) => {
+  const [firstName = null, lastName = null] = name.split(' ');
+  return { displayName: name, firstName, lastName, email, photoUrl: null, accountType: 'managed' as const };
+};
+const hours = (count: number) => new Date(Date.now() - count * 3_600_000).toISOString();
 
-function Page({ session }: { session: ReturnType<typeof testSession>['session'] }) {
-  const [search, setSearch] = useState<UsersSearch>({ q: '', status: 'all', units: [], pick: 'one', sort: 'ascending' });
+// The boards' six people.
+const amara = { ...owner, role: 'ADMIN' as const, ou: ou.root, person: personNamed('Amara Okafor', 'amara@northwind.example'), twoStep: { enrolled: true, methods: ['passkey' as const], required: false } };
+const chidi = member({ _id: 'm-chidi', globalIdentityId: 'g-chidi', role: 'GUEST', type: 'guest', ou: ou.guests, person: personNamed('Chidi Eze', 'chidi.eze@partner.example'), lastSignInAt: hours(72) });
+const kofi = member({ _id: 'm-kofi', globalIdentityId: 'g-kofi', ou: ou.lagos, person: personNamed('Kofi Mensah', 'kofi@northwind.example'), twoStep: { enrolled: true, methods: ['totp'], required: false }, lastSignInAt: hours(24) });
+const ngozi = member({ _id: 'm-ngozi', globalIdentityId: 'g-ngozi', status: 'suspended', ou: ou.design, person: personNamed('Ngozi Adeyemi', 'ngozi@northwind.example') });
+const priya = member({ _id: 'm-priya', globalIdentityId: 'g-priya', status: 'invited', ou: ou.design, person: personNamed('Priya Nair', 'priya@northwind.example') });
+const tunde = member({ _id: 'm-tunde', globalIdentityId: 'g-tunde', status: 'invited', ou: ou.lagos, person: personNamed('Tunde Bakare', 'tunde@northwind.example') });
+const northwind = [amara, chidi, kofi, ngozi, priya, tunde];
+
+function Page({ session, start = {} }: { session: ReturnType<typeof testSession>['session']; start?: Partial<UsersSearch> }) {
+  const [search, setSearch] = useState<UsersSearch>({ q: '', status: 'all', units: [], pick: 'one', sort: 'ascending', ...start });
   return <UsersPage session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" search={search} onSearch={setSearch} />;
 }
 
 const bodyRows = () => within(screen.getByRole('table', { name: m.table })).getAllByRole('row').slice(1);
+const rowOf = (name: string) => bodyRows().find((row) => row.textContent?.includes(name));
+const chip = (name: RegExp) => screen.getByRole('radio', { name }).closest('label');
+const open = async (people: WorkspaceMember[] = northwind, overrides: Record<string, unknown> = {}) => {
+  const env = testSession(people, overrides);
+  render(<Page session={env.session} />, { wrapper: env.wrapper });
+  await screen.findByRole('table', { name: m.table });
+  await waitFor(() => expect(chip(/^All/)).toHaveTextContent(String(people.length)));
+  return env;
+};
 
 describe('UsersPage', () => {
-  it('lists everyone with unit, role, status and last sign-in, and counts each status', async () => {
-    const { session, wrapper } = testSession([invited, owner, suspended]);
-    render(<Page session={session} />, { wrapper });
-    await screen.findByRole('table', { name: m.table });
-    const rows = bodyRows();
-    expect(rows[0]).toHaveTextContent('Amara Okafor');
-    expect(rows[0]).toHaveTextContent('Northwind Studio');
-    expect(within(rows[0]!).getByRole('link', { name: /Amara Okafor/ })).toHaveAttribute('href', '/u/0/users/m-me');
-    expect(rows[1]).toHaveTextContent(w.status.invited);
-    expect(screen.getByText(m.count(3, 0, 'Northwind Studio'))).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Suspended/ }).closest('label')).toHaveTextContent('1');
-    expect(screen.getByText(m.scope.everyone('Northwind Studio'))).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: m.add })).toHaveAttribute('href', '/u/0/users/add');
+  it('lists real names, addresses, units, roles, status, 2-step and last sign-in, counted by the server', async () => {
+    await open();
+    expect(bodyRows()[0]).toHaveTextContent('Amara Okafor');
+    const kofiRow = rowOf('Kofi Mensah');
+    expect(kofiRow).toHaveTextContent('kofi@northwind.example');
+    expect(kofiRow).toHaveTextContent('Lagos office');
+    expect(kofiRow).toHaveTextContent(w.role.MEMBER);
+    expect(kofiRow).toHaveTextContent(w.twoStep.on);
+    expect(kofiRow).toHaveTextContent(w.yesterday);
+    expect(rowOf('Ngozi Adeyemi')).toHaveTextContent(w.status.suspended);
+    expect(rowOf('Ngozi Adeyemi')).toHaveTextContent(w.twoStep.off);
+    expect(rowOf('Chidi Eze')).toHaveTextContent(w.daysAgo(3));
+    expect(rowOf('Priya Nair')).toHaveTextContent(w.notYet);
+    expect(screen.getByText(m.count(5, 1, 'Northwind Studio'))).toBeInTheDocument();
+    expect(chip(/^Active/)).toHaveTextContent('3');
+    expect(chip(/^Invited/)).toHaveTextContent('2');
+    expect(chip(/^Suspended/)).toHaveTextContent('1');
+    expect(screen.getByText(m.shown(6))).toBeInTheDocument();
   });
 
-  it('narrows by status, and offers everyone again when a search finds no one', async () => {
-    const { session, wrapper } = testSession([invited, owner, suspended]);
-    render(<Page session={session} />, { wrapper });
-    await screen.findByRole('table');
-    await userEvent.click(screen.getByRole('radio', { name: /Invited/ }));
-    expect(bodyRows()).toHaveLength(1);
+  it('asks the server for each count in one small request each', async () => {
+    const { api } = await open();
+    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ status: 'invited', limit: 1 }));
+    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ type: 'guest', limit: 1 }));
+    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ sort: 'name', order: 'ASC', page: 1 }));
+  });
+
+  it('searches on the server once typing pauses, and offers everyone again when no one matches', async () => {
+    const { api } = await open();
     await userEvent.type(screen.getByRole('searchbox', { name: m.search }), 'zainab');
-    expect(screen.getByText(m.noMatchTitle('zainab'))).toBeInTheDocument();
+    expect(await screen.findByText(m.noMatchTitle('zainab'))).toBeInTheDocument();
+    expect(screen.getByText(m.noMatch)).toBeInTheDocument();
+    expect(screen.getByText(m.shownOf(0, 6))).toBeInTheDocument();
+    expect(chip(/^All/)).toHaveTextContent('6');
+    const searches = api.tenants.members.list.mock.calls.map(([query]) => query?.search).filter(Boolean);
+    expect(searches).toEqual(['zainab']);
     await userEvent.click(screen.getByRole('button', { name: m.showAll }));
-    expect(bodyRows()).toHaveLength(3);
+    await waitFor(() => expect(bodyRows()).toHaveLength(6));
   });
 
-  it('shows the people in a unit and the units inside it, then several units', async () => {
-    const { session, wrapper } = testSession([owner, designer, lagos]);
-    render(<Page session={session} />, { wrapper });
-    const tree = await screen.findByRole('radiogroup', { name: m.units.tree });
-    await userEvent.click(within(tree).getByRole('radio', { name: /Lagos office/ }));
-    expect(bodyRows()).toHaveLength(2);
-    expect(screen.getByRole('button', { name: `${m.scope.withInside('Lagos office')}, ${m.scope.stop}` })).toBeInTheDocument();
-    expect(screen.getByText(m.shownOf(2, 3))).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('radio', { name: m.units.several }));
-    await userEvent.click(within(screen.getByRole('group', { name: m.units.tree })).getByRole('checkbox', { name: /Guests/ }));
-    expect(screen.getByText(m.scope.several(2))).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: `Lagos office, ${m.scope.stop}` }));
-    expect(screen.getByText(m.noneInUnits)).toBeInTheDocument();
+  it('narrows by status on the server', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('radio', { name: /^Invited/ }));
+    await waitFor(() => expect(bodyRows()).toHaveLength(2));
+    expect(screen.getByText(m.shownOf(2, 6))).toBeInTheDocument();
   });
 
-  it('shows the organisation as the one unit when the server has none, and sorts by name', async () => {
-    const { session, wrapper, api } = testSession([owner, designer, lagos]);
-    api.tenants.units.list.mockResolvedValue([]);
-    render(<Page session={session} />, { wrapper });
-    expect(screen.queryByRole('radiogroup', { name: m.units.tree })).not.toBeInTheDocument();
-    await userEvent.click(await screen.findByRole('button', { name: m.units.show }));
+  it('shows a unit with the units inside it, counted, then several units', async () => {
+    const { api } = await open();
     const tree = screen.getByRole('radiogroup', { name: m.units.tree });
-    expect(within(tree).getAllByRole('radio')).toHaveLength(1);
-    expect(within(tree).getByRole('radio', { name: /Northwind Studio/ })).toHaveTextContent('3');
-    expect(bodyRows().every((row) => row.textContent?.includes('Northwind Studio'))).toBe(true);
+    await waitFor(() => expect(within(tree).getByRole('radio', { name: /Lagos office/ })).toHaveTextContent('4'));
+    expect(within(tree).getByRole('radio', { name: /Northwind Studio/ })).toHaveTextContent('6');
+    await userEvent.click(within(tree).getByRole('radio', { name: /Lagos office/ }));
+    await waitFor(() => expect(bodyRows()).toHaveLength(4));
+    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ ouIds: ['ou-lagos'], includeSubUnits: true, page: 1 }));
+    expect(screen.getByText(m.shownOf(4, 6))).toBeInTheDocument();
+    await waitFor(() => expect(chip(/^All/)).toHaveTextContent('4'));
+    expect(chip(/^Active/)).toHaveTextContent('1');
+    expect(screen.getByRole('button', { name: `${m.scope.withInside('Lagos office')}, ${m.scope.stop}` })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: m.units.several }));
+    const group = screen.getByRole('group', { name: m.units.tree });
+    await userEvent.click(within(group).getByRole('checkbox', { name: /Guests/ }));
+    expect(screen.getByText(m.scope.several(2))).toBeInTheDocument();
+    await waitFor(() => expect(bodyRows()).toHaveLength(5));
+    expect(screen.getByText(m.shownOf(5, 6))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: `Lagos office, ${m.scope.stop}` }));
+    await waitFor(() => expect(bodyRows()).toHaveLength(1));
+    expect(rowOf('Chidi Eze')).toBeDefined();
+  });
+
+  it('sorts by name on the server', async () => {
+    const { api } = await open();
     const name = screen.getByRole('columnheader', { name: m.columns.name });
     expect(name).toHaveAttribute('aria-sort', 'ascending');
-    expect(bodyRows()[0]).toHaveTextContent('Amara Okafor');
     await userEvent.click(within(name).getByRole('button', { name: m.columns.name }));
     expect(name).toHaveAttribute('aria-sort', 'descending');
-    expect(bodyRows()[0]).toHaveTextContent('Amara Okafor');
-    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Amara Okafor') }));
-    expect(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Move to unit' })).toBeDisabled();
+    await waitFor(() => expect(bodyRows()[0]).toHaveTextContent('Tunde Bakare'));
+    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ order: 'DESC' }));
   });
 
-  it('moves the selected people to a unit, and keeps suspend and delete off when yourself is selected', async () => {
-    const { session, wrapper, api } = testSession([owner, designer, lagos]);
-    render(<Page session={session} />, { wrapper });
-    await screen.findByRole('table');
-    await userEvent.click(screen.getByRole('checkbox', { name: m.selectAll }));
+  it('shows more people a page at a time', async () => {
+    const many = Array.from({ length: 60 }, (_, index) => member({ _id: `m-${index}`, globalIdentityId: `g-${index}`, person: personNamed(`Person ${String(index).padStart(2, '0')}`, `p${index}@northwind.example`) }));
+    await open(many);
+    expect(bodyRows()).toHaveLength(50);
+    await userEvent.click(screen.getByRole('button', { name: m.showMore }));
+    await waitFor(() => expect(bodyRows()).toHaveLength(60));
+    expect(screen.queryByRole('button', { name: m.showMore })).not.toBeInTheDocument();
+    expect(screen.getByText(m.shown(60))).toBeInTheDocument();
+  });
+
+  it('moves the selected people in one request, with Reset passwords off', async () => {
+    const { api } = await open();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
     const bar = screen.getByRole('toolbar', { name: b.label });
-    expect(bar).toHaveTextContent(b.count(3));
-    const del = within(bar).getByRole('button', { name: b.delete });
-    expect(del).toBeDisabled();
-    expect(del).toHaveAccessibleDescription(b.locked);
-    expect(within(bar).getByRole('button', { name: b.suspend })).toHaveAccessibleDescription(b.locked);
+    expect(bar).toHaveTextContent(b.count(2));
+    expect(within(bar).getByRole('button', { name: b.resetPasswords })).toBeDisabled();
+    expect(within(bar).getByRole('button', { name: b.resetPasswords })).toHaveAccessibleDescription(b.resetLater);
     await userEvent.click(within(bar).getByRole('button', { name: b.move }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
-    expect(api.tenants.members.changeUnit).toHaveBeenCalledTimes(3);
-    expect(api.tenants.members.changeUnit).toHaveBeenCalledWith('m-6', 'ou-design');
+    expect(api.tenants.members.bulkMove).toHaveBeenCalledTimes(1);
+    expect(api.tenants.members.bulkMove).toHaveBeenCalledWith(['m-kofi', 'm-tunde'], 'ou-design');
   });
 
-  it('suspends the selected people after asking', async () => {
-    const suspend = vi.fn(async () => ({}));
-    const { session, wrapper } = testSession([owner, designer, lagos], { suspend });
-    render(<Page session={session} />, { wrapper });
-    await screen.findByRole('table');
-    await userEvent.click(screen.getAllByRole('checkbox', { name: m.select(w.unnamed) })[0]!);
+  it('keeps suspend and delete off with yourself selected', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Amara Okafor') }));
+    const bar = screen.getByRole('toolbar', { name: b.label });
+    expect(within(bar).getByRole('button', { name: b.delete })).toBeDisabled();
+    expect(within(bar).getByRole('button', { name: b.suspend })).toHaveAccessibleDescription(b.locked);
+  });
+
+  it('suspends after asking, and names each person the server refused with why', async () => {
+    const bulkSuspend = vi.fn(async () => ({ succeeded: ['m-kofi'], failed: [{ memberId: 'm-tunde', code: 'VALIDATION_ERROR' }] }));
+    await open(northwind, { bulkSuspend });
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
     await userEvent.click(screen.getByRole('button', { name: b.suspend }));
-    const dialog = screen.getByRole('alertdialog', { name: b.suspendTitle(1) });
+    const dialog = screen.getByRole('alertdialog', { name: b.suspendTitle(2) });
     await userEvent.click(within(dialog).getByRole('button', { name: b.suspend }));
-    expect(suspend).toHaveBeenCalledTimes(1);
+    expect(bulkSuspend).toHaveBeenCalledWith(['m-kofi', 'm-tunde']);
+    const notice = await screen.findByRole('alert');
+    expect(notice).toHaveTextContent(b.partly(1, 2));
+    expect(notice).toHaveTextContent(b.failedFor('Tunde Bakare', b.why.notActive));
+    await userEvent.click(within(notice).getByRole('button', { name: b.dismiss }));
+    expect(screen.queryByText(b.partly(1, 2))).not.toBeInTheDocument();
+  });
+
+  it('deletes after asking, and explains the last administrator, the owner and unknown refusals', async () => {
+    const bulkRemove = vi.fn(async () => ({
+      succeeded: [],
+      failed: [
+        { memberId: 'm-kofi', code: 'LAST_SUPER_ADMIN' },
+        { memberId: 'm-tunde', code: 'MEMBER_OWNER_PROTECTED' },
+        { memberId: 'm-priya', code: 'SOMETHING_NEW' },
+      ],
+    }));
+    await open(northwind, { bulkRemove });
+    for (const name of ['Kofi Mensah', 'Tunde Bakare', 'Priya Nair']) await userEvent.click(screen.getByRole('checkbox', { name: m.select(name) }));
+    await userEvent.click(screen.getByRole('button', { name: b.delete }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: b.deleteTitle(3) })).getByRole('button', { name: b.delete }));
+    const notice = await screen.findByRole('alert');
+    expect(notice).toHaveTextContent(b.failedFor('Kofi Mensah', b.why.LAST_SUPER_ADMIN));
+    expect(notice).toHaveTextContent(b.failedFor('Tunde Bakare', b.why.MEMBER_OWNER_PROTECTED));
+    expect(notice).toHaveTextContent(b.failedFor('Priya Nair', b.why.other));
+  });
+
+  it('downloads everyone shown as CSV; every field and Sheets stay off', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('button', { name: m.download }));
+    const dialog = screen.getByRole('dialog', { name: d.title });
+    expect(within(dialog).getByText(d.shownDetail(6))).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: new RegExp(d.everyField) })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: d.download })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole('radio', { name: d.csv }));
+    await userEvent.click(within(dialog).getByRole('button', { name: d.download }));
+    await waitFor(() => expect(saveFile).toHaveBeenCalledTimes(1));
+    const [name, file] = vi.mocked(saveFile).mock.calls[0]!;
+    expect(name).toBe(`${d.fileName('Northwind Studio')}.csv`);
+    expect(file.text.trim().split('\r\n')).toHaveLength(7);
+    expect(file.text).toContain('Kofi Mensah,kofi@northwind.example,Lagos office,User,Active,On,');
+  });
+  it('says why a whole bulk action was refused, and clears an earlier report once everyone is changed', async () => {
+    const bulkSuspend = vi.fn().mockResolvedValueOnce({ succeeded: ['m-kofi'], failed: [{ memberId: 'm-tunde', code: 'VALIDATION_ERROR' }] }).mockResolvedValueOnce({ succeeded: ['m-kofi'], failed: [] });
+    const bulkMove = vi.fn(async () => {
+      throw new ApiError({ status: 422, code: 'VALIDATION_ERROR', message: 'Target OU not found in this tenant' });
+    });
+    await open(northwind, { bulkSuspend, bulkMove });
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
+    await userEvent.click(screen.getByRole('button', { name: b.suspend }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: b.suspend }));
+    expect(await screen.findByText(b.partly(1, 2))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('button', { name: b.move }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith(b.refused.unitGone, 'danger'));
+    await userEvent.click(screen.getByRole('button', { name: b.suspend }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: b.suspend }));
+    await waitFor(() => expect(screen.queryByText(b.partly(1, 2))).not.toBeInTheDocument());
+  });
+
+  it('says when more people or the counts could not be loaded, and tries the next page again', async () => {
+    const many = Array.from({ length: 60 }, (_, index) => member({ _id: `m-${index}`, globalIdentityId: `g-${index}`, person: personNamed(`Person ${String(index).padStart(2, '0')}`, `p${index}@northwind.example`) }));
+    let failPage = true;
+    const list = vi.fn(async (query: Parameters<typeof answerList>[1] = {}) => {
+      if (query.page === 2 && failPage) throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'offline' });
+      if (query.status === 'suspended') throw new ApiError({ status: 500, code: 'INTERNAL', message: 'down' });
+      return answerList(many, query);
+    });
+    const env = testSession(many, { list });
+    render(<Page session={env.session} />, { wrapper: env.wrapper });
+    await screen.findByRole('table', { name: m.table });
+    expect(await screen.findByText(m.countsFailed)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: m.showMore }));
+    expect(await screen.findByText(m.moreFailed)).toBeInTheDocument();
+    failPage = false;
+    await userEvent.click(screen.getByRole('button', { name: m.tryAgain }));
+    await waitFor(() => expect(bodyRows()).toHaveLength(60));
   });
 });
