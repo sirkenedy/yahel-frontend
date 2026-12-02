@@ -27,6 +27,23 @@ const imageAddress = (url: string | null | undefined) => {
   }
 };
 
+/** How many colours a person's face can take in the Admin console (`console.css`, `.ws-flow-avatar[data-tone]`). */
+const FACE_TONES = 4;
+
+/**
+ * Which of the console's face colours a person takes: 0 to 3, the same for the same key on every screen and device.
+ * The boards give each person a colour of their own; with no colour stored for anyone, it is worked out from a stable
+ * id (FNV-1a 32-bit, then the remainder), so it never changes with a rename.
+ */
+export function faceTone(key: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < key.length; i += 1) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0) % FACE_TONES;
+}
+
 export interface AccountFaceProps {
   name: string;
   email: string;
@@ -37,15 +54,20 @@ export interface AccountFaceProps {
   size?: 'small' | 'regular' | 'medium' | 'large';
   /** A green dot for an account that is signed in; a dimmed face for one that is not. */
   presence?: 'signed-in' | 'signed-out';
+  /**
+   * The Admin console's: a stable id (a member's) that picks this person's own face colour, as the console's boards
+   * draw a list of people. Without it the face takes the accent, as everywhere else.
+   */
+  toneKey?: string;
 }
 
 /** An account's picture, or its initials: a person's in a circle, an organisation's domain letter in a rounded square. */
-export function AccountFace({ name, email, kind = 'person', initials, avatarUrl, size = 'regular', presence }: AccountFaceProps) {
+export function AccountFace({ name, email, kind = 'person', initials, avatarUrl, size = 'regular', presence, toneKey }: AccountFaceProps) {
   const image = imageAddress(avatarUrl);
   const letters = kind === 'person' && initials?.trim() ? initials.trim().slice(0, 2).toUpperCase() : initialsFor(kind, name, email);
   return (
     <span className={`ws-flow-face${presence === 'signed-out' ? ' ws-flow-face--away' : ''}`} aria-hidden="true">
-      <span className={`ws-flow-avatar ws-flow-avatar--${kind}${size === 'regular' ? '' : ` ws-flow-avatar--${size}`}`} translate="no">
+      <span className={`ws-flow-avatar ws-flow-avatar--${kind}${size === 'regular' ? '' : ` ws-flow-avatar--${size}`}`} data-tone={toneKey && kind === 'person' ? faceTone(toneKey) : undefined} translate="no">
         {image ? <img className="ws-flow-avatar__image" src={image} alt="" referrerPolicy="no-referrer" /> : letters}
       </span>
       {presence === 'signed-in' ? <span className="ws-flow-face__presence" /> : null}

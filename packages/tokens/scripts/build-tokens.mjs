@@ -86,6 +86,8 @@ const vars = (tokens, indent = '  ') =>
     .join('\n');
 
 const rem = (px) => `${px / 16}rem`;
+// A role's line height is a px value, or "normal": the font's own, as the Admin console's boards set single-line text.
+const lineOf = (line) => (line === 'normal' ? 'normal' : rem(line));
 const { roles } = load('type.json');
 // The Admin console's own sizes and type roles (`console-*`) go to console-tokens.css, which only the console loads,
 // so the sign-in flows and the app don't carry them.
@@ -95,7 +97,7 @@ const [sharedRoles, consoleRoles] = split(roles);
 const [sharedScale, consoleScale] = split(flatten(load('scale.json')));
 const typeVars = (sizeClass, indent = '  ', set = sharedRoles) =>
   Object.entries(set)
-    .map(([role, r]) => `${indent}--ws-type-${role}-size: ${rem(r[sizeClass][0])};\n${indent}--ws-type-${role}-line: ${rem(r[sizeClass][1])};`)
+    .map(([role, r]) => `${indent}--ws-type-${role}-size: ${rem(r[sizeClass][0])};\n${indent}--ws-type-${role}-line: ${lineOf(r[sizeClass][1])};`)
     .join('\n');
 const typeStatics = (set = sharedRoles) =>
   Object.entries(set)

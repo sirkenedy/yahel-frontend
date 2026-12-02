@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, dashboardOf, domains, groups, kofiAlias, northwind, people, units, workspaceOf } from './admin-console-fixtures';
+import { amara, dashboardOf, deletedPeople, domains, groups, kofiAlias, northwind, people, units, workspaceOf } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import type { MockApi } from './api';
 
@@ -119,7 +119,7 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   const slot = api.signInAs(amara.email);
 
   // A copy, so what a test changes stays in that test.
-  const members: WorkspaceMemberDetails[] = structuredClone(options.members ?? Object.values(people));
+  const members: WorkspaceMemberDetails[] = structuredClone(options.members ?? [...Object.values(people), ...Object.values(deletedPeople)]);
   const aliases = new Map<string, MemberAlias[]>(Object.entries(structuredClone(options.aliases ?? { [people.kofi._id]: [kofiAlias] })));
   const resets = new Map<string, string>();
   let made = 0;

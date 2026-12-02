@@ -44,7 +44,7 @@ const SEARCH_PAUSE = 300;
 
 /** A person's face: their picture or initials when Admin knows them, otherwise a plain outline. */
 export function PersonFace({ person, size = 'small' }: { person: Person; size?: 'small' | 'large' }) {
-  if (person.name && person.email) return <AccountFace name={person.name} email={person.email} initials={person.initials} avatarUrl={person.photo} size={size} />;
+  if (person.name && person.email) return <AccountFace name={person.name} email={person.email} initials={person.initials} avatarUrl={person.photo} size={size} toneKey={person.member._id} />;
   return (
     <span className={`ws-flow-avatar ws-flow-avatar--outline${size === 'small' ? ' ws-flow-avatar--small' : ''}`} aria-hidden="true">
       <FlowIcon name="person" />

@@ -93,7 +93,7 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
       const isOpen = !closed.has(unit.id);
       const isPicked = selected.includes(unit.id);
       return [
-        <div key={unit.id} className="ws-console-tree__row" style={{ paddingInlineStart: `calc(var(--ws-space-16) * ${depth})` }}>
+        <div key={unit.id} className="ws-console-tree__row" style={{ paddingInlineStart: `calc((var(--ws-space-16) + var(--ws-space-2)) * ${depth})` }}>
           {inside.length ? (
             <Button
               className="ws-console-tree__toggle"
@@ -115,7 +115,7 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
             <span className="ws-console-tree__mark" aria-hidden="true">
               <FlowIcon name="check" />
             </span>
-            <span className="ws-console-tree__name">{unit.name}</span>
+            <span className="ws-console-tree__name" title={unit.name}>{unit.name}</span>
             {note?.(unit)}
             {unit.locked ? (
               <span className="ws-console-tree__lock" title={unit.locked}>
@@ -273,9 +273,11 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
       <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled}>
         {icon ? <FlowIcon name={icon} /> : null}
         {label}
-        <span className="ws-console-menu__chevron">
-          <FlowIcon name="chevron-down" />
-        </span>
+        {look === 'bulk' ? null : (
+          <span className="ws-console-menu__chevron">
+            <FlowIcon name="chevron-down" />
+          </span>
+        )}
       </Button>
       {open && sheet ? <div className="ws-console-menu-scrim" aria-hidden="true" /> : null}
       <Popover className="ws-console-menu" placement="bottom end" data-wide={wide || undefined} data-sheet={sheet || undefined}>
