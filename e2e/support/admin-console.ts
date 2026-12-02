@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import type { MemberListQuery, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
+import type { AdminDashboard, BillingSummary, MemberListQuery, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
 import { amara, dashboardOf, domains, groups, northwind, people, units, workspaceOf } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import type { MockApi } from './api';
@@ -12,6 +12,12 @@ export interface AdminConsoleOptions {
   members?: WorkspaceMemberDetails[];
   domains?: WorkspaceDomain[];
   units?: WorkspaceUnit[];
+  /** Changes to the workspace's billing, in `GET /admin/tenants/me` and the dashboard alike. A trial with 12 days left by default. */
+  billing?: Partial<BillingSummary>;
+  /** Home's setup steps in place of those worked out from the people and domains; the counts follow them. */
+  setup?: AdminDashboard['setup']['items'];
+  /** Admin paths (`/v1/admin/dashboard`, say) the backend refuses with 402 `SUBSCRIPTION_REQUIRED`, as before a trial starts. */
+  subscriptionRequired?: string[];
 }
 
 export interface AdminConsoleMock {
@@ -110,8 +116,21 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     api.calls.push({ method: request.method(), path, body: null, authorization, client: 'web' });
     if (!authorization?.startsWith('Bearer ')) return fail(route, 401, 'SESSION_EXPIRED');
 
-    if (path === '/v1/admin/tenants/me') return ok(route, workspaceOf(members, domainList));
-    if (path === '/v1/admin/dashboard') return ok(route, dashboardOf(members, domainList));
+    if (options.subscriptionRequired?.includes(path)) return fail(route, 402, 'SUBSCRIPTION_REQUIRED');
+    if (path === '/v1/admin/tenants/me') {
+      const workspace = workspaceOf(members, domainList);
+      return ok(route, { ...workspace, billing: { ...workspace.billing, ...options.billing } });
+    }
+    if (path === '/v1/admin/dashboard') {
+      const dashboard = dashboardOf(members, domainList);
+      const items = options.setup ?? dashboard.setup.items;
+      const available = items.filter((item) => item.available);
+      return ok(route, {
+        ...dashboard,
+        billing: { ...dashboard.billing, ...options.billing },
+        setup: { items, available: available.length, done: available.filter((item) => item.done).length },
+      });
+    }
     if (path === '/v1/admin/domains') return ok(route, domainList);
     if (path === '/v1/admin/organizational-units') return ok(route, unitList);
     if (path === '/v1/admin/groups') return ok(route, groups, { page: 1, limit: MAX_LIMIT, total: groups.length, totalPages: 1, nextPage: null, previousPage: null });

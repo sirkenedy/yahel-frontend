@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { dismissToast, useToast } from '../../toast';
 import type { ConsoleWorkspace } from './access';
+import type { ConsoleTrial } from './billing';
 import { consoleMessages as m, menuMessages } from './messages';
 import { navIdOf, navItems, navPages, pageTitleOf } from './nav-tree';
 import { useAccountMenu } from './use-account-menu';
@@ -25,8 +26,8 @@ export interface ConsoleFrameProps {
   session: Session;
   accountsApp: AccountsApp;
   links: ConsoleLinks;
-  /** The free trial, once the server can say how long is left; until then Upgrade is not shown. */
-  trial?: { daysLeft: number; href: string } | null;
+  /** The free trial, once the server reports one; without it Upgrade is not shown. */
+  trial?: ConsoleTrial | null;
   workspace: ConsoleWorkspace;
   slot: string;
   children: ReactNode;
@@ -77,42 +78,7 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
     [session, queryClient, router],
   );
 
-  // Each footer item is drawn as designed; one whose address is not configured shows as plain text, not a link.
-  const legalLink = (href: string | null, label: string) => (href ? <a href={href}>{label}</a> : <span>{label}</span>);
-  const footer = (
-    <ConsoleNavFooter hideLabel={m.footHide} showLabel={m.footShow}>
-      {trial ? (
-        <a className="ws-console-nav__upgrade" href={trial.href}>
-          <FlowIcon name="crown" />
-          <span className="ws-console-nav__label">
-            {m.upgrade}
-            <small>{m.trialLeft(trial.daysLeft)}</small>
-          </span>
-          <FlowIcon name="forward" />
-        </a>
-      ) : null}
-      {links.feedbackUrl ? (
-        <a className="ws-console-nav__item" href={links.feedbackUrl}>
-          <FlowIcon name="chat" />
-          <span className="ws-console-nav__label">{m.feedback}</span>
-        </a>
-      ) : (
-        <span className="ws-console-nav__item" aria-disabled="true">
-          <FlowIcon name="chat" />
-          <span className="ws-console-nav__label">{m.feedback}</span>
-        </span>
-      )}
-      <p className="ws-console-nav__legal">
-        {m.copyright(new Date().getFullYear())}
-        <br />
-        {legalLink(links.termsUrl, m.terms)}
-        {' · '}
-        {legalLink(links.billingTermsUrl, m.billingTerms)}
-        {' · '}
-        {legalLink(links.privacyUrl, m.privacy)}
-      </p>
-    </ConsoleNavFooter>
-  );
+  const footer = <ConsoleMenuFooter links={links} trial={trial} />;
 
   return (
     <ConsoleShell
@@ -146,6 +112,46 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
     >
       {children}
     </ConsoleShell>
+  );
+}
+
+/** The menu's footer: Upgrade while there is a trial, Send feedback and the legal links, each drawn as designed. */
+export function ConsoleMenuFooter({ links, trial }: { links: Pick<ConsoleLinks, 'feedbackUrl' | 'privacyUrl' | 'termsUrl' | 'billingTermsUrl'>; trial: ConsoleTrial | null }) {
+  // One whose address is not configured shows as plain text, not a link.
+  const legalLink = (href: string | null, label: string) => (href ? <a href={href}>{label}</a> : <span>{label}</span>);
+  return (
+    <ConsoleNavFooter hideLabel={m.footHide} showLabel={m.footShow}>
+      {trial ? (
+        <a className="ws-console-nav__upgrade" href={trial.href}>
+          <FlowIcon name="crown" />
+          <span className="ws-console-nav__label">
+            {m.upgrade}
+            <small>{trial.ended ? m.trialEnded : m.trialLeft(trial.daysLeft)}</small>
+          </span>
+          <FlowIcon name="forward" />
+        </a>
+      ) : null}
+      {links.feedbackUrl ? (
+        <a className="ws-console-nav__item" href={links.feedbackUrl}>
+          <FlowIcon name="chat" />
+          <span className="ws-console-nav__label">{m.feedback}</span>
+        </a>
+      ) : (
+        <span className="ws-console-nav__item" aria-disabled="true">
+          <FlowIcon name="chat" />
+          <span className="ws-console-nav__label">{m.feedback}</span>
+        </span>
+      )}
+      <p className="ws-console-nav__legal">
+        {m.copyright(new Date().getFullYear())}
+        <br />
+        {legalLink(links.termsUrl, m.terms)}
+        {' · '}
+        {legalLink(links.billingTermsUrl, m.billingTerms)}
+        {' · '}
+        {legalLink(links.privacyUrl, m.privacy)}
+      </p>
+    </ConsoleNavFooter>
   );
 }
 
