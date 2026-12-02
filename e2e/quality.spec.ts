@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
 import { accountsScreens, settled } from './support/accounts-screens';
+import { adminConsoleScreens } from './support/admin-console-screens';
 import { mockApi, signIn } from './support/api';
 import { createWorkspaceTo } from './support/business';
 
@@ -42,6 +43,7 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   ...accountsScreens,
+  ...adminConsoleScreens,
 ];
 
 for (const screen of screens) {

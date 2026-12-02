@@ -1,0 +1,191 @@
+import type { AdminDashboard, MemberProfile, MemberRole, MemberStatus, Schemas, Workspace, WorkspaceDomain, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
+
+/**
+ * The Admin console's example organisation, as the design boards draw it (`design-system/admin-console/`,
+ * the prototype's seed users, units and groups): Northwind Studio at northwind.example, run by Amara, with six
+ * people. Plain data in the backend's shapes, so browser tests, design-QA captures and later slices share one cast.
+ */
+
+const day = 86_400_000;
+const daysAgo = (days: number, at = '09:41') => `${new Date(Date.now() - days * day).toISOString().slice(0, 10)}T${at}:00.000Z`;
+
+export const northwind = {
+  tenantId: '64f000000000000000000200',
+  name: 'Northwind Studio',
+  slug: 'northwind-studio',
+  domain: 'northwind.example',
+  /** A second domain, added and still to be verified. */
+  otherDomain: 'northwindstudio.com',
+} as const;
+
+/** The administrator the console is opened as: Amara Okafor, who made the workspace. Her account is the accounts mock's `profile`. */
+export const amara = { email: `amara@${northwind.domain}`, displayName: 'Amara Okafor', firstName: 'Amara', globalId: '64f000000000000000000001' } as const;
+
+const unit = (fields: Pick<WorkspaceUnit, '_id' | 'name' | 'path' | 'parentId'> & Partial<WorkspaceUnit>): WorkspaceUnit => ({ tenantId: northwind.tenantId, isGuest: false, memberCount: 0, ...fields });
+
+/** The units the Users board shows: the organisation, its locked Guests unit, Lagos office and the Design team inside it. */
+export const units = {
+  root: unit({ _id: '64f000000000000000000300', name: northwind.name, path: '/', parentId: null }),
+  guests: unit({ _id: '64f000000000000000000301', name: 'Guests', path: '/guests', parentId: '64f000000000000000000300', isGuest: true }),
+  lagos: unit({ _id: '64f000000000000000000302', name: 'Lagos office', path: '/lagos', parentId: '64f000000000000000000300' }),
+  design: unit({ _id: '64f000000000000000000303', name: 'Design team', path: '/lagos/design', parentId: '64f000000000000000000302' }),
+} as const;
+
+const blankProfile = (): MemberProfile => ({
+  contact: { email: null, phone: null, address: { line1: null, line2: null, city: null, region: null, postalCode: null, country: null } },
+  employee: { employeeId: null, jobTitle: null, type: null, manager: null, department: null, costCenter: null, location: { buildingId: null, floorName: null, floorSection: null } },
+});
+
+interface Cast {
+  _id: string;
+  globalIdentityId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: MemberRole;
+  status: MemberStatus;
+  unit: WorkspaceUnit;
+  guest?: boolean;
+  twoStep?: ('totp' | 'passkey')[];
+  lastSignInAt?: string | null;
+  createdAt: string;
+  inviteSentTo?: string;
+  jobTitle?: string;
+  department?: string;
+  phone?: string;
+}
+
+const memberOf = (cast: Cast): WorkspaceMemberDetails => {
+  const profile = blankProfile();
+  profile.contact.phone = cast.phone ?? null;
+  profile.employee.jobTitle = cast.jobTitle ?? null;
+  profile.employee.department = cast.department ?? null;
+  return {
+    _id: cast._id,
+    globalIdentityId: cast.globalIdentityId,
+    tenantId: northwind.tenantId,
+    role: cast.role,
+    type: cast.guest ? 'guest' : 'internal',
+    status: cast.status,
+    ouPath: cast.unit.path,
+    ou: { _id: cast.unit._id, name: cast.unit.name, path: cast.unit.path },
+    person: { displayName: `${cast.firstName} ${cast.lastName}`, firstName: cast.firstName, lastName: cast.lastName, email: cast.email, photoUrl: null, accountType: cast.guest ? 'personal' : cast.role === 'OWNER' ? 'business' : 'managed' },
+    profile,
+    // The organisation owns the methods of its own accounts only; a guest's are not its to read.
+    twoStep: { enrolled: Boolean(cast.twoStep?.length), methods: cast.guest ? null : (cast.twoStep ?? []), required: false },
+    lastSignInAt: cast.lastSignInAt ?? null,
+    inviteSentTo: cast.inviteSentTo ?? null,
+    inviteExpiresAt: cast.status === 'invited' ? daysAgo(-5) : null,
+    invitedBy: cast.status === 'invited' ? amara.globalId : null,
+    joinedAt: cast.status === 'invited' ? null : cast.createdAt,
+    suspendedAt: cast.status === 'suspended' ? daysAgo(1) : null,
+    createdAt: cast.createdAt,
+    updatedAt: cast.createdAt,
+    security: { requirePasswordChange: cast.status === 'invited', passwordChangedAt: cast.status === 'invited' ? null : cast.createdAt },
+  };
+};
+
+/** The six people on the Users board, by first name, with the statuses and units drawn there. */
+export const people = {
+  amara: memberOf({ _id: '64f000000000000000000501', globalIdentityId: amara.globalId, firstName: 'Amara', lastName: 'Okafor', email: amara.email, role: 'OWNER', status: 'active', unit: units.root, twoStep: ['passkey'], lastSignInAt: daysAgo(0), createdAt: daysAgo(3), jobTitle: 'Founder', department: 'Management', phone: '+234 803 555 0142' }),
+  tunde: memberOf({ _id: '64f000000000000000000502', globalIdentityId: '64f000000000000000000602', firstName: 'Tunde', lastName: 'Bakare', email: `tunde@${northwind.domain}`, role: 'MEMBER', status: 'invited', unit: units.lagos, createdAt: daysAgo(3, '10:02'), inviteSentTo: 'tunde.bakare@mail.example' }),
+  priya: memberOf({ _id: '64f000000000000000000503', globalIdentityId: '64f000000000000000000603', firstName: 'Priya', lastName: 'Nair', email: `priya@${northwind.domain}`, role: 'MEMBER', status: 'invited', unit: units.design, createdAt: daysAgo(3, '10:04'), inviteSentTo: 'priya.nair@mail.example' }),
+  kofi: memberOf({ _id: '64f000000000000000000504', globalIdentityId: '64f000000000000000000002', firstName: 'Kofi', lastName: 'Mensah', email: `kofi@${northwind.domain}`, role: 'MEMBER', status: 'active', unit: units.lagos, twoStep: ['passkey', 'totp'], lastSignInAt: daysAgo(1, '08:12'), createdAt: daysAgo(2), jobTitle: 'Operations lead', department: 'Operations', phone: '+234 802 555 0187' }),
+  ngozi: memberOf({ _id: '64f000000000000000000505', globalIdentityId: '64f000000000000000000605', firstName: 'Ngozi', lastName: 'Adeyemi', email: `ngozi@${northwind.domain}`, role: 'MEMBER', status: 'suspended', unit: units.design, lastSignInAt: daysAgo(5, '16:20'), createdAt: daysAgo(2, '11:15'), jobTitle: 'Product designer', department: 'Design' }),
+  chidi: memberOf({ _id: '64f000000000000000000506', globalIdentityId: '64f000000000000000000606', firstName: 'Chidi', lastName: 'Eze', email: 'chidi.eze@partner.example', role: 'GUEST', status: 'active', unit: units.guests, guest: true, lastSignInAt: daysAgo(3, '14:05'), createdAt: daysAgo(3, '13:30') }),
+} as const;
+
+/** The workspace's domains: the primary one verified, and a second waiting for its TXT record. */
+export const domains: WorkspaceDomain[] = [
+  { _id: '64f000000000000000000401', domain: northwind.domain, method: 'TXT', status: 'verified', isPrimary: true, mxConfigured: false, verifiedAt: daysAgo(2), lastCheckedAt: daysAgo(2) },
+  { _id: '64f000000000000000000402', domain: northwind.otherDomain, method: 'TXT', status: 'pending', isPrimary: false, mxConfigured: false, verificationToken: 'yahel-verify=7f3k2q9xw4', verifiedAt: null, lastCheckedAt: null },
+];
+
+type Group = Schemas['GroupResponseDto'];
+const group = (id: string, name: string, localPart: string, description: string): Group => ({
+  _id: id,
+  name,
+  description,
+  email: `${localPart}@${northwind.domain}`,
+  emailLocalPart: localPart,
+  emailDomain: northwind.domain,
+  accessType: 'team',
+  accessSettings: {},
+  joinPolicy: 'invited_only',
+  allowExternalMembers: false,
+  allowUserInviteExternal: false,
+  labels: ['mailing'],
+  createdBy: amara.globalId,
+  tenantId: northwind.tenantId,
+});
+
+/** The groups the person page's Groups panel offers. */
+export const groups: Group[] = [
+  group('64f000000000000000000701', 'Everyone', 'everyone', 'Everyone at Northwind Studio'),
+  group('64f000000000000000000702', 'Lagos office', 'lagos', 'People who work from the Lagos office'),
+  group('64f000000000000000000703', 'Design', 'design', 'The design team'),
+  group('64f000000000000000000704', 'Support', 'support', 'Answers customers'),
+  group('64f000000000000000000705', 'Finance', 'finance', 'Invoices and payments'),
+];
+
+/** A trial of the Business plan with 10 seats, 12 days left. */
+export const billing = (seatsUsed: number): Workspace['billing'] => ({
+  id: '64f000000000000000000801',
+  plan: 'business',
+  status: 'trialing',
+  seats: { limit: 10, used: seatsUsed },
+  trial: { startedAt: daysAgo(2), endsAt: daysAgo(-12), daysLeft: 12, ended: false, convertedAt: null },
+});
+
+export const settings: Workspace['settings'] = {
+  signIn: { mfaRequired: false, enforceSSO: false, allowedAuthMethods: ['password', 'passkey'], session: { ttlHours: 336 } },
+  passwords: { temporary: { ttlDays: 7 } },
+  members: { defaultRole: 'MEMBER', guests: { allowed: true }, emails: { blockPersonal: false, allowedDomains: [] } },
+};
+
+/** Who holds a seat, as the backend counts them: internal members who are active, invited or suspended. */
+export const seatHolders = (members: readonly WorkspaceMemberDetails[]) => members.filter((one) => one.type === 'internal' && one.status !== 'removed');
+
+/** `GET /admin/tenants/me` for the workspace as it stands. */
+export const workspaceOf = (members: readonly WorkspaceMemberDetails[], domainList: readonly WorkspaceDomain[]): Workspace => ({
+  _id: northwind.tenantId,
+  slug: northwind.slug,
+  displayName: northwind.name,
+  status: 'active',
+  primaryDomainId: domainList.find((one) => one.isPrimary)?._id ?? null,
+  logoUrl: null,
+  settings,
+  billing: billing(seatHolders(members).length),
+});
+
+/** `GET /admin/dashboard`, worked out from the people and domains the way the backend does. */
+export const dashboardOf = (members: readonly WorkspaceMemberDetails[], domainList: readonly WorkspaceDomain[]): AdminDashboard => {
+  const internal = members.filter((one) => one.type === 'internal');
+  const active = internal.filter((one) => one.status === 'active');
+  const primary = domainList.find((one) => one.isPrimary) ?? null;
+  const items: AdminDashboard['setup']['items'] = [
+    { id: 'account', available: true, done: true },
+    { id: 'verify_domain', available: true, done: primary?.status === 'verified' },
+    { id: 'add_team', available: true, done: seatHolders(members).length > 1 },
+    { id: 'switch_on_mail', available: false, done: false },
+    { id: 'protect_mail', available: false, done: false },
+  ];
+  const available = items.filter((item) => item.available);
+  return {
+    billing: billing(seatHolders(members).length),
+    people: {
+      active: active.length,
+      invited: internal.filter((one) => one.status === 'invited').length,
+      suspended: internal.filter((one) => one.status === 'suspended').length,
+      guests: members.filter((one) => one.type === 'guest' && one.status !== 'removed').length,
+      total: seatHolders(members).length,
+      faces: [...active]
+        .sort((a, b) => (b.lastSignInAt ?? '').localeCompare(a.lastSignInAt ?? ''))
+        .slice(0, 4)
+        .map((one) => ({ memberId: one._id, displayName: one.person?.displayName ?? null, photoUrl: one.person?.photoUrl ?? null })),
+    },
+    primaryDomain: primary ? { _id: primary._id, domain: primary.domain, ownership: primary.status, mail: 'unavailable', protection: 'unavailable' } : null,
+    setup: { items, available: available.length, done: available.filter((item) => item.done).length },
+    twoStep: { total: active.length, enrolled: active.filter((one) => one.twoStep.enrolled).length, required: active.filter((one) => one.twoStep.required).length, requiredNotEnrolled: active.filter((one) => one.twoStep.required && !one.twoStep.enrolled).length },
+  };
+};
