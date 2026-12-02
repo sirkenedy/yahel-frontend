@@ -242,3 +242,12 @@ The reasons are in `docs/decisions.md` F-80 to F-84.
 - **After the passkey**, "Admin is protected." with "Continue to Admin", with the drawn toast.
 - **Not offered in a release build** until the backend can say who administers a workspace and save a passkey: a new administrator then signs in through sign-in.
 
+
+### Admin console Users list: brought to the boards (2026-12-02)
+
+Measured against the Users boards (`design-system/admin-console/project/console/Users*`) with the on-demand comparison in `e2e/admin-design.spec.ts`.
+- **Console lede line height 18, not 22.** Every console board sets its 15 px lede at the font's normal line height (about 18 px). The token `console-lede` follows, which moves every console page's lede to the boards'.
+- **Bulk-bar buttons on a neutral wash.** The boards fill them with 18% neutral grey (30% on hover). The wash of the button's own colour they had before left the red Delete text under 4.5:1 in dark mode.
+- **A filter chip's count follows its label as a word does** (4 px), as drawn.
+- **Small console controls on touch screens keep their drawn size inside a 44 px tap area**: a transparent border above and below that the background stops short of, and a matching negative margin, so nothing moves (the owner's rule for touch targets, as F-126 does for the menu). It covers small buttons, the dialog's Close, filter chips and their remove buttons, the unit tree's toggles, segmented choices and the search field. Status chips are drawn 40 px tall on touch screens, as the boards draw them below 900 px.
+- **The More menu on the Users page opens as a bottom sheet on phones**, as every menu below 560 px does on the boards.

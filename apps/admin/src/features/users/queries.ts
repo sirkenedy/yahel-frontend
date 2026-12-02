@@ -34,7 +34,7 @@ export async function everyoneMatching({ api }: Api, query: MemberListQuery) {
   return people;
 }
 
-export const memberQuery =({ api }: Api, tenantId: string, memberId: string) =>
+export const memberQuery = ({ api }: Api, tenantId: string, memberId: string) =>
   queryOptions({ queryKey: ['users', tenantId, 'member', memberId], queryFn: () => api.tenants.members.get(memberId) });
 
 export const unitsQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'units'], queryFn: () => api.tenants.units.list() });

@@ -102,7 +102,9 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const total = everyone?.data;
   const unitName = (person: Person) => unitOf(person.member, units)?.name ?? person.member.ou?.name ?? '';
   const sort: DataTableSort = { columnId: 'name', direction: search.sort, onChange: (next) => onSearch({ ...search, sort: next.direction }) };
-  const selected = [...chosen.values()];
+  // The ticked people as the list now shows them; one no longer shown keeps how they were when ticked.
+  const selected = [...chosen.keys()].map((id) => people.find(({ member }) => member._id === id) ?? chosen.get(id)!);
+  const countsFailed = [everyone, guests, ...asked, ...unitCounts].some((count) => count?.isError);
   const pickedUnits = units.filter((unit) => picked.includes(unit._id));
   const setUnits = (next: { pick: UnitPick; units: string[] }) => onSearch({ ...search, pick: next.pick, units: next.units });
   const stop = (id: string) => {
@@ -281,7 +283,12 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
                 </>
               }
             />
-            {list.hasNextPage ? (
+            {countsFailed ? <p className="ws-console-note">{m.countsFailed}</p> : null}
+            {list.isFetchNextPageError ? (
+              <FlowNotice tone="danger" actions={<FlowButton onPress={() => void list.fetchNextPage()}>{m.tryAgain}</FlowButton>}>
+                {m.moreFailed}
+              </FlowNotice>
+            ) : list.hasNextPage ? (
               <div className="users-more">
                 <FlowButton variant="quiet" onPress={() => void list.fetchNextPage()} isPending={list.isFetchingNextPage} pendingLabel={m.loadingMore}>
                   {m.showMore}

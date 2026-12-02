@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isApiError } from '@yahel/api-client';
 import type { BulkResult } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { BulkBar, BulkButton, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
@@ -26,13 +27,23 @@ export interface BulkActionsProps {
   selected: readonly Person[];
   units: readonly Unit[];
   onClear: () => void;
-  /** Called when the server refused some of the people, with each one's reason. */
-  onReport: (report: BulkReport) => void;
+  /** Called after each action: who the server refused and why, or `null` when everyone was changed. */
+  onReport: (report: BulkReport | null) => void;
 }
 
 const whyOf = (code: string, kind: Change['kind']) => {
   if (code === 'VALIDATION_ERROR' && kind === 'suspend') return m.why.notActive;
   return code in m.why ? m.why[code as keyof typeof m.why] : m.why.other;
+};
+
+/** Why a whole bulk action was refused, before anyone was changed. */
+const refusalOf = (error: unknown, kind: Change['kind']) => {
+  if (!isApiError(error)) return m.refused.server;
+  if (error.status === 0) return m.refused.offline;
+  if (error.isSubscriptionRequired) return m.refused.subscription;
+  if (error.code === 'FORBIDDEN') return m.refused.forbidden;
+  if (error.code === 'VALIDATION_ERROR' && kind === 'move') return m.refused.unitGone;
+  return m.refused.server;
 };
 
 /** The server's per-person refusals, named and explained. */
@@ -64,14 +75,16 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
     onSuccess: async (result, change) => {
       setConfirming(null);
       const report = reportOf(result, selected, change.kind);
-      if (report.failed.length) onReport(report);
-      else notify(change.kind === 'move' ? m.moved(report.done, change.unit.name) : change.kind === 'suspend' ? m.suspended(report.done) : m.deleted(report.done));
+      onReport(report.failed.length ? report : null);
+      if (!report.failed.length)
+        notify(change.kind === 'move' ? m.moved(report.done, change.unit.name) : change.kind === 'suspend' ? m.suspended(report.done) : m.deleted(report.done));
       onClear();
       await queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
     },
-    onError: () => {
+    onError: (error, change) => {
       setConfirming(null);
-      notify(m.failed, 'danger');
+      notify(refusalOf(error, change.kind), 'danger');
+      void queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
     },
   });
 

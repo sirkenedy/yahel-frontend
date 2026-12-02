@@ -64,7 +64,6 @@ const boards: { board: string; sizes?: BoardSize[]; open: (page: Page) => Promis
   },
 ];
 
-
 test.describe('Admin design boards @design', () => {
   test.skip(!process.env.BOARD_COMPARE, 'On demand: BOARD_COMPARE=1 npx playwright test --grep @design --project=desktop. CI fonts differ from the boards’.');
 

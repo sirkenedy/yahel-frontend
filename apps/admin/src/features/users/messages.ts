@@ -5,6 +5,8 @@ export const usersMessages = {
   count: (members: number, guests: number, organisation: string) => (guests ? `${people(members)} and ${guests} ${guests === 1 ? 'guest' : 'guests'} in ${organisation}` : `${people(members)} in ${organisation}`),
   showMore: 'Show more people',
   loadingMore: 'Loading more people',
+  moreFailed: 'More people could not be loaded. Check your connection, then try again.',
+  countsFailed: 'Some counts could not be loaded.',
   add: 'Add people',
   download: 'Download',
   more: 'More',
@@ -79,7 +81,13 @@ export const bulkMessages = {
   notChanged: (count: number) => `${count === 1 ? 'This person' : `These ${count} people`} couldn’t be changed:`,
   failedFor: (name: string, reason: string) => `${name}: ${reason}`,
   dismiss: 'Dismiss',
-  failed: 'Nothing was changed. Check your connection, then try again.',
+  refused: {
+    offline: 'Nothing was changed. You are offline. Check your connection, then try again.',
+    forbidden: 'Nothing was changed. Only an owner or administrator can do this.',
+    subscription: 'Nothing was changed. Start your free trial to manage people.',
+    unitGone: 'Nothing was changed. That unit no longer exists. The list has been refreshed.',
+    server: 'Nothing was changed. Something went wrong on our side. Try again in a moment.',
+  },
   why: {
     MEMBER_OWNER_PROTECTED: 'They own the organisation, so this can’t be done to them.',
     MEMBER_SELF_ACTION_FORBIDDEN: 'You can’t do this to your own account. Ask another administrator.',

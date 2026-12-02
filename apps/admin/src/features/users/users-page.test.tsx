@@ -1,16 +1,20 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
+import { ApiError } from '@yahel/api-client';
 import userEvent from '@testing-library/user-event';
 import type { WorkspaceMember } from '@yahel/api-client';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { bulkMessages as b, downloadMessages as d, personWords as w, usersMessages as m } from './messages';
+import { notify } from '../../toast';
 import { saveFile } from './people-file';
 import type * as PeopleFile from './people-file';
-import { member, owner, testSession } from './test-session';
+import type * as Toast from '../../toast';
+import { answerList, member, owner, testSession } from './test-session';
 import { UsersPage } from './users-page';
 import type { UsersSearch } from './users-page';
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('../../toast', async (original) => ({ ...(await original<typeof Toast>()), notify: vi.fn() }));
 vi.mock('./people-file', async (original) => ({ ...(await original<typeof PeopleFile>()), saveFile: vi.fn() }));
 
 const ou = { root: { _id: 'ou-root', name: 'Northwind Studio', path: '/' }, guests: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, lagos: { _id: 'ou-lagos', name: 'Lagos office', path: '/lagos' }, design: { _id: 'ou-design', name: 'Design team', path: '/lagos/design' } };
@@ -207,5 +211,43 @@ describe('UsersPage', () => {
     expect(name).toBe(`${d.fileName('Northwind Studio')}.csv`);
     expect(file.text.trim().split('\r\n')).toHaveLength(7);
     expect(file.text).toContain('Kofi Mensah,kofi@northwind.example,Lagos office,User,Active,On,');
+  });
+  it('says why a whole bulk action was refused, and clears an earlier report once everyone is changed', async () => {
+    const bulkSuspend = vi.fn().mockResolvedValueOnce({ succeeded: ['m-kofi'], failed: [{ memberId: 'm-tunde', code: 'VALIDATION_ERROR' }] }).mockResolvedValueOnce({ succeeded: ['m-kofi'], failed: [] });
+    const bulkMove = vi.fn(async () => {
+      throw new ApiError({ status: 422, code: 'VALIDATION_ERROR', message: 'Target OU not found in this tenant' });
+    });
+    await open(northwind, { bulkSuspend, bulkMove });
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
+    await userEvent.click(screen.getByRole('button', { name: b.suspend }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: b.suspend }));
+    expect(await screen.findByText(b.partly(1, 2))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('button', { name: b.move }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith(b.refused.unitGone, 'danger'));
+    await userEvent.click(screen.getByRole('button', { name: b.suspend }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: b.suspend }));
+    await waitFor(() => expect(screen.queryByText(b.partly(1, 2))).not.toBeInTheDocument());
+  });
+
+  it('says when more people or the counts could not be loaded, and tries the next page again', async () => {
+    const many = Array.from({ length: 60 }, (_, index) => member({ _id: `m-${index}`, globalIdentityId: `g-${index}`, person: personNamed(`Person ${String(index).padStart(2, '0')}`, `p${index}@northwind.example`) }));
+    let failPage = true;
+    const list = vi.fn(async (query: Parameters<typeof answerList>[1] = {}) => {
+      if (query.page === 2 && failPage) throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'offline' });
+      if (query.status === 'suspended') throw new ApiError({ status: 500, code: 'INTERNAL', message: 'down' });
+      return answerList(many, query);
+    });
+    const env = testSession(many, { list });
+    render(<Page session={env.session} />, { wrapper: env.wrapper });
+    await screen.findByRole('table', { name: m.table });
+    expect(await screen.findByText(m.countsFailed)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: m.showMore }));
+    expect(await screen.findByText(m.moreFailed)).toBeInTheDocument();
+    failPage = false;
+    await userEvent.click(screen.getByRole('button', { name: m.tryAgain }));
+    await waitFor(() => expect(bodyRows()).toHaveLength(60));
   });
 });
