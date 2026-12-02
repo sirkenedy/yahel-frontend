@@ -59,7 +59,7 @@ export const answerList = (people: WorkspaceMember[], query: MemberListQuery = {
     .filter((one) => !query.type || one.type === query.type)
     .filter((one) => query.isTwoStepEnrolled === undefined || one.twoStep.enrolled === query.isTwoStepEnrolled)
     .filter((one) => !search || nameKey(one).toLowerCase().startsWith(search) || (one.person?.email ?? '').toLowerCase().startsWith(search))
-    .filter((one) => !query.ouIds?.length || paths.some((path) => pathOf(one) === path || (query.includeSubUnits !== false && pathOf(one).startsWith(`${path}/`))));
+    .filter((one) => !query.ouIds?.length || paths.some((path) => pathOf(one) === path || (query.includeSubUnits !== false && (path === '/' || pathOf(one).startsWith(`${path}/`)))));
   if (query.sort === 'name') found.sort((a, b) => nameKey(a).localeCompare(nameKey(b)) * (query.order === 'DESC' ? -1 : 1));
   const limit = query.limit ?? 100;
   const page = query.page ?? 1;

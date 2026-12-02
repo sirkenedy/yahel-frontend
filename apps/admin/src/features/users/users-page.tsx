@@ -79,7 +79,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const root = rootOf(units);
   const picked = search.units.filter((id) => units.some((unit) => unit._id === id) && !(search.pick === 'one' && id === root?._id));
-  const ouIds = unitFilterOf(units, picked);
+  const ouIds = unitFilterOf(picked);
   // Units in the address are only known once the units are; until then nothing is asked, so the list isn't fetched twice.
   const ready = !search.units.length || !unitList.isPending;
   const scope: MemberListQuery = ouIds.length ? { ouIds, includeSubUnits: true } : {};

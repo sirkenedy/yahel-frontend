@@ -35,14 +35,8 @@ export const treeOf = (units: readonly Unit[], members: readonly WorkspaceMember
 export const countedTree = (units: readonly Unit[], countOf: (unit: Unit) => number | undefined, lockedLabel?: string): UnitTreeUnit[] =>
   units.map((unit) => ({ id: unit._id, name: unit.name, parentId: unit.parentId, count: countOf(unit), locked: unit.isGuest ? lockedLabel : undefined }));
 
-/**
- * The units to ask the server for: none where the organisation itself is picked, since it holds everyone. A unit that
- * isn't the server's (the organisation stood in for a workspace with no units) can't be asked for either.
- */
-export const unitFilterOf = (units: readonly Unit[], picked: readonly string[]) => {
-  const root = rootOf(units);
-  return picked.some((id) => id === root?._id) ? [] : picked.filter((id) => id !== ORGANISATION_UNIT);
-};
+/** The units to ask the server for: never the organisation stood in for a workspace with no units, which the server doesn't know. */
+export const unitFilterOf = (picked: readonly string[]) => picked.filter((id) => id !== ORGANISATION_UNIT);
 
 /** How far down the tree a unit sits: the organisation is 0. */
 export const depthOf = (unit: Unit) => (unit.path === '/' ? 0 : unit.path.split('/').filter(Boolean).length);

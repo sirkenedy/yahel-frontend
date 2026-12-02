@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { member, units } from './test-session';
-import { ORGANISATION_UNIT, unitFilterOf, unitOf, unitsOrRoot } from './units';
+import { unitFilterOf, unitOf, unitsOrRoot } from './units';
 
 describe('units', () => {
-  it('asks for no units when the organisation itself is picked, since it holds everyone', () => {
-    expect(unitFilterOf(units, ['ou-root', 'ou-lagos'])).toEqual([]);
-    expect(unitFilterOf(units, ['ou-lagos', 'ou-guests'])).toEqual(['ou-lagos', 'ou-guests']);
-    expect(unitFilterOf(unitsOrRoot([], 't-1', 'Northwind Studio'), [ORGANISATION_UNIT])).toEqual([]);
+  it('asks for the units picked, the organisation’s own among them, but never the stand-in for a workspace with no units', () => {
+    expect(unitFilterOf(['ou-root', 'ou-lagos'])).toEqual(['ou-root', 'ou-lagos']);
+    expect(unitFilterOf([unitsOrRoot([], 't-1', 'Northwind Studio')[0]!._id])).toEqual([]);
   });
 
   it('finds a person’s unit from the one the server names, then the organisation', () => {
