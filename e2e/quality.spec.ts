@@ -5,6 +5,7 @@ import { accountsScreens, settled } from './support/accounts-screens';
 import { adminConsoleScreens } from './support/admin-console-screens';
 import { mockApi, signIn } from './support/api';
 import { createWorkspaceTo } from './support/business';
+import { smallTargets } from './support/touch-targets';
 
 // Every screen is checked in each theme the design system ships.
 const themes = [
@@ -68,14 +69,7 @@ for (const screen of screens) {
     expect(overflow).toBeLessThanOrEqual(0);
 
     const minimum = isMobile ? 44 : 28;
-    const small = await page.evaluate((min) => {
-      const interactive = [...document.querySelectorAll<HTMLElement>('a[href], button, input:not([type=hidden])')];
-      return interactive
-        .map((el) => ({ label: el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.getAttribute('name') ?? el.tagName, box: el.getBoundingClientRect() }))
-        // Half a pixel of tolerance: browsers report fractional heights such as 43.99 for a 44 px control.
-        .filter(({ box }) => box.width > 0 && box.height > 0 && box.height < min - 0.5)
-        .map(({ label, box }) => `${label}: ${Math.round(box.height)}px tall`);
-    }, minimum);
+    const small = await page.evaluate(smallTargets, minimum);
     expect(small).toEqual([]);
   });
 }

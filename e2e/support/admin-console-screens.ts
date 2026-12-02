@@ -45,6 +45,35 @@ const usersScreens: Screen[] = [
   }),
 ];
 
+/**
+ * The Users list with a menu or dialog open. React Aria's visually hidden "Dismiss" buttons at the edges of each
+ * popover and dialog are not touch targets, and the layout check skips them (`e2e/support/touch-targets.ts`).
+ */
+const usersOverlayScreens: Screen[] = [
+  consolePage('users, move to unit', '/users', 'Users', {}, async (page) => {
+    await tickTwo(page);
+    await page.getByRole('button', { name: 'Move to unit' }).click();
+    await page.getByRole('menuitem', { name: 'Design team' }).waitFor();
+  }),
+  consolePage('users, download', '/users', 'Users', {}, async (page) => {
+    await tickTwo(page);
+    await page.getByRole('button', { name: 'Download' }).click();
+    await page.getByRole('dialog', { name: 'Download people' }).waitFor();
+    // The sheet starts rising a frame after it is drawn; two frames on, `settled` sees its entrance and waits it out.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  }),
+  consolePage('users, more', '/users', 'Users', {}, async (page) => {
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: /Recently deleted/ }).waitFor();
+  }),
+  consolePage('users, recently deleted', '/users', 'Users', {}, async (page) => {
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: /Recently deleted/ }).click();
+    await page.getByRole('dialog', { name: 'Recently deleted' }).getByRole('button', { name: 'Restore' }).waitFor();
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  }),
+];
+
 /** Every step of Home's setup available, `done` of them finished, as on the Home boards. */
 const setupOf = (...done: string[]) => (['account', 'verify_domain', 'switch_on_mail', 'add_team', 'protect_mail'] as const).map((id) => ({ id, available: true, done: done.includes(id) }));
 
@@ -73,41 +102,21 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('billing', '/billing', 'Billing'),
   consolePage('start your free trial', '/', 'Billing', { billing: { status: 'none', trial: { plan: null, startedAt: null, endsAt: null, daysLeft: null, ended: false, convertedAt: null } }, subscriptionRequired: ['/v1/admin/dashboard', '/v1/admin/domains'] }),
   ...usersScreens,
-];
-
-/**
- * The Users list with a menu or dialog open. Each passes the accessibility check, but not the layout check: React
- * Aria puts a visually hidden "Dismiss" button (1 px wide, 6 px tall, clipped) at the edges of every popover and
- * dismissable dialog, for screen readers, and the check measures it as a target. Kept here until that is settled.
- */
-const usersOverlayScreens: Screen[] = [
-  consolePage('users, move to unit', '/users', 'Users', {}, async (page) => {
-    await tickTwo(page);
-    await page.getByRole('button', { name: 'Move to unit' }).click();
-    await page.getByRole('menuitem', { name: 'Design team' }).waitFor();
-  }),
-  consolePage('users, download', '/users', 'Users', {}, async (page) => {
-    await tickTwo(page);
-    await page.getByRole('button', { name: 'Download' }).click();
-    await page.getByRole('dialog', { name: 'Download people' }).waitFor();
-    // The sheet starts rising a frame after it is drawn; two frames on, `settled` sees its entrance and waits it out.
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  }),
-  consolePage('users, more', '/users', 'Users', {}, async (page) => {
-    await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('menuitem', { name: /Recently deleted/ }).waitFor();
-  }),
+  ...usersOverlayScreens,
+  consolePage('domains', '/domains', 'Domains'),
+  consolePage('security', '/security', 'Security'),
+  consolePage('apps', '/apps', 'Apps'),
 ];
 
 /**
  * Screens that pass the accessibility check in every theme but not yet the layout check, kept ready for the
  * slices that fix them: each moves into `adminConsoleScreens` once it passes. The side menu itself now passes on
- * phones (44 px rows and tap area, F-126); what remains is each page's own small controls. On desktop the person pages, Add people and Custom profile fields fail on the 18 px "Users" crumb, and the
- * Security tab on its 26 px "Ask for a new password at next sign-in" checkbox. Domain setup fails on phones only,
+ * phones (44 px rows and tap area, F-126); what remains is each page's own small controls. On desktop the person pages, Add people and Custom profile fields fail on the 16 px "Users" crumb (and on phones on their 32 to 40 px header controls), and the
+ * Security tab on its 26 px "Ask for a new password at next sign-in" checkbox. Their dialogs (edit details, aliases, reset password, suspend, remove, unit, role, groups) open over those pages, so
+ * they wait for them. Domain setup fails on phones only,
  * on its 40 px "Yahel Admin home" and "Exit setup".
  */
 export const adminConsoleScreensToFix: Screen[] = [
-  ...usersOverlayScreens,
   consolePage('person', `/users/${people.kofi._id}`, 'Kofi Mensah'),
   consolePage('person, invited', `/users/${people.tunde._id}`, 'Tunde Bakare'),
   consolePage('person, suspended', `/users/${people.ngozi._id}`, 'Ngozi Adeyemi'),
@@ -117,8 +126,5 @@ export const adminConsoleScreensToFix: Screen[] = [
   consolePage('person, activity', `/users/${people.kofi._id}?tab=activity`, 'Kofi Mensah'),
   consolePage('add people', '/users/add', 'Add people'),
   consolePage('custom profile fields', '/users/fields', 'Custom profile fields'),
-  consolePage('domains', '/domains', 'Domains'),
   consolePage('domain setup', '/setup', `Let’s set up ${northwind.otherDomain}`),
-  consolePage('security', '/security', 'Security'),
-  consolePage('apps', '/apps', 'Apps'),
 ];
