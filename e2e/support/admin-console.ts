@@ -12,6 +12,8 @@ export interface AdminConsoleOptions {
   members?: WorkspaceMemberDetails[];
   domains?: WorkspaceDomain[];
   units?: WorkspaceUnit[];
+  /** The people a bulk action (`POST …/members/bulk-*`) refuses, each with the backend's code; the rest go through. */
+  bulkRefusals?: { memberId: string; code: string }[];
 }
 
 export interface AdminConsoleMock {
@@ -103,12 +105,19 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/api/, '');
-    if (request.method() !== 'GET') return route.fallback();
+    const bulk = request.method() === 'POST' && /^\/v1\/admin\/members\/bulk-(move|suspend|reactivate|remove)$/.test(path);
+    if (request.method() !== 'GET' && !bulk) return route.fallback();
     // What the backend's guards answer without a session; the accounts mock checks the token itself on its own paths.
     if (request.headers()['x-yahel-client'] !== 'web') return route.fallback();
     const authorization = request.headers()['authorization'];
-    api.calls.push({ method: request.method(), path, body: null, authorization, client: 'web' });
+    const body = bulk ? (request.postDataJSON() as { memberIds: string[]; ouId?: string }) : null;
+    api.calls.push({ method: request.method(), path, body, authorization, client: 'web' });
     if (!authorization?.startsWith('Bearer ')) return fail(route, 401, 'SESSION_EXPIRED');
+
+    if (body) {
+      const failed = (options.bulkRefusals ?? []).filter((one) => body.memberIds.includes(one.memberId));
+      return ok(route, { succeeded: body.memberIds.filter((id) => !failed.some((one) => one.memberId === id)), failed });
+    }
 
     if (path === '/v1/admin/tenants/me') return ok(route, workspaceOf(members, domainList));
     if (path === '/v1/admin/dashboard') return ok(route, dashboardOf(members, domainList));
