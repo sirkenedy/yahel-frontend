@@ -98,7 +98,7 @@ export const people = {
 /** The workspace's domains: the primary one verified, and a second waiting for its TXT record. */
 export const domains: WorkspaceDomain[] = [
   { _id: '64f000000000000000000401', domain: northwind.domain, method: 'TXT', status: 'verified', isPrimary: true, mxConfigured: false, verifiedAt: daysAgo(2), lastCheckedAt: daysAgo(2) },
-  { _id: '64f000000000000000000402', domain: northwind.otherDomain, method: 'TXT', status: 'pending', isPrimary: false, mxConfigured: false, verificationToken: 'yahel-verify=7f3k2q9xw4', verifiedAt: null, lastCheckedAt: null },
+  { _id: '64f000000000000000000402', domain: northwind.otherDomain, method: 'TXT', status: 'pending', isPrimary: false, mxConfigured: false, verificationToken: 'yahel-verify=example-not-a-secret', verifiedAt: null, lastCheckedAt: null },
 ];
 
 type Group = Schemas['GroupResponseDto'];
