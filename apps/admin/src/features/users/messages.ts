@@ -310,7 +310,7 @@ export const downloadMessages = {
   pickedDetail: (count: number) => `${people(count)} selected`,
   which: 'Which details',
   onScreen: 'What’s on screen',
-  onScreenDetail: 'Name, email, unit, role, status and last sign-in.',
+  onScreenDetail: 'Name, email, unit, role, status, 2-step and last sign-in.',
   everyField: 'Every profile field',
   everyFieldDetail: 'Every profile detail, including phone numbers, job details and your custom fields.',
   everyFieldWhy: 'Downloading every profile field isn’t available yet: Admin doesn’t have those details.',

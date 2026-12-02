@@ -2,24 +2,78 @@ import type { Page } from '@playwright/test';
 import type { Screen } from './accounts-screens';
 import { settled } from './accounts-screens';
 import { openAdminConsole } from './admin-console';
+import type { AdminConsoleOptions } from './admin-console';
 import { northwind, people, units } from './admin-console-fixtures';
 
 /** Opens a console page as Amara and hands it over once its heading is `heading`, its data has loaded and its entrance has finished. */
-const consolePage = (name: string, path: string, heading: string | RegExp): Screen => ({
+const consolePage = (name: string, path: string, heading: string | RegExp, options: AdminConsoleOptions = {}, then?: (page: Page) => Promise<void>): Screen => ({
   name: `admin console ${name}`,
   open: async (page: Page) => {
-    await openAdminConsole(page, path);
+    await openAdminConsole(page, path, options);
     await page.getByRole('heading', { level: 1, name: heading }).waitFor();
     await page.locator('.ws-skeleton').first().waitFor({ state: 'detached' });
+    if (then) await then(page);
     await settled(page);
   },
 });
+
+/** Ticks two people on the Users list, as the Selected board does. */
+const tickTwo = async (page: Page) => {
+  for (const name of ['Kofi Mensah', 'Tunde Bakare']) await page.getByRole('checkbox', { name: `Select ${name}` }).check();
+  // Ticking scrolls the rows into view; the board shows the page from its top.
+  await page.evaluate(() => window.scrollTo(0, 0));
+};
+
+/** The Users list in each state its boards draw. */
+const usersScreens: Screen[] = [
+  consolePage('users', '/users', 'Users'),
+  consolePage('users, invited', '/users?status=invited', 'Users'),
+  consolePage('users, no match', '/users?q=zainab', 'Users'),
+  consolePage('users, in the design team', `/users?units=${units.design._id}`, 'Users'),
+  consolePage('users, several units', `/users?units=${units.design._id},${units.guests._id}&pick=several`, 'Users'),
+  consolePage('users, units open', '/users', 'Users', {}, async (page) => {
+    const show = page.getByRole('button', { name: 'Show units' });
+    if (await show.isVisible()) await show.click();
+    await page.getByRole('radiogroup', { name: 'Unit tree' }).waitFor();
+  }),
+  consolePage('users, people selected', '/users', 'Users', {}, tickTwo),
+  consolePage('users, refused', '/users', 'Users', { bulkRefusals: [{ memberId: people.tunde._id, code: 'VALIDATION_ERROR' }] }, async (page) => {
+    await tickTwo(page);
+    await page.getByRole('button', { name: 'Suspend' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Suspend' }).click();
+    await page.getByRole('alert').filter({ hasText: '1 of 2 changed' }).waitFor();
+  }),
+];
 
 /**
  * The Admin console's screens in the accessibility and layout checks (`quality.spec.ts`), signed in as Amara with
  * Northwind Studio's six people (`admin-console-fixtures.ts`). A screen joins once it passes on every project.
  */
-export const adminConsoleScreens: Screen[] = [];
+export const adminConsoleScreens: Screen[] = [...usersScreens];
+
+/**
+ * The Users list with a menu or dialog open. Each passes the accessibility check, but not the layout check: React
+ * Aria puts a visually hidden "Dismiss" button (1 px wide, 6 px tall, clipped) at the edges of every popover and
+ * dismissable dialog, for screen readers, and the check measures it as a target. Kept here until that is settled.
+ */
+const usersOverlayScreens: Screen[] = [
+  consolePage('users, move to unit', '/users', 'Users', {}, async (page) => {
+    await tickTwo(page);
+    await page.getByRole('button', { name: 'Move to unit' }).click();
+    await page.getByRole('menuitem', { name: 'Design team' }).waitFor();
+  }),
+  consolePage('users, download', '/users', 'Users', {}, async (page) => {
+    await tickTwo(page);
+    await page.getByRole('button', { name: 'Download' }).click();
+    await page.getByRole('dialog', { name: 'Download people' }).waitFor();
+    // The sheet starts rising a frame after it is drawn; two frames on, `settled` sees its entrance and waits it out.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  }),
+  consolePage('users, more', '/users', 'Users', {}, async (page) => {
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: /Recently deleted/ }).waitFor();
+  }),
+];
 
 /**
  * Screens that pass the accessibility check in every theme but not yet the layout check, kept ready for the
@@ -30,11 +84,8 @@ export const adminConsoleScreens: Screen[] = [];
  * on its 40 px "Yahel Admin home" and "Exit setup".
  */
 export const adminConsoleScreensToFix: Screen[] = [
+  ...usersOverlayScreens,
   consolePage('home', '/', 'Welcome, Amara'),
-  consolePage('users', '/users', 'Users'),
-  consolePage('users, invited', '/users?status=invited', 'Users'),
-  consolePage('users, no match', '/users?q=zz', 'Users'),
-  consolePage('users, in the design team', `/users?units=${units.design._id}`, 'Users'),
   consolePage('person', `/users/${people.kofi._id}`, 'Kofi Mensah'),
   consolePage('person, invited', `/users/${people.tunde._id}`, 'Tunde Bakare'),
   consolePage('person, suspended', `/users/${people.ngozi._id}`, 'Ngozi Adeyemi'),
