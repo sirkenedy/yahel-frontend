@@ -294,3 +294,18 @@ describe('the manager', () => {
     expect(await screen.findByText(m.managerFormer('Ama Owusu'))).toBeInTheDocument();
   });
 });
+
+describe('the one-time password', () => {
+  it('is never kept in the query client, and is gone once the dialog closes', async () => {
+    const { session, wrapper, client } = testSession([kofi], { resetPassword: vi.fn(async () => ({ resetId: 'r-1', password: 'Harmattan-lagoon-47!', requireChangeAtNextSignIn: true })), aliases: { list: vi.fn(async () => pageOf([])) } });
+    render(<UserPage session={session} tenantId="t-1" memberId="m-6" slot="0" organisation="Northwind Studio" crumbs={[{ label: 'Users' }]} crumbsLabel="Breadcrumb" />, { wrapper });
+    await userEvent.click(await screen.findByRole('button', { name: a.resetPassword }));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: a.resetPassword }));
+    expect(await screen.findByText('Harmattan-lagoon-47!')).toBeInTheDocument();
+    const cached = JSON.stringify([...client.getMutationCache().getAll().map((one) => one.state), ...client.getQueryCache().getAll().map((one) => one.state.data)]);
+    expect(cached).not.toContain('Harmattan-lagoon-47!');
+    await userEvent.click(screen.getByRole('button', { name: a.done }));
+    await userEvent.click(await screen.findByRole('button', { name: a.resetPassword }));
+    expect(screen.queryByText('Harmattan-lagoon-47!')).not.toBeInTheDocument();
+  });
+});

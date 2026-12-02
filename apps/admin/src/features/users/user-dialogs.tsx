@@ -160,9 +160,15 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
   const [signOut, setSignOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // The new password lives only here: the mutation's result, which React Query keeps, never carries it.
+  const [shown, setShown] = useState('');
   const Name = name.charAt(0).toUpperCase() + name.slice(1);
   const reset = useMutation({
-    mutationFn: () => api.resetPassword(memberId, mode === 'set' ? { mode, password, requireChangeAtNextSignIn: change, signOutEverywhere: signOut } : { mode, requireChangeAtNextSignIn: change, signOutEverywhere: signOut }),
+    mutationFn: async () => {
+      const { password: generated, ...rest } = await api.resetPassword(memberId, mode === 'set' ? { mode, password, requireChangeAtNextSignIn: change, signOutEverywhere: signOut } : { mode, requireChangeAtNextSignIn: change, signOutEverywhere: signOut });
+      setShown(generated ?? password);
+      return rest;
+    },
     onSuccess: () => {
       setRevealed(mode === 'generate');
       void refresh();
@@ -184,6 +190,7 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
   const close = () => {
     setMode('generate');
     setPassword('');
+    setShown('');
     setRevealed(false);
     setChange(true);
     setSignOut(false);
@@ -195,7 +202,6 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
   };
   const busy = reset.isPending || email.isPending;
   const done = reset.data;
-  const shown = done ? (done.password ?? password) : '';
   const score = strengthOf(password);
   const submit = () => {
     if (busy) return;
