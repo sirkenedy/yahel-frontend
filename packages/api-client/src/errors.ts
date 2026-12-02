@@ -8,8 +8,10 @@ export class ApiError extends Error {
   readonly validationErrors: string[] | undefined;
   /** Seconds until the request may be tried again, when the server said (`Retry-After`). */
   readonly retryAfter: number | undefined;
+  /** The rest of the envelope's `meta`: what the refusal is about, such as the rows of a batch (`rows`) or a limit (`limit`, `used`). */
+  readonly details: Readonly<Record<string, unknown>>;
 
-  constructor(init: { status: number; code: string; message: string; requestId?: string; validationErrors?: string[]; retryAfter?: number }) {
+  constructor(init: { status: number; code: string; message: string; requestId?: string; validationErrors?: string[]; retryAfter?: number; details?: Record<string, unknown> }) {
     super(init.message);
     this.name = 'ApiError';
     this.status = init.status;
@@ -17,6 +19,7 @@ export class ApiError extends Error {
     this.requestId = init.requestId;
     this.validationErrors = init.validationErrors;
     this.retryAfter = init.retryAfter;
+    this.details = init.details ?? {};
   }
 
   get isUnauthorized() {
