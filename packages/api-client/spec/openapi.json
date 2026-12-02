@@ -47,6 +47,26 @@
         ],
         "type": "object"
       },
+      "AddMemberAliasDto": {
+        "properties": {
+          "domain": {
+            "description": "A verified domain of this organisation",
+            "example": "northwind.example",
+            "type": "string"
+          },
+          "username": {
+            "example": "kofi.asante",
+            "maxLength": 30,
+            "minLength": 4,
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "domain"
+        ],
+        "type": "object"
+      },
       "AddMembersDto": {
         "properties": {
           "members": {
@@ -101,6 +121,204 @@
         "required": [
           "available",
           "alternatives"
+        ],
+        "type": "object"
+      },
+      "AddressRequestDto": {
+        "properties": {
+          "domain": {
+            "description": "A verified domain of this organisation",
+            "example": "northwind.example",
+            "type": "string"
+          },
+          "username": {
+            "example": "kofi.asante",
+            "maxLength": 30,
+            "minLength": 4,
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "domain"
+        ],
+        "type": "object"
+      },
+      "AdminDashboardResponseDto": {
+        "properties": {
+          "billing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TenantBillingResponseDto"
+              }
+            ],
+            "description": "The same summary as GET /v1/admin/tenants/me `billing`"
+          },
+          "people": {
+            "$ref": "#/components/schemas/DashboardPeopleResponseDto"
+          },
+          "primaryDomain": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DashboardPrimaryDomainResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "setup": {
+            "$ref": "#/components/schemas/DashboardSetupResponseDto"
+          },
+          "twoStep": {
+            "$ref": "#/components/schemas/DashboardTwoStepResponseDto"
+          }
+        },
+        "required": [
+          "people",
+          "twoStep",
+          "primaryDomain",
+          "setup",
+          "billing"
+        ],
+        "type": "object"
+      },
+      "AdminOuResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "createdBy": {
+            "nullable": true,
+            "type": "object"
+          },
+          "description": {
+            "nullable": true,
+            "type": "object"
+          },
+          "isGuest": {
+            "description": "True for the dedicated guest OU; edit, move and delete are all blocked when true.",
+            "type": "boolean"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentId": {
+            "description": "Null for the root OU",
+            "nullable": true,
+            "type": "object"
+          },
+          "path": {
+            "type": "string"
+          },
+          "policies": {
+            "$ref": "#/components/schemas/OuPoliciesResponseDto"
+          },
+          "tenantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "tenantId",
+          "name",
+          "path",
+          "parentId",
+          "isGuest",
+          "memberCount"
+        ],
+        "type": "object"
+      },
+      "AdminPasswordResetDto": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "generate",
+              "set"
+            ],
+            "type": "string"
+          },
+          "password": {
+            "description": "Required when mode is \"set\", refused when \"generate\". Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "minLength": 8,
+            "type": "string"
+          },
+          "requireChangeAtNextSignIn": {
+            "default": true,
+            "description": "When true the new password is temporary: it must be replaced at the next sign-in and expires after the organisation’s temporaryPasswordTtlDays.",
+            "type": "boolean"
+          },
+          "signOutEverywhere": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      },
+      "AdminPasswordResetResponseDto": {
+        "properties": {
+          "password": {
+            "description": "Generated password, shown once",
+            "type": "string"
+          },
+          "requireChangeAtNextSignIn": {
+            "type": "boolean"
+          },
+          "resetId": {
+            "description": "Set only when mode is \"generate\"",
+            "nullable": true,
+            "type": "object"
+          },
+          "revokedSessions": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "resetId",
+          "requireChangeAtNextSignIn"
+        ],
+        "type": "object"
+      },
+      "AdminTenantResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "billing": {
+            "$ref": "#/components/schemas/TenantBillingResponseDto"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "settings": {
+            "description": "Grouped by area (signIn, passwords, members), with defaults filled in",
+            "type": "object"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending_setup",
+              "active",
+              "suspended",
+              "cancelled"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "slug",
+          "displayName",
+          "status",
+          "settings",
+          "billing"
         ],
         "type": "object"
       },
@@ -170,6 +388,41 @@
         ],
         "type": "object"
       },
+      "BulkMemberIdsDto": {
+        "properties": {
+          "memberIds": {
+            "description": "1–100 membership ids. Refused ones come back under `failed`; the rest go through.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "memberIds"
+        ],
+        "type": "object"
+      },
+      "BulkMoveMembersDto": {
+        "properties": {
+          "memberIds": {
+            "description": "1–100 membership ids. Refused ones come back under `failed`; the rest go through.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ouId": {
+            "description": "Target organizational unit id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "memberIds",
+          "ouId"
+        ],
+        "type": "object"
+      },
       "ChangeMemberOuDto": {
         "properties": {
           "ouId": {
@@ -189,7 +442,7 @@
             "type": "string"
           },
           "newPassword": {
-            "description": "Min 8 chars — must include uppercase, lowercase, number, and special character",
+            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
             "example": "BrandNew@123",
             "minLength": 8,
             "type": "string"
@@ -204,6 +457,50 @@
         "required": [
           "currentPassword",
           "newPassword"
+        ],
+        "type": "object"
+      },
+      "ChangePrimaryAddressDto": {
+        "properties": {
+          "domain": {
+            "description": "A verified domain of this organisation",
+            "example": "northwind.example",
+            "type": "string"
+          },
+          "username": {
+            "example": "kofi.asante",
+            "maxLength": 30,
+            "minLength": 4,
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "domain"
+        ],
+        "type": "object"
+      },
+      "ChangePrimaryAddressResponseDto": {
+        "properties": {
+          "email": {
+            "example": "amaka.bello@harborpine.example",
+            "type": "string"
+          },
+          "previousEmailKeptAsAlias": {
+            "description": "The previous address, now an alternate address (alias). Null when the address did not change.",
+            "example": "amaka.obi@harborpine.example",
+            "nullable": true,
+            "type": "string"
+          },
+          "signInDetailsResent": {
+            "description": "True when the person had not signed in yet, so new sign-in details (a fresh temporary password at the new address) were sent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "previousEmailKeptAsAlias",
+          "signInDetailsResent"
         ],
         "type": "object"
       },
@@ -244,7 +541,7 @@
           },
           "email": {
             "description": "The full address. This is the person’s own browser, behind a secret cookie.",
-            "example": "jane.okafor@worksync.app",
+            "example": "jane.okafor@yahel.example",
             "type": "string"
           },
           "handle": {
@@ -444,6 +741,39 @@
         ],
         "type": "object"
       },
+      "CreateMembersDto": {
+        "properties": {
+          "ouId": {
+            "description": "The unit to put everyone in. Defaults to the root unit.",
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonToCreateDto"
+            },
+            "maxItems": 50,
+            "type": "array"
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "type": "object"
+      },
+      "CreateMembersResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CreatedMemberItemDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "CreateOuDto": {
         "properties": {
           "description": {
@@ -483,6 +813,228 @@
         },
         "required": [
           "name"
+        ],
+        "type": "object"
+      },
+      "CreatedMemberItemDto": {
+        "properties": {
+          "email": {
+            "example": "kofi.asante@northwind.example",
+            "type": "string"
+          },
+          "memberId": {
+            "type": "string"
+          },
+          "ou": {
+            "$ref": "#/components/schemas/CreatedMemberOuDto"
+          },
+          "sentTo": {
+            "example": "kofi.personal@example.com",
+            "type": "string"
+          }
+        },
+        "required": [
+          "memberId",
+          "email",
+          "sentTo",
+          "ou"
+        ],
+        "type": "object"
+      },
+      "CreatedMemberOuDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "DashboardFaceResponseDto": {
+        "properties": {
+          "displayName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "memberId": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "memberId",
+          "displayName",
+          "photoUrl"
+        ],
+        "type": "object"
+      },
+      "DashboardPeopleResponseDto": {
+        "properties": {
+          "active": {
+            "description": "Active internal members",
+            "type": "number"
+          },
+          "faces": {
+            "description": "Up to 4 active people, most recently signed in first",
+            "items": {
+              "$ref": "#/components/schemas/DashboardFaceResponseDto"
+            },
+            "type": "array"
+          },
+          "guests": {
+            "description": "Guests of any status except removed",
+            "type": "number"
+          },
+          "invited": {
+            "description": "Invited internal members",
+            "type": "number"
+          },
+          "suspended": {
+            "description": "Suspended internal members",
+            "type": "number"
+          },
+          "total": {
+            "description": "Internal seat holders (active, invited and suspended). Always equals billing.seats.used.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "active",
+          "invited",
+          "suspended",
+          "guests",
+          "faces"
+        ],
+        "type": "object"
+      },
+      "DashboardPrimaryDomainResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "mail": {
+            "description": "Not checked yet (M4)",
+            "enum": [
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "ownership": {
+            "enum": [
+              "pending",
+              "verified",
+              "failed",
+              "revoked",
+              "reverification_required",
+              "suspended",
+              "released"
+            ],
+            "type": "string"
+          },
+          "protection": {
+            "description": "Not checked yet (M5)",
+            "enum": [
+              "unavailable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "domain",
+          "ownership",
+          "mail",
+          "protection"
+        ],
+        "type": "object"
+      },
+      "DashboardSetupItemResponseDto": {
+        "properties": {
+          "available": {
+            "description": "False means \"Coming soon\"",
+            "type": "boolean"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "id": {
+            "enum": [
+              "account",
+              "verify_domain",
+              "add_team",
+              "switch_on_mail",
+              "protect_mail"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "done",
+          "available"
+        ],
+        "type": "object"
+      },
+      "DashboardSetupResponseDto": {
+        "properties": {
+          "available": {
+            "type": "number"
+          },
+          "done": {
+            "description": "Done items, counted over available items only",
+            "type": "number"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardSetupItemResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "done",
+          "available"
+        ],
+        "type": "object"
+      },
+      "DashboardTwoStepResponseDto": {
+        "properties": {
+          "enrolled": {
+            "description": "Active internal members with 2-step on",
+            "type": "number"
+          },
+          "required": {
+            "description": "Active internal members whose unit chain or workspace setting requires 2-step",
+            "type": "number"
+          },
+          "requiredNotEnrolled": {
+            "description": "Required to use 2-step, but have not set it up",
+            "type": "number"
+          },
+          "total": {
+            "description": "Active internal members",
+            "type": "number"
+          }
+        },
+        "required": [
+          "enrolled",
+          "total",
+          "required",
+          "requiredNotEnrolled"
         ],
         "type": "object"
       },
@@ -626,6 +1178,21 @@
         },
         "required": [
           "available"
+        ],
+        "type": "object"
+      },
+      "EmailTemporaryPasswordDto": {
+        "properties": {
+          "sendTo": {
+            "enum": [
+              "personal_email",
+              "me"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "sendTo"
         ],
         "type": "object"
       },
@@ -929,6 +1496,94 @@
         ],
         "type": "object"
       },
+      "MemberAddressItemDto": {
+        "properties": {
+          "address": {
+            "example": "kofi.asante@northwind.example",
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "code": {
+            "description": "Set when the domain is not a verified domain of this organisation",
+            "example": "DOMAIN_NOT_VERIFIED",
+            "type": "string"
+          },
+          "suggestions": {
+            "description": "Up to 3 free addresses close to the one asked about",
+            "example": [
+              "asante.kofi@northwind.example"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "address",
+          "available",
+          "suggestions"
+        ],
+        "type": "object"
+      },
+      "MemberAddressesDto": {
+        "properties": {
+          "addresses": {
+            "items": {
+              "$ref": "#/components/schemas/AddressRequestDto"
+            },
+            "maxItems": 50,
+            "type": "array"
+          }
+        },
+        "required": [
+          "addresses"
+        ],
+        "type": "object"
+      },
+      "MemberAddressesResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MemberAddressItemDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "MemberAliasResponseDto": {
+        "properties": {
+          "_id": {
+            "example": "665f1c2e9b1d4a0012ab34cd",
+            "type": "string"
+          },
+          "address": {
+            "example": "billing@harborpine.example",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "domain": {
+            "example": "harborpine.example",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "address",
+          "domain",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "MemberEmailDto": {
         "properties": {
           "email": {
@@ -939,6 +1594,166 @@
         "required": [
           "email"
         ],
+        "type": "object"
+      },
+      "MemberProfileAddressDto": {
+        "properties": {
+          "city": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2",
+            "example": "GH",
+            "nullable": true,
+            "type": "object"
+          },
+          "line1": {
+            "maxLength": 200,
+            "nullable": true,
+            "type": "object"
+          },
+          "line2": {
+            "maxLength": 200,
+            "nullable": true,
+            "type": "object"
+          },
+          "postalCode": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          },
+          "region": {
+            "description": "State, province or region",
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "MemberProfileContactDto": {
+        "properties": {
+          "address": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MemberProfileAddressDto"
+              }
+            ],
+            "description": "Home address. Send null to clear it.",
+            "nullable": true,
+            "type": "object"
+          },
+          "email": {
+            "description": "\"Email (Home)\": a contact address only. It never signs in, recovers the account or receives mail from us. Send null to clear it.",
+            "example": "kofi.home@example.com",
+            "nullable": true,
+            "type": "object"
+          },
+          "phone": {
+            "description": "\"Phone (Home)\". An international number, or a national number with phoneCountryCode; without either, the organisation's country is used. Send null to clear it.",
+            "example": "+233201234567",
+            "nullable": true,
+            "type": "object"
+          },
+          "phoneCountryCode": {
+            "description": "ISO 3166-1 alpha-2 country of a national phone number. Not stored.",
+            "example": "GH",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MemberProfileDto": {
+        "properties": {
+          "contact": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MemberProfileContactDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "employee": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MemberProfileEmployeeDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "MemberProfileEmployeeDto": {
+        "properties": {
+          "costCenter": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          },
+          "department": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          },
+          "employeeId": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          },
+          "jobTitle": {
+            "example": "Operations lead",
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MemberProfileLocationDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "managerEmail": {
+            "description": "The sign-in address of an active or suspended member of this organisation, other than this person.",
+            "example": "ama.mensah@harborpine.example",
+            "nullable": true,
+            "type": "object"
+          },
+          "type": {
+            "description": "\"Type of employee\", free text as in Google Workspace",
+            "example": "Full-time",
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "MemberProfileLocationDto": {
+        "properties": {
+          "buildingId": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          },
+          "floorName": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          },
+          "floorSection": {
+            "maxLength": 100,
+            "nullable": true,
+            "type": "object"
+          }
+        },
         "type": "object"
       },
       "MfaChallengeSubmitDto": {
@@ -1045,10 +1860,6 @@
           "_id": {
             "type": "string"
           },
-          "description": {
-            "nullable": true,
-            "type": "object"
-          },
           "isGuest": {
             "description": "True for the dedicated guest OU; edit, move and delete are all blocked when true.",
             "type": "boolean"
@@ -1066,9 +1877,6 @@
           },
           "path": {
             "type": "string"
-          },
-          "policies": {
-            "$ref": "#/components/schemas/OuPoliciesResponseDto"
           },
           "tenantId": {
             "type": "string"
@@ -1281,6 +2089,60 @@
         ],
         "type": "object"
       },
+      "PasswordChangeRequiredDto": {
+        "properties": {
+          "newPassword": {
+            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "example": "BrandNew@123",
+            "minLength": 8,
+            "type": "string"
+          },
+          "passwordChangeToken": {
+            "description": "The meta.passwordChangeToken returned with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED",
+            "type": "string"
+          }
+        },
+        "required": [
+          "passwordChangeToken",
+          "newPassword"
+        ],
+        "type": "object"
+      },
+      "PersonToCreateDto": {
+        "properties": {
+          "domain": {
+            "example": "northwind.example",
+            "type": "string"
+          },
+          "firstName": {
+            "example": "Kofi",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "lastName": {
+            "example": "Asante",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "sendTo": {
+            "description": "Where the sign-in details (work address and temporary password) go. Defaults to the calling admin’s personal (recovery) email; with neither, the row is refused.",
+            "example": "kofi.personal@example.com",
+            "type": "string"
+          },
+          "username": {
+            "example": "kofi.asante",
+            "maxLength": 30,
+            "minLength": 4,
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName",
+          "username",
+          "domain"
+        ],
+        "type": "object"
+      },
       "PhoneChallengeRequiredResponseDto": {
         "properties": {
           "challengeToken": {
@@ -1428,6 +2290,8 @@
             "enum": [
               "auth.email_verification",
               "auth.password_reset",
+              "auth.password_reset_by_admin",
+              "auth.admin_temporary_password",
               "auth.phone_otp",
               "user.recovery_email_added",
               "user.recovery_email_added_alert",
@@ -1440,6 +2304,8 @@
               "auth.new_device_login",
               "tenant.setup_expired",
               "tenant.invite_member",
+              "tenant.member_account_created",
+              "tenant.member_address_changed",
               "tenant.domain_verified",
               "tenant.member_joined",
               "tenant.announcement_posted",
@@ -1853,7 +2719,7 @@
             "type": "string"
           },
           "password": {
-            "description": "Min 8 chars — must include uppercase, lowercase, number, and special character",
+            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
             "example": "Secure@123",
             "minLength": 8,
             "type": "string"
@@ -1960,6 +2826,8 @@
             "enum": [
               "auth.email_verification",
               "auth.password_reset",
+              "auth.password_reset_by_admin",
+              "auth.admin_temporary_password",
               "auth.phone_otp",
               "user.recovery_email_added",
               "user.recovery_email_added_alert",
@@ -1972,6 +2840,8 @@
               "auth.new_device_login",
               "tenant.setup_expired",
               "tenant.invite_member",
+              "tenant.member_account_created",
+              "tenant.member_address_changed",
               "tenant.domain_verified",
               "tenant.member_joined",
               "tenant.announcement_posted",
@@ -2025,6 +2895,20 @@
         },
         "required": [
           "newPassword"
+        ],
+        "type": "object"
+      },
+      "StartTenantTrialDto": {
+        "properties": {
+          "seats": {
+            "description": "The number of users chosen at subscription. Refused above BILLING_TRIAL_MAX_SEATS (TRIAL_SEAT_LIMIT_EXCEEDED, a paid subscription is needed) or below the seats already held (SEAT_LIMIT_BELOW_USAGE)",
+            "example": 5,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "seats"
         ],
         "type": "object"
       },
@@ -2146,6 +3030,101 @@
         ],
         "type": "object"
       },
+      "TenantBillingResponseDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "starter",
+              "business",
+              "enterprise"
+            ],
+            "type": "string"
+          },
+          "seats": {
+            "$ref": "#/components/schemas/TenantBillingSeatsResponseDto"
+          },
+          "status": {
+            "enum": [
+              "trialing",
+              "active",
+              "past_due",
+              "cancelled",
+              "none",
+              "trial_ended"
+            ],
+            "type": "string"
+          },
+          "trial": {
+            "$ref": "#/components/schemas/TenantBillingTrialResponseDto"
+          }
+        },
+        "required": [
+          "id",
+          "plan",
+          "status",
+          "trial",
+          "seats"
+        ],
+        "type": "object"
+      },
+      "TenantBillingSeatsResponseDto": {
+        "properties": {
+          "limit": {
+            "nullable": true,
+            "type": "number"
+          },
+          "used": {
+            "description": "Internal members holding a seat: active, invited and suspended. May exceed limit on an organisation created before the limit.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "limit",
+          "used"
+        ],
+        "type": "object"
+      },
+      "TenantBillingTrialResponseDto": {
+        "properties": {
+          "convertedAt": {
+            "description": "When the first payment after the trial succeeded",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "daysLeft": {
+            "description": "Whole days left while trialing, rounded up; 0 once ended; null otherwise",
+            "nullable": true,
+            "type": "number"
+          },
+          "ended": {
+            "description": "True once the trial has run out or the account has moved on",
+            "type": "boolean"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "startedAt",
+          "endsAt",
+          "convertedAt",
+          "daysLeft",
+          "ended"
+        ],
+        "type": "object"
+      },
       "TrustedContactConsentDto": {
         "properties": {
           "token": {
@@ -2226,18 +3205,26 @@
       },
       "UpdateMemberDto": {
         "properties": {
-          "department": {
-            "example": "Engineering",
+          "firstName": {
+            "description": "Accounts this organisation owns only",
+            "example": "Amaka",
+            "maxLength": 50,
             "type": "string"
           },
-          "jobTitle": {
-            "example": "Senior Engineer",
-            "type": "string"
-          },
-          "ouPath": {
-            "example": "/engineering/platform",
+          "lastName": {
+            "description": "Accounts this organisation owns only. Send null to clear it.",
+            "example": "Bello",
+            "maxLength": 50,
             "nullable": true,
             "type": "object"
+          },
+          "profile": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MemberProfileDto"
+              }
+            ],
+            "description": "User information, as in Google Workspace: contact details and employee information. Editable for every member, guests included; it belongs to this organisation's membership."
           },
           "role": {
             "enum": [
@@ -2248,6 +3235,17 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "UpdateMemberSecurityDto": {
+        "properties": {
+          "requirePasswordChange": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requirePasswordChange"
+        ],
         "type": "object"
       },
       "UpdateOuDto": {
@@ -2370,6 +3368,55 @@
         },
         "type": "object"
       },
+      "UpdateTenantBillingDto": {
+        "properties": {
+          "plan": {
+            "enum": [
+              "free",
+              "starter",
+              "business",
+              "enterprise"
+            ],
+            "type": "string"
+          },
+          "seats": {
+            "$ref": "#/components/schemas/UpdateTenantBillingSeatsDto"
+          },
+          "status": {
+            "description": "Not trialing: a trial starts only through POST billing/trial",
+            "enum": [
+              "active",
+              "past_due",
+              "cancelled",
+              "none"
+            ],
+            "type": "string"
+          },
+          "trial": {
+            "$ref": "#/components/schemas/UpdateTenantBillingTrialDto"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTenantBillingSeatsDto": {
+        "properties": {
+          "limit": {
+            "description": "Refused when lower than the seats already held",
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTenantBillingTrialDto": {
+        "properties": {
+          "endsAt": {
+            "example": "2027-01-15T00:00:00.000Z",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "UpdateTenantDto": {
         "properties": {
           "country": {
@@ -2393,11 +3440,82 @@
         },
         "type": "object"
       },
+      "UpdateTenantEmailSettingsDto": {
+        "properties": {
+          "allowedDomains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "blockPersonal": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTenantGuestSettingsDto": {
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTenantMemberSettingsDto": {
+        "properties": {
+          "defaultRole": {
+            "enum": [
+              "ADMIN",
+              "MEMBER",
+              "GUEST"
+            ],
+            "type": "string"
+          },
+          "emails": {
+            "$ref": "#/components/schemas/UpdateTenantEmailSettingsDto"
+          },
+          "guests": {
+            "$ref": "#/components/schemas/UpdateTenantGuestSettingsDto"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTenantPasswordSettingsDto": {
+        "properties": {
+          "temporary": {
+            "$ref": "#/components/schemas/UpdateTenantTemporaryPasswordSettingsDto"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTenantSessionSettingsDto": {
+        "properties": {
+          "ttlHours": {
+            "default": 336,
+            "maximum": 8760,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
       "UpdateTenantSettingsDto": {
         "properties": {
-          "allowGuestAccess": {
-            "type": "boolean"
+          "members": {
+            "$ref": "#/components/schemas/UpdateTenantMemberSettingsDto"
           },
+          "passwords": {
+            "$ref": "#/components/schemas/UpdateTenantPasswordSettingsDto"
+          },
+          "signIn": {
+            "$ref": "#/components/schemas/UpdateTenantSignInSettingsDto"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTenantSignInSettingsDto": {
+        "properties": {
           "allowedAuthMethods": {
             "items": {
               "enum": [
@@ -2409,33 +3527,26 @@
             },
             "type": "array"
           },
-          "allowedEmailDomains": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "blockPersonalEmails": {
-            "type": "boolean"
-          },
-          "countSuspendedSeats": {
-            "type": "boolean"
-          },
-          "defaultUserRole": {
-            "enum": [
-              "ADMIN",
-              "MEMBER",
-              "GUEST"
-            ],
-            "type": "string"
-          },
           "enforceSSO": {
             "type": "boolean"
           },
           "mfaRequired": {
             "type": "boolean"
           },
-          "sessionTtlHours": {
+          "session": {
+            "$ref": "#/components/schemas/UpdateTenantSessionSettingsDto"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateTenantTemporaryPasswordSettingsDto": {
+        "properties": {
+          "ttlDays": {
+            "default": 7,
+            "description": "Days a temporary password works before it must be replaced. null means it never expires.",
+            "maximum": 90,
+            "minimum": 1,
+            "nullable": true,
             "type": "number"
           }
         },
@@ -2525,6 +3636,33 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "operationId": "AdminDashboardController_getDashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDashboardResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Home: people, 2-step coverage, the primary domain, the setup checklist and billing, in one read",
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
     "/api/v1/admin/domains": {
       "get": {
         "operationId": "AdminDomainsController_listDomains",
@@ -3029,7 +4167,7 @@
     },
     "/api/v1/admin/members": {
       "get": {
-        "operationId": "AdminMembersController_listMembers",
+        "operationId": "AdminMembersController_findAll",
         "parameters": [
           {
             "in": "query",
@@ -3058,6 +4196,62 @@
               "enum": [
                 "ASC",
                 "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Prefix match on person.displayName and person.email",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated organizational unit IDs (e.g. `abc,def`)",
+            "in": "query",
+            "name": "ouIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Accepts `true` / `false` / `1` / `0` (default `true`)",
+            "in": "query",
+            "name": "includeSubUnits",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "2-step verification on (`true` / `1`) or off (`false` / `0`). Off includes people with no recorded state.",
+            "in": "query",
+            "name": "isTwoStepEnrolled",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false",
+                "1",
+                "0"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort key (default createdAt)",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "name",
+                "createdAt",
+                "lastSignInAt"
               ],
               "type": "string"
             }
@@ -3108,7 +4302,7 @@
           {
             "description": "Start date — ISO 8601, e.g. 2024-01-01",
             "in": "query",
-            "name": "from",
+            "name": "createdFrom",
             "required": false,
             "schema": {
               "type": "string"
@@ -3117,7 +4311,29 @@
           {
             "description": "End date — ISO 8601, e.g. 2024-12-31",
             "in": "query",
-            "name": "to",
+            "name": "createdTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pagination mode — page (default) or cursor",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor returned by a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
             "required": false,
             "schema": {
               "type": "string"
@@ -3135,6 +4351,78 @@
           }
         ],
         "summary": "List all members of the caller’s tenant",
+        "tags": [
+          "Members"
+        ]
+      },
+      "post": {
+        "operationId": "AuthAdminMembersController_createMembers",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateMembersResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create up to 50 accounts at this organisation’s domains; all are created or none are",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/address-availability": {
+      "post": {
+        "operationId": "AuthAdminMembersController_checkMemberAddresses",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberAddressesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberAddressesResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check addresses at this organisation’s verified domains, with up to 3 free suggestions each",
         "tags": [
           "Members"
         ]
@@ -3165,6 +4453,126 @@
           }
         ],
         "summary": "Invite up to 50 members in a single request (rejects all if seat limit would be exceeded)",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/bulk-move": {
+      "post": {
+        "operationId": "AdminMembersController_bulkMove",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkMoveMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move up to 100 members into a target organizational unit.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/bulk-reactivate": {
+      "post": {
+        "operationId": "AdminMembersController_bulkReactivate",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkMemberIdsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reactivate up to 100 suspended members in one request.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/bulk-remove": {
+      "post": {
+        "operationId": "AdminMembersController_bulkRemove",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkMemberIdsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove up to 100 members in one request. Owner, yourself and the last admin are refused per item.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/bulk-suspend": {
+      "post": {
+        "operationId": "AdminMembersController_bulkSuspend",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkMemberIdsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suspend up to 100 members in one request. Refused members (owner, yourself, last admin) come back under `failed`; the rest go through.",
         "tags": [
           "Members"
         ]
@@ -3229,6 +4637,7 @@
         ]
       },
       "get": {
+        "description": "`profile.employee.manager` is `{ memberId, isFormerMember, displayName, email }` or null. A removed manager reads `isFormerMember: true` with their name until purged; a purged one reads `displayName: null, email: null`.",
         "operationId": "AdminMembersController_getMember",
         "parameters": [
           {
@@ -3287,7 +4696,170 @@
             "bearer": []
           }
         ],
-        "summary": "Update a member role, OU, department, or job title",
+        "summary": "Update a member's name (accounts this organisation owns), User information (profile) or role. The unit moves through PATCH :memberId/ou",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/aliases": {
+      "get": {
+        "operationId": "AdminMembersController_findAllAliases",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort direction by when the alias was added (default DESC)",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pagination mode — page (default) or cursor",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor returned by a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the aliases of an account this organisation owns. The Addresses card's count is `meta.total`",
+        "tags": [
+          "Members"
+        ]
+      },
+      "post": {
+        "operationId": "AdminMembersController_addAlias",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMemberAliasDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberAliasResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an alias: an address on a verified domain of this organisation that receives mail for the person and never signs in. Up to 30 per person",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/aliases/{aliasId}": {
+      "delete": {
+        "operationId": "AdminMembersController_removeAlias",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "aliasId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove an alias. The address is free again at once; the primary address is never removed here",
         "tags": [
           "Members"
         ]
@@ -3361,6 +4933,145 @@
         ]
       }
     },
+    "/api/v1/admin/members/{memberId}/password-reset": {
+      "post": {
+        "operationId": "AuthAdminMembersController_resetPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminPasswordResetDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPasswordResetResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reset a managed member's password: generate one (shown once) or set one, optionally forcing a change at next sign-in and signing them out everywhere",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/password-reset/{resetId}/email": {
+      "post": {
+        "operationId": "AuthAdminMembersController_emailTemporaryPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resetId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailTemporaryPasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Email a generated password, once, within 10 minutes of the reset, to the member's personal email or your own",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/primary-address": {
+      "put": {
+        "operationId": "AuthAdminMembersController_changePrimaryAddress",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePrimaryAddressDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePrimaryAddressResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the sign-in address of an account this organisation owns. The old address is kept as an alias, the person is signed out everywhere, and someone who hasn't signed in yet gets new sign-in details",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
     "/api/v1/admin/members/{memberId}/reactivate": {
       "post": {
         "operationId": "AdminMembersController_reactivateMember",
@@ -3413,7 +5124,75 @@
             "bearer": []
           }
         ],
-        "summary": "Re-send the invitation email for a pending member",
+        "summary": "Re-send sign-in details for a pending member: a created account gets a new temporary password (the old one stops working); an invitation gets a new link",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/security": {
+      "patch": {
+        "operationId": "AuthAdminMembersController_updateSecurity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberSecurityDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask a managed member for a new password at their next sign-in, or stop asking",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/sign-out": {
+      "post": {
+        "operationId": "AuthAdminMembersController_signOut",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign a member out everywhere — DELs their Redis session cache keys then marks every session row revoked",
         "tags": [
           "Members"
         ]
@@ -3517,7 +5296,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/OuResponseDto"
+                    "$ref": "#/components/schemas/AdminOuResponseDto"
                   },
                   "type": "array"
                 }
@@ -3554,7 +5333,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OuResponseDto"
+                  "$ref": "#/components/schemas/AdminOuResponseDto"
                 }
               }
             },
@@ -3617,7 +5396,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OuResponseDto"
+                  "$ref": "#/components/schemas/AdminOuResponseDto"
                 }
               }
             },
@@ -3661,7 +5440,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OuResponseDto"
+                  "$ref": "#/components/schemas/AdminOuResponseDto"
                 }
               }
             },
@@ -3707,7 +5486,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OuResponseDto"
+                  "$ref": "#/components/schemas/AdminOuResponseDto"
                 }
               }
             },
@@ -4199,6 +5978,13 @@
         "parameters": [],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTenantResponseDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -4920,6 +6706,38 @@
           }
         ],
         "summary": "Revoke a passkey — re-confirms identity with the account password",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/password-change-required": {
+      "post": {
+        "operationId": "AuthController_completeRequiredPasswordChange",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChangeRequiredDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneChallengeSessionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Finish a sign-in that was answered with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED: choose a new password and get a session",
         "tags": [
           "Auth"
         ]
@@ -6366,6 +8184,72 @@
         ]
       }
     },
+    "/api/v1/organizational-units": {
+      "get": {
+        "operationId": "OrganizationalUnitsController_listOus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OuResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all OUs for the caller’s tenant",
+        "tags": [
+          "Organizational Units"
+        ]
+      }
+    },
+    "/api/v1/organizational-units/{ouId}": {
+      "get": {
+        "operationId": "OrganizationalUnitsController_getOu",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ouId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OuResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single OU",
+        "tags": [
+          "Organizational Units"
+        ]
+      }
+    },
     "/api/v1/platform/notifications/broadcasts": {
       "post": {
         "operationId": "PlatformNotificationsController_sendBroadcast",
@@ -6447,6 +8331,8 @@
               "enum": [
                 "auth.email_verification",
                 "auth.password_reset",
+                "auth.password_reset_by_admin",
+                "auth.admin_temporary_password",
                 "auth.phone_otp",
                 "user.recovery_email_added",
                 "user.recovery_email_added_alert",
@@ -6459,6 +8345,8 @@
                 "auth.new_device_login",
                 "tenant.setup_expired",
                 "tenant.invite_member",
+                "tenant.member_account_created",
+                "tenant.member_address_changed",
                 "tenant.domain_verified",
                 "tenant.member_joined",
                 "tenant.announcement_posted",
@@ -6658,6 +8546,100 @@
           }
         ],
         "summary": "List all tenants (super-admin)",
+        "tags": [
+          "Platform-tenants"
+        ]
+      }
+    },
+    "/api/v1/platform/tenants/billing": {
+      "patch": {
+        "operationId": "PlatformTenantsController_updateBilling",
+        "parameters": [
+          {
+            "description": "The organisation to change",
+            "in": "header",
+            "name": "X-Target-Tenant",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTenantBillingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantBillingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change an organisation’s plan, billing status, seat limit or trial end (super-admin)",
+        "tags": [
+          "Platform-tenants"
+        ]
+      }
+    },
+    "/api/v1/platform/tenants/billing/trial": {
+      "post": {
+        "operationId": "PlatformTenantsController_startTrial",
+        "parameters": [
+          {
+            "description": "The organisation whose trial starts",
+            "in": "header",
+            "name": "X-Target-Tenant",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTenantTrialDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantBillingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start an organisation’s one free trial for the users chosen at subscription (super-admin, until card confirmation starts it)",
         "tags": [
           "Platform-tenants"
         ]
