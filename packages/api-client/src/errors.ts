@@ -8,8 +8,10 @@ export class ApiError extends Error {
   readonly validationErrors: string[] | undefined;
   /** Seconds until the request may be tried again, when the server said (`Retry-After`). */
   readonly retryAfter: number | undefined;
+  /** Free alternatives the server offered when an address is taken (`ADDRESS_UNAVAILABLE`). */
+  readonly suggestions: string[] | undefined;
 
-  constructor(init: { status: number; code: string; message: string; requestId?: string; validationErrors?: string[]; retryAfter?: number }) {
+  constructor(init: { status: number; code: string; message: string; requestId?: string; validationErrors?: string[]; retryAfter?: number; suggestions?: string[] }) {
     super(init.message);
     this.name = 'ApiError';
     this.status = init.status;
@@ -17,6 +19,7 @@ export class ApiError extends Error {
     this.requestId = init.requestId;
     this.validationErrors = init.validationErrors;
     this.retryAfter = init.retryAfter;
+    this.suggestions = init.suggestions;
   }
 
   get isUnauthorized() {

@@ -32,6 +32,8 @@ interface Envelope {
   meta?: { requestId?: string; validationErrors?: string[] } & Record<string, unknown>;
 }
 
+const suggestionsOf = (value: unknown) => (Array.isArray(value) && value.every((one) => typeof one === 'string') ? value : undefined);
+
 /** What the envelope's `meta` says about the request itself rather than the list. */
 const REQUEST_DETAILS = new Set(['requestId', 'timestamp', 'validationErrors']);
 
@@ -109,6 +111,7 @@ export function createApiClient(options: ApiClientOptions) {
       requestId: envelope.meta?.requestId,
       validationErrors: envelope.meta?.validationErrors,
       retryAfter: retryAfterOf(response),
+      suggestions: suggestionsOf(envelope.meta?.suggestions),
     });
   }
 
