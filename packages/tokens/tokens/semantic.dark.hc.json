@@ -43,7 +43,9 @@
       "ink-fill": "{palette.daylight.mist-fill-hc}",
       "ink-fill-hover": "{palette.daylight.mist-fill}",
       "warning": "{palette.daylight.amber-night}",
-      "control-line": "{palette.daylight.mist-mute}"
+      "control-line": "{palette.daylight.mist-mute}",
+      "face-mid": "{palette.daylight.indigo-hc}",
+      "on-face-mid": "{palette.daylight.white}"
     }
   }
 }

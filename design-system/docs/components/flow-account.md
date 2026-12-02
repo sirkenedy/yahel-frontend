@@ -20,6 +20,7 @@ The account chip shows which account a step is about. The account list is the ch
 | Variant | Notes |
 |---|---|
 | Person | Circular avatar with the name's initials, `flow.avatar` |
+| Person, in the Admin console | The person's own colour, chosen from their member id (`toneKey`): the accent, `tint` with `link`, `face-pale` with `on-face-pale`, or `face-mid` with `on-face-mid`, as the console's boards give each person one. Everywhere else a face takes the accent |
 | Organisation | Rounded-square avatar with the domain's initial: shape, not colour alone |
 | Chip | `target.touch` high, pill, avatar `flow.avatar-sm` |
 | Choice | At least `flow.choice` high, `radius.xl` |

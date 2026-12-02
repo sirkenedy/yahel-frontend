@@ -216,7 +216,7 @@ function HomeBody({ data, organisation, slot }: { data: AdminDashboard; organisa
             <span className="home-faces__row" aria-hidden="true">
               {people.faces.slice(0, 4).map((face) =>
                 face.displayName ? (
-                  <AccountFace key={face.memberId} name={face.displayName} email="" avatarUrl={face.photoUrl} size="small" />
+                  <AccountFace key={face.memberId} name={face.displayName} email="" avatarUrl={face.photoUrl} size="small" toneKey={face.memberId} />
                 ) : (
                   <span key={face.memberId} className="ws-flow-avatar ws-flow-avatar--outline ws-flow-avatar--small">
                     <FlowIcon name="person" />

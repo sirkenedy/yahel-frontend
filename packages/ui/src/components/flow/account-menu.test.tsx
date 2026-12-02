@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { AccountFace, AccountList } from './account';
+import { AccountFace, AccountList, faceTone } from './account';
 import { AccountMenu } from './account-menu';
 import type { AccountMenuProps } from './account-menu';
 
@@ -168,6 +168,20 @@ describe('AccountFace', () => {
     rerender(<AccountFace name="Amara Okafor" email="amara@yahel.example" avatarUrl="javascript:alert(1)" initials="ao" />);
     expect(container.querySelector('img')).toBeNull();
     expect(container).toHaveTextContent('AO');
+  });
+
+  it('gives a person the same face colour for the same id, and spreads people across the colours', () => {
+    expect(faceTone('64f000000000000000000502')).toBe(faceTone('64f000000000000000000502'));
+    const tones = new Set(Array.from({ length: 40 }, (_, i) => faceTone(`64f0000000000000000005${i.toString(16).padStart(2, '0')}`)));
+    expect([...tones].sort()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('takes its own colour only when asked, as the Admin console asks', () => {
+    const { container, rerender } = render(<AccountFace name="Kofi Mensah" email="kofi@yahel.example" />);
+    expect(container.querySelector('[data-tone]')).toBeNull();
+
+    rerender(<AccountFace name="Kofi Mensah" email="kofi@yahel.example" toneKey="64f00000000000000000050c" />);
+    expect(container.querySelector('[data-tone]')).toHaveAttribute('data-tone', String(faceTone('64f00000000000000000050c')));
   });
 
   it('marks an account in the chooser as signed in, or dims it as signed out', () => {

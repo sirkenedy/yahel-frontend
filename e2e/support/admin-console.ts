@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminDashboard, BillingSummary, MemberListQuery, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, dashboardOf, domains, groups, northwind, people, units, workspaceOf } from './admin-console-fixtures';
+import { amara, dashboardOf, deletedPeople, domains, groups, northwind, people, units, workspaceOf } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import type { MockApi } from './api';
 
@@ -102,7 +102,7 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   });
   const slot = api.signInAs(amara.email);
 
-  const members = options.members ?? Object.values(people);
+  const members = options.members ?? [...Object.values(people), ...Object.values(deletedPeople)];
   const domainList = options.domains ?? domains;
   const unitList = (options.units ?? Object.values(units)).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
 

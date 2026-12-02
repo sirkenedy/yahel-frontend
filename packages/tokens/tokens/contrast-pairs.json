@@ -354,6 +354,16 @@
       "color.daylight.soft",
       "color.daylight.tint",
       4.5
+    ],
+    [
+      "color.daylight.on-face-pale",
+      "color.daylight.face-pale",
+      4.5
+    ],
+    [
+      "color.daylight.on-face-mid",
+      "color.daylight.face-mid",
+      4.5
     ]
   ]
 }

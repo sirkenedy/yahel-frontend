@@ -1,12 +1,12 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { openAdminConsole } from './support/admin-console';
-import { people, units } from './support/admin-console-fixtures';
+import { deletedPeople, people, units } from './support/admin-console-fixtures';
 import { compareBoard } from './support/board-compare';
 import type { BoardSize, BoardTheme } from './support/board-compare';
 
-// The boards draw Amara as an Admin, on a trial with 14 days left.
-const boardMembers = Object.values(people).map((one) => (one._id === people.amara._id ? { ...one, role: 'ADMIN' as const } : one));
+// The boards draw Amara as an Admin, on a trial with 14 days left, with Emeka in Recently deleted.
+const boardMembers = [...Object.values(people).map((one) => (one._id === people.amara._id ? { ...one, role: 'ADMIN' as const } : one)), ...Object.values(deletedPeople)];
 const boardBilling = { trial: { plan: 'business' as const, startedAt: null, endsAt: null, daysLeft: 14, ended: false, convertedAt: null } };
 
 /** Opens the Users list at `path`, with the boards' data, and waits for its people. */

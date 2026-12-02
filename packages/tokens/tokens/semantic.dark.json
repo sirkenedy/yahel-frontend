@@ -98,6 +98,10 @@
       "danger-tint": "{palette.daylight.night-red-tint}",
       "warning-tint": "{palette.daylight.night-amber-tint}",
       "success-tint": "{palette.daylight.night-green-tint}",
+      "face-pale": "{palette.daylight.indigo-pale}",
+      "on-face-pale": "{palette.daylight.wordmark}",
+      "face-mid": "{palette.daylight.indigo-mid}",
+      "on-face-mid": "{palette.daylight.night}",
       "scrim": "rgba(8, 10, 24, 0.55)"
     }
   },

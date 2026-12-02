@@ -50,6 +50,8 @@ interface Cast {
   lastSignInAt?: string | null;
   createdAt: string;
   inviteSentTo?: string;
+  /** When a removed person was removed: the backend's `updatedAt`. */
+  removedAt?: string;
   jobTitle?: string;
   department?: string;
   phone?: string;
@@ -80,19 +82,27 @@ const memberOf = (cast: Cast): WorkspaceMemberDetails => {
     joinedAt: cast.status === 'invited' ? null : cast.createdAt,
     suspendedAt: cast.status === 'suspended' ? daysAgo(1) : null,
     createdAt: cast.createdAt,
-    updatedAt: cast.createdAt,
+    updatedAt: cast.removedAt ?? cast.createdAt,
     security: { requirePasswordChange: cast.status === 'invited', passwordChangedAt: cast.status === 'invited' ? null : cast.createdAt },
   };
 };
 
-/** The six people on the Users board, by first name, with the statuses and units drawn there. */
+/**
+ * The six people on the Users board, by first name, with the statuses and units drawn there. Their ids are picked so
+ * each face takes the colour the boards give that person (`faceTone` in `@yahel/ui`).
+ */
 export const people = {
-  amara: memberOf({ _id: '64f000000000000000000501', globalIdentityId: amara.globalId, firstName: 'Amara', lastName: 'Okafor', email: amara.email, role: 'OWNER', status: 'active', unit: units.root, twoStep: ['passkey'], lastSignInAt: daysAgo(0), createdAt: daysAgo(3), jobTitle: 'Founder', department: 'Management', phone: '+234 803 555 0142' }),
-  tunde: memberOf({ _id: '64f000000000000000000502', globalIdentityId: '64f000000000000000000602', firstName: 'Tunde', lastName: 'Bakare', email: `tunde@${northwind.domain}`, role: 'MEMBER', status: 'invited', unit: units.lagos, createdAt: daysAgo(3, '10:02'), inviteSentTo: 'tunde.bakare@mail.example' }),
-  priya: memberOf({ _id: '64f000000000000000000503', globalIdentityId: '64f000000000000000000603', firstName: 'Priya', lastName: 'Nair', email: `priya@${northwind.domain}`, role: 'MEMBER', status: 'invited', unit: units.design, createdAt: daysAgo(3, '10:04'), inviteSentTo: 'priya.nair@mail.example' }),
-  kofi: memberOf({ _id: '64f000000000000000000504', globalIdentityId: '64f000000000000000000002', firstName: 'Kofi', lastName: 'Mensah', email: `kofi@${northwind.domain}`, role: 'MEMBER', status: 'active', unit: units.lagos, twoStep: ['passkey', 'totp'], lastSignInAt: daysAgo(1, '08:12'), createdAt: daysAgo(2), jobTitle: 'Operations lead', department: 'Operations', phone: '+234 802 555 0187' }),
-  ngozi: memberOf({ _id: '64f000000000000000000505', globalIdentityId: '64f000000000000000000605', firstName: 'Ngozi', lastName: 'Adeyemi', email: `ngozi@${northwind.domain}`, role: 'MEMBER', status: 'suspended', unit: units.design, lastSignInAt: daysAgo(5, '16:20'), createdAt: daysAgo(2, '11:15'), jobTitle: 'Product designer', department: 'Design' }),
-  chidi: memberOf({ _id: '64f000000000000000000506', globalIdentityId: '64f000000000000000000606', firstName: 'Chidi', lastName: 'Eze', email: 'chidi.eze@partner.example', role: 'GUEST', status: 'active', unit: units.guests, guest: true, lastSignInAt: daysAgo(3, '14:05'), createdAt: daysAgo(3, '13:30') }),
+  amara: memberOf({ _id: '64f000000000000000000502', globalIdentityId: amara.globalId, firstName: 'Amara', lastName: 'Okafor', email: amara.email, role: 'OWNER', status: 'active', unit: units.root, twoStep: ['passkey'], lastSignInAt: daysAgo(0), createdAt: daysAgo(3), jobTitle: 'Founder', department: 'Management', phone: '+234 803 555 0142' }),
+  tunde: memberOf({ _id: '64f000000000000000000505', globalIdentityId: '64f000000000000000000602', firstName: 'Tunde', lastName: 'Bakare', email: `tunde@${northwind.domain}`, role: 'MEMBER', status: 'invited', unit: units.lagos, createdAt: daysAgo(3, '10:02'), inviteSentTo: 'tunde.bakare@mail.example' }),
+  priya: memberOf({ _id: '64f000000000000000000508', globalIdentityId: '64f000000000000000000603', firstName: 'Priya', lastName: 'Nair', email: `priya@${northwind.domain}`, role: 'MEMBER', status: 'invited', unit: units.design, createdAt: daysAgo(3, '10:04'), inviteSentTo: 'priya.nair@mail.example' }),
+  kofi: memberOf({ _id: '64f00000000000000000050c', globalIdentityId: '64f000000000000000000002', firstName: 'Kofi', lastName: 'Mensah', email: `kofi@${northwind.domain}`, role: 'MEMBER', status: 'active', unit: units.lagos, twoStep: ['passkey', 'totp'], lastSignInAt: daysAgo(1, '08:12'), createdAt: daysAgo(2), jobTitle: 'Operations lead', department: 'Operations', phone: '+234 802 555 0187' }),
+  ngozi: memberOf({ _id: '64f00000000000000000050e', globalIdentityId: '64f000000000000000000605', firstName: 'Ngozi', lastName: 'Adeyemi', email: `ngozi@${northwind.domain}`, role: 'MEMBER', status: 'suspended', unit: units.design, lastSignInAt: daysAgo(5, '16:20'), createdAt: daysAgo(2, '11:15'), jobTitle: 'Product designer', department: 'Design' }),
+  chidi: memberOf({ _id: '64f000000000000000000513', globalIdentityId: '64f000000000000000000606', firstName: 'Chidi', lastName: 'Eze', email: 'chidi.eze@partner.example', role: 'GUEST', status: 'active', unit: units.guests, guest: true, lastSignInAt: daysAgo(3, '14:05'), createdAt: daysAgo(3, '13:30') }),
+} as const;
+
+/** The account the boards' Recently deleted holds: Emeka Obi, removed 13 days ago, so 17 days are left to restore it. */
+export const deletedPeople = {
+  emeka: memberOf({ _id: '64f000000000000000000515', globalIdentityId: '64f000000000000000000615', firstName: 'Emeka', lastName: 'Obi', email: `emeka@${northwind.domain}`, role: 'MEMBER', status: 'removed', unit: units.lagos, lastSignInAt: daysAgo(17, '15:10'), createdAt: daysAgo(40), removedAt: daysAgo(13) }),
 } as const;
 
 /** The workspace's domains: the primary one verified, and a second waiting for its TXT record. */

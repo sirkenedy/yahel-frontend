@@ -1,5 +1,5 @@
 import { Link } from 'react-aria-components';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
 import { SelectBox } from './console-controls';
 
@@ -57,6 +57,14 @@ export interface DataTableSelection<Row> {
 export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel, empty, selection, sort, footer }: DataTableProps<Row>) {
   const [first, ...rest] = columns;
   if (!first) return null;
+  // On a tablet the boards drop the wide-only columns and share their space out as a grid's fractions do.
+  const share = (width: string | undefined) => (width?.trim().endsWith('%') ? Number.parseFloat(width) : null);
+  const tabletShare = 100 - columns.filter((column) => column.wideOnly).reduce((sum, column) => sum + (share(column.width) ?? 0), 0);
+  const widthOf = (width: string | undefined) => {
+    if (!width) return undefined;
+    const percent = share(width);
+    return { '--col-wide': width, '--col-tablet': percent === null ? width : `${((percent * 100) / tabletShare).toFixed(2)}%` } as CSSProperties;
+  };
   const keys = rows.map(rowKey);
   const ticked = selection ? keys.filter((key) => selection.selected.has(key)).length : 0;
   const tick = (key: string, on: boolean) => {
@@ -86,7 +94,7 @@ export function DataTable<Row>({ label, columns, rows, rowKey, rowHref, rowLabel
             {columns.map((column) => {
               const sorted = sort?.columnId === column.id ? sort.direction : undefined;
               return (
-                <th key={column.id} scope="col" aria-sort={column.sortable ? (sorted ?? 'none') : undefined} style={column.width ? { width: column.width } : undefined} data-secondary={column.secondary || undefined} data-hide-tablet={column.wideOnly || undefined}>
+                <th key={column.id} scope="col" aria-sort={column.sortable ? (sorted ?? 'none') : undefined} style={widthOf(column.width)} data-secondary={column.secondary || undefined} data-hide-tablet={column.wideOnly || undefined}>
                   {column.sortable && sort ? (
                     <button type="button" className="ws-console-table__sort" onClick={() => sort.onChange({ columnId: column.id, direction: sorted === 'ascending' ? 'descending' : 'ascending' })}>
                       {column.header}

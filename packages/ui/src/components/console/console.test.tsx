@@ -185,6 +185,17 @@ describe('DataTable', () => {
     render(<DataTable label="Users" columns={columns} rows={[]} rowKey={(row) => row.id} rowHref={() => '/'} empty="No one yet" />);
     expect(screen.getByText('No one yet')).toBeInTheDocument();
   });
+
+  it('shares out a wide-only column’s space on a tablet, as the boards’ grid does', () => {
+    const shared = [
+      { id: 'role', header: 'Role', cell: (row: (typeof rows)[number]) => row.role, width: '18.6%' },
+      { id: 'twoStep', header: '2-step', cell: () => 'On', width: '7%', wideOnly: true },
+    ];
+    render(<DataTable label="Users" columns={shared} rows={rows} rowKey={(row) => row.id} rowHref={() => '/'} />);
+    const role = screen.getByRole('columnheader', { name: 'Role' });
+    expect(role.style.getPropertyValue('--col-wide')).toBe('18.6%');
+    expect(role.style.getPropertyValue('--col-tablet')).toBe('20.00%');
+  });
 });
 
 describe('ConsoleDialog', () => {
