@@ -12,14 +12,14 @@ import { SubscribePage } from './subscribe-page';
 
 const billing = (over: Partial<BillingSummary> = {}): BillingSummary => ({
   id: 'b-1',
-  plan: 'business',
+  plan: 'free',
   seats: { used: 4, limit: 10 },
   status: 'trialing',
-  trial: { convertedAt: null, daysLeft: 14, ended: false, endsAt: '2026-12-12T12:00:00Z', startedAt: '2026-11-28T12:00:00Z' },
+  trial: { plan: 'business', convertedAt: null, daysLeft: 14, ended: false, endsAt: '2026-12-12T12:00:00Z', startedAt: '2026-11-28T12:00:00Z' },
   ...over,
 });
-const ended = billing({ status: 'trial_ended', trial: { convertedAt: null, daysLeft: 0, ended: true, endsAt: '2026-11-30T12:00:00Z', startedAt: '2026-11-16T12:00:00Z' } });
-const none = billing({ status: 'none', trial: { convertedAt: null, daysLeft: null, ended: false, endsAt: null, startedAt: null } });
+const ended = billing({ status: 'trial_ended', trial: { plan: 'business', convertedAt: null, daysLeft: 0, ended: true, endsAt: '2026-11-30T12:00:00Z', startedAt: '2026-11-16T12:00:00Z' } });
+const none = billing({ status: 'none', trial: { plan: null, convertedAt: null, daysLeft: null, ended: false, endsAt: null, startedAt: null } });
 const refusal = () => new ApiError({ status: 402, code: 'SUBSCRIPTION_REQUIRED', message: 'no' });
 
 const sessionFor = (summary: BillingSummary) => ({ api: { tenants: { get: vi.fn(async () => ({ _id: 't-1', displayName: 'Northwind Studio', billing: summary })) } } }) as never;

@@ -3254,6 +3254,11 @@ export interface components {
             ended: boolean;
             /** Format: date-time */
             endsAt: string | null;
+            /**
+             * @description The plan being trialled, shown during the trial (for example Yahel Business) while `plan` stays free until a payment is made. Null until a trial starts
+             * @enum {string|null}
+             */
+            plan: "free" | "starter" | "business" | "enterprise" | null;
             /** Format: date-time */
             startedAt: string | null;
         };

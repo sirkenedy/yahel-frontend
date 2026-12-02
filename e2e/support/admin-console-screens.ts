@@ -28,7 +28,7 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('home', '/', 'Welcome, Amara'),
   consolePage('home, setup to do', '/', 'Welcome, Amara', { setup: setupOf('account', 'add_team') }),
   consolePage('home, setup complete', '/', 'Welcome, Amara', { setup: setupOf('account', 'verify_domain', 'switch_on_mail', 'add_team', 'protect_mail') }),
-  consolePage('home, trial ended', '/', 'Welcome, Amara', { billing: { status: 'trial_ended', trial: { startedAt: null, endsAt: null, daysLeft: 0, ended: true, convertedAt: null } } }),
+  consolePage('home, trial ended', '/', 'Welcome, Amara', { billing: { status: 'trial_ended', trial: { plan: 'business', startedAt: null, endsAt: null, daysLeft: 0, ended: true, convertedAt: null } } }),
   consolePage('home, account menu open', '/', 'Welcome, Amara', {}, async (page) => {
     await page.getByRole('button', { name: /^Account: / }).click();
     await page.getByRole('dialog', { name: 'Accounts' }).waitFor();
@@ -43,7 +43,7 @@ export const adminConsoleScreens: Screen[] = [
     await hide.click();
   }),
   consolePage('billing', '/billing', 'Billing'),
-  consolePage('start your free trial', '/', 'Billing', { billing: { status: 'none', trial: { startedAt: null, endsAt: null, daysLeft: null, ended: false, convertedAt: null } }, subscriptionRequired: ['/v1/admin/dashboard', '/v1/admin/domains'] }),
+  consolePage('start your free trial', '/', 'Billing', { billing: { status: 'none', trial: { plan: null, startedAt: null, endsAt: null, daysLeft: null, ended: false, convertedAt: null } }, subscriptionRequired: ['/v1/admin/dashboard', '/v1/admin/domains'] }),
 ];
 
 /**
