@@ -20,9 +20,13 @@ type StepId = SetupItem['id'];
 
 const minutes: Record<StepId, number> = { account: 0, verify_domain: 5, switch_on_mail: 5, add_team: 5, protect_mail: 10 };
 
-/** The billing card's two lines: the trial or plan, then the plan and seats. A price and a payment date aren't sent yet. */
+/**
+ * The billing card's two lines: the trial or plan, then the plan and seats. During a trial, and once it ends, the plan
+ * named is the one being trialled; `plan` stays free until a payment. A price and a payment date aren't sent yet.
+ */
 const billingLines = (billing: BillingSummary) => {
-  const plan = m.plans[billing.plan];
+  const trial = billing.status === 'trialing' || billing.status === 'trial_ended';
+  const plan = m.plans[(trial ? billing.trial.plan : null) ?? billing.plan];
   const seats = m.seats(billing.seats.used, billing.seats.limit);
   if (billing.status === 'trialing') return { title: m.trialLeft(billing.trial.daysLeft), body: m.trialLine(plan, seats) };
   if (billing.status === 'trial_ended') return { title: m.trialEnded, body: m.trialLine(plan, seats) };
@@ -79,9 +83,10 @@ function HomeBody({ data, organisation, slot }: { data: AdminDashboard; organisa
   const verified = primary?.ownership === 'verified';
   const setupHref = `/u/${slot}/setup`;
   const domainsHref = `/u/${slot}/domains`;
-  const mailNext = verified && !setup.items.some((item) => item.id === 'switch_on_mail' && item.done);
+  // Switching on mail is offered only once the server counts it as a step; until then it is "Coming soon", not next.
+  const mailNext = verified && setup.items.some((item) => item.id === 'switch_on_mail' && item.available && !item.done);
   const left = setup.items.filter((item) => item.available && !item.done);
-  const complete = setup.available > 0 && setup.done >= setup.available;
+  const complete = left.length === 0;
   const billing = billingLines(data.billing);
 
   const stepWords = (id: StepId) => {

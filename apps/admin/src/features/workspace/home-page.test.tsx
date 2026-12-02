@@ -12,10 +12,10 @@ const ids: Item['id'][] = ['account', 'verify_domain', 'switch_on_mail', 'add_te
 
 const billing = (over: Partial<BillingSummary> = {}): BillingSummary => ({
   id: 'b-1',
-  plan: 'business',
+  plan: 'free',
   seats: { used: 4, limit: 10 },
   status: 'trialing',
-  trial: { convertedAt: null, daysLeft: 14, ended: false, endsAt: '2026-12-12T00:00:00Z', startedAt: '2026-11-28T00:00:00Z' },
+  trial: { plan: 'business', convertedAt: null, daysLeft: 14, ended: false, endsAt: '2026-12-12T00:00:00Z', startedAt: '2026-11-28T00:00:00Z' },
   ...over,
 });
 
@@ -134,10 +134,42 @@ describe('HomePage', () => {
   });
 
   it('says the trial has ended once it has', async () => {
-    setup(dashboard(['account'], { billing: billing({ status: 'trial_ended', trial: { convertedAt: null, daysLeft: 0, ended: true, endsAt: '2026-11-30T00:00:00Z', startedAt: '2026-11-16T00:00:00Z' } }) }));
+    setup(dashboard(['account'], { billing: billing({ status: 'trial_ended', trial: { plan: 'business', convertedAt: null, daysLeft: 0, ended: true, endsAt: '2026-11-30T00:00:00Z', startedAt: '2026-11-16T00:00:00Z' } }) }));
     const card = await screen.findByRole('region', { name: m.billing });
     expect(within(card).getByText(m.trialEnded)).toBeInTheDocument();
     expect(within(card).queryByText(/days left/)).not.toBeInTheDocument();
+  });
+
+  it('still names the plan that was trialled once the trial has ended', async () => {
+    setup(dashboard(['account'], { billing: billing({ status: 'trial_ended', trial: { plan: 'business', convertedAt: null, daysLeft: 0, ended: true, endsAt: '2026-11-30T00:00:00Z', startedAt: '2026-11-16T00:00:00Z' } }) }));
+    expect(await screen.findByText('Yahel Business, 4 of 10 people. First payment: Not available yet.')).toBeInTheDocument();
+  });
+
+  it('falls back to the plan paid for when a trial names none', async () => {
+    setup(dashboard(['account'], { billing: billing({ plan: 'starter', trial: { plan: null, convertedAt: null, daysLeft: 14, ended: false, endsAt: '2026-12-12T00:00:00Z', startedAt: '2026-11-28T00:00:00Z' } }) }));
+    expect(await screen.findByText('Yahel Starter, 4 of 10 people. First payment: Not available yet.')).toBeInTheDocument();
+  });
+
+  it('names the plan paid for outside a trial', async () => {
+    setup(dashboard(['account'], { billing: billing({ status: 'active', plan: 'starter' }) }));
+    const card = await screen.findByRole('region', { name: m.billing });
+    expect(within(card).getByText('Yahel Starter')).toBeInTheDocument();
+    expect(card).not.toHaveTextContent('Yahel Business');
+  });
+
+  it('does not offer mail while switching it on is not a step yet, and says setup is complete', async () => {
+    setup(dashboard(['account', 'verify_domain', 'add_team'], {}, ['account', 'verify_domain', 'add_team']));
+    expect(await screen.findByRole('heading', { level: 2, name: m.checklistDone })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: m.mailTitle('northwind.example') })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.mailStep })).not.toBeInTheDocument();
+    expect(checklist().getAllByText(m.stepSoonLabel)).toHaveLength(2);
+  });
+
+  it('shows the complete state, never "0 steps left", when no step is available', async () => {
+    setup(dashboard([], {}, []));
+    expect(await screen.findByRole('heading', { level: 2, name: m.checklistDone })).toBeInTheDocument();
+    expect(screen.getByText(m.checklistAllDone)).toBeInTheDocument();
+    expect(screen.queryByText(/0 steps left/)).not.toBeInTheDocument();
   });
 
   it('asks for a domain when there is none', async () => {
