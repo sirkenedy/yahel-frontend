@@ -103,6 +103,18 @@ describe('useConsoleBilling', () => {
     await waitFor(() => expect(result.current.subscriptionRequired).toBe(false));
   });
 
+  it('keeps a refusal that arrived while the workspace was still being read', async () => {
+    const { client, wrapper } = clientAndWrapper();
+    const session = { api: { tenants: { get: vi.fn(() => new Promise((resolve) => setTimeout(() => resolve({ _id: 't-1', billing: billing() }), 40))) } } } as never;
+    const { result } = renderHook(() => useConsoleBilling(session, 't-1', '/u/0/billing'), { wrapper });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await client.prefetchQuery({ queryKey: ['workspace', 't-1', 'dashboard'], queryFn: () => Promise.reject(refusal()) });
+    });
+    await waitFor(() => expect(result.current.trial).not.toBeNull());
+    expect(result.current.subscriptionRequired).toBe(true);
+  });
+
   it('asks for the trial when an admin change is refused with 402', async () => {
     const { client, wrapper } = clientAndWrapper();
     const { result } = renderHook(() => useConsoleBilling(sessionFor(billing()), 't-1', '/u/0/billing'), { wrapper });

@@ -1,9 +1,9 @@
 import type { Query, QueryClient } from '@tanstack/react-query';
-import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
+import { hashKey, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isSubscriptionRequired } from '@yahel/api-client';
 import type { BillingSummary } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 
 // Home reads the workspace under this same key, so one request answers both.
 export const consoleWorkspaceQuery = ({ api }: Pick<Session, 'api'>, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'details'], queryFn: () => api.tenants.get() });
@@ -42,27 +42,36 @@ export const lastRefusedAt = (client: QueryClient, tenantId: string) => {
 
 /**
  * Whether the console must ask for the trial first: the workspace says it has no subscription, or an admin call was
- * refused with 402 since the workspace was last read. A refusal older than the latest read is taken as past, so a trial
- * started elsewhere shows as soon as the workspace is read again. It only watches the caches; it never refetches.
+ * refused with 402 and the workspace has not been asked again since. A read of the workspace that started after the
+ * refusal settles it, so a trial started elsewhere shows on that read. It only watches the caches; it never refetches.
  */
 export function useConsoleBilling(session: Pick<Session, 'api'>, tenantId: string, billingHref: string) {
   const client = useQueryClient();
   const workspace = useQuery(consoleWorkspaceQuery(session, tenantId));
+  const workspaceHash = hashKey(consoleWorkspaceQuery(session, tenantId).queryKey);
+  // When the workspace was last asked for; a read already in flight when a 402 arrives does not answer it.
+  const askedAt = useRef(0);
   const subscribe = useCallback(
     (onChange: () => void) => {
-      const stopQueries = client.getQueryCache().subscribe(onChange);
+      const stopQueries = client.getQueryCache().subscribe((event) => {
+        if (event.type === 'updated' && event.action.type === 'fetch' && event.query.queryHash === workspaceHash) askedAt.current = Date.now();
+        onChange();
+      });
       const stopMutations = client.getMutationCache().subscribe(onChange);
       return () => {
         stopQueries();
         stopMutations();
       };
     },
-    [client],
+    [client, workspaceHash],
   );
-  const refusedAt = useSyncExternalStore(subscribe, () => lastRefusedAt(client, tenantId));
+  const refused = useSyncExternalStore(subscribe, () => {
+    const refusedAt = lastRefusedAt(client, tenantId);
+    return refusedAt > 0 && refusedAt >= askedAt.current;
+  });
   const billing = workspace.data?.billing;
   return {
     trial: trialOf(billing, billingHref),
-    subscriptionRequired: billing?.status === 'none' || refusedAt > workspace.dataUpdatedAt,
+    subscriptionRequired: billing?.status === 'none' || refused,
   };
 }
