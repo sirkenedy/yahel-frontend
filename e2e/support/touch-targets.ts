@@ -9,13 +9,28 @@
  * touch target; the owner decided it is skipped. Anything visible is still measured, however small.
  */
 export function smallTargets(min: number): string[] {
+  // Browsers serialise these differently (WebKit among them): with or without commas and units, one value or four.
+  const argsOf = (value: string, name: string) => {
+    const compact = value.replace(/\s+/g, ' ').trim();
+    if (!compact.startsWith(`${name}(`) || !compact.endsWith(')')) return null;
+    return compact.slice(name.length + 1, -1).split(/[\s,]+/).filter(Boolean);
+  };
+  const isRectZero = (value: string) => {
+    const args = argsOf(value, 'rect');
+    return !!args && args.length === 4 && args.every((one) => /^0(px)?$/.test(one));
+  };
+  const isInsetHalf = (value: string) => {
+    const args = argsOf(value, 'inset');
+    return !!args && args.length >= 1 && args.length <= 4 && args.every((one) => one === '50%');
+  };
+  // A little over 1 px is allowed: WebKit can report the 1 px box (with its -1 px margin) fractionally larger.
+  const isTiny = (box: DOMRect) => box.width <= 1.5 && box.height <= 1.5;
   const clipsAway = (node: Element) => {
     const style = getComputedStyle(node);
-    const box = node.getBoundingClientRect();
-    const clipped = /^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(style.clip) && ['absolute', 'fixed'].includes(style.position);
-    const clippedPath = style.clipPath === 'inset(50%)';
+    const clipped = isRectZero(style.clip) && ['absolute', 'fixed'].includes(style.position);
+    const clippedPath = isInsetHalf(style.clipPath) || isInsetHalf(style.getPropertyValue('-webkit-clip-path'));
     const hidesOverflow = ['hidden', 'clip'].includes(style.overflowX) && ['hidden', 'clip'].includes(style.overflowY);
-    return (clipped || clippedPath) && hidesOverflow && box.width <= 1 && box.height <= 1;
+    return (clipped || clippedPath) && hidesOverflow && isTiny(node.getBoundingClientRect());
   };
   const visuallyHidden = (el: Element) => {
     for (let node: Element | null = el; node; node = node.parentElement) if (clipsAway(node)) return true;
