@@ -40,6 +40,8 @@
       "success": "{palette.daylight.green-night}",
       "danger": "{palette.daylight.red-night-hc}",
       "danger-on-ink": "{palette.daylight.red-hc}",
+      "ink-fill": "{palette.daylight.mist-fill-hc}",
+      "ink-fill-hover": "{palette.daylight.mist-fill}",
       "warning": "{palette.daylight.amber-night}",
       "control-line": "{palette.daylight.mist-mute}"
     }
