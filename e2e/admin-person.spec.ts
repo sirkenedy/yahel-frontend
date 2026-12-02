@@ -132,7 +132,7 @@ test.describe('Admin console: a person’s page', () => {
     await quick(page, 'Reset password').click();
     const dialog = page.getByRole('dialog', { name: 'Reset Kofi’s password' });
     await dialog.getByRole('radio', { name: /I’ll set it myself/ }).click();
-    const field = dialog.getByLabel('New password', { exact: true });
+    const field = dialog.getByRole('textbox', { name: 'New password' });
     await field.fill('Lagos2026');
     await expect(dialog.getByText('Almost · 9 characters')).toBeVisible();
     await dialog.getByRole('button', { name: 'Reset password' }).click();
@@ -169,7 +169,7 @@ test.describe('Admin console: a person’s page', () => {
   test('the invited banner says where the sign-in details went, with Resend', async ({ page }) => {
     const api = await openAdminConsole(page, `/users/${people.tunde._id}`);
 
-    await expect(page.getByText('Tunde hasn’t signed in yet')).toBeVisible();
+    await expect(page.getByText('Tunde hasn’t signed in yet', { exact: true })).toBeVisible();
     await expect(page.getByText('Sign-in details went to tunde.bakare@mail.example.')).toBeVisible();
     await expect(quick(page, 'Reset password')).toHaveAccessibleDescription('Tunde hasn’t signed in yet, so there is no password to reset. Resend their sign-in details instead.');
     await page.getByRole('button', { name: 'Resend sign-in details' }).click();

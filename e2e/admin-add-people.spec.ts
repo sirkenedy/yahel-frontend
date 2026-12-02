@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { openAdminConsole } from './support/admin-console';
-import { northwind } from './support/admin-console-fixtures';
+import { northwind, units } from './support/admin-console-fixtures';
 import { requestId } from './support/api';
 
 const cell = (page: Page, column: string, row: number) => page.getByRole('textbox', { name: `${column}, row ${row}` });
@@ -63,6 +63,8 @@ test.describe('Admin console: Add people', () => {
     const created = api.calls.filter((call) => call.method === 'POST' && call.path === '/v1/admin/members');
     expect(created.map((call) => call.body)).toEqual([
       {
+        // The unit the page opened on: the organisation itself.
+        ouId: units.root._id,
         people: [
           { firstName: 'Femi', lastName: 'Adebayo', username: 'femi.adebayo', domain: northwind.domain, sendTo: 'femi.a@mail.example' },
           { firstName: 'Kwame', username: 'kwame', domain: northwind.domain },
