@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
-import type { AdminDashboard, BillingSummary, MemberListQuery, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, dashboardOf, domains, groups, northwind, people, units, workspaceOf } from './admin-console-fixtures';
+import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
+import { amara, dashboardOf, domains, groups, kofiAlias, northwind, people, units, workspaceOf } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import type { MockApi } from './api';
 
@@ -18,7 +18,16 @@ export interface AdminConsoleOptions {
   setup?: AdminDashboard['setup']['items'];
   /** Admin paths (`/v1/admin/dashboard`, say) the backend refuses with 402 `SUBSCRIPTION_REQUIRED`, as before a trial starts. */
   subscriptionRequired?: string[];
+  /** Each person's aliases, by member id. Kofi's one alias, as drawn, by default. */
+  aliases?: Record<string, MemberAlias[]>;
+  /** How many seats the plan has; adding people past it is refused with `SEAT_LIMIT_REACHED`. 10 by default. */
+  seatLimit?: number;
 }
+
+/** The one generated password the mock's resets hand out: an example, never a real secret. */
+export const generatedPassword = 'Okapi-zambezi-31!';
+const ALIAS_LIMIT = 30;
+const SEAT_LIMIT = 10;
 
 export interface AdminConsoleMock {
   /** Every request the page made, the sign-in ones and the admin ones alike. */
@@ -34,7 +43,14 @@ const DEFAULT_LIMIT = 20;
 
 const ok = (route: Route, data: unknown, meta: Record<string, unknown> = {}, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: true, data, meta: { requestId, ...meta } }) });
-const fail = (route: Route, status: number, code: string) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code, message: `Server said: ${code}` }, meta: { requestId } }) });
+const fail = (route: Route, status: number, code: string, meta: Record<string, unknown> = {}) =>
+  route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code, message: `Server said: ${code}` }, meta: { ...meta, requestId } }) });
+
+/** Up to 3 free addresses close to a taken one, as the backend offers them. */
+const suggestionsFor = (address: string, taken: (candidate: string) => boolean) => {
+  const [local, domain] = address.split('@');
+  return [`${local}1`, `${local}.2`, `${local}.northwind`].map((candidate) => `${candidate}@${domain}`).filter((candidate) => !taken(candidate)).slice(0, 3);
+};
 
 const csv = (value: string | null) => (value ? value.split(',').map((part) => part.trim()).filter(Boolean) : []);
 const flag = (value: string | null, fallback: boolean) => (value === null ? fallback : value === 'true' || value === '1');
@@ -100,7 +116,11 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   });
   const slot = api.signInAs(amara.email);
 
-  const members = options.members ?? Object.values(people);
+  // A copy, so what a test changes stays in that test.
+  const members: WorkspaceMemberDetails[] = structuredClone(options.members ?? Object.values(people));
+  const aliases = new Map<string, MemberAlias[]>(Object.entries(structuredClone(options.aliases ?? { [people.kofi._id]: [kofiAlias] })));
+  const resets = new Map<string, string>();
+  let made = 0;
   const domainList = options.domains ?? domains;
   const unitList = (options.units ?? Object.values(units)).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
 
@@ -109,14 +129,15 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/api/, '');
-    if (request.method() !== 'GET') return route.fallback();
     // What the backend's guards answer without a session; the accounts mock checks the token itself on its own paths.
     if (request.headers()['x-yahel-client'] !== 'web') return route.fallback();
     const authorization = request.headers()['authorization'];
-    api.calls.push({ method: request.method(), path, body: null, authorization, client: 'web' });
+    const body: unknown = request.method() === 'GET' || request.method() === 'DELETE' ? null : request.postDataJSON();
+    api.calls.push({ method: request.method(), path, body, authorization, client: 'web' });
     if (!authorization?.startsWith('Bearer ')) return fail(route, 401, 'SESSION_EXPIRED');
 
     if (options.subscriptionRequired?.includes(path)) return fail(route, 402, 'SUBSCRIPTION_REQUIRED');
+    if (request.method() !== 'GET') return write(route, request.method(), path, body);
     if (path === '/v1/admin/tenants/me') {
       const workspace = workspaceOf(members, domainList);
       return ok(route, { ...workspace, billing: { ...workspace.billing, ...options.billing } });
@@ -139,6 +160,11 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
       const { items, meta } = listMembers(members, unitList, url.searchParams);
       return ok(route, items, meta);
     }
+    const listed = /^\/v1\/admin\/members\/([^/]+)\/aliases$/.exec(path);
+    if (listed) {
+      const items = aliases.get(listed[1]!) ?? [];
+      return ok(route, items, { page: 1, limit: ALIAS_LIMIT, total: items.length, totalPages: 1, nextPage: null, previousPage: null });
+    }
     const one = /^\/v1\/admin\/members\/([^/]+)$/.exec(path);
     if (one) {
       const member = members.find((known) => known._id === one[1] && known.status !== 'removed');
@@ -146,6 +172,120 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     }
     return route.fallback();
   });
+
+  const verified = (domain: string) => domainList.some((known) => known.domain === domain && known.status === 'verified');
+  const inUse = (address: string) => members.some((member) => member.person?.email === address) || [...aliases.values()].some((list) => list.some((alias) => alias.address === address));
+  const taken = (route: Route, address: string) => fail(route, 409, 'ADDRESS_UNAVAILABLE', { conflictingAddress: address, suggestions: suggestionsFor(address, inUse) });
+
+  /** The admin writes the person page and Add people make, as the backend answers them, changing the mock's people as it goes. */
+  async function write(route: Route, method: string, path: string, body: unknown) {
+    if (method === 'POST' && path === '/v1/admin/members/address-availability') {
+      const { addresses } = body as Schemas['MemberAddressesDto'];
+      return ok(route, {
+        items: addresses.map(({ username, domain }) => {
+          const address = `${username}@${domain}`;
+          if (!verified(domain)) return { address, available: false, code: 'DOMAIN_NOT_VERIFIED', suggestions: [] };
+          return inUse(address) ? { address, available: false, suggestions: suggestionsFor(address, inUse) } : { address, available: true, suggestions: [] };
+        }),
+      });
+    }
+    if (method === 'POST' && path === '/v1/admin/members') {
+      const { people: toAdd, ouId } = body as Schemas['CreateMembersDto'];
+      const seats = members.filter((member) => member.type === 'internal' && member.status !== 'removed').length;
+      const limit = options.seatLimit ?? SEAT_LIMIT;
+      if (seats + toAdd.length > limit) return fail(route, 402, 'SEAT_LIMIT_REACHED', { limit, used: seats, requested: toAdd.length });
+      const rows = toAdd.flatMap((one, index) => (!verified(one.domain) ? [{ index, field: 'domain', code: 'DOMAIN_NOT_VERIFIED' }] : inUse(`${one.username}@${one.domain}`) ? [{ index, field: 'username', code: 'ADDRESS_UNAVAILABLE' }] : []));
+      if (rows.length) return fail(route, 409, rows[0]!.code, { rows });
+      const unit = unitList.find((known) => known._id === ouId) ?? unitList.find((known) => known.path === '/')!;
+      const items = toAdd.map((one) => {
+        const memberId = `64f0000000000000000009${String(++made).padStart(2, '0')}`;
+        const email = `${one.username}@${one.domain}`;
+        const base = structuredClone(people.tunde);
+        members.push({ ...base, _id: memberId, globalIdentityId: `${memberId}g`, ouPath: unit.path, ou: { _id: unit._id, name: unit.name, path: unit.path }, inviteSentTo: one.sendTo ?? null, person: { ...base.person!, displayName: [one.firstName, one.lastName].filter(Boolean).join(' '), firstName: one.firstName, lastName: one.lastName ?? null, email } });
+        return { email, memberId, ou: { _id: unit._id, name: unit.name }, sentTo: one.sendTo ?? amara.email };
+      });
+      return ok(route, { items }, {}, 201);
+    }
+
+    const match = /^\/v1\/admin\/members\/([^/]+)(\/.*)?$/.exec(path);
+    const member = match && members.find((known) => known._id === match[1] && known.status !== 'removed');
+    if (!match || !member) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+    const rest = match[2] ?? '';
+    const isYou = member.globalIdentityId === amara.globalId;
+    const guarded = () => (isYou ? 'MEMBER_SELF_ACTION_FORBIDDEN' : member.role === 'OWNER' ? 'MEMBER_OWNER_PROTECTED' : member.type === 'guest' ? 'MEMBER_NOT_MANAGED' : null);
+
+    if (method === 'PATCH' && rest === '') {
+      const change = body as UpdateMemberBody;
+      if (member.role === 'OWNER' && !isYou) return fail(route, 403, 'MEMBER_OWNER_PROTECTED');
+      if (member.person && change.firstName !== undefined) member.person.firstName = change.firstName;
+      if (member.person && change.lastName !== undefined) member.person.lastName = change.lastName;
+      if (member.person && (change.firstName !== undefined || change.lastName !== undefined)) member.person.displayName = [member.person.firstName, member.person.lastName].filter(Boolean).join(' ');
+      Object.assign(member.profile.contact, change.profile?.contact ?? {});
+      Object.assign(member.profile.employee, change.profile?.employee ?? {});
+      if (change.role) member.role = change.role;
+      return ok(route, member);
+    }
+    if (method === 'PUT' && rest === '/primary-address') {
+      const refused = guarded();
+      if (refused) return fail(route, 403, refused);
+      const { username, domain } = body as Schemas['ChangePrimaryAddressDto'];
+      const address = `${username}@${domain}`;
+      if (!verified(domain)) return fail(route, 422, 'DOMAIN_NOT_VERIFIED');
+      if (inUse(address)) return taken(route, address);
+      const previous = member.person!.email!;
+      member.person!.email = address;
+      aliases.set(member._id, [...(aliases.get(member._id) ?? []), { _id: `${member._id}-alias-${previous}`, address: previous, domain, createdAt: new Date().toISOString() }]);
+      return ok(route, { email: address, previousEmailKeptAsAlias: previous, signInDetailsResent: member.status === 'invited' });
+    }
+    if (method === 'POST' && rest === '/aliases') {
+      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
+      const { username, domain } = body as Schemas['AddMemberAliasDto'];
+      const address = `${username}@${domain}`;
+      if (!verified(domain)) return fail(route, 422, 'DOMAIN_NOT_VERIFIED');
+      const list = aliases.get(member._id) ?? [];
+      if (list.length >= ALIAS_LIMIT) return fail(route, 409, 'ALIAS_LIMIT_REACHED');
+      if (inUse(address)) return taken(route, address);
+      const alias = { _id: `${member._id}-alias-${list.length + 1}`, address, domain, createdAt: new Date().toISOString() };
+      aliases.set(member._id, [...list, alias]);
+      return ok(route, alias, {}, 201);
+    }
+    const aliasOne = /^\/aliases\/([^/]+)$/.exec(rest);
+    if (method === 'DELETE' && aliasOne) {
+      aliases.set(member._id, (aliases.get(member._id) ?? []).filter((alias) => alias._id !== aliasOne[1]));
+      return ok(route, null);
+    }
+    if (method === 'POST' && rest === '/password-reset') {
+      const refused = guarded();
+      if (refused) return fail(route, 403, refused);
+      if (member.status === 'invited') return fail(route, 409, 'MEMBER_INVITE_PENDING');
+      const reset = body as Schemas['AdminPasswordResetDto'];
+      member.security = { requirePasswordChange: reset.requireChangeAtNextSignIn, passwordChangedAt: new Date().toISOString() };
+      const resetId = reset.mode === 'generate' ? `reset-${member._id}` : null;
+      if (resetId) resets.set(resetId, member._id);
+      return ok(route, { resetId, ...(resetId ? { password: generatedPassword } : {}), requireChangeAtNextSignIn: reset.requireChangeAtNextSignIn, ...(reset.signOutEverywhere ? { revokedSessions: 2 } : {}) });
+    }
+    const emailed = /^\/password-reset\/([^/]+)\/email$/.exec(rest);
+    if (method === 'POST' && emailed) {
+      // A reset's password can be emailed once.
+      if (resets.get(emailed[1]!) !== member._id) return fail(route, 401, 'INVALID_TOKEN');
+      resets.delete(emailed[1]!);
+      if (!member.profile.contact.email) return fail(route, 400, 'VALIDATION_ERROR');
+      return ok(route, null);
+    }
+    if (method === 'PATCH' && rest === '/security') {
+      const refused = guarded();
+      if (refused) return fail(route, 403, refused);
+      member.security.requirePasswordChange = (body as Schemas['UpdateMemberSecurityDto']).requirePasswordChange;
+      return ok(route, { requirePasswordChange: member.security.requirePasswordChange });
+    }
+    if (method === 'POST' && rest === '/sign-out') {
+      const refused = guarded();
+      if (refused) return fail(route, 403, refused);
+      return ok(route, { revokedSessions: 2 });
+    }
+    if (method === 'POST' && rest === '/resend-invite') return ok(route, null);
+    return fail(route, 404, 'NOT_FOUND');
+  }
 
   return { calls: api.calls, slot, failNext: api.failNext };
 }
