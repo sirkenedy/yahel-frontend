@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
+import { isSubscriptionRequired } from '@yahel/api-client';
 import { createRouter } from '@tanstack/react-router';
 import type { AccountsApp, Session } from '@yahel/auth';
 import { config } from './config';
@@ -13,7 +14,8 @@ export interface RouterContext {
   config: typeof config;
 }
 
-export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
+// A 402 stays a 402 until the trial starts, so it is not asked again.
+export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: (failures, error) => failures < 1 && !isSubscriptionRequired(error) } } });
 
 export const router = createRouter({ routeTree, context: { session, queryClient, accountsApp, config }, defaultPreload: 'intent' });
 
