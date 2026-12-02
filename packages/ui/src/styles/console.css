@@ -615,3 +615,14 @@
 }
 /* On a phone the boards float a menu's sheet 8 px in from the edges, rounded all round (after the wide menu's padding, which it replaces). */
 @media (max-width: 559.98px) { .ws-console-menu[data-sheet] .ws-console-menu__item { min-height: var(--ws-space-48); } .ws-console-menu[data-sheet] { inset: auto var(--ws-space-8) max(var(--ws-space-8), env(safe-area-inset-bottom)) var(--ws-space-8) !important; max-height: 70dvh; padding: calc(var(--ws-space-8) + var(--ws-space-2)); border-radius: calc(var(--ws-radius-xl) + var(--ws-space-2)); } }
+/*
+ * Tap areas larger than what is drawn, as above, for the rest of the console's controls: at least 28 px for a
+ * desktop pointer, 44 px on touch screens.
+ */
+.ws-console-crumbs__link, .ws-console-crumbs a { --tap-gap: calc((var(--ws-target-pointer-min) - 1lh) / 2); display: inline-flex; align-items: center; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; }
+.ws-console-switch { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-24) - var(--ws-space-2)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+@media (pointer: coarse) {
+  .ws-console-crumbs__link, .ws-console-crumbs a { --tap-gap: calc((var(--ws-target-touch) - 1lh) / 2); }
+  .ws-console-back, .ws-console .ws-flow-button--quiet:not(.ws-flow-button--small) { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-40)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+  .ws-console-page__titlerow > .ws-flow-button--round { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-32) - var(--ws-space-4)) / 2); box-sizing: content-box; margin-block: calc(var(--tap-gap) * -1); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+}

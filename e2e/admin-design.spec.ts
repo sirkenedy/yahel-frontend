@@ -23,6 +23,18 @@ const tickTwo = async (page: Page) => {
   await page.evaluate(() => window.scrollTo(0, 0));
 };
 
+/** Opens a person's page with the boards' data, waits for it, then does what the board shows. */
+const person = (member: { _id: string }, tab = '', then?: (page: Page) => Promise<void>) => async (page: Page) => {
+  await openAdminConsole(page, `/users/${member._id}${tab}`, { members: boardMembers, billing: boardBilling });
+  await page.locator('.ws-skeleton').first().waitFor({ state: 'detached' });
+  await page.getByRole('toolbar', { name: 'Quick actions' }).waitFor();
+  if (then) await then(page);
+};
+const openReset = async (page: Page) => {
+  await page.getByRole('toolbar', { name: 'Quick actions' }).getByRole('button', { name: 'Reset password' }).click();
+  await page.getByRole('dialog', { name: /Reset .* password/ }).waitFor();
+};
+
 /** Each Users board and how the app reaches the state it draws. */
 const boards: { board: string; sizes?: BoardSize[]; open: (page: Page) => Promise<void> }[] = [
   { board: 'Users', open: users() },
@@ -61,6 +73,48 @@ const boards: { board: string; sizes?: BoardSize[]; open: (page: Page) => Promis
       await page.getByRole('button', { name: 'More' }).click();
       await page.getByRole('menuitem', { name: /Recently deleted/ }).waitFor();
     }),
+  },
+  { board: 'UserDetails', open: person(people.kofi) },
+  { board: 'UserInvited', open: person(people.tunde) },
+  { board: 'UserSuspended', open: person(people.ngozi) },
+  { board: 'UserSecurity', open: person(people.kofi, '?tab=security') },
+  {
+    board: 'UserEdit',
+    open: person(people.kofi, '', async (page) => {
+      await page.getByRole('button', { name: 'Edit name and address' }).click();
+      await page.getByRole('textbox', { name: 'Address' }).fill('kofi.mensah');
+    }),
+  },
+  {
+    board: 'UserAliases',
+    open: person(people.kofi, '', async (page) => {
+      await page.getByRole('region', { name: 'Addresses', exact: true }).getByRole('button', { name: 'Manage' }).click();
+      await page.getByRole('dialog', { name: 'Addresses for Kofi' }).waitFor();
+    }),
+  },
+  { board: 'ResetPassword', open: person(people.kofi, '', openReset) },
+  {
+    board: 'ResetPasswordOwn',
+    open: person(people.kofi, '', async (page) => {
+      await openReset(page);
+      await page.getByRole('radio', { name: /I’ll set it myself/ }).click();
+      await page.getByRole('textbox', { name: 'New password' }).fill('Lagos2026');
+    }),
+  },
+  {
+    board: 'ResetPasswordDone',
+    open: person(people.kofi, '', async (page) => {
+      await openReset(page);
+      await page.getByRole('dialog').getByRole('button', { name: 'Reset password' }).click();
+      await page.getByRole('button', { name: 'Email it to them' }).waitFor();
+    }),
+  },
+  {
+    board: 'UsersAdd',
+    open: async (page) => {
+      await openAdminConsole(page, '/users/add', { members: boardMembers, billing: boardBilling });
+      await page.getByRole('textbox', { name: 'First name, row 1' }).waitFor();
+    },
   },
 ];
 

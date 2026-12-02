@@ -61,6 +61,27 @@ describe('createApiClient', () => {
     expect(error).toMatchObject({ status: 400, code: 'VALIDATION_ERROR', requestId: 'r-1', validationErrors: ['email must be an email'] });
   });
 
+  it('carries the free addresses the server suggests when an address is taken', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(409, { success: false, error: { code: 'ADDRESS_UNAVAILABLE', message: 'That address is already in use' }, meta: { requestId: 'r-2', conflictingAddress: 'kofi@northwind.example', suggestions: ['kofi1@northwind.example', 'kofi.m@northwind.example'] } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', fetch: fetchMock, getAccessToken: () => 'token' });
+
+    const error = await api.tenants.members.aliases.add('m-1', { username: 'kofi', domain: 'northwind.example' }).catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ status: 409, code: 'ADDRESS_UNAVAILABLE', suggestions: ['kofi1@northwind.example', 'kofi.m@northwind.example'], details: { conflictingAddress: 'kofi@northwind.example', suggestions: ['kofi1@northwind.example', 'kofi.m@northwind.example'] } });
+  });
+
+  it('keeps what a refusal is about from its meta, without the request details', async () => {
+    const rows = [{ index: 1, field: 'username', code: 'ADDRESS_UNAVAILABLE' }];
+    const fetchMock = vi.fn().mockResolvedValue(json(400, { success: false, error: { code: 'VALIDATION_ERROR', message: 'Some people could not be created' }, meta: { rows, requestId: 'r-1', timestamp: '2026-12-02T10:00:00.000Z' } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    const error = await api.tenants.members.create({ people: [] }).catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ status: 400, code: 'VALIDATION_ERROR', requestId: 'r-1', details: { rows } });
+    expect((error as ApiError).details).not.toHaveProperty('requestId');
+    expect(new ApiError({ status: 500, code: 'X', message: 'x' }).details).toEqual({});
+  });
+
   it('refreshes once when the access token is refused and retries the request', async () => {
     let token = 'expired';
     const fetchMock = vi

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { actionMessages as m } from './messages';
 import { personOf } from './people';
 import { admin, invited, me, member, owner } from './test-session';
-import { failureOf, lockOf } from './user-actions';
+import { failureOf, guardOf, lockOf } from './user-actions';
 import { ApiError } from '@yahel/api-client';
 
 const user = member({ _id: 'm-5', globalIdentityId: 'g-5' });
@@ -19,10 +19,21 @@ describe('lockOf', () => {
   });
 });
 
+describe('guardOf', () => {
+  it('keeps your own and the owner’s password and sign-ins out of reach', () => {
+    expect(guardOf(at('m-me'))).toBe(m.whyNot.you);
+    expect(guardOf(personOf(owner, { ...me, id: 'g-other' }))).toBe(m.whyNot.owner);
+    expect(guardOf(at('m-5'))).toBeNull();
+  });
+});
+
 describe('failureOf', () => {
   it('says what went wrong without server details', () => {
     expect(failureOf(new ApiError({ status: 409, code: 'SEAT_LIMIT_REACHED', message: 'x' }))).toBe(m.failed.seats);
     expect(failureOf(new ApiError({ status: 0, code: 'NETWORK', message: 'x' }))).toBe(m.failed.offline);
     expect(failureOf(new Error('boom'))).toBe(m.failed.server);
+    expect(failureOf(new ApiError({ status: 403, code: 'MEMBER_OWNER_PROTECTED', message: 'x' }))).toBe(m.failed.owner);
+    expect(failureOf(new ApiError({ status: 403, code: 'MEMBER_SELF_ACTION_FORBIDDEN', message: 'x' }))).toBe(m.failed.you);
+    expect(failureOf(new ApiError({ status: 409, code: 'MEMBER_INVITE_PENDING', message: 'x' }))).toBe(m.failed.invitePending);
   });
 });

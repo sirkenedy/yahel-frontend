@@ -45,11 +45,18 @@ const usersScreens: Screen[] = [
   }),
 ];
 
+/** Every step of Home's setup available, `done` of them finished, as on the Home boards. */
+const setupOf = (...done: string[]) => (['account', 'verify_domain', 'switch_on_mail', 'add_team', 'protect_mail'] as const).map((id) => ({ id, available: true, done: done.includes(id) }));
+
+/** Waits two frames so a dialog's entrance has started and `settled` can wait it out. */
+const twoFrames = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+const kofiPage = `/users/${people.kofi._id}`;
+
 /**
- * The Users list with a menu or dialog open. React Aria's visually hidden "Dismiss" buttons at the edges of each
- * popover and dialog are not touch targets, and the layout check skips them (`e2e/support/touch-targets.ts`).
+ * Screens with a menu or dialog open. React Aria's visually hidden "Dismiss" buttons at the edges of each popover
+ * and dismissable dialog are not touch targets, and the layout check skips them (`e2e/support/touch-targets.ts`).
  */
-const usersOverlayScreens: Screen[] = [
+const overlayScreens: Screen[] = [
   consolePage('users, move to unit', '/users', 'Users', {}, async (page) => {
     await tickTwo(page);
     await page.getByRole('button', { name: 'Move to unit' }).click();
@@ -59,8 +66,7 @@ const usersOverlayScreens: Screen[] = [
     await tickTwo(page);
     await page.getByRole('button', { name: 'Download' }).click();
     await page.getByRole('dialog', { name: 'Download people' }).waitFor();
-    // The sheet starts rising a frame after it is drawn; two frames on, `settled` sees its entrance and waits it out.
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await twoFrames(page);
   }),
   consolePage('users, more', '/users', 'Users', {}, async (page) => {
     await page.getByRole('button', { name: 'More' }).click();
@@ -70,12 +76,24 @@ const usersOverlayScreens: Screen[] = [
     await page.getByRole('button', { name: 'More' }).click();
     await page.getByRole('menuitem', { name: /Recently deleted/ }).click();
     await page.getByRole('dialog', { name: 'Recently deleted' }).getByRole('button', { name: 'Restore' }).waitFor();
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await twoFrames(page);
+  }),
+  consolePage('person, edit details', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('button', { name: 'Edit name and address' }).click();
+    await page.getByRole('dialog', { name: 'Edit Kofi’s details' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, addresses', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('region', { name: 'Addresses', exact: true }).getByRole('button', { name: 'Manage' }).click();
+    await page.getByRole('dialog', { name: 'Addresses for Kofi' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, reset password', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('toolbar', { name: 'Quick actions' }).getByRole('button', { name: 'Reset password' }).click();
+    await page.getByRole('dialog', { name: 'Reset Kofi’s password' }).waitFor();
+    await twoFrames(page);
   }),
 ];
-
-/** Every step of Home's setup available, `done` of them finished, as on the Home boards. */
-const setupOf = (...done: string[]) => (['account', 'verify_domain', 'switch_on_mail', 'add_team', 'protect_mail'] as const).map((id) => ({ id, available: true, done: done.includes(id) }));
 
 /**
  * The Admin console's screens in the accessibility and layout checks (`quality.spec.ts`), signed in as Amara with
@@ -102,21 +120,6 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('billing', '/billing', 'Billing'),
   consolePage('start your free trial', '/', 'Billing', { billing: { status: 'none', trial: { plan: null, startedAt: null, endsAt: null, daysLeft: null, ended: false, convertedAt: null } }, subscriptionRequired: ['/v1/admin/dashboard', '/v1/admin/domains'] }),
   ...usersScreens,
-  ...usersOverlayScreens,
-  consolePage('domains', '/domains', 'Domains'),
-  consolePage('security', '/security', 'Security'),
-  consolePage('apps', '/apps', 'Apps'),
-];
-
-/**
- * Screens that pass the accessibility check in every theme but not yet the layout check, kept ready for the
- * slices that fix them: each moves into `adminConsoleScreens` once it passes. The side menu itself now passes on
- * phones (44 px rows and tap area, F-126); what remains is each page's own small controls. On desktop the person pages, Add people and Custom profile fields fail on the 16 px "Users" crumb (and on phones on their 32 to 40 px header controls), and the
- * Security tab on its 26 px "Ask for a new password at next sign-in" checkbox. Their dialogs (edit details, aliases, reset password, suspend, remove, unit, role, groups) open over those pages, so
- * they wait for them. Domain setup fails on phones only,
- * on its 40 px "Yahel Admin home" and "Exit setup".
- */
-export const adminConsoleScreensToFix: Screen[] = [
   consolePage('person', `/users/${people.kofi._id}`, 'Kofi Mensah'),
   consolePage('person, invited', `/users/${people.tunde._id}`, 'Tunde Bakare'),
   consolePage('person, suspended', `/users/${people.ngozi._id}`, 'Ngozi Adeyemi'),
@@ -125,6 +128,28 @@ export const adminConsoleScreensToFix: Screen[] = [
   consolePage('person, security', `/users/${people.kofi._id}?tab=security`, 'Kofi Mensah'),
   consolePage('person, activity', `/users/${people.kofi._id}?tab=activity`, 'Kofi Mensah'),
   consolePage('add people', '/users/add', 'Add people'),
+  consolePage('add people, done', '/users/add', 'Add people', {}, async (page) => {
+    await page.getByRole('textbox', { name: 'First name, row 1' }).fill('Femi');
+    await page.getByRole('textbox', { name: 'Last name, row 1' }).fill('Adebayo');
+    await page.getByRole('button', { name: 'Add 1 person' }).click();
+    await page.getByRole('heading', { level: 1, name: '1 person added' }).waitFor();
+  }),
+  consolePage('person, sign out everywhere', `/users/${people.kofi._id}`, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('toolbar', { name: 'Quick actions' }).getByRole('button', { name: 'Sign out everywhere' }).click();
+    await page.getByRole('alertdialog', { name: 'Sign Kofi out everywhere?' }).waitFor();
+  }),
+  ...overlayScreens,
   consolePage('custom profile fields', '/users/fields', 'Custom profile fields'),
+  consolePage('domains', '/domains', 'Domains'),
+  consolePage('security', '/security', 'Security'),
+  consolePage('apps', '/apps', 'Apps'),
+];
+
+/**
+ * Screens that pass the accessibility check in every theme but not yet the layout check, kept ready for the
+ * slices that fix them: each moves into `adminConsoleScreens` once it passes. Domain setup fails on phones only,
+ * on its 40 px "Yahel Admin home" and "Exit setup".
+ */
+export const adminConsoleScreensToFix: Screen[] = [
   consolePage('domain setup', '/setup', `Let’s set up ${northwind.otherDomain}`),
 ];

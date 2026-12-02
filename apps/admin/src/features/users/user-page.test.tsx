@@ -44,13 +44,12 @@ describe('UserPage', () => {
     expect(await screen.findByRole('button', { name: m.unitChip('Lagos office') })).toBeInTheDocument();
     expect(screen.getByText(r.MEMBER.name)).toBeInTheDocument();
     expect(screen.getByText('Operations lead')).toBeInTheDocument();
-    const signOut = screen.getByRole('button', { name: a.signOut });
-    expect(signOut).toBeDisabled();
-    expect(signOut).toHaveAccessibleDescription(a.whyNot.signOut);
-    expect(screen.getByText(a.whyNot.reset)).toHaveClass('ws-console-hidden');
+    expect(screen.getByRole('button', { name: a.signOut })).toBeEnabled();
+    expect(screen.getByRole('button', { name: a.resetPassword })).toBeEnabled();
     await userEvent.click(screen.getByRole('tab', { name: t.security }));
     expect(screen.queryByRole('status', { name: sec.later })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: sec.allow })).toHaveAccessibleDescription(sec.allowWhy);
+    expect(screen.getByRole('button', { name: sec.getBackup })).toHaveAccessibleDescription(sec.backupWhy);
     expect(screen.getByRole('region', { name: sec.password })).toHaveTextContent(sec.notShared);
     await userEvent.click(screen.getByRole('tab', { name: t.activity }));
     expect(screen.getByRole('link', { name: act.viewLabel(act.checks('Northwind Studio')[0]!) })).toHaveAttribute('href', '/u/0/later/alerts');
