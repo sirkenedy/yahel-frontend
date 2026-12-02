@@ -16,3 +16,11 @@ export const groupsQuery = ({ api }: Api, tenantId: string) => queryOptions({ qu
 export const removedQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'removed'], queryFn: () => api.tenants.members.listRemoved() });
 
 export const domainsQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'domains'], queryFn: () => api.tenants.domains.list() });
+
+/** Whether addresses can be had, with free ones close to each. Type-ahead: a newer set of addresses replaces the older request, so it may be cancelled. */
+export const addressCheckQuery = ({ api }: Api, tenantId: string, addresses: readonly string[]) =>
+  queryOptions({
+    queryKey: ['users', tenantId, 'address-check', addresses],
+    queryFn: ({ signal }) => api.tenants.members.addressAvailability({ addresses: addresses.map((address) => ({ username: address.slice(0, address.lastIndexOf('@')), domain: address.slice(address.lastIndexOf('@') + 1) })) }, signal),
+    enabled: addresses.length > 0,
+  });
