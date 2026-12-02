@@ -166,7 +166,8 @@ test.describe('Admin console: the Users list', () => {
     await expect(dialog.getByRole('button', { name: 'Download' })).toBeDisabled();
     await dialog.getByRole('radio', { name: 'CSV' }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download' }).click()]);
-    expect(download.suggestedFilename()).toBe(`${northwind.name} people.csv`);
+    // WebKit writes the spaces in a file name as underscores.
+    expect(download.suggestedFilename().replace(/_/g, ' ')).toBe(`${northwind.name} people.csv`);
     const text = await readFile((await download.path())!, 'utf8');
     const lines = text.trim().split('\r\n');
     expect(lines[0]).toBe('Name,Email,Unit,Role,Status,2-step,Last sign-in');
