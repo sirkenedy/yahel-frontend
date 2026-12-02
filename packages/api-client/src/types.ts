@@ -135,6 +135,24 @@ export type BillingSummary = Schemas['TenantBillingResponseDto'];
 /** `GET /admin/dashboard`: everything Home shows, in one answer. A setup item with `available: false` is not built yet. */
 export type AdminDashboard = Schemas['AdminDashboardResponseDto'];
 
+/** `POST /admin/members/address-availability`: per address asked about, whether it is free, up to 3 free ones close to it, and `DOMAIN_NOT_VERIFIED` for a domain that isn't the organisation's verified one. */
+export type MemberAddressCheck = Schemas['MemberAddressItemDto'];
+
+/** `POST /admin/members`: one created account, in the order the people were sent; `sentTo` is where its sign-in details went. */
+export type CreatedMember = Schemas['CreatedMemberItemDto'];
+
+/**
+ * One refused row of `POST /admin/members` (`VALIDATION_ERROR`, in `meta.rows`), from the backend's `createMembers`:
+ * `index` is the person's place in the batch; `username` is `ADDRESS_UNAVAILABLE`, `domain` is `DOMAIN_NOT_VERIFIED`, and
+ * `sendTo` is `VALIDATION_ERROR` (with no `sendTo` and no personal email on the admin's own account, or an address that can't receive them).
+ */
+export interface MemberRowProblem {
+  index: number;
+  field: 'username' | 'domain' | 'sendTo';
+  code: string;
+  message?: string;
+}
+
 export type DomainStatus = 'pending' | 'verified' | 'failed' | 'revoked' | 'reverification_required' | 'suspended' | 'released';
 
 /**

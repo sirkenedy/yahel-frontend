@@ -8,9 +8,9 @@ import { useStore } from 'zustand';
 import { notify } from '../../toast';
 import { actionMessages as a, personWords as w, roleWords as r, tabMessages as t, userMessages as m } from './messages';
 import { dayOf, nameOf, personOf, whenOf } from './people';
-import { memberQuery, membersQuery, unitsQuery } from './queries';
-import { lockOf, useMemberChange } from './user-actions';
-import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, RestoreDataDialog, SuspendDialog } from './user-dialogs';
+import { aliasesQuery, memberQuery, membersQuery, unitsQuery } from './queries';
+import { guardOf, lockOf, useMemberChange } from './user-actions';
+import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, RestoreDataDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
 import { UserActivity } from './user-activity';
 import { AliasesPanel, EditPanel, GroupsPanel, RolePanel, UnitPanel } from './user-panels';
 import { UserSecurity } from './user-security';
@@ -33,7 +33,7 @@ export interface UserPageProps {
 
 export type UserTab = 'overview' | 'security' | 'activity';
 
-type Open = 'reset' | 'suspend' | 'remove' | 'cancelInvite' | 'restoreData' | 'edit' | 'unit' | 'role' | 'aliases' | 'groups';
+type Open = 'reset' | 'signOut' | 'suspend' | 'remove' | 'cancelInvite' | 'restoreData' | 'edit' | 'unit' | 'role' | 'aliases' | 'groups';
 
 /** One person: who they are, their state, quick actions, and a card for each part of their account. */
 export function UserPage({ session, tenantId, memberId, slot, organisation, crumbs, crumbsLabel, tab = 'overview', onTab }: UserPageProps) {
@@ -43,6 +43,8 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   const member = useQuery(memberQuery(session, tenantId, memberId));
   const everyone = useQuery(membersQuery(session, tenantId));
   const unitList = useQuery(unitsQuery(session, tenantId));
+  const canEdit = !!member.data && member.data.type !== 'guest';
+  const aliases = useQuery({ ...aliasesQuery(session, tenantId, memberId), enabled: canEdit });
   const [open, setOpen] = useState<Open | null>(null);
   const reasonId = useId();
   const lockId = useId();
@@ -90,6 +92,12 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   const canDelete = !person.isYou;
   const canRole = !person.isYou && data.role !== 'GUEST';
   const suspendReason = lock ?? (invited ? a.whyNot.suspendInvited(Short) : null);
+  const guard = guardOf(person);
+  const resetGuard = guard ?? (invited ? a.whyNot.resetInvited(Short) : null);
+  const { contact, employee } = data.profile;
+  const manager = employee.manager;
+  const managerName = manager ? (manager.displayName ?? manager.email ?? m.formerMember) : null;
+  const aliasItems = aliases.data?.items ?? [];
   const close = () => setOpen(null);
   const pending = (kind: string) => run.isPending && run.variables?.kind === kind;
   const roleWords = data.role === 'ADMIN' ? { name: r.ADMIN.name, about: r.ADMIN.about(organisation) } : data.role === 'OWNER' ? { name: r.OWNER.name, about: r.OWNER.about(organisation) } : r[data.role];
@@ -106,9 +114,11 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
       back={{ href: usersHref, label: m.usersBack }}
       headCard
       titleAction={
-        <FlowButton variant="round" aria-label={m.editName} onPress={() => setOpen('edit')}>
-          <FlowIcon name="pencil" />
-        </FlowButton>
+        canEdit ? (
+          <FlowButton variant="round" aria-label={m.editName} onPress={() => setOpen('edit')}>
+            <FlowIcon name="pencil" />
+          </FlowButton>
+        ) : undefined
       }
       notice={
         <>
@@ -130,7 +140,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                 </>
               }
             >
-              {m.invitedBody(dayOf(data.inviteExpiresAt))}
+              {data.inviteSentTo ? m.invitedSentTo(data.inviteSentTo) : m.invitedBody(dayOf(data.inviteExpiresAt))}
             </ConsoleBanner>
           ) : null}
           {data.status === 'suspended' ? (
@@ -181,7 +191,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
       }
       headExtra={
         <div className="ws-console-quickrow" role="toolbar" aria-label={m.quick}>
-          <QuickAction icon="key" isDisabled reason={invited ? a.whyNot.resetInvited(Short) : a.whyNot.reset}>
+          <QuickAction icon="key" onPress={() => setOpen('reset')} isDisabled={!!resetGuard} reason={resetGuard}>
             {a.resetPassword}
           </QuickAction>
           {person.email ? (
@@ -196,7 +206,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
               {a.sendEmail}
             </QuickAction>
           )}
-          <QuickAction icon="sign-out" isDisabled reason={a.whyNot.signOut}>
+          <QuickAction icon="sign-out" onPress={() => setOpen('signOut')} isDisabled={!!guard || run.isPending} reason={guard}>
             {a.signOut}
           </QuickAction>
           {!canSuspend ? null : data.status === 'suspended' ? (
@@ -224,12 +234,23 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                 <ConsoleColumns
                   start={
                     <>
-                      <ConsoleCard title={m.addresses} subtitle={m.notShared} icon="at" action={<FlowButton variant="link" onPress={() => setOpen('aliases')}>{m.manage}</FlowButton>}>
+                      <ConsoleCard
+                        title={m.addresses}
+                        subtitle={aliases.data ? m.aliasLine(aliases.data.meta.total) : canEdit ? m.notShared : m.aliasLine(0)}
+                        icon="at"
+                        action={canEdit ? <FlowButton variant="link" onPress={() => setOpen('aliases')}>{m.manage}</FlowButton> : undefined}
+                      >
                         <ul className="user-addresses">
                           <li>
                             {person.email ? <span className="user-addresses__primary">{person.email}</span> : <span className="user-empty">{m.notShared}</span>}
                             <span className="user-pill">{m.primary}</span>
                           </li>
+                          {aliasItems.map((alias) => (
+                            <li key={alias._id}>
+                              <span>{alias.address}</span>
+                              <span className="user-pill">{m.alias}</span>
+                            </li>
+                          ))}
                         </ul>
                       </ConsoleCard>
                       <ConsoleCard title={m.groups} subtitle={m.notShared} icon="people-outline" action={<FlowButton variant="link" onPress={() => setOpen('groups')}>{m.manage}</FlowButton>}>
@@ -248,13 +269,14 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                       <ConsoleCard title={m.storage} subtitle={m.notShared} icon="database">
                         <span className="user-storage" aria-hidden="true" />
                       </ConsoleCard>
-                      <ConsoleCard title={m.profile} icon="person" action={<FlowButton variant="link" onPress={() => setOpen('edit')}>{m.edit}</FlowButton>}>
+                      <ConsoleCard title={m.profile} icon="person" action={canEdit ? <FlowButton variant="link" onPress={() => setOpen('edit')}>{m.edit}</FlowButton> : undefined}>
                         <ConsoleFacts
                           facts={[
-                            { label: m.personalEmail, value: m.notShared, empty: true },
-                            { label: m.phone, value: m.notShared, empty: true },
-                            { label: m.jobTitle, value: data.profile.employee.jobTitle || m.addJobTitle, empty: !data.profile.employee.jobTitle },
-                            { label: m.department, value: data.profile.employee.department || m.addDepartment, empty: !data.profile.employee.department },
+                            { label: m.personalEmail, value: contact.email || m.addPersonalEmail, empty: !contact.email },
+                            { label: m.phone, value: contact.phone || m.addPhone, empty: !contact.phone },
+                            { label: m.jobTitle, value: employee.jobTitle || m.addJobTitle, empty: !employee.jobTitle },
+                            { label: m.department, value: employee.department || m.addDepartment, empty: !employee.department },
+                            ...(manager && managerName ? [{ label: m.manager, value: manager.isFormerMember && managerName !== m.formerMember ? m.managerFormer(managerName) : managerName }] : []),
                           ]}
                         />
                       </ConsoleCard>
@@ -285,20 +307,25 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
               </div>
             ),
           },
-          { id: 'security', label: t.security, content: <UserSecurity name={short} organisation={organisation} slot={slot} /> },
+          {
+            id: 'security',
+            label: t.security,
+            content: member.data ? <UserSecurity name={short} organisation={organisation} slot={slot} member={member.data} guard={guard} resetGuard={resetGuard} run={run} onReset={() => setOpen('reset')} onSignOut={() => setOpen('signOut')} /> : null,
+          },
           { id: 'activity', label: t.activity, content: <UserActivity name={short} organisation={organisation} slot={slot} /> },
         ]}
       />
 
-      <ResetPasswordDialog isOpen={open === 'reset'} onClose={close} name={short} />
+      <ResetPasswordDialog isOpen={open === 'reset'} onClose={close} name={short} session={session} tenantId={tenantId} memberId={memberId} />
+      <SignOutDialog isOpen={open === 'signOut'} onClose={close} name={short} run={run} />
       <RestoreDataDialog isOpen={open === 'restoreData'} onClose={close} name={short} />
       <SuspendDialog isOpen={open === 'suspend'} onClose={close} name={short} address={person.email} run={run} />
       <RemoveDialog isOpen={open === 'remove'} onClose={close} name={short} run={run} canSuspend={data.status === 'active'} />
       <CancelInviteDialog isOpen={open === 'cancelInvite'} onClose={close} name={short} run={run} />
-      {open === 'edit' ? <EditPanel isOpen onClose={close} name={short} person={person} run={run} /> : null}
+      {open === 'edit' ? <EditPanel isOpen onClose={close} name={short} person={person} session={session} tenantId={tenantId} organisation={organisation} /> : null}
       {open === 'unit' ? <UnitPanel isOpen onClose={close} name={short} person={person} units={units} everyone={people} run={run} /> : null}
       {open === 'role' ? <RolePanel isOpen onClose={close} name={short} person={person} organisation={organisation} lock={lock} run={run} /> : null}
-      <AliasesPanel isOpen={open === 'aliases'} onClose={close} name={short} person={person} />
+      {open === 'aliases' ? <AliasesPanel isOpen onClose={close} name={short} person={person} session={session} tenantId={tenantId} aliases={aliases} /> : null}
       <GroupsPanel isOpen={open === 'groups'} onClose={close} name={short} session={session} tenantId={tenantId} />
     </ConsolePage>
   );

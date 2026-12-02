@@ -1,10 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import type { UseQueryResult } from '@tanstack/react-query';
+import { isApiError } from '@yahel/api-client';
+import type { MemberAlias, Page, UpdateMemberBody } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
-import { Choice, ChoiceGroup, ConsolePanel, FlowButton, FlowCheckbox, FlowNotice, FlowTextField, SearchField, UnitTree } from '@yahel/ui';
+import { Choice, ChoiceGroup, ConsolePanel, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowSuggestions, FlowTextField, SearchField, UnitTree } from '@yahel/ui';
 import { useId, useState } from 'react';
+import type { FormEvent } from 'react';
+import { notify } from '../../toast';
 import { actionMessages as m, roleWords as r, userMessages as u, usersMessages } from './messages';
 import type { Person } from './people';
 import { groupsQuery } from './queries';
+import { failureOf, useRefreshUsers } from './user-actions';
 import type { useMemberChange } from './user-actions';
 import { ORGANISATION_UNIT, treeOf, unitOf } from './units';
 import type { Unit } from './units';
@@ -31,37 +37,161 @@ const Actions = ({ onClose, run, label, isDisabled, onSave }: { onClose: () => v
   </>
 );
 
-/** Name, address and profile details. Only the job title and department can be changed through the API today. */
-export function EditPanel({ isOpen, onClose, name, person, run }: PanelProps & { run: Run }) {
+const localOf = (address: string | null) => (address ? (address.split('@')[0] ?? '') : '');
+const domainOf = (address: string | null) => (address ? (address.split('@')[1] ?? '') : '');
+const trimmed = (value: string) => value.trim() || null;
+
+interface EditContext {
+  session: Session;
+  tenantId: string;
+  organisation: string;
+}
+
+/** Name, address and the profile details people see. The address change keeps the old one as an alias. */
+export function EditPanel({ isOpen, onClose, name, person, session, tenantId, organisation }: PanelProps & EditContext) {
   const e = m.edit;
-  const { employee } = person.member.profile;
-  const [jobTitle, setJobTitle] = useState(employee.jobTitle ?? '');
-  const [department, setDepartment] = useState(employee.department ?? '');
-  const [first, ...rest] = (person.name ?? '').split(' ');
-  const changed = jobTitle.trim() !== (employee.jobTitle ?? '') || department.trim() !== (employee.department ?? '');
+  const api = session.api.tenants.members;
+  const refresh = useRefreshUsers(tenantId);
+  const { member } = person;
+  const { contact, employee } = member.profile;
+  const known = member.person;
+  const [firstName = '', ...rest] = (person.name ?? '').split(' ');
+  const was = {
+    first: known?.firstName ?? firstName,
+    last: known?.lastName ?? rest.join(' '),
+    username: localOf(person.email),
+    phone: contact.phone ?? '',
+    email: contact.email ?? '',
+    jobTitle: employee.jobTitle ?? '',
+    department: employee.department ?? '',
+  };
+  const domain = domainOf(person.email);
+  const [form, setForm] = useState(was);
+  const [firstError, setFirstError] = useState<string | null>(null);
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<readonly string[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const set = (field: keyof typeof was) => (value: string) => {
+    setForm((now) => ({ ...now, [field]: value }));
+    if (field === 'first') setFirstError(null);
+    if (field === 'username') {
+      setAddressError(null);
+      setSuggestions([]);
+    }
+    setNotice(null);
+  };
+  const username = form.username.trim().toLowerCase();
+  const addressChanged = !!person.email && username !== was.username;
+  const changed = (field: keyof typeof was) => form[field].trim() !== was[field];
+  const contactChange = stripUnchanged({ email: changed('email') ? trimmed(form.email) : undefined, phone: changed('phone') ? trimmed(form.phone) : undefined });
+  const employeeChange = stripUnchanged({ jobTitle: changed('jobTitle') ? trimmed(form.jobTitle) : undefined, department: changed('department') ? trimmed(form.department) : undefined });
+  const profile = stripUnchanged({ contact: contactChange, employee: employeeChange });
+  const body: UpdateMemberBody = stripUnchanged({ firstName: changed('first') ? form.first.trim() : undefined, lastName: changed('last') ? trimmed(form.last) : undefined, profile }) ?? {};
+  const dirty = addressChanged || Object.keys(body).length > 0;
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const moved = addressChanged ? await api.changePrimaryAddress(member._id, { username, domain }) : null;
+      try {
+        if (Object.keys(body).length) await api.update(member._id, body);
+      } catch (error) {
+        // The address has already changed: say so, rather than that nothing was saved.
+        if (moved) throw new HalfSaved(moved.email, error);
+        throw error;
+      }
+      return moved;
+    },
+    onSuccess: async (moved) => {
+      onClose();
+      notify((moved?.previousEmailKeptAsAlias ? e.savedAlias(moved.previousEmailKeptAsAlias) : e.saved) + (moved?.signInDetailsResent ? e.resent(name) : ''));
+      await refresh();
+    },
+    onError: async (failure) => {
+      const error = failure instanceof HalfSaved ? failure.cause : failure;
+      const code = isApiError(error) ? error.code : null;
+      if (failure instanceof HalfSaved) setNotice(e.halfSaved(failure.address));
+      else if (code === 'ADDRESS_UNAVAILABLE') {
+        setAddressError(e.taken(`${username}@${domain}`));
+        setSuggestions(isApiError(error) ? (error.suggestions ?? []) : []);
+      } else if (code === 'DOMAIN_NOT_VERIFIED') setAddressError(e.domainNotVerified);
+      else if (code === 'MEMBER_SELF_ACTION_FORBIDDEN' && addressChanged) setAddressError(e.selfAddress);
+      else if (code === 'MEMBER_OWNER_PROTECTED' && addressChanged) setAddressError(e.ownerAddress);
+      else if (code === 'MEMBER_OWNER_PROTECTED') setNotice(e.ownerDetails);
+      else if (code === 'MEMBER_NOT_MANAGED') setNotice(e.notManaged(name.charAt(0).toUpperCase() + name.slice(1), organisation));
+      else if (code === 'VALIDATION_ERROR') setNotice(e.check);
+      else setNotice(failureOf(error));
+      await refresh();
+    },
+  });
+  const submit = () => {
+    if (save.isPending) return;
+    if (!form.first.trim() && was.first) return setFirstError(e.needFirst);
+    if (addressChanged && !/^[a-z0-9]+(\.[a-z0-9]+)*$/.test(username)) return setAddressError(e.badUsername);
+    save.mutate();
+  };
+
   return (
     <ConsolePanel
       isOpen={isOpen}
-      onOpenChange={closeUnlessBusy(run, onClose)}
+      onOpenChange={(open) => (open || save.isPending ? undefined : onClose())}
       title={e.title(name)}
       lede={e.lede}
       closeLabel={m.close}
-      actions={<Actions onClose={onClose} run={run} label={m.save} isDisabled={!changed} onSave={() => run.mutate({ kind: 'profile', jobTitle: jobTitle.trim(), department: department.trim() })} />}
+      actions={
+        <>
+          <FlowButton variant="quiet" onPress={onClose} isDisabled={save.isPending}>
+            {m.cancel}
+          </FlowButton>
+          <FlowButton variant="primary" isDisabled={!dirty} isPending={save.isPending} pendingLabel={m.working} onPress={submit}>
+            {addressChanged ? e.saveAndChange : m.save}
+          </FlowButton>
+        </>
+      }
     >
-      <FlowNotice tone="info">{e.later}</FlowNotice>
+      {notice ? <FlowNotice tone="danger">{notice}</FlowNotice> : null}
       <div className="ws-flow-step__row">
-        <FlowTextField label={e.first} value={first ?? ''} isDisabled />
-        <FlowTextField label={e.last} value={rest.join(' ')} isDisabled />
+        <FlowTextField label={e.first} value={form.first} onChange={set('first')} error={firstError ?? undefined} autoComplete="off" />
+        <FlowTextField label={e.last} value={form.last} onChange={set('last')} autoComplete="off" />
       </div>
-      <FlowTextField label={e.address} value={person.email ?? ''} isDisabled />
-      <FlowTextField label={e.phone} labelNote={e.optional} value="" isDisabled />
+      <FlowTextField label={e.address} value={form.username} onChange={set('username')} suffix={domain ? `@${domain}` : undefined} error={addressError ?? undefined} isDisabled={!person.email} autoComplete="off" spellCheck="false" />
+      {suggestions.length ? (
+        <FlowSuggestions label={e.alsoFree}>
+          {suggestions.map((address) => (
+            <FlowButton key={address} variant="chip" aria-label={e.useSuggestion(address)} onPress={() => set('username')(localOf(address))}>
+              {address}
+            </FlowButton>
+          ))}
+        </FlowSuggestions>
+      ) : null}
+      {addressChanged && person.email ? (
+        <FlowNotice tone="info" title={e.addressChange}>
+          {e.keepsWorking(person.email)}
+        </FlowNotice>
+      ) : null}
+      <FlowTextField label={e.phone} labelNote={e.optional} value={form.phone} onChange={set('phone')} type="tel" autoComplete="off" />
       <div className="ws-flow-step__row">
-        <FlowTextField label={e.jobTitle} labelNote={e.optional} value={jobTitle} onChange={setJobTitle} autoComplete="off" />
-        <FlowTextField label={e.department} labelNote={e.optional} value={department} onChange={setDepartment} autoComplete="off" />
+        <FlowTextField label={e.jobTitle} labelNote={e.optional} value={form.jobTitle} onChange={set('jobTitle')} autoComplete="off" />
+        <FlowTextField label={e.department} labelNote={e.optional} value={form.department} onChange={set('department')} autoComplete="off" />
       </div>
-      <FlowTextField label={e.personalEmail} labelNote={e.optional} value="" isDisabled />
+      <FlowTextField label={e.personalEmail} labelNote={e.optional} value={form.email} onChange={set('email')} type="email" autoComplete="off" />
     </ConsolePanel>
   );
+}
+
+/** The address changed, but the details sent after it were refused. */
+class HalfSaved extends Error {
+  constructor(
+    readonly address: string,
+    override readonly cause: unknown,
+  ) {
+    super('The address changed; the other details were not saved.');
+  }
+}
+
+/** Only the fields that are set, or `undefined` when none is: what was not changed is not sent. */
+function stripUnchanged<T extends Record<string, unknown>>(fields: T): { [K in keyof T]?: Exclude<T[K], undefined> } | undefined {
+  const kept = Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
+  return Object.keys(kept).length ? (kept as { [K in keyof T]?: Exclude<T[K], undefined> }) : undefined;
 }
 
 /** Moving someone to another unit, from the tree, with what changes said before it happens. */
@@ -127,17 +257,90 @@ export function RolePanel({ isOpen, onClose, name, person, organisation, lock, r
   );
 }
 
-/** Addresses and aliases: the primary address when Admin knows it; adding aliases is not in the API yet. */
-export function AliasesPanel({ isOpen, onClose, name, person }: PanelProps) {
+/** A person's addresses: the primary they sign in with, and up to 30 aliases that deliver to the same inbox. */
+export function AliasesPanel({ isOpen, onClose, name, person, session, tenantId, aliases }: PanelProps & { session: Session; tenantId: string; aliases: UseQueryResult<Page<MemberAlias>> }) {
   const a = m.aliases;
+  const api = session.api.tenants.members.aliases;
+  const refresh = useRefreshUsers(tenantId);
+  const id = person.member._id;
+  const domain = domainOf(person.email);
+  const [alias, setAlias] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<readonly string[]>([]);
+  const username = alias.trim().toLowerCase();
+  const add = useMutation({
+    mutationFn: (body: { username: string; domain: string }) => api.add(id, body),
+    onSuccess: async (added) => {
+      setAlias('');
+      notify(a.added(added.address));
+      await refresh();
+    },
+    onError: (failure, body) => {
+      const code = isApiError(failure) ? failure.code : null;
+      if (code === 'ADDRESS_UNAVAILABLE') {
+        setError(m.edit.taken(`${body.username}@${body.domain}`));
+        setSuggestions(isApiError(failure) ? (failure.suggestions ?? []) : []);
+      } else if (code === 'ALIAS_LIMIT_REACHED') setError(a.limit);
+      else if (code === 'DOMAIN_NOT_VERIFIED') setError(m.edit.domainNotVerified);
+      else setError(failureOf(failure));
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (one: MemberAlias) => api.remove(id, one._id),
+    onSuccess: async (_, one) => {
+      notify(a.removed(one.address));
+      await refresh();
+    },
+    onError: async (failure) => {
+      notify(failureOf(failure), 'danger');
+      await refresh();
+    },
+  });
+  const change = (value: string) => {
+    setAlias(value);
+    setError(null);
+    setSuggestions([]);
+  };
+  const submit = (event?: FormEvent) => {
+    event?.preventDefault();
+    if (add.isPending) return;
+    if (!/^[a-z0-9]+([.-][a-z0-9]+)*$/.test(username)) return setError(a.bad);
+    add.mutate({ username, domain });
+  };
+  const items = aliases.data?.items ?? [];
+
   return (
-    <ConsolePanel isOpen={isOpen} onOpenChange={(open) => (open ? undefined : onClose())} title={a.title(name)} lede={a.lede} closeLabel={m.close} actions={<FlowButton variant="primary" onPress={onClose}>{m.done}</FlowButton>}>
-      <FlowNotice tone="info">{a.later}</FlowNotice>
-      <FlowTextField label={a.add} value="" isDisabled action={<FlowButton isDisabled>{a.addButton}</FlowButton>} />
-      <p className="ws-console-person__text">
-        <span>{person.email ?? u.addressUnknown}</span>
-        {person.email ? <span className="ws-console-person__sub">{u.primary}</span> : null}
-      </p>
+    <ConsolePanel isOpen={isOpen} onOpenChange={(open) => (open ? undefined : onClose())} title={a.title(name)} lede={a.lede(name.charAt(0).toUpperCase() + name.slice(1), person.email)} closeLabel={m.close} actions={<FlowButton variant="primary" onPress={onClose}>{m.done}</FlowButton>}>
+      <form className="user-alias-add" onSubmit={submit} noValidate>
+        <FlowTextField label={a.add} value={alias} onChange={change} suffix={domain ? `@${domain}` : undefined} error={error ?? undefined} isDisabled={!domain} autoComplete="off" spellCheck="false" />
+        <FlowButton type="submit" variant="primary" isDisabled={!domain || !username} isPending={add.isPending} pendingLabel={m.working}>
+          {a.addButton}
+        </FlowButton>
+      </form>
+      {suggestions.length ? (
+        <FlowSuggestions label={m.edit.alsoFree}>
+          {suggestions.map((address) => (
+            <FlowButton key={address} variant="chip" aria-label={m.edit.useSuggestion(address)} onPress={() => change(localOf(address))}>
+              {address}
+            </FlowButton>
+          ))}
+        </FlowSuggestions>
+      ) : null}
+      {aliases.isError ? <FlowNotice tone="danger">{a.failed}</FlowNotice> : aliases.data ? <p className="user-range">{a.count(aliases.data.meta.total)}</p> : null}
+      <ul className="user-addresses">
+        <li>
+          <span className="user-addresses__primary">{person.email ?? u.addressUnknown}</span>
+          {person.email ? <span className="user-pill">{a.primary}</span> : null}
+        </li>
+        {items.map((one) => (
+          <li key={one._id}>
+            <span>{one.address}</span>
+            <FlowButton variant="round" aria-label={a.remove(one.address)} onPress={() => remove.mutate(one)} isDisabled={remove.isPending}>
+              <FlowIcon name="trash" />
+            </FlowButton>
+          </li>
+        ))}
+      </ul>
     </ConsolePanel>
   );
 }
