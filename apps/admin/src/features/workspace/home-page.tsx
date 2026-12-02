@@ -35,12 +35,12 @@ export function HomePage({ session, tenantId, name, slot }: HomePageProps) {
     { key: 'account', title: m.steps.account.title, detail: m.steps.account.detail, done: true, minutes: 0 },
     { key: 'verify', title: m.steps.verify.title, detail: m.steps.verify.detail(shown), done: verified, minutes: 5, action: verified ? undefined : primary ? { href: setupHref, label: m.verify } : { href: `/u/${slot}/domains`, label: m.addDomainAction } },
     { key: 'mail', title: m.steps.mail.title, detail: m.steps.mail.detail(shown), done: !!primary?.mxConfigured, minutes: 5 },
-    { key: 'team', title: m.steps.team.title, detail: m.steps.team.detail(people.data?.length ?? 1), done: (people.data?.length ?? 0) > 1, minutes: 5 },
+    { key: 'team', title: m.steps.team.title, detail: m.steps.team.detail(people.data?.meta.total ?? 1), done: (people.data?.meta.total ?? 0) > 1, minutes: 5 },
     { key: 'protect', title: m.steps.protect.title, detail: m.steps.protect.detail, done: false, minutes: 10 },
   ];
   const done = steps.filter((step) => step.done).length;
   const left = steps.filter((step) => !step.done);
-  const others = people.data?.filter((one) => one.globalIdentityId !== me?.id).slice(0, 3) ?? [];
+  const others = people.data?.items.filter((one) => one.globalIdentityId !== me?.id).slice(0, 3) ?? [];
   const meFace = me ? <AccountFace name={me.displayName || me.email} email={me.email} initials={[me.firstName, me.lastName].map((part) => part?.trim()[0]).filter(Boolean).join('').toUpperCase() || undefined} size="small" /> : null;
 
   return (
@@ -175,7 +175,7 @@ export function HomePage({ session, tenantId, name, slot }: HomePageProps) {
                     </span>
                   ))}
                 </span>
-                <span className="home-card__soft">{people.data ? m.people(people.data.length, people.data.filter((one) => one.status === 'invited').length) : people.isError ? m.peopleUnknown : null}</span>
+                <span className="home-card__soft">{people.data ? m.people(people.data.meta.total, people.data.items.filter((one) => one.status === 'invited').length) : people.isError ? m.peopleUnknown : null}</span>
               </div>
               <div className="home-links">
                 <FlowLink href={`/u/${slot}/users/add`} variant="link">

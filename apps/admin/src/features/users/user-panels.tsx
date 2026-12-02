@@ -34,10 +34,11 @@ const Actions = ({ onClose, run, label, isDisabled, onSave }: { onClose: () => v
 /** Name, address and profile details. Only the job title and department can be changed through the API today. */
 export function EditPanel({ isOpen, onClose, name, person, run }: PanelProps & { run: Run }) {
   const e = m.edit;
-  const [jobTitle, setJobTitle] = useState(person.member.jobTitle ?? '');
-  const [department, setDepartment] = useState(person.member.department ?? '');
+  const { employee } = person.member.profile;
+  const [jobTitle, setJobTitle] = useState(employee.jobTitle ?? '');
+  const [department, setDepartment] = useState(employee.department ?? '');
   const [first, ...rest] = (person.name ?? '').split(' ');
-  const changed = jobTitle.trim() !== (person.member.jobTitle ?? '') || department.trim() !== (person.member.department ?? '');
+  const changed = jobTitle.trim() !== (employee.jobTitle ?? '') || department.trim() !== (employee.department ?? '');
   return (
     <ConsolePanel
       isOpen={isOpen}

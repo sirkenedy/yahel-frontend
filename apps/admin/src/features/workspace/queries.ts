@@ -9,4 +9,4 @@ export const workspaceQuery = ({ api }: Api, tenantId: string) => queryOptions({
 export const domainsQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'domains'], queryFn: () => api.tenants.domains.list() });
 
 /** The people, for the counts on Home. Its own key: Home reads them without depending on the Users feature. */
-export const peopleCountQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'people'], queryFn: () => api.tenants.members.list() });
+export const peopleCountQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'people'], queryFn: () => api.tenants.members.list({ limit: 100 }) });

@@ -8,14 +8,31 @@ import { HomePage } from './home-page';
 import { homeMessages as m } from './messages';
 
 const domain = (status: WorkspaceDomain['status']): WorkspaceDomain => ({ _id: 'd-1', domain: 'northwind.example', method: 'TXT', status, isPrimary: true, mxConfigured: false });
-const person = (status: WorkspaceMember['status']): WorkspaceMember => ({ _id: `m-${status}`, globalIdentityId: 'g', tenantId: 't-1', role: 'MEMBER', type: 'internal', status });
+const person = (status: WorkspaceMember['status']): WorkspaceMember => ({
+  _id: `m-${status}`,
+  globalIdentityId: 'g',
+  tenantId: 't-1',
+  role: 'MEMBER',
+  type: 'internal',
+  status,
+  ou: null,
+  person: null,
+  profile: {
+    contact: { email: null, phone: null, address: { line1: null, line2: null, city: null, region: null, postalCode: null, country: null } },
+    employee: { employeeId: null, jobTitle: null, type: null, manager: null, department: null, costCenter: null, location: { buildingId: null, floorName: null, floorSection: null } },
+  },
+  twoStep: { enrolled: false, methods: [], required: false },
+  lastSignInAt: null,
+  inviteSentTo: null,
+});
+const people = [person('active'), person('invited'), person('suspended')];
 
 const setup = (domains: WorkspaceDomain[]) => {
   const api = {
     tenants: {
       get: vi.fn(async () => ({ _id: 't-1', slug: 'northwind', displayName: 'Northwind Studio', status: 'pending_setup', primaryDomainId: null })),
       domains: { list: vi.fn(async () => domains) },
-      members: { list: vi.fn(async () => [person('active'), person('invited'), person('suspended')]) },
+      members: { list: vi.fn(async () => ({ items: people, meta: { page: 1, limit: 100, total: 42, totalPages: 1, nextPage: null, previousPage: null } })) },
     },
   };
   const store = createStore(() => ({ profile: { firstName: 'Amara' } }));
@@ -40,7 +57,7 @@ describe('HomePage', () => {
 
   it('counts the people, and reports the domain as the API knows it', async () => {
     setup([domain('verified')]);
-    expect(await screen.findByText(m.people(3, 1))).toBeInTheDocument();
+    expect(await screen.findByText(m.people(42, 1))).toBeInTheDocument();
     const card = screen.getByRole('region', { name: m.domain });
     expect(within(card).getByText(m.verified)).toBeInTheDocument();
     expect(within(card).getByText(m.off)).toBeInTheDocument();

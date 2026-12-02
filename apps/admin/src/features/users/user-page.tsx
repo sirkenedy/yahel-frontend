@@ -79,7 +79,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   }
 
   const { member: data } = person;
-  const people = (everyone.data ?? []).map((other) => personOf(other, me));
+  const people = (everyone.data?.items ?? []).map((other) => personOf(other, me));
   const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const unit = unitOf(data, units);
   const name = nameOf(person);
@@ -174,7 +174,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
             ) : null}
           </span>
           <span className="user-lede__when">
-            {data.lastActiveAt ? m.lastSignedIn(whenOf(data.lastActiveAt) ?? '') : m.notSignedIn}
+            {data.lastSignInAt ? m.lastSignedIn(whenOf(data.lastSignInAt) ?? '') : m.notSignedIn}
             {added ? ` · ${m.added(added)}` : null}
           </span>
         </>
@@ -253,8 +253,8 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                           facts={[
                             { label: m.personalEmail, value: m.notShared, empty: true },
                             { label: m.phone, value: m.notShared, empty: true },
-                            { label: m.jobTitle, value: data.jobTitle || m.addJobTitle, empty: !data.jobTitle },
-                            { label: m.department, value: data.department || m.addDepartment, empty: !data.department },
+                            { label: m.jobTitle, value: data.profile.employee.jobTitle || m.addJobTitle, empty: !data.profile.employee.jobTitle },
+                            { label: m.department, value: data.profile.employee.department || m.addDepartment, empty: !data.profile.employee.department },
                           ]}
                         />
                       </ConsoleCard>

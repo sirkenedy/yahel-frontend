@@ -73,7 +73,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
 
   const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const root = rootOf(units);
-  const people = (members.data ?? []).map((member) => personOf(member, me)).sort((a, b) => Number(b.isYou) - Number(a.isYou));
+  const people = (members.data?.items ?? []).map((member) => personOf(member, me)).sort((a, b) => Number(b.isYou) - Number(a.isYou));
   const picked = search.units.filter((id) => units.some((unit) => unit._id === id) && !(search.pick === 'one' && id === root?._id));
   const inScope = picked.length ? people.filter(({ member }) => isInUnits(member, picked, units)) : people;
   const unitName = (person: Person) => unitOf(person.member, units)?.name ?? '';
@@ -124,7 +124,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </span>
       ),
     },
-    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastActiveAt) ?? w.notYet, secondary: true, width: '14.4%' },
+    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastSignInAt) ?? w.notYet, secondary: true, width: '14.4%' },
   ];
 
   const reset = (

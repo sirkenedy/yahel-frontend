@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Home: people, 2-step coverage, the primary domain, the setup checklist and billing, in one read */
+        get: operations["AdminDashboardController_getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/domains": {
         parameters: {
             query?: never;
@@ -152,9 +169,27 @@ export interface paths {
             cookie?: never;
         };
         /** List all members of the caller’s tenant */
-        get: operations["AdminMembersController_listMembers"];
+        get: operations["AdminMembersController_findAll"];
         put?: never;
-        post?: never;
+        /** Create up to 50 accounts at this organisation’s domains; all are created or none are */
+        post: operations["AuthAdminMembersController_createMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/address-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check addresses at this organisation’s verified domains, with up to 3 free suggestions each */
+        post: operations["AuthAdminMembersController_checkMemberAddresses"];
         delete?: never;
         options?: never;
         head?: never;
@@ -172,6 +207,74 @@ export interface paths {
         put?: never;
         /** Invite up to 50 members in a single request (rejects all if seat limit would be exceeded) */
         post: operations["AuthAdminMembersController_bulkInviteMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/bulk-move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move up to 100 members into a target organizational unit. */
+        post: operations["AdminMembersController_bulkMove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/bulk-reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate up to 100 suspended members in one request. */
+        post: operations["AdminMembersController_bulkReactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/bulk-remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove up to 100 members in one request. Owner, yourself and the last admin are refused per item. */
+        post: operations["AdminMembersController_bulkRemove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/bulk-suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suspend up to 100 members in one request. Refused members (owner, yourself, last admin) come back under `failed`; the rest go through. */
+        post: operations["AdminMembersController_bulkSuspend"];
         delete?: never;
         options?: never;
         head?: never;
@@ -202,7 +305,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a single member */
+        /**
+         * Get a single member
+         * @description `profile.employee.manager` is `{ memberId, isFormerMember, displayName, email }` or null. A removed manager reads `isFormerMember: true` with their name until purged; a purged one reads `displayName: null, email: null`.
+         */
         get: operations["AdminMembersController_getMember"];
         put?: never;
         post?: never;
@@ -210,8 +316,43 @@ export interface paths {
         delete: operations["AdminMembersController_removeMember"];
         options?: never;
         head?: never;
-        /** Update a member role, OU, department, or job title */
+        /** Update a member's name (accounts this organisation owns), User information (profile) or role. The unit moves through PATCH :memberId/ou */
         patch: operations["AdminMembersController_updateMember"];
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/aliases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the aliases of an account this organisation owns. The Addresses card's count is `meta.total` */
+        get: operations["AdminMembersController_findAllAliases"];
+        put?: never;
+        /** Add an alias: an address on a verified domain of this organisation that receives mail for the person and never signs in. Up to 30 per person */
+        post: operations["AdminMembersController_addAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/aliases/{aliasId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an alias. The address is free again at once; the primary address is never removed here */
+        delete: operations["AdminMembersController_removeAlias"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/members/{memberId}/invite": {
@@ -248,6 +389,57 @@ export interface paths {
         patch: operations["AdminMembersController_changeMemberOu"];
         trace?: never;
     };
+    "/api/v1/admin/members/{memberId}/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset a managed member's password: generate one (shown once) or set one, optionally forcing a change at next sign-in and signing them out everywhere */
+        post: operations["AuthAdminMembersController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/password-reset/{resetId}/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a generated password, once, within 10 minutes of the reset, to the member's personal email or your own */
+        post: operations["AuthAdminMembersController_emailTemporaryPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/primary-address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the sign-in address of an account this organisation owns. The old address is kept as an alias, the person is signed out everywhere, and someone who hasn't signed in yet gets new sign-in details */
+        put: operations["AuthAdminMembersController_changePrimaryAddress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/members/{memberId}/reactivate": {
         parameters: {
             query?: never;
@@ -274,8 +466,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Re-send the invitation email for a pending member */
+        /** Re-send sign-in details for a pending member: a created account gets a new temporary password (the old one stops working); an invitation gets a new link */
         post: operations["AuthAdminMembersController_resendInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Ask a managed member for a new password at their next sign-in, or stop asking */
+        patch: operations["AuthAdminMembersController_updateSecurity"];
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign a member out everywhere — DELs their Redis session cache keys then marks every session row revoked */
+        post: operations["AuthAdminMembersController_signOut"];
         delete?: never;
         options?: never;
         head?: never;
@@ -865,6 +1091,23 @@ export interface paths {
         post?: never;
         /** Revoke a passkey — re-confirms identity with the account password */
         delete: operations["AuthController_revokePasskey"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password-change-required": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish a sign-in that was answered with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED: choose a new password and get a session */
+        post: operations["AuthController_completeRequiredPasswordChange"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1557,6 +1800,40 @@ export interface paths {
         patch: operations["NotificationsController_markRead"];
         trace?: never;
     };
+    "/api/v1/organizational-units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all OUs for the caller’s tenant */
+        get: operations["OrganizationalUnitsController_listOus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizational-units/{ouId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single OU */
+        get: operations["OrganizationalUnitsController_getOu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/notifications/broadcasts": {
         parameters: {
             query?: never;
@@ -1642,6 +1919,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tenants/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change an organisation’s plan, billing status, seat limit or trial end (super-admin) */
+        patch: operations["PlatformTenantsController_updateBilling"];
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/billing/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start an organisation’s one free trial for the users chosen at subscription (super-admin, until card confirmation starts it) */
+        post: operations["PlatformTenantsController_startTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tenants/{tenantId}": {
         parameters: {
             query?: never;
@@ -1703,6 +2014,15 @@ export interface components {
              */
             method: "TXT" | "CNAME";
         };
+        AddMemberAliasDto: {
+            /**
+             * @description A verified domain of this organisation
+             * @example northwind.example
+             */
+            domain: string;
+            /** @example kofi.asante */
+            username: string;
+        };
         AddMembersDto: {
             members: components["schemas"]["MemberEmailDto"][];
         };
@@ -1728,6 +2048,68 @@ export interface components {
              * @example true
              */
             available: boolean;
+        };
+        AddressRequestDto: {
+            /**
+             * @description A verified domain of this organisation
+             * @example northwind.example
+             */
+            domain: string;
+            /** @example kofi.asante */
+            username: string;
+        };
+        AdminDashboardResponseDto: {
+            /** @description The same summary as GET /v1/admin/tenants/me `billing` */
+            billing: components["schemas"]["TenantBillingResponseDto"];
+            people: components["schemas"]["DashboardPeopleResponseDto"];
+            primaryDomain: components["schemas"]["DashboardPrimaryDomainResponseDto"] | null;
+            setup: components["schemas"]["DashboardSetupResponseDto"];
+            twoStep: components["schemas"]["DashboardTwoStepResponseDto"];
+        };
+        AdminOuResponseDto: {
+            _id: string;
+            createdBy?: Record<string, never> | null;
+            description?: Record<string, never> | null;
+            /** @description True for the dedicated guest OU; edit, move and delete are all blocked when true. */
+            isGuest: boolean;
+            memberCount: number;
+            name: string;
+            /** @description Null for the root OU */
+            parentId: Record<string, never> | null;
+            path: string;
+            policies?: components["schemas"]["OuPoliciesResponseDto"];
+            tenantId: string;
+        };
+        AdminPasswordResetDto: {
+            /** @enum {string} */
+            mode: "generate" | "set";
+            /** @description Required when mode is "set", refused when "generate". Min 8 chars, must include uppercase, lowercase, number, and special character */
+            password?: string;
+            /**
+             * @description When true the new password is temporary: it must be replaced at the next sign-in and expires after the organisation’s temporaryPasswordTtlDays.
+             * @default true
+             */
+            requireChangeAtNextSignIn: boolean;
+            /** @default false */
+            signOutEverywhere: boolean;
+        };
+        AdminPasswordResetResponseDto: {
+            /** @description Generated password, shown once */
+            password?: string;
+            requireChangeAtNextSignIn: boolean;
+            /** @description Set only when mode is "generate" */
+            resetId: Record<string, never> | null;
+            revokedSessions?: number;
+        };
+        AdminTenantResponseDto: {
+            _id: string;
+            billing: components["schemas"]["TenantBillingResponseDto"];
+            displayName: string;
+            /** @description Grouped by area (signIn, passwords, members), with defaults filled in */
+            settings: Record<string, never>;
+            slug: string;
+            /** @enum {string} */
+            status: "pending_setup" | "active" | "suspended" | "cancelled";
         };
         AuthContextItemDto: {
             /** @example Northwind Studio */
@@ -1755,6 +2137,16 @@ export interface components {
         BulkInviteMembersDto: {
             invitees: components["schemas"]["InviteeDto"][];
         };
+        BulkMemberIdsDto: {
+            /** @description 1–100 membership ids. Refused ones come back under `failed`; the rest go through. */
+            memberIds: string[];
+        };
+        BulkMoveMembersDto: {
+            /** @description 1–100 membership ids. Refused ones come back under `failed`; the rest go through. */
+            memberIds: string[];
+            /** @description Target organizational unit id */
+            ouId: string;
+        };
         ChangeMemberOuDto: {
             /** @description The OU id to move this member into. Must belong to the same tenant. */
             ouId: string;
@@ -1763,7 +2155,7 @@ export interface components {
             /** @example Current@123 */
             currentPassword: string;
             /**
-             * @description Min 8 chars — must include uppercase, lowercase, number, and special character
+             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
              * @example BrandNew@123
              */
             newPassword: string;
@@ -1773,6 +2165,26 @@ export interface components {
              * @example true
              */
             revokeOtherSessions: boolean;
+        };
+        ChangePrimaryAddressDto: {
+            /**
+             * @description A verified domain of this organisation
+             * @example northwind.example
+             */
+            domain: string;
+            /** @example kofi.asante */
+            username: string;
+        };
+        ChangePrimaryAddressResponseDto: {
+            /** @example amaka.bello@harborpine.example */
+            email: string;
+            /**
+             * @description The previous address, now an alternate address (alias). Null when the address did not change.
+             * @example amaka.obi@harborpine.example
+             */
+            previousEmailKeptAsAlias: string | null;
+            /** @description True when the person had not signed in yet, so new sign-in details (a fresh temporary password at the new address) were sent */
+            signInDetailsResent: boolean;
         };
         CityResponseDto: {
             /** @example NG */
@@ -1792,7 +2204,7 @@ export interface components {
             displayName: Record<string, never> | null;
             /**
              * @description The full address. This is the person’s own browser, behind a secret cookie.
-             * @example jane.okafor@worksync.app
+             * @example jane.okafor@yahel.example
              */
             email: string;
             /**
@@ -1887,6 +2299,14 @@ export interface components {
             /** @example Engineering */
             name: string;
         };
+        CreateMembersDto: {
+            /** @description The unit to put everyone in. Defaults to the root unit. */
+            ouId?: string;
+            people: components["schemas"]["PersonToCreateDto"][];
+        };
+        CreateMembersResponseDto: {
+            items: components["schemas"]["CreatedMemberItemDto"][];
+        };
         CreateOuDto: {
             /** @example The platform engineering team */
             description?: string;
@@ -1901,6 +2321,76 @@ export interface components {
             description?: string;
             /** @example Team managers */
             name: string;
+        };
+        CreatedMemberItemDto: {
+            /** @example kofi.asante@northwind.example */
+            email: string;
+            memberId: string;
+            ou: components["schemas"]["CreatedMemberOuDto"];
+            /** @example kofi.personal@example.com */
+            sentTo: string;
+        };
+        CreatedMemberOuDto: {
+            _id: string;
+            name: string;
+        };
+        DashboardFaceResponseDto: {
+            displayName: string | null;
+            memberId: string;
+            photoUrl: string | null;
+        };
+        DashboardPeopleResponseDto: {
+            /** @description Active internal members */
+            active: number;
+            /** @description Up to 4 active people, most recently signed in first */
+            faces: components["schemas"]["DashboardFaceResponseDto"][];
+            /** @description Guests of any status except removed */
+            guests: number;
+            /** @description Invited internal members */
+            invited: number;
+            /** @description Suspended internal members */
+            suspended: number;
+            /** @description Internal seat holders (active, invited and suspended). Always equals billing.seats.used. */
+            total: number;
+        };
+        DashboardPrimaryDomainResponseDto: {
+            _id: string;
+            domain: string;
+            /**
+             * @description Not checked yet (M4)
+             * @enum {string}
+             */
+            mail: "unavailable";
+            /** @enum {string} */
+            ownership: "pending" | "verified" | "failed" | "revoked" | "reverification_required" | "suspended" | "released";
+            /**
+             * @description Not checked yet (M5)
+             * @enum {string}
+             */
+            protection: "unavailable";
+        };
+        DashboardSetupItemResponseDto: {
+            /** @description False means "Coming soon" */
+            available: boolean;
+            done: boolean;
+            /** @enum {string} */
+            id: "account" | "verify_domain" | "add_team" | "switch_on_mail" | "protect_mail";
+        };
+        DashboardSetupResponseDto: {
+            available: number;
+            /** @description Done items, counted over available items only */
+            done: number;
+            items: components["schemas"]["DashboardSetupItemResponseDto"][];
+        };
+        DashboardTwoStepResponseDto: {
+            /** @description Active internal members with 2-step on */
+            enrolled: number;
+            /** @description Active internal members whose unit chain or workspace setting requires 2-step */
+            required: number;
+            /** @description Required to use 2-step, but have not set it up */
+            requiredNotEnrolled: number;
+            /** @description Active internal members */
+            total: number;
         };
         DomainClaimDto: {
             /**
@@ -1944,6 +2434,10 @@ export interface components {
             available: boolean;
             /** @enum {string} */
             reason?: "domain_not_verified" | "already_taken";
+        };
+        EmailTemporaryPasswordDto: {
+            /** @enum {string} */
+            sendTo: "personal_email" | "me";
         };
         ForgotPasswordDto: {
             /** @example jane@acme.com */
@@ -2065,9 +2559,101 @@ export interface components {
              */
             slot: number;
         };
+        MemberAddressItemDto: {
+            /** @example kofi.asante@northwind.example */
+            address: string;
+            available: boolean;
+            /**
+             * @description Set when the domain is not a verified domain of this organisation
+             * @example DOMAIN_NOT_VERIFIED
+             */
+            code?: string;
+            /**
+             * @description Up to 3 free addresses close to the one asked about
+             * @example [
+             *       "asante.kofi@northwind.example"
+             *     ]
+             */
+            suggestions: string[];
+        };
+        MemberAddressesDto: {
+            addresses: components["schemas"]["AddressRequestDto"][];
+        };
+        MemberAddressesResponseDto: {
+            items: components["schemas"]["MemberAddressItemDto"][];
+        };
+        MemberAliasResponseDto: {
+            /** @example 665f1c2e9b1d4a0012ab34cd */
+            _id: string;
+            /** @example billing@harborpine.example */
+            address: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example harborpine.example */
+            domain: string;
+        };
         MemberEmailDto: {
             /** @example alice@acme.com */
             email: string;
+        };
+        MemberProfileAddressDto: {
+            city?: Record<string, never> | null;
+            /**
+             * @description ISO 3166-1 alpha-2
+             * @example GH
+             */
+            country?: Record<string, never> | null;
+            line1?: Record<string, never> | null;
+            line2?: Record<string, never> | null;
+            postalCode?: Record<string, never> | null;
+            /** @description State, province or region */
+            region?: Record<string, never> | null;
+        };
+        MemberProfileContactDto: {
+            /** @description Home address. Send null to clear it. */
+            address?: components["schemas"]["MemberProfileAddressDto"] | null;
+            /**
+             * @description "Email (Home)": a contact address only. It never signs in, recovers the account or receives mail from us. Send null to clear it.
+             * @example kofi.home@example.com
+             */
+            email?: Record<string, never> | null;
+            /**
+             * @description "Phone (Home)". An international number, or a national number with phoneCountryCode; without either, the organisation's country is used. Send null to clear it.
+             * @example +233201234567
+             */
+            phone?: Record<string, never> | null;
+            /**
+             * @description ISO 3166-1 alpha-2 country of a national phone number. Not stored.
+             * @example GH
+             */
+            phoneCountryCode?: string;
+        };
+        MemberProfileDto: {
+            contact?: components["schemas"]["MemberProfileContactDto"] | null;
+            employee?: components["schemas"]["MemberProfileEmployeeDto"] | null;
+        };
+        MemberProfileEmployeeDto: {
+            costCenter?: Record<string, never> | null;
+            department?: Record<string, never> | null;
+            employeeId?: Record<string, never> | null;
+            /** @example Operations lead */
+            jobTitle?: Record<string, never> | null;
+            location?: components["schemas"]["MemberProfileLocationDto"] | null;
+            /**
+             * @description The sign-in address of an active or suspended member of this organisation, other than this person.
+             * @example ama.mensah@harborpine.example
+             */
+            managerEmail?: Record<string, never> | null;
+            /**
+             * @description "Type of employee", free text as in Google Workspace
+             * @example Full-time
+             */
+            type?: Record<string, never> | null;
+        };
+        MemberProfileLocationDto: {
+            buildingId?: Record<string, never> | null;
+            floorName?: Record<string, never> | null;
+            floorSection?: Record<string, never> | null;
         };
         MfaChallengeSubmitDto: {
             /**
@@ -2119,7 +2705,6 @@ export interface components {
         };
         OuResponseDto: {
             _id: string;
-            description?: Record<string, never> | null;
             /** @description True for the dedicated guest OU; edit, move and delete are all blocked when true. */
             isGuest: boolean;
             memberCount: number;
@@ -2127,7 +2712,6 @@ export interface components {
             /** @description Null for the root OU */
             parentId: Record<string, never> | null;
             path: string;
-            policies?: components["schemas"]["OuPoliciesResponseDto"];
             tenantId: string;
         };
         PasskeyAuthenticateBeginDto: {
@@ -2222,6 +2806,30 @@ export interface components {
             /** @example Bearer */
             tokenType: string;
         };
+        PasswordChangeRequiredDto: {
+            /**
+             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @example BrandNew@123
+             */
+            newPassword: string;
+            /** @description The meta.passwordChangeToken returned with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED */
+            passwordChangeToken: string;
+        };
+        PersonToCreateDto: {
+            /** @example northwind.example */
+            domain: string;
+            /** @example Kofi */
+            firstName: string;
+            /** @example Asante */
+            lastName?: string;
+            /**
+             * @description Where the sign-in details (work address and temporary password) go. Defaults to the calling admin’s personal (recovery) email; with neither, the row is refused.
+             * @example kofi.personal@example.com
+             */
+            sendTo?: string;
+            /** @example kofi.asante */
+            username: string;
+        };
         PhoneChallengeRequiredResponseDto: {
             /** @example 550e8400-e29b-41d4-a716-446655440000 */
             challengeToken: string;
@@ -2303,7 +2911,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — any supported type; no tenant scope enforced */
             recipientQuery: Record<string, never>;
             /** @description Tag the broadcast with a tenantId for audit + ownership scoping (optional) */
@@ -2493,7 +3101,7 @@ export interface components {
              */
             lastName: string;
             /**
-             * @description Min 8 chars — must include uppercase, lowercase, number, and special character
+             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
              * @example Secure@123
              */
             password: string;
@@ -2543,7 +3151,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — { type: "tenantMembers" | "userIds" | ... }. Scope is enforced to the caller tenant. */
             recipientQuery: Record<string, never>;
         };
@@ -2565,6 +3173,13 @@ export interface components {
              * @example Secure@123
              */
             newPassword: string;
+        };
+        StartTenantTrialDto: {
+            /**
+             * @description The number of users chosen at subscription. Refused above BILLING_TRIAL_MAX_SEATS (TRIAL_SEAT_LIMIT_EXCEEDED, a paid subscription is needed) or below the seats already held (SEAT_LIMIT_BELOW_USAGE)
+             * @example 5
+             */
+            seats: number;
         };
         StateResponseDto: {
             /** @example NG */
@@ -2613,6 +3228,35 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        TenantBillingResponseDto: {
+            id: string;
+            /** @enum {string} */
+            plan: "free" | "starter" | "business" | "enterprise";
+            seats: components["schemas"]["TenantBillingSeatsResponseDto"];
+            /** @enum {string} */
+            status: "trialing" | "active" | "past_due" | "cancelled" | "none" | "trial_ended";
+            trial: components["schemas"]["TenantBillingTrialResponseDto"];
+        };
+        TenantBillingSeatsResponseDto: {
+            limit: number | null;
+            /** @description Internal members holding a seat: active, invited and suspended. May exceed limit on an organisation created before the limit. */
+            used: number;
+        };
+        TenantBillingTrialResponseDto: {
+            /**
+             * Format: date-time
+             * @description When the first payment after the trial succeeded
+             */
+            convertedAt: string | null;
+            /** @description Whole days left while trialing, rounded up; 0 once ended; null otherwise */
+            daysLeft: number | null;
+            /** @description True once the trial has run out or the account has moved on */
+            ended: boolean;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            startedAt: string | null;
+        };
         TrustedContactConsentDto: {
             /**
              * @description Token embedded in the invitation link sent to the trusted contact
@@ -2642,14 +3286,23 @@ export interface components {
             name?: string;
         };
         UpdateMemberDto: {
-            /** @example Engineering */
-            department?: string;
-            /** @example Senior Engineer */
-            jobTitle?: string;
-            /** @example /engineering/platform */
-            ouPath?: Record<string, never> | null;
+            /**
+             * @description Accounts this organisation owns only
+             * @example Amaka
+             */
+            firstName?: string;
+            /**
+             * @description Accounts this organisation owns only. Send null to clear it.
+             * @example Bello
+             */
+            lastName?: Record<string, never> | null;
+            /** @description User information, as in Google Workspace: contact details and employee information. Editable for every member, guests included; it belongs to this organisation's membership. */
+            profile?: components["schemas"]["MemberProfileDto"];
             /** @enum {string} */
             role?: "ADMIN" | "MEMBER" | "GUEST";
+        };
+        UpdateMemberSecurityDto: {
+            requirePasswordChange: boolean;
         };
         UpdateOuDto: {
             /** @example The platform engineering team */
@@ -2708,6 +3361,25 @@ export interface components {
             /** @example Team leads */
             name?: string;
         };
+        UpdateTenantBillingDto: {
+            /** @enum {string} */
+            plan?: "free" | "starter" | "business" | "enterprise";
+            seats?: components["schemas"]["UpdateTenantBillingSeatsDto"];
+            /**
+             * @description Not trialing: a trial starts only through POST billing/trial
+             * @enum {string}
+             */
+            status?: "active" | "past_due" | "cancelled" | "none";
+            trial?: components["schemas"]["UpdateTenantBillingTrialDto"];
+        };
+        UpdateTenantBillingSeatsDto: {
+            /** @description Refused when lower than the seats already held */
+            limit?: number;
+        };
+        UpdateTenantBillingTrialDto: {
+            /** @example 2027-01-15T00:00:00.000Z */
+            endsAt?: string;
+        };
         UpdateTenantDto: {
             country?: components["schemas"]["CountryDto"];
             /** @example Acme Corporation */
@@ -2718,17 +3390,43 @@ export interface components {
             logoUrl?: string;
             settings?: components["schemas"]["UpdateTenantSettingsDto"];
         };
-        UpdateTenantSettingsDto: {
-            allowGuestAccess?: boolean;
-            allowedAuthMethods?: ("password" | "sso" | "oauth")[];
-            allowedEmailDomains?: string[];
-            blockPersonalEmails?: boolean;
-            countSuspendedSeats?: boolean;
+        UpdateTenantEmailSettingsDto: {
+            allowedDomains?: string[];
+            blockPersonal?: boolean;
+        };
+        UpdateTenantGuestSettingsDto: {
+            allowed?: boolean;
+        };
+        UpdateTenantMemberSettingsDto: {
             /** @enum {string} */
-            defaultUserRole?: "ADMIN" | "MEMBER" | "GUEST";
+            defaultRole?: "ADMIN" | "MEMBER" | "GUEST";
+            emails?: components["schemas"]["UpdateTenantEmailSettingsDto"];
+            guests?: components["schemas"]["UpdateTenantGuestSettingsDto"];
+        };
+        UpdateTenantPasswordSettingsDto: {
+            temporary?: components["schemas"]["UpdateTenantTemporaryPasswordSettingsDto"];
+        };
+        UpdateTenantSessionSettingsDto: {
+            /** @default 336 */
+            ttlHours: number;
+        };
+        UpdateTenantSettingsDto: {
+            members?: components["schemas"]["UpdateTenantMemberSettingsDto"];
+            passwords?: components["schemas"]["UpdateTenantPasswordSettingsDto"];
+            signIn?: components["schemas"]["UpdateTenantSignInSettingsDto"];
+        };
+        UpdateTenantSignInSettingsDto: {
+            allowedAuthMethods?: ("password" | "sso" | "oauth")[];
             enforceSSO?: boolean;
             mfaRequired?: boolean;
-            sessionTtlHours?: number;
+            session?: components["schemas"]["UpdateTenantSessionSettingsDto"];
+        };
+        UpdateTenantTemporaryPasswordSettingsDto: {
+            /**
+             * @description Days a temporary password works before it must be replaced. null means it never expires.
+             * @default 7
+             */
+            ttlDays: number | null;
         };
         UpdateTrustedContactDto: {
             /** @example parent.jane@gmail.com */
@@ -2774,6 +3472,25 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AdminDashboardController_getDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDashboardResponseDto"];
+                };
+            };
+        };
+    };
     AdminDomainsController_listDomains: {
         parameters: {
             query?: never;
@@ -3038,13 +3755,23 @@ export interface operations {
             };
         };
     };
-    AdminMembersController_listMembers: {
+    AdminMembersController_findAll: {
         parameters: {
             query?: {
                 page?: number;
                 limit?: number;
                 /** @description Sort direction (default DESC) */
                 order?: "ASC" | "DESC";
+                /** @description Prefix match on person.displayName and person.email */
+                search?: string;
+                /** @description Comma-separated organizational unit IDs (e.g. `abc,def`) */
+                ouIds?: string;
+                /** @description Accepts `true` / `false` / `1` / `0` (default `true`) */
+                includeSubUnits?: string;
+                /** @description 2-step verification on (`true` / `1`) or off (`false` / `0`). Off includes people with no recorded state. */
+                isTwoStepEnrolled?: "true" | "false" | "1" | "0";
+                /** @description Sort key (default createdAt) */
+                sort?: "name" | "createdAt" | "lastSignInAt";
                 /** @description Filter by member role */
                 role?: "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
                 /** @description Defaults to all except removed */
@@ -3052,9 +3779,13 @@ export interface operations {
                 /** @description Filter by member type */
                 type?: "internal" | "guest";
                 /** @description Start date — ISO 8601, e.g. 2024-01-01 */
-                from?: string;
+                createdFrom?: string;
                 /** @description End date — ISO 8601, e.g. 2024-12-31 */
-                to?: string;
+                createdTo?: string;
+                /** @description Pagination mode — page (default) or cursor */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor returned by a previous cursor-mode response */
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -3070,6 +3801,52 @@ export interface operations {
             };
         };
     };
+    AuthAdminMembersController_createMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMembersDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateMembersResponseDto"];
+                };
+            };
+        };
+    };
+    AuthAdminMembersController_checkMemberAddresses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberAddressesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberAddressesResponseDto"];
+                };
+            };
+        };
+    };
     AuthAdminMembersController_bulkInviteMembers: {
         parameters: {
             query?: never;
@@ -3080,6 +3857,90 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["BulkInviteMembersDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_bulkMove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkMoveMembersDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_bulkReactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkMemberIdsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_bulkRemove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkMemberIdsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_bulkSuspend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkMemberIdsDto"];
             };
         };
         responses: {
@@ -3173,6 +4034,79 @@ export interface operations {
             };
         };
     };
+    AdminMembersController_findAllAliases: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Sort direction by when the alias was added (default DESC) */
+                order?: "ASC" | "DESC";
+                /** @description Pagination mode — page (default) or cursor */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor returned by a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_addAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMemberAliasDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberAliasResponseDto"];
+                };
+            };
+        };
+    };
+    AdminMembersController_removeAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+                aliasId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthAdminMembersController_cancelInvite: {
         parameters: {
             query?: never;
@@ -3215,6 +4149,80 @@ export interface operations {
             };
         };
     };
+    AuthAdminMembersController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminPasswordResetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPasswordResetResponseDto"];
+                };
+            };
+        };
+    };
+    AuthAdminMembersController_emailTemporaryPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+                resetId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailTemporaryPasswordDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_changePrimaryAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePrimaryAddressDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangePrimaryAddressResponseDto"];
+                };
+            };
+        };
+    };
     AdminMembersController_reactivateMember: {
         parameters: {
             query?: never;
@@ -3235,6 +4243,48 @@ export interface operations {
         };
     };
     AuthAdminMembersController_resendInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_updateSecurity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMemberSecurityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_signOut: {
         parameters: {
             query?: never;
             header?: never;
@@ -3326,7 +4376,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OuResponseDto"][];
+                    "application/json": components["schemas"]["AdminOuResponseDto"][];
                 };
             };
         };
@@ -3349,7 +4399,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OuResponseDto"];
+                    "application/json": components["schemas"]["AdminOuResponseDto"];
                 };
             };
         };
@@ -3370,7 +4420,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OuResponseDto"];
+                    "application/json": components["schemas"]["AdminOuResponseDto"];
                 };
             };
         };
@@ -3414,7 +4464,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OuResponseDto"];
+                    "application/json": components["schemas"]["AdminOuResponseDto"];
                 };
             };
         };
@@ -3439,7 +4489,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OuResponseDto"];
+                    "application/json": components["schemas"]["AdminOuResponseDto"];
                 };
             };
         };
@@ -3674,7 +4724,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminTenantResponseDto"];
+                };
             };
         };
     };
@@ -4191,6 +5243,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PasskeyRevokedResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_completeRequiredPasswordChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeRequiredDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneChallengeSessionResponseDto"];
                 };
             };
         };
@@ -5157,6 +6232,46 @@ export interface operations {
             };
         };
     };
+    OrganizationalUnitsController_listOus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OuResponseDto"][];
+                };
+            };
+        };
+    };
+    OrganizationalUnitsController_getOu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ouId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OuResponseDto"];
+                };
+            };
+        };
+    };
     PlatformNotificationsController_sendBroadcast: {
         parameters: {
             query?: never;
@@ -5203,7 +6318,7 @@ export interface operations {
                 /** @description Filter by recipient user ID */
                 userId?: string;
                 /** @description Filter by notification event */
-                event?: "auth.email_verification" | "auth.password_reset" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
                 /** @description Filter by delivery channel */
                 channel?: "in_app" | "email" | "sms" | "push";
                 /** @description Filter by delivery status */
@@ -5271,6 +6386,58 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PlatformTenantsController_updateBilling: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The organisation to change */
+                "X-Target-Tenant": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTenantBillingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantBillingResponseDto"];
+                };
+            };
+        };
+    };
+    PlatformTenantsController_startTrial: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The organisation whose trial starts */
+                "X-Target-Tenant": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartTenantTrialDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantBillingResponseDto"];
+                };
             };
         };
     };

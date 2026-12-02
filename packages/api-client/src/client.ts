@@ -1,6 +1,6 @@
 import { ApiError } from './errors';
 import type { paths } from './schema';
-import type { Acknowledgement, AddedDomain, WorkspaceMember, WorkspaceUnit, AuthContext, DomainVerified, Workspace, WorkspaceDomain, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas } from './types';
+import type { Acknowledgement, AddedDomain, AdminDashboard, BulkResult, ListOf, ListQuery, MemberAlias, MemberListQuery, MembershipRecord, MemberSecurity, Page, PasswordReset, SignedOut, UpdateMemberBody, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AuthContext, DomainVerified, Workspace, WorkspaceDomain, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas } from './types';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Path = keyof paths;
@@ -28,8 +28,20 @@ interface Envelope {
   code?: string;
   message?: string;
   error?: { code?: string; message?: string };
-  meta?: { requestId?: string; validationErrors?: string[] };
+  /** On a list, the paging (`total`, `nextCursor`…) sits here beside the request's own details. */
+  meta?: { requestId?: string; validationErrors?: string[] } & Record<string, unknown>;
 }
+
+/** What the envelope's `meta` says about the request itself rather than the list. */
+const REQUEST_DETAILS = new Set(['requestId', 'timestamp', 'validationErrors']);
+
+/** A list query as the backend reads it: lists as comma-separated text, booleans as `true`/`false`, nothing for what is unset or empty. */
+const queryOf = (query: object): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(query)
+      .filter(([, value]) => value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0))
+      .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : String(value)]),
+  );
 
 /** The longest wait the client will pass on. A header that asks for more (a mistake, or something hostile in between) is cut to this, so nobody is shown an absurd time. */
 export const MAX_RETRY_AFTER = 24 * 60 * 60;
@@ -55,9 +67,9 @@ export function createApiClient(options: ApiClientOptions) {
   const doFetch = options.fetch ?? globalThis.fetch.bind(globalThis);
   // Spec paths carry the global "/api" prefix; baseUrl already ends with it.
   const url = (path: Path, params?: Record<string, string>, query?: Record<string, string>) =>
-    options.baseUrl.replace(/\/api\/?$/, '') + path.replace(/\{(\w+)\}/g, (_, key: string) => encodeURIComponent(params?.[key] ?? '')) + (query ? `?${new URLSearchParams(query)}` : '');
+    options.baseUrl.replace(/\/api\/?$/, '') + path.replace(/\{(\w+)\}/g, (_, key: string) => encodeURIComponent(params?.[key] ?? '')) + (query && Object.keys(query).length ? `?${new URLSearchParams(query)}` : '');
 
-  async function send<T>(method: Method, path: Path, request: RequestOptions, retried: boolean): Promise<T> {
+  async function send(method: Method, path: Path, request: RequestOptions, retried: boolean): Promise<Envelope> {
     const token = request.auth ? options.getAccessToken?.() : null;
     let response: Response;
     try {
@@ -81,13 +93,13 @@ export function createApiClient(options: ApiClientOptions) {
 
     const envelope = (await response.json().catch(() => ({}))) as Envelope;
 
-    if (response.ok) return (envelope.data ?? null) as T;
+    if (response.ok) return envelope;
 
     const code = envelope.error?.code ?? envelope.code ?? 'UNKNOWN_ERROR';
     // Only the backend's own "the access token is no longer good" is answered by refreshing and asking again.
     // Any other 401 (a wrong code, say) is the answer to the request itself; asking again would spend a second attempt.
     if (response.status === 401 && code === ACCESS_TOKEN_REFUSED && request.auth && !retried && options.refreshSession && (await options.refreshSession())) {
-      return send<T>(method, path, request, true);
+      return send(method, path, request, true);
     }
 
     throw new ApiError({
@@ -100,7 +112,14 @@ export function createApiClient(options: ApiClientOptions) {
     });
   }
 
-  const request = <T>(method: Method, path: Path, requestOptions: RequestOptions = {}) => send<T>(method, path, requestOptions, false);
+  const request = async <T>(method: Method, path: Path, requestOptions: RequestOptions = {}) => ((await send(method, path, requestOptions, false)).data ?? null) as T;
+
+  /** A list with its paging: the backend sends the items as `data` and the paging in the envelope's `meta`. */
+  const requestList = async <T, Query extends ListQuery>(path: Path, query: Query, requestOptions: Omit<RequestOptions, 'query'> = {}) => {
+    const envelope = await send('GET', path, { ...requestOptions, query: queryOf(query) }, false);
+    const meta = Object.fromEntries(Object.entries(envelope.meta ?? {}).filter(([key]) => !REQUEST_DETAILS.has(key)));
+    return { items: (envelope.data ?? []) as T[], meta } as unknown as ListOf<T, Query>;
+  };
 
   return {
     request,
@@ -168,8 +187,10 @@ export function createApiClient(options: ApiClientOptions) {
     tenants: {
       /** Whether a domain a business says it owns can still be claimed by a new workspace. Advice: registering decides. */
       checkDomainClaim: (body: Schemas['DomainClaimDto'], signal?: AbortSignal) => request<Schemas['DomainClaimResponseDto']>('POST', '/api/v1/tenants/domain-claims/check', { body, signal }),
-      /** The workspace of the signed-in organisation context; the backend takes it from the access token. */
+      /** The workspace of the signed-in organisation context, with its settings and billing; the backend takes it from the access token. The one admin read allowed before a trial starts. */
       get: (signal?: AbortSignal) => request<Workspace>('GET', '/api/v1/admin/tenants/me', { auth: true, signal }),
+      /** Home in one answer: people, 2-step, the primary domain, the setup checklist and billing. */
+      dashboard: (signal?: AbortSignal) => request<AdminDashboard>('GET', '/api/v1/admin/dashboard', { auth: true, signal }),
       /** The signed-in workspace's domains; an owner or admin only. */
       domains: {
         list: (signal?: AbortSignal) => request<WorkspaceDomain[]>('GET', '/api/v1/admin/domains', { auth: true, signal }),
@@ -183,25 +204,53 @@ export function createApiClient(options: ApiClientOptions) {
       },
       /** The signed-in workspace's people; an owner or admin only. The owner cannot be suspended, removed or have their role changed (`FORBIDDEN`). */
       members: {
-        /** The first `limit` (at most 100) people, newest first; removed people are left out. */
-        list: (signal?: AbortSignal, limit = 100) => request<WorkspaceMember[]>('GET', '/api/v1/admin/members', { auth: true, query: { limit: String(limit) }, signal }),
+        /** People, filtered, sorted and paged on the server, with the paging in `meta` (`meta.total` in page mode). Removed people are left out unless `status` asks for them. `limit` is at most 100. */
+        list: <Query extends MemberListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) => requestList<WorkspaceMember, Query>('/api/v1/admin/members', query, { auth: true, signal }),
         /** People removed from the workspace, newest first. */
-        listRemoved: (signal?: AbortSignal, limit = 100) => request<WorkspaceMember[]>('GET', '/api/v1/admin/members', { auth: true, query: { limit: String(limit), status: 'removed' }, signal }),
-        get: (memberId: string, signal?: AbortSignal) => request<WorkspaceMember>('GET', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId }, signal }),
-        /** Only ADMIN, MEMBER or GUEST can be given. */
-        update: (memberId: string, body: Schemas['UpdateMemberDto']) => request<WorkspaceMember>('PATCH', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId }, body }),
+        listRemoved: (signal?: AbortSignal, limit = 100): Promise<Page<WorkspaceMember>> => requestList<WorkspaceMember, MemberListQuery>('/api/v1/admin/members', { limit, status: 'removed' }, { auth: true, signal }),
+        get: (memberId: string, signal?: AbortSignal) => request<WorkspaceMemberDetails>('GET', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId }, signal }),
+        /** Name (accounts the workspace owns), profile or role; only what is sent changes. Only ADMIN, MEMBER or GUEST can be given. */
+        update: (memberId: string, body: UpdateMemberBody) => request<WorkspaceMember>('PATCH', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId }, body }),
+        /** Creates up to 50 accounts at the workspace's verified domains: all or none. Each gets a temporary password, sent to `sendTo`. */
+        create: (body: Schemas['CreateMembersDto']) => request<Schemas['CreateMembersResponseDto']>('POST', '/api/v1/admin/members', { auth: true, body }),
+        /** Whether addresses at the workspace's verified domains are free, with up to 3 free suggestions each. Advice only: creating decides. */
+        addressAvailability: (body: Schemas['MemberAddressesDto'], signal?: AbortSignal) => request<Schemas['MemberAddressesResponseDto']>('POST', '/api/v1/admin/members/address-availability', { auth: true, body, signal }),
         /** Only an active member can be suspended. */
-        suspend: (memberId: string) => request<WorkspaceMember>('POST', '/api/v1/admin/members/{memberId}/suspend', { auth: true, params: { memberId } }),
+        suspend: (memberId: string) => request<MembershipRecord>('POST', '/api/v1/admin/members/{memberId}/suspend', { auth: true, params: { memberId } }),
         /** Only a suspended member; refused with `SEAT_LIMIT_REACHED` when the plan is full. */
-        reactivate: (memberId: string) => request<WorkspaceMember>('POST', '/api/v1/admin/members/{memberId}/reactivate', { auth: true, params: { memberId } }),
+        reactivate: (memberId: string) => request<MembershipRecord>('POST', '/api/v1/admin/members/{memberId}/reactivate', { auth: true, params: { memberId } }),
         /** Removes the person from the workspace (a soft delete); nothing they own is moved. */
         remove: (memberId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId } }),
         /** Sends a pending invitation again. Needs the acting administrator's second step (`MfaRequiredGuard`). */
         resendInvite: (memberId: string) => request<unknown>('POST', '/api/v1/admin/members/{memberId}/resend-invite', { auth: true, params: { memberId } }),
         /** Withdraws a pending invitation. Needs the acting administrator's second step. */
         cancelInvite: (memberId: string) => request<unknown>('DELETE', '/api/v1/admin/members/{memberId}/invite', { auth: true, params: { memberId } }),
-        /** Moves one person into a unit; their `ouPath` becomes the unit's path. */
-        changeUnit: (memberId: string, ouId: string) => request<WorkspaceMember>('PATCH', '/api/v1/admin/members/{memberId}/ou', { auth: true, params: { memberId }, body: { ouId } satisfies Schemas['ChangeMemberOuDto'] }),
+        /** Moves one person into a unit. */
+        changeUnit: (memberId: string, ouId: string) => request<MembershipRecord>('PATCH', '/api/v1/admin/members/{memberId}/ou', { auth: true, params: { memberId }, body: { ouId } satisfies Schemas['ChangeMemberOuDto'] }),
+        /** Up to 100 people at once in each bulk action. The owner, yourself and the last administrator are refused one by one under `failed`; the rest go through. */
+        bulkMove: (memberIds: readonly string[], ouId: string) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-move', { auth: true, body: { memberIds: [...memberIds], ouId } satisfies Schemas['BulkMoveMembersDto'] }),
+        bulkSuspend: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-suspend', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
+        bulkReactivate: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-reactivate', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
+        bulkRemove: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-remove', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
+        /** Generates a password (shown once) or sets one, optionally asking for a new one at next sign-in and signing them out everywhere. */
+        resetPassword: (memberId: string, body: Schemas['AdminPasswordResetDto']) => request<PasswordReset>('POST', '/api/v1/admin/members/{memberId}/password-reset', { auth: true, params: { memberId }, body }),
+        /** Emails a generated password once, within 10 minutes of the reset, to the person's personal email or to you. */
+        emailPassword: (memberId: string, resetId: string, body: Schemas['EmailTemporaryPasswordDto']) =>
+          request<null>('POST', '/api/v1/admin/members/{memberId}/password-reset/{resetId}/email', { auth: true, params: { memberId, resetId }, body }),
+        /** Asks for a new password at the next sign-in, or stops asking. Accounts the workspace owns only. */
+        updateSecurity: (memberId: string, body: Schemas['UpdateMemberSecurityDto']) => request<Pick<MemberSecurity, 'requirePasswordChange'>>('PATCH', '/api/v1/admin/members/{memberId}/security', { auth: true, params: { memberId }, body }),
+        /** Signs the person out on every device. */
+        signOut: (memberId: string) => request<SignedOut>('POST', '/api/v1/admin/members/{memberId}/sign-out', { auth: true, params: { memberId } }),
+        /** Changes the sign-in address: the old one is kept as an alias, the person is signed out everywhere, and someone who has not signed in yet is sent new sign-in details. */
+        changePrimaryAddress: (memberId: string, body: Schemas['ChangePrimaryAddressDto']) =>
+          request<Schemas['ChangePrimaryAddressResponseDto']>('PUT', '/api/v1/admin/members/{memberId}/primary-address', { auth: true, params: { memberId }, body }),
+        /** Other addresses that deliver to the person and never sign in; up to 30 each. Accounts the workspace owns only. */
+        aliases: {
+          list: <Query extends ListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query, signal?: AbortSignal) =>
+            requestList<MemberAlias, Query>('/api/v1/admin/members/{memberId}/aliases', query, { auth: true, params: { memberId }, signal }),
+          add: (memberId: string, body: Schemas['AddMemberAliasDto']) => request<MemberAlias>('POST', '/api/v1/admin/members/{memberId}/aliases', { auth: true, params: { memberId }, body }),
+          remove: (memberId: string, aliasId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}/aliases/{aliasId}', { auth: true, params: { memberId, aliasId } }),
+        },
       },
       /** The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. */
       units: {

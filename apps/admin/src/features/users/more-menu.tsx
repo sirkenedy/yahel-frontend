@@ -30,7 +30,7 @@ export function MoreMenu({ session, tenantId, slot }: MoreMenuProps) {
           { id: 'fields', label: m.fields, detail: m.fieldsDetail, icon: 'add-field' },
           { id: 'editing', label: m.editing, detail: m.editingDetail, icon: 'pencil' },
           { id: 'personal', label: m.personal, detail: m.personalDetail, icon: 'sign-in' },
-          { id: 'deleted', label: m.deleted, detail: m.deletedDetail(removed.data ? removed.data.length : null), icon: 'trash' },
+          { id: 'deleted', label: m.deleted, detail: m.deletedDetail(removed.data ? removed.data.meta.total : null), icon: 'trash' },
         ]}
         onAction={(id) => {
           if (id === 'fields') void navigate({ to: '/u/$slot/users/fields', params: { slot } });
@@ -98,11 +98,11 @@ function RecentlyDeleted({ session, tenantId, onClose }: { session: Session; ten
         <div role="status" aria-label={m.deletedTitle} className="ws-skeleton console__placeholder" />
       ) : removed.isError ? (
         <FlowNotice tone="danger">{m.deletedFailed}</FlowNotice>
-      ) : removed.data.length === 0 ? (
+      ) : removed.data.items.length === 0 ? (
         <p className="ws-console-muted">{m.deletedNone}</p>
       ) : (
         <ul className="users-removed">
-          {removed.data.map((member) => (
+          {removed.data.items.map((member) => (
             <li key={member._id}>
               <span className="ws-console-person__text">
                 <span>{w.unnamed}</span>
