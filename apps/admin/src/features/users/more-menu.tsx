@@ -68,9 +68,9 @@ export function MoreMenu({ session, tenantId, slot }: MoreMenuProps) {
             </li>
           ))}
         </ul>
-        <p id="editing-why" className="ws-console-note">
+        <span id="editing-why" className="ws-console-hidden">
           {m.editingLater}
-        </p>
+        </span>
       </ConsoleDialog>
       {open === 'deleted' ? <RecentlyDeleted session={session} tenantId={tenantId} onClose={close} /> : null}
     </>
@@ -119,9 +119,9 @@ function RecentlyDeleted({ session, tenantId, onClose }: { session: Session; ten
           ))}
         </ul>
       )}
-      <p id="restore-why" className="ws-console-note">
+      <span id="restore-why" className="ws-console-hidden">
         {m.restoreWhy}
-      </p>
+      </span>
     </ConsoleDialog>
   );
 }

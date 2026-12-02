@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
-import { ConsoleBanner, ConsoleCard, ConsoleFacts, ConsolePage, ConsolePlaceholder, ConsoleTabs, FlowButton, FlowIcon, FlowLink, FlowNotice, QuickAction, StatusTag } from '@yahel/ui';
+import { ConsoleBanner, ConsoleCard, ConsoleColumns, ConsoleFacts, ConsolePage, ConsolePlaceholder, ConsoleTabs, FlowButton, FlowIcon, FlowLink, FlowNotice, QuickAction, StatusTag } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
 import { useId, useState } from 'react';
 import { useStore } from 'zustand';
@@ -45,10 +45,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   const unitList = useQuery(unitsQuery(session, tenantId));
   const [open, setOpen] = useState<Open | null>(null);
   const reasonId = useId();
-  const resetWhy = useId();
-  const emailWhy = useId();
-  const signOutWhy = useId();
-  const suspendWhy = useId();
+  const lockId = useId();
   const usersHref = `/u/${slot}/users`;
   const person = member.data ? personOf(member.data, me) : null;
   const short = person?.name?.split(' ')[0] ?? a.thisPerson;
@@ -88,10 +85,15 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   const name = nameOf(person);
   const lock = everyone.data ? lockOf(person, people, Short) : a.working;
   const invited = data.status === 'invited';
+  // As the prototype has it: nobody suspends, removes or changes the role of their own account here, and a guest has no admin role.
+  const canSuspend = !person.isYou;
+  const canDelete = !person.isYou;
+  const canRole = !person.isYou && data.role !== 'GUEST';
   const suspendReason = lock ?? (invited ? a.whyNot.suspendInvited(Short) : null);
   const close = () => setOpen(null);
   const pending = (kind: string) => run.isPending && run.variables?.kind === kind;
   const roleWords = data.role === 'ADMIN' ? { name: r.ADMIN.name, about: r.ADMIN.about(organisation) } : data.role === 'OWNER' ? { name: r.OWNER.name, about: r.OWNER.about(organisation) } : r[data.role];
+  const added = whenOf(data.createdAt);
   const copy = () => {
     if (!person.email || !navigator.clipboard) return;
     void navigator.clipboard.writeText(person.email).then(() => notify(m.copied));
@@ -116,9 +118,16 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
               icon="envelope"
               title={m.invitedTitle(Short)}
               action={
-                <FlowButton size="small" onPress={() => run.mutate({ kind: 'resend' })} isPending={pending('resend')} pendingLabel={a.working} isDisabled={run.isPending}>
-                  {a.resend}
-                </FlowButton>
+                <>
+                  <FlowButton size="small" onPress={() => run.mutate({ kind: 'resend' })} isPending={pending('resend')} pendingLabel={a.working} isDisabled={run.isPending}>
+                    {a.resend}
+                  </FlowButton>
+                  {canDelete ? (
+                    <FlowButton size="small" onPress={() => setOpen('cancelInvite')} isDisabled={!!lock || run.isPending}>
+                      {a.cancelInvite}
+                    </FlowButton>
+                  ) : null}
+                </>
               }
             >
               {m.invitedBody(dayOf(data.inviteExpiresAt))}
@@ -130,9 +139,11 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
               icon="pause-bars"
               title={m.suspendedTitle(Short)}
               action={
-                <FlowButton variant="primary" onPress={() => run.mutate({ kind: 'reactivate' })} isPending={pending('reactivate')} pendingLabel={a.working} isDisabled={!!lock || run.isPending}>
-                  {a.restoreAccess}
-                </FlowButton>
+                canSuspend ? (
+                  <FlowButton variant="primary" onPress={() => run.mutate({ kind: 'reactivate' })} isPending={pending('reactivate')} pendingLabel={a.working} isDisabled={!!lock || run.isPending}>
+                    {a.restoreAccess}
+                  </FlowButton>
+                ) : undefined
               }
             >
               {m.suspendedBody}
@@ -164,49 +175,42 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
           </span>
           <span className="user-lede__when">
             {data.lastActiveAt ? m.lastSignedIn(whenOf(data.lastActiveAt) ?? '') : m.notSignedIn}
-            {dayOf(data.createdAt) ? ` · ${m.added(dayOf(data.createdAt) ?? '')}` : null}
+            {added ? ` · ${m.added(added)}` : null}
           </span>
         </>
       }
       headExtra={
-        <>
-          <div className="ws-console-quickrow" role="toolbar" aria-label={m.quick}>
-            <QuickAction icon="key" isDisabled aria-describedby={resetWhy}>
-              {a.resetPassword}
+        <div className="ws-console-quickrow" role="toolbar" aria-label={m.quick}>
+          <QuickAction icon="key" isDisabled reason={invited ? a.whyNot.resetInvited(Short) : a.whyNot.reset}>
+            {a.resetPassword}
+          </QuickAction>
+          {person.email ? (
+            <a className="ws-console-quick" href={`mailto:${person.email}`}>
+              <span className="ws-console-quick__icon" aria-hidden="true">
+                <FlowIcon name="mail" />
+              </span>
+              <span>{a.sendEmail}</span>
+            </a>
+          ) : (
+            <QuickAction icon="mail" isDisabled reason={a.whyNot.email}>
+              {a.sendEmail}
             </QuickAction>
-            {person.email ? (
-              <a className="ws-console-quick" href={`mailto:${person.email}`}>
-                <span className="ws-console-quick__icon" aria-hidden="true">
-                  <FlowIcon name="mail" />
-                </span>
-                <span>{a.sendEmail}</span>
-              </a>
-            ) : (
-              <QuickAction icon="mail" isDisabled aria-describedby={emailWhy}>
-                {a.sendEmail}
-              </QuickAction>
-            )}
-            <QuickAction icon="sign-out" isDisabled aria-describedby={signOutWhy}>
-              {a.signOut}
+          )}
+          <QuickAction icon="sign-out" isDisabled reason={a.whyNot.signOut}>
+            {a.signOut}
+          </QuickAction>
+          {!canSuspend ? null : data.status === 'suspended' ? (
+            <QuickAction icon="check-circle" onPress={() => run.mutate({ kind: 'reactivate' })} isDisabled={!!lock || run.isPending} reason={lock}>
+              {m.restore}
             </QuickAction>
-            {data.status === 'suspended' ? (
-              <QuickAction icon="check-circle" onPress={() => run.mutate({ kind: 'reactivate' })} isDisabled={!!lock || run.isPending} aria-describedby={lock ? suspendWhy : undefined}>
-                {m.restore}
-              </QuickAction>
-            ) : (
-              <QuickAction icon="pause-bars" onPress={() => setOpen('suspend')} isDisabled={!!suspendReason || data.status !== 'active' || run.isPending} aria-describedby={suspendReason ? suspendWhy : undefined}>
-                {a.suspend}
-              </QuickAction>
-            )}
-          </div>
-          <p className="ws-console-note user-reasons">
-            <span id={resetWhy}>{invited ? a.whyNot.resetInvited(Short) : a.whyNot.reset}</span> {person.email ? null : <span id={emailWhy}>{a.whyNot.email}</span>} <span id={signOutWhy}>{a.whyNot.signOut}</span>{' '}
-            {suspendReason ? <span id={suspendWhy}>{suspendReason}</span> : null}
-          </p>
-        </>
+          ) : (
+            <QuickAction icon="pause-bars" onPress={() => setOpen('suspend')} isDisabled={!!suspendReason || data.status !== 'active' || run.isPending} reason={suspendReason}>
+              {a.suspend}
+            </QuickAction>
+          )}
+        </div>
       }
     >
-
       <ConsoleTabs
         label={t.label(short)}
         selected={shownTab}
@@ -217,59 +221,72 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
             label: t.overview,
             content: (
               <div className="user-tab">
-          <div className="ws-console-cards">
-            <ConsoleCard title={m.addresses} icon="at" action={<FlowButton variant="link" onPress={() => setOpen('aliases')}>{m.manage}</FlowButton>}>
-              <p className="ws-console-muted">{person.email ? m.addressesSummary(0) : m.addressUnknown}</p>
-              {person.email ? (
-                <p className="ws-console-person__text">
-                  <span>{person.email}</span>
-                  <span className="ws-console-person__sub">{m.primary}</span>
-                </p>
-              ) : null}
-            </ConsoleCard>
-            <ConsoleCard title={m.groups} icon="people-outline" action={<FlowButton variant="link" onPress={() => setOpen('groups')}>{m.manage}</FlowButton>}>
-              <p className="ws-console-muted">{m.groupsSummary}</p>
-            </ConsoleCard>
-            <ConsoleCard title={m.role} icon="crown" action={<FlowButton variant="link" onPress={() => setOpen('role')}>{m.change}</FlowButton>}>
-              <p className="user-role">
-                <span>{roleWords.name}</span>
-                <span>{roleWords.about}</span>
-              </p>
-            </ConsoleCard>
-            <ConsoleCard title={m.storage} icon="folder">
-              <p className="user-empty">{m.storageLater}</p>
-            </ConsoleCard>
-            <ConsoleCard title={m.profile} icon="person" action={<FlowButton variant="link" onPress={() => setOpen('edit')}>{m.edit}</FlowButton>}>
-              <ConsoleFacts
-                facts={[
-                  { label: m.personalEmail, value: m.notShared, empty: true },
-                  { label: m.phone, value: m.notShared, empty: true },
-                  { label: m.jobTitle, value: data.jobTitle || m.addJobTitle, empty: !data.jobTitle },
-                  { label: m.department, value: data.department || m.addDepartment, empty: !data.department },
-                ]}
-              />
-            </ConsoleCard>
-            <ConsoleCard title={m.deletedData} icon="history" action={<FlowButton variant="link" onPress={() => setOpen('restoreData')}>{m.restore}</FlowButton>}>
-              <p className="ws-console-muted">{m.deletedDataBody(short)}</p>
-            </ConsoleCard>
-          </div>
-
-          <section className="ws-console-card user-remove" aria-labelledby={reasonId}>
-            <span className="user-remove__text">
-              <h2 id={reasonId} className="user-remove__title">
-                {invited ? m.cancelInviteTitle(short) : m.removeTitle(short, organisation)}
-              </h2>
-              <span className="user-remove__body">{invited ? m.cancelInviteBody : m.removeBody}</span>
-            </span>
-            <FlowButton variant="destructive" icon="trash" onPress={() => setOpen(invited ? 'cancelInvite' : 'remove')} isDisabled={!!lock || run.isPending} aria-describedby={lock ? suspendWhy : undefined}>
-              {invited ? a.cancelInvite : m.removeUser}
-            </FlowButton>
-          </section>
+                <ConsoleColumns
+                  start={
+                    <>
+                      <ConsoleCard title={m.addresses} subtitle={m.notShared} icon="at" action={<FlowButton variant="link" onPress={() => setOpen('aliases')}>{m.manage}</FlowButton>}>
+                        <ul className="user-addresses">
+                          <li>
+                            {person.email ? <span className="user-addresses__primary">{person.email}</span> : <span className="user-empty">{m.notShared}</span>}
+                            <span className="user-pill">{m.primary}</span>
+                          </li>
+                        </ul>
+                      </ConsoleCard>
+                      <ConsoleCard title={m.groups} subtitle={m.notShared} icon="people-outline" action={<FlowButton variant="link" onPress={() => setOpen('groups')}>{m.manage}</FlowButton>}>
+                        {null}
+                      </ConsoleCard>
+                      <ConsoleCard title={m.role} icon="crown" action={canRole ? <FlowButton variant="link" onPress={() => setOpen('role')}>{m.change}</FlowButton> : undefined}>
+                        <p className="user-role">
+                          <span>{roleWords.name}</span>
+                          <span>{roleWords.about}</span>
+                        </p>
+                      </ConsoleCard>
+                    </>
+                  }
+                  end={
+                    <>
+                      <ConsoleCard title={m.storage} subtitle={m.notShared} icon="database">
+                        <span className="user-storage" aria-hidden="true" />
+                      </ConsoleCard>
+                      <ConsoleCard title={m.profile} icon="person" action={<FlowButton variant="link" onPress={() => setOpen('edit')}>{m.edit}</FlowButton>}>
+                        <ConsoleFacts
+                          facts={[
+                            { label: m.personalEmail, value: m.notShared, empty: true },
+                            { label: m.phone, value: m.notShared, empty: true },
+                            { label: m.jobTitle, value: data.jobTitle || m.addJobTitle, empty: !data.jobTitle },
+                            { label: m.department, value: data.department || m.addDepartment, empty: !data.department },
+                          ]}
+                        />
+                      </ConsoleCard>
+                      <ConsoleCard title={m.deletedData} subtitle={m.deletedDataBody(short)} icon="history" action={<FlowButton variant="link" onPress={() => setOpen('restoreData')}>{m.restore}</FlowButton>}>
+                        {null}
+                      </ConsoleCard>
+                    </>
+                  }
+                />
+                {canDelete ? (
+                  <section className="ws-console-card user-remove" aria-labelledby={reasonId}>
+                    <span className="user-remove__text">
+                      <h2 id={reasonId} className="user-remove__title">
+                        {m.removeTitle(short, organisation)}
+                      </h2>
+                      <span className="user-remove__body">{m.removeBody}</span>
+                    </span>
+                    <FlowButton variant="destructive" icon="trash" onPress={() => setOpen('remove')} isDisabled={!!lock || run.isPending} aria-describedby={lock ? lockId : undefined}>
+                      {m.removeUser}
+                    </FlowButton>
+                    {lock ? (
+                      <span id={lockId} className="ws-console-hidden">
+                        {lock}
+                      </span>
+                    ) : null}
+                  </section>
+                ) : null}
               </div>
             ),
           },
-          { id: 'security', label: t.security, content: <UserSecurity name={short} organisation={organisation} slot={slot} onReset={() => setOpen('reset')} /> },
-          { id: 'activity', label: t.activity, content: <UserActivity name={short} slot={slot} /> },
+          { id: 'security', label: t.security, content: <UserSecurity name={short} organisation={organisation} slot={slot} /> },
+          { id: 'activity', label: t.activity, content: <UserActivity name={short} organisation={organisation} slot={slot} /> },
         ]}
       />
 

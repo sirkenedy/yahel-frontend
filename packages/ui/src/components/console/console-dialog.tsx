@@ -23,14 +23,16 @@ export interface ConsoleDialogProps {
   /** A tile before the title, in the dialog's tone: a pause for suspending, a bin for removing. */
   icon?: FlowIconName;
   tone?: 'info' | 'warning' | 'danger' | 'success';
+  /** `md`: the 22 px title a record's dialogs use; `lg` (24 px) is for a page's own dialogs. A dialog with an icon is always `md`. */
+  titleSize?: 'md' | 'lg';
 }
 
 /** A modal dialog over the console: a title, what it means, and the choices. Escape closes it; focus stays inside. */
-export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, role = 'alertdialog', lede, closeLabel, size = 'sm', icon, tone = 'info' }: ConsoleDialogProps) {
+export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, role = 'alertdialog', lede, closeLabel, size = 'sm', icon, tone = 'info', titleSize = 'lg' }: ConsoleDialogProps) {
   return (
     <ModalOverlay className="ws-console-overlay" isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={role === 'dialog'}>
       <Modal className="ws-console-modal" data-size={size}>
-        <Dialog className="ws-console-dialog" role={role} data-icon={icon ? true : undefined}>
+        <Dialog className="ws-console-dialog" role={role} data-icon={icon ? true : undefined} data-title={titleSize === 'md' ? 'md' : undefined}>
           <div className="ws-console-dialog__head">
             {icon ? (
               <span className="ws-console-dialog__glyph" data-tone={tone} aria-hidden="true">

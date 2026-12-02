@@ -41,20 +41,31 @@ describe('UserPage', () => {
     expect(await screen.findByRole('button', { name: m.unitChip('Lagos office') })).toBeInTheDocument();
     expect(screen.getByText(r.MEMBER.name)).toBeInTheDocument();
     expect(screen.getByText('Operations lead')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: a.signOut })).toBeDisabled();
+    const signOut = screen.getByRole('button', { name: a.signOut });
+    expect(signOut).toBeDisabled();
+    expect(signOut).toHaveAccessibleDescription(a.whyNot.signOut);
+    expect(screen.getByText(a.whyNot.reset)).toHaveClass('ws-console-hidden');
     await userEvent.click(screen.getByRole('tab', { name: t.security }));
-    expect(screen.getByText(sec.later)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: sec.allow })).toBeDisabled();
+    expect(screen.queryByRole('status', { name: sec.later })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: sec.allow })).toHaveAccessibleDescription(sec.allowWhy);
+    expect(screen.getByRole('region', { name: sec.password })).toHaveTextContent(sec.notShared);
     await userEvent.click(screen.getByRole('tab', { name: t.activity }));
-    expect(screen.getByText(act.later)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: act.viewLabel(act.checks[0]) })).toBeDisabled();
+    expect(screen.getByRole('link', { name: act.viewLabel(act.checks('Northwind Studio')[0]!) })).toHaveAttribute('href', '/u/0/later/alerts');
   });
 
-  it('names the signed-in administrator and keeps their own access locked with the reason', async () => {
+  it('hides what can’t be done to your own account, as the prototype does', async () => {
     show('m-me');
     expect(await screen.findByRole('heading', { level: 1, name: 'Amara Okafor' })).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: m.removeUser })).toBeDisabled();
-    expect(screen.getByText(new RegExp(a.why.owner))).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: a.suspend })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.change })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.removeUser })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('toolbar', { name: m.quick })[0]!.querySelectorAll('button, a')).toHaveLength(3);
+  });
+
+  it('keeps the Remove card for someone invited, with Cancel invitation as its own action', async () => {
+    show('m-2');
+    expect(await screen.findByRole('button', { name: m.removeUser })).toBeEnabled();
+    expect(screen.getByRole('button', { name: a.cancelInvite })).toBeEnabled();
   });
 
   it('suspends after listing what it means', async () => {

@@ -4,14 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { AdminMark } from './admin-mark';
 import { ConsoleNav, pathTo } from './console-nav';
 import type { ConsoleNavItem } from './console-nav';
-import { ConsolePage, ConsolePlaceholder, StatusTag } from './console-page';
+import { ConsoleCard, ConsoleColumns, ConsolePage, ConsolePlaceholder, StatusTag } from './console-page';
 import { ConsoleSearch } from './console-search';
 import { ConsoleShell } from './console-shell';
 import { SetupRail } from './setup';
 import { DataTable } from './data-table';
 import { ConsoleDialog } from './console-dialog';
 import { ConsolePanel } from './console-panel';
-import { BulkBar, ConsoleMenu, FilterChip, SearchField, UnitTree } from './console-controls';
+import { BulkBar, BulkButton, ConsoleMenu, FilterChip, QuickAction, SearchField, UnitTree } from './console-controls';
 
 const items: ConsoleNavItem[] = [
   { id: 'home', label: 'Home', icon: 'home', href: '/home' },
@@ -306,5 +306,47 @@ describe('SearchField and sorting', () => {
     expect(header).toHaveAttribute('aria-sort', 'ascending');
     await userEvent.click(within(header).getByRole('button', { name: 'Name' }));
     expect(onChange).toHaveBeenCalledWith({ columnId: 'name', direction: 'descending' });
+  });
+});
+
+describe('Cards and quick actions as the boards draw them', () => {
+  it('puts the cards in two fixed columns, the first column first, and a subtitle under a card title', () => {
+    render(
+      <ConsoleColumns
+        start={
+          <ConsoleCard title="Addresses" subtitle="1 primary and 1 alias">
+            <p>a</p>
+          </ConsoleCard>
+        }
+        end={
+          <ConsoleCard title="Storage">
+            <p>b</p>
+          </ConsoleCard>
+        }
+      />,
+    );
+    const [first, second] = screen.getAllByRole('region');
+    expect(first).toHaveAccessibleName('Addresses');
+    expect(first).toHaveTextContent('1 primary and 1 alias');
+    expect(second).toHaveAccessibleName('Storage');
+    expect(first!.parentElement).toHaveClass('ws-console-columns__column');
+    expect(first!.parentElement).not.toBe(second!.parentElement);
+  });
+
+  it('keeps an off quick action or bulk button drawn as designed, with its reason as its description', () => {
+    render(
+      <>
+        <QuickAction icon="key" isDisabled reason="Not available yet.">
+          Reset password
+        </QuickAction>
+        <BulkButton isDisabled reason="Untick yourself.">
+          Delete
+        </BulkButton>
+      </>,
+    );
+    const reset = screen.getByRole('button', { name: 'Reset password' });
+    expect(reset).toBeDisabled();
+    expect(reset).toHaveAccessibleDescription('Not available yet.');
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveAccessibleDescription('Untick yourself.');
   });
 });

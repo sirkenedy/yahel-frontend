@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Session } from '@yahel/auth';
 import { Choice, ChoiceGroup, ConsolePanel, FlowButton, FlowCheckbox, FlowNotice, FlowTextField, SearchField, UnitTree } from '@yahel/ui';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { actionMessages as m, roleWords as r, userMessages as u, usersMessages } from './messages';
 import type { Person } from './people';
 import { groupsQuery } from './queries';
@@ -75,18 +75,18 @@ export function UnitPanel({ isOpen, onClose, name, person, units, everyone, run 
       title={m.unit.title(name)}
       lede={m.unit.lede}
       closeLabel={m.close}
-      actions={<Actions onClose={onClose} run={run} label={target ? m.unit.move(target.name) : m.unit.stay} isDisabled={!target} onSave={() => target && run.mutate({ kind: 'unit', unit: target })} />}
+      actions={<Actions onClose={onClose} run={run} label={m.unit.move((target ?? now)?.name ?? '')} isDisabled={!target} onSave={() => target && run.mutate({ kind: 'unit', unit: target })} />}
     >
       <UnitTree
         label={usersMessages.units.tree}
-        units={treeOf(units, everyone.map((one) => one.member))}
+        units={treeOf(units, everyone.map((one) => one.member)).map((unit) => ({ ...unit, count: undefined }))}
         mode="one"
         selected={[picked]}
         onChange={([id]) => setPicked(id ?? picked)}
         toggleLabel={usersMessages.units.toggle}
-        note={(unit) => (unit.id === now?._id ? <span className="ws-console-tree__count">{m.unit.now}</span> : null)}
+        note={(unit) => (unit.id === now?._id ? <span className="user-now">{m.unit.now}</span> : null)}
       />
-      {target ? <p className="ws-console-muted">{m.unit.effect(target.name, name)}</p> : null}
+      {target ? <p className="user-effect">{m.unit.effect(target.name, name)}</p> : null}
     </ConsolePanel>
   );
 }
@@ -95,6 +95,7 @@ export function UnitPanel({ isOpen, onClose, name, person, units, everyone, run 
 export function RolePanel({ isOpen, onClose, name, person, organisation, lock, run }: PanelProps & { organisation: string; lock: string | null; run: Run }) {
   const current = person.member.role === 'ADMIN' ? 'ADMIN' : 'MEMBER';
   const [role, setRole] = useState<'ADMIN' | 'MEMBER'>(current);
+  const laterId = useId();
   return (
     <ConsolePanel
       isOpen={isOpen}
@@ -112,16 +113,15 @@ export function RolePanel({ isOpen, onClose, name, person, organisation, lock, r
         <Choice value="ADMIN" detail={r.ADMIN.about(organisation)}>
           {r.ADMIN.name}
         </Choice>
-      </ChoiceGroup>
-      <ul className="user-later-roles">
-        {[r.helpDesk, r.userAdmin, r.groupsAdmin].map((one) => (
-          <li key={one.name} className="ws-console-person__text">
-            <span>{one.name}</span>
-            <span className="ws-console-person__sub">{one.about}</span>
-          </li>
+        {([['helpDesk', r.helpDesk], ['userAdmin', r.userAdmin], ['groupsAdmin', r.groupsAdmin]] as const).map(([id, one]) => (
+          <Choice key={id} value={id} detail={one.about} isDisabled describedBy={laterId}>
+            {one.name}
+          </Choice>
         ))}
-      </ul>
-      <p className="ws-console-note">{r.narrowLater}</p>
+      </ChoiceGroup>
+      <span id={laterId} className="ws-console-hidden">
+        {r.narrowLater}
+      </span>
     </ConsolePanel>
   );
 }
@@ -130,7 +130,7 @@ export function RolePanel({ isOpen, onClose, name, person, organisation, lock, r
 export function AliasesPanel({ isOpen, onClose, name, person }: PanelProps) {
   const a = m.aliases;
   return (
-    <ConsolePanel isOpen={isOpen} onOpenChange={(open) => (open ? undefined : onClose())} title={a.title(name)} lede={a.lede} closeLabel={m.close} actions={<FlowButton variant="quiet" onPress={onClose}>{m.done}</FlowButton>}>
+    <ConsolePanel isOpen={isOpen} onOpenChange={(open) => (open ? undefined : onClose())} title={a.title(name)} lede={a.lede} closeLabel={m.close} actions={<FlowButton variant="primary" onPress={onClose}>{m.done}</FlowButton>}>
       <FlowNotice tone="info">{a.later}</FlowNotice>
       <FlowTextField label={a.add} value="" isDisabled action={<FlowButton isDisabled>{a.addButton}</FlowButton>} />
       <p className="ws-console-person__text">
@@ -161,7 +161,7 @@ export function GroupsPanel({ isOpen, onClose, name, session, tenantId }: Omit<P
       ) : (
         found.map((group) => (
           <FlowCheckbox key={group._id} isSelected={false} isDisabled onChange={() => undefined}>
-            <span className="ws-console-person__text">
+            <span className="ws-console-person__text user-group">
               <span>{group.name}</span>
               <span className="ws-console-person__sub">{group.email}</span>
             </span>

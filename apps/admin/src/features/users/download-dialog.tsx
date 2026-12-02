@@ -13,10 +13,10 @@ export interface DownloadDialogProps {
   picked: readonly PeopleRow[];
 }
 
-/** Download the people on screen, or the ones selected, as CSV or JSON. Every field and Yahel Sheets are drawn, and off until they exist. */
+/** Download the people on screen, or the ones selected, as CSV or JSON. Every field is drawn and off; Yahel Sheets is the board's default and can't download until it exists. */
 export function DownloadDialog({ isOpen, onClose, organisation, shown, picked }: DownloadDialogProps) {
   const [who, setWho] = useState<'shown' | 'picked'>(picked.length ? 'picked' : 'shown');
-  const [format, setFormat] = useState<PeopleFormat | 'sheets'>('csv');
+  const [format, setFormat] = useState<PeopleFormat | 'sheets'>('sheets');
   const pickedWhy = useId();
   const fieldsWhy = useId();
   const sheetsWhy = useId();
@@ -40,6 +40,7 @@ export function DownloadDialog({ isOpen, onClose, organisation, shown, picked }:
             variant="primary"
             icon="download"
             isDisabled={rows.length === 0 || format === 'sheets'}
+            aria-describedby={format === 'sheets' ? sheetsWhy : undefined}
             onPress={() => {
               if (format === 'sheets') return;
               saveFile(`${m.fileName(organisation)}.${format}`, peopleFile(rows, format));
@@ -83,13 +84,13 @@ export function DownloadDialog({ isOpen, onClose, organisation, shown, picked }:
         <FlowButton variant="link" isDisabled aria-describedby={fieldsWhy}>
           {m.seeFields}
         </FlowButton>
-        <p id={fieldsWhy} className="ws-console-note">
+        <span id={fieldsWhy} className="ws-flow-hidden">
           {m.everyFieldWhy}
-        </p>
+        </span>
       </div>
       <div className="ws-console-group">
         <FlowChips label={m.format} value={format} onChange={setFormat} layout="segmented">
-          <FlowChip value="sheets" isDisabled describedBy={sheetsWhy}>
+          <FlowChip value="sheets" describedBy={sheetsWhy}>
             {m.sheets}
           </FlowChip>
           <FlowChip value="csv">{m.csv}</FlowChip>

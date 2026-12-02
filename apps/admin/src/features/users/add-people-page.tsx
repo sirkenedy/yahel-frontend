@@ -100,9 +100,6 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
 
   return (
     <ConsolePage wide back={{ href: `/u/${slot}/users`, label: m.usersBack }} crumbs={[...crumbs, { label: m.title }]} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede} ledeLook="prose">
-      <FlowNotice tone="info">
-        <span id={laterId}>{m.later}</span>
-      </FlowNotice>
       {domains.data && !first ? <FlowNotice tone="warning">{m.noDomain}</FlowNotice> : null}
       <div className="add-people">
         <div className="add-people__scroll">
@@ -160,9 +157,11 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
                     ) : null}
                   </span>
                   {problem ? (
-                    <span id={errorId} role="alert" className="add-people__problem">
+                    <span role="cell" className="add-people__problem">
                       <FlowIcon name="alert" />
-                      {problem}
+                      <span id={errorId} role="alert">
+                        {problem}
+                      </span>
                     </span>
                   ) : null}
                 </div>
@@ -199,6 +198,9 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
         <FlowButton variant="primary" isDisabled aria-describedby={laterId}>
           {m.add(ready)}
         </FlowButton>
+        <span id={laterId} className="ws-console-hidden">
+          {m.later}
+        </span>
       </div>
     </ConsolePage>
   );

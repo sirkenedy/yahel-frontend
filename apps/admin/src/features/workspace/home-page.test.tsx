@@ -48,6 +48,16 @@ describe('HomePage', () => {
     expect(screen.getByText(m.billingUnknown)).toBeInTheDocument();
   });
 
+  it('offers to switch on mail once the domain is verified, off with the reason, as the setup does', async () => {
+    setup([domain('verified')]);
+    const banner = await screen.findByRole('region', { name: m.mailTitle('northwind.example') });
+    const action = within(banner).getByRole('button', { name: m.mailAction });
+    expect(action).toBeDisabled();
+    expect(action).toHaveAccessibleDescription(m.mailWhy);
+    const steps = within(screen.getByRole('list', { name: m.checklistLabel }));
+    expect(steps.getByRole('button', { name: m.mailStep })).toHaveAccessibleDescription(m.mailWhy);
+  });
+
   it('asks for a domain when there is none', async () => {
     setup([]);
     expect(await screen.findByText(m.addDomainTitle)).toBeInTheDocument();

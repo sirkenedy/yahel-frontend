@@ -86,6 +86,7 @@
       "track": "rgba(255, 255, 255, 0.12)",
       "success": "{palette.daylight.green-night}",
       "danger": "{palette.daylight.red-night}",
+      "danger-on-ink": "{palette.daylight.red}",
       "warning": "{palette.daylight.amber-night}",
       "mark-pale": "{palette.daylight.indigo-pale}",
       "mark-left": "{palette.daylight.indigo}",
