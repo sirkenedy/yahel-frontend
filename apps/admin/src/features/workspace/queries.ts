@@ -8,5 +8,5 @@ export const workspaceQuery = ({ api }: Api, tenantId: string) => queryOptions({
 
 export const domainsQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'domains'], queryFn: () => api.tenants.domains.list() });
 
-/** The people, for the counts on Home. Its own key: Home reads them without depending on the Users feature. */
-export const peopleCountQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'people'], queryFn: () => api.tenants.members.list({ limit: 100 }) });
+/** Everything Home shows (setup, people, the primary domain, billing, 2-step), counted by the server in one answer. */
+export const dashboardQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'dashboard'], queryFn: () => api.tenants.dashboard() });

@@ -37,11 +37,11 @@ const suggestionsOf = (value: unknown) => (Array.isArray(value) && value.every((
 /** What the envelope's `meta` says about the request itself rather than the list. */
 const REQUEST_DETAILS = new Set(['requestId', 'timestamp', 'validationErrors']);
 
-/** A list query as the backend reads it: lists as comma-separated text, booleans as `true`/`false`, nothing for what is unset. */
+/** A list query as the backend reads it: lists as comma-separated text, booleans as `true`/`false`, nothing for what is unset or empty. */
 const queryOf = (query: object): Record<string, string> =>
   Object.fromEntries(
     Object.entries(query)
-      .filter(([, value]) => value !== undefined && value !== null && !(Array.isArray(value) && value.length === 0))
+      .filter(([, value]) => value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0))
       .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : String(value)]),
   );
 

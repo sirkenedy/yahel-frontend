@@ -4,3 +4,5 @@ ef75c8929df580fe2d5bc952fc200593d54f6376:packages/api-client/src/standins/passke
 01d175ba288a3195c08b36e9c2329772d57526de:apps/admin/src/features/workspace/domain-setup.test.tsx:generic-api-key:12
 # The same fixture again: squash-merging #39 put it in a new commit on main.
 79ab1dd86e7d3157c7b7b30adc98e2a9651aad77:apps/admin/src/features/workspace/domain-setup.test.tsx:generic-api-key:12
+# A test fixture, not a secret: a made-up domain verification TXT value in the admin browser-test fixtures (now replaced by an obviously fake value).
+5a3603fc622b06fe0cbd5006ecbfed07c4fa3838:e2e/support/admin-console-fixtures.ts:generic-api-key:101

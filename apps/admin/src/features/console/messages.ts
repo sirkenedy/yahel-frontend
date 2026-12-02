@@ -19,7 +19,8 @@ export const consoleMessages = {
   footShow: 'Show upgrade, feedback and legal links',
   feedback: 'Send feedback',
   upgrade: 'Upgrade',
-  trialLeft: (days: number) => `Free trial · ${days} ${days === 1 ? 'day' : 'days'} left`,
+  trialLeft: (days: number | null) => (days === null ? 'Free trial' : `Free trial · ${days} ${days === 1 ? 'day' : 'days'} left`),
+  trialEnded: 'Free trial ended',
   copyright: (year: number) => `© ${year} Yahel`,
   terms: 'Terms of service',
   billingTerms: 'Billing terms',
@@ -46,7 +47,8 @@ export const plannedPages = {
   billing: {
     title: 'Billing',
     body: 'Invoices, payment method and seats arrive with Phase 4, when payments go live.',
-    trialUnknown: 'The end date of your free trial isn’t available yet.',
+    trialUntil: (date: string) => `Your free trial runs until ${date}.`,
+    trialEnded: (date: string) => `Your free trial ended on ${date}.`,
     planned: ['subscription and seats', 'invoices with VAT', 'payment method on the partner’s secure page'],
   },
   security: {
@@ -59,6 +61,15 @@ export const plannedPages = {
     body: 'Choose which Yahel apps your team can use. Everything is on for now.',
     planned: ['turn apps on or off for everyone or for groups', 'Mail, Calendar, Drive, Docs, Sheets, Slides, Chat, Meet'],
   },
+} as const;
+
+/** What the console shows in place of every page until the workspace's free trial starts (the server answers 402). */
+export const subscribeMessages = {
+  title: 'Billing',
+  heading: 'Start your free trial',
+  body: (organisation: string) => `Setting up ${organisation} unlocks once your free trial starts.`,
+  action: 'Start your free trial',
+  actionWhy: 'Starting your free trial here is coming soon.',
 } as const;
 
 /** The pages of the menu, as designed: each one's name and what it is for. */
