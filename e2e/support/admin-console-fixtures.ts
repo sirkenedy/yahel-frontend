@@ -134,13 +134,13 @@ export const groups: Group[] = [
   group('64f000000000000000000705', 'Finance', 'finance', 'Invoices and payments'),
 ];
 
-/** A trial of the Business plan with 10 seats, 12 days left. */
+/** A trial of the Business plan with 10 seats, 12 days left. As the backend has it, `plan` stays free until a payment; the trial names the plan being trialled. */
 export const billing = (seatsUsed: number): Workspace['billing'] => ({
   id: '64f000000000000000000801',
-  plan: 'business',
+  plan: 'free',
   status: 'trialing',
   seats: { limit: 10, used: seatsUsed },
-  trial: { startedAt: daysAgo(2), endsAt: daysAgo(-12), daysLeft: 12, ended: false, convertedAt: null },
+  trial: { plan: 'business', startedAt: daysAgo(2), endsAt: daysAgo(-12), daysLeft: 12, ended: false, convertedAt: null },
 });
 
 export const settings: Workspace['settings'] = {
