@@ -136,11 +136,11 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
         </span>
       ),
     },
-    { id: 'unit', header: m.columns.unit, cell: (person) => <span className="users-unit">{unitName(person)}</span>, secondary: true, width: '15.3%' },
-    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true, width: '8.9%' },
-    { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '13.9%' },
-    { id: 'twoStep', header: m.columns.twoStep, secondary: true, wideOnly: true, width: '7.8%', cell: (person) => (person.member.twoStep.enrolled ? w.twoStep.on : w.twoStep.off) },
-    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastSignInAt) ?? w.notYet, secondary: true, width: '14.4%' },
+    { id: 'unit', header: m.columns.unit, cell: (person) => <span className="users-unit">{unitName(person)}</span>, secondary: true, width: '15.6%' },
+    { id: 'role', header: m.columns.role, cell: (person) => w.role[person.member.role], secondary: true, width: '8.5%' },
+    { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '12%' },
+    { id: 'twoStep', header: m.columns.twoStep, secondary: true, wideOnly: true, width: '7%', cell: (person) => (person.member.twoStep.enrolled ? w.twoStep.on : w.twoStep.off) },
+    { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastSignInAt) ?? w.notYet, secondary: true, width: '13.2%' },
   ];
 
   const reset = (

@@ -11,7 +11,12 @@
 .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill:has(:checked) { background: var(--ws-color-daylight-ink); box-shadow: none; color: var(--ws-color-daylight-canvas); }
 .ws-flow-chips__list[data-layout='filter'] .ws-flow-badge { padding: 0; background: none; color: var(--ws-color-daylight-mute); font-size: inherit; font-weight: inherit; font-variant-numeric: tabular-nums; }
 .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill:has(:checked) .ws-flow-badge { color: inherit; opacity: 0.7; }
-@media (pointer: coarse) { .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill { min-height: var(--ws-target-touch); } }
+/* The count follows its label as a word does. On touch screens a chip is drawn 40 px tall inside a 44 px tap area, which its input fills. */
+.ws-flow-chips__list[data-layout='filter'] .ws-flow-pill { gap: var(--ws-space-4); }
+@media (pointer: coarse) {
+  .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-40)) / 2); min-height: var(--ws-target-touch); margin-block: calc(var(--tap-gap) * -1); padding: 0 calc(var(--ws-space-12) + var(--ws-space-2)); border-block: var(--tap-gap) solid transparent; background-clip: padding-box; }
+  .ws-flow-chips__list[data-layout='filter'] .ws-flow-pill input { inset: calc(var(--tap-gap) * -1) 0; height: auto; }
+}
 .ws-flow-button--small { min-height: var(--ws-space-40); padding: 0 var(--ws-space-16); font-size: var(--ws-type-console-button-size); line-height: var(--ws-type-console-button-line); font-weight: var(--ws-type-console-button-weight); }
 .ws-flow-button--pill { min-height: var(--ws-space-32); padding: 0 var(--ws-space-12); gap: calc(var(--ws-space-4) + var(--ws-space-2)); font-size: var(--ws-type-console-chip-size); line-height: var(--ws-type-console-chip-line); font-weight: var(--ws-type-console-chip-weight); }
 .ws-flow-button--small .ws-flow-icon, .ws-flow-button--pill .ws-flow-icon { width: var(--ws-space-16); height: var(--ws-space-16); }
