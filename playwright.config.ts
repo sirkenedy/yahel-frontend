@@ -27,5 +27,12 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
+    // The Admin console is tested as the local build `pnpm build` makes; the tests stand in for its API (e2e/support/admin-console.ts).
+    {
+      command: 'pnpm --filter @yahel/admin preview',
+      url: 'http://localhost:4177',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
   ],
 });
