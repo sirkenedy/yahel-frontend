@@ -523,6 +523,8 @@
 /* Menus: an accent icon before each choice, an optional heading, and no ring on the list itself. */
 .ws-console-menu[data-wide] { width: var(--ws-size-console-menu); }
 .ws-console-menu__item { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--ws-space-12); }
+.ws-console-menu__check { display: flex; flex-shrink: 0; width: var(--ws-icon-sm); color: var(--ws-color-daylight-accent); }
+.ws-console-menu__check .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
 .ws-console-menu__icon { display: flex; flex-shrink: 0; color: var(--ws-color-daylight-accent); }
 .ws-console-menu__icon .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); stroke-width: 1.8; }
 .ws-console-menu__item[data-disabled] .ws-console-menu__icon { color: var(--ws-color-daylight-mute); }

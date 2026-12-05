@@ -270,3 +270,8 @@ Measured against the boards with the on-demand comparison in `e2e/admin-design.s
 ### People picker: an action on the label's line (2026-12-06)
 
 - **`PeoplePicker` takes an optional `labelAction`**, drawn at the far end of the label's line, as the Groups boards draw "Add me" beside "Owners · optional". It replaces an absolutely positioned link that sat on top of the search field. The row wraps on narrow screens, the action keeps its 44 px tap area, and the `<label>` stays tied to the search input. Callers that pass nothing render as before.
+
+### A member's role is picked from a menu (2026-12-06)
+
+- **A group member's role is a menu, not a segmented control.** The segmented control saved on every arrow key, so moving from Member to Owner saved Manager on the way, and two saves could finish out of order. A role is a permission, so it changes only on an explicit choice: arrows move through the menu without saving, Enter, Space or a click saves once, and Escape closes it unchanged. While a role is saving, every role menu on the page stays focusable but won't open.
+- **`ConsoleMenu` takes three optional props for this**: `selectedId` (the chosen item gets the leading check mark `menu.md` draws, and the items become `menuitemradio`), `accessibleName` (the button's name when its text is a value: "Role of Kofi Mensah in this group: Manager", which keeps the visible word in the name), and `isPending` (the button keeps focus and says it is busy, but doesn't open). Callers that pass none render as before.

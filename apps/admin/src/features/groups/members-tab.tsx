@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import type { GroupMember, GroupMemberListQuery, GroupRole, WorkspaceGroup } from '@yahel/api-client';
-import { AccountFace, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowIcon, FlowNotice, SearchField, StatusTag } from '@yahel/ui';
-import { useState } from 'react';
+import { AccountFace, ConsoleMenu, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowIcon, FlowNotice, SearchField, StatusTag } from '@yahel/ui';
+import { useRef, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
 import { failureOf } from './feedback';
@@ -42,7 +42,8 @@ export function MembersTab({ session, tenantId, organisation, slot, group, filte
   const shownTotal = list.data?.pages[0]?.meta.total ?? members.length;
   const filters = memberFilters.filter((one) => one !== 'group' || (counts?.groups ?? 0) > 0 || filter === 'group');
 
-  // The role changes on screen at once and goes back, with a message, if the server refuses it.
+  // The role changes on screen at once and goes back, with a message, if the server refuses it. One save at a time.
+  const saving = useRef(false);
   const role = useMutation({
     mutationFn: ({ member, next }: { member: GroupMember; next: GroupRole }) => session.admin.tenants.groups.members.update(group._id, member.subject, { role: next }),
     onMutate: ({ member, next }) => setRoleShown((before) => new Map(before).set(member.subject, next)),
@@ -52,13 +53,20 @@ export function MembersTab({ session, tenantId, organisation, slot, group, filte
       await refresh();
     },
     onError: (error) => notify(failureOf(error), 'danger'),
-    onSettled: (_data, _error, { member }) =>
+    onSettled: (_data, _error, { member }) => {
+      saving.current = false;
       setRoleShown((before) => {
         const next = new Map(before);
         next.delete(member.subject);
         return next;
-      }),
+      });
+    },
   });
+  const changeRole = (member: GroupMember, next: GroupRole, current: GroupRole) => {
+    if (saving.current || next === current) return;
+    saving.current = true;
+    role.mutate({ member, next });
+  };
 
   if (!list.data)
     return list.isError ? (
@@ -114,15 +122,14 @@ export function MembersTab({ session, tenantId, organisation, slot, group, filte
                 </span>
                 <span className="groups-member__actions">
                   {choices.length > 1 ? (
-                    <span className="groups-member__roles">
-                      <FlowChips label={m.members.roleOf(name)} isLabelHidden value={current} onChange={(next) => role.mutate({ member, next })} layout="segmented">
-                        {choices.map((one) => (
-                          <FlowChip key={one} value={one}>
-                            {m.members.role[one]}
-                          </FlowChip>
-                        ))}
-                      </FlowChips>
-                    </span>
+                    <ConsoleMenu
+                      label={m.members.role[current]}
+                      accessibleName={`${m.members.roleOf(name)}: ${m.members.role[current]}`}
+                      items={choices.map((one) => ({ id: one, label: m.members.role[one] }))}
+                      selectedId={current}
+                      onAction={(next) => changeRole(member, next as GroupRole, current)}
+                      isPending={role.isPending}
+                    />
                   ) : (
                     <span className="groups-member__role">{m.members.role[current]}</span>
                   )}

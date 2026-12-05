@@ -154,3 +154,29 @@ describe('ConsoleMenu row look', () => {
     expect(onAction).toHaveBeenCalledWith('delete');
   });
 });
+
+describe('ConsoleMenu picking one value', () => {
+  const roles = [
+    { id: 'member', label: 'Member' },
+    { id: 'manager', label: 'Manager' },
+  ];
+
+  it('shows and checks the chosen value, names the button with it, and acts only on a choice', async () => {
+    const onAction = vi.fn();
+    render(<ConsoleMenu label="Member" accessibleName="Role of Kofi: Member" items={roles} selectedId="member" onAction={onAction} />);
+    const button = screen.getByRole('button', { name: 'Role of Kofi: Member' });
+    expect(button).toHaveTextContent('Member');
+    button.focus();
+    await userEvent.keyboard('{Enter}{ArrowDown}');
+    expect(screen.getByRole('menuitemradio', { name: 'Member' })).toHaveAttribute('aria-checked', 'true');
+    expect(onAction).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it('doesn’t open while its choice is being saved', async () => {
+    render(<ConsoleMenu label="Member" accessibleName="Role of Kofi: Member" items={roles} selectedId="member" onAction={vi.fn()} isPending />);
+    await userEvent.click(screen.getByRole('button', { name: 'Role of Kofi: Member' }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+});

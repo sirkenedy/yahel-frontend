@@ -114,17 +114,57 @@ describe('Groups', () => {
 
   it('shows a role change at once and puts it back, with the reason, when the server refuses', async () => {
     const { session, wrapper } = setup();
-    function Tab() {
-      const [filter, setFilter] = useState<MemberFilter>('all');
-      return <MembersTab session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" group={support} filter={filter} onFilter={setFilter} />;
-    }
-    render(<Tab />, { wrapper });
-    const kofi = (await screen.findByRole('list', { name: 'Members' })).querySelector('li')!;
+    render(<Tab session={session} />, { wrapper });
+    const kofi = await screen.findByRole('button', { name: 'Role of Kofi Mensah in this group: Member' });
     expect(within(screen.getByRole('list', { name: 'Members' })).getByText('Daily summary')).toBeInTheDocument();
     // A guest can be a manager but never an owner.
-    expect(within(screen.getByRole('radiogroup', { name: 'Role of Chidi Eze in this group' })).queryByRole('radio', { name: 'Owner' })).not.toBeInTheDocument();
-    await userEvent.click(within(kofi).getByRole('radio', { name: 'Manager' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Role of Chidi Eze in this group: Member' }));
+    expect(screen.getByRole('menuitemradio', { name: 'Manager' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitemradio', { name: 'Owner' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(kofi);
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'Manager' }));
     await waitFor(() => expect(notify).toHaveBeenCalledWith('Confirm it’s you with your second step, then try again.', 'danger'));
-    await waitFor(() => expect(within(kofi).getByRole('radio', { name: 'Member' })).toBeChecked());
+    expect(await screen.findByRole('button', { name: 'Role of Kofi Mensah in this group: Member' })).toBeInTheDocument();
+  });
+
+  it('saves a role only on a choice, once, and takes no second choice while it saves', async () => {
+    const { admin, session, wrapper } = setup();
+    let finish: (member: GroupMember) => void = () => undefined;
+    admin.tenants.groups.members.update.mockImplementation(() => new Promise<GroupMember>((done) => (finish = done)) as never);
+    render(<Tab session={session} />, { wrapper });
+    const kofi = await screen.findByRole('button', { name: 'Role of Kofi Mensah in this group: Member' });
+
+    kofi.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('menuitemradio', { name: 'Member' })).toHaveAttribute('aria-checked', 'true');
+    await userEvent.keyboard('{Home}{ArrowDown}{ArrowDown}');
+    expect(screen.getByRole('menuitemradio', { name: 'Owner' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(admin.tenants.groups.members.update).not.toHaveBeenCalled();
+
+    kofi.focus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{End}');
+    expect(screen.getByRole('menuitemradio', { name: 'Owner' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(admin.tenants.groups.members.update).toHaveBeenCalledTimes(1));
+    expect(admin.tenants.groups.members.update).toHaveBeenCalledWith('g-support', 'user:g-1', { role: 'owner' });
+
+    const busy = screen.getByRole('button', { name: 'Role of Kofi Mensah in this group: Owner' });
+    await userEvent.click(busy);
+    await userEvent.click(screen.getByRole('button', { name: 'Role of Chidi Eze in this group: Member' }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(admin.tenants.groups.members.update).toHaveBeenCalledTimes(1);
+
+    finish(seat({ role: 'owner' }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('Kofi Mensah is now an owner of Support.', 'success'));
+    expect(admin.tenants.groups.members.update).toHaveBeenCalledTimes(1);
   });
 });
+
+function Tab({ session }: { session: AdminSession }) {
+  const [filter, setFilter] = useState<MemberFilter>('all');
+  return <MembersTab session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" group={support} filter={filter} onFilter={setFilter} />;
+}
