@@ -145,6 +145,30 @@ describe('UnitsPage', () => {
     expect(screen.getByText(m.people.kidsLeft('Lagos office', 1))).toBeInTheDocument();
   });
 
+  it('names who a bulk move left where they were, and why', async () => {
+    await open({ members: { bulkMove: vi.fn(async (ids: readonly string[]) => ({ succeeded: ids.slice(1), failed: [{ memberId: ids[0], code: 'MEMBER_SELF_ACTION_FORBIDDEN' }] })) } });
+    await userEvent.click(within(rowOf('Lagos office')).getByRole('button', { name: m.showPeople(2, 'Lagos office') }));
+    const panel = await screen.findByRole('dialog', { name: m.people.title('Lagos office') });
+    await within(panel).findByRole('list', { name: m.people.list('Lagos office') });
+    await userEvent.click(within(panel).getByRole('checkbox', { name: m.people.selectAll('Lagos office') }));
+    await userEvent.click(within(panel).getByRole('button', { name: m.people.moveOut }));
+    await userEvent.click(within(await screen.findByRole('dialog', { name: m.people.pickTitle('2 people') })).getByRole('radio', { name: /^Northwind Studio/ }));
+    await userEvent.click(screen.getByRole('button', { name: m.continue }));
+    await userEvent.click(within(await screen.findByRole('dialog', { name: 'Move 2 people to Northwind Studio?' })).getByRole('button', { name: 'Move 2 people' }));
+    expect(await screen.findByText(m.people.partly(1, 2))).toBeInTheDocument();
+    expect(screen.getByText(m.people.notMoved('Tunde Bakare', m.refused.self))).toBeInTheDocument();
+  });
+
+  it('fetches the units again when the server says one has gone', async () => {
+    const env = await open({ units: { update: vi.fn(async () => Promise.reject(new ApiError({ status: 404, code: 'RESOURCE_NOT_FOUND', message: 'gone' }))) } });
+    await menu('Design team', m.menu.edit);
+    const dialog = await screen.findByRole('dialog', { name: m.edit.title('Design team') });
+    await userEvent.type(within(dialog).getByRole('textbox', { name: m.name }), ' 2');
+    await userEvent.click(within(dialog).getByRole('button', { name: m.edit.save }));
+    expect(await within(dialog).findByText(m.refused.gone)).toBeInTheDocument();
+    await waitFor(() => expect(env.api.tenants.units.list).toHaveBeenCalledTimes(2));
+  });
+
   it('says why the units could not be loaded, with a way to try again', async () => {
     const env = testSession({ units: { list: vi.fn(async () => Promise.reject(new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'x' }))) } });
     render(<UnitsPage session={env.session} tenantId="t-1" organisation="Northwind Studio" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" />, { wrapper: env.wrapper });

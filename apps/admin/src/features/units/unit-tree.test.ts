@@ -68,6 +68,9 @@ describe('refusals', () => {
     expect(refusalOf(refused('FORBIDDEN', 403), 'move')).toBe(m.refused.moveLocked);
     expect(refusalOf(refused('FORBIDDEN', 403), 'delete')).toBe(m.refused.deleteLocked);
     expect(refusalOf(refused('FORBIDDEN', 403), 'edit')).toBe(m.refused.editLocked);
+    expect(refusalOf(refused('FORBIDDEN', 403), 'create')).toBe(m.refused.forbidden);
+    expect(refusalOf(refused('FORBIDDEN', 403), 'people')).toBe(m.refused.forbidden);
+    expect(refusalOf(refused('VALIDATION_ERROR'), 'people')).toBe(m.refused.gone);
     expect(refusalOf(refused('VALIDATION_ERROR'), 'move')).toBe(m.refused.insideItself);
     expect(refusalOf(refused('RESOURCE_NOT_FOUND', 404), 'edit')).toBe(m.refused.gone);
     expect(refusalOf(new ApiError({ status: 0, code: 'NETWORK', message: 'offline' }), 'create')).toBe(m.refused.offline);
@@ -76,6 +79,8 @@ describe('refusals', () => {
 
   it('names why one person of a bulk move stayed', () => {
     expect(personRefusalOf('MEMBER_GUEST_UNIT_LOCKED')).toBe(m.refused.guestLocked);
+    expect(personRefusalOf('MEMBER_SELF_ACTION_FORBIDDEN')).toBe(m.refused.self);
+    expect(personRefusalOf('MEMBER_OWNER_PROTECTED')).toBe(m.refused.ownerProtected);
     expect(personRefusalOf('FORBIDDEN')).toBe(m.refused.notMovedOther);
   });
 });

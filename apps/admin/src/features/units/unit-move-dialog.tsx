@@ -9,7 +9,7 @@ import type { Unit } from '../../shared/units';
 import { notify } from '../../toast';
 import { unitsMessages as m } from './messages';
 import { refreshUnits } from './queries';
-import { refusalOf } from './refusals';
+import { isStale, refusalOf } from './refusals';
 import { UnitPicker } from './unit-picker';
 import { descendantsOf, isNameTaken, moveWhy, totalOf } from './unit-tree';
 
@@ -39,6 +39,7 @@ export function MoveUnitDialog({ session, tenantId, units, unit, onClose, onMove
       onMoved(moved);
       await refreshUnits(queryClient, tenantId);
     },
+    onError: (failure) => (isStale(failure, 'move') ? void refreshUnits(queryClient, tenantId) : undefined),
   });
   const failure = move.isError ? (isApiError(move.error) && move.error.code === 'DUPLICATE_RECORD' && to ? m.move.taken(unit.name, to.name) : refusalOf(move.error, 'move')) : null;
   const points: { icon: FlowIconName; text: string }[] = to

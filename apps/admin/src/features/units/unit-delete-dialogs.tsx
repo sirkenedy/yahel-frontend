@@ -6,7 +6,7 @@ import type { Unit } from '../../shared/units';
 import { notify } from '../../toast';
 import { unitsMessages as m } from './messages';
 import { refreshUnits } from './queries';
-import { refusalOf } from './refusals';
+import { isStale, refusalOf } from './refusals';
 import type { UnitContents } from './unit-tree';
 
 export interface DeleteUnitDialogProps {
@@ -29,6 +29,7 @@ export function DeleteUnitDialog({ session, tenantId, unit, onClose, onBlocked }
       await refreshUnits(queryClient, tenantId);
     },
     onError: (failure) => {
+      if (isStale(failure, 'delete')) void refreshUnits(queryClient, tenantId);
       if (!isUnitNotEmpty(failure)) return;
       onBlocked({ people: failure.details.people ?? 0, subUnits: failure.details.subUnits ?? [] });
       void refreshUnits(queryClient, tenantId);

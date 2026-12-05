@@ -47,7 +47,7 @@ export function UnitsPage({ session, tenantId, organisation, slot, crumbs, crumb
   const searching = q.trim().length > 0;
   const rows = rowsOf(units, { q, closed, withDescription: true });
   const foldable = foldableOf(units);
-  const anyOpen = foldable.some((unit) => !closed.has(unit._id)) || (!!root && closed.has(root._id));
+  const anyOpen = foldable.some((unit) => !closed.has(unit._id));
   const people = kidsOf(units, null).reduce((sum, top) => sum + totalOf(top, units), 0);
   const close = () => setOpen(null);
   /** Shows a unit that just arrived somewhere: its parents unfolded, the search cleared, and a tag on it. */

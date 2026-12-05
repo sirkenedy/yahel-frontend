@@ -8,7 +8,7 @@ import type { Unit } from '../../shared/units';
 import { notify } from '../../toast';
 import { unitsMessages as m } from './messages';
 import { refreshUnits } from './queries';
-import { refusalOf } from './refusals';
+import { isStale, refusalOf } from './refusals';
 import { UnitPicker } from './unit-picker';
 import { isNameTaken } from './unit-tree';
 
@@ -63,6 +63,7 @@ export function CreateUnitDialog({ session, tenantId, units, parentId, onClose, 
     },
     onError: (failure) => {
       if (isApiError(failure) && failure.code === 'DUPLICATE_RECORD') setError(m.creating.taken(name.trim(), parentUnit.name));
+      if (isStale(failure, 'create')) void refreshUnits(queryClient, tenantId);
     },
   });
   const submit = () => {
@@ -72,7 +73,8 @@ export function CreateUnitDialog({ session, tenantId, units, parentId, onClose, 
     create.mutate();
   };
   const failure = create.isError && !(isApiError(create.error) && create.error.code === 'DUPLICATE_RECORD') ? refusalOf(create.error, 'create') : null;
-  const crumbs = trailOf(parentUnit, units).split(' › ');
+  const crumbs: string[] = [];
+  for (let at: Unit | undefined = parentUnit; at && crumbs.length <= units.length; at = at.parentId ? units.find((one) => one._id === at!.parentId) : undefined) crumbs.unshift(at.name);
 
   return (
     <ConsoleDialog
@@ -183,6 +185,7 @@ export function EditUnitDialog({ session, tenantId, units, unit, onClose }: Dial
     },
     onError: (failure) => {
       if (isApiError(failure) && failure.code === 'DUPLICATE_RECORD') setError(m.edit.taken(name.trim(), parent?.name ?? ''));
+      if (isStale(failure, 'edit')) void refreshUnits(queryClient, tenantId);
     },
   });
   const submit = () => {

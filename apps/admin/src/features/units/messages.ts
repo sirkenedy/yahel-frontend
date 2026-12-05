@@ -6,7 +6,7 @@ export const unitsMessages = {
   subline: (units: number, people: number) => `${count(units, 'unit', 'units')} · ${count(people, 'person', 'people')}`,
   create: 'Create unit',
   loading: 'Loading units',
-  failed: 'We couldn’t load your units. Check your connection and try again.',
+  failed: 'Your units couldn’t be loaded. Check your connection and try again.',
   tryAgain: 'Try again',
 
   tip: {
@@ -167,7 +167,7 @@ export const unitsMessages = {
     deleteUnit: (name: string) => `Delete ${name}`,
     kidsLeft: (name: string, n: number) => `${name} still has ${count(n, 'sub-unit', 'sub-units')}. Move or delete ${n === 1 ? 'it' : 'them'} before you can delete ${name}.`,
     loading: 'Loading people',
-    failed: 'We couldn’t load the people in this unit.',
+    failed: 'The people in this unit couldn’t be loaded.',
     status: { active: 'Active', invited: 'Invited', suspended: 'Suspended', removed: 'Removed' },
     partly: (done: number, total: number) => `${done} of ${total} people moved`,
     notMoved: (name: string, reason: string) => `${name}: ${reason}`,
@@ -185,6 +185,9 @@ export const unitsMessages = {
     editLocked: 'The top-level unit is named after your organisation, and Guests can’t be changed.',
     deleteLocked: 'The top-level unit and Guests can’t be deleted.',
     guestLocked: 'Guests always stay in the Guests unit.',
+    forbidden: 'Nothing was changed. Only an owner or administrator can do this.',
+    ownerProtected: 'They own the organisation, so they can’t be moved here.',
+    self: 'You can’t move your own account from here. Ask another administrator.',
     notMovedOther: 'They couldn’t be moved. Try again.',
   },
 };

@@ -9,7 +9,7 @@ import type { Unit } from '../../shared/units';
 import { notify } from '../../toast';
 import { unitsMessages } from './messages';
 import { refreshUnits, unitPeopleQuery } from './queries';
-import { personRefusalOf, refusalOf } from './refusals';
+import { isStale, personRefusalOf, refusalOf } from './refusals';
 import { UnitPicker } from './unit-picker';
 import { kidsOf, totalOf } from './unit-tree';
 
@@ -71,7 +71,11 @@ export function UnitPeoplePanel({ session, tenantId, slot, units, unit, forDelet
       setStep('list');
       await refreshUnits(queryClient, tenantId);
     },
-    onError: (failure) => notify(refusalOf(failure, 'people'), 'danger'),
+    onError: (failure) => {
+      notify(refusalOf(failure, 'people'), 'danger');
+      setConfirming(false);
+      if (isStale(failure, 'people')) void refreshUnits(queryClient, tenantId);
+    },
   });
 
   const pickAll = () => setPicked(shownPicked === shown.length ? new Set() : new Set(shown.map((one) => one._id)));
