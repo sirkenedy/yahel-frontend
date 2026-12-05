@@ -47,6 +47,55 @@
         ],
         "type": "object"
       },
+      "AddGroupMembersDto": {
+        "properties": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/GroupMemberInputDto"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "members"
+        ],
+        "type": "object"
+      },
+      "AddGroupMembersResponseDto": {
+        "properties": {
+          "added": {
+            "description": "Added, or ready to add on a dry run",
+            "items": {
+              "$ref": "#/components/schemas/AddedGroupMemberResponseDto"
+            },
+            "type": "array"
+          },
+          "alreadyMember": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/SkippedGroupMemberResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "dryRun",
+          "added",
+          "alreadyMember",
+          "skipped"
+        ],
+        "type": "object"
+      },
       "AddMemberAliasDto": {
         "properties": {
           "domain": {
@@ -80,6 +129,52 @@
         },
         "required": [
           "members"
+        ],
+        "type": "object"
+      },
+      "AddedGroupMemberResponseDto": {
+        "properties": {
+          "delivery": {
+            "enum": [
+              "each",
+              "digest",
+              "none"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "isExternal": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "user",
+              "external",
+              "group"
+            ],
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "subject",
+          "kind",
+          "role",
+          "isExternal",
+          "delivery"
         ],
         "type": "object"
       },
@@ -200,6 +295,11 @@
             "type": "boolean"
           },
           "memberCount": {
+            "description": "People directly in this unit",
+            "type": "number"
+          },
+          "memberCountTotal": {
+            "description": "People in this unit and every unit below it. Present on list items.",
             "type": "number"
           },
           "name": {
@@ -701,6 +801,17 @@
       },
       "CreateGroupDto": {
         "properties": {
+          "accessSettings": {
+            "description": "The access matrix from the wizard. Defaults to the Public preset.",
+            "type": "object"
+          },
+          "allowExternalMembers": {
+            "type": "boolean"
+          },
+          "allowUserInviteExternal": {
+            "description": "Ignored unless allowExternalMembers is true.",
+            "type": "boolean"
+          },
           "description": {
             "example": "lead the company innovation",
             "maxLength": 500,
@@ -713,6 +824,14 @@
           },
           "emailLocalPart": {
             "example": "engineering",
+            "type": "string"
+          },
+          "joinPolicy": {
+            "enum": [
+              "anyone_can_ask",
+              "anyone_can_join",
+              "invited_only"
+            ],
             "type": "string"
           },
           "labels": {
@@ -732,6 +851,13 @@
           "name": {
             "example": "Engineering",
             "type": "string"
+          },
+          "owners": {
+            "description": "Membership ids of the first owners, written in the same transaction as the group. A guest is saved as manager. The creator is not added automatically.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -1196,6 +1322,34 @@
         ],
         "type": "object"
       },
+      "FindableGroupResponseDto": {
+        "properties": {
+          "can": {
+            "$ref": "#/components/schemas/GroupPermissionsResponseDto"
+          },
+          "group": {
+            "$ref": "#/components/schemas/UserGroupRefResponseDto"
+          },
+          "isMember": {
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "isMember",
+          "can"
+        ],
+        "type": "object"
+      },
       "ForgotPasswordDto": {
         "properties": {
           "email": {
@@ -1205,6 +1359,229 @@
         },
         "required": [
           "email"
+        ],
+        "type": "object"
+      },
+      "GroupJoinRequestDto": {
+        "properties": {
+          "message": {
+            "description": "Shown to the owners and managers",
+            "maxLength": 300,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GroupJoinRequestResponseDto": {
+        "properties": {
+          "email": {
+            "nullable": true,
+            "type": "object"
+          },
+          "memberId": {
+            "nullable": true,
+            "type": "object"
+          },
+          "message": {
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "nullable": true,
+            "type": "object"
+          },
+          "requestId": {
+            "description": "The person who asked (their account id); use it to approve or decline",
+            "type": "string"
+          },
+          "requestedAt": {
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "requestId",
+          "memberId",
+          "name",
+          "email",
+          "message",
+          "requestedAt"
+        ],
+        "type": "object"
+      },
+      "GroupMemberInputDto": {
+        "properties": {
+          "delivery": {
+            "description": "Defaults to each",
+            "enum": [
+              "each",
+              "digest",
+              "none"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "example": "ada@northwind.example",
+            "type": "string"
+          },
+          "role": {
+            "description": "Defaults to member. A guest given owner is saved as manager; outside addresses and groups are always member.",
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "GroupMemberResponseDto": {
+        "properties": {
+          "delivery": {
+            "enum": [
+              "each",
+              "digest",
+              "none"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "nullable": true,
+            "type": "object"
+          },
+          "isExternal": {
+            "description": "A guest or an outside address",
+            "type": "boolean"
+          },
+          "isFormerMember": {
+            "description": "A person who has left the organisation (CLAUDE.md §16)",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "user",
+              "external",
+              "group"
+            ],
+            "type": "string"
+          },
+          "memberId": {
+            "description": "The membership id, for people in this organisation",
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "nullable": true,
+            "type": "object"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "description": "Use it to change or remove the member",
+            "example": "user:665f1c2e9b1d4a0012ab34cd",
+            "type": "string"
+          },
+          "via": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GroupViaResponseDto"
+              }
+            ],
+            "description": "scope=all only: the nested group the person came through, null when direct",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "subject",
+          "kind",
+          "memberId",
+          "name",
+          "email",
+          "role",
+          "isExternal",
+          "isFormerMember",
+          "delivery"
+        ],
+        "type": "object"
+      },
+      "GroupMembershipResponseDto": {
+        "properties": {
+          "how": {
+            "description": "'direct', { via }, or null when not a member",
+            "nullable": true,
+            "type": "object"
+          },
+          "isMember": {
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "isMember",
+          "how",
+          "role"
+        ],
+        "type": "object"
+      },
+      "GroupPermissionsResponseDto": {
+        "properties": {
+          "askToJoin": {
+            "type": "boolean"
+          },
+          "contactOwners": {
+            "type": "boolean"
+          },
+          "inviteExternal": {
+            "type": "boolean"
+          },
+          "join": {
+            "type": "boolean"
+          },
+          "leave": {
+            "type": "boolean"
+          },
+          "manageMembers": {
+            "type": "boolean"
+          },
+          "post": {
+            "type": "boolean"
+          },
+          "viewConversations": {
+            "type": "boolean"
+          },
+          "viewMembers": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contactOwners",
+          "viewConversations",
+          "post",
+          "viewMembers",
+          "manageMembers",
+          "join",
+          "askToJoin",
+          "leave",
+          "inviteExternal"
         ],
         "type": "object"
       },
@@ -1248,6 +1625,10 @@
           "emailLocalPart": {
             "type": "string"
           },
+          "externalCount": {
+            "description": "Guests plus outside addresses",
+            "type": "number"
+          },
           "joinPolicy": {
             "enum": [
               "anyone_can_ask",
@@ -1265,6 +1646,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "memberCount": {
+            "description": "People, outside addresses and nested groups; a nested group counts as one",
+            "type": "number"
           },
           "name": {
             "type": "string"
@@ -1286,7 +1671,25 @@
           "joinPolicy",
           "allowExternalMembers",
           "allowUserInviteExternal",
-          "createdBy"
+          "createdBy",
+          "memberCount",
+          "externalCount"
+        ],
+        "type": "object"
+      },
+      "GroupViaResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "_id",
+          "name"
         ],
         "type": "object"
       },
@@ -1942,6 +2345,35 @@
         ],
         "type": "object"
       },
+      "MyGroupResponseDto": {
+        "properties": {
+          "can": {
+            "$ref": "#/components/schemas/GroupPermissionsResponseDto"
+          },
+          "group": {
+            "$ref": "#/components/schemas/UserGroupRefResponseDto"
+          },
+          "how": {
+            "description": "'direct' or { via: { _id, name } }",
+            "type": "object"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "role",
+          "how",
+          "can"
+        ],
+        "type": "object"
+      },
       "NameAvailabilityResponseDto": {
         "properties": {
           "available": {
@@ -1997,6 +2429,11 @@
             "type": "boolean"
           },
           "memberCount": {
+            "description": "People directly in this unit",
+            "type": "number"
+          },
+          "memberCountTotal": {
+            "description": "People in this unit and every unit below it. Present on list items.",
             "type": "number"
           },
           "name": {
@@ -2240,6 +2677,51 @@
         ],
         "type": "object"
       },
+      "PersonGroupRefResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "email"
+        ],
+        "type": "object"
+      },
+      "PersonGroupResponseDto": {
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/PersonGroupRefResponseDto"
+          },
+          "how": {
+            "description": "'direct', or { via: { _id, name } } for a membership through a nested group",
+            "type": "object"
+          },
+          "role": {
+            "description": "Indirect memberships are always member",
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "how",
+          "role"
+        ],
+        "type": "object"
+      },
       "PersonToCreateDto": {
         "properties": {
           "domain": {
@@ -2446,6 +2928,11 @@
               "tenant.announcement_posted",
               "group.created",
               "group.deleted",
+              "group.members_changed",
+              "group.member_added",
+              "group.join_requested",
+              "group.join_approved",
+              "group.join_declined",
               "target_audience.created",
               "target_audience.deleted",
               "target_audience.members_added",
@@ -2883,6 +3370,47 @@
         ],
         "type": "object"
       },
+      "RemoveGroupMembersDto": {
+        "properties": {
+          "subjects": {
+            "description": "Member subjects as the members list returns them",
+            "example": [
+              "user:665f1c2e9b1d4a0012ab34cd",
+              "external:sam@outside.example"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array"
+          }
+        },
+        "required": [
+          "subjects"
+        ],
+        "type": "object"
+      },
+      "RemoveGroupMembersResponseDto": {
+        "properties": {
+          "notMember": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "removed",
+          "notMember"
+        ],
+        "type": "object"
+      },
       "RemoveMembersDto": {
         "properties": {
           "members": {
@@ -2985,6 +3513,11 @@
               "tenant.announcement_posted",
               "group.created",
               "group.deleted",
+              "group.members_changed",
+              "group.member_added",
+              "group.join_requested",
+              "group.join_approved",
+              "group.join_declined",
               "target_audience.created",
               "target_audience.deleted",
               "target_audience.members_added",
@@ -3022,6 +3555,18 @@
         ],
         "type": "object"
       },
+      "SetAudienceAppDto": {
+        "properties": {
+          "on": {
+            "description": "True to offer the audience in the app, false to stop.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "type": "object"
+      },
       "SetPasswordDto": {
         "properties": {
           "newPassword": {
@@ -3033,6 +3578,28 @@
         },
         "required": [
           "newPassword"
+        ],
+        "type": "object"
+      },
+      "SkippedGroupMemberResponseDto": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "NOT_FOUND",
+              "EXTERNAL_NOT_ALLOWED",
+              "SECURITY_GROUP_INTERNAL_ONLY",
+              "SECURITY_GROUP_NESTING",
+              "INVALID_ADDRESS"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "reason"
         ],
         "type": "object"
       },
@@ -3146,6 +3713,10 @@
           "isDefault": {
             "type": "boolean"
           },
+          "memberCount": {
+            "description": "People plus groups, each group counting as one. For the default audience, the active and invited internal members.",
+            "type": "number"
+          },
           "name": {
             "type": "string"
           },
@@ -3155,6 +3726,17 @@
           "updatedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "usedIn": {
+            "description": "Apps whose sharing settings offer this audience",
+            "items": {
+              "enum": [
+                "drive",
+                "chat"
+              ],
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -3162,6 +3744,8 @@
           "tenantId",
           "name",
           "isDefault",
+          "memberCount",
+          "usedIn",
           "createdBy",
           "createdAt",
           "updatedAt"
@@ -3353,6 +3937,28 @@
         },
         "type": "object"
       },
+      "UpdateGroupMemberDto": {
+        "properties": {
+          "delivery": {
+            "enum": [
+              "each",
+              "digest",
+              "none"
+            ],
+            "type": "string"
+          },
+          "role": {
+            "description": "People only. A guest given owner is saved as manager.",
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "UpdateMemberDto": {
         "properties": {
           "firstName": {
@@ -3417,6 +4023,22 @@
         },
         "required": [
           "requirePasswordChange"
+        ],
+        "type": "object"
+      },
+      "UpdateMyGroupMembershipDto": {
+        "properties": {
+          "delivery": {
+            "enum": [
+              "each",
+              "digest",
+              "none"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "delivery"
         ],
         "type": "object"
       },
@@ -3733,6 +4355,73 @@
         },
         "required": [
           "trustedContactEmail"
+        ],
+        "type": "object"
+      },
+      "UserGroupDetailResponseDto": {
+        "properties": {
+          "can": {
+            "$ref": "#/components/schemas/GroupPermissionsResponseDto"
+          },
+          "group": {
+            "$ref": "#/components/schemas/UserGroupRefResponseDto"
+          },
+          "how": {
+            "description": "'direct', { via }, or null when not a member",
+            "nullable": true,
+            "type": "object"
+          },
+          "isMember": {
+            "type": "boolean"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "isMember",
+          "can",
+          "how",
+          "memberCount"
+        ],
+        "type": "object"
+      },
+      "UserGroupRefResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "email",
+          "labels"
         ],
         "type": "object"
       },
@@ -4055,6 +4744,15 @@
             }
           },
           {
+            "description": "'true' for groups with guests or outside addresses",
+            "in": "query",
+            "name": "hasExternal",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Defaults to page",
             "in": "query",
             "name": "paginationMode",
@@ -4132,7 +4830,7 @@
             "bearer": []
           }
         ],
-        "summary": "Create a group — creator becomes the implicit owner",
+        "summary": "Create a group, optionally with its first owners and access settings in the same transaction. The creator is not made an owner.",
         "tags": [
           "Groups"
         ]
@@ -4332,6 +5030,365 @@
           }
         ],
         "summary": "Replace the access-settings matrix + join policy + external toggles; server detects the access type",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}/members": {
+      "get": {
+        "operationId": "AdminGroupsController_findAllMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "By name; defaults to ASC",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on name or email",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "owner",
+                "manager",
+                "member"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "user",
+                "external",
+                "group"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "'true' or 'false'",
+            "in": "query",
+            "name": "isExternal",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'all' adds everyone in nested groups, each with `via` (Inspect groups). Defaults to direct",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GroupMemberResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List a group's direct members, with counts for the filter chips in meta.counts",
+        "tags": [
+          "Groups"
+        ]
+      },
+      "post": {
+        "operationId": "AdminGroupsController_addMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'true' checks every row and writes nothing (the CSV upload preview)",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddGroupMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddGroupMembersResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add people, groups or outside addresses by email (at most 200). ?dryRun=true checks every row and writes nothing.",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}/members/bulk-remove": {
+      "post": {
+        "operationId": "AdminGroupsController_removeMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveGroupMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveGroupMembersResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove members by subject (at most 200)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}/members/{memberId}/membership": {
+      "get": {
+        "operationId": "AdminGroupsController_checkMembership",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to all",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMembershipResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect groups: is this person in the group, directly or through a nested group?",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}/members/{subject}": {
+      "patch": {
+        "operationId": "AdminGroupsController_updateMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "subject",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupMemberDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupMemberResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a member's role or delivery. The subject is URL-encoded (group subjects carry '#'). A guest given owner is saved as manager.",
         "tags": [
           "Groups"
         ]
@@ -5154,6 +6211,119 @@
         ]
       }
     },
+    "/api/v1/admin/members/{memberId}/groups": {
+      "get": {
+        "operationId": "AdminMemberGroupsController_findAllGroupsOfMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "By group name; defaults to ASC",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on group name or email",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to direct",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonGroupResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Inspect groups: the groups a person is in, directly or (scope=all) through nested groups",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
     "/api/v1/admin/members/{memberId}/invite": {
       "delete": {
         "operationId": "AuthAdminMembersController_cancelInvite",
@@ -5861,7 +7031,7 @@
             "bearer": []
           }
         ],
-        "summary": "Delete an OU — members moved to parent, blocked if child OUs exist or if root/guest",
+        "summary": "Delete an empty OU — refused with OU_NOT_EMPTY while it has people or sub-units, and for the root and Guests",
         "tags": [
           "Organizational Units"
         ]
@@ -6190,7 +7360,7 @@
             "bearer": []
           }
         ],
-        "summary": "Delete a target audience",
+        "summary": "Delete a target audience and its member tuples. Refused with TARGET_AUDIENCE_IN_USE while usedIn is not empty.",
         "tags": [
           "Target Audiences"
         ]
@@ -6269,6 +7439,64 @@
           }
         ],
         "summary": "Update target audience name or description",
+        "tags": [
+          "Target Audiences"
+        ]
+      }
+    },
+    "/api/v1/admin/target-audiences/{audienceId}/apps/{app}": {
+      "put": {
+        "operationId": "AdminTargetAudiencesController_setApp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audienceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "app",
+            "required": true,
+            "schema": {
+              "enum": [
+                "drive",
+                "chat"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAudienceAppDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetAudienceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn the audience on or off in an app's sharing settings (\"Used in\"). Refused for the default audience.",
         "tags": [
           "Target Audiences"
         ]
@@ -7755,6 +8983,793 @@
         ]
       }
     },
+    "/api/v1/groups": {
+      "get": {
+        "operationId": "GroupsController_findAll",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on name or email local-part",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FindableGroupResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Groups I can find: mine, and groups open to joining or asking (not for guests)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/mine": {
+      "get": {
+        "operationId": "GroupsController_findMine",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "By name; defaults to ASC",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on group name or email",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to direct",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyGroupResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My groups, directly or (scope=all) through nested groups, with what I can do in each",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}": {
+      "get": {
+        "operationId": "GroupsController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserGroupDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One group I belong to or can find; otherwise 404",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/join": {
+      "post": {
+        "operationId": "GroupsController_join",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Join a group anyone in the organisation can join (can.join)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/join-requests": {
+      "get": {
+        "operationId": "GroupsController_findJoinRequests",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on group name or email local-part",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GroupJoinRequestResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open join requests, for owners and managers",
+        "tags": [
+          "Groups"
+        ]
+      },
+      "post": {
+        "operationId": "GroupsController_requestToJoin",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupJoinRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask to join (can.askToJoin); owners and managers are notified",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/join-requests/{requestId}/approve": {
+      "post": {
+        "operationId": "GroupsController_approveJoinRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a join request (owners and managers); the person becomes a member",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/join-requests/{requestId}/decline": {
+      "post": {
+        "operationId": "GroupsController_declineJoinRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decline a join request (owners and managers)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/leave": {
+      "post": {
+        "operationId": "GroupsController_leave",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Leave a group I'm directly in; the last owner can't leave (GROUP_LAST_OWNER)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/me": {
+      "patch": {
+        "operationId": "GroupsController_updateMyMembership",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMyGroupMembershipDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change my own delivery setting (direct members)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/members": {
+      "get": {
+        "operationId": "GroupsController_findAllMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "By name; defaults to ASC",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on name or email",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "owner",
+                "manager",
+                "member"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "user",
+                "external",
+                "group"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "'true' or 'false': guests and outside addresses",
+            "in": "query",
+            "name": "isExternal",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'all' lists every person, including those in nested groups, each with `via`. Defaults to direct",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GroupMemberResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The group's members, when can.viewMembers",
+        "tags": [
+          "Groups"
+        ]
+      },
+      "post": {
+        "operationId": "GroupsController_addMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'true' checks every row and writes nothing (the CSV upload preview)",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddGroupMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddGroupMembersResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add members, when can.manageMembers. Outside addresses only when can.inviteExternal; only an owner can make owners.",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/groups/{groupId}/members/bulk-remove": {
+      "post": {
+        "operationId": "GroupsController_removeMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveGroupMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveGroupMembersResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove members, when can.manageMembers; managers can't remove owners",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
     "/api/v1/me": {
       "delete": {
         "operationId": "MeController_deleteMe",
@@ -8842,6 +10857,11 @@
                 "tenant.announcement_posted",
                 "group.created",
                 "group.deleted",
+                "group.members_changed",
+                "group.member_added",
+                "group.join_requested",
+                "group.join_approved",
+                "group.join_declined",
                 "target_audience.created",
                 "target_audience.deleted",
                 "target_audience.members_added",

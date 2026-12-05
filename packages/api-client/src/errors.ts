@@ -41,3 +41,19 @@ export class ApiError extends Error {
 export const isApiError = (value: unknown): value is ApiError => value instanceof ApiError;
 
 export const isSubscriptionRequired = (value: unknown): value is ApiError => isApiError(value) && value.isSubscriptionRequired;
+
+/** A unit can be deleted only when empty (422). Its `details` say how many people and which units are still in it. */
+export const OU_NOT_EMPTY = 'OU_NOT_EMPTY';
+
+export interface UnitNotEmptyDetails {
+  people: number;
+  subUnits: { _id: string; name: string }[];
+}
+
+export const isUnitNotEmpty = (value: unknown): value is ApiError & { details: UnitNotEmptyDetails } => isApiError(value) && value.code === OU_NOT_EMPTY;
+
+/** The Guests unit cannot have units inside it, by creating or by moving (422). It carries no details. */
+export const OU_GUEST_NO_CHILDREN = 'OU_GUEST_NO_CHILDREN';
+
+/** Guests always stay in the Guests unit and nobody else moves into it (422). A bulk move reports it per person under `failed[].code` instead. */
+export const MEMBER_GUEST_UNIT_LOCKED = 'MEMBER_GUEST_UNIT_LOCKED';

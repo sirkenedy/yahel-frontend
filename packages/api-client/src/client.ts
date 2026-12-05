@@ -1,6 +1,6 @@
 import { ApiError } from './errors';
 import type { paths } from './schema';
-import type { Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas } from './types';
+import type { Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Path = keyof paths;
@@ -192,6 +192,42 @@ export function createApiClient(options: ApiClientOptions) {
       states: (country: string, signal?: AbortSignal) => request<CountryState[]>('GET', '/api/v1/countries/public/{countryIsoCode}/states', { params: { countryIsoCode: country }, signal }),
       cities: (country: string, state: string, signal?: AbortSignal) =>
         request<City[]>('GET', '/api/v1/countries/public/{countryIsoCode}/states/{stateIsoCode}/cities', { params: { countryIsoCode: country, stateIsoCode: state }, signal }),
+    },
+    /**
+     * Groups for the people in them (`/v1/groups`). What the viewer may do in each group comes back as `can`, and the server
+     * decides every action by it; a group the viewer may not find answers 404.
+     */
+    groups: {
+      /** My groups, directly or (`scope: 'all'`) through nested groups, with my role, how I am in each and `can`. */
+      mine: <Query extends MyGroupListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) => requestList<MyGroup, Query>('/api/v1/groups/mine', query, { auth: true, signal }),
+      /** Groups I can find: mine, and groups open to joining or asking. Guests find only their own. */
+      find: <Query extends FindableGroupListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) => requestList<FindableGroup, Query>('/api/v1/groups', query, { auth: true, signal }),
+      get: (groupId: string, signal?: AbortSignal) => request<GroupDetail>('GET', '/api/v1/groups/{groupId}', { auth: true, params: { groupId }, signal }),
+      members: {
+        /** When `can.viewMembers`; as the admin list, with `meta.counts`. */
+        list: <Query extends GroupMemberListQuery = Record<never, never>>(groupId: string, query: Query = {} as Query, signal?: AbortSignal) =>
+          requestList<GroupMember, Query>('/api/v1/groups/{groupId}/members', query, { auth: true, params: { groupId }, signal }) as Promise<GroupMemberList<Query>>,
+        /** When `can.manageMembers`; outside addresses only with `can.inviteExternal`, and only an owner makes owners. */
+        add: (groupId: string, members: readonly GroupMemberInput[], { dryRun = false }: { dryRun?: boolean } = {}) =>
+          request<GroupMembersAdded>('POST', '/api/v1/groups/{groupId}/members', { auth: true, params: { groupId }, query: dryRun ? { dryRun: 'true' } : undefined, body: { members: [...members] } }),
+        /** When `can.manageMembers`; a manager cannot remove owners. */
+        remove: (groupId: string, subjects: readonly string[]) => request<GroupMembersRemoved>('POST', '/api/v1/groups/{groupId}/members/bulk-remove', { auth: true, params: { groupId }, body: { subjects: [...subjects] } }),
+      },
+      /** When `can.join`. */
+      join: (groupId: string) => request<GroupJoined>('POST', '/api/v1/groups/{groupId}/join', { auth: true, params: { groupId } }),
+      /** When `can.askToJoin`; the owners and managers are told. */
+      requestToJoin: (groupId: string, message?: string) => request<GroupJoinRequested>('POST', '/api/v1/groups/{groupId}/join-requests', { auth: true, params: { groupId }, body: { message } }),
+      /** Open requests to join, for the group's owners and managers. */
+      joinRequests: {
+        list: <Query extends ListQuery = Record<never, never>>(groupId: string, query: Query = {} as Query, signal?: AbortSignal) =>
+          requestList<GroupJoinRequest, Query>('/api/v1/groups/{groupId}/join-requests', query, { auth: true, params: { groupId }, signal }),
+        approve: (groupId: string, requestId: string) => request<GroupJoined>('POST', '/api/v1/groups/{groupId}/join-requests/{requestId}/approve', { auth: true, params: { groupId, requestId } }),
+        decline: (groupId: string, requestId: string) => request<null>('POST', '/api/v1/groups/{groupId}/join-requests/{requestId}/decline', { auth: true, params: { groupId, requestId } }),
+      },
+      /** A group I am directly in; the last owner cannot leave (`GROUP_LAST_OWNER`). */
+      leave: (groupId: string) => request<null>('POST', '/api/v1/groups/{groupId}/leave', { auth: true, params: { groupId } }),
+      /** My own email delivery, for a direct member. */
+      updateMe: (groupId: string, body: { delivery: GroupDelivery }) => request<{ delivery: GroupDelivery }>('PATCH', '/api/v1/groups/{groupId}/me', { auth: true, params: { groupId }, body }),
     },
     tenants: {
       /** Whether a domain a business says it owns can still be claimed by a new workspace. Advice: registering decides. */
