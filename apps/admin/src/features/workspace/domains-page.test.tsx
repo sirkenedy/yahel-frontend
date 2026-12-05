@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@yahel/api-client';
 import type { WorkspaceDomain } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dismissToast, useToast } from '../../toast';
 import { DomainsPage } from './domains-page';
@@ -38,7 +38,7 @@ const setup = (domains: WorkspaceDomain[], remove: () => Promise<unknown> = asyn
   };
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
-      <DomainsPage session={{ api } as unknown as Session} tenantId="t-1" slot="0" />
+      <DomainsPage session={{ admin: api } as unknown as AdminSession} tenantId="t-1" slot="0" />
       <Toast />
     </QueryClientProvider>,
   );

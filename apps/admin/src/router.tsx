@@ -1,13 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
 import { isSubscriptionRequired } from '@yahel/api-client';
 import { createRouter } from '@tanstack/react-router';
-import type { AccountsApp, Session } from '@yahel/auth';
+import type { AccountsApp } from '@yahel/auth';
+import type { AdminSession } from './shared/admin-session';
 import { config } from './config';
 import { routeTree } from './routeTree.gen';
 import { accountsApp, session } from './session';
 
 export interface RouterContext {
-  session: Session;
+  session: AdminSession;
   queryClient: QueryClient;
   /** Sign-in and choosing an account happen in the accounts app; these are its addresses, asking for an administrator. */
   accountsApp: AccountsApp;

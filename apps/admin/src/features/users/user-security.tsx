@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { MemberDevice, MemberPasskey, WorkspaceMemberDetails } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { ConsoleCard, ConsoleColumns, ConsoleFacts, FlowButton, FlowIcon, FlowLink, FlowNotice, FlowSwitch, StatusTag } from '@yahel/ui';
 import type { FlowButtonProps, FlowIconName } from '@yahel/ui';
 import { useId, useState } from 'react';
@@ -13,7 +13,7 @@ import { BackupCodesDialog, keyName, RecoveryPanel, RemovePasskeyDialog } from '
 import type { useMemberChange } from './user-actions';
 
 export interface UserSecurityProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   memberId: string;
   name: string;

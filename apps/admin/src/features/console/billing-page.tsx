@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { consoleWorkspaceQuery } from './billing';
 import { PlannedPage } from './later-page';
 import { plannedPages } from './messages';
@@ -7,7 +7,7 @@ import { plannedPages } from './messages';
 const day = (iso: string) => new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 
 /** Billing, drawn for later, with the trial's end date once the server says it. */
-export function BillingPage({ session, tenantId, slot }: { session: Pick<Session, 'api'>; tenantId: string; slot: string }) {
+export function BillingPage({ session, tenantId, slot }: { session: Pick<AdminSession, 'admin'>; tenantId: string; slot: string }) {
   const billing = useQuery(consoleWorkspaceQuery(session, tenantId)).data?.billing;
   const words = plannedPages.billing;
   const endsAt = billing?.trial.endsAt;

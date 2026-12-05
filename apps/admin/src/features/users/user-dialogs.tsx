@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { Choice, ChoiceGroup, ConsoleDialog, ConsolePoints, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowPasswordField, FlowSwitch, PasswordStrength } from '@yahel/ui';
 import type { FlowIconName } from '@yahel/ui';
 import { useState } from 'react';
@@ -143,7 +143,7 @@ const resetFailureOf = (error: unknown, name: string) => {
 };
 
 interface ResetPasswordDialogProps extends DialogProps {
-  session: Session;
+  session: AdminSession;
   memberId: string;
   tenantId: string;
 }
@@ -151,7 +151,7 @@ interface ResetPasswordDialogProps extends DialogProps {
 /** Resetting someone's password: generated or typed, then shown once with Copy and, for a generated one, Email it to them. */
 export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, tenantId }: ResetPasswordDialogProps) {
   const r = m.reset;
-  const api = session.api.tenants.members;
+  const api = session.admin.tenants.members;
   const refresh = useRefreshUsers(tenantId);
   const [mode, setMode] = useState<'generate' | 'set'>('generate');
   const [password, setPassword] = useState('');

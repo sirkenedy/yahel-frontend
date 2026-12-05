@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { WorkspaceDomain } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { ConsoleCard, ConsoleDialog, ConsoleFacts, ConsolePage, FlowButton, FlowLink, FlowNotice, StatusTag } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
 import { useState } from 'react';
@@ -11,7 +11,7 @@ import { domainMessages as m } from './messages';
 import { domainsQuery } from './queries';
 
 export interface DomainsPageProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   slot: string;
   crumbs?: ConsoleCrumb[];
@@ -54,7 +54,7 @@ export function DomainsPage({ session, tenantId, slot, crumbs, crumbsLabel }: Do
 }
 
 interface DomainCardProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   slot: string;
   domain: WorkspaceDomain;
@@ -66,13 +66,13 @@ function DomainCard({ session, tenantId, slot, domain, level = 2 }: DomainCardPr
   const [confirming, setConfirming] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: domainsQuery(session, tenantId).queryKey });
   const primary = useMutation({
-    mutationFn: () => session.api.tenants.domains.setPrimary(domain._id),
+    mutationFn: () => session.admin.tenants.domains.setPrimary(domain._id),
     onSuccess: () => notify(m.madePrimary(domain.domain)),
     onError: (error) => notify(failureOf(error, 'primary', domain.domain), 'danger'),
     onSettled: refresh,
   });
   const remove = useMutation({
-    mutationFn: () => session.api.tenants.domains.remove(domain._id),
+    mutationFn: () => session.admin.tenants.domains.remove(domain._id),
     onSuccess: () => notify(m.removed(domain.domain)),
     onError: (error) => notify(failureOf(error, 'remove', domain.domain), 'danger'),
     onSettled: () => {

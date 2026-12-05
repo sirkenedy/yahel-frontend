@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { BulkResult } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { BulkBar, BulkButton, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
 import { useState } from 'react';
 import { notify } from '../../toast';
@@ -21,7 +21,7 @@ export interface BulkReport {
 }
 
 export interface BulkActionsProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   organisation: string;
   selected: readonly Person[];
@@ -64,7 +64,7 @@ export const reportOf = (result: BulkResult, people: readonly Person[], kind: Ch
 export function BulkActions({ session, tenantId, organisation, selected, units, onClear, onReport }: BulkActionsProps) {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<'suspend' | 'delete' | null>(null);
-  const api = session.api.tenants.members;
+  const api = session.admin.tenants.members;
   const locked = selected.some(({ isYou, member }) => isYou || member.role === 'OWNER');
 
   const run = useMutation({

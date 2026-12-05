@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { MemberAlias, Page, UpdateMemberBody } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { Choice, ChoiceGroup, ConsolePanel, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowSuggestions, FlowTextField, SearchField, UnitTree } from '@yahel/ui';
 import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -42,7 +42,7 @@ const domainOf = (address: string | null) => (address ? (address.split('@')[1] ?
 const trimmed = (value: string) => value.trim() || null;
 
 interface EditContext {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   organisation: string;
 }
@@ -50,7 +50,7 @@ interface EditContext {
 /** Name, address and the profile details people see. The address change keeps the old one as an alias. */
 export function EditPanel({ isOpen, onClose, name, person, session, tenantId, organisation }: PanelProps & EditContext) {
   const e = m.edit;
-  const api = session.api.tenants.members;
+  const api = session.admin.tenants.members;
   const refresh = useRefreshUsers(tenantId);
   const { member } = person;
   const { contact, employee } = member.profile;
@@ -258,9 +258,9 @@ export function RolePanel({ isOpen, onClose, name, person, organisation, lock, r
 }
 
 /** A person's addresses: the primary they sign in with, and up to 30 aliases that deliver to the same inbox. */
-export function AliasesPanel({ isOpen, onClose, name, person, session, tenantId, aliases }: PanelProps & { session: Session; tenantId: string; aliases: UseQueryResult<Page<MemberAlias>> }) {
+export function AliasesPanel({ isOpen, onClose, name, person, session, tenantId, aliases }: PanelProps & { session: AdminSession; tenantId: string; aliases: UseQueryResult<Page<MemberAlias>> }) {
   const a = m.aliases;
-  const api = session.api.tenants.members.aliases;
+  const api = session.admin.tenants.members.aliases;
   const refresh = useRefreshUsers(tenantId);
   const id = person.member._id;
   const domain = domainOf(person.email);
@@ -346,7 +346,7 @@ export function AliasesPanel({ isOpen, onClose, name, person, session, tenantId,
 }
 
 /** The organisation's groups; who is in each is not in the API yet, so the boxes cannot be ticked. */
-export function GroupsPanel({ isOpen, onClose, name, session, tenantId }: Omit<PanelProps, 'person'> & { session: Session; tenantId: string }) {
+export function GroupsPanel({ isOpen, onClose, name, session, tenantId }: Omit<PanelProps, 'person'> & { session: AdminSession; tenantId: string }) {
   const g = m.groups;
   const groups = useQuery({ ...groupsQuery(session, tenantId), enabled: isOpen });
   const [query, setQuery] = useState('');

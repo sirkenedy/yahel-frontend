@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { WorkspaceDomain } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { AdminMark, ConsolePlaceholder, FlowButton, FlowIcon, FlowLink, FlowNotice, FlowShell, FlowStep, FlowWaiting, SetupRail, SetupStepList, StatusTag } from '@yahel/ui';
 import type { SetupStepState } from '@yahel/ui';
 import { useState } from 'react';
@@ -21,7 +21,7 @@ export interface SetupLinks {
 }
 
 export interface DomainSetupProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   slot: string;
   step: SetupStep;
@@ -58,7 +58,7 @@ export function DomainSetup({ session, tenantId, slot, step, domainId, links }: 
   const at = (next: SetupStep) => `/u/${slot}/setup?step=${next}${domainId ? `&domain=${encodeURIComponent(domainId)}` : ''}`;
 
   const verify = useMutation({
-    mutationFn: (id: string) => session.api.tenants.domains.verify(id),
+    mutationFn: (id: string) => session.admin.tenants.domains.verify(id),
     onMutate: () => setCheck({ state: 'idle' }),
     onError: (error) => {
       if (isApiError(error) && error.code === 'DOMAIN_NOT_VERIFIED') setCheck({ state: 'not-found', at: new Date() });

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { ConsoleBanner, ConsoleCard, ConsoleColumns, ConsoleFacts, ConsolePage, ConsolePlaceholder, ConsoleTabs, FlowButton, FlowIcon, FlowLink, FlowNotice, QuickAction, StatusTag } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
 import { useId, useState } from 'react';
@@ -18,7 +18,7 @@ import { PersonFace, PersonStatus } from './users-page';
 import { unitOf, unitsOrRoot } from '../../shared/units';
 
 export interface UserPageProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   memberId: string;
   slot: string;

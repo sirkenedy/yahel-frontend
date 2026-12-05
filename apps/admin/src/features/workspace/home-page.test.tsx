@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import type { AdminDashboard, BillingSummary } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { describe, expect, it, vi } from 'vitest';
 import { createStore } from 'zustand';
 import { HomePage } from './home-page';
@@ -58,7 +58,7 @@ const setup = (data: AdminDashboard | Error) => {
   const store = createStore(() => ({ profile: { firstName: 'Amara' } }));
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <HomePage session={{ api, store } as unknown as Session} tenantId="t-1" name="Northwind" slot="0" />
+      <HomePage session={{ admin: api, store } as unknown as AdminSession} tenantId="t-1" name="Northwind" slot="0" />
     </QueryClientProvider>,
   );
   return api;

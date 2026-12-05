@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { ConsoleDialog, ConsoleMenu, FlowButton, FlowNotice, FlowSwitch } from '@yahel/ui';
 import { useState } from 'react';
 import { moreMessages as m } from './messages';
@@ -9,7 +9,7 @@ import { removedQuery } from './queries';
 import { PersonFace } from './users-page';
 
 export interface MoreMenuProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   slot: string;
 }
@@ -79,7 +79,7 @@ export function MoreMenu({ session, tenantId, slot }: MoreMenuProps) {
   );
 }
 
-function RecentlyDeleted({ session, tenantId, onClose }: { session: Session; tenantId: string; onClose: () => void }) {
+function RecentlyDeleted({ session, tenantId, onClose }: { session: AdminSession; tenantId: string; onClose: () => void }) {
   const removed = useQuery(removedQuery(session, tenantId));
   return (
     <ConsoleDialog

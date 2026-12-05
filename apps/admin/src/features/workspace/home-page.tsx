@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { AdminDashboard, BillingSummary } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { AccountFace, ConsoleBanner, ConsoleCard, ConsoleFacts, ConsolePage, FlowButton, FlowIcon, FlowLink, FlowNotice, StatusTag } from '@yahel/ui';
 import { useId } from 'react';
 import { useStore } from 'zustand';
@@ -8,7 +8,7 @@ import { homeMessages as m } from './messages';
 import { dashboardQuery, workspaceQuery } from './queries';
 
 export interface HomePageProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   /** The workspace's name from the session's context, shown until the workspace itself answers. */
   name: string;

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@yahel/api-client';
 import type { MemberListQuery, MemberProfile, MemberSecurityOverview, Page, Profile, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { LinkRouter } from '@yahel/ui';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
@@ -102,7 +102,7 @@ export function testSession(members: WorkspaceMember[], overrides: Record<string
       domains: { list: vi.fn(async () => [{ _id: 'd-1', domain: 'northwind.example', status: 'verified', isPrimary: true }]) },
     },
   };
-  const session = { api, store: createStore(() => ({ status: 'signed-in', profile: me, slot: 0, handle: 'h' })) } as unknown as Session;
+  const session = { admin: api, store: createStore(() => ({ status: 'signed-in', profile: me, slot: 0, handle: 'h' })) } as unknown as AdminSession;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const navigate = vi.fn();
   const wrapper = ({ children }: { children: ReactNode }) => (

@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { MemberAddressCheck } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { useEffect, useMemo, useState } from 'react';
 import { addressCheckQuery } from './queries';
 
@@ -11,7 +11,7 @@ export const CHECK_DELAY = 400;
  * Checks the rows' addresses as they are typed: once typing pauses, every address in one request. The last answer
  * stays until the next arrives, so a row's problem doesn't flicker while the person types elsewhere.
  */
-export function useAddressCheck(session: Session, tenantId: string, addresses: readonly string[]) {
+export function useAddressCheck(session: AdminSession, tenantId: string, addresses: readonly string[]) {
   const key = addresses.join('\n');
   const [settled, setSettled] = useState(key);
   useEffect(() => {

@@ -22,7 +22,7 @@ const ended = billing({ status: 'trial_ended', trial: { plan: 'business', conver
 const none = billing({ status: 'none', trial: { plan: null, convertedAt: null, daysLeft: null, ended: false, endsAt: null, startedAt: null } });
 const refusal = () => new ApiError({ status: 402, code: 'SUBSCRIPTION_REQUIRED', message: 'no' });
 
-const sessionFor = (summary: BillingSummary) => ({ api: { tenants: { get: vi.fn(async () => ({ _id: 't-1', displayName: 'Northwind Studio', billing: summary })) } } }) as never;
+const sessionFor = (summary: BillingSummary) => ({ admin: { tenants: { get: vi.fn(async () => ({ _id: 't-1', displayName: 'Northwind Studio', billing: summary })) } } }) as never;
 const clientAndWrapper = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
@@ -105,7 +105,7 @@ describe('useConsoleBilling', () => {
 
   it('keeps a refusal that arrived while the workspace was still being read', async () => {
     const { client, wrapper } = clientAndWrapper();
-    const session = { api: { tenants: { get: vi.fn(() => new Promise((resolve) => setTimeout(() => resolve({ _id: 't-1', billing: billing() }), 40))) } } } as never;
+    const session = { admin: { tenants: { get: vi.fn(() => new Promise((resolve) => setTimeout(() => resolve({ _id: 't-1', billing: billing() }), 40))) } } } as never;
     const { result } = renderHook(() => useConsoleBilling(session, 't-1', '/u/0/billing'), { wrapper });
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 5));
