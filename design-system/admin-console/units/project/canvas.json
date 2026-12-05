@@ -1,0 +1,1371 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T02:51:04Z"
+ },
+ "title": "Yahel Admin console: Organisational units",
+ "launch": {
+  "view": "canvas",
+  "page": "prototype"
+ },
+ "pages": [
+  {
+   "id": "prototype",
+   "name": "0 Clickable prototype"
+  },
+  {
+   "id": "web",
+   "name": "1 Units \u00b7 web"
+  },
+  {
+   "id": "tablet",
+   "name": "2 Units \u00b7 tablet"
+  },
+  {
+   "id": "phone",
+   "name": "3 Units \u00b7 phone"
+  }
+ ],
+ "boards": {
+  "flow/UnitsPrototype.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Organisational units / Prototype \u00b7 light"
+  },
+  "flow/UnitsPrototypeDark.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Organisational units / Prototype \u00b7 dark"
+  },
+  "flow/Console.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Whole console / Prototype, from setup \u00b7 light"
+  },
+  "console/UnitsWeb.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 01 Units / Web, light"
+  },
+  "console/UnitsActionsWeb.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 02 Row actions / Web, light"
+  },
+  "console/UnitsSearchWeb.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 03 Search / Web, light"
+  },
+  "console/UnitsWebDark.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 01 Units / Web, dark"
+  },
+  "console/UnitsActionsWebDark.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 02 Row actions / Web, dark"
+  },
+  "console/UnitsSearchWebDark.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 03 Search / Web, dark"
+  },
+  "console/UnitCreateWeb.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 04 Create unit / Web, light"
+  },
+  "console/UnitCreateFilledWeb.dc.html": {
+   "x": 1520,
+   "y": 2480,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 05 Create unit, filled in / Web, light"
+  },
+  "console/UnitParentWeb.dc.html": {
+   "x": 3040,
+   "y": 2480,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 06 Choose where it goes / Web, light"
+  },
+  "console/UnitCreateErrorWeb.dc.html": {
+   "x": 4560,
+   "y": 2480,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 07 Name already used / Web, light"
+  },
+  "console/UnitsCreatedWeb.dc.html": {
+   "x": 6080,
+   "y": 2480,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 08 Unit created / Web, light"
+  },
+  "console/UnitCreateWebDark.dc.html": {
+   "x": 0,
+   "y": 3500,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 04 Create unit / Web, dark"
+  },
+  "console/UnitCreateFilledWebDark.dc.html": {
+   "x": 1520,
+   "y": 3500,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 05 Create unit, filled in / Web, dark"
+  },
+  "console/UnitParentWebDark.dc.html": {
+   "x": 3040,
+   "y": 3500,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 06 Choose where it goes / Web, dark"
+  },
+  "console/UnitCreateErrorWebDark.dc.html": {
+   "x": 4560,
+   "y": 3500,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 07 Name already used / Web, dark"
+  },
+  "console/UnitsCreatedWebDark.dc.html": {
+   "x": 6080,
+   "y": 3500,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 08 Unit created / Web, dark"
+  },
+  "console/UnitEditWeb.dc.html": {
+   "x": 0,
+   "y": 4960,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 09 Edit details / Web, light"
+  },
+  "console/UnitMoveWeb.dc.html": {
+   "x": 1520,
+   "y": 4960,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 10 Move, choose a place / Web, light"
+  },
+  "console/UnitMovePickedWeb.dc.html": {
+   "x": 3040,
+   "y": 4960,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 11 Move, place chosen / Web, light"
+  },
+  "console/UnitMoveReviewWeb.dc.html": {
+   "x": 4560,
+   "y": 4960,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 12 Move, check changes / Web, light"
+  },
+  "console/UnitsMovedWeb.dc.html": {
+   "x": 6080,
+   "y": 4960,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 13 Unit moved / Web, light"
+  },
+  "console/UnitDeleteWeb.dc.html": {
+   "x": 7600,
+   "y": 4960,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 14 Delete an empty unit / Web, light"
+  },
+  "console/UnitDeleteBlockedWeb.dc.html": {
+   "x": 9120,
+   "y": 4960,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 15 Can\u2019t delete yet / Web, light"
+  },
+  "console/UnitEditWebDark.dc.html": {
+   "x": 0,
+   "y": 5980,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 09 Edit details / Web, dark"
+  },
+  "console/UnitMoveWebDark.dc.html": {
+   "x": 1520,
+   "y": 5980,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 10 Move, choose a place / Web, dark"
+  },
+  "console/UnitMovePickedWebDark.dc.html": {
+   "x": 3040,
+   "y": 5980,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 11 Move, place chosen / Web, dark"
+  },
+  "console/UnitMoveReviewWebDark.dc.html": {
+   "x": 4560,
+   "y": 5980,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 12 Move, check changes / Web, dark"
+  },
+  "console/UnitsMovedWebDark.dc.html": {
+   "x": 6080,
+   "y": 5980,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 13 Unit moved / Web, dark"
+  },
+  "console/UnitDeleteWebDark.dc.html": {
+   "x": 7600,
+   "y": 5980,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 14 Delete an empty unit / Web, dark"
+  },
+  "console/UnitDeleteBlockedWebDark.dc.html": {
+   "x": 9120,
+   "y": 5980,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 15 Can\u2019t delete yet / Web, dark"
+  },
+  "console/UnitPeopleWeb.dc.html": {
+   "x": 0,
+   "y": 7440,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 16 People in a unit / Web, light"
+  },
+  "console/UnitPeoplePickedWeb.dc.html": {
+   "x": 1520,
+   "y": 7440,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 17 People selected / Web, light"
+  },
+  "console/UnitPeopleMoveWeb.dc.html": {
+   "x": 3040,
+   "y": 7440,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 18 Choose where they go / Web, light"
+  },
+  "console/UnitPeopleConfirmWeb.dc.html": {
+   "x": 4560,
+   "y": 7440,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 19 Confirm the move / Web, light"
+  },
+  "console/UnitPeopleEmptyWeb.dc.html": {
+   "x": 6080,
+   "y": 7440,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 20 Unit empty, delete offered / Web, light"
+  },
+  "console/UserUnitConfirmWeb.dc.html": {
+   "x": 7600,
+   "y": 7440,
+   "w": 1440,
+   "h": 1307,
+   "page": "web",
+   "title": "Organisational units / 21 User page, confirm unit change / Web, light"
+  },
+  "console/UsersBulkMoveConfirmWeb.dc.html": {
+   "x": 9120,
+   "y": 7440,
+   "w": 1440,
+   "h": 948,
+   "page": "web",
+   "title": "Organisational units / 22 Users list, confirm bulk move / Web, light"
+  },
+  "console/UnitPeopleWebDark.dc.html": {
+   "x": 0,
+   "y": 8867,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 16 People in a unit / Web, dark"
+  },
+  "console/UnitPeoplePickedWebDark.dc.html": {
+   "x": 1520,
+   "y": 8867,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 17 People selected / Web, dark"
+  },
+  "console/UnitPeopleMoveWebDark.dc.html": {
+   "x": 3040,
+   "y": 8867,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 18 Choose where they go / Web, dark"
+  },
+  "console/UnitPeopleConfirmWebDark.dc.html": {
+   "x": 4560,
+   "y": 8867,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 19 Confirm the move / Web, dark"
+  },
+  "console/UnitPeopleEmptyWebDark.dc.html": {
+   "x": 6080,
+   "y": 8867,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Organisational units / 20 Unit empty, delete offered / Web, dark"
+  },
+  "console/UserUnitConfirmWebDark.dc.html": {
+   "x": 7600,
+   "y": 8867,
+   "w": 1440,
+   "h": 1307,
+   "page": "web",
+   "title": "Organisational units / 21 User page, confirm unit change / Web, dark"
+  },
+  "console/UsersBulkMoveConfirmWebDark.dc.html": {
+   "x": 9120,
+   "y": 8867,
+   "w": 1440,
+   "h": 948,
+   "page": "web",
+   "title": "Organisational units / 22 Users list, confirm bulk move / Web, dark"
+  },
+  "console/UnitsTablet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 01 Units / Tablet, light"
+  },
+  "console/UnitsActionsTablet.dc.html": {
+   "x": 1736,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 02 Row actions / Tablet, light"
+  },
+  "console/UnitsSearchTablet.dc.html": {
+   "x": 3472,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 03 Search / Tablet, light"
+  },
+  "console/UnitsTabletDark.dc.html": {
+   "x": 808,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 01 Units / Tablet, dark"
+  },
+  "console/UnitsActionsTabletDark.dc.html": {
+   "x": 2544,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 02 Row actions / Tablet, dark"
+  },
+  "console/UnitsSearchTabletDark.dc.html": {
+   "x": 4280,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 03 Search / Tablet, dark"
+  },
+  "console/UnitCreateTablet.dc.html": {
+   "x": 0,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 04 Create unit / Tablet, light"
+  },
+  "console/UnitCreateFilledTablet.dc.html": {
+   "x": 1736,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 05 Create unit, filled in / Tablet, light"
+  },
+  "console/UnitParentTablet.dc.html": {
+   "x": 3472,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 06 Choose where it goes / Tablet, light"
+  },
+  "console/UnitCreateErrorTablet.dc.html": {
+   "x": 5208,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 07 Name already used / Tablet, light"
+  },
+  "console/UnitsCreatedTablet.dc.html": {
+   "x": 6944,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 08 Unit created / Tablet, light"
+  },
+  "console/UnitCreateTabletDark.dc.html": {
+   "x": 808,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 04 Create unit / Tablet, dark"
+  },
+  "console/UnitCreateFilledTabletDark.dc.html": {
+   "x": 2544,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 05 Create unit, filled in / Tablet, dark"
+  },
+  "console/UnitParentTabletDark.dc.html": {
+   "x": 4280,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 06 Choose where it goes / Tablet, dark"
+  },
+  "console/UnitCreateErrorTabletDark.dc.html": {
+   "x": 6016,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 07 Name already used / Tablet, dark"
+  },
+  "console/UnitsCreatedTabletDark.dc.html": {
+   "x": 7752,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 08 Unit created / Tablet, dark"
+  },
+  "console/UnitEditTablet.dc.html": {
+   "x": 0,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 09 Edit details / Tablet, light"
+  },
+  "console/UnitMoveTablet.dc.html": {
+   "x": 1736,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 10 Move, choose a place / Tablet, light"
+  },
+  "console/UnitMovePickedTablet.dc.html": {
+   "x": 3472,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 11 Move, place chosen / Tablet, light"
+  },
+  "console/UnitMoveReviewTablet.dc.html": {
+   "x": 5208,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 12 Move, check changes / Tablet, light"
+  },
+  "console/UnitsMovedTablet.dc.html": {
+   "x": 6944,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 13 Unit moved / Tablet, light"
+  },
+  "console/UnitDeleteTablet.dc.html": {
+   "x": 8680,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 14 Delete an empty unit / Tablet, light"
+  },
+  "console/UnitDeleteBlockedTablet.dc.html": {
+   "x": 10416,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 15 Can\u2019t delete yet / Tablet, light"
+  },
+  "console/UnitEditTabletDark.dc.html": {
+   "x": 808,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 09 Edit details / Tablet, dark"
+  },
+  "console/UnitMoveTabletDark.dc.html": {
+   "x": 2544,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 10 Move, choose a place / Tablet, dark"
+  },
+  "console/UnitMovePickedTabletDark.dc.html": {
+   "x": 4280,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 11 Move, place chosen / Tablet, dark"
+  },
+  "console/UnitMoveReviewTabletDark.dc.html": {
+   "x": 6016,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 12 Move, check changes / Tablet, dark"
+  },
+  "console/UnitsMovedTabletDark.dc.html": {
+   "x": 7752,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 13 Unit moved / Tablet, dark"
+  },
+  "console/UnitDeleteTabletDark.dc.html": {
+   "x": 9488,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 14 Delete an empty unit / Tablet, dark"
+  },
+  "console/UnitDeleteBlockedTabletDark.dc.html": {
+   "x": 11224,
+   "y": 3168,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 15 Can\u2019t delete yet / Tablet, dark"
+  },
+  "console/UnitPeopleTablet.dc.html": {
+   "x": 0,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 16 People in a unit / Tablet, light"
+  },
+  "console/UnitPeoplePickedTablet.dc.html": {
+   "x": 1736,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 17 People selected / Tablet, light"
+  },
+  "console/UnitPeopleMoveTablet.dc.html": {
+   "x": 3472,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 18 Choose where they go / Tablet, light"
+  },
+  "console/UnitPeopleConfirmTablet.dc.html": {
+   "x": 5208,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 19 Confirm the move / Tablet, light"
+  },
+  "console/UnitPeopleEmptyTablet.dc.html": {
+   "x": 6944,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 20 Unit empty, delete offered / Tablet, light"
+  },
+  "console/UserUnitConfirmTablet.dc.html": {
+   "x": 8680,
+   "y": 4752,
+   "w": 768,
+   "h": 1426,
+   "page": "tablet",
+   "title": "Organisational units / 21 User page, confirm unit change / Tablet, light"
+  },
+  "console/UsersBulkMoveConfirmTablet.dc.html": {
+   "x": 10416,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 22 Users list, confirm bulk move / Tablet, light"
+  },
+  "console/UnitPeopleTabletDark.dc.html": {
+   "x": 808,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 16 People in a unit / Tablet, dark"
+  },
+  "console/UnitPeoplePickedTabletDark.dc.html": {
+   "x": 2544,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 17 People selected / Tablet, dark"
+  },
+  "console/UnitPeopleMoveTabletDark.dc.html": {
+   "x": 4280,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 18 Choose where they go / Tablet, dark"
+  },
+  "console/UnitPeopleConfirmTabletDark.dc.html": {
+   "x": 6016,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 19 Confirm the move / Tablet, dark"
+  },
+  "console/UnitPeopleEmptyTabletDark.dc.html": {
+   "x": 7752,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 20 Unit empty, delete offered / Tablet, dark"
+  },
+  "console/UserUnitConfirmTabletDark.dc.html": {
+   "x": 9488,
+   "y": 4752,
+   "w": 768,
+   "h": 1426,
+   "page": "tablet",
+   "title": "Organisational units / 21 User page, confirm unit change / Tablet, dark"
+  },
+  "console/UsersBulkMoveConfirmTabletDark.dc.html": {
+   "x": 11224,
+   "y": 4752,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Organisational units / 22 Users list, confirm bulk move / Tablet, dark"
+  },
+  "console/UnitsMobile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 01 Units / Phone, light"
+  },
+  "console/UnitsActionsMobile.dc.html": {
+   "x": 980,
+   "y": 0,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 02 Row actions / Phone, light"
+  },
+  "console/UnitsSearchMobile.dc.html": {
+   "x": 1960,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 03 Search / Phone, light"
+  },
+  "console/UnitsMobileDark.dc.html": {
+   "x": 430,
+   "y": 0,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 01 Units / Phone, dark"
+  },
+  "console/UnitsActionsMobileDark.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 02 Row actions / Phone, dark"
+  },
+  "console/UnitsSearchMobileDark.dc.html": {
+   "x": 2390,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 03 Search / Phone, dark"
+  },
+  "console/UnitCreateMobile.dc.html": {
+   "x": 0,
+   "y": 1456,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 04 Create unit / Phone, light"
+  },
+  "console/UnitCreateFilledMobile.dc.html": {
+   "x": 980,
+   "y": 1456,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 05 Create unit, filled in / Phone, light"
+  },
+  "console/UnitParentMobile.dc.html": {
+   "x": 1960,
+   "y": 1456,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 06 Choose where it goes / Phone, light"
+  },
+  "console/UnitCreateErrorMobile.dc.html": {
+   "x": 2940,
+   "y": 1456,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 07 Name already used / Phone, light"
+  },
+  "console/UnitsCreatedMobile.dc.html": {
+   "x": 3920,
+   "y": 1456,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 08 Unit created / Phone, light"
+  },
+  "console/UnitCreateMobileDark.dc.html": {
+   "x": 430,
+   "y": 1456,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 04 Create unit / Phone, dark"
+  },
+  "console/UnitCreateFilledMobileDark.dc.html": {
+   "x": 1410,
+   "y": 1456,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 05 Create unit, filled in / Phone, dark"
+  },
+  "console/UnitParentMobileDark.dc.html": {
+   "x": 2390,
+   "y": 1456,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 06 Choose where it goes / Phone, dark"
+  },
+  "console/UnitCreateErrorMobileDark.dc.html": {
+   "x": 3370,
+   "y": 1456,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 07 Name already used / Phone, dark"
+  },
+  "console/UnitsCreatedMobileDark.dc.html": {
+   "x": 4350,
+   "y": 1456,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 08 Unit created / Phone, dark"
+  },
+  "console/UnitEditMobile.dc.html": {
+   "x": 0,
+   "y": 2912,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 09 Edit details / Phone, light"
+  },
+  "console/UnitMoveMobile.dc.html": {
+   "x": 980,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 10 Move, choose a place / Phone, light"
+  },
+  "console/UnitMovePickedMobile.dc.html": {
+   "x": 1960,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 11 Move, place chosen / Phone, light"
+  },
+  "console/UnitMoveReviewMobile.dc.html": {
+   "x": 2940,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 12 Move, check changes / Phone, light"
+  },
+  "console/UnitsMovedMobile.dc.html": {
+   "x": 3920,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 13 Unit moved / Phone, light"
+  },
+  "console/UnitDeleteMobile.dc.html": {
+   "x": 4900,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 14 Delete an empty unit / Phone, light"
+  },
+  "console/UnitDeleteBlockedMobile.dc.html": {
+   "x": 5880,
+   "y": 2912,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 15 Can\u2019t delete yet / Phone, light"
+  },
+  "console/UnitEditMobileDark.dc.html": {
+   "x": 430,
+   "y": 2912,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 09 Edit details / Phone, dark"
+  },
+  "console/UnitMoveMobileDark.dc.html": {
+   "x": 1410,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 10 Move, choose a place / Phone, dark"
+  },
+  "console/UnitMovePickedMobileDark.dc.html": {
+   "x": 2390,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 11 Move, place chosen / Phone, dark"
+  },
+  "console/UnitMoveReviewMobileDark.dc.html": {
+   "x": 3370,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 12 Move, check changes / Phone, dark"
+  },
+  "console/UnitsMovedMobileDark.dc.html": {
+   "x": 4350,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 13 Unit moved / Phone, dark"
+  },
+  "console/UnitDeleteMobileDark.dc.html": {
+   "x": 5330,
+   "y": 2912,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 14 Delete an empty unit / Phone, dark"
+  },
+  "console/UnitDeleteBlockedMobileDark.dc.html": {
+   "x": 6310,
+   "y": 2912,
+   "w": 390,
+   "h": 896,
+   "page": "phone",
+   "title": "Organisational units / 15 Can\u2019t delete yet / Phone, dark"
+  },
+  "console/UnitPeopleMobile.dc.html": {
+   "x": 0,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 16 People in a unit / Phone, light"
+  },
+  "console/UnitPeoplePickedMobile.dc.html": {
+   "x": 980,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 17 People selected / Phone, light"
+  },
+  "console/UnitPeopleMoveMobile.dc.html": {
+   "x": 1960,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 18 Choose where they go / Phone, light"
+  },
+  "console/UnitPeopleConfirmMobile.dc.html": {
+   "x": 2940,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 19 Confirm the move / Phone, light"
+  },
+  "console/UnitPeopleEmptyMobile.dc.html": {
+   "x": 3920,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 20 Unit empty, delete offered / Phone, light"
+  },
+  "console/UserUnitConfirmMobile.dc.html": {
+   "x": 4900,
+   "y": 4368,
+   "w": 390,
+   "h": 2211,
+   "page": "phone",
+   "title": "Organisational units / 21 User page, confirm unit change / Phone, light"
+  },
+  "console/UsersBulkMoveConfirmMobile.dc.html": {
+   "x": 5880,
+   "y": 4368,
+   "w": 390,
+   "h": 1134,
+   "page": "phone",
+   "title": "Organisational units / 22 Users list, confirm bulk move / Phone, light"
+  },
+  "console/UnitPeopleMobileDark.dc.html": {
+   "x": 430,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 16 People in a unit / Phone, dark"
+  },
+  "console/UnitPeoplePickedMobileDark.dc.html": {
+   "x": 1410,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 17 People selected / Phone, dark"
+  },
+  "console/UnitPeopleMoveMobileDark.dc.html": {
+   "x": 2390,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 18 Choose where they go / Phone, dark"
+  },
+  "console/UnitPeopleConfirmMobileDark.dc.html": {
+   "x": 3370,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 19 Confirm the move / Phone, dark"
+  },
+  "console/UnitPeopleEmptyMobileDark.dc.html": {
+   "x": 4350,
+   "y": 4368,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Organisational units / 20 Unit empty, delete offered / Phone, dark"
+  },
+  "console/UserUnitConfirmMobileDark.dc.html": {
+   "x": 5330,
+   "y": 4368,
+   "w": 390,
+   "h": 2211,
+   "page": "phone",
+   "title": "Organisational units / 21 User page, confirm unit change / Phone, dark"
+  },
+  "console/UsersBulkMoveConfirmMobileDark.dc.html": {
+   "x": 6310,
+   "y": 4368,
+   "w": 390,
+   "h": 1134,
+   "page": "phone",
+   "title": "Organisational units / 22 Users list, confirm bulk move / Phone, dark"
+  }
+ },
+ "order": [
+  "flow/UnitsPrototype.dc.html",
+  "flow/UnitsPrototypeDark.dc.html",
+  "flow/Console.dc.html",
+  "console/UnitsWeb.dc.html",
+  "console/UnitsActionsWeb.dc.html",
+  "console/UnitsSearchWeb.dc.html",
+  "console/UnitsWebDark.dc.html",
+  "console/UnitsActionsWebDark.dc.html",
+  "console/UnitsSearchWebDark.dc.html",
+  "console/UnitCreateWeb.dc.html",
+  "console/UnitCreateFilledWeb.dc.html",
+  "console/UnitParentWeb.dc.html",
+  "console/UnitCreateErrorWeb.dc.html",
+  "console/UnitsCreatedWeb.dc.html",
+  "console/UnitCreateWebDark.dc.html",
+  "console/UnitCreateFilledWebDark.dc.html",
+  "console/UnitParentWebDark.dc.html",
+  "console/UnitCreateErrorWebDark.dc.html",
+  "console/UnitsCreatedWebDark.dc.html",
+  "console/UnitEditWeb.dc.html",
+  "console/UnitMoveWeb.dc.html",
+  "console/UnitMovePickedWeb.dc.html",
+  "console/UnitMoveReviewWeb.dc.html",
+  "console/UnitsMovedWeb.dc.html",
+  "console/UnitDeleteWeb.dc.html",
+  "console/UnitDeleteBlockedWeb.dc.html",
+  "console/UnitEditWebDark.dc.html",
+  "console/UnitMoveWebDark.dc.html",
+  "console/UnitMovePickedWebDark.dc.html",
+  "console/UnitMoveReviewWebDark.dc.html",
+  "console/UnitsMovedWebDark.dc.html",
+  "console/UnitDeleteWebDark.dc.html",
+  "console/UnitDeleteBlockedWebDark.dc.html",
+  "console/UnitPeopleWeb.dc.html",
+  "console/UnitPeoplePickedWeb.dc.html",
+  "console/UnitPeopleMoveWeb.dc.html",
+  "console/UnitPeopleConfirmWeb.dc.html",
+  "console/UnitPeopleEmptyWeb.dc.html",
+  "console/UserUnitConfirmWeb.dc.html",
+  "console/UsersBulkMoveConfirmWeb.dc.html",
+  "console/UnitPeopleWebDark.dc.html",
+  "console/UnitPeoplePickedWebDark.dc.html",
+  "console/UnitPeopleMoveWebDark.dc.html",
+  "console/UnitPeopleConfirmWebDark.dc.html",
+  "console/UnitPeopleEmptyWebDark.dc.html",
+  "console/UserUnitConfirmWebDark.dc.html",
+  "console/UsersBulkMoveConfirmWebDark.dc.html",
+  "console/UnitsTablet.dc.html",
+  "console/UnitsActionsTablet.dc.html",
+  "console/UnitsSearchTablet.dc.html",
+  "console/UnitsTabletDark.dc.html",
+  "console/UnitsActionsTabletDark.dc.html",
+  "console/UnitsSearchTabletDark.dc.html",
+  "console/UnitCreateTablet.dc.html",
+  "console/UnitCreateFilledTablet.dc.html",
+  "console/UnitParentTablet.dc.html",
+  "console/UnitCreateErrorTablet.dc.html",
+  "console/UnitsCreatedTablet.dc.html",
+  "console/UnitCreateTabletDark.dc.html",
+  "console/UnitCreateFilledTabletDark.dc.html",
+  "console/UnitParentTabletDark.dc.html",
+  "console/UnitCreateErrorTabletDark.dc.html",
+  "console/UnitsCreatedTabletDark.dc.html",
+  "console/UnitEditTablet.dc.html",
+  "console/UnitMoveTablet.dc.html",
+  "console/UnitMovePickedTablet.dc.html",
+  "console/UnitMoveReviewTablet.dc.html",
+  "console/UnitsMovedTablet.dc.html",
+  "console/UnitDeleteTablet.dc.html",
+  "console/UnitDeleteBlockedTablet.dc.html",
+  "console/UnitEditTabletDark.dc.html",
+  "console/UnitMoveTabletDark.dc.html",
+  "console/UnitMovePickedTabletDark.dc.html",
+  "console/UnitMoveReviewTabletDark.dc.html",
+  "console/UnitsMovedTabletDark.dc.html",
+  "console/UnitDeleteTabletDark.dc.html",
+  "console/UnitDeleteBlockedTabletDark.dc.html",
+  "console/UnitPeopleTablet.dc.html",
+  "console/UnitPeoplePickedTablet.dc.html",
+  "console/UnitPeopleMoveTablet.dc.html",
+  "console/UnitPeopleConfirmTablet.dc.html",
+  "console/UnitPeopleEmptyTablet.dc.html",
+  "console/UserUnitConfirmTablet.dc.html",
+  "console/UsersBulkMoveConfirmTablet.dc.html",
+  "console/UnitPeopleTabletDark.dc.html",
+  "console/UnitPeoplePickedTabletDark.dc.html",
+  "console/UnitPeopleMoveTabletDark.dc.html",
+  "console/UnitPeopleConfirmTabletDark.dc.html",
+  "console/UnitPeopleEmptyTabletDark.dc.html",
+  "console/UserUnitConfirmTabletDark.dc.html",
+  "console/UsersBulkMoveConfirmTabletDark.dc.html",
+  "console/UnitsMobile.dc.html",
+  "console/UnitsActionsMobile.dc.html",
+  "console/UnitsSearchMobile.dc.html",
+  "console/UnitsMobileDark.dc.html",
+  "console/UnitsActionsMobileDark.dc.html",
+  "console/UnitsSearchMobileDark.dc.html",
+  "console/UnitCreateMobile.dc.html",
+  "console/UnitCreateFilledMobile.dc.html",
+  "console/UnitParentMobile.dc.html",
+  "console/UnitCreateErrorMobile.dc.html",
+  "console/UnitsCreatedMobile.dc.html",
+  "console/UnitCreateMobileDark.dc.html",
+  "console/UnitCreateFilledMobileDark.dc.html",
+  "console/UnitParentMobileDark.dc.html",
+  "console/UnitCreateErrorMobileDark.dc.html",
+  "console/UnitsCreatedMobileDark.dc.html",
+  "console/UnitEditMobile.dc.html",
+  "console/UnitMoveMobile.dc.html",
+  "console/UnitMovePickedMobile.dc.html",
+  "console/UnitMoveReviewMobile.dc.html",
+  "console/UnitsMovedMobile.dc.html",
+  "console/UnitDeleteMobile.dc.html",
+  "console/UnitDeleteBlockedMobile.dc.html",
+  "console/UnitEditMobileDark.dc.html",
+  "console/UnitMoveMobileDark.dc.html",
+  "console/UnitMovePickedMobileDark.dc.html",
+  "console/UnitMoveReviewMobileDark.dc.html",
+  "console/UnitsMovedMobileDark.dc.html",
+  "console/UnitDeleteMobileDark.dc.html",
+  "console/UnitDeleteBlockedMobileDark.dc.html",
+  "console/UnitPeopleMobile.dc.html",
+  "console/UnitPeoplePickedMobile.dc.html",
+  "console/UnitPeopleMoveMobile.dc.html",
+  "console/UnitPeopleConfirmMobile.dc.html",
+  "console/UnitPeopleEmptyMobile.dc.html",
+  "console/UserUnitConfirmMobile.dc.html",
+  "console/UsersBulkMoveConfirmMobile.dc.html",
+  "console/UnitPeopleMobileDark.dc.html",
+  "console/UnitPeoplePickedMobileDark.dc.html",
+  "console/UnitPeopleMoveMobileDark.dc.html",
+  "console/UnitPeopleConfirmMobileDark.dc.html",
+  "console/UnitPeopleEmptyMobileDark.dc.html",
+  "console/UserUnitConfirmMobileDark.dc.html",
+  "console/UsersBulkMoveConfirmMobileDark.dc.html"
+ ],
+ "notes": {
+  "proto-title": {
+   "x": 0,
+   "y": -320,
+   "text": "Organisational units \u00b7 Clickable prototype",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "prototype"
+  },
+  "proto-guide": {
+   "x": 0,
+   "y": 1020,
+   "w": 900,
+   "page": "prototype",
+   "size": "l",
+   "fill": "blue",
+   "text": "Organisational units, Yahel Admin console\n\nThis canvas holds the Organisational units module. The rest of the console is on the main canvas, Yahel Admin console, with Groups and Target audiences on their own canvases.\n\nPress Play on the first board: it opens on Directory \u203a Organisational units. Hover a unit for quick actions, use \u22ef for the rest. Try: add a sub-unit under Design team, change where it goes, move it back to the top level, rename it, delete an empty unit, or try deleting Lagos office: it isn\u2019t empty, so move its people out from there.\n\nPeople in a unit: click a unit\u2019s people count (or \u22ef \u203a People in this unit) to see who\u2019s in it, select several and move them to another unit in one go. Every move of people, here, on a user\u2019s page or from the Users list, asks you to confirm first and shows what changes.\n\nNorthwind Studio (top level) and Guests are created by default. The top level can\u2019t be moved or deleted; Guests can\u2019t be changed at all.\n\nPages: 1 Web, 2 Tablet, 3 Phone. Each has four rows: the list, creating a unit, edit, move and delete, and moving people between units."
+  },
+  "web-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Organisational units \u00b7 List and search",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 4480
+  },
+  "web-B": {
+   "x": 0,
+   "y": 2160,
+   "text": "Organisational units \u00b7 Create a unit",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 7520
+  },
+  "web-C": {
+   "x": 0,
+   "y": 4640,
+   "text": "Organisational units \u00b7 Edit, move and delete",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 10560
+  },
+  "web-D": {
+   "x": 0,
+   "y": 7120,
+   "text": "Organisational units \u00b7 Moving people between units",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 10560
+  },
+  "tablet-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Organisational units \u00b7 List and search",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 5208
+  },
+  "tablet-B": {
+   "x": 0,
+   "y": 1264,
+   "text": "Organisational units \u00b7 Create a unit",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 8680
+  },
+  "tablet-C": {
+   "x": 0,
+   "y": 2848,
+   "text": "Organisational units \u00b7 Edit, move and delete",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 12152
+  },
+  "tablet-D": {
+   "x": 0,
+   "y": 4432,
+   "text": "Organisational units \u00b7 Moving people between units",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 12152
+  },
+  "phone-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Organisational units \u00b7 List and search",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 2940
+  },
+  "phone-B": {
+   "x": 0,
+   "y": 1136,
+   "text": "Organisational units \u00b7 Create a unit",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 4900
+  },
+  "phone-C": {
+   "x": 0,
+   "y": 2592,
+   "text": "Organisational units \u00b7 Edit, move and delete",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 6860
+  },
+  "phone-D": {
+   "x": 0,
+   "y": 4048,
+   "text": "Organisational units \u00b7 Moving people between units",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 6860
+  }
+ },
+ "designSystems": []
+}

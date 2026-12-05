@@ -432,7 +432,7 @@
    "x": 6080,
    "y": 0,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 01 Core views / 05 User details / Web, light"
   },
@@ -472,7 +472,7 @@
    "x": 6080,
    "y": 2520,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 01 Core views / 05 User details / Web, dark"
   },
@@ -488,7 +488,7 @@
    "x": 1520,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Web, light"
   },
@@ -504,7 +504,7 @@
    "x": 1520,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Web, dark"
   },
@@ -518,7 +518,7 @@
   },
   "console/UsersNoMatchWebDark.dc.html": {
    "x": 0,
-   "y": 10148,
+   "y": 10196,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -526,7 +526,7 @@
   },
   "console/DomainsWeb.dc.html": {
    "x": 0,
-   "y": 11688,
+   "y": 11784,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -534,7 +534,7 @@
   },
   "console/BillingWeb.dc.html": {
    "x": 1520,
-   "y": 11688,
+   "y": 11784,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -542,7 +542,7 @@
   },
   "console/SecurityWeb.dc.html": {
    "x": 3040,
-   "y": 11688,
+   "y": 11784,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -550,7 +550,7 @@
   },
   "console/AppsWeb.dc.html": {
    "x": 4560,
-   "y": 11688,
+   "y": 11784,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -558,7 +558,7 @@
   },
   "console/DomainsWebDark.dc.html": {
    "x": 0,
-   "y": 12708,
+   "y": 12852,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -566,7 +566,7 @@
   },
   "console/BillingWebDark.dc.html": {
    "x": 1520,
-   "y": 12708,
+   "y": 12852,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -574,7 +574,7 @@
   },
   "console/SecurityWebDark.dc.html": {
    "x": 3040,
-   "y": 12708,
+   "y": 12852,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -582,7 +582,7 @@
   },
   "console/AppsWebDark.dc.html": {
    "x": 4560,
-   "y": 12708,
+   "y": 12852,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -790,7 +790,7 @@
   },
   "console/UsersUnitWebDark.dc.html": {
    "x": 1520,
-   "y": 10148,
+   "y": 10196,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -806,7 +806,7 @@
   },
   "console/UsersMultiWebDark.dc.html": {
    "x": 3040,
-   "y": 10148,
+   "y": 10196,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -816,15 +816,15 @@
    "x": 4560,
    "y": 9128,
    "w": 1440,
-   "h": 900,
+   "h": 948,
    "page": "console",
    "title": "Admin / 04 Search and filters / 04 People selected / Web, light"
   },
   "console/UsersSelectedWebDark.dc.html": {
    "x": 4560,
-   "y": 10148,
+   "y": 10196,
    "w": 1440,
-   "h": 900,
+   "h": 948,
    "page": "console",
    "title": "Admin / 04 Search and filters / 04 People selected / Web, dark"
   },
@@ -832,15 +832,15 @@
    "x": 6080,
    "y": 9128,
    "w": 1440,
-   "h": 900,
+   "h": 948,
    "page": "console",
    "title": "Admin / 04 Search and filters / 05 Move to unit / Web, light"
   },
   "console/UsersMoveWebDark.dc.html": {
    "x": 6080,
-   "y": 10148,
+   "y": 10196,
    "w": 1440,
-   "h": 900,
+   "h": 948,
    "page": "console",
    "title": "Admin / 04 Search and filters / 05 Move to unit / Web, dark"
   },
@@ -854,7 +854,7 @@
   },
   "console/UsersMoreWebDark.dc.html": {
    "x": 7600,
-   "y": 10148,
+   "y": 10196,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -862,23 +862,23 @@
   },
   "console/UsersDownloadWeb.dc.html": {
    "x": 6080,
-   "y": 11688,
+   "y": 11784,
    "w": 1440,
-   "h": 900,
+   "h": 948,
    "page": "console",
    "title": "Admin / 05 Settings / 05 Download people / Web, light"
   },
   "console/UsersDownloadWebDark.dc.html": {
    "x": 6080,
-   "y": 12708,
+   "y": 12852,
    "w": 1440,
-   "h": 900,
+   "h": 948,
    "page": "console",
    "title": "Admin / 05 Settings / 05 Download people / Web, dark"
   },
   "console/CustomFieldsWeb.dc.html": {
    "x": 7600,
-   "y": 11688,
+   "y": 11784,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -886,7 +886,7 @@
   },
   "console/CustomFieldsWebDark.dc.html": {
    "x": 7600,
-   "y": 12708,
+   "y": 12852,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -894,7 +894,7 @@
   },
   "console/RecentlyDeletedWeb.dc.html": {
    "x": 9120,
-   "y": 11688,
+   "y": 11784,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -902,7 +902,7 @@
   },
   "console/RecentlyDeletedWebDark.dc.html": {
    "x": 9120,
-   "y": 12708,
+   "y": 12852,
    "w": 1440,
    "h": 900,
    "page": "console",
@@ -1296,7 +1296,7 @@
    "x": 3060,
    "y": 0,
    "w": 390,
-   "h": 923,
+   "h": 990,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 04 Users / Phone, light"
   },
@@ -1304,7 +1304,7 @@
    "x": 3530,
    "y": 0,
    "w": 390,
-   "h": 923,
+   "h": 990,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 04 Users / Phone, dark"
   },
@@ -1472,7 +1472,7 @@
    "x": 6120,
    "y": 3078,
    "w": 390,
-   "h": 923,
+   "h": 990,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 07 Let people edit their profile / Phone, light"
   },
@@ -1480,7 +1480,7 @@
    "x": 6590,
    "y": 3078,
    "w": 390,
-   "h": 923,
+   "h": 990,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 07 Let people edit their profile / Phone, dark"
   },
@@ -1536,7 +1536,7 @@
    "x": 3060,
    "y": 6156,
    "w": 390,
-   "h": 1067,
+   "h": 1134,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 04 People selected / Phone, light"
   },
@@ -1544,7 +1544,7 @@
    "x": 3530,
    "y": 6156,
    "w": 390,
-   "h": 1067,
+   "h": 1134,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 04 People selected / Phone, dark"
   },
@@ -1552,7 +1552,7 @@
    "x": 4080,
    "y": 6156,
    "w": 390,
-   "h": 1067,
+   "h": 1134,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 05 Move to unit / Phone, light"
   },
@@ -1560,7 +1560,7 @@
    "x": 4550,
    "y": 6156,
    "w": 390,
-   "h": 1067,
+   "h": 1134,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 05 Move to unit / Phone, dark"
   },
@@ -1568,7 +1568,7 @@
    "x": 5100,
    "y": 6156,
    "w": 390,
-   "h": 923,
+   "h": 990,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 06 More options / Phone, light"
   },
@@ -1576,7 +1576,7 @@
    "x": 5570,
    "y": 6156,
    "w": 390,
-   "h": 923,
+   "h": 990,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 06 More options / Phone, dark"
   },
@@ -1584,7 +1584,7 @@
    "x": 6120,
    "y": 6156,
    "w": 390,
-   "h": 1289,
+   "h": 1356,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 07 Units panel open / Phone, light"
   },
@@ -1592,13 +1592,13 @@
    "x": 6590,
    "y": 6156,
    "w": 390,
-   "h": 1289,
+   "h": 1356,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 07 Units panel open / Phone, dark"
   },
   "console/DomainsMobile.dc.html": {
    "x": 0,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1606,7 +1606,7 @@
   },
   "console/DomainsMobileDark.dc.html": {
    "x": 470,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1614,7 +1614,7 @@
   },
   "console/BillingMobile.dc.html": {
    "x": 1020,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1622,7 +1622,7 @@
   },
   "console/BillingMobileDark.dc.html": {
    "x": 1490,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1630,7 +1630,7 @@
   },
   "console/SecurityMobile.dc.html": {
    "x": 2040,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1638,7 +1638,7 @@
   },
   "console/SecurityMobileDark.dc.html": {
    "x": 2510,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1646,7 +1646,7 @@
   },
   "console/AppsMobile.dc.html": {
    "x": 3060,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1654,7 +1654,7 @@
   },
   "console/AppsMobileDark.dc.html": {
    "x": 3530,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 844,
    "page": "consolePhone",
@@ -1662,23 +1662,23 @@
   },
   "console/UsersDownloadMobile.dc.html": {
    "x": 4080,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
-   "h": 1067,
+   "h": 1134,
    "page": "consolePhone",
    "title": "Admin / 05 Settings / 05 Download people / Phone, light"
   },
   "console/UsersDownloadMobileDark.dc.html": {
    "x": 4550,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
-   "h": 1067,
+   "h": 1134,
    "page": "consolePhone",
    "title": "Admin / 05 Settings / 05 Download people / Phone, dark"
   },
   "console/CustomFieldsMobile.dc.html": {
    "x": 5100,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 995,
    "page": "consolePhone",
@@ -1686,7 +1686,7 @@
   },
   "console/CustomFieldsMobileDark.dc.html": {
    "x": 5570,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
    "h": 995,
    "page": "consolePhone",
@@ -1694,17 +1694,17 @@
   },
   "console/RecentlyDeletedMobile.dc.html": {
    "x": 6120,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
-   "h": 923,
+   "h": 990,
    "page": "consolePhone",
    "title": "Admin / 05 Settings / 07 Recently deleted / Phone, light"
   },
   "console/RecentlyDeletedMobileDark.dc.html": {
    "x": 6590,
-   "y": 8085,
+   "y": 8152,
    "w": 390,
-   "h": 923,
+   "h": 990,
    "page": "consolePhone",
    "title": "Admin / 05 Settings / 07 Recently deleted / Phone, dark"
   },
@@ -1721,7 +1721,7 @@
    "x": 15200,
    "y": 0,
    "w": 1440,
-   "h": 1289,
+   "h": 1300,
    "page": "console",
    "title": "Admin / 01 Core views / 12 User details, invited / Web, light"
   },
@@ -1729,7 +1729,7 @@
    "x": 15200,
    "y": 2520,
    "w": 1440,
-   "h": 1289,
+   "h": 1300,
    "page": "console",
    "title": "Admin / 01 Core views / 12 User details, invited / Web, dark"
   },
@@ -1737,7 +1737,7 @@
    "x": 16720,
    "y": 0,
    "w": 1440,
-   "h": 1289,
+   "h": 1300,
    "page": "console",
    "title": "Admin / 01 Core views / 13 User details, suspended / Web, light"
   },
@@ -1745,7 +1745,7 @@
    "x": 16720,
    "y": 2520,
    "w": 1440,
-   "h": 1289,
+   "h": 1300,
    "page": "console",
    "title": "Admin / 01 Core views / 13 User details, suspended / Web, dark"
   },
@@ -1753,7 +1753,7 @@
    "x": 10640,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Web, light"
   },
@@ -1761,7 +1761,7 @@
    "x": 10640,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Web, dark"
   },
@@ -1769,7 +1769,7 @@
    "x": 12160,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 09 Edit details / Web, light"
   },
@@ -1777,7 +1777,7 @@
    "x": 12160,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 09 Edit details / Web, dark"
   },
@@ -1785,7 +1785,7 @@
    "x": 13680,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 10 Addresses and aliases / Web, light"
   },
@@ -1793,7 +1793,7 @@
    "x": 13680,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 10 Addresses and aliases / Web, dark"
   },
@@ -1801,7 +1801,7 @@
    "x": 15200,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 11 Groups / Web, light"
   },
@@ -1809,7 +1809,7 @@
    "x": 15200,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 11 Groups / Web, dark"
   },
@@ -1817,7 +1817,7 @@
    "x": 16720,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 12 Change unit / Web, light"
   },
@@ -1825,7 +1825,7 @@
    "x": 16720,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 12 Change unit / Web, dark"
   },
@@ -1833,7 +1833,7 @@
    "x": 18240,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 13 Admin role / Web, light"
   },
@@ -1841,7 +1841,7 @@
    "x": 18240,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 13 Admin role / Web, dark"
   },
@@ -1849,7 +1849,7 @@
    "x": 19760,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 14 Reset password / Web, light"
   },
@@ -1857,7 +1857,7 @@
    "x": 19760,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 14 Reset password / Web, dark"
   },
@@ -1865,7 +1865,7 @@
    "x": 21280,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 15 Reset password, set it myself / Web, light"
   },
@@ -1873,7 +1873,7 @@
    "x": 21280,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 15 Reset password, set it myself / Web, dark"
   },
@@ -1881,7 +1881,7 @@
    "x": 22800,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 16 Reset password, done / Web, light"
   },
@@ -1889,7 +1889,7 @@
    "x": 22800,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 16 Reset password, done / Web, dark"
   },
@@ -1897,7 +1897,7 @@
    "x": 24320,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 17 Suspend / Web, light"
   },
@@ -1905,7 +1905,7 @@
    "x": 24320,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 17 Suspend / Web, dark"
   },
@@ -1913,7 +1913,7 @@
    "x": 25840,
    "y": 5560,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 18 Restore deleted data / Web, light"
   },
@@ -1921,7 +1921,7 @@
    "x": 25840,
    "y": 7084,
    "w": 1440,
-   "h": 1291,
+   "h": 1307,
    "page": "console",
    "title": "Admin / 02 Create and edit / 18 Restore deleted data / Web, dark"
   },
@@ -2681,7 +2681,7 @@
    "x": 11376,
    "y": 4282,
    "w": 768,
-   "h": 1171,
+   "h": 1236,
    "page": "consoleTablet",
    "title": "Admin / 04 Search and filters / 07 Units panel open / Tablet, light"
   },
@@ -2689,13 +2689,13 @@
    "x": 12264,
    "y": 4282,
    "w": 768,
-   "h": 1171,
+   "h": 1236,
    "page": "consoleTablet",
    "title": "Admin / 04 Search and filters / 07 Units panel open / Tablet, dark"
   },
   "console/DomainsTablet.dc.html": {
    "x": 0,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2703,7 +2703,7 @@
   },
   "console/DomainsTabletDark.dc.html": {
    "x": 888,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2711,7 +2711,7 @@
   },
   "console/BillingTablet.dc.html": {
    "x": 1896,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2719,7 +2719,7 @@
   },
   "console/BillingTabletDark.dc.html": {
    "x": 2784,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2727,7 +2727,7 @@
   },
   "console/SecurityTablet.dc.html": {
    "x": 3792,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2735,7 +2735,7 @@
   },
   "console/SecurityTabletDark.dc.html": {
    "x": 4680,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2743,7 +2743,7 @@
   },
   "console/AppsTablet.dc.html": {
    "x": 5688,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2751,7 +2751,7 @@
   },
   "console/AppsTabletDark.dc.html": {
    "x": 6576,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2759,7 +2759,7 @@
   },
   "console/UsersDownloadTablet.dc.html": {
    "x": 7584,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2767,7 +2767,7 @@
   },
   "console/UsersDownloadTabletDark.dc.html": {
    "x": 8472,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2775,7 +2775,7 @@
   },
   "console/CustomFieldsTablet.dc.html": {
    "x": 9480,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2783,7 +2783,7 @@
   },
   "console/CustomFieldsTabletDark.dc.html": {
    "x": 10368,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2791,7 +2791,7 @@
   },
   "console/RecentlyDeletedTablet.dc.html": {
    "x": 11376,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -2799,7 +2799,7 @@
   },
   "console/RecentlyDeletedTabletDark.dc.html": {
    "x": 12264,
-   "y": 6093,
+   "y": 6158,
    "w": 768,
    "h": 1024,
    "page": "consoleTablet",
@@ -3332,6 +3332,246 @@
    "h": 1501,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 20 Recovery details / Tablet, dark"
+  },
+  "console/GuestsWeb.dc.html": {
+   "x": 21280,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 01 Core views / 16 Guests / Web, light"
+  },
+  "console/GuestsWebDark.dc.html": {
+   "x": 21280,
+   "y": 2520,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 01 Core views / 16 Guests / Web, dark"
+  },
+  "console/GuestsInvitesOffWeb.dc.html": {
+   "x": 22800,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 01 Core views / 17 Guests, invitations off / Web, light"
+  },
+  "console/GuestsInvitesOffWebDark.dc.html": {
+   "x": 22800,
+   "y": 2520,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 01 Core views / 17 Guests, invitations off / Web, dark"
+  },
+  "console/GuestInvitedWeb.dc.html": {
+   "x": 24320,
+   "y": 0,
+   "w": 1440,
+   "h": 1316,
+   "page": "console",
+   "title": "Admin / 01 Core views / 18 Guest, invitation pending / Web, light"
+  },
+  "console/GuestInvitedWebDark.dc.html": {
+   "x": 24320,
+   "y": 2520,
+   "w": 1440,
+   "h": 1316,
+   "page": "console",
+   "title": "Admin / 01 Core views / 18 Guest, invitation pending / Web, dark"
+  },
+  "console/GuestDetailsWeb.dc.html": {
+   "x": 25840,
+   "y": 0,
+   "w": 1440,
+   "h": 1178,
+   "page": "console",
+   "title": "Admin / 01 Core views / 19 Guest details / Web, light"
+  },
+  "console/GuestDetailsWebDark.dc.html": {
+   "x": 25840,
+   "y": 2520,
+   "w": 1440,
+   "h": 1178,
+   "page": "console",
+   "title": "Admin / 01 Core views / 19 Guest details / Web, dark"
+  },
+  "console/GuestEditWeb.dc.html": {
+   "x": 30400,
+   "y": 5560,
+   "w": 1440,
+   "h": 1178,
+   "page": "console",
+   "title": "Admin / 02 Create and edit / 21 Edit a guest / Web, light"
+  },
+  "console/GuestEditWebDark.dc.html": {
+   "x": 30400,
+   "y": 7084,
+   "w": 1440,
+   "h": 1178,
+   "page": "console",
+   "title": "Admin / 02 Create and edit / 21 Edit a guest / Web, dark"
+  },
+  "console/GuestsMobile.dc.html": {
+   "x": 12240,
+   "y": 0,
+   "w": 390,
+   "h": 1090,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 16 Guests / Phone, light"
+  },
+  "console/GuestsMobileDark.dc.html": {
+   "x": 12710,
+   "y": 0,
+   "w": 390,
+   "h": 1090,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 16 Guests / Phone, dark"
+  },
+  "console/GuestsInvitesOffMobile.dc.html": {
+   "x": 13260,
+   "y": 0,
+   "w": 390,
+   "h": 1232,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 17 Guests, invitations off / Phone, light"
+  },
+  "console/GuestsInvitesOffMobileDark.dc.html": {
+   "x": 13730,
+   "y": 0,
+   "w": 390,
+   "h": 1232,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 17 Guests, invitations off / Phone, dark"
+  },
+  "console/GuestInvitedMobile.dc.html": {
+   "x": 14280,
+   "y": 0,
+   "w": 390,
+   "h": 2008,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 18 Guest, invitation pending / Phone, light"
+  },
+  "console/GuestInvitedMobileDark.dc.html": {
+   "x": 14750,
+   "y": 0,
+   "w": 390,
+   "h": 2008,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 18 Guest, invitation pending / Phone, dark"
+  },
+  "console/GuestDetailsMobile.dc.html": {
+   "x": 15300,
+   "y": 0,
+   "w": 390,
+   "h": 1735,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 19 Guest details / Phone, light"
+  },
+  "console/GuestDetailsMobileDark.dc.html": {
+   "x": 15770,
+   "y": 0,
+   "w": 390,
+   "h": 1735,
+   "page": "consolePhone",
+   "title": "Admin / 01 Core views / 19 Guest details / Phone, dark"
+  },
+  "console/GuestEditMobile.dc.html": {
+   "x": 20400,
+   "y": 3078,
+   "w": 390,
+   "h": 1735,
+   "page": "consolePhone",
+   "title": "Admin / 02 Create and edit / 21 Edit a guest / Phone, light"
+  },
+  "console/GuestEditMobileDark.dc.html": {
+   "x": 20870,
+   "y": 3078,
+   "w": 390,
+   "h": 1735,
+   "page": "consolePhone",
+   "title": "Admin / 02 Create and edit / 21 Edit a guest / Phone, dark"
+  },
+  "console/GuestsTablet.dc.html": {
+   "x": 22752,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 16 Guests / Tablet, light"
+  },
+  "console/GuestsTabletDark.dc.html": {
+   "x": 23640,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 16 Guests / Tablet, dark"
+  },
+  "console/GuestsInvitesOffTablet.dc.html": {
+   "x": 24648,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 17 Guests, invitations off / Tablet, light"
+  },
+  "console/GuestsInvitesOffTabletDark.dc.html": {
+   "x": 25536,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 17 Guests, invitations off / Tablet, dark"
+  },
+  "console/GuestInvitedTablet.dc.html": {
+   "x": 26544,
+   "y": 0,
+   "w": 768,
+   "h": 1370,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 18 Guest, invitation pending / Tablet, light"
+  },
+  "console/GuestInvitedTabletDark.dc.html": {
+   "x": 27432,
+   "y": 0,
+   "w": 768,
+   "h": 1370,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 18 Guest, invitation pending / Tablet, dark"
+  },
+  "console/GuestDetailsTablet.dc.html": {
+   "x": 28440,
+   "y": 0,
+   "w": 768,
+   "h": 1191,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 19 Guest details / Tablet, light"
+  },
+  "console/GuestDetailsTabletDark.dc.html": {
+   "x": 29328,
+   "y": 0,
+   "w": 768,
+   "h": 1191,
+   "page": "consoleTablet",
+   "title": "Admin / 01 Core views / 19 Guest details / Tablet, dark"
+  },
+  "console/GuestEditTablet.dc.html": {
+   "x": 37920,
+   "y": 2141,
+   "w": 768,
+   "h": 1191,
+   "page": "consoleTablet",
+   "title": "Admin / 02 Create and edit / 21 Edit a guest / Tablet, light"
+  },
+  "console/GuestEditTabletDark.dc.html": {
+   "x": 38808,
+   "y": 2141,
+   "w": 768,
+   "h": 1191,
+   "page": "consoleTablet",
+   "title": "Admin / 02 Create and edit / 21 Edit a guest / Tablet, dark"
   }
  },
  "order": [
@@ -3744,7 +3984,37 @@
   "console/UserSecurityTabletDark.dc.html",
   "console/UserActivityTabletDark.dc.html",
   "console/UserBackupCodesTabletDark.dc.html",
-  "console/UserRecoveryTabletDark.dc.html"
+  "console/UserRecoveryTabletDark.dc.html",
+  "console/GuestsWeb.dc.html",
+  "console/GuestsInvitesOffWeb.dc.html",
+  "console/GuestInvitedWeb.dc.html",
+  "console/GuestDetailsWeb.dc.html",
+  "console/GuestEditWeb.dc.html",
+  "console/GuestsWebDark.dc.html",
+  "console/GuestsInvitesOffWebDark.dc.html",
+  "console/GuestInvitedWebDark.dc.html",
+  "console/GuestDetailsWebDark.dc.html",
+  "console/GuestEditWebDark.dc.html",
+  "console/GuestsMobile.dc.html",
+  "console/GuestsInvitesOffMobile.dc.html",
+  "console/GuestInvitedMobile.dc.html",
+  "console/GuestDetailsMobile.dc.html",
+  "console/GuestEditMobile.dc.html",
+  "console/GuestsMobileDark.dc.html",
+  "console/GuestsInvitesOffMobileDark.dc.html",
+  "console/GuestInvitedMobileDark.dc.html",
+  "console/GuestDetailsMobileDark.dc.html",
+  "console/GuestEditMobileDark.dc.html",
+  "console/GuestsTablet.dc.html",
+  "console/GuestsInvitesOffTablet.dc.html",
+  "console/GuestInvitedTablet.dc.html",
+  "console/GuestDetailsTablet.dc.html",
+  "console/GuestEditTablet.dc.html",
+  "console/GuestsTabletDark.dc.html",
+  "console/GuestsInvitesOffTabletDark.dc.html",
+  "console/GuestInvitedTabletDark.dc.html",
+  "console/GuestDetailsTabletDark.dc.html",
+  "console/GuestEditTabletDark.dc.html"
  ],
  "notes": {
   "overview-guide": {
@@ -3837,7 +4107,7 @@
    "y": -320,
    "text": "Admin \u00b7 01 Core views",
    "kind": "title1",
-   "maxW": 21200,
+   "maxW": 27280,
    "page": "console"
   },
   "console-t2": {
@@ -3845,7 +4115,7 @@
    "y": 5240,
    "text": "Admin \u00b7 02 Create and edit",
    "kind": "title1",
-   "maxW": 30320,
+   "maxW": 31840,
    "page": "console"
   },
   "console-t3": {
@@ -3858,7 +4128,7 @@
   },
   "console-t4": {
    "x": 0,
-   "y": 11368,
+   "y": 11464,
    "text": "Admin \u00b7 05 Settings",
    "kind": "title1",
    "maxW": 10560,
@@ -3869,7 +4139,7 @@
    "y": -320,
    "text": "Admin \u00b7 01 Core views \u00b7 phone",
    "kind": "title1",
-   "maxW": 12080,
+   "maxW": 16160,
    "page": "consolePhone"
   },
   "consolePhone-t2": {
@@ -3877,7 +4147,7 @@
    "y": 2758,
    "text": "Admin \u00b7 02 Create and edit \u00b7 phone",
    "kind": "title1",
-   "maxW": 20240,
+   "maxW": 21260,
    "page": "consolePhone"
   },
   "consolePhone-t3": {
@@ -3890,7 +4160,7 @@
   },
   "consolePhone-t4": {
    "x": 0,
-   "y": 7765,
+   "y": 7832,
    "text": "Admin \u00b7 05 Settings \u00b7 phone",
    "kind": "title1",
    "maxW": 6980,
@@ -3933,7 +4203,7 @@
    "y": -320,
    "text": "Admin \u00b7 01 Core views \u00b7 tablet",
    "kind": "title1",
-   "maxW": 22512,
+   "maxW": 30096,
    "page": "consoleTablet"
   },
   "consoleTablet-t2": {
@@ -3941,7 +4211,7 @@
    "y": 1821,
    "text": "Admin \u00b7 02 Create and edit \u00b7 tablet",
    "kind": "title1",
-   "maxW": 37680,
+   "maxW": 39576,
    "page": "consoleTablet"
   },
   "consoleTablet-t3": {
@@ -3954,7 +4224,7 @@
   },
   "consoleTablet-t4": {
    "x": 0,
-   "y": 5773,
+   "y": 5838,
    "text": "Admin \u00b7 05 Settings \u00b7 tablet",
    "kind": "title1",
    "maxW": 13032,
@@ -3991,6 +4261,24 @@
    "kind": "title1",
    "maxW": 2960,
    "page": "setupTablet"
+  },
+  "overview-groups": {
+   "x": 2500,
+   "y": 0,
+   "w": 700,
+   "page": "overview",
+   "size": "l",
+   "fill": "green",
+   "text": "Groups has its own canvas\n\nThis canvas reached its 512-file limit, so the Groups module (list, Create group, the group page and Inspect groups, in web, tablet and phone) lives in a second canvas:\n\nhttps://claude.ai/artifact/NTVHA1LCc3DaGVjGYNWko3\n\nThe clickable prototype here includes Groups too: open Directory \u203a Groups."
+  },
+  "overview-more": {
+   "x": 3280,
+   "y": 0,
+   "w": 700,
+   "page": "overview",
+   "size": "l",
+   "fill": "green",
+   "text": "More modules on their own canvases\n\nTarget audiences (list, create, the audience page, members, delete):\nhttps://claude.ai/artifact/BjcYNLKDRPQGKwBTNcFmpn\n\nOrganisational units (the unit tree, create with a parent picker, edit, move with a review step, delete):\nhttps://claude.ai/artifact/KK2rQ47KhnKURMsLFE4GFu\n\nThe clickable prototype here includes both: open Directory \u203a Target audiences or Organisational units."
   }
  },
  "designSystems": []
