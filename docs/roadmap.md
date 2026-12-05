@@ -155,3 +155,20 @@ These are requirements on the backend, written down so the stand-ins are not mis
 - **Admin access** (`GET /v1/auth/contexts` and `GET /v1/auth/passkey/list`, real): the current context comes from the session's token, never from the request. `passkeyRequired` must become the server’s own statement that every rule under “Admins must use a passkey” is enforced for this workspace; until there is one the app assumes `false`.
 - **Still missing** (stand-ins remain): the second-step code by text, recovery by phone, account help, the sign-up choices, the maintenance window, domains to buy, and plans, prices and checkout.
 - **Second-step code by text** and **account help**: rate limit by challenge or by caller, and answer the same way whether or not anything was sent.
+
+## Admin: Groups
+
+- [x] Placeholder pages and menu entry: `/u/<slot>/groups`, `/groups/create`, `/groups/inspect`, `/groups/<id>` (`decisions.md` F-132)
+
+## Admin: Target audiences
+
+- [x] Placeholder pages and menu entry: `/u/<slot>/audiences`, `/audiences/create`, `/audiences/<id>` (`decisions.md` F-132)
+
+## Admin: Organisational units
+
+- [x] Placeholder page and menu entry: `/u/<slot>/units` (`decisions.md` F-132)
+
+## Admin: Moving people between units
+
+- [x] One confirmation for every move of people (`MovePeopleDialog` in `@yahel/ui`, worded by `apps/admin/src/shared/move-people.tsx`)
+
