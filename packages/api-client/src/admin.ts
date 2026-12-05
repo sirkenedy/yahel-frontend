@@ -1,5 +1,6 @@
+import { queryOf } from './client';
 import type { ApiClient } from './client';
-import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from './types';
+import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup } from './types';
 
 /**
  * The organisation administrator's methods (`/api/v1/admin/*`), apart from the base client so that only the Admin app
@@ -85,13 +86,53 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
           remove: (memberId: string, aliasId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}/aliases/{aliasId}', { auth: true, params: { memberId, aliasId } }),
         },
       },
-      /** The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. */
+      /** The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. The root and Guests cannot be edited, moved or deleted. */
       units: {
         list: (signal?: AbortSignal) => request<WorkspaceUnit[]>('GET', '/api/v1/admin/organizational-units', { auth: true, signal }),
+        /** Without `parentId`, the unit goes directly under the organisation. */
+        create: (body: Schemas['CreateOuDto']) => request<WorkspaceUnit>('POST', '/api/v1/admin/organizational-units', { auth: true, body }),
+        get: (ouId: string) => request<WorkspaceUnit>('GET', '/api/v1/admin/organizational-units/{ouId}', { auth: true, params: { ouId } }),
+        update: (ouId: string, body: Schemas['UpdateOuDto']) => request<WorkspaceUnit>('PATCH', '/api/v1/admin/organizational-units/{ouId}', { auth: true, params: { ouId }, body }),
+        /** Moves the unit, with everything inside it, under another unit of the workspace that is not inside it. */
+        move: (ouId: string, parentId: string) => request<WorkspaceUnit>('PATCH', '/api/v1/admin/organizational-units/{ouId}/move', { auth: true, params: { ouId }, body: { parentId } satisfies Schemas['MoveOuDto'] }),
+        /** Its people move to the parent; refused while it has units inside it. */
+        remove: (ouId: string) => request<null>('DELETE', '/api/v1/admin/organizational-units/{ouId}', { auth: true, params: { ouId } }),
       },
       /** The signed-in workspace's groups, each with its own address. */
       groups: {
-        list: (signal?: AbortSignal) => request<Schemas['GroupResponseDto'][]>('GET', '/api/v1/admin/groups', { auth: true, query: { limit: '100' }, signal }),
+        /** Groups, filtered and paged on the server, with the paging in `meta`. */
+        list: <Query extends GroupListQuery = Record<never, never>>(query: Query = {} as Query) => requestList<WorkspaceGroup, Query>('/api/v1/admin/groups', query, { auth: true }),
+        /** Whether an address can be had for a new group. Advice only: creating decides. */
+        emailAvailability: (query: GroupEmailQuery, signal?: AbortSignal) =>
+          request<Schemas['EmailAvailabilityResponseDto']>('GET', '/api/v1/admin/groups/email-availability', { auth: true, query: queryOf(query), signal }),
+        /** The address's domain must be one of the workspace's verified domains. */
+        create: (body: Schemas['CreateGroupDto']) => request<WorkspaceGroup>('POST', '/api/v1/admin/groups', { auth: true, body }),
+        get: (groupId: string) => request<WorkspaceGroup>('GET', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId } }),
+        /** Name, description or labels; `labels` replaces the list, and Security stays once added. */
+        update: (groupId: string, body: Schemas['UpdateGroupDto']) => request<WorkspaceGroup>('PATCH', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId }, body }),
+        /** Replaces who may do what; the server works out `accessType` from the matrix. */
+        updateAccessSettings: (groupId: string, body: UpdateGroupAccessBody) => request<WorkspaceGroup>('PATCH', '/api/v1/admin/groups/{groupId}/access-settings', { auth: true, params: { groupId }, body }),
+        remove: (groupId: string) => request<null>('DELETE', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId } }),
+      },
+      /** The signed-in workspace's target audiences: who sharing suggests. The default one holds everyone and its members cannot be listed or changed (`TARGET_AUDIENCE_PROTECTED`). */
+      audiences: {
+        list: <Query extends TargetAudienceListQuery = Record<never, never>>(query: Query = {} as Query) => requestList<TargetAudience, Query>('/api/v1/admin/target-audiences', query, { auth: true }),
+        /** Whether a name is free in the workspace. Advice only: creating decides. */
+        nameAvailability: (name: string, signal?: AbortSignal) =>
+          request<Schemas['NameAvailabilityResponseDto']>('GET', '/api/v1/admin/target-audiences/name-availability', { auth: true, query: { name }, signal }),
+        create: (body: Schemas['CreateTargetAudienceDto']) => request<TargetAudience>('POST', '/api/v1/admin/target-audiences', { auth: true, body }),
+        get: (audienceId: string) => request<TargetAudience>('GET', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId } }),
+        update: (audienceId: string, body: Schemas['UpdateTargetAudienceDto']) => request<TargetAudience>('PATCH', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId }, body }),
+        remove: (audienceId: string) => request<null>('DELETE', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId } }),
+        /** People and groups, named by their addresses; up to 50 at a time. */
+        members: {
+          list: <Query extends AudienceMemberListQuery = Record<never, never>>(audienceId: string, query: Query = {} as Query) =>
+            requestList<AudienceMember, Query>('/api/v1/admin/target-audiences/{audienceId}/members', query, { auth: true, params: { audienceId } }),
+          add: (audienceId: string, emails: readonly string[]) =>
+            request<AudienceMembersAdded>('POST', '/api/v1/admin/target-audiences/{audienceId}/members', { auth: true, params: { audienceId }, body: { members: emails.map((email) => ({ email })) } satisfies Schemas['AddMembersDto'] }),
+          remove: (audienceId: string, emails: readonly string[]) =>
+            request<AudienceMembersRemoved>('POST', '/api/v1/admin/target-audiences/{audienceId}/members/bulk-remove', { auth: true, params: { audienceId }, body: { members: emails.map((email) => ({ email })) } satisfies Schemas['RemoveMembersDto'] }),
+        },
       },
     },
   };

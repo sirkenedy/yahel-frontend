@@ -211,7 +211,12 @@ describe('createApiClient', () => {
     ['domains.remove', (api: AdminClient) => api.tenants.domains.remove('d-1'), 'DELETE', '/api/v1/admin/domains/d-1', null],
     ['members.changeUnit', (api: AdminClient) => api.tenants.members.changeUnit('m-1', 'ou-2'), 'PATCH', '/api/v1/admin/members/m-1/ou', { _id: 'm-1', ouPath: '/lagos' }],
     ['units.list', (api: AdminClient) => api.tenants.units.list(), 'GET', '/api/v1/admin/organizational-units', [{ _id: 'ou-1', name: 'Northwind', path: '/', parentId: null }]],
-    ['groups.list', (api: AdminClient) => api.tenants.groups.list(), 'GET', '/api/v1/admin/groups?limit=100', [{ _id: 'g-1', name: 'Everyone' }]],
+    ['units.get', (api: AdminClient) => api.tenants.units.get('ou-2'), 'GET', '/api/v1/admin/organizational-units/ou-2', { _id: 'ou-2', name: 'Lagos office', path: '/lagos', parentId: 'ou-1', description: null, createdBy: 'g-1' }],
+    ['units.remove', (api: AdminClient) => api.tenants.units.remove('ou-2'), 'DELETE', '/api/v1/admin/organizational-units/ou-2', null],
+    ['groups.get', (api: AdminClient) => api.tenants.groups.get('g-1'), 'GET', '/api/v1/admin/groups/g-1', { _id: 'g-1', name: 'Engineering', email: 'engineering@northwind.example', accessType: 'team' }],
+    ['groups.remove', (api: AdminClient) => api.tenants.groups.remove('g-1'), 'DELETE', '/api/v1/admin/groups/g-1', null],
+    ['audiences.get', (api: AdminClient) => api.tenants.audiences.get('ta-1'), 'GET', '/api/v1/admin/target-audiences/ta-1', { _id: 'ta-1', name: 'Team leads', isDefault: false }],
+    ['audiences.remove', (api: AdminClient) => api.tenants.audiences.remove('ta-1'), 'DELETE', '/api/v1/admin/target-audiences/ta-1', null],
     ['members.get', (api: AdminClient) => api.tenants.members.get('m-1'), 'GET', '/api/v1/admin/members/m-1', { _id: 'm-1' }],
     ['members.update', (api: AdminClient) => api.tenants.members.update('m-1', { role: 'ADMIN' }), 'PATCH', '/api/v1/admin/members/m-1', { _id: 'm-1', role: 'ADMIN' }],
     ['members.suspend', (api: AdminClient) => api.tenants.members.suspend('m-1'), 'POST', '/api/v1/admin/members/m-1/suspend', { _id: 'm-1', status: 'suspended' }],
@@ -250,6 +255,16 @@ describe('createApiClient', () => {
     ['members.updateSecurity', (api: AdminClient) => api.tenants.members.updateSecurity('m-1', { requirePasswordChange: true }), 'PATCH', '/api/v1/admin/members/m-1/security', { requirePasswordChange: true }, { requirePasswordChange: true }],
     ['members.changePrimaryAddress', (api: AdminClient) => api.tenants.members.changePrimaryAddress('m-1', { username: 'amaka.bello', domain: 'northwind.example' }), 'PUT', '/api/v1/admin/members/m-1/primary-address', { username: 'amaka.bello', domain: 'northwind.example' }, { email: 'amaka.bello@northwind.example', previousEmailKeptAsAlias: 'amaka.obi@northwind.example', signInDetailsResent: false }],
     ['members.aliases.add', (api: AdminClient) => api.tenants.members.aliases.add('m-1', { username: 'billing', domain: 'northwind.example' }), 'POST', '/api/v1/admin/members/m-1/aliases', { username: 'billing', domain: 'northwind.example' }, { _id: 'a-1', address: 'billing@northwind.example', domain: 'northwind.example', createdAt: '2026-12-01T10:00:00.000Z' }],
+    ['units.create', (api: AdminClient) => api.tenants.units.create({ name: 'Lagos office', parentId: 'ou-1', description: 'Everyone in Lagos' }), 'POST', '/api/v1/admin/organizational-units', { name: 'Lagos office', parentId: 'ou-1', description: 'Everyone in Lagos' }, { _id: 'ou-2', name: 'Lagos office', path: '/lagos', parentId: 'ou-1', description: null, createdBy: 'g-1' }],
+    ['units.update', (api: AdminClient) => api.tenants.units.update('ou-2', { name: 'Lagos studio', policies: { mfaRequired: true } }), 'PATCH', '/api/v1/admin/organizational-units/ou-2', { name: 'Lagos studio', policies: { mfaRequired: true } }, { _id: 'ou-2', name: 'Lagos studio', policies: { mfaRequired: true } }],
+    ['units.move', (api: AdminClient) => api.tenants.units.move('ou-2', 'ou-3'), 'PATCH', '/api/v1/admin/organizational-units/ou-2/move', { parentId: 'ou-3' }, { _id: 'ou-2', parentId: 'ou-3', path: '/accra/lagos' }],
+    ['groups.create', (api: AdminClient) => api.tenants.groups.create({ name: 'Engineering', emailLocalPart: 'engineering', emailDomain: 'northwind.example', labels: ['mailing'] }), 'POST', '/api/v1/admin/groups', { name: 'Engineering', emailLocalPart: 'engineering', emailDomain: 'northwind.example', labels: ['mailing'] }, { _id: 'g-1', name: 'Engineering', email: 'engineering@northwind.example', accessType: 'team' }],
+    ['groups.update', (api: AdminClient) => api.tenants.groups.update('g-1', { description: 'Builds the product', labels: ['mailing', 'security'] }), 'PATCH', '/api/v1/admin/groups/g-1', { description: 'Builds the product', labels: ['mailing', 'security'] }, { _id: 'g-1', name: 'Engineering', email: 'engineering@northwind.example', accessType: 'team' }],
+    ['groups.updateAccessSettings', (api: AdminClient) => api.tenants.groups.updateAccessSettings('g-1', { accessSettings: { contactOwners: { owners: true, managers: true, members: true, entireOrg: true, external: false }, viewConversations: { owners: true, managers: true, members: true, entireOrg: false, external: false }, post: { owners: true, managers: true, members: true, entireOrg: false, external: false }, viewMembers: { owners: true, managers: true, members: true, entireOrg: false, external: false }, manageMembers: { owners: true, managers: true, members: false, entireOrg: false, external: false } }, joinPolicy: 'invited_only', allowExternalMembers: false }), 'PATCH', '/api/v1/admin/groups/g-1/access-settings', { accessSettings: { contactOwners: { owners: true, managers: true, members: true, entireOrg: true, external: false }, viewConversations: { owners: true, managers: true, members: true, entireOrg: false, external: false }, post: { owners: true, managers: true, members: true, entireOrg: false, external: false }, viewMembers: { owners: true, managers: true, members: true, entireOrg: false, external: false }, manageMembers: { owners: true, managers: true, members: false, entireOrg: false, external: false } }, joinPolicy: 'invited_only', allowExternalMembers: false }, { _id: 'g-1', accessType: 'team' }],
+    ['audiences.create', (api: AdminClient) => api.tenants.audiences.create({ name: 'Team leads', description: 'Everyone who leads a team' }), 'POST', '/api/v1/admin/target-audiences', { name: 'Team leads', description: 'Everyone who leads a team' }, { _id: 'ta-1', name: 'Team leads', isDefault: false }],
+    ['audiences.update', (api: AdminClient) => api.tenants.audiences.update('ta-1', { name: 'Leads' }), 'PATCH', '/api/v1/admin/target-audiences/ta-1', { name: 'Leads' }, { _id: 'ta-1', name: 'Leads' }],
+    ['audiences.members.add', (api: AdminClient) => api.tenants.audiences.members.add('ta-1', ['kofi@northwind.example', 'engineering@northwind.example']), 'POST', '/api/v1/admin/target-audiences/ta-1/members', { members: [{ email: 'kofi@northwind.example' }, { email: 'engineering@northwind.example' }] }, { added: [{ email: 'engineering@northwind.example', subject: 'group:g-1#member' }], alreadyMember: ['kofi@northwind.example'] }],
+    ['audiences.members.remove', (api: AdminClient) => api.tenants.audiences.members.remove('ta-1', ['kofi@northwind.example']), 'POST', '/api/v1/admin/target-audiences/ta-1/members/bulk-remove', { members: [{ email: 'kofi@northwind.example' }] }, { removed: [{ email: 'kofi@northwind.example', subject: 'user:g-2' }], notMember: [] }],
   ] as const)('tenants.%s sends its body to the signed-in workspace and answers with what the server says', async (_, call, method, path, body, data) => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
     const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
@@ -315,6 +330,81 @@ describe('createApiClient', () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe(`http://api.test/api/v1/admin/members/m-1/${name}?limit=20&page=2`);
     expect(init.method).toBe('GET');
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('groups.list sends the search, labels as one list, the access type and the paging, and keeps the paging the envelope carries', async () => {
+    const items = [{ _id: 'g-1', name: 'Engineering' }];
+    const meta = { page: 2, limit: 25, total: 26, totalPages: 2, nextPage: null, previousPage: 1 };
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: items, meta: { ...meta, requestId: 'r-1' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(api.tenants.groups.list({ search: 'eng', labels: ['mailing', 'security'], accessType: 'team', order: 'ASC', page: 2, limit: 25 })).resolves.toEqual({ items, meta });
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    const sent = new URL(url);
+    expect(sent.pathname).toBe('/api/v1/admin/groups');
+    expect(Object.fromEntries(sent.searchParams)).toEqual({ search: 'eng', labels: 'mailing,security', accessType: 'team', order: 'ASC', page: '2', limit: '25' });
+    expect(init.method).toBe('GET');
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it.each([
+    ['groups.list', (api: AdminClient) => api.tenants.groups.list({ paginationMode: 'cursor', cursor: 'c-1', labels: [] }), '/api/v1/admin/groups?paginationMode=cursor&cursor=c-1'],
+    ['audiences.list', (api: AdminClient) => api.tenants.audiences.list({ paginationMode: 'cursor', cursor: 'c-1', search: '' }), '/api/v1/admin/target-audiences?paginationMode=cursor&cursor=c-1'],
+    ['audiences.members.list', (api: AdminClient) => api.tenants.audiences.members.list('ta-1', { paginationMode: 'cursor', cursor: 'c-1' }), '/api/v1/admin/target-audiences/ta-1/members?paginationMode=cursor&cursor=c-1'],
+  ] as const)('%s in cursor mode passes the cursor on and answers with the next one', async (_, call, path) => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: [], meta: { limit: 50, nextCursor: 'c-2', hasMore: true, requestId: 'r-1' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    const page = await call(api);
+
+    expect(page).toEqual({ items: [], meta: { limit: 50, nextCursor: 'c-2', hasMore: true } });
+    expect(page.meta.nextCursor).toBe('c-2');
+    expect(fetchMock.mock.calls[0]![0]).toBe(`http://api.test${path}`);
+  });
+
+  it.each([
+    ['audiences.list', (api: AdminClient) => api.tenants.audiences.list({ search: 'lead', isDefault: false, page: 2, limit: 20 }), '/api/v1/admin/target-audiences?search=lead&isDefault=false&page=2&limit=20', [{ _id: 'ta-1', name: 'Team leads', isDefault: false }]],
+    ['audiences.members.list', (api: AdminClient) => api.tenants.audiences.members.list('ta-1', { search: 'kofi', page: 2, limit: 20 }), '/api/v1/admin/target-audiences/ta-1/members?search=kofi&page=2&limit=20', [{ _id: 'g-2', kind: 'user', name: 'Kofi Asante', email: 'kofi@northwind.example', photoUrl: null }]],
+  ] as const)('%s reads a page at a time, with its paging', async (_, call, path, items) => {
+    const meta = { page: 2, limit: 20, total: 21, totalPages: 2, nextPage: null, previousPage: 1 };
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: items, meta: { ...meta, requestId: 'r-1' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(call(api)).resolves.toEqual({ items, meta });
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe(`http://api.test${path}`);
+    expect(init.method).toBe('GET');
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('groups.list and audiences.list send no query when asked for nothing', async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => json(200, { success: true, data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 1, nextPage: null, previousPage: null } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await api.tenants.groups.list();
+    await api.tenants.audiences.list();
+
+    expect(fetchMock.mock.calls[0]![0]).toBe('http://api.test/api/v1/admin/groups');
+    expect(fetchMock.mock.calls[1]![0]).toBe('http://api.test/api/v1/admin/target-audiences');
+  });
+
+  it.each([
+    ['groups.emailAvailability', (api: AdminClient, signal: AbortSignal) => api.tenants.groups.emailAvailability({ local: 'design team', domain: 'northwind.example' }, signal), '/api/v1/admin/groups/email-availability?local=design+team&domain=northwind.example', { available: false, reason: 'already_taken' }],
+    ['audiences.nameAvailability', (api: AdminClient, signal: AbortSignal) => api.tenants.audiences.nameAvailability('Leads & managers', signal), '/api/v1/admin/target-audiences/name-availability?name=Leads+%26+managers', { available: true }],
+  ] as const)('%s asks with the query string and passes the signal on, so a newer check can replace it', async (_, call, path, data) => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+    const signal = new AbortController().signal;
+
+    await expect(call(api, signal)).resolves.toEqual(data);
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe(`http://api.test${path}`);
+    expect(init.method).toBe('GET');
+    expect(init.signal).toBe(signal);
     expect(init.headers.Authorization).toBe('Bearer token-1');
   });
 

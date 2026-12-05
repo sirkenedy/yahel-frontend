@@ -41,7 +41,7 @@ const REQUEST_DETAILS = new Set(['requestId', 'timestamp', 'validationErrors']);
 const detailsOf = (envelope: Envelope) => Object.fromEntries(Object.entries(envelope.meta ?? {}).filter(([key]) => !REQUEST_DETAILS.has(key)));
 
 /** A list query as the backend reads it: lists as comma-separated text, booleans as `true`/`false`, nothing for what is unset or empty. */
-const queryOf = (query: object): Record<string, string> =>
+export const queryOf = (query: object): Record<string, string> =>
   Object.fromEntries(
     Object.entries(query)
       .filter(([, value]) => value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0))
