@@ -66,6 +66,9 @@ export const newAdmin = { email: 'kayode@northwind.example', password: 'Northwin
 /** An account whose identity an administrator has suspended: the backend answers 403 `FORBIDDEN`, and only once the password has matched. */
 export const suspendedCredentials = { email: 'tunde@northwind.example', password: 'Lagos-lagoon-at-dawn-7' };
 
+/** An account an administrator made with a temporary password and asked for a new one: sign-in is refused until it is chosen. */
+export const temporaryCredentials = { email: 'efe@northwind.example', password: 'Temp-Harbour-41!' };
+
 const ok = (route: Route, data: unknown, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: true, data, meta: { requestId } }) });
 // `retryAfter` sends the header the backend's rate limiter sends. A browser can read it across origins
@@ -100,6 +103,8 @@ interface Account {
   suspended?: boolean;
   /** An administrator whose phone is still to be checked: no session until a texted code meets the challenge sign-in answers with. */
   phoneRequired?: boolean;
+  /** An administrator asked for a new password at the next sign-in. */
+  mustChangePassword?: boolean;
   /** The workspace the account belongs to, as `/auth/accounts` reports it. */
   membership?: { organisation: string; role: 'OWNER' | 'ADMIN' | 'MEMBER' };
 }
@@ -214,6 +219,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     { profile: { ...profile, id: '64f000000000000000000003', globalId: 'g-kemi-001', email: takenAddress, firstName: 'Kemi', lastName: 'Adeyemi', displayName: 'Kemi Adeyemi', accountType: 'personal' }, password: 'Harmattan-in-Ibadan-88', twoStep: false, emailVerified: true },
     { profile: { ...profile, id: '64f000000000000000000004', globalId: 'g-kemi-002', email: registeredEmail, firstName: 'Kemi', lastName: 'Adeyemi', displayName: 'Kemi Adeyemi', accountType: 'personal' }, password: 'Harmattan-in-Ibadan-88', twoStep: false, emailVerified: true },
     { profile: { ...profile, id: '64f000000000000000000007', globalId: 'g-kayode-001', email: newAdmin.email, firstName: newAdmin.firstName, lastName: 'Balogun', displayName: 'Kayode Balogun', accountType: 'business' }, password: newAdmin.password, twoStep: false, emailVerified: true, phoneRequired: true, membership: { organisation: 'Northwind Studio', role: 'OWNER' } },
+    { profile: { ...profile, id: '64f000000000000000000008', globalId: 'g-efe-001', email: temporaryCredentials.email, firstName: 'Efe', lastName: 'Okon', displayName: 'Efe Okon', accountType: 'managed' }, password: temporaryCredentials.password, twoStep: false, emailVerified: true, mustChangePassword: true, membership: { organisation: 'Northwind Studio', role: 'MEMBER' } },
     { profile: { ...profile, id: '64f000000000000000000005', globalId: 'g-pending-001', email: pendingEmail, firstName: 'Ngozi', lastName: 'Eze', displayName: 'Ngozi Eze', accountType: 'personal' }, password: pendingPassword, twoStep: false, emailVerified: false },
   ];
   for (const account of accounts) account.membership = options.memberships?.[account.profile.email] ?? account.membership;
@@ -237,6 +243,8 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   const recoveryOf = (email: string) => recovery.get(email) ?? recovery.set(email, emptyRecovery()).get(email)!;
   for (const email of options.verifiedPhones ?? []) recoveryOf(email).phone = { ...emptyRecovery().phone, configured: true, verified: true, value: '***0199' };
   const challenges = new Map<string, { account: (typeof accounts)[number]; attempts: number }>();
+  // One-time tokens of sign-ins refused until a new password is chosen, by token.
+  const passwordChanges = new Map<string, (typeof accounts)[number]>();
   // Phone checks: issued by register-business and by a sign-in while the phone is unverified. Each takes one number and five tries.
   const phoneChecks = new Map<string, { account: (typeof accounts)[number]; phone: string | null; attempts: number; used: boolean }>();
   const phoneCheckFor = (account: (typeof accounts)[number]) => {
@@ -286,6 +294,13 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     const tokensFor = (account: (typeof accounts)[number]) => {
       const issuedTokens = issue(account);
       return issuedTokens ? ok(route, issuedTokens, 201) : fail(route, 409, 'TOO_MANY_ACCOUNTS');
+    };
+    // A password sign-in that has passed every other step, as the backend ends it: a session, or a refusal carrying a token for the new password.
+    const signedInWithPassword = (account: (typeof accounts)[number]) => {
+      if (!account.mustChangePassword) return tokensFor(account);
+      const passwordChangeToken = `password-change-${passwordChanges.size + 1}`;
+      passwordChanges.set(passwordChangeToken, account);
+      return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', message: 'Server said: FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED' }, meta: { passwordChangeToken, requestId } }) });
     };
 
     if (path === '/v1/countries/public') return ok(route, countries);
@@ -404,7 +419,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       if (account.suspended) return fail(route, 403, 'FORBIDDEN');
       // Before the second step: an administrator whose phone is unverified gets a phone check, not a session.
       if (account.phoneRequired) return ok(route, { phoneRequired: true, challengeToken: phoneCheckFor(account) }, 201);
-      if (!account.twoStep) return tokensFor(account);
+      if (!account.twoStep) return signedInWithPassword(account);
       const challengeToken = `challenge-${challenges.size + 1}`;
       challenges.set(challengeToken, { account, attempts: 0 });
       return ok(route, { mfaRequired: true, challengeToken }, 201);
@@ -436,7 +451,17 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
         return fail(route, 429, 'MFA_MAX_ATTEMPTS');
       }
       challenges.delete(body.challengeToken ?? '');
-      return tokensFor(challenge.account);
+      return signedInWithPassword(challenge.account);
+    }
+    if (path === '/v1/auth/password-change-required') {
+      const account = passwordChanges.get(body?.passwordChangeToken ?? '');
+      if (!account) return fail(route, 401, 'INVALID_TOKEN');
+      // The same password as the temporary one is refused, and the token is kept for another try.
+      if (body?.newPassword === account.password || !meetsPasswordPolicy(body?.newPassword ?? '')) return fail(route, 422, 'VALIDATION_ERROR');
+      passwordChanges.delete(body?.passwordChangeToken ?? '');
+      account.password = body?.newPassword ?? '';
+      account.mustChangePassword = false;
+      return tokensFor(account);
     }
     // Answers the same way whether or not the address has an account.
     if (path === '/v1/auth/forgot-password') return ok(route, { message: 'If this email exists, a reset link has been sent' }, 201);

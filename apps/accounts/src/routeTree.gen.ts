@@ -54,6 +54,7 @@ import { Route as PersonalRecoveryRouteImport } from './routes/personal/recovery
 import { Route as PersonalReviewRouteImport } from './routes/personal/review'
 import { Route as PersonalTypeRouteImport } from './routes/personal/type'
 import { Route as SigninIndexRouteImport } from './routes/signin/index'
+import { Route as SigninChangePasswordRouteImport } from './routes/signin/change-password'
 import { Route as SigninChooseRouteImport } from './routes/signin/choose'
 import { Route as SigninCodeRouteImport } from './routes/signin/code'
 import { Route as SigninConfirmEmailRouteImport } from './routes/signin/confirm-email'
@@ -292,6 +293,11 @@ const SigninIndexRoute = SigninIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SigninRouteRoute,
 } as any)
+const SigninChangePasswordRoute = SigninChangePasswordRouteImport.update({
+  id: '/change-password',
+  path: '/change-password',
+  getParentRoute: () => SigninRouteRoute,
+} as any)
 const SigninChooseRoute = SigninChooseRouteImport.update({
   id: '/choose',
   path: '/choose',
@@ -395,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/personal/recovery': typeof PersonalRecoveryRoute
   '/personal/review': typeof PersonalReviewRoute
   '/personal/type': typeof PersonalTypeRoute
+  '/signin/change-password': typeof SigninChangePasswordRoute
   '/signin/choose': typeof SigninChooseRoute
   '/signin/code': typeof SigninCodeRoute
   '/signin/confirm-email': typeof SigninConfirmEmailRoute
@@ -450,6 +457,7 @@ export interface FileRoutesByTo {
   '/personal/recovery': typeof PersonalRecoveryRoute
   '/personal/review': typeof PersonalReviewRoute
   '/personal/type': typeof PersonalTypeRoute
+  '/signin/change-password': typeof SigninChangePasswordRoute
   '/signin/choose': typeof SigninChooseRoute
   '/signin/code': typeof SigninCodeRoute
   '/signin/confirm-email': typeof SigninConfirmEmailRoute
@@ -510,6 +518,7 @@ export interface FileRoutesById {
   '/personal/recovery': typeof PersonalRecoveryRoute
   '/personal/review': typeof PersonalReviewRoute
   '/personal/type': typeof PersonalTypeRoute
+  '/signin/change-password': typeof SigninChangePasswordRoute
   '/signin/choose': typeof SigninChooseRoute
   '/signin/code': typeof SigninCodeRoute
   '/signin/confirm-email': typeof SigninConfirmEmailRoute
@@ -571,6 +580,7 @@ export interface FileRouteTypes {
     | '/personal/recovery'
     | '/personal/review'
     | '/personal/type'
+    | '/signin/change-password'
     | '/signin/choose'
     | '/signin/code'
     | '/signin/confirm-email'
@@ -626,6 +636,7 @@ export interface FileRouteTypes {
     | '/personal/recovery'
     | '/personal/review'
     | '/personal/type'
+    | '/signin/change-password'
     | '/signin/choose'
     | '/signin/code'
     | '/signin/confirm-email'
@@ -685,6 +696,7 @@ export interface FileRouteTypes {
     | '/personal/recovery'
     | '/personal/review'
     | '/personal/type'
+    | '/signin/change-password'
     | '/signin/choose'
     | '/signin/code'
     | '/signin/confirm-email'
@@ -1028,6 +1040,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SigninIndexRouteImport
       parentRoute: typeof SigninRouteRoute
     }
+    '/signin/change-password': {
+      id: '/signin/change-password'
+      path: '/change-password'
+      fullPath: '/signin/change-password'
+      preLoaderRoute: typeof SigninChangePasswordRouteImport
+      parentRoute: typeof SigninRouteRoute
+    }
     '/signin/choose': {
       id: '/signin/choose'
       path: '/choose'
@@ -1224,6 +1243,7 @@ const PersonalRouteRouteWithChildren = PersonalRouteRoute._addFileChildren(
 )
 
 interface SigninRouteRouteChildren {
+  SigninChangePasswordRoute: typeof SigninChangePasswordRoute
   SigninChooseRoute: typeof SigninChooseRoute
   SigninCodeRoute: typeof SigninCodeRoute
   SigninConfirmEmailRoute: typeof SigninConfirmEmailRoute
@@ -1240,6 +1260,7 @@ interface SigninRouteRouteChildren {
 }
 
 const SigninRouteRouteChildren: SigninRouteRouteChildren = {
+  SigninChangePasswordRoute: SigninChangePasswordRoute,
   SigninChooseRoute: SigninChooseRoute,
   SigninCodeRoute: SigninCodeRoute,
   SigninConfirmEmailRoute: SigninConfirmEmailRoute,

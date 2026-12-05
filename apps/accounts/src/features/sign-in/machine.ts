@@ -1,6 +1,6 @@
 import type { RecoveryMethod } from '@yahel/api-client';
 
-export const signInSteps = ['choose', 'email', 'password', 'passkey', 'code', 'confirm-email', 'recover', 'recover-code', 'new-password', 'help', 'help-sent', 'done'] as const;
+export const signInSteps = ['choose', 'email', 'password', 'passkey', 'code', 'change-password', 'confirm-email', 'recover', 'recover-code', 'new-password', 'help', 'help-sent', 'done'] as const;
 export type SignInStep = (typeof signInSteps)[number];
 
 /**
@@ -32,8 +32,13 @@ export interface SignInState {
    * the code is accepted. Held only while the confirm step is on screen; never handed to a step.
    */
   provenPassword: string | null;
+  /**
+   * The one-time token a sign-in answered with when the account must choose a new password first (an administrator
+   * asked for one). Held only until the new password is saved, or the token is refused.
+   */
+  passwordChangeToken: string | null;
   /** Why the person has been brought back to the password step, when it was not their own doing. */
-  passwordPrompt: 'challenge-expired' | 'reset-done' | 'email-confirmed' | null;
+  passwordPrompt: 'challenge-expired' | 'reset-done' | 'email-confirmed' | 'change-expired' | 'temporary-expired' | null;
   /** The chooser is in "Remove an account" mode. */
   removing: boolean;
   /** Asked for an administrator account (Admin sent the person here): the address of the one just refused. */
@@ -51,6 +56,7 @@ export const initialSignInState: SignInState = {
   resetCodeSpent: false,
   helpRequested: false,
   provenPassword: null,
+  passwordChangeToken: null,
   passwordPrompt: null,
   removing: false,
   notAdmin: null,
@@ -62,6 +68,8 @@ export type SignInEvent =
   | { type: 'another-account-wanted' }
   | { type: 'second-step-required'; challengeToken: string }
   | { type: 'challenge-expired' }
+  | { type: 'password-change-required'; token: string }
+  | { type: 'password-change-refused'; why: 'change-expired' | 'temporary-expired' }
   | { type: 'email-unconfirmed'; password: string }
   | { type: 'email-confirmed' }
   | { type: 'proof-dropped' }
@@ -89,6 +97,11 @@ export function reduce(state: SignInState, event: SignInEvent): SignInState {
       return { ...state, challengeToken: event.challengeToken, passwordPrompt: null };
     case 'challenge-expired':
       return { ...state, challengeToken: null, passwordPrompt: 'challenge-expired' };
+    case 'password-change-required':
+      // The second step, if any, is spent by now: only the new password remains.
+      return { ...state, challengeToken: null, passwordChangeToken: event.token, passwordPrompt: null };
+    case 'password-change-refused':
+      return { ...state, passwordChangeToken: null, passwordPrompt: event.why };
     case 'email-unconfirmed':
       return { ...state, provenPassword: event.password, passwordPrompt: null };
     case 'email-confirmed':
@@ -153,6 +166,8 @@ export function resumeStep(step: SignInStep, state: SignInState, facts: SignInFa
       return facts.passkeysOffered && state.passkeyStarted ? 'passkey' : entry;
     case 'code':
       return state.email && state.challengeToken ? 'code' : resumeStep('password', state, facts);
+    case 'change-password':
+      return state.email && state.passwordChangeToken ? 'change-password' : resumeStep('password', state, facts);
     case 'confirm-email':
       // Only while the password proven in this visit is held: without it no code may be submitted (decisions F-50).
       return state.email && state.provenPassword ? 'confirm-email' : resumeStep('password', state, facts);
@@ -180,6 +195,7 @@ export function backOf(step: SignInStep, state: SignInState, facts: SignInFacts)
     case 'passkey':
       return state.fromChooser ? 'choose' : 'email';
     case 'code':
+    case 'change-password':
     case 'confirm-email':
     case 'recover':
       return 'password';

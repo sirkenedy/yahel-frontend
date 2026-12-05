@@ -1,7 +1,7 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
-import { accountsUrl, at, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openBrokenStep, openRecoverCodeStep, openRecoverStep, signInWithPassword, stubPasskeys, visit } from './support/accounts';
-import { backupCode, credentials, emailCode, mockApi, pendingEmail, pendingPassword, resetCode, secondStepCode, twoStepCredentials } from './support/api';
+import { accountsUrl, at, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openBrokenStep, openRecoverCodeStep, openRecoverStep, signInWithPassword, stubPasskeys, visit } from './support/accounts';
+import { backupCode, credentials, emailCode, mockApi, pendingEmail, pendingPassword, resetCode, secondStepCode, temporaryCredentials, twoStepCredentials } from './support/api';
 
 const newPassword = 'Sunrise over Lekki 94!';
 const password = (page: Page) => page.getByLabel('Password', { exact: true });
@@ -131,6 +131,81 @@ test.describe('accounts: sign in with a password', () => {
     await signInWithPassword(page);
     await expect(page.getByRole('heading', { name: 'Welcome back, Amara.' })).toBeVisible();
     await expect(page.getByRole('note')).toHaveText('Demo data');
+  });
+});
+
+test.describe('accounts: a new password an administrator asked for', () => {
+  const changeCalls = (api: Awaited<ReturnType<typeof mockApi>>) => api.calls.filter((call) => call.path === '/v1/auth/password-change-required');
+  const field = (page: Page) => page.getByLabel('New password', { exact: true });
+
+  test('the temporary password leads to choosing a new one, which signs in', async ({ page }) => {
+    const api = await mockApi(page);
+    await openChangePasswordStep(page);
+
+    await expect(page).toHaveURL(at('/signin/change-password'));
+    await expect(page.getByText('Your administrator asked for a new one before you sign in.', { exact: false })).toBeVisible();
+    await expect(page.getByLabel('6-character code')).toHaveCount(0);
+    await expect(field(page)).toHaveAttribute('autocomplete', 'new-password');
+    await field(page).fill('sunrise');
+    await page.getByRole('button', { name: 'Save and sign in' }).click();
+    await expect(field(page)).toHaveAccessibleDescription(/Use 8 or more characters, with a capital letter, a number and a symbol\./);
+    expect(changeCalls(api)).toHaveLength(0);
+
+    await field(page).fill(newPassword);
+    await page.getByRole('button', { name: 'Save and sign in' }).click();
+    await expect(page.getByRole('heading', { name: 'Welcome back, Efe.' })).toBeVisible();
+    await expect(page).toHaveURL(at('/signin/done'));
+    expect(changeCalls(api).map((call) => call.body)).toEqual([{ passwordChangeToken: 'password-change-1', newPassword }]);
+    // Nothing sent the person to Forgot password.
+    expect(api.calls.filter((call) => call.path === '/v1/auth/forgot-password')).toHaveLength(0);
+  });
+
+  test('the temporary password again is turned down beside the field, and another can be tried', async ({ page }) => {
+    const api = await mockApi(page);
+    await openChangePasswordStep(page);
+
+    await field(page).fill(temporaryCredentials.password);
+    await page.getByRole('button', { name: 'Save and sign in' }).click();
+    await expect(field(page)).toHaveAccessibleDescription(/Choose a password that’s different from your temporary one\./);
+    await expect(field(page)).toBeFocused();
+
+    await field(page).fill(newPassword);
+    await page.getByRole('button', { name: 'Save and sign in' }).click();
+    await expect(page).toHaveURL(at('/signin/done'));
+    expect(changeCalls(api)).toHaveLength(2);
+  });
+
+  test('a token that ran out sends the person back to sign in again, saying why', async ({ page }) => {
+    const api = await mockApi(page);
+    await openChangePasswordStep(page);
+    api.failNext('/v1/auth/password-change-required', 401, 'INVALID_TOKEN');
+
+    await field(page).fill(newPassword);
+    await page.getByRole('button', { name: 'Save and sign in' }).click();
+    await expect(page.getByRole('heading', { name: 'Enter your password.' })).toBeVisible();
+    await expect(page.getByText('Sign in again with the same password, then choose your new one.')).toBeVisible();
+
+    await password(page).fill(temporaryCredentials.password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('heading', { name: 'Choose a new password.' })).toBeVisible();
+  });
+
+  test('a temporary password that ran out offers a reset instead', async ({ page }) => {
+    const api = await mockApi(page);
+    await openChangePasswordStep(page);
+    api.failNext('/v1/auth/password-change-required', 401, 'TEMPORARY_PASSWORD_EXPIRED');
+
+    await field(page).fill(newPassword);
+    await page.getByRole('button', { name: 'Save and sign in' }).click();
+    await expect(page.getByText('Your temporary password has run out')).toBeVisible();
+    await page.getByRole('link', { name: 'Reset your password' }).click();
+    await expect(page).toHaveURL(at('/signin/recover'));
+  });
+
+  test('the step cannot be opened without a sign-in that asked for it', async ({ page }) => {
+    await mockApi(page);
+    await visit(page, '/signin/change-password');
+    await expect(page).not.toHaveURL(at('/signin/change-password'));
   });
 });
 

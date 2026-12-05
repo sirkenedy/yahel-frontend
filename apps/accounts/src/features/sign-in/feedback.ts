@@ -4,7 +4,7 @@ import type { Feedback, FeedbackMap } from '../../flow/feedback';
 import { signInMessages as m } from './messages';
 
 /** What was being attempted, because the same answer means different things at different steps. */
-export type FailureContext = 'password' | 'passkey' | 'code' | 'email-code' | 'reset' | 'other';
+export type FailureContext = 'password' | 'passkey' | 'code' | 'email-code' | 'reset' | 'change-password' | 'other';
 export type SignInField = 'password' | 'code';
 /** What sign-in can offer after a failure. `retry` is the frame's own. */
 export type SignInNext = 'retry' | 'reset-password' | 'sign-in-again' | 'resend' | 'support' | 'remove-account';
@@ -37,6 +37,8 @@ const rows: Record<FailureContext, Rows> = {
     TOKEN_MAX_ATTEMPTS: { place: 'banner', tone: 'danger', title: m.codeDeadTitle, text: m.tooManyCodes, next: 'sign-in-again' },
   },
   'email-code': { ...commonRows, ...sentCodeRows, TOO_MANY_ACCOUNTS: tooManyAccounts },
+  // The token is checked here, not the old password: a refused one sends the person back to sign in (requests.ts).
+  'change-password': { ...commonRows, ...standingRows, FORBIDDEN: afterPasswordRows.FORBIDDEN, TOO_MANY_ACCOUNTS: tooManyAccounts, VALIDATION_ERROR: { place: 'field', field: 'password', text: m.sameAsTemporary }, REFUSED: refusedPassword, INVALID_TOKEN: { place: 'banner', tone: 'warning', title: m.changeExpiredTitle, text: m.changeExpired } },
   reset: { ...commonRows, TOO_MANY_ACCOUNTS: tooManyAccounts, VALIDATION_ERROR: refusedPassword, REFUSED: refusedPassword },
   other: commonRows,
 };
@@ -47,11 +49,27 @@ export const describeSignInFailure = (error: unknown, context: FailureContext): 
 /** A reset that failed because of the code, not the password: the person has to go back one step. `spent` when no further try will work. */
 export const rejectedResetCode = (error: unknown): 'wrong' | 'spent' | null => (!isApiError(error) ? null : error.code === 'TOKEN_MAX_ATTEMPTS' ? 'spent' : error.code === 'INVALID_TOKEN' ? 'wrong' : null);
 
+/**
+ * The one-time token of a sign-in refused until a new password is chosen (`FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED`), or
+ * `null`. Without one (an older server), the refusal's own row sends the person to reset their password instead.
+ */
+export const passwordChangeTokenOf = (error: unknown) => {
+  if (!isApiError(error) || error.code !== 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED') return null;
+  const token = error.details?.passwordChangeToken;
+  return typeof token === 'string' && token ? token : null;
+};
+
+/** Why a new password could not be saved with the token, when that means signing in again. */
+export const refusedPasswordChange = (error: unknown): 'change-expired' | 'temporary-expired' | null =>
+  !isApiError(error) ? null : error.code === 'TEMPORARY_PASSWORD_EXPIRED' ? 'temporary-expired' : error.code === 'INVALID_TOKEN' ? 'change-expired' : null;
+
 /** What a step tells that came from another step: the reason the person was sent back to it. */
 export const carried = {
   'challenge-expired': { place: 'banner', tone: 'warning', title: m.challengeExpiredTitle, text: m.challengeExpired },
   'reset-done': { place: 'banner', tone: 'warning', title: m.resetDoneTitle, text: m.resetDoneSignInFailed },
   'email-confirmed': { place: 'banner', tone: 'success', title: m.emailConfirmedTitle, text: m.emailConfirmedSignIn },
+  'change-expired': { place: 'banner', tone: 'warning', title: m.changeExpiredTitle, text: m.changeExpired },
+  'temporary-expired': { place: 'banner', tone: 'warning', title: m.temporaryExpiredTitle, text: m.temporaryExpired, next: 'reset-password' },
   wrong: { place: 'field', field: 'code', text: m.recoverCodeRejected },
   spent: { place: 'banner', tone: 'danger', title: m.codeDeadTitle, text: m.tooManyResetCodes, next: 'resend' },
 } as const satisfies Record<string, SignInFeedback>;

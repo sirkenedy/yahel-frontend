@@ -1,7 +1,7 @@
 import { ApiError } from '@yahel/api-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flowMessages as fm } from '../../flow/messages';
-import { carried, describeSignInFailure, rejectedResetCode } from './feedback';
+import { carried, describeSignInFailure, passwordChangeTokenOf, refusedPasswordChange, rejectedResetCode } from './feedback';
 import type { FailureContext } from './feedback';
 import { signInMessages as m } from './messages';
 
@@ -197,5 +197,22 @@ describe('the emailed code at sign-in', () => {
 
   it('carries the news that the email is confirmed back to the password step', () => {
     expect(carried['email-confirmed']).toEqual({ place: 'banner', tone: 'success', title: m.emailConfirmedTitle, text: m.emailConfirmedSignIn });
+  });
+});
+
+describe('a sign-in that needs a new password first', () => {
+  it('reads the one-time token from the refusal, and nothing from any other', () => {
+    expect(passwordChangeTokenOf(new ApiError({ status: 403, code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', message: 'x', details: { passwordChangeToken: 'pct-1' } }))).toBe('pct-1');
+    expect(passwordChangeTokenOf(new ApiError({ status: 403, code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', message: 'x' }))).toBeNull();
+    expect(passwordChangeTokenOf(new ApiError({ status: 403, code: 'FORBIDDEN', message: 'x', details: { passwordChangeToken: 'pct-1' } }))).toBeNull();
+    expect(passwordChangeTokenOf(new Error('x'))).toBeNull();
+  });
+
+  it('knows which refusals of the new password mean signing in again', () => {
+    expect(refusedPasswordChange(new ApiError({ status: 401, code: 'INVALID_TOKEN', message: 'x' }))).toBe('change-expired');
+    expect(refusedPasswordChange(new ApiError({ status: 401, code: 'TEMPORARY_PASSWORD_EXPIRED', message: 'x' }))).toBe('temporary-expired');
+    expect(refusedPasswordChange(new ApiError({ status: 422, code: 'VALIDATION_ERROR', message: 'x' }))).toBeNull();
+    expect(describeSignInFailure(new ApiError({ status: 422, code: 'VALIDATION_ERROR', message: 'x' }), 'change-password')).toEqual({ place: 'field', field: 'password', text: m.sameAsTemporary });
+    expect(carried['temporary-expired']).toMatchObject({ next: 'reset-password' });
   });
 });

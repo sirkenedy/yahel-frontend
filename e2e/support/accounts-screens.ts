@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { adminScreens } from './admin-screens';
 import { businessScreens } from './business-screens';
 import { personalScreens } from './personal-screens';
-import { accountsUrl, openBrokenStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openRecoverCodeStep, openRecoverStep, setConnection, signInWithPassword, stubPasskeys, visit } from './accounts';
+import { accountsUrl, openBrokenStep, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openRecoverCodeStep, openRecoverStep, setConnection, signInWithPassword, stubPasskeys, visit } from './accounts';
 import { credentials, requestId, suspendedCredentials } from './api';
 
 const openPasskeyStep = async (page: Page, outcome: 'success' | 'cancelled') => {
@@ -266,6 +266,14 @@ const screens: Screen[] = [
       await page.getByLabel('New password', { exact: true }).fill('short');
       await page.getByRole('button', { name: 'Save and sign in' }).click();
       await page.getByText('Use 8 or more characters, with a capital letter, a number and a symbol.').waitFor();
+    },
+  },
+  {
+    name: 'accounts new password an administrator asked for',
+    open: async (page) => {
+      await openChangePasswordStep(page);
+      await page.getByLabel('New password', { exact: true }).fill('Sunrise over Lekki 94!');
+      await page.getByText(/Strong · \d+ characters/).waitFor();
     },
   },
   { name: 'accounts step that failed to show', open: openBrokenStep },

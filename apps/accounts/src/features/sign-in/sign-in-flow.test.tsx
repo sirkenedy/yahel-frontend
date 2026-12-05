@@ -53,6 +53,7 @@ const fakeSession = (remembered: ClientAccount[] = []) => {
         forgotPassword: vi.fn().mockResolvedValue({ message: 'ok' }),
         verifyEmail: vi.fn().mockResolvedValue({ message: 'ok' }),
         resendVerification: vi.fn().mockResolvedValue({ message: 'ok' }),
+        completePasswordChange: vi.fn().mockResolvedValue(tokens),
       },
     },
   };
@@ -779,5 +780,80 @@ describe('confirming an email at sign-in', () => {
 
     expect(retained()).not.toContain('password-secret');
     expect(retained()).not.toContain('C0D3X9');
+  });
+});
+
+describe('choosing a new password an administrator asked for', () => {
+  const mustChange = (token: string | null = 'pct-1') => new ApiError({ status: 403, code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', message: 'x', details: token ? { passwordChangeToken: token } : {} });
+  const atPassword = async () => {
+    const harness = setup({ step: 'password' });
+    act(() => harness.store.dispatch({ type: 'email-entered', email }));
+    await waitFor(() => expect(harness.session.api.auth.accounts).toHaveBeenCalled());
+    return harness;
+  };
+
+  it('goes from the password to the new-password step with the sign-in’s token, then saves it and signs in', async () => {
+    const harness = await atPassword();
+    harness.session.signIn.mockRejectedValueOnce(mustChange());
+
+    act(() => harness.flow().actions.signInWithPassword('Temp-pass-1!'));
+    await waitFor(() => expect(harness.navigate).toHaveBeenLastCalledWith('change-password'));
+    expect(harness.store.getState().passwordChangeToken).toBe('pct-1');
+    expect(harness.flow().state).not.toHaveProperty('passwordChangeToken');
+    expect(harness.flow().meta.requests.password.feedback).toBeNull();
+
+    harness.goTo('change-password');
+    act(() => harness.flow().actions.changePassword('Brand-new-1!'));
+    await waitFor(() => expect(harness.navigate).toHaveBeenLastCalledWith('done', { replace: true }));
+    expect(harness.session.api.auth.completePasswordChange).toHaveBeenCalledWith({ passwordChangeToken: 'pct-1', newPassword: 'Brand-new-1!' });
+    expect(harness.session.establish).toHaveBeenCalledWith(tokens);
+    expect(harness.store.getState().passwordChangeToken).toBeNull();
+    expect(harness.retained()).not.toContain('pct-1');
+    expect(harness.retained()).not.toContain('Brand-new-1!');
+  });
+
+  it('goes there after the second step too, when that is where the server asks', async () => {
+    const harness = await atPassword();
+    act(() => harness.store.dispatch({ type: 'second-step-required', challengeToken: 'c-1' }));
+    harness.goTo('code');
+    harness.session.completeSecondStep.mockRejectedValueOnce(mustChange('pct-2'));
+
+    act(() => harness.flow().actions.verifyCode('123456'));
+    await waitFor(() => expect(harness.navigate).toHaveBeenLastCalledWith('change-password'));
+    expect(harness.store.getState()).toMatchObject({ passwordChangeToken: 'pct-2', challengeToken: null });
+  });
+
+  it('falls back to resetting the password when the refusal carries no token', async () => {
+    const harness = await atPassword();
+    harness.session.signIn.mockRejectedValueOnce(mustChange(null));
+
+    act(() => harness.flow().actions.signInWithPassword('Temp-pass-1!'));
+    await waitFor(() => expect(harness.flow().meta.requests.password.feedback).toMatchObject({ place: 'banner', next: 'reset-password' }));
+    expect(harness.navigate).not.toHaveBeenCalledWith('change-password');
+  });
+
+  it.each([
+    ['INVALID_TOKEN', 401, 'change-expired'],
+    ['TEMPORARY_PASSWORD_EXPIRED', 401, 'temporary-expired'],
+  ] as const)('sends the person back to sign in when the server answers %s, saying why', async (code, status, why) => {
+    const harness = await atPassword();
+    act(() => harness.store.dispatch({ type: 'password-change-required', token: 'pct-1' }));
+    harness.goTo('change-password');
+    harness.session.api.auth.completePasswordChange.mockRejectedValueOnce(new ApiError({ status, code, message: 'x' }));
+
+    act(() => harness.flow().actions.changePassword('Brand-new-1!'));
+    await waitFor(() => expect(harness.navigate).toHaveBeenLastCalledWith('password', { replace: true }));
+    expect(harness.store.getState()).toMatchObject({ passwordChangeToken: null, passwordPrompt: why });
+  });
+
+  it('keeps the person and the token on the step when the new password is the temporary one', async () => {
+    const harness = await atPassword();
+    act(() => harness.store.dispatch({ type: 'password-change-required', token: 'pct-1' }));
+    harness.goTo('change-password');
+    harness.session.api.auth.completePasswordChange.mockRejectedValueOnce(new ApiError({ status: 422, code: 'VALIDATION_ERROR', message: 'x' }));
+
+    act(() => harness.flow().actions.changePassword('Temp-pass-1!'));
+    await waitFor(() => expect(harness.flow().meta.requests.changePassword.feedback).toEqual({ place: 'field', field: 'password', text: m.sameAsTemporary }));
+    expect(harness.store.getState().passwordChangeToken).toBe('pct-1');
   });
 });
