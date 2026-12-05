@@ -247,10 +247,10 @@ export const dashboardOf = (members: readonly WorkspaceMemberDetails[], domainLi
 
 // Each module's fixtures, in its own section, so parallel changes don't touch the same lines.
 // --- groups ---
-type Audience = 'owners' | 'managers' | 'members' | 'entireOrg' | 'external';
-type GroupMatrix = Record<'contactOwners' | 'viewConversations' | 'post' | 'viewMembers' | 'manageMembers', Record<Audience, boolean>>;
-const tick = (...given: Audience[]) => Object.fromEntries((['owners', 'managers', 'members', 'entireOrg', 'external'] as const).map((one) => [one, one === 'owners' || given.includes(one)])) as Record<Audience, boolean>;
-const preset = (view: Audience[], post: Audience[], list: Audience[]): GroupMatrix => ({ contactOwners: tick('managers', 'members', 'entireOrg', 'external'), viewConversations: tick(...view), post: tick(...post), viewMembers: tick(...list), manageMembers: tick('managers') });
+type GridAudience = 'owners' | 'managers' | 'members' | 'entireOrg' | 'external';
+type GroupMatrix = Record<'contactOwners' | 'viewConversations' | 'post' | 'viewMembers' | 'manageMembers', Record<GridAudience, boolean>>;
+const tick = (...given: GridAudience[]) => Object.fromEntries((['owners', 'managers', 'members', 'entireOrg', 'external'] as const).map((one) => [one, one === 'owners' || given.includes(one)])) as Record<GridAudience, boolean>;
+const preset = (view: GridAudience[], post: GridAudience[], list: GridAudience[]): GroupMatrix => ({ contactOwners: tick('managers', 'members', 'entireOrg', 'external'), viewConversations: tick(...view), post: tick(...post), viewMembers: tick(...list), manageMembers: tick('managers') });
 
 /** The backend's access presets (`access-type-presets.util.ts`), for the mock to work a group's type out as the server does. */
 export const groupPresets = {
