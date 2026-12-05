@@ -247,6 +247,51 @@ export const dashboardOf = (members: readonly WorkspaceMemberDetails[], domainLi
 
 // Each module's fixtures, in its own section, so parallel changes don't touch the same lines.
 // --- groups ---
+type Audience = 'owners' | 'managers' | 'members' | 'entireOrg' | 'external';
+type GroupMatrix = Record<'contactOwners' | 'viewConversations' | 'post' | 'viewMembers' | 'manageMembers', Record<Audience, boolean>>;
+const tick = (...given: Audience[]) => Object.fromEntries((['owners', 'managers', 'members', 'entireOrg', 'external'] as const).map((one) => [one, one === 'owners' || given.includes(one)])) as Record<Audience, boolean>;
+const preset = (view: Audience[], post: Audience[], list: Audience[]): GroupMatrix => ({ contactOwners: tick('managers', 'members', 'entireOrg', 'external'), viewConversations: tick(...view), post: tick(...post), viewMembers: tick(...list), manageMembers: tick('managers') });
+
+/** The backend's access presets (`access-type-presets.util.ts`), for the mock to work a group's type out as the server does. */
+export const groupPresets = {
+  public: { accessSettings: preset(['managers', 'members', 'entireOrg'], ['managers', 'members', 'entireOrg'], ['managers', 'members', 'entireOrg']), joinPolicy: 'anyone_can_join' },
+  team: { accessSettings: preset(['managers', 'members'], ['managers', 'members'], ['managers', 'members']), joinPolicy: 'anyone_can_join' },
+  announcement_only: { accessSettings: preset(['managers', 'members', 'entireOrg'], ['managers'], ['managers']), joinPolicy: 'anyone_can_join' },
+  restricted: { accessSettings: preset(['managers', 'members'], ['managers', 'members'], ['managers', 'members']), joinPolicy: 'anyone_can_ask' },
+} as const;
+
+/** One member of a group in the mock: its authorisation subject, role and email delivery. */
+export interface GroupSeat {
+  subject: string;
+  role: 'owner' | 'manager' | 'member';
+  delivery: 'each' | 'digest' | 'none';
+}
+
+/** The prototype's five groups (`groupSeed`), with the access, labels and outside settings the boards draw. */
+export const boardGroups: Group[] = groups.map((one) => {
+  const shape = (
+    {
+      everyone: { type: 'announcement_only', description: 'Everyone at Northwind Studio. New people join automatically.' },
+      lagos: { type: 'team', description: 'Everyone who works from the Lagos office.' },
+      design: { type: 'restricted', description: 'Product and brand design.' },
+      support: { type: 'public', description: 'Customer questions. Replies go out from support@.', allowExternalMembers: true },
+      finance: { type: 'restricted', description: 'Budgets, invoices and payroll.' },
+    } as const
+  )[one.emailLocalPart as 'everyone' | 'lagos' | 'design' | 'support' | 'finance'];
+  const { accessSettings, joinPolicy } = groupPresets[shape.type];
+  return { ...one, description: shape.description, accessType: shape.type, accessSettings: structuredClone(accessSettings) as unknown as Group['accessSettings'], joinPolicy, allowExternalMembers: 'allowExternalMembers' in shape, labels: one.emailLocalPart === 'finance' ? ['mailing', 'security'] : ['mailing'], memberCount: 0, externalCount: 0 };
+});
+
+const user = (member: WorkspaceMemberDetails, role: GroupSeat['role'] = 'member', delivery: GroupSeat['delivery'] = 'each'): GroupSeat => ({ subject: `user:${member.globalIdentityId}`, role, delivery });
+
+/** Who is in each group, by group id, as the boards draw them. Lagos office holds Design, so Design's people are in it too. */
+export const boardSeats: Record<string, GroupSeat[]> = {
+  [groups[0]!._id]: [user(people.amara, 'owner'), user(people.kofi), user(people.tunde), user(people.priya), user(people.ngozi)],
+  [groups[1]!._id]: [user(people.kofi, 'owner'), user(people.tunde), { subject: `group:${groups[2]!._id}#member`, role: 'member', delivery: 'each' }],
+  [groups[2]!._id]: [user(people.amara, 'owner'), user(people.priya)],
+  [groups[3]!._id]: [user(people.amara, 'owner', 'digest'), user(people.kofi, 'manager'), user(people.chidi), { subject: 'external:help@paystack.example', role: 'member', delivery: 'each' }],
+  [groups[4]!._id]: [user(people.amara, 'owner')],
+};
 // --- end groups ---
 // --- target-audiences ---
 // --- end target-audiences ---
