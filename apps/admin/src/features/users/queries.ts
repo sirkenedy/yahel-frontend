@@ -39,7 +39,7 @@ export const memberQuery = ({ admin }: Admin, tenantId: string, memberId: string
 
 export const unitsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'units'], queryFn: () => admin.tenants.units.list() });
 
-export const groupsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'groups'], queryFn: () => admin.tenants.groups.list() });
+export const groupsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'groups'], queryFn: async () => (await admin.tenants.groups.list({ limit: 100 })).items });
 
 export const removedQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'removed'], queryFn: () => admin.tenants.members.listRemoved() });
 
