@@ -125,7 +125,7 @@ describe('the Security tab’s data', () => {
     show('m-6', { passkeys });
     await userEvent.click(await within(await screen.findByRole('region', { name: sec.keys })).findByRole('button', { name: sec.showMore }));
     expect(await screen.findByText('YubiKey 5')).toBeInTheDocument();
-    expect(passkeys).toHaveBeenLastCalledWith('m-6', { page: 2, limit: 20 }, expect.anything());
+    expect(passkeys).toHaveBeenLastCalledWith('m-6', { page: 2, limit: 20 });
   });
 });
 
@@ -195,7 +195,11 @@ describe('backup codes', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const { api, client } = show('m-6');
     await userEvent.click(await screen.findByRole('button', { name: sec.getBackup }));
-    const dialog = screen.getByRole('dialog', { name: sec.codesTitle('Kofi') });
+    const confirm = screen.getByRole('alertdialog', { name: sec.confirmCodesTitle('Kofi') });
+    expect(confirm).toHaveTextContent(sec.confirmCodesBody('Kofi', 8));
+    expect(api.backupCodes).not.toHaveBeenCalled();
+    await userEvent.click(within(confirm).getByRole('button', { name: sec.newCodes }));
+    const dialog = await screen.findByRole('dialog', { name: sec.codesTitle('Kofi') });
     const codes = await within(dialog).findByRole('list', { name: sec.codesLabel });
     expect(within(codes).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['3f9a1c0b7e', 'a02d5e8c41']);
     expect(dialog).toHaveTextContent(sec.codesNote);
@@ -206,13 +210,28 @@ describe('backup codes', () => {
     expect(writeText).toHaveBeenCalledWith('3f9a1c0b7e\na02d5e8c41');
     expect(within(dialog).getByRole('button', { name: sec.copied })).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: sec.newCodes }));
-    expect(api.backupCodes).toHaveBeenCalledTimes(2);
-    await userEvent.click(await within(dialog).findByRole('button', { name: sec.done }));
+    const again = screen.getByRole('alertdialog', { name: sec.confirmCodesTitle('Kofi') });
+    expect(again).toHaveTextContent(sec.confirmCodesBody('Kofi', 2));
+    await userEvent.click(within(again).getByRole('button', { name: sec.cancel }));
+    expect(api.backupCodes).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('3f9a1c0b7e')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: sec.newCodes }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: sec.newCodes }));
+    await vi.waitFor(() => expect(api.backupCodes).toHaveBeenCalledTimes(2));
+    await userEvent.click(await screen.findByRole('button', { name: sec.done }));
     expect(screen.queryByText('3f9a1c0b7e')).not.toBeInTheDocument();
   });
 
+  it('are made at once when none are left, as there are none to cancel', async () => {
+    const { api } = show('m-6', { security: vi.fn(async () => ({ ...kofiSecurity, twoStep: { ...kofiSecurity.twoStep, backupCodesRemaining: 0 } })) });
+    await userEvent.click(await screen.findByRole('button', { name: sec.getBackup }));
+    expect(await screen.findByRole('list', { name: sec.codesLabel })).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(api.backupCodes).toHaveBeenCalledTimes(1);
+  });
+
   it('say when the authenticator app was turned off meanwhile', async () => {
-    show('m-6', { backupCodes: vi.fn(async () => Promise.reject(refused(409, 'TWO_STEP_NOT_ENROLLED'))) });
+    show('m-6', { security: vi.fn(async () => ({ ...kofiSecurity, twoStep: { ...kofiSecurity.twoStep, backupCodesRemaining: 0 } })), backupCodes: vi.fn(async () => Promise.reject(refused(409, 'TWO_STEP_NOT_ENROLLED'))) });
     await userEvent.click(await screen.findByRole('button', { name: sec.getBackup }));
     expect(await screen.findByText(sec.noApp('Kofi'))).toBeInTheDocument();
     expect(screen.getByRole('button', { name: sec.copyAll })).toBeDisabled();
@@ -244,9 +263,9 @@ describe('recovery details', () => {
     const email = within(panel).getByRole('textbox', { name: sec.recoveryEmail });
     await userEvent.clear(email);
     await userEvent.type(email, 'kofi@northwind.example');
-    await vi.waitFor(() => expect(domains.list).toHaveBeenCalled());
-    await new Promise((done) => setTimeout(done, 0));
+    expect(domains.list).not.toHaveBeenCalled();
     await userEvent.click(within(panel).getByRole('button', { name: sec.save }));
+    await vi.waitFor(() => expect(email).toHaveAccessibleDescription(expect.stringContaining(sec.emailInside('Northwind Studio'))));
     expect(email).toHaveAccessibleDescription(expect.stringContaining(sec.emailInside('Northwind Studio')));
     expect(api.updateRecovery).not.toHaveBeenCalled();
   });
@@ -262,7 +281,7 @@ describe('recovery details', () => {
     await userEvent.clear(phone);
     await userEvent.type(phone, 'call me');
     await userEvent.click(within(panel).getByRole('button', { name: sec.save }));
-    expect(email).toHaveAccessibleDescription(expect.stringContaining(sec.emailInvalid));
+    await vi.waitFor(() => expect(email).toHaveAccessibleDescription(expect.stringContaining(sec.emailInvalid)));
     expect(phone).toHaveAccessibleDescription(expect.stringContaining(sec.phoneInvalid));
     expect(email).toHaveFocus();
     expect(api.updateRecovery).not.toHaveBeenCalled();

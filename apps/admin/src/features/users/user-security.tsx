@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { MemberDevice, MemberPasskey, WorkspaceMemberDetails } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
@@ -121,7 +121,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
   const security = useQuery({ ...securityQuery(session, tenantId, memberId), enabled: managed });
   const passkeys = useInfiniteQuery({ ...passkeysQuery(session, tenantId, memberId), enabled: managed });
   const devices = useInfiniteQuery({ ...devicesQuery(session, tenantId, memberId), enabled: managed });
-  const domains = useQuery({ ...domainsQuery(session, tenantId), enabled: open?.kind === 'recovery' });
+  const queryClient = useQueryClient();
   const Name = name.charAt(0).toUpperCase() + name.slice(1);
   const notManaged = !managed || [security.error, passkeys.error, devices.error].some((error) => isApiError(error) && error.code === 'MEMBER_NOT_MANAGED');
   const failed = !notManaged && (security.isError || passkeys.isError || devices.isError);
@@ -147,7 +147,8 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
     void passkeys.refetch();
     void devices.refetch();
   };
-  const verified = (domains.data ?? []).filter((domain) => domain.status === 'verified').map((domain) => domain.domain.toLowerCase());
+  // The organisation's verified domains, fetched once when a recovery email is checked; the server checks again anyway.
+  const verifiedDomains = async () => (await queryClient.ensureQueryData(domainsQuery(session, tenantId))).filter((domain) => domain.status === 'verified').map((domain) => domain.domain.toLowerCase());
   const onlyKeyLeft = !hasApp && keyCount <= 1;
   const phone = data?.recovery.phone;
 
@@ -196,7 +197,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
                 <ul className="user-items">
                   {keys.map((key) => (
                     <Item key={key._id} icon="lock" title={keyName(key)} line={m.keyAdded(shortDayOf(key.createdAt) ?? '')}>
-                      <ReasonButton variant="link" aria-label={m.removeKey(keyName(key))} onPress={() => setOpen({ kind: 'remove', passkey: key })} reason={guard}>
+                      <ReasonButton variant="link" aria-label={m.removeKey(keyName(key))} onPress={() => setOpen({ kind: 'remove', passkey: key })} reason={changeGuard}>
                         {m.remove}
                       </ReasonButton>
                     </Item>
@@ -273,8 +274,8 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
         }
       />
       <RemovePasskeyDialog session={session} tenantId={tenantId} memberId={memberId} name={name} onClose={close} passkey={open?.kind === 'remove' ? open.passkey : null} isLast={onlyKeyLeft} />
-      <BackupCodesDialog session={session} tenantId={tenantId} memberId={memberId} name={name} onClose={close} isOpen={open?.kind === 'codes'} />
-      {open?.kind === 'recovery' ? <RecoveryPanel isOpen session={session} tenantId={tenantId} memberId={memberId} name={name} onClose={close} organisation={organisation} recovery={data?.recovery ?? null} domains={verified} /> : null}
+      {open?.kind === 'codes' ? <BackupCodesDialog isOpen session={session} tenantId={tenantId} memberId={memberId} name={name} onClose={close} remaining={hasApp ? twoStep.backupCodesRemaining : 0} /> : null}
+      {open?.kind === 'recovery' ? <RecoveryPanel isOpen session={session} tenantId={tenantId} memberId={memberId} name={name} onClose={close} organisation={organisation} recovery={data?.recovery ?? null} verifiedDomains={verifiedDomains} /> : null}
     </div>
   );
 }

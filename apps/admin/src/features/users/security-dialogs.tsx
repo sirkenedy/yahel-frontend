@@ -59,7 +59,7 @@ export function RemovePasskeyDialog({ session, tenantId, memberId, name, onClose
           <FlowButton variant="quiet" onPress={onClose} isDisabled={remove.isPending}>
             {m.cancel}
           </FlowButton>
-          <FlowButton variant="danger" isPending={remove.isPending} pendingLabel={m.working} onPress={() => passkey && remove.mutate(passkey)}>
+          <FlowButton variant="danger" isPending={remove.isPending} pendingLabel={m.working} onPress={() => passkey && !remove.isPending && remove.mutate(passkey)}>
             {m.remove}
           </FlowButton>
         </>
@@ -72,38 +72,40 @@ export function RemovePasskeyDialog({ session, tenantId, memberId, name, onClose
 }
 
 /**
- * New backup codes, made as the dialog opens and shown once. They live only in this dialog's state: the mutation's
+ * New backup codes, shown once. Making them cancels any the person has, so that is confirmed first whenever codes
+ * remain; with none left they are made as the dialog opens. They live only in this dialog's state: the mutation's
  * result, which React Query keeps, never carries them, and closing forgets them.
  */
-export function BackupCodesDialog({ session, tenantId, memberId, name, onClose, isOpen }: SecurityDialogProps & { isOpen: boolean }) {
+export function BackupCodesDialog({ session, tenantId, memberId, name, onClose, isOpen, remaining }: SecurityDialogProps & { isOpen: boolean; remaining: number }) {
   const refresh = useRefreshUsers(tenantId);
   const [codes, setCodes] = useState<string[]>([]);
+  // Mounted afresh each time it opens, so this is decided once per opening.
+  const [confirming, setConfirming] = useState(remaining > 0);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const make = useMutation({
     mutationFn: async () => {
-      setCodes([]);
+      setConfirming(false);
       setCopied(false);
       setNotice(null);
-      setCodes((await session.api.tenants.members.backupCodes(memberId)).codes);
+      const made = (await session.api.tenants.members.backupCodes(memberId)).codes;
+      setCodes(made);
     },
     onSuccess: () => void refresh(),
     onError: (error) => setNotice(securityFailureOf(error, name)),
   });
   const { mutate, reset } = make;
   const started = useRef(false);
+  const makeAtOnce = remaining === 0;
   useEffect(() => {
-    if (!isOpen) {
-      started.current = false;
-      return;
-    }
-    if (started.current) return;
+    if (!makeAtOnce || started.current) return;
     started.current = true;
     mutate();
-  }, [isOpen, mutate]);
+  }, [makeAtOnce, mutate]);
   const close = () => {
     if (make.isPending) return;
     setCodes([]);
+    setConfirming(false);
     setCopied(false);
     setNotice(null);
     reset();
@@ -114,40 +116,63 @@ export function BackupCodesDialog({ session, tenantId, memberId, name, onClose, 
     if (!navigator.clipboard) return failed();
     void navigator.clipboard.writeText(codes.join('\n')).then(() => setCopied(true), failed);
   };
+  // What the person holds now: the codes on screen, or those the server counted.
+  const held = codes.length || remaining;
 
   return (
     <ConsoleDialog
       isOpen={isOpen}
       onOpenChange={(open) => (open ? undefined : close())}
-      role="dialog"
+      role={confirming ? 'alertdialog' : 'dialog'}
       icon="shield-outline"
+      tone={confirming ? 'warning' : 'info'}
       closeLabel={m.close}
-      title={m.codesTitle(capital(name))}
-      lede={m.codesLede}
+      title={confirming ? m.confirmCodesTitle(capital(name)) : m.codesTitle(capital(name))}
+      lede={confirming ? undefined : m.codesLede}
       actions={
-        <>
-          <FlowButton variant="quiet" onPress={() => make.mutate()} isPending={make.isPending} pendingLabel={m.working}>
-            {m.newCodes}
-          </FlowButton>
-          <FlowButton variant="quiet" icon="copy" onPress={copy} isDisabled={!codes.length}>
-            {copied ? m.copied : m.copyAll}
-          </FlowButton>
-          <FlowButton variant="primary" onPress={close} isDisabled={make.isPending}>
-            {m.done}
-          </FlowButton>
-        </>
+        confirming ? (
+          <>
+            <FlowButton variant="quiet" onPress={() => (codes.length ? setConfirming(false) : close())}>
+              {m.cancel}
+            </FlowButton>
+            <FlowButton variant="ink" onPress={() => mutate()}>
+              {m.newCodes}
+            </FlowButton>
+          </>
+        ) : (
+          <>
+            <FlowButton variant="quiet" onPress={() => setConfirming(true)} isPending={make.isPending} pendingLabel={m.working} isDisabled={!codes.length}>
+              {m.newCodes}
+            </FlowButton>
+            <FlowButton variant="quiet" icon="copy" onPress={copy} isDisabled={!codes.length}>
+              {copied ? m.copied : m.copyAll}
+            </FlowButton>
+            <FlowButton variant="primary" onPress={close} isDisabled={make.isPending}>
+              {m.done}
+            </FlowButton>
+          </>
+        )
       }
     >
-      {codes.length ? (
-        <ol className="user-codes" aria-label={m.codesLabel} data-sensitive>
-          {codes.map((code) => (
-            <li key={code}>{code}</li>
-          ))}
-        </ol>
-      ) : make.isPending ? (
-        <div role="status" aria-label={m.working} className="ws-skeleton user-codes user-codes--loading" />
-      ) : null}
-      {notice ? <FlowNotice tone="danger">{notice}</FlowNotice> : codes.length ? <FlowNotice tone="info">{m.codesNote}</FlowNotice> : null}
+      {confirming ? (
+        <p>{m.confirmCodesBody(capital(name), held)}</p>
+      ) : (
+        <>
+          {codes.length ? (
+            <ol className="user-codes" aria-label={m.codesLabel} data-sensitive>
+              {codes.map((code) => (
+                <li key={code}>{code}</li>
+              ))}
+            </ol>
+          ) : make.isPending ? (
+            <div role="status" aria-label={m.working} className="ws-skeleton user-codes user-codes--loading" />
+          ) : null}
+          {notice ? <FlowNotice tone="danger">{notice}</FlowNotice> : codes.length ? <FlowNotice tone="info">{`${m.codesNote} ${m.codesShownOnce}`}</FlowNotice> : null}
+          <span className="ws-console-hidden" role="status">
+            {copied ? m.copiedAll : ''}
+          </span>
+        </>
+      )}
     </ConsoleDialog>
   );
 }
@@ -156,9 +181,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^\+?[\d\s().-]{6,31}$/;
 
 /** The recovery email and phone, set at once. Only what changed is sent; an emptied field removes it. */
-export function RecoveryPanel({ session, tenantId, memberId, name, onClose, isOpen, organisation, recovery, domains }: SecurityDialogProps & { isOpen: boolean; organisation: string; recovery: MemberRecovery | null; domains: readonly string[] }) {
+export function RecoveryPanel({ session, tenantId, memberId, name, onClose, isOpen, organisation, recovery, verifiedDomains }: SecurityDialogProps & { isOpen: boolean; organisation: string; recovery: MemberRecovery | null; verifiedDomains: () => Promise<string[]> }) {
   const refresh = useRefreshUsers(tenantId);
-  const was = { email: recovery?.email ?? '', phone: recovery?.phone ?? '' };
+  // What the panel opened with: a refetch meanwhile must not change what counts as edited.
+  const [was] = useState({ email: recovery?.email ?? '', phone: recovery?.phone ?? '' });
+  const [checking, setChecking] = useState(false);
   const [form, setForm] = useState(was);
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({});
   const [notice, setNotice] = useState<string | null>(null);
@@ -184,10 +211,13 @@ export function RecoveryPanel({ session, tenantId, memberId, name, onClose, isOp
     },
     onError: (error) => setNotice(isApiError(error) && error.code === 'VALIDATION_ERROR' ? m.recoveryRefused(organisation) : securityFailureOf(error, name)),
   });
-  const submit = (event?: FormEvent) => {
+  const submit = async (event?: FormEvent) => {
     event?.preventDefault();
-    if (save.isPending) return;
+    if (save.isPending || checking) return;
     const domain = email.slice(email.lastIndexOf('@') + 1);
+    setChecking(true);
+    const domains = email && email !== was.email.toLowerCase() ? await verifiedDomains().catch(() => []) : [];
+    setChecking(false);
     const problems = {
       email: email && !EMAIL.test(email) ? m.emailInvalid : email && domains.includes(domain) ? m.emailInside(organisation) : undefined,
       phone: phone && !PHONE.test(phone) ? m.phoneInvalid : undefined,
@@ -212,13 +242,13 @@ export function RecoveryPanel({ session, tenantId, memberId, name, onClose, isOp
           <FlowButton variant="quiet" onPress={onClose} isDisabled={save.isPending}>
             {m.cancel}
           </FlowButton>
-          <FlowButton variant="primary" onPress={() => submit()} isPending={save.isPending} pendingLabel={m.saving}>
+          <FlowButton variant="primary" onPress={() => void submit()} isPending={save.isPending || checking} pendingLabel={m.saving}>
             {m.save}
           </FlowButton>
         </>
       }
     >
-      <form className="user-recovery" onSubmit={submit} noValidate>
+      <form className="user-recovery" onSubmit={(event) => void submit(event)} noValidate>
         <FlowTextField label={m.recoveryEmail} help={m.recoveryEmailHelp(organisation)} type="email" autoComplete="off" value={form.email} onChange={set('email')} error={errors.email} inputRef={emailRef} isDisabled={save.isPending} isSensitive />
         <FlowTextField label={m.recoveryPhone} help={m.recoveryPhoneHelp(capital(name))} type="tel" autoComplete="off" value={form.phone} onChange={set('phone')} error={errors.phone} inputRef={phoneRef} isDisabled={save.isPending} isSensitive />
         {notice ? <FlowNotice tone="danger">{notice}</FlowNotice> : null}

@@ -84,6 +84,7 @@ const boards: { board: string; sizes?: BoardSize[]; open: (page: Page) => Promis
     open: person(people.kofi, '?tab=security', async (page) => {
       await securityLoaded(page);
       await page.getByRole('button', { name: 'Get backup codes' }).click();
+      await page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' }).getByRole('button', { name: 'Get new codes' }).click();
       await page.getByRole('dialog', { name: 'Backup codes for Kofi' }).getByRole('list', { name: 'Backup codes' }).waitFor();
     }),
   },

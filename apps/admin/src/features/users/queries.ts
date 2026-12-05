@@ -62,7 +62,7 @@ export const addressCheckQuery = ({ api }: Api, tenantId: string, addresses: rea
 
 /** A person's Security tab: password age, 2-step, recovery details and counts. Under the person's key, so refreshing the people refreshes it. */
 export const securityQuery = ({ api }: Api, tenantId: string, memberId: string) =>
-  queryOptions({ queryKey: ['users', tenantId, 'member', memberId, 'security'], queryFn: ({ signal }) => api.tenants.members.security(memberId, signal) });
+  queryOptions({ queryKey: ['users', tenantId, 'member', memberId, 'security'], queryFn: () => api.tenants.members.security(memberId) });
 
 /** How many keys or devices one page of the Security tab shows. */
 export const SECURITY_PAGE = 20;
@@ -71,7 +71,7 @@ const nextOf = (meta: PageMeta) => meta.nextPage ?? undefined;
 export const passkeysQuery = ({ api }: Api, tenantId: string, memberId: string) =>
   infiniteQueryOptions({
     queryKey: ['users', tenantId, 'member', memberId, 'passkeys'],
-    queryFn: ({ pageParam, signal }) => api.tenants.members.passkeys(memberId, { page: pageParam, limit: SECURITY_PAGE }, signal),
+    queryFn: ({ pageParam }) => api.tenants.members.passkeys(memberId, { page: pageParam, limit: SECURITY_PAGE }),
     initialPageParam: 1,
     getNextPageParam: (last) => nextOf(last.meta),
   });
@@ -79,7 +79,7 @@ export const passkeysQuery = ({ api }: Api, tenantId: string, memberId: string) 
 export const devicesQuery = ({ api }: Api, tenantId: string, memberId: string) =>
   infiniteQueryOptions({
     queryKey: ['users', tenantId, 'member', memberId, 'devices'],
-    queryFn: ({ pageParam, signal }) => api.tenants.members.devices(memberId, { page: pageParam, limit: SECURITY_PAGE }, signal),
+    queryFn: ({ pageParam }) => api.tenants.members.devices(memberId, { page: pageParam, limit: SECURITY_PAGE }),
     initialPageParam: 1,
     getNextPageParam: (last) => nextOf(last.meta),
   });

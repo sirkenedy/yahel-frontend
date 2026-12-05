@@ -97,6 +97,7 @@ const overlayScreens: Screen[] = [
   consolePage('person, backup codes', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
     await securityLoaded(page);
     await page.getByRole('button', { name: 'Get backup codes' }).click();
+    await page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' }).getByRole('button', { name: 'Get new codes' }).click();
     await page.getByRole('dialog', { name: 'Backup codes for Kofi' }).getByRole('list', { name: 'Backup codes' }).waitFor();
     await twoFrames(page);
   }),
@@ -104,6 +105,12 @@ const overlayScreens: Screen[] = [
     await securityLoaded(page);
     await page.getByRole('button', { name: 'Edit recovery details' }).click();
     await page.getByRole('dialog', { name: 'Recovery details for Kofi' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, confirm new backup codes', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
+    await securityLoaded(page);
+    await page.getByRole('button', { name: 'Get backup codes' }).click();
+    await page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('person, remove a key', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {

@@ -141,19 +141,25 @@ test.describe('Admin console: a person’s page', () => {
     await expect(page.getByRole('row', { name: /Kofi Mensah/ })).toContainText('Off');
   });
 
-  test('backup codes are shown once, copied together, and gone after Done', async ({ page, context, browserName }) => {
-    test.skip(browserName !== 'chromium', 'Only Chromium lets a test read the clipboard.');
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  test('backup codes are confirmed first, shown once, copied together, and gone after Done', async ({ page, context, browserName }) => {
+    // Only Chromium lets a test grant and read the clipboard; elsewhere the copy is checked by its label.
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const api = await openAdminConsole(page, `${kofi}?tab=security`);
     await securityLoaded(page);
 
     await page.getByRole('button', { name: 'Get backup codes' }).click();
+    const confirm = page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' });
+    await expect(confirm.getByText('The 8 codes Kofi has now stop working, and their personal email is told.')).toBeVisible();
+    expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/backup-codes`)).toHaveLength(0);
+    await confirm.getByRole('button', { name: 'Get new codes' }).click();
     const dialog = page.getByRole('dialog', { name: 'Backup codes for Kofi' });
     await expect(dialog.getByRole('list', { name: 'Backup codes' }).getByRole('listitem')).toHaveText(exampleBackupCodes);
     await expect(dialog.getByText('Getting new codes cancels these ones.')).toBeVisible();
     await dialog.getByRole('button', { name: 'Copy all' }).click();
-    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(exampleBackupCodes.join('\n'));
+    if (browserName === 'chromium') {
+      await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(exampleBackupCodes.join('\n'));
+    }
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByText(exampleBackupCodes[0]!)).toHaveCount(0);
@@ -185,7 +191,7 @@ test.describe('Admin console: a person’s page', () => {
     await panel.getByRole('textbox', { name: 'Recovery phone' }).fill('');
     await panel.getByRole('button', { name: 'Save' }).click();
     await expect(panel).toBeHidden();
-    await expect(page.getByText('Kofi’s recovery details were saved. Their recovery email is told.')).toBeVisible();
+    await expect(page.getByText('Kofi’s recovery details were saved. We’ve emailed their recovery address to say so.')).toBeVisible();
     const recovery = card(page, 'Recovery details');
     await expect(recovery.getByText('kofi.home@mail.example')).toBeVisible();
     await expect(recovery.getByText('Not added')).toBeVisible();
@@ -200,6 +206,18 @@ test.describe('Admin console: a person’s page', () => {
     const reason = 'You can’t do this to your own account here. Use your Yahel Account instead.';
     await expect(remove).toHaveAccessibleDescription(reason);
     await expect(page.getByRole('button', { name: 'Edit recovery details' })).toHaveAccessibleDescription(reason);
+  });
+
+  test('the owner’s keys, recovery details and backup codes stay off for another administrator, with the reason', async ({ page }) => {
+    const owner = { ...structuredClone(people.kofi), role: 'OWNER' as const };
+    const amaraAdmin = { ...structuredClone(people.amara), role: 'ADMIN' as const };
+    await openAdminConsole(page, `${kofi}?tab=security`, { members: [amaraAdmin, owner, ...Object.values(people).filter((one) => one !== people.amara && one !== people.kofi)] });
+    await securityLoaded(page);
+    const reason = 'The owner’s password and sign-ins can’t be changed here.';
+    for (const name of ['Remove YubiKey 5', 'Edit recovery details', 'Get backup codes']) {
+      await expect(page.getByRole('button', { name })).toBeDisabled();
+      await expect(page.getByRole('button', { name })).toHaveAccessibleDescription(reason);
+    }
   });
 
   test('a guest’s Security tab says the account is theirs to manage', async ({ page }) => {
