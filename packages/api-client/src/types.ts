@@ -247,6 +247,51 @@ export interface MemberSecurity {
   passwordChangedAt: string | null;
 }
 
+/** A person's recovery details, in full, as an administrator reads and sets them. Hand-written: the description types the nullable strings as objects. */
+export interface MemberRecovery {
+  email: string | null;
+  phone: string | null;
+  /** Whether the person has confirmed the phone by text. One an administrator sets starts unconfirmed. */
+  phoneVerified: boolean;
+}
+
+/** `GET …/members/{memberId}/security`: a person's Security tab, for accounts the workspace owns. */
+export type MemberSecurityOverview = Omit<Schemas['MemberSecurityResponseDto'], 'recovery'> & { recovery: MemberRecovery };
+
+/** One of a person's passkeys or security keys, as `GET …/members/{memberId}/passkeys` lists them (backend `MemberPasskeyResponseDto`, not referenced by the description). */
+export interface MemberPasskey {
+  /** The passkey's own id, which `DELETE …/passkeys/{passkeyId}` takes. */
+  _id: string;
+  deviceName: string | null;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+/** A device a person has signed in from, as `GET …/members/{memberId}/devices` lists them (backend `MemberDeviceResponseDto`, not referenced by the description). */
+export interface MemberDevice {
+  _id: string;
+  name: string | null;
+  os: string | null;
+  lastSeenAt: string | null;
+  location: { city: string | null; country: string | null } | null;
+  /** Whether the device still holds a live session. */
+  signedIn: boolean;
+}
+
+/**
+ * The body of `PATCH …/members/{memberId}/recovery`. A key left out is unchanged; `null` removes it; at least one is sent.
+ * Hand-written: the description types the nullable strings as objects.
+ */
+export interface UpdateMemberRecoveryBody {
+  email?: string | null;
+  /** An international number, or a national one read against `phoneCountryCode` (else the workspace's country). Stored unconfirmed. */
+  phone?: string | null;
+  phoneCountryCode?: string;
+}
+
+/** `POST …/members/{memberId}/backup-codes`: shown once; they replace every earlier code. */
+export type BackupCodes = Schemas['MemberBackupCodesResponseDto'];
+
 /**
  * One membership of a workspace, as `GET /admin/members` lists it and `PATCH …/members/{memberId}` answers
  * (backend `shapeMembers`): the membership with the person, their unit, live 2-step state and profile.
