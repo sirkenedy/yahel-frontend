@@ -27,6 +27,16 @@ export interface AdminConsoleOptions {
   seatLimit?: number;
   /** Each person's Security tab, by member id. Kofi's as the boards draw it, and the member record's for everyone else, by default. */
   security?: Record<string, SecurityState>;
+
+  // Each module's options, in its own section, so parallel changes don't touch the same lines.
+  // --- groups ---
+  // --- end groups ---
+  // --- target-audiences ---
+  // --- end target-audiences ---
+  // --- units ---
+  // --- end units ---
+  // --- members unit move ---
+  // --- end members unit move ---
 }
 
 /** The backup codes the mock's `POST …/backup-codes` hands out: examples in the backend's shape, never real secrets. */
@@ -182,6 +192,17 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     if (path === '/v1/admin/domains') return ok(route, domainList);
     if (path === '/v1/admin/organizational-units') return ok(route, unitList);
     if (path === '/v1/admin/groups') return ok(route, groups, { page: 1, limit: MAX_LIMIT, total: groups.length, totalPages: 1, nextPage: null, previousPage: null });
+
+    // Each module's reads, in its own section.
+    // --- groups ---
+    // --- end groups ---
+    // --- target-audiences ---
+    // --- end target-audiences ---
+    // --- units ---
+    // --- end units ---
+    // --- members unit move ---
+    // --- end members unit move ---
+
     if (path === '/v1/admin/members') {
       if (Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT) > MAX_LIMIT) return fail(route, 422, 'VALIDATION_ERROR');
       const { items, meta } = listMembers(members, unitList, url.searchParams);
@@ -256,6 +277,16 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
       });
       return ok(route, { items }, {}, 201);
     }
+
+    // Each module's writes, in its own section.
+    // --- groups ---
+    // --- end groups ---
+    // --- target-audiences ---
+    // --- end target-audiences ---
+    // --- units ---
+    // --- end units ---
+    // --- members unit move ---
+    // --- end members unit move ---
 
     const match = /^\/v1\/admin\/members\/([^/]+)(\/.*)?$/.exec(path);
     const member = match && members.find((known) => known._id === match[1] && known.status !== 'removed');

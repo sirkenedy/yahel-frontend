@@ -12,8 +12,8 @@ import type { Person } from './people';
 import { groupsQuery } from './queries';
 import { failureOf, useRefreshUsers } from './user-actions';
 import type { useMemberChange } from './user-actions';
-import { ORGANISATION_UNIT, treeOf, unitOf } from './units';
-import type { Unit } from './units';
+import { ORGANISATION_UNIT, treeOf, unitOf } from '../../shared/units';
+import type { Unit } from '../../shared/units';
 
 type Run = ReturnType<typeof useMemberChange>;
 

@@ -64,6 +64,10 @@ export type { ConsoleTab, ConsoleTabsProps } from './components/console/console-
 export type { ConsolePanelProps } from './components/console/console-panel';
 export { BulkBar, BulkButton, ConsoleMenu, FilterChip, FlowSwitch, QuickAction, SearchField, SelectBox, UnitTree } from './components/console/console-controls';
 export type { BulkBarProps, BulkButtonProps, ConsoleMenuItem, ConsoleMenuProps, FilterChipProps, FlowSwitchProps, QuickActionProps, SearchFieldProps, SelectBoxProps, UnitTreeProps, UnitTreeUnit } from './components/console/console-controls';
+export { MovePeopleDialog } from './components/console/move-people-dialog';
+export type { MovePeopleDialogPerson, MovePeopleDialogPoint, MovePeopleDialogProps } from './components/console/move-people-dialog';
+export { PeoplePicker } from './components/console/people-picker';
+export type { PeoplePickerOption, PeoplePickerProps } from './components/console/people-picker';
 export { SetupRail, SetupStepList } from './components/console/setup';
 export type { SetupRailProps, SetupStepListProps, SetupStepState } from './components/console/setup';
 export { RouterProvider as LinkRouter } from 'react-aria-components';

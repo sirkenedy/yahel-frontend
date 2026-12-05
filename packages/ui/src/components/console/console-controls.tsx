@@ -249,13 +249,13 @@ export interface ConsoleMenuItem {
 }
 
 export interface ConsoleMenuProps {
-  /** The button's text. */
+  /** The button's text; for `row`, its accessible name: "Actions for Support". */
   label: string;
   icon?: FlowIconName;
   items: readonly ConsoleMenuItem[];
   onAction: (id: string) => void;
-  /** `bulk`: a button in the selection bar. `quiet`: an outlined page action. */
-  look?: 'quiet' | 'bulk';
+  /** `bulk`: a button in the selection bar. `quiet`: an outlined page action. `row`: a table row's round ⋯ button, named by `label`. */
+  look?: 'quiet' | 'bulk' | 'row';
   isDisabled?: boolean;
   /** A small heading over the choices: "Move to". */
   heading?: string;
@@ -270,15 +270,21 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
   const [open, setOpen] = useState(false);
   return (
     <MenuTrigger isOpen={open} onOpenChange={setOpen}>
-      <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled}>
-        {icon ? <FlowIcon name={icon} /> : null}
-        {label}
-        {look === 'bulk' ? null : (
-          <span className="ws-console-menu__chevron">
-            <FlowIcon name="chevron-down" />
-          </span>
-        )}
-      </Button>
+      {look === 'row' ? (
+        <Button className="ws-console-iconbutton ws-console-rowmenu" aria-label={label} isDisabled={isDisabled}>
+          <FlowIcon name={icon ?? 'more'} />
+        </Button>
+      ) : (
+        <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled}>
+          {icon ? <FlowIcon name={icon} /> : null}
+          {label}
+          {look === 'bulk' ? null : (
+            <span className="ws-console-menu__chevron">
+              <FlowIcon name="chevron-down" />
+            </span>
+          )}
+        </Button>
+      )}
       {open && sheet ? <div className="ws-console-menu-scrim" aria-hidden="true" /> : null}
       <Popover className="ws-console-menu" placement="bottom end" data-wide={wide || undefined} data-sheet={sheet || undefined}>
         {heading ? (
