@@ -128,11 +128,81 @@ const overlayScreens: Screen[] = [
 
 // Each module's screens, in its own section, so parallel changes don't touch the same lines.
 // --- groups ---
+const support = `/groups/${groups[3]!._id}`;
+const finance = `/groups/${groups[4]!._id}`;
+const design = `/groups/${groups[2]!._id}`;
+/** The group page's head has loaded once its quick actions show. */
+const groupLoaded = (then?: (page: Page) => Promise<void>) => async (page: Page) => {
+  await page.getByRole('toolbar', { name: 'Quick actions' }).waitFor();
+  if (then) await then(page);
+};
+const openGroupDialog = (button: string, dialog: string | RegExp) =>
+  groupLoaded(async (page) => {
+    await page.getByRole('button', { name: button, exact: true }).first().click();
+    await page.getByRole(/^Delete|^Make/.test(button) || button === 'Remove' ? 'alertdialog' : 'dialog', { name: dialog }).waitFor();
+    await twoFrames(page);
+  });
+const fillDetails = async (page: Page) => {
+  await page.getByRole('textbox', { name: 'Group name' }).fill('Field marketers');
+  await page.getByRole('textbox', { name: 'Group address' }).fill('field-marketers');
+  await page.getByRole('button', { name: 'Next: access' }).click();
+  await page.getByRole('radiogroup', { name: 'Access type' }).waitFor();
+};
 const groupsScreens: Screen[] = [
-  consolePage('groups', '/groups', 'Groups'),
-  consolePage('create group', '/groups/create', 'Create group'),
+  consolePage('groups', '/groups', 'Groups', {}, async (page) => {
+    await page.getByRole('table', { name: 'Groups' }).getByText('Support', { exact: true }).waitFor();
+  }),
+  consolePage('groups, security', '/groups?filter=security', 'Groups'),
+  consolePage('groups, no match', '/groups?q=zz', 'Groups', {}, async (page) => {
+    await page.getByText('No groups match “zz”').waitFor();
+  }),
+  consolePage('groups, row actions', '/groups', 'Groups', {}, async (page) => {
+    await page.getByRole('button', { name: 'Actions for Support' }).click();
+    await page.getByRole('menuitem', { name: 'Delete group' }).waitFor();
+  }),
+  consolePage('create group', '/groups/create', 'Create a group'),
+  consolePage('create group, problems', '/groups/create', 'Create a group', {}, async (page) => {
+    await page.getByRole('textbox', { name: 'Group address' }).fill('support');
+    await page.getByRole('button', { name: 'Next: access' }).click();
+    await page.getByText('Give the group a name.').waitFor();
+  }),
+  consolePage('create group, access', '/groups/create', 'Create a group', {}, fillDetails),
+  consolePage('create group, ready', '/groups/create', 'Create a group', {}, async (page) => {
+    await fillDetails(page);
+    await page.getByRole('button', { name: 'Create group' }).click();
+    await page.getByRole('heading', { level: 1, name: 'Field marketers is ready' }).waitFor();
+  }),
+  consolePage('group', support, 'Support', {}, groupLoaded()),
+  consolePage('group, security', finance, 'Finance', {}, groupLoaded()),
+  consolePage('group, members', `${support}?tab=members`, 'Support', {}, groupLoaded(async (page) => {
+    await page.getByRole('list', { name: 'Members' }).waitFor();
+  })),
+  consolePage('group, access', `${support}?tab=access`, 'Support', {}, groupLoaded()),
+  consolePage('group, editing access', `${support}?tab=access&edit=true`, 'Support', {}, groupLoaded(async (page) => {
+    await page.getByRole('radiogroup', { name: 'Access type' }).waitFor();
+  })),
+  consolePage('group, rename', support, 'Support', {}, openGroupDialog('Rename group', 'Rename group')),
+  consolePage('group, add members', `${support}?dialog=add`, 'Support', {}, groupLoaded(async (page) => {
+    await page.getByRole('dialog', { name: 'Add members to Support' }).waitFor();
+    await twoFrames(page);
+  })),
+  consolePage('group, upload a list', `${support}?dialog=upload`, 'Support', {}, groupLoaded(async (page) => {
+    await page.getByRole('dialog', { name: 'Upload a list of members' }).waitFor();
+    await twoFrames(page);
+  })),
+  consolePage('group, email delivery', `${support}?tab=members`, 'Support', {}, groupLoaded(async (page) => {
+    await page.getByRole('button', { name: 'Email delivery for Amara Okafor' }).click();
+    await page.getByRole('dialog', { name: 'Email delivery for Amara' }).waitFor();
+    await twoFrames(page);
+  })),
+  consolePage('group, make security', design, 'Design', {}, openGroupDialog('Make it a security group', 'Make Design a security group?')),
+  consolePage('group, security blocked', support, 'Support', {}, openGroupDialog('Make it a security group', 'Make Support a security group?')),
+  consolePage('group, delete', support, 'Support', {}, openGroupDialog('Delete group', 'Delete Support?')),
   consolePage('inspect groups', '/groups/inspect', 'Inspect groups'),
-  consolePage('group', `/groups/${groups[2]!._id}`, 'Group'),
+  consolePage('inspect groups, results', `/groups/inspect?group=${groups[3]!._id}`, 'Inspect groups', {}, async (page) => {
+    await page.getByRole('button', { name: 'List members' }).click();
+    await page.getByText('4 people in Support').waitFor();
+  }),
 ];
 // --- end groups ---
 // --- target-audiences ---
