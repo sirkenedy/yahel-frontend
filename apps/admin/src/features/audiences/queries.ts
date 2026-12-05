@@ -9,7 +9,8 @@ const PAGE = 100;
 /** How many people, and how many groups, the add-members picker shows for what is typed. */
 export const PICKER_PAGE = 8;
 
-async function everyPage<T>(load: (page: number) => Promise<Page<T>>) {
+/** Every item of a paged list, following `meta.nextPage` until there is none. */
+export async function everyPage<T>(load: (page: number) => Promise<Page<T>>) {
   const items: T[] = [];
   for (let page: number | null = 1; page; ) {
     const answer: Page<T> = await load(page);

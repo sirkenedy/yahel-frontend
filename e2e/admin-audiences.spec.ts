@@ -130,6 +130,9 @@ test.describe('Admin console: Target audiences', () => {
     const bar = page.getByRole('toolbar', { name: 'Selected members' });
     await expect(bar).toContainText('2 members selected');
     await bar.getByRole('button', { name: 'Remove from audience' }).click();
+    const confirm = page.getByRole('alertdialog', { name: 'Remove 2 members from Team managers?' });
+    await expect(confirm).toContainText('lose access to anything shared with Team managers');
+    await confirm.getByRole('button', { name: 'Remove', exact: true }).click();
 
     await expect(page.getByText('2 members removed from Team managers.')).toBeVisible();
     await expect(memberRow(page, 'Kofi Mensah')).toHaveCount(0);
@@ -199,7 +202,7 @@ test.describe('Admin console: Target audiences', () => {
     await expect(chat).toBeChecked();
     expect(api.calls.find((call) => call.method === 'PUT')).toMatchObject({ path: `/v1/admin/target-audiences/${audiences.managers._id}/apps/chat`, body: { on: true } });
     await page.getByRole('link', { name: 'Target audiences' }).first().click();
-    await expect(row(page, 'Team managers')).toContainText('Drive and Docs and Chat');
+    await expect(row(page, 'Team managers')).toContainText('Drive and Docs, Chat');
   });
 
   test('won’t delete an audience still in use, and deletes it once it is turned off', async ({ page }) => {
@@ -254,5 +257,37 @@ test.describe('Admin console: Target audiences', () => {
     await expect(page.getByRole('region', { name: 'Managed by Yahel' })).toBeVisible();
     await expect(actions(page)).toHaveCount(0);
     await expect(page.getByRole('table', { name: 'Members' })).toHaveCount(0);
+  });
+
+  test('says when the list or a page can’t load, and when an audience no longer exists', async ({ page }) => {
+    const listing = /\/api\/v1\/admin\/target-audiences\?/;
+    await openAdminConsole(page, '/');
+    await page.route(listing, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'INTERNAL_ERROR', message: 'down' }, meta: { requestId: 'refused' } }) }));
+    await page.goto(page.url().replace(/\/?$/, '/audiences'));
+    await expect(page.getByText('Target audiences didn’t load. Check your connection, then try again.')).toBeVisible();
+    await page.unroute(listing);
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(row(page, 'Team managers')).toBeVisible();
+
+    await page.goto(page.url().replace(/\/audiences.*$/, '/audiences/64f000000000000000000aff'));
+    await expect(page.getByRole('heading', { level: 1, name: 'This target audience no longer exists' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to Target audiences' })).toBeVisible();
+  });
+
+  test('shows an audience with no members and used nowhere, as just created', async ({ page }) => {
+    await openAdminConsole(page, `/audiences/${juniorId}`, withJunior);
+    await expect(page.getByRole('region', { name: 'No members yet' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Not used in any Yahel app yet' })).toBeVisible();
+    await expect(page.getByText(`Add people in ${northwind.name}, or whole groups. Guests can’t be in a target audience.`)).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Members' })).toHaveCount(0);
+  });
+
+  test('says why an app couldn’t be turned on, and leaves its switch as it was', async ({ page }) => {
+    await openAdminConsole(page, managersPage);
+    await refuse(page, `/v1/admin/target-audiences/${audiences.managers._id}/apps/chat`, 403, 'MFA_REQUIRED');
+    const chat = page.getByRole('switch', { name: 'Suggest in Chat' });
+    await chat.click();
+    await expect(page.getByText('This needs 2-step verification on your own account.', { exact: false })).toBeVisible();
+    await expect(chat).not.toBeChecked();
   });
 });

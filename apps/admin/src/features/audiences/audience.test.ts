@@ -13,7 +13,7 @@ describe('audiences', () => {
 
   it('names the apps an audience is used in, in the pages’ order', () => {
     expect(appsOf(audience({ usedIn: ['chat', 'drive'] }))).toEqual(['drive', 'chat']);
-    expect(m.usedIn(appsOf(audience({ usedIn: ['chat', 'drive'] })))).toBe('Drive and Docs and Chat');
+    expect(m.usedIn(appsOf(audience({ usedIn: ['chat', 'drive'] })))).toBe('Drive and Docs, Chat');
     expect(m.usedIn([])).toBe('Not used yet');
   });
 });

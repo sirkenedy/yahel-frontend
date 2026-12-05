@@ -4,7 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { isApiError } from '@yahel/api-client';
 import type { AudienceMember, TargetAudience, TargetAudienceApp } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
-import { AccountFace, BulkBar, BulkButton, ConsoleBanner, ConsolePage, ConsolePlaceholder, FlowButton, FlowChip, FlowIcon, FlowChips, FlowLink, FlowNotice, FlowSwitch, SearchField, SelectBox, StatusTag } from '@yahel/ui';
+import { AccountFace, BulkBar, BulkButton, ConsoleBanner, ConsoleDialog, ConsolePage, ConsolePlaceholder, FlowButton, FlowChip, FlowIcon, FlowChips, FlowLink, FlowNotice, FlowSwitch, SearchField, SelectBox, StatusTag } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
@@ -41,6 +41,8 @@ const focusApps = (section: HTMLElement | null) => {
   section?.scrollIntoView({ block: 'start' });
   section?.focus({ preventScroll: true });
 };
+/** The most addresses the backend removes in one request (`RemoveMembersDto`). */
+const REMOVE_LIMIT = 50;
 const keyOf = (member: AudienceMember) => `${member.kind}:${member._id}`;
 const ofKind = (members: readonly AudienceMember[], kind: Kind) => (kind === 'all' ? members : members.filter((member) => member.kind === (kind === 'people' ? 'user' : 'group')));
 const matching = (members: readonly AudienceMember[], search: string) => {
@@ -250,14 +252,26 @@ function Members({ session, tenantId, organisation, slot, audience, members, onA
   const chosen = all.filter((member) => picked.has(keyOf(member)));
   const shownPicked = shown.filter((member) => picked.has(keyOf(member))).length;
   const remove = useMutation({
-    mutationFn: () => session.admin.tenants.audiences.members.remove(audience._id, chosen.map((member) => member.email)),
-    onSuccess: async (result) => {
-      setPicked(new Set());
-      await refresh();
-      notify(p.removed(result.removed.length, audience.name));
+    // The backend takes up to 50 addresses a request, so a larger selection goes in batches, one after another.
+    mutationFn: async () => {
+      const emails = chosen.map((member) => member.email);
+      let removed = 0;
+      for (let start = 0; start < emails.length; start += REMOVE_LIMIT) removed += (await session.admin.tenants.audiences.members.remove(audience._id, emails.slice(start, start + REMOVE_LIMIT))).removed.length;
+      return removed;
     },
-    onError: (error) => notify(failureOf(error, organisation), 'danger'),
+    onSuccess: async (removed) => {
+      setPicked(new Set());
+      setConfirming(false);
+      await refresh();
+      notify(p.removed(removed, audience.name));
+    },
+    onError: async (error) => {
+      setConfirming(false);
+      await refresh();
+      notify(failureOf(error, organisation), 'danger');
+    },
   });
+  const [confirming, setConfirming] = useState(false);
   const pick = (member: AudienceMember, on: boolean) =>
     setPicked((before) => {
       const next = new Set(before);
@@ -312,8 +326,8 @@ function Members({ session, tenantId, organisation, slot, audience, members, onA
           <div className="aud-mlist">
             {chosen.length ? (
               <BulkBar label={p.selection} count={p.selected(chosen.length)} clearLabel={p.clear} onClear={() => setPicked(new Set())}>
-                <BulkButton icon="trash" tone="danger" onPress={() => remove.mutate()} isDisabled={remove.isPending}>
-                  {remove.isPending ? p.removing : p.removeSelected}
+                <BulkButton icon="trash" tone="danger" onPress={() => setConfirming(true)} isDisabled={remove.isPending}>
+                  {p.removeSelected}
                 </BulkButton>
               </BulkBar>
             ) : null}
@@ -363,6 +377,28 @@ function Members({ session, tenantId, organisation, slot, audience, members, onA
           </div>
         </>
       )}
+      {confirming ? (
+        <ConsoleDialog
+          isOpen
+          onOpenChange={(open) => (open || remove.isPending ? undefined : setConfirming(false))}
+          icon="trash"
+          tone="danger"
+          title={p.removeTitle(chosen.length, audience.name)}
+          closeLabel={m.close}
+          actions={
+            <>
+              <FlowButton variant="quiet" onPress={() => setConfirming(false)} isDisabled={remove.isPending}>
+                {m.cancel}
+              </FlowButton>
+              <FlowButton variant="danger" onPress={() => remove.mutate()} isPending={remove.isPending} pendingLabel={p.removing}>
+                {p.removeConfirm}
+              </FlowButton>
+            </>
+          }
+        >
+          <p>{p.removeBody(audience.name)}</p>
+        </ConsoleDialog>
+      ) : null}
     </section>
   );
 }
