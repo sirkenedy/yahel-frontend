@@ -15,7 +15,7 @@ import { UserActivity } from './user-activity';
 import { AliasesPanel, EditPanel, GroupsPanel, RolePanel, UnitPanel } from './user-panels';
 import { UserSecurity } from './user-security';
 import { PersonFace, PersonStatus } from './users-page';
-import { unitOf, unitsOrRoot } from './units';
+import { unitOf, unitsOrRoot } from '../../shared/units';
 
 export interface UserPageProps {
   session: Session;

@@ -15,7 +15,7 @@ import type { Person, StatusFilter } from './people';
 import { everyoneMatching, peopleCountQuery, peopleQuery, unitsQuery } from './queries';
 import { UnitsPanel } from './units-panel';
 import type { UnitPick } from './units-panel';
-import { countedTree, movableUnits, ORGANISATION_UNIT, rootOf, unitFilterOf, unitOf, unitsOrRoot } from './units';
+import { countedTree, movableUnits, ORGANISATION_UNIT, rootOf, unitFilterOf, unitOf, unitsOrRoot } from '../../shared/units';
 import { useDebouncedValue } from './use-debounced-value';
 
 export interface UsersSearch {

@@ -11,7 +11,7 @@ import { BATCH_MAX, addressesToCheck, checkedProblem, failureOf, filled, problem
 import type { NewPerson, PersonField, RowProblem } from './add-people';
 import { addMessages, userMessages } from './messages';
 import { domainsQuery, unitsQuery } from './queries';
-import { ORGANISATION_UNIT, rootOf, unitsOrRoot } from './units';
+import { ORGANISATION_UNIT, rootOf, unitsOrRoot } from '../../shared/units';
 import { useAddressCheck } from './use-address-check';
 
 const m = { ...addMessages, usersBack: userMessages.usersBack };

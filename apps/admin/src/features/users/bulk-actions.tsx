@@ -8,8 +8,8 @@ import { notify } from '../../toast';
 import { bulkMessages as m } from './messages';
 import { nameOf } from './people';
 import type { Person } from './people';
-import { depthOf } from './units';
-import type { Unit } from './units';
+import { depthOf } from '../../shared/units';
+import type { Unit } from '../../shared/units';
 
 type Change = { kind: 'move'; unit: Unit } | { kind: 'suspend' } | { kind: 'delete' };
 

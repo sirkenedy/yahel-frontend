@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { member, units } from './test-session';
+import { member, units } from '../features/users/test-session';
 import { unitFilterOf, unitOf, unitsOrRoot } from './units';
 
 describe('units', () => {

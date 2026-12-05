@@ -6,7 +6,7 @@ import { notify } from '../../toast';
 import { actionMessages as m } from './messages';
 import type { Person } from './people';
 import { memberQuery } from './queries';
-import type { Unit } from './units';
+import type { Unit } from '../../shared/units';
 
 /** Why an administrator may not reset `person`'s password, sign them out or change their address, or `null` when they may. */
 export function guardOf(person: Person) {
