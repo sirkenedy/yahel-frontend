@@ -294,6 +294,58 @@ export const boardSeats: Record<string, GroupSeat[]> = {
 };
 // --- end groups ---
 // --- target-audiences ---
+type Audience = Schemas['TargetAudienceResponseDto'];
+const audience = (id: string, name: string, description: string, fields: Partial<Audience> = {}): Audience => ({
+  _id: id,
+  tenantId: northwind.tenantId,
+  name,
+  description,
+  isDefault: false,
+  memberCount: 0,
+  usedIn: [],
+  createdBy: amara.globalId,
+  createdAt: daysAgo(2),
+  updatedAt: daysAgo(2),
+  ...fields,
+});
+
+/** The audiences the boards draw: the default one, which Yahel makes, and Team managers, used in Drive and Docs. */
+export const audiences = {
+  everyone: audience('64f000000000000000000a01', northwind.name, 'Default audience with everyone in your organisation. Updated automatically.', { isDefault: true, createdBy: '' }),
+  managers: audience('64f000000000000000000a02', 'Team managers', 'People who lead a team or a project', { usedIn: ['drive'] }),
+} as const;
+
+/** A member of an audience, by kind and id: a person's identity id, or a group's id. */
+export interface AudienceMemberRef {
+  kind: 'user' | 'group';
+  id: string;
+}
+
+/** Who is in each audience: Team managers holds Kofi, Ngozi and the Design group, as the boards draw it. */
+export const audienceMembers: Record<string, AudienceMemberRef[]> = {
+  [audiences.managers._id]: [
+    { kind: 'user', id: people.kofi.globalIdentityId },
+    { kind: 'user', id: people.ngozi.globalIdentityId },
+    { kind: 'group', id: groups[2]!._id },
+  ],
+};
+
+export interface AudienceState {
+  audiences: Audience[];
+  members: Map<string, AudienceMemberRef[]>;
+  made: number;
+}
+const audienceStates = new WeakMap<object, AudienceState>();
+
+/** The mock's audiences for one page, copied the first time they're asked for, so what a test changes stays in that test. */
+export function audienceStateOf(page: object, start: { audiences?: Audience[]; audienceMembers?: Record<string, AudienceMemberRef[]> }) {
+  let state = audienceStates.get(page);
+  if (!state) {
+    state = { audiences: structuredClone(start.audiences ?? Object.values(audiences)), members: new Map(Object.entries(structuredClone(start.audienceMembers ?? audienceMembers))), made: 0 };
+    audienceStates.set(page, state);
+  }
+  return state;
+}
 // --- end target-audiences ---
 // --- units ---
 /** The units as the Organisational units boards describe them (the prototype's `ouSeed`). */
