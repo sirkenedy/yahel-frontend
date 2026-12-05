@@ -1,0 +1,1371 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T04:12:02Z"
+ },
+ "title": "Yahel Admin console: Buildings and resources",
+ "launch": {
+  "view": "canvas",
+  "page": "prototype"
+ },
+ "pages": [
+  {
+   "id": "prototype",
+   "name": "0 Clickable prototype"
+  },
+  {
+   "id": "web",
+   "name": "1 Resources \u00b7 web"
+  },
+  {
+   "id": "tablet",
+   "name": "2 Resources \u00b7 tablet"
+  },
+  {
+   "id": "phone",
+   "name": "3 Resources \u00b7 phone"
+  }
+ ],
+ "boards": {
+  "flow/ResourcesPrototype.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Buildings and resources / Prototype \u00b7 light"
+  },
+  "flow/ResourcesPrototypeDark.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Buildings and resources / Prototype \u00b7 dark"
+  },
+  "flow/Console.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Whole console / Prototype, from setup \u00b7 light"
+  },
+  "console/ResourcesWeb.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 917,
+   "page": "web",
+   "title": "Buildings and resources / 01 Rooms and equipment / Web, light"
+  },
+  "console/ResourcesEmptyWeb.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 02 First visit, no buildings yet / Web, light"
+  },
+  "console/ResourcesFilteredWeb.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 03 Filtered by building and floor / Web, light"
+  },
+  "console/ResourcesActionsWeb.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 917,
+   "page": "web",
+   "title": "Buildings and resources / 04 Row actions / Web, light"
+  },
+  "console/ResourcesBulkWeb.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 917,
+   "page": "web",
+   "title": "Buildings and resources / 05 Upload a list / Web, light"
+  },
+  "console/ResourcesBulkCheckedWeb.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 917,
+   "page": "web",
+   "title": "Buildings and resources / 06 Upload a list, file checked / Web, light"
+  },
+  "console/ResourcesWebDark.dc.html": {
+   "x": 0,
+   "y": 1037,
+   "w": 1440,
+   "h": 917,
+   "page": "web",
+   "title": "Buildings and resources / 01 Rooms and equipment / Web, dark"
+  },
+  "console/ResourcesEmptyWebDark.dc.html": {
+   "x": 1520,
+   "y": 1037,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 02 First visit, no buildings yet / Web, dark"
+  },
+  "console/ResourcesFilteredWebDark.dc.html": {
+   "x": 3040,
+   "y": 1037,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 03 Filtered by building and floor / Web, dark"
+  },
+  "console/ResourcesActionsWebDark.dc.html": {
+   "x": 4560,
+   "y": 1037,
+   "w": 1440,
+   "h": 917,
+   "page": "web",
+   "title": "Buildings and resources / 04 Row actions / Web, dark"
+  },
+  "console/ResourcesBulkWebDark.dc.html": {
+   "x": 6080,
+   "y": 1037,
+   "w": 1440,
+   "h": 917,
+   "page": "web",
+   "title": "Buildings and resources / 05 Upload a list / Web, dark"
+  },
+  "console/ResourcesBulkCheckedWebDark.dc.html": {
+   "x": 7600,
+   "y": 1037,
+   "w": 1440,
+   "h": 917,
+   "page": "web",
+   "title": "Buildings and resources / 06 Upload a list, file checked / Web, dark"
+  },
+  "console/ResourceCreateWeb.dc.html": {
+   "x": 0,
+   "y": 2514,
+   "w": 1440,
+   "h": 1636,
+   "page": "web",
+   "title": "Buildings and resources / 07 Add a resource / Web, light"
+  },
+  "console/ResourceCreateFilledWeb.dc.html": {
+   "x": 1520,
+   "y": 2514,
+   "w": 1440,
+   "h": 1636,
+   "page": "web",
+   "title": "Buildings and resources / 08 Add a resource, filled in / Web, light"
+  },
+  "console/ResourceCreateErrorsWeb.dc.html": {
+   "x": 3040,
+   "y": 2514,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 09 Add a resource, problems to fix / Web, light"
+  },
+  "console/ResourcePageWeb.dc.html": {
+   "x": 4560,
+   "y": 2514,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 10 Resource page / Web, light"
+  },
+  "console/ResourceEditWeb.dc.html": {
+   "x": 6080,
+   "y": 2514,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 11 Edit details / Web, light"
+  },
+  "console/ResourceOutsideWeb.dc.html": {
+   "x": 7600,
+   "y": 2514,
+   "w": 1440,
+   "h": 1764,
+   "page": "web",
+   "title": "Buildings and resources / 12 Outside bookers, selected / Web, light"
+  },
+  "console/ResourceOutsideAddWeb.dc.html": {
+   "x": 9120,
+   "y": 2514,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 13 Add people or domains / Web, light"
+  },
+  "console/ResourceDeleteWeb.dc.html": {
+   "x": 10640,
+   "y": 2514,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 14 Delete a resource / Web, light"
+  },
+  "console/ResourceCreateWebDark.dc.html": {
+   "x": 0,
+   "y": 4398,
+   "w": 1440,
+   "h": 1636,
+   "page": "web",
+   "title": "Buildings and resources / 07 Add a resource / Web, dark"
+  },
+  "console/ResourceCreateFilledWebDark.dc.html": {
+   "x": 1520,
+   "y": 4398,
+   "w": 1440,
+   "h": 1636,
+   "page": "web",
+   "title": "Buildings and resources / 08 Add a resource, filled in / Web, dark"
+  },
+  "console/ResourceCreateErrorsWebDark.dc.html": {
+   "x": 3040,
+   "y": 4398,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 09 Add a resource, problems to fix / Web, dark"
+  },
+  "console/ResourcePageWebDark.dc.html": {
+   "x": 4560,
+   "y": 4398,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 10 Resource page / Web, dark"
+  },
+  "console/ResourceEditWebDark.dc.html": {
+   "x": 6080,
+   "y": 4398,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 11 Edit details / Web, dark"
+  },
+  "console/ResourceOutsideWebDark.dc.html": {
+   "x": 7600,
+   "y": 4398,
+   "w": 1440,
+   "h": 1764,
+   "page": "web",
+   "title": "Buildings and resources / 12 Outside bookers, selected / Web, dark"
+  },
+  "console/ResourceOutsideAddWebDark.dc.html": {
+   "x": 9120,
+   "y": 4398,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 13 Add people or domains / Web, dark"
+  },
+  "console/ResourceDeleteWebDark.dc.html": {
+   "x": 10640,
+   "y": 4398,
+   "w": 1440,
+   "h": 1707,
+   "page": "web",
+   "title": "Buildings and resources / 14 Delete a resource / Web, dark"
+  },
+  "console/BuildingsWeb.dc.html": {
+   "x": 0,
+   "y": 6722,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 15 Buildings / Web, light"
+  },
+  "console/BuildingAddWeb.dc.html": {
+   "x": 1520,
+   "y": 6722,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 16 Add a building / Web, light"
+  },
+  "console/BuildingBlockedWeb.dc.html": {
+   "x": 3040,
+   "y": 6722,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 17 Can\u2019t delete a building yet / Web, light"
+  },
+  "console/FeaturesWeb.dc.html": {
+   "x": 4560,
+   "y": 6722,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 18 Features / Web, light"
+  },
+  "console/FeatureAddWeb.dc.html": {
+   "x": 6080,
+   "y": 6722,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 19 Add a feature / Web, light"
+  },
+  "console/FeatureDeleteWeb.dc.html": {
+   "x": 7600,
+   "y": 6722,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 20 Delete a feature / Web, light"
+  },
+  "console/BuildingsWebDark.dc.html": {
+   "x": 0,
+   "y": 7742,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 15 Buildings / Web, dark"
+  },
+  "console/BuildingAddWebDark.dc.html": {
+   "x": 1520,
+   "y": 7742,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 16 Add a building / Web, dark"
+  },
+  "console/BuildingBlockedWebDark.dc.html": {
+   "x": 3040,
+   "y": 7742,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 17 Can\u2019t delete a building yet / Web, dark"
+  },
+  "console/FeaturesWebDark.dc.html": {
+   "x": 4560,
+   "y": 7742,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 18 Features / Web, dark"
+  },
+  "console/FeatureAddWebDark.dc.html": {
+   "x": 6080,
+   "y": 7742,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 19 Add a feature / Web, dark"
+  },
+  "console/FeatureDeleteWebDark.dc.html": {
+   "x": 7600,
+   "y": 7742,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Buildings and resources / 20 Delete a feature / Web, dark"
+  },
+  "console/RoomInsightsWeb.dc.html": {
+   "x": 0,
+   "y": 9202,
+   "w": 1440,
+   "h": 1288,
+   "page": "web",
+   "title": "Buildings and resources / 21 Room insights / Web, light"
+  },
+  "console/RoomSettingsWeb.dc.html": {
+   "x": 1520,
+   "y": 9202,
+   "w": 1440,
+   "h": 1410,
+   "page": "web",
+   "title": "Buildings and resources / 22 Room settings / Web, light"
+  },
+  "console/RoomInsightsWebDark.dc.html": {
+   "x": 0,
+   "y": 10732,
+   "w": 1440,
+   "h": 1288,
+   "page": "web",
+   "title": "Buildings and resources / 21 Room insights / Web, dark"
+  },
+  "console/RoomSettingsWebDark.dc.html": {
+   "x": 1520,
+   "y": 10732,
+   "w": 1440,
+   "h": 1410,
+   "page": "web",
+   "title": "Buildings and resources / 22 Room settings / Web, dark"
+  },
+  "console/ResourcesTablet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 01 Rooms and equipment / Tablet, light"
+  },
+  "console/ResourcesEmptyTablet.dc.html": {
+   "x": 1736,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 02 First visit, no buildings yet / Tablet, light"
+  },
+  "console/ResourcesFilteredTablet.dc.html": {
+   "x": 3472,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 03 Filtered by building and floor / Tablet, light"
+  },
+  "console/ResourcesActionsTablet.dc.html": {
+   "x": 5208,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 04 Row actions / Tablet, light"
+  },
+  "console/ResourcesBulkTablet.dc.html": {
+   "x": 6944,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 05 Upload a list / Tablet, light"
+  },
+  "console/ResourcesBulkCheckedTablet.dc.html": {
+   "x": 8680,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 06 Upload a list, file checked / Tablet, light"
+  },
+  "console/ResourcesTabletDark.dc.html": {
+   "x": 808,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 01 Rooms and equipment / Tablet, dark"
+  },
+  "console/ResourcesEmptyTabletDark.dc.html": {
+   "x": 2544,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 02 First visit, no buildings yet / Tablet, dark"
+  },
+  "console/ResourcesFilteredTabletDark.dc.html": {
+   "x": 4280,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 03 Filtered by building and floor / Tablet, dark"
+  },
+  "console/ResourcesActionsTabletDark.dc.html": {
+   "x": 6016,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 04 Row actions / Tablet, dark"
+  },
+  "console/ResourcesBulkTabletDark.dc.html": {
+   "x": 7752,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 05 Upload a list / Tablet, dark"
+  },
+  "console/ResourcesBulkCheckedTabletDark.dc.html": {
+   "x": 9488,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 06 Upload a list, file checked / Tablet, dark"
+  },
+  "console/ResourceCreateTablet.dc.html": {
+   "x": 0,
+   "y": 1584,
+   "w": 768,
+   "h": 1972,
+   "page": "tablet",
+   "title": "Buildings and resources / 07 Add a resource / Tablet, light"
+  },
+  "console/ResourceCreateFilledTablet.dc.html": {
+   "x": 1736,
+   "y": 1584,
+   "w": 768,
+   "h": 1972,
+   "page": "tablet",
+   "title": "Buildings and resources / 08 Add a resource, filled in / Tablet, light"
+  },
+  "console/ResourceCreateErrorsTablet.dc.html": {
+   "x": 3472,
+   "y": 1584,
+   "w": 768,
+   "h": 2043,
+   "page": "tablet",
+   "title": "Buildings and resources / 09 Add a resource, problems to fix / Tablet, light"
+  },
+  "console/ResourcePageTablet.dc.html": {
+   "x": 5208,
+   "y": 1584,
+   "w": 768,
+   "h": 2142,
+   "page": "tablet",
+   "title": "Buildings and resources / 10 Resource page / Tablet, light"
+  },
+  "console/ResourceEditTablet.dc.html": {
+   "x": 6944,
+   "y": 1584,
+   "w": 768,
+   "h": 2142,
+   "page": "tablet",
+   "title": "Buildings and resources / 11 Edit details / Tablet, light"
+  },
+  "console/ResourceOutsideTablet.dc.html": {
+   "x": 8680,
+   "y": 1584,
+   "w": 768,
+   "h": 2199,
+   "page": "tablet",
+   "title": "Buildings and resources / 12 Outside bookers, selected / Tablet, light"
+  },
+  "console/ResourceOutsideAddTablet.dc.html": {
+   "x": 10416,
+   "y": 1584,
+   "w": 768,
+   "h": 2142,
+   "page": "tablet",
+   "title": "Buildings and resources / 13 Add people or domains / Tablet, light"
+  },
+  "console/ResourceDeleteTablet.dc.html": {
+   "x": 12152,
+   "y": 1584,
+   "w": 768,
+   "h": 2142,
+   "page": "tablet",
+   "title": "Buildings and resources / 14 Delete a resource / Tablet, light"
+  },
+  "console/ResourceCreateTabletDark.dc.html": {
+   "x": 808,
+   "y": 1584,
+   "w": 768,
+   "h": 1972,
+   "page": "tablet",
+   "title": "Buildings and resources / 07 Add a resource / Tablet, dark"
+  },
+  "console/ResourceCreateFilledTabletDark.dc.html": {
+   "x": 2544,
+   "y": 1584,
+   "w": 768,
+   "h": 1972,
+   "page": "tablet",
+   "title": "Buildings and resources / 08 Add a resource, filled in / Tablet, dark"
+  },
+  "console/ResourceCreateErrorsTabletDark.dc.html": {
+   "x": 4280,
+   "y": 1584,
+   "w": 768,
+   "h": 2043,
+   "page": "tablet",
+   "title": "Buildings and resources / 09 Add a resource, problems to fix / Tablet, dark"
+  },
+  "console/ResourcePageTabletDark.dc.html": {
+   "x": 6016,
+   "y": 1584,
+   "w": 768,
+   "h": 2142,
+   "page": "tablet",
+   "title": "Buildings and resources / 10 Resource page / Tablet, dark"
+  },
+  "console/ResourceEditTabletDark.dc.html": {
+   "x": 7752,
+   "y": 1584,
+   "w": 768,
+   "h": 2142,
+   "page": "tablet",
+   "title": "Buildings and resources / 11 Edit details / Tablet, dark"
+  },
+  "console/ResourceOutsideTabletDark.dc.html": {
+   "x": 9488,
+   "y": 1584,
+   "w": 768,
+   "h": 2199,
+   "page": "tablet",
+   "title": "Buildings and resources / 12 Outside bookers, selected / Tablet, dark"
+  },
+  "console/ResourceOutsideAddTabletDark.dc.html": {
+   "x": 11224,
+   "y": 1584,
+   "w": 768,
+   "h": 2142,
+   "page": "tablet",
+   "title": "Buildings and resources / 13 Add people or domains / Tablet, dark"
+  },
+  "console/ResourceDeleteTabletDark.dc.html": {
+   "x": 12960,
+   "y": 1584,
+   "w": 768,
+   "h": 2142,
+   "page": "tablet",
+   "title": "Buildings and resources / 14 Delete a resource / Tablet, dark"
+  },
+  "console/BuildingsTablet.dc.html": {
+   "x": 0,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 15 Buildings / Tablet, light"
+  },
+  "console/BuildingAddTablet.dc.html": {
+   "x": 1736,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 16 Add a building / Tablet, light"
+  },
+  "console/BuildingBlockedTablet.dc.html": {
+   "x": 3472,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 17 Can\u2019t delete a building yet / Tablet, light"
+  },
+  "console/FeaturesTablet.dc.html": {
+   "x": 5208,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 18 Features / Tablet, light"
+  },
+  "console/FeatureAddTablet.dc.html": {
+   "x": 6944,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 19 Add a feature / Tablet, light"
+  },
+  "console/FeatureDeleteTablet.dc.html": {
+   "x": 8680,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 20 Delete a feature / Tablet, light"
+  },
+  "console/BuildingsTabletDark.dc.html": {
+   "x": 808,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 15 Buildings / Tablet, dark"
+  },
+  "console/BuildingAddTabletDark.dc.html": {
+   "x": 2544,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 16 Add a building / Tablet, dark"
+  },
+  "console/BuildingBlockedTabletDark.dc.html": {
+   "x": 4280,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 17 Can\u2019t delete a building yet / Tablet, dark"
+  },
+  "console/FeaturesTabletDark.dc.html": {
+   "x": 6016,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 18 Features / Tablet, dark"
+  },
+  "console/FeatureAddTabletDark.dc.html": {
+   "x": 7752,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 19 Add a feature / Tablet, dark"
+  },
+  "console/FeatureDeleteTabletDark.dc.html": {
+   "x": 9488,
+   "y": 4343,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Buildings and resources / 20 Delete a feature / Tablet, dark"
+  },
+  "console/RoomInsightsTablet.dc.html": {
+   "x": 0,
+   "y": 5927,
+   "w": 768,
+   "h": 2067,
+   "page": "tablet",
+   "title": "Buildings and resources / 21 Room insights / Tablet, light"
+  },
+  "console/RoomSettingsTablet.dc.html": {
+   "x": 1736,
+   "y": 5927,
+   "w": 768,
+   "h": 1408,
+   "page": "tablet",
+   "title": "Buildings and resources / 22 Room settings / Tablet, light"
+  },
+  "console/RoomInsightsTabletDark.dc.html": {
+   "x": 808,
+   "y": 5927,
+   "w": 768,
+   "h": 2067,
+   "page": "tablet",
+   "title": "Buildings and resources / 21 Room insights / Tablet, dark"
+  },
+  "console/RoomSettingsTabletDark.dc.html": {
+   "x": 2544,
+   "y": 5927,
+   "w": 768,
+   "h": 1408,
+   "page": "tablet",
+   "title": "Buildings and resources / 22 Room settings / Tablet, dark"
+  },
+  "console/ResourcesMobile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1168,
+   "page": "phone",
+   "title": "Buildings and resources / 01 Rooms and equipment / Phone, light"
+  },
+  "console/ResourcesEmptyMobile.dc.html": {
+   "x": 980,
+   "y": 0,
+   "w": 390,
+   "h": 1112,
+   "page": "phone",
+   "title": "Buildings and resources / 02 First visit, no buildings yet / Phone, light"
+  },
+  "console/ResourcesFilteredMobile.dc.html": {
+   "x": 1960,
+   "y": 0,
+   "w": 390,
+   "h": 980,
+   "page": "phone",
+   "title": "Buildings and resources / 03 Filtered by building and floor / Phone, light"
+  },
+  "console/ResourcesActionsMobile.dc.html": {
+   "x": 2940,
+   "y": 0,
+   "w": 390,
+   "h": 1168,
+   "page": "phone",
+   "title": "Buildings and resources / 04 Row actions / Phone, light"
+  },
+  "console/ResourcesBulkMobile.dc.html": {
+   "x": 3920,
+   "y": 0,
+   "w": 390,
+   "h": 1168,
+   "page": "phone",
+   "title": "Buildings and resources / 05 Upload a list / Phone, light"
+  },
+  "console/ResourcesBulkCheckedMobile.dc.html": {
+   "x": 4900,
+   "y": 0,
+   "w": 390,
+   "h": 1168,
+   "page": "phone",
+   "title": "Buildings and resources / 06 Upload a list, file checked / Phone, light"
+  },
+  "console/ResourcesMobileDark.dc.html": {
+   "x": 430,
+   "y": 0,
+   "w": 390,
+   "h": 1168,
+   "page": "phone",
+   "title": "Buildings and resources / 01 Rooms and equipment / Phone, dark"
+  },
+  "console/ResourcesEmptyMobileDark.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1112,
+   "page": "phone",
+   "title": "Buildings and resources / 02 First visit, no buildings yet / Phone, dark"
+  },
+  "console/ResourcesFilteredMobileDark.dc.html": {
+   "x": 2390,
+   "y": 0,
+   "w": 390,
+   "h": 980,
+   "page": "phone",
+   "title": "Buildings and resources / 03 Filtered by building and floor / Phone, dark"
+  },
+  "console/ResourcesActionsMobileDark.dc.html": {
+   "x": 3370,
+   "y": 0,
+   "w": 390,
+   "h": 1168,
+   "page": "phone",
+   "title": "Buildings and resources / 04 Row actions / Phone, dark"
+  },
+  "console/ResourcesBulkMobileDark.dc.html": {
+   "x": 4350,
+   "y": 0,
+   "w": 390,
+   "h": 1168,
+   "page": "phone",
+   "title": "Buildings and resources / 05 Upload a list / Phone, dark"
+  },
+  "console/ResourcesBulkCheckedMobileDark.dc.html": {
+   "x": 5330,
+   "y": 0,
+   "w": 390,
+   "h": 1168,
+   "page": "phone",
+   "title": "Buildings and resources / 06 Upload a list, file checked / Phone, dark"
+  },
+  "console/ResourceCreateMobile.dc.html": {
+   "x": 0,
+   "y": 1728,
+   "w": 390,
+   "h": 2020,
+   "page": "phone",
+   "title": "Buildings and resources / 07 Add a resource / Phone, light"
+  },
+  "console/ResourceCreateFilledMobile.dc.html": {
+   "x": 980,
+   "y": 1728,
+   "w": 390,
+   "h": 2039,
+   "page": "phone",
+   "title": "Buildings and resources / 08 Add a resource, filled in / Phone, light"
+  },
+  "console/ResourceCreateErrorsMobile.dc.html": {
+   "x": 1960,
+   "y": 1728,
+   "w": 390,
+   "h": 2110,
+   "page": "phone",
+   "title": "Buildings and resources / 09 Add a resource, problems to fix / Phone, light"
+  },
+  "console/ResourcePageMobile.dc.html": {
+   "x": 2940,
+   "y": 1728,
+   "w": 390,
+   "h": 2549,
+   "page": "phone",
+   "title": "Buildings and resources / 10 Resource page / Phone, light"
+  },
+  "console/ResourceEditMobile.dc.html": {
+   "x": 3920,
+   "y": 1728,
+   "w": 390,
+   "h": 2549,
+   "page": "phone",
+   "title": "Buildings and resources / 11 Edit details / Phone, light"
+  },
+  "console/ResourceOutsideMobile.dc.html": {
+   "x": 4900,
+   "y": 1728,
+   "w": 390,
+   "h": 2656,
+   "page": "phone",
+   "title": "Buildings and resources / 12 Outside bookers, selected / Phone, light"
+  },
+  "console/ResourceOutsideAddMobile.dc.html": {
+   "x": 5880,
+   "y": 1728,
+   "w": 390,
+   "h": 2549,
+   "page": "phone",
+   "title": "Buildings and resources / 13 Add people or domains / Phone, light"
+  },
+  "console/ResourceDeleteMobile.dc.html": {
+   "x": 6860,
+   "y": 1728,
+   "w": 390,
+   "h": 2549,
+   "page": "phone",
+   "title": "Buildings and resources / 14 Delete a resource / Phone, light"
+  },
+  "console/ResourceCreateMobileDark.dc.html": {
+   "x": 430,
+   "y": 1728,
+   "w": 390,
+   "h": 2020,
+   "page": "phone",
+   "title": "Buildings and resources / 07 Add a resource / Phone, dark"
+  },
+  "console/ResourceCreateFilledMobileDark.dc.html": {
+   "x": 1410,
+   "y": 1728,
+   "w": 390,
+   "h": 2039,
+   "page": "phone",
+   "title": "Buildings and resources / 08 Add a resource, filled in / Phone, dark"
+  },
+  "console/ResourceCreateErrorsMobileDark.dc.html": {
+   "x": 2390,
+   "y": 1728,
+   "w": 390,
+   "h": 2110,
+   "page": "phone",
+   "title": "Buildings and resources / 09 Add a resource, problems to fix / Phone, dark"
+  },
+  "console/ResourcePageMobileDark.dc.html": {
+   "x": 3370,
+   "y": 1728,
+   "w": 390,
+   "h": 2549,
+   "page": "phone",
+   "title": "Buildings and resources / 10 Resource page / Phone, dark"
+  },
+  "console/ResourceEditMobileDark.dc.html": {
+   "x": 4350,
+   "y": 1728,
+   "w": 390,
+   "h": 2549,
+   "page": "phone",
+   "title": "Buildings and resources / 11 Edit details / Phone, dark"
+  },
+  "console/ResourceOutsideMobileDark.dc.html": {
+   "x": 5330,
+   "y": 1728,
+   "w": 390,
+   "h": 2656,
+   "page": "phone",
+   "title": "Buildings and resources / 12 Outside bookers, selected / Phone, dark"
+  },
+  "console/ResourceOutsideAddMobileDark.dc.html": {
+   "x": 6310,
+   "y": 1728,
+   "w": 390,
+   "h": 2549,
+   "page": "phone",
+   "title": "Buildings and resources / 13 Add people or domains / Phone, dark"
+  },
+  "console/ResourceDeleteMobileDark.dc.html": {
+   "x": 7290,
+   "y": 1728,
+   "w": 390,
+   "h": 2549,
+   "page": "phone",
+   "title": "Buildings and resources / 14 Delete a resource / Phone, dark"
+  },
+  "console/BuildingsMobile.dc.html": {
+   "x": 0,
+   "y": 4944,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Buildings and resources / 15 Buildings / Phone, light"
+  },
+  "console/BuildingAddMobile.dc.html": {
+   "x": 980,
+   "y": 4944,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Buildings and resources / 16 Add a building / Phone, light"
+  },
+  "console/BuildingBlockedMobile.dc.html": {
+   "x": 1960,
+   "y": 4944,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Buildings and resources / 17 Can\u2019t delete a building yet / Phone, light"
+  },
+  "console/FeaturesMobile.dc.html": {
+   "x": 2940,
+   "y": 4944,
+   "w": 390,
+   "h": 869,
+   "page": "phone",
+   "title": "Buildings and resources / 18 Features / Phone, light"
+  },
+  "console/FeatureAddMobile.dc.html": {
+   "x": 3920,
+   "y": 4944,
+   "w": 390,
+   "h": 869,
+   "page": "phone",
+   "title": "Buildings and resources / 19 Add a feature / Phone, light"
+  },
+  "console/FeatureDeleteMobile.dc.html": {
+   "x": 4900,
+   "y": 4944,
+   "w": 390,
+   "h": 869,
+   "page": "phone",
+   "title": "Buildings and resources / 20 Delete a feature / Phone, light"
+  },
+  "console/BuildingsMobileDark.dc.html": {
+   "x": 430,
+   "y": 4944,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Buildings and resources / 15 Buildings / Phone, dark"
+  },
+  "console/BuildingAddMobileDark.dc.html": {
+   "x": 1410,
+   "y": 4944,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Buildings and resources / 16 Add a building / Phone, dark"
+  },
+  "console/BuildingBlockedMobileDark.dc.html": {
+   "x": 2390,
+   "y": 4944,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Buildings and resources / 17 Can\u2019t delete a building yet / Phone, dark"
+  },
+  "console/FeaturesMobileDark.dc.html": {
+   "x": 3370,
+   "y": 4944,
+   "w": 390,
+   "h": 869,
+   "page": "phone",
+   "title": "Buildings and resources / 18 Features / Phone, dark"
+  },
+  "console/FeatureAddMobileDark.dc.html": {
+   "x": 4350,
+   "y": 4944,
+   "w": 390,
+   "h": 869,
+   "page": "phone",
+   "title": "Buildings and resources / 19 Add a feature / Phone, dark"
+  },
+  "console/FeatureDeleteMobileDark.dc.html": {
+   "x": 5330,
+   "y": 4944,
+   "w": 390,
+   "h": 869,
+   "page": "phone",
+   "title": "Buildings and resources / 20 Delete a feature / Phone, dark"
+  },
+  "console/RoomInsightsMobile.dc.html": {
+   "x": 0,
+   "y": 6373,
+   "w": 390,
+   "h": 2495,
+   "page": "phone",
+   "title": "Buildings and resources / 21 Room insights / Phone, light"
+  },
+  "console/RoomSettingsMobile.dc.html": {
+   "x": 980,
+   "y": 6373,
+   "w": 390,
+   "h": 1888,
+   "page": "phone",
+   "title": "Buildings and resources / 22 Room settings / Phone, light"
+  },
+  "console/RoomInsightsMobileDark.dc.html": {
+   "x": 430,
+   "y": 6373,
+   "w": 390,
+   "h": 2495,
+   "page": "phone",
+   "title": "Buildings and resources / 21 Room insights / Phone, dark"
+  },
+  "console/RoomSettingsMobileDark.dc.html": {
+   "x": 1410,
+   "y": 6373,
+   "w": 390,
+   "h": 1888,
+   "page": "phone",
+   "title": "Buildings and resources / 22 Room settings / Phone, dark"
+  }
+ },
+ "order": [
+  "flow/ResourcesPrototype.dc.html",
+  "flow/ResourcesPrototypeDark.dc.html",
+  "flow/Console.dc.html",
+  "console/ResourcesWeb.dc.html",
+  "console/ResourcesEmptyWeb.dc.html",
+  "console/ResourcesFilteredWeb.dc.html",
+  "console/ResourcesActionsWeb.dc.html",
+  "console/ResourcesBulkWeb.dc.html",
+  "console/ResourcesBulkCheckedWeb.dc.html",
+  "console/ResourcesWebDark.dc.html",
+  "console/ResourcesEmptyWebDark.dc.html",
+  "console/ResourcesFilteredWebDark.dc.html",
+  "console/ResourcesActionsWebDark.dc.html",
+  "console/ResourcesBulkWebDark.dc.html",
+  "console/ResourcesBulkCheckedWebDark.dc.html",
+  "console/ResourceCreateWeb.dc.html",
+  "console/ResourceCreateFilledWeb.dc.html",
+  "console/ResourceCreateErrorsWeb.dc.html",
+  "console/ResourcePageWeb.dc.html",
+  "console/ResourceEditWeb.dc.html",
+  "console/ResourceOutsideWeb.dc.html",
+  "console/ResourceOutsideAddWeb.dc.html",
+  "console/ResourceDeleteWeb.dc.html",
+  "console/ResourceCreateWebDark.dc.html",
+  "console/ResourceCreateFilledWebDark.dc.html",
+  "console/ResourceCreateErrorsWebDark.dc.html",
+  "console/ResourcePageWebDark.dc.html",
+  "console/ResourceEditWebDark.dc.html",
+  "console/ResourceOutsideWebDark.dc.html",
+  "console/ResourceOutsideAddWebDark.dc.html",
+  "console/ResourceDeleteWebDark.dc.html",
+  "console/BuildingsWeb.dc.html",
+  "console/BuildingAddWeb.dc.html",
+  "console/BuildingBlockedWeb.dc.html",
+  "console/FeaturesWeb.dc.html",
+  "console/FeatureAddWeb.dc.html",
+  "console/FeatureDeleteWeb.dc.html",
+  "console/BuildingsWebDark.dc.html",
+  "console/BuildingAddWebDark.dc.html",
+  "console/BuildingBlockedWebDark.dc.html",
+  "console/FeaturesWebDark.dc.html",
+  "console/FeatureAddWebDark.dc.html",
+  "console/FeatureDeleteWebDark.dc.html",
+  "console/RoomInsightsWeb.dc.html",
+  "console/RoomSettingsWeb.dc.html",
+  "console/RoomInsightsWebDark.dc.html",
+  "console/RoomSettingsWebDark.dc.html",
+  "console/ResourcesTablet.dc.html",
+  "console/ResourcesEmptyTablet.dc.html",
+  "console/ResourcesFilteredTablet.dc.html",
+  "console/ResourcesActionsTablet.dc.html",
+  "console/ResourcesBulkTablet.dc.html",
+  "console/ResourcesBulkCheckedTablet.dc.html",
+  "console/ResourcesTabletDark.dc.html",
+  "console/ResourcesEmptyTabletDark.dc.html",
+  "console/ResourcesFilteredTabletDark.dc.html",
+  "console/ResourcesActionsTabletDark.dc.html",
+  "console/ResourcesBulkTabletDark.dc.html",
+  "console/ResourcesBulkCheckedTabletDark.dc.html",
+  "console/ResourceCreateTablet.dc.html",
+  "console/ResourceCreateFilledTablet.dc.html",
+  "console/ResourceCreateErrorsTablet.dc.html",
+  "console/ResourcePageTablet.dc.html",
+  "console/ResourceEditTablet.dc.html",
+  "console/ResourceOutsideTablet.dc.html",
+  "console/ResourceOutsideAddTablet.dc.html",
+  "console/ResourceDeleteTablet.dc.html",
+  "console/ResourceCreateTabletDark.dc.html",
+  "console/ResourceCreateFilledTabletDark.dc.html",
+  "console/ResourceCreateErrorsTabletDark.dc.html",
+  "console/ResourcePageTabletDark.dc.html",
+  "console/ResourceEditTabletDark.dc.html",
+  "console/ResourceOutsideTabletDark.dc.html",
+  "console/ResourceOutsideAddTabletDark.dc.html",
+  "console/ResourceDeleteTabletDark.dc.html",
+  "console/BuildingsTablet.dc.html",
+  "console/BuildingAddTablet.dc.html",
+  "console/BuildingBlockedTablet.dc.html",
+  "console/FeaturesTablet.dc.html",
+  "console/FeatureAddTablet.dc.html",
+  "console/FeatureDeleteTablet.dc.html",
+  "console/BuildingsTabletDark.dc.html",
+  "console/BuildingAddTabletDark.dc.html",
+  "console/BuildingBlockedTabletDark.dc.html",
+  "console/FeaturesTabletDark.dc.html",
+  "console/FeatureAddTabletDark.dc.html",
+  "console/FeatureDeleteTabletDark.dc.html",
+  "console/RoomInsightsTablet.dc.html",
+  "console/RoomSettingsTablet.dc.html",
+  "console/RoomInsightsTabletDark.dc.html",
+  "console/RoomSettingsTabletDark.dc.html",
+  "console/ResourcesMobile.dc.html",
+  "console/ResourcesEmptyMobile.dc.html",
+  "console/ResourcesFilteredMobile.dc.html",
+  "console/ResourcesActionsMobile.dc.html",
+  "console/ResourcesBulkMobile.dc.html",
+  "console/ResourcesBulkCheckedMobile.dc.html",
+  "console/ResourcesMobileDark.dc.html",
+  "console/ResourcesEmptyMobileDark.dc.html",
+  "console/ResourcesFilteredMobileDark.dc.html",
+  "console/ResourcesActionsMobileDark.dc.html",
+  "console/ResourcesBulkMobileDark.dc.html",
+  "console/ResourcesBulkCheckedMobileDark.dc.html",
+  "console/ResourceCreateMobile.dc.html",
+  "console/ResourceCreateFilledMobile.dc.html",
+  "console/ResourceCreateErrorsMobile.dc.html",
+  "console/ResourcePageMobile.dc.html",
+  "console/ResourceEditMobile.dc.html",
+  "console/ResourceOutsideMobile.dc.html",
+  "console/ResourceOutsideAddMobile.dc.html",
+  "console/ResourceDeleteMobile.dc.html",
+  "console/ResourceCreateMobileDark.dc.html",
+  "console/ResourceCreateFilledMobileDark.dc.html",
+  "console/ResourceCreateErrorsMobileDark.dc.html",
+  "console/ResourcePageMobileDark.dc.html",
+  "console/ResourceEditMobileDark.dc.html",
+  "console/ResourceOutsideMobileDark.dc.html",
+  "console/ResourceOutsideAddMobileDark.dc.html",
+  "console/ResourceDeleteMobileDark.dc.html",
+  "console/BuildingsMobile.dc.html",
+  "console/BuildingAddMobile.dc.html",
+  "console/BuildingBlockedMobile.dc.html",
+  "console/FeaturesMobile.dc.html",
+  "console/FeatureAddMobile.dc.html",
+  "console/FeatureDeleteMobile.dc.html",
+  "console/BuildingsMobileDark.dc.html",
+  "console/BuildingAddMobileDark.dc.html",
+  "console/BuildingBlockedMobileDark.dc.html",
+  "console/FeaturesMobileDark.dc.html",
+  "console/FeatureAddMobileDark.dc.html",
+  "console/FeatureDeleteMobileDark.dc.html",
+  "console/RoomInsightsMobile.dc.html",
+  "console/RoomSettingsMobile.dc.html",
+  "console/RoomInsightsMobileDark.dc.html",
+  "console/RoomSettingsMobileDark.dc.html"
+ ],
+ "notes": {
+  "proto-title": {
+   "x": 0,
+   "y": -320,
+   "text": "Buildings and resources \u00b7 Clickable prototype",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "prototype"
+  },
+  "proto-guide": {
+   "x": 0,
+   "y": 1020,
+   "w": 900,
+   "page": "prototype",
+   "size": "l",
+   "fill": "blue",
+   "text": "Buildings and resources, Yahel Admin console\n\nPress Play on the first board: it opens on Directory \u203a Buildings and resources. Everything is one page with tabs: Rooms and equipment, Buildings, Features, Insights and Room settings.\n\nTry: filter by building and floor, add a resource and watch the Calendar preview, open Lagoon and change its features, who can book it, or the people outside Northwind Studio who can book it. Add a building with floors, try deleting Lagos HQ (it has resources), add a feature, upload a list, and look at Insights and Room settings.\n\nGoogle locks room settings behind Enterprise; here they are designed from what Google documents (room release and booking limits).\n\nPages: 1 Web, 2 Tablet, 3 Phone, each with four rows."
+  },
+  "web-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Buildings and resources \u00b7 Rooms and equipment",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 9040
+  },
+  "web-B": {
+   "x": 0,
+   "y": 2194,
+   "text": "Buildings and resources \u00b7 Add a resource and its page",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 12080
+  },
+  "web-C": {
+   "x": 0,
+   "y": 6402,
+   "text": "Buildings and resources \u00b7 Buildings and features",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 9040
+  },
+  "web-D": {
+   "x": 0,
+   "y": 8882,
+   "text": "Buildings and resources \u00b7 Room insights and settings",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 2960
+  },
+  "tablet-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Buildings and resources \u00b7 Rooms and equipment",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 10416
+  },
+  "tablet-B": {
+   "x": 0,
+   "y": 1264,
+   "text": "Buildings and resources \u00b7 Add a resource and its page",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 13888
+  },
+  "tablet-C": {
+   "x": 0,
+   "y": 4023,
+   "text": "Buildings and resources \u00b7 Buildings and features",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 10416
+  },
+  "tablet-D": {
+   "x": 0,
+   "y": 5607,
+   "text": "Buildings and resources \u00b7 Room insights and settings",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 3472
+  },
+  "phone-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Buildings and resources \u00b7 Rooms and equipment",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 5880
+  },
+  "phone-B": {
+   "x": 0,
+   "y": 1408,
+   "text": "Buildings and resources \u00b7 Add a resource and its page",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 7840
+  },
+  "phone-C": {
+   "x": 0,
+   "y": 4624,
+   "text": "Buildings and resources \u00b7 Buildings and features",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 5880
+  },
+  "phone-D": {
+   "x": 0,
+   "y": 6053,
+   "text": "Buildings and resources \u00b7 Room insights and settings",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 1960
+  }
+ },
+ "designSystems": []
+}

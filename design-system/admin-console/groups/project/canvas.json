@@ -25,6 +25,10 @@
   {
    "id": "phone",
    "name": "3 Groups \u00b7 phone"
+  },
+  {
+   "id": "mail",
+   "name": "4 Yahel Mail \u00b7 member\u2019s view"
   }
  ],
  "boards": {
@@ -1401,6 +1405,202 @@
    "h": 1081,
    "page": "phone",
    "title": "Groups / 28 Groups, row actions / Phone, dark"
+  },
+  "console/GroupMemberDeliveryWeb.dc.html": {
+   "x": 18240,
+   "y": 3798,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 29 Member email delivery / Web, light"
+  },
+  "console/GroupMemberDeliveryWebDark.dc.html": {
+   "x": 18240,
+   "y": 5609,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 29 Member email delivery / Web, dark"
+  },
+  "console/GroupMemberDeliveryTablet.dc.html": {
+   "x": 20992,
+   "y": 2349,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 29 Member email delivery / Tablet, light"
+  },
+  "console/GroupMemberDeliveryTabletDark.dc.html": {
+   "x": 21880,
+   "y": 2349,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 29 Member email delivery / Tablet, dark"
+  },
+  "console/GroupMemberDeliveryMobile.dc.html": {
+   "x": 11800,
+   "y": 3215,
+   "w": 390,
+   "h": 1158,
+   "page": "phone",
+   "title": "Groups / 29 Member email delivery / Phone, light"
+  },
+  "console/GroupMemberDeliveryMobileDark.dc.html": {
+   "x": 12270,
+   "y": 3215,
+   "w": 390,
+   "h": 1158,
+   "page": "phone",
+   "title": "Groups / 29 Member email delivery / Phone, dark"
+  },
+  "console/MailGroupLineWeb.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "mail",
+   "title": "Groups / Mail, Group message, every email / Web, light"
+  },
+  "console/MailGroupMenuWeb.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "mail",
+   "title": "Groups / Mail, Choosing how emails arrive / Web, light"
+  },
+  "console/MailGroupDigestWeb.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "mail",
+   "title": "Groups / Mail, Switched to daily summary / Web, light"
+  },
+  "console/MailGroupOffWeb.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "mail",
+   "title": "Groups / Mail, Email turned off / Web, light"
+  },
+  "console/MailGroupLineWebDark.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "mail",
+   "title": "Groups / Mail, Group message, every email / Web, dark"
+  },
+  "console/MailGroupMenuWebDark.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "mail",
+   "title": "Groups / Mail, Choosing how emails arrive / Web, dark"
+  },
+  "console/MailGroupDigestWebDark.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "mail",
+   "title": "Groups / Mail, Switched to daily summary / Web, dark"
+  },
+  "console/MailGroupOffWebDark.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "mail",
+   "title": "Groups / Mail, Email turned off / Web, dark"
+  },
+  "console/MailGroupLineMobile.dc.html": {
+   "x": 0,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "page": "mail",
+   "title": "Groups / Mail, Group message, every email / Phone, light"
+  },
+  "console/MailGroupMenuMobile.dc.html": {
+   "x": 1020,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "page": "mail",
+   "title": "Groups / Mail, Choosing how emails arrive / Phone, light"
+  },
+  "console/MailGroupDigestMobile.dc.html": {
+   "x": 2040,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "page": "mail",
+   "title": "Groups / Mail, Switched to daily summary / Phone, light"
+  },
+  "console/MailGroupOffMobile.dc.html": {
+   "x": 3060,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "page": "mail",
+   "title": "Groups / Mail, Email turned off / Phone, light"
+  },
+  "console/MailGroupLineMobileDark.dc.html": {
+   "x": 470,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "page": "mail",
+   "title": "Groups / Mail, Group message, every email / Phone, dark"
+  },
+  "console/MailGroupMenuMobileDark.dc.html": {
+   "x": 1490,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "page": "mail",
+   "title": "Groups / Mail, Choosing how emails arrive / Phone, dark"
+  },
+  "console/MailGroupDigestMobileDark.dc.html": {
+   "x": 2510,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "page": "mail",
+   "title": "Groups / Mail, Switched to daily summary / Phone, dark"
+  },
+  "console/MailGroupOffMobileDark.dc.html": {
+   "x": 3530,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "page": "mail",
+   "title": "Groups / Mail, Email turned off / Phone, dark"
+  },
+  "flow/YahelMail.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Yahel Mail / Prototype \u00b7 light"
+  },
+  "flow/YahelMailDark.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Yahel Mail / Prototype \u00b7 dark"
   }
  },
  "order": [
@@ -1574,7 +1774,31 @@
   "console/GroupsInspectPickingMobile.dc.html",
   "console/GroupsInspectPickingMobileDark.dc.html",
   "console/GroupsInspectResultsMobile.dc.html",
-  "console/GroupsInspectResultsMobileDark.dc.html"
+  "console/GroupsInspectResultsMobileDark.dc.html",
+  "console/GroupMemberDeliveryWeb.dc.html",
+  "console/GroupMemberDeliveryWebDark.dc.html",
+  "console/GroupMemberDeliveryTablet.dc.html",
+  "console/GroupMemberDeliveryTabletDark.dc.html",
+  "console/GroupMemberDeliveryMobile.dc.html",
+  "console/GroupMemberDeliveryMobileDark.dc.html",
+  "console/MailGroupLineWeb.dc.html",
+  "console/MailGroupMenuWeb.dc.html",
+  "console/MailGroupDigestWeb.dc.html",
+  "console/MailGroupOffWeb.dc.html",
+  "console/MailGroupLineWebDark.dc.html",
+  "console/MailGroupMenuWebDark.dc.html",
+  "console/MailGroupDigestWebDark.dc.html",
+  "console/MailGroupOffWebDark.dc.html",
+  "console/MailGroupLineMobile.dc.html",
+  "console/MailGroupMenuMobile.dc.html",
+  "console/MailGroupDigestMobile.dc.html",
+  "console/MailGroupOffMobile.dc.html",
+  "console/MailGroupLineMobileDark.dc.html",
+  "console/MailGroupMenuMobileDark.dc.html",
+  "console/MailGroupDigestMobileDark.dc.html",
+  "console/MailGroupOffMobileDark.dc.html",
+  "flow/YahelMail.dc.html",
+  "flow/YahelMailDark.dc.html"
  ],
  "notes": {
   "proto-title": {
@@ -1582,7 +1806,7 @@
    "y": -320,
    "text": "Groups \u00b7 Clickable prototype",
    "kind": "title1",
-   "maxW": 4480,
+   "maxW": 7520,
    "page": "prototype"
   },
   "proto-guide": {
@@ -1592,7 +1816,7 @@
    "page": "prototype",
    "size": "l",
    "fill": "blue",
-   "text": "Groups, Yahel Admin console\n\nThis canvas holds the Groups module. The rest of the console (setup, Home, Users, Guests, settings) is on the main canvas, Yahel Admin console, which reached its board limit.\n\nPress Play on the first board: it opens on Directory \u203a Groups. Create a group, open Support, add members, upload a list, edit access settings, make Design a security group, or try Inspect groups.\n\nPages: 1 Web, 2 Tablet, 3 Phone. Each has three rows: the list and Create group, the group page, and Inspect groups."
+   "text": "Groups, Yahel Admin console\n\nThis canvas holds the Groups module. The rest of the console (setup, Home, Users, Guests, settings) is on the main canvas, Yahel Admin console, which reached its board limit.\n\nPress Play on the first board: it opens on Directory \u203a Groups. Create a group, open Support, add members, upload a list, edit access settings, make Design a security group, or try Inspect groups.\n\nPages: 1 Web, 2 Tablet, 3 Phone. Each has three rows: the list and Create group, the group page, and Inspect groups.\n\nThe last two boards are Yahel Mail, from a member\u2019s side: open the \u201cYou get every email\u201d button on a group message to pick every email, a daily summary or no email. Page 4 shows each state."
   },
   "web-A": {
    "x": 0,
@@ -1608,7 +1832,7 @@
    "text": "Groups \u00b7 Group page",
    "kind": "title1",
    "page": "web",
-   "maxW": 18240
+   "maxW": 19680
   },
   "web-C": {
    "x": 0,
@@ -1632,7 +1856,7 @@
    "text": "Groups \u00b7 Group page",
    "kind": "title1",
    "page": "tablet",
-   "maxW": 20832
+   "maxW": 22648
   },
   "tablet-C": {
    "x": 0,
@@ -1656,7 +1880,7 @@
    "text": "Groups \u00b7 Group page",
    "kind": "title1",
    "page": "phone",
-   "maxW": 11760
+   "maxW": 12660
   },
   "phone-C": {
    "x": 0,
@@ -1665,6 +1889,31 @@
    "kind": "title1",
    "page": "phone",
    "maxW": 2960
+  },
+  "mail-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Yahel Mail \u00b7 What members see: choosing how a group\u2019s emails arrive",
+   "kind": "title1",
+   "page": "mail",
+   "maxW": 5920
+  },
+  "mail-B": {
+   "x": 0,
+   "y": 2240,
+   "text": "Yahel Mail \u00b7 Phone",
+   "kind": "title1",
+   "page": "mail",
+   "maxW": 3920
+  },
+  "mail-guide": {
+   "x": 6200,
+   "y": 0,
+   "w": 760,
+   "page": "mail",
+   "size": "l",
+   "fill": "blue",
+   "text": "Email delivery is each member\u2019s own choice.\n\nIn Yahel Mail, every message from a group shows who it was sent to and how that person gets the group\u2019s emails. One tap changes it: every email, a daily summary, or no email. They stay a member whatever they pick.\n\nAdmins and group managers can still set it for someone from the group\u2019s Members list (the mail icon on each row), for special cases like a shared inbox. New members always start on every email."
   }
  },
  "designSystems": []
