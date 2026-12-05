@@ -23,6 +23,10 @@ async function tick(page: Page, ...names: string[]) {
   for (const name of names) await page.getByRole('checkbox', { name: `Select ${name}` }).check();
 }
 
+/** Refuses every request to an admin path with the backend's error, ahead of the console's mock. */
+const refuse = (page: Page, path: string, status: number, code: string) =>
+  page.route(`**/api${path}`, (route) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code, message: code }, meta: { requestId: 'refused' } }) }));
+
 test.describe('Admin console: the Users list', () => {
   test('shows each person’s name, address, face, unit, role, status, 2-step and last sign-in', async ({ page }) => {
     await openAdminConsole(page, '/users');
@@ -110,18 +114,69 @@ test.describe('Admin console: the Users list', () => {
     await expect(page.getByRole('button', { name: 'Show more people' })).toHaveCount(0);
   });
 
-  test('moves the people selected to a unit in one request', async ({ page }) => {
+  test('moves the people selected to a unit in one request, once the move is confirmed', async ({ page }) => {
     const api = await openAdminConsole(page, '/users');
 
-    await tick(page, 'Kofi Mensah', 'Tunde Bakare');
+    await tick(page, 'Kofi Mensah', 'Ngozi Adeyemi');
     const bar = page.getByRole('toolbar', { name: 'Actions for the selected people' });
     await expect(bar).toContainText('2 people selected');
     await expect(bar.getByRole('button', { name: 'Reset passwords' })).toBeDisabled();
     await bar.getByRole('button', { name: 'Move to unit' }).click();
+    await page.getByRole('menuitem', { name: 'Northwind Studio' }).click();
+
+    const confirm = page.getByRole('dialog', { name: 'Move 2 people to Northwind Studio?' });
+    await expect(confirm.getByRole('list', { name: 'People moving' }).getByRole('listitem')).toHaveText(['Kofi Mensah', 'Ngozi Adeyemi']);
+    await expect(confirm.getByText('2 different units', { exact: true })).toBeVisible();
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm).toHaveCount(0);
+    expect(api.calls.filter((call) => call.path === '/v1/admin/members/bulk-move')).toEqual([]);
+
+    await bar.getByRole('button', { name: 'Move to unit' }).click();
     await page.getByRole('menuitem', { name: 'Design team' }).click();
-    await expect(page.getByText('2 people moved to Design team.')).toBeVisible();
+    await page.getByRole('dialog', { name: 'Move 2 people to Design team?' }).getByRole('button', { name: 'Move 2 people' }).click();
+    await expect(page.getByText('2 people moved to Design team. Changes can take up to 24 hours to reach everyone.')).toBeVisible();
+    const moves = api.calls.filter((call) => call.path === '/v1/admin/members/bulk-move');
+    expect(moves).toEqual([expect.objectContaining({ body: { memberIds: [people.kofi._id, people.ngozi._id], ouId: units.design._id } })]);
+  });
+
+  test('leaves guests out of a bulk move, and says so', async ({ page }) => {
+    const api = await openAdminConsole(page, '/users');
+
+    await tick(page, 'Chidi Eze', 'Kofi Mensah', 'Tunde Bakare');
+    await page.getByRole('button', { name: 'Move to unit' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Guests' })).toHaveCount(0);
+    await page.getByRole('menuitem', { name: 'Design team' }).click();
+
+    const confirm = page.getByRole('dialog', { name: 'Move 2 people to Design team?' });
+    await expect(confirm.getByText('Guests always stay in the Guests unit, so Chidi Eze isn’t moved.')).toBeVisible();
+    await expect(confirm.getByRole('list', { name: 'People moving' }).getByRole('listitem')).toHaveText(['Kofi Mensah', 'Tunde Bakare']);
+    await expect(confirm.getByText('Northwind Studio › Lagos office', { exact: true })).toBeVisible();
+    await confirm.getByRole('button', { name: 'Move 2 people' }).click();
+    await expect(page.getByText('2 people moved to Design team. Changes can take up to 24 hours to reach everyone.')).toBeVisible();
     const moves = api.calls.filter((call) => call.path === '/v1/admin/members/bulk-move');
     expect(moves).toEqual([expect.objectContaining({ body: { memberIds: [people.kofi._id, people.tunde._id], ouId: units.design._id } })]);
+  });
+
+  test('a bulk move the server refuses for some people names them and why', async ({ page }) => {
+    await openAdminConsole(page, '/users', { bulkRefusals: [{ memberId: people.amara._id, code: 'MEMBER_SELF_ACTION_FORBIDDEN' }] });
+
+    await tick(page, 'Amara Okafor', 'Kofi Mensah');
+    await page.getByRole('button', { name: 'Move to unit' }).click();
+    await page.getByRole('menuitem', { name: 'Design team' }).click();
+    await page.getByRole('dialog', { name: 'Move 2 people to Design team?' }).getByRole('button', { name: 'Move 2 people' }).click();
+    const notice = page.getByRole('alert').filter({ hasText: '1 of 2 changed' });
+    await expect(notice).toContainText('Amara Okafor: You can’t do this to your own account. Ask another administrator.');
+  });
+
+  test('a bulk move refused as a whole says nothing was changed', async ({ page }) => {
+    await openAdminConsole(page, '/users');
+    await refuse(page, '/v1/admin/members/bulk-move', 403, 'FORBIDDEN');
+
+    await tick(page, 'Kofi Mensah');
+    await page.getByRole('button', { name: 'Move to unit' }).click();
+    await page.getByRole('menuitem', { name: 'Design team' }).click();
+    await page.getByRole('dialog', { name: 'Move Kofi Mensah to Design team?' }).getByRole('button', { name: 'Move Kofi' }).click();
+    await expect(page.getByText('Nothing was changed. Only an owner or administrator can do this.')).toBeVisible();
   });
 
   test('suspends after asking, and names who the server refused and why', async ({ page }) => {

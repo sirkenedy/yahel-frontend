@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { personOf, whenOf } from './people';
+import { isGuest, movingOf, personOf, whenOf } from './people';
 import { invited, me, member, owner, suspended } from './test-session';
 
 describe('people', () => {
@@ -22,5 +22,12 @@ describe('people', () => {
     expect(whenOf('2026-11-17T10:00:00', now)).toBe('3 days ago');
     expect(whenOf('2026-11-03T10:00:00', now)).toMatch(/2026/);
     expect(whenOf(null, now)).toBeNull();
+  });
+
+  it('names someone for the move confirmation, and knows a guest', () => {
+    const kofi = personOf(member({ _id: 'm-k', person: { displayName: 'Kofi Asante', firstName: 'Kofi', lastName: 'Asante', email: 'k@northwind.example', photoUrl: null, accountType: 'managed' } }), me);
+    expect(movingOf(kofi)).toEqual({ id: 'm-k', name: 'Kofi Asante', firstName: 'Kofi' });
+    expect(isGuest(kofi)).toBe(false);
+    expect(isGuest(personOf(member({ type: 'guest', role: 'GUEST' }), me))).toBe(true);
   });
 });

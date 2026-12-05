@@ -6,9 +6,10 @@ import { BulkBar, BulkButton, ConsoleDialog, ConsoleMenu, FlowButton } from '@ya
 import { useState } from 'react';
 import { notify } from '../../toast';
 import { bulkMessages as m } from './messages';
-import { nameOf } from './people';
+import { isGuest, movingOf, nameOf } from './people';
 import type { Person } from './people';
-import { depthOf } from '../../shared/units';
+import { MovePeople, movedMessage } from '../../shared/move-people';
+import { depthOf, movableUnits, unitOf } from '../../shared/units';
 import type { Unit } from '../../shared/units';
 
 type Change = { kind: 'move'; unit: Unit } | { kind: 'suspend' } | { kind: 'delete' };
@@ -25,6 +26,7 @@ export interface BulkActionsProps {
   tenantId: string;
   organisation: string;
   selected: readonly Person[];
+  /** Every unit: those people can be moved into are offered, and all of them name the paths. */
   units: readonly Unit[];
   onClear: () => void;
   /** Called after each action: who the server refused and why, or `null` when everyone was changed. */
@@ -64,25 +66,35 @@ export const reportOf = (result: BulkResult, people: readonly Person[], kind: Ch
 export function BulkActions({ session, tenantId, organisation, selected, units, onClear, onReport }: BulkActionsProps) {
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<'suspend' | 'delete' | null>(null);
+  const [moveTo, setMoveTo] = useState<Unit | null>(null);
   const api = session.admin.tenants.members;
   const locked = selected.some(({ isYou, member }) => isYou || member.role === 'OWNER');
+  // As the prototype has it: guests always stay in Guests, so they are left out of a move.
+  const movers = selected.filter((person) => !isGuest(person));
+  const guests = selected.filter(isGuest);
+  const moving = movers.map(movingOf);
+  const from = [...new Set(movers.map(({ member }) => unitOf(member, units)).filter((unit): unit is Unit => !!unit))];
+  const targets = movableUnits(units);
 
   const run = useMutation({
     mutationFn: (change: Change) => {
-      const ids = selected.map(({ member }) => member._id);
+      const people = change.kind === 'move' ? movers : selected;
+      const ids = people.map(({ member }) => member._id);
       return change.kind === 'move' ? api.bulkMove(ids, change.unit._id) : change.kind === 'suspend' ? api.bulkSuspend(ids) : api.bulkRemove(ids);
     },
     onSuccess: async (result, change) => {
       setConfirming(null);
-      const report = reportOf(result, selected, change.kind);
+      setMoveTo(null);
+      const report = reportOf(result, change.kind === 'move' ? movers : selected, change.kind);
       onReport(report.failed.length ? report : null);
       if (!report.failed.length)
-        notify(change.kind === 'move' ? m.moved(report.done, change.unit.name) : change.kind === 'suspend' ? m.suspended(report.done) : m.deleted(report.done));
+        notify(change.kind === 'move' ? movedMessage(moving, change.unit) : change.kind === 'suspend' ? m.suspended(report.done) : m.deleted(report.done));
       onClear();
       await queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
     },
     onError: (error, change) => {
       setConfirming(null);
+      setMoveTo(null);
       notify(refusalOf(error, change.kind), 'danger');
       void queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
     },
@@ -97,11 +109,13 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
           label={m.move}
           heading={m.moveTo}
           sheet
-          items={units.map((unit) => ({ id: unit._id, label: unit.name, depth: depthOf(unit) }))}
-          isDisabled={run.isPending || units.length === 0}
+          items={targets.map((unit) => ({ id: unit._id, label: unit.name, depth: depthOf(unit) }))}
+          isDisabled={run.isPending || targets.length === 0}
           onAction={(id) => {
-            const unit = units.find((one) => one._id === id);
-            if (unit) run.mutate({ kind: 'move', unit });
+            const unit = targets.find((one) => one._id === id);
+            if (!unit) return;
+            if (movers.length) setMoveTo(unit);
+            else notify(m.onlyGuests, 'info');
           }}
         />
         <BulkButton icon="reset" isDisabled reason={m.resetLater}>
@@ -134,6 +148,21 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
       >
         <p>{confirming === 'delete' ? m.deleteBody(organisation) : m.suspendBody}</p>
       </ConsoleDialog>
+      {moveTo ? (
+        <MovePeople
+          isOpen
+          people={moving}
+          from={from}
+          to={moveTo}
+          units={units}
+          note={guests.length ? m.guestsLeft(guests.length, nameOf(guests[0]!)) : undefined}
+          isPending={run.isPending}
+          onConfirm={() => {
+            if (!run.isPending) run.mutate({ kind: 'move', unit: moveTo });
+          }}
+          onCancel={() => setMoveTo(null)}
+        />
+      ) : null}
     </>
   );
 }

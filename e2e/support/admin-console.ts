@@ -286,6 +286,15 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     // --- units ---
     // --- end units ---
     // --- members unit move ---
+    const moved = /^\/v1\/admin\/members\/([^/]+)\/ou$/.exec(path);
+    if (method === 'PATCH' && moved) {
+      const one = members.find((known) => known._id === moved[1] && known.status !== 'removed');
+      const unit = unitList.find((known) => known._id === (body as Schemas['ChangeMemberOuDto']).ouId);
+      if (!one || !unit) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      one.ouPath = unit.path;
+      one.ou = { _id: unit._id, name: unit.name, path: unit.path };
+      return ok(route, one);
+    }
     // --- end members unit move ---
 
     const match = /^\/v1\/admin\/members\/([^/]+)(\/.*)?$/.exec(path);

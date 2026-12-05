@@ -8,11 +8,13 @@ import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { notify } from '../../toast';
 import { actionMessages as m, roleWords as r, userMessages as u, usersMessages } from './messages';
+import { movingOf } from './people';
 import type { Person } from './people';
 import { groupsQuery } from './queries';
 import { failureOf, useRefreshUsers } from './user-actions';
 import type { useMemberChange } from './user-actions';
-import { ORGANISATION_UNIT, treeOf, unitOf } from '../../shared/units';
+import { MovePeople } from '../../shared/move-people';
+import { movableUnits, treeOf, unitOf } from '../../shared/units';
 import type { Unit } from '../../shared/units';
 
 type Run = ReturnType<typeof useMemberChange>;
@@ -194,31 +196,49 @@ function stripUnchanged<T extends Record<string, unknown>>(fields: T): { [K in k
   return Object.keys(kept).length ? (kept as { [K in keyof T]?: Exclude<T[K], undefined> }) : undefined;
 }
 
-/** Moving someone to another unit, from the tree, with what changes said before it happens. */
+/** Moving someone to another unit: they pick it from the tree, then see what changes before anything moves. */
 export function UnitPanel({ isOpen, onClose, name, person, units, everyone, run }: PanelProps & { units: readonly Unit[]; everyone: readonly Person[]; run: Run }) {
   const now = unitOf(person.member, units);
   const [picked, setPicked] = useState(now?._id ?? '');
-  const target = units.find((unit) => unit._id === picked && unit._id !== now?._id && unit._id !== ORGANISATION_UNIT);
+  const [confirming, setConfirming] = useState(false);
+  const target = movableUnits(units).find((unit) => unit._id === picked && unit._id !== now?._id);
+  const moving = movingOf(person);
   return (
-    <ConsolePanel
-      isOpen={isOpen}
-      onOpenChange={closeUnlessBusy(run, onClose)}
-      title={m.unit.title(name)}
-      lede={m.unit.lede}
-      closeLabel={m.close}
-      actions={<Actions onClose={onClose} run={run} label={m.unit.move((target ?? now)?.name ?? '')} isDisabled={!target} onSave={() => target && run.mutate({ kind: 'unit', unit: target })} />}
-    >
-      <UnitTree
-        label={usersMessages.units.tree}
-        units={treeOf(units, everyone.map((one) => one.member)).map((unit) => ({ ...unit, count: undefined }))}
-        mode="one"
-        selected={[picked]}
-        onChange={([id]) => setPicked(id ?? picked)}
-        toggleLabel={usersMessages.units.toggle}
-        note={(unit) => (unit.id === now?._id ? <span className="user-now">{m.unit.now}</span> : null)}
-      />
-      {target ? <p className="user-effect">{m.unit.effect(target.name, name)}</p> : null}
-    </ConsolePanel>
+    <>
+      <ConsolePanel
+        isOpen={isOpen}
+        onOpenChange={closeUnlessBusy(run, onClose)}
+        title={m.unit.title(name)}
+        lede={m.unit.lede}
+        closeLabel={m.close}
+        actions={<Actions onClose={onClose} run={run} label={target ? m.unit.move(target.name) : m.unit.moveNothing} isDisabled={!target} onSave={() => setConfirming(true)} />}
+      >
+        <UnitTree
+          label={usersMessages.units.tree}
+          units={treeOf(units, everyone.map((one) => one.member), m.unit.guestsOnly).map((unit) => ({ ...unit, count: undefined }))}
+          mode="one"
+          selected={[picked]}
+          onChange={([id]) => setPicked(units.some((unit) => unit._id === id && !unit.isGuest) ? id! : picked)}
+          toggleLabel={usersMessages.units.toggle}
+          note={(unit) => (unit.id === now?._id ? <span className="user-now">{m.unit.now}</span> : null)}
+        />
+        {target ? <FlowNotice tone="info">{m.unit.note(name)}</FlowNotice> : null}
+      </ConsolePanel>
+      {target && now ? (
+        <MovePeople
+          isOpen={confirming}
+          people={[moving]}
+          from={[now]}
+          to={target}
+          units={units}
+          isPending={run.isPending}
+          onConfirm={() => {
+            if (!run.isPending) run.mutate({ kind: 'unit', unit: target, person: moving });
+          }}
+          onCancel={() => setConfirming(false)}
+        />
+      ) : null}
+    </>
   );
 }
 

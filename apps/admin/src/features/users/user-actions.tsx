@@ -6,6 +6,8 @@ import { notify } from '../../toast';
 import { actionMessages as m } from './messages';
 import type { Person } from './people';
 import { memberQuery } from './queries';
+import { movedMessage } from '../../shared/move-people';
+import type { MovingPerson } from '../../shared/move-people';
 import type { Unit } from '../../shared/units';
 
 /** Why an administrator may not reset `person`'s password, sign them out or change their address, or `null` when they may. */
@@ -58,7 +60,7 @@ export type MemberChange =
   | { kind: 'delete' }
   | { kind: 'resend' }
   | { kind: 'cancelInvite' }
-  | { kind: 'unit'; unit: Unit }
+  | { kind: 'unit'; unit: Unit; person: MovingPerson }
   | { kind: 'signOut' }
   | { kind: 'askNew'; on: boolean };
 
@@ -86,7 +88,7 @@ const said = (change: MemberChange, name: string) => {
     case 'cancelInvite':
       return done.cancelled(name);
     case 'unit':
-      return done.moved(name, change.unit.name);
+      return movedMessage([change.person], change.unit);
     case 'signOut':
       return done.signedOut(name);
     case 'askNew':
