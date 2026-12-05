@@ -7,9 +7,10 @@ The written design system for Yahel. This copy is canonical (decision F-8 in `..
 | `docs/` | Principles, foundations, patterns, 60 component specs, decisions, coverage against Apple's HIG, research plan |
 | `canvas/` | Source of the design canvas, grouped by folder: `brand/`, `foundations/`, `components/`, `products/<product>/`, `website/`, `accounts/`, `decisions/`. Index in `canvas/README.md` |
 | `admin-console/` | The Admin console design, its own file: domain setup (verify, mail, protection), console home, users, guests, side menu and settings placeholders, with a clickable prototype. Index in `admin-console/README.md` |
-| `admin-console/groups/` | Admin's Groups module, a file of its own: list, create, the group page, members, access settings, Inspect groups. Index in `admin-console/groups/README.md` |
+| `admin-console/groups/` | Admin's Groups module, a file of its own: list, create, the group page, members and their email delivery, access settings, Inspect groups, and Yahel Mail from a member's side. Index in `admin-console/groups/README.md` |
 | `admin-console/target-audiences/` | Admin's Target audiences module, a file of its own: list, create, the audience page, members, where it's suggested, delete. Index in `admin-console/target-audiences/README.md` |
 | `admin-console/units/` | Admin's Organisational units module, a file of its own: the unit tree, create, edit, move, delete, and moving people between units with a confirmation. Index in `admin-console/units/README.md` |
+| `admin-console/buildings/` | Admin's Buildings and resources module, a file of its own: rooms and equipment people book in Calendar, buildings and floors, features, room insights and room settings. Index in `admin-console/buildings/README.md` |
 | `../packages/tokens/` | Token source (`tokens/*.json`), build and contrast checks, generated `dist/tokens.css` and `dist/tokens.json` |
 | `../packages/ui/` | Component CSS, React components, icons, app icons, logo and fonts with their licences |
 
