@@ -47,10 +47,9 @@ describe('UserPage', () => {
     expect(screen.getByRole('button', { name: a.signOut })).toBeEnabled();
     expect(screen.getByRole('button', { name: a.resetPassword })).toBeEnabled();
     await userEvent.click(screen.getByRole('tab', { name: t.security }));
-    expect(screen.queryByRole('status', { name: sec.later })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: sec.allow })).toHaveAccessibleDescription(sec.allowWhy);
-    expect(screen.getByRole('button', { name: sec.getBackup })).toHaveAccessibleDescription(sec.backupWhy);
-    expect(screen.getByRole('region', { name: sec.password })).toHaveTextContent(sec.notShared);
+    expect(await screen.findByRole('button', { name: sec.getBackup })).toHaveAccessibleDescription(/needs an authenticator app first/);
+    expect(screen.getByRole('region', { name: sec.password })).toHaveTextContent(sec.neverChanged);
     await userEvent.click(screen.getByRole('tab', { name: t.activity }));
     expect(screen.getByRole('link', { name: act.viewLabel(act.checks('Northwind Studio')[0]!) })).toHaveAttribute('href', '/u/0/later/alerts');
   });

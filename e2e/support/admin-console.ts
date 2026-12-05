@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, dashboardOf, deletedPeople, domains, groups, kofiAlias, northwind, people, units, workspaceOf } from './admin-console-fixtures';
+import { amara, dashboardOf, deletedPeople, domains, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
+import type { SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import type { MockApi } from './api';
 
@@ -24,7 +25,12 @@ export interface AdminConsoleOptions {
   aliases?: Record<string, MemberAlias[]>;
   /** How many seats the plan has; adding people past it is refused with `SEAT_LIMIT_REACHED`. 10 by default. */
   seatLimit?: number;
+  /** Each person's Security tab, by member id. Kofi's as the boards draw it, and the member record's for everyone else, by default. */
+  security?: Record<string, SecurityState>;
 }
+
+/** The backup codes the mock's `POST …/backup-codes` hands out: examples in the backend's shape, never real secrets. */
+export const exampleBackupCodes = ['3f9a1c0b7e', 'a02d5e8c41', '5b7e0d2f93', 'c4a81e6b07', '09d3f5a2c8', 'e61b7c4d90', '7a2c9e0f15', 'b8f40d16a3'];
 
 /** The one generated password the mock's resets hand out: an example, never a real secret. */
 export const generatedPassword = 'Okapi-zambezi-31!';
@@ -122,6 +128,18 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   const members: WorkspaceMemberDetails[] = structuredClone(options.members ?? [...Object.values(people), ...Object.values(deletedPeople)]);
   const aliases = new Map<string, MemberAlias[]>(Object.entries(structuredClone(options.aliases ?? { [people.kofi._id]: [kofiAlias] })));
   const resets = new Map<string, string>();
+  const securityStates = new Map<string, SecurityState>(Object.entries(structuredClone(options.security ?? {})));
+  const securityOf = (member: WorkspaceMemberDetails) => {
+    if (!securityStates.has(member._id)) securityStates.set(member._id, securityStateOf(member));
+    return securityStates.get(member._id)!;
+  };
+  /** A page of one person's keys or devices, as the backend pages them. */
+  const pageOf = <T,>(items: T[], query: URLSearchParams) => {
+    const limit = Number(query.get('limit') ?? DEFAULT_LIMIT);
+    const page = Math.max(1, Number(query.get('page') ?? 1));
+    const totalPages = Math.max(1, Math.ceil(items.length / limit));
+    return { items: items.slice((page - 1) * limit, page * limit), meta: { page, limit, total: items.length, totalPages, nextPage: page < totalPages ? page + 1 : null, previousPage: page > 1 ? page - 1 : null } };
+  };
   let made = 0;
   const domainList = options.domains ?? domains;
   const unitList = (options.units ?? Object.values(units)).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
@@ -173,6 +191,28 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     if (listed) {
       const items = aliases.get(listed[1]!) ?? [];
       return ok(route, items, { page: 1, limit: ALIAS_LIMIT, total: items.length, totalPages: 1, nextPage: null, previousPage: null });
+    }
+    // A person's Security tab: reads are allowed on yourself and the owner, never on an account the organisation doesn't own.
+    const secured = /^\/v1\/admin\/members\/([^/]+)\/(security|passkeys|devices)$/.exec(path);
+    if (secured) {
+      const member = members.find((known) => known._id === secured[1] && known.status !== 'removed');
+      if (!member) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
+      const state = securityOf(member);
+      if (secured[2] === 'passkeys') {
+        const { items, meta } = pageOf(state.passkeys, url.searchParams);
+        return ok(route, items, meta);
+      }
+      if (secured[2] === 'devices') {
+        const { items, meta } = pageOf(state.devices, url.searchParams);
+        return ok(route, items, meta);
+      }
+      return ok(route, {
+        password: state.password,
+        twoStep: { enrolled: member.twoStep.enrolled, methods: member.twoStep.methods ?? [], required: member.twoStep.required, backupCodesRemaining: member.twoStep.methods?.includes('totp') ? state.backupCodesRemaining : 0 },
+        recovery: state.recovery,
+        counts: { passkeys: state.passkeys.length, devices: state.devices.length },
+      });
     }
     const one = /^\/v1\/admin\/members\/([^/]+)$/.exec(path);
     if (one) {
@@ -292,6 +332,41 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
       const refused = guarded();
       if (refused) return fail(route, 403, refused);
       return ok(route, { revokedSessions: 2 });
+    }
+    const passkey = /^\/passkeys\/([^/]+)$/.exec(rest);
+    if (method === 'DELETE' && passkey) {
+      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
+      const refused = guarded();
+      if (refused) return fail(route, 403, refused);
+      const state = securityOf(member);
+      if (!state.passkeys.some((key) => key._id === passkey[1])) return fail(route, 404, 'PASSKEY_NOT_FOUND');
+      state.passkeys = state.passkeys.filter((key) => key._id !== passkey[1]);
+      // As the backend keeps every membership's 2-step snapshot in step with the keys left.
+      if (!state.passkeys.length) {
+        const methods = (member.twoStep.methods ?? []).filter((one) => one !== 'passkey');
+        member.twoStep = { ...member.twoStep, methods, enrolled: methods.length > 0 };
+      }
+      return route.fulfill({ status: 204 });
+    }
+    if (method === 'PATCH' && rest === '/recovery') {
+      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
+      const refused = guarded();
+      if (refused) return fail(route, 403, refused);
+      const change = body as { email?: string | null; phone?: string | null };
+      if (!('email' in change) && !('phone' in change)) return fail(route, 422, 'VALIDATION_ERROR');
+      if (change.email && domainList.some((known) => known.status === 'verified' && change.email!.toLowerCase().endsWith(`@${known.domain}`))) return fail(route, 422, 'VALIDATION_ERROR');
+      const state = securityOf(member);
+      if ('email' in change) state.recovery.email = change.email ? change.email.toLowerCase() : null;
+      if ('phone' in change) state.recovery = { ...state.recovery, phone: change.phone ?? null, phoneVerified: false };
+      return ok(route, state.recovery);
+    }
+    if (method === 'POST' && rest === '/backup-codes') {
+      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
+      const refused = guarded();
+      if (refused) return fail(route, 403, refused);
+      if (!member.twoStep.methods?.includes('totp')) return fail(route, 409, 'TWO_STEP_NOT_ENROLLED');
+      securityOf(member).backupCodesRemaining = exampleBackupCodes.length;
+      return ok(route, { codes: exampleBackupCodes });
     }
     if (method === 'POST' && rest === '/resend-invite') return ok(route, null);
     return fail(route, 404, 'NOT_FOUND');

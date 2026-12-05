@@ -310,7 +310,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
           {
             id: 'security',
             label: t.security,
-            content: member.data ? <UserSecurity name={short} organisation={organisation} slot={slot} member={member.data} guard={guard} resetGuard={resetGuard} run={run} onReset={() => setOpen('reset')} onSignOut={() => setOpen('signOut')} /> : null,
+            content: member.data ? <UserSecurity session={session} tenantId={tenantId} memberId={memberId} name={short} organisation={organisation} slot={slot} member={member.data} guard={guard} resetGuard={resetGuard} run={run} onReset={() => setOpen('reset')} onSignOut={() => setOpen('signOut')} /> : null,
           },
           { id: 'activity', label: t.activity, content: <UserActivity name={short} organisation={organisation} slot={slot} /> },
         ]}

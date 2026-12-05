@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
-import { generatedPassword, openAdminConsole } from './support/admin-console';
-import { kofiAlias, northwind, people } from './support/admin-console-fixtures';
+import { exampleBackupCodes, generatedPassword, openAdminConsole } from './support/admin-console';
+import { kofiAlias, kofiSecurity, northwind, people } from './support/admin-console-fixtures';
+import { securityLoaded } from './support/admin-console-screens';
 
 const kofi = `/users/${people.kofi._id}`;
 const card = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
@@ -88,15 +89,27 @@ test.describe('Admin console: a person’s page', () => {
     await expect(panel.getByText('That’s the limit of 30 aliases.')).toBeVisible();
   });
 
-  test('the Security tab shows the password, the switch and 2-step, and keeps the rest off', async ({ page }) => {
+  test('the Security tab shows the password, the switch, 2-step, keys, recovery details and devices', async ({ page }) => {
     const api = await openAdminConsole(page, `${kofi}?tab=security`);
+    await securityLoaded(page);
 
-    await expect(card(page, 'Password').getByText(/^Last changed /)).toBeVisible();
+    await expect(card(page, 'Password').getByText('Last changed', { exact: false })).toBeVisible();
     const twoStep = card(page, '2-step verification');
     await expect(twoStep.getByText('On', { exact: true })).toBeVisible();
     await expect(twoStep.getByText(`${northwind.name} doesn’t require it yet.`)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Get backup codes' })).toBeDisabled();
+    await expect(twoStep.getByText('8 unused codes left.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Get backup codes' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Allow for 10 minutes' })).toBeDisabled();
+    const keys = card(page, 'Passkeys and security keys');
+    await expect(keys.getByText('2 keys')).toBeVisible();
+    await expect(keys.getByRole('listitem')).toHaveText([/Passkey on iPhone\s*Added (12 Oct|Oct 12)/, /YubiKey 5\s*Added (3 Nov|Nov 3)/]);
+    const recovery = card(page, 'Recovery details');
+    await expect(recovery.getByText(kofiSecurity.recovery.email!)).toBeVisible();
+    await expect(recovery.getByText(kofiSecurity.recovery.phone!)).toBeVisible();
+    const devices = card(page, 'Signed-in devices');
+    await expect(devices.getByText('3 devices')).toBeVisible();
+    await expect(devices.getByRole('listitem')).toHaveText([/Chrome on Mac\s*Lagos · Active now/, /Yahel app on iPhone\s*Lagos · Yesterday/, /Safari on iPad\s*Abuja · 4 days ago/]);
+    await expect(devices.getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled();
 
     const ask = page.getByRole('switch', { name: 'Ask for a new password at next sign-in' });
     await expect(ask).not.toBeChecked();
@@ -104,6 +117,96 @@ test.describe('Admin console: a person’s page', () => {
     await expect(ask).toBeChecked();
     await expect(card(page, 'Password').getByText('On. They’ll pick a new one when they next sign in.')).toBeVisible();
     expect(bodyOf(api, 'PATCH', `/v1/admin/members/${people.kofi._id}/security`)).toEqual([{ requirePasswordChange: true }]);
+  });
+
+  test('removing a passkey asks first, then the tab and the Users list follow', async ({ page }) => {
+    const onlyKey = { ...structuredClone(people.kofi), twoStep: { enrolled: true, methods: ['passkey' as const], required: false } };
+    const api = await openAdminConsole(page, `${kofi}?tab=security`, {
+      members: [onlyKey, ...Object.values(people).filter((one) => one !== people.kofi)],
+      security: { [people.kofi._id]: { ...structuredClone(kofiSecurity), backupCodesRemaining: 0, passkeys: [kofiSecurity.passkeys[1]!] } },
+    });
+    const keys = card(page, 'Passkeys and security keys');
+    await keys.getByRole('button', { name: 'Remove YubiKey 5' }).click();
+    const dialog = page.getByRole('alertdialog', { name: 'Remove YubiKey 5?' });
+    await expect(dialog.getByText('It’s their only way to do 2-step verification, so 2-step turns off for Kofi.')).toBeVisible();
+    expect(api.calls.filter((call) => call.method === 'DELETE')).toHaveLength(0);
+    await dialog.getByRole('button', { name: 'Remove' }).click();
+
+    await expect(page.getByText('YubiKey 5 was removed.')).toBeVisible();
+    await expect(keys.getByText('None yet')).toBeVisible();
+    await expect(card(page, '2-step verification').getByText('Off', { exact: true })).toBeVisible();
+    expect(api.calls.filter((call) => call.method === 'DELETE').map((call) => call.path)).toEqual([`/v1/admin/members/${people.kofi._id}/passkeys/${kofiSecurity.passkeys[1]!._id}`]);
+
+    await page.getByRole('link', { name: 'Users', exact: true }).filter({ visible: true }).first().click();
+    await expect(page.getByRole('row', { name: /Kofi Mensah/ })).toContainText('Off');
+  });
+
+  test('backup codes are shown once, copied together, and gone after Done', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium lets a test read the clipboard.');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const api = await openAdminConsole(page, `${kofi}?tab=security`);
+    await securityLoaded(page);
+
+    await page.getByRole('button', { name: 'Get backup codes' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Backup codes for Kofi' });
+    await expect(dialog.getByRole('list', { name: 'Backup codes' }).getByRole('listitem')).toHaveText(exampleBackupCodes);
+    await expect(dialog.getByText('Getting new codes cancels these ones.')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Copy all' }).click();
+    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(exampleBackupCodes.join('\n'));
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText(exampleBackupCodes[0]!)).toHaveCount(0);
+    expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/backup-codes`)).toHaveLength(1);
+  });
+
+  test('backup codes stay off without an authenticator app, with the reason', async ({ page }) => {
+    const passkeyOnly = { ...structuredClone(people.kofi), twoStep: { enrolled: true, methods: ['passkey' as const], required: false } };
+    await openAdminConsole(page, `${kofi}?tab=security`, { members: [passkeyOnly, ...Object.values(people).filter((one) => one !== people.kofi)] });
+    await securityLoaded(page);
+    await expect(page.getByRole('button', { name: 'Get backup codes' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Get backup codes' })).toHaveAccessibleDescription('Kofi needs an authenticator app first: backup codes stand in for its codes.');
+  });
+
+  test('recovery details are edited in their panel and saved at once', async ({ page }) => {
+    const api = await openAdminConsole(page, `${kofi}?tab=security`);
+    await securityLoaded(page);
+
+    await page.getByRole('button', { name: 'Edit recovery details' }).click();
+    const panel = page.getByRole('dialog', { name: 'Recovery details for Kofi' });
+    const email = panel.getByRole('textbox', { name: 'Recovery email' });
+    await expect(email).toHaveValue(kofiSecurity.recovery.email!);
+    await email.fill(`kofi.home@${northwind.domain}`);
+    await panel.getByRole('button', { name: 'Save' }).click();
+    await expect(panel.getByText(`Use an address outside ${northwind.name}: this one stops working if the account does.`)).toBeVisible();
+    expect(bodyOf(api, 'PATCH', `/v1/admin/members/${people.kofi._id}/recovery`)).toHaveLength(0);
+
+    await email.fill('kofi.home@mail.example');
+    await panel.getByRole('textbox', { name: 'Recovery phone' }).fill('');
+    await panel.getByRole('button', { name: 'Save' }).click();
+    await expect(panel).toBeHidden();
+    await expect(page.getByText('Kofi’s recovery details were saved. Their recovery email is told.')).toBeVisible();
+    const recovery = card(page, 'Recovery details');
+    await expect(recovery.getByText('kofi.home@mail.example')).toBeVisible();
+    await expect(recovery.getByText('Not added')).toBeVisible();
+    expect(bodyOf(api, 'PATCH', `/v1/admin/members/${people.kofi._id}/recovery`)).toEqual([{ email: 'kofi.home@mail.example', phone: null }]);
+  });
+
+  test('your own Security tab can be read but not changed here, with the reason', async ({ page }) => {
+    await openAdminConsole(page, `/users/${people.amara._id}?tab=security`);
+    const keys = card(page, 'Passkeys and security keys');
+    const remove = keys.getByRole('button', { name: /^Remove / });
+    await expect(remove).toBeDisabled();
+    const reason = 'You can’t do this to your own account here. Use your Yahel Account instead.';
+    await expect(remove).toHaveAccessibleDescription(reason);
+    await expect(page.getByRole('button', { name: 'Edit recovery details' })).toHaveAccessibleDescription(reason);
+  });
+
+  test('a guest’s Security tab says the account is theirs to manage', async ({ page }) => {
+    const api = await openAdminConsole(page, `/users/${people.chidi._id}?tab=security`);
+    await expect(page.getByRole('status').filter({ hasText: 'Chidi signs in with their own Yahel account' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Get backup codes' })).toBeDisabled();
+    expect(api.calls.filter((call) => call.path.endsWith('/security'))).toHaveLength(0);
   });
 
   test('reset password: generated, shown once with Copy, then emailed once', async ({ page }) => {
