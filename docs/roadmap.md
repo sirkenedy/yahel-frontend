@@ -171,4 +171,5 @@ These are requirements on the backend, written down so the stand-ins are not mis
 ## Admin: Moving people between units
 
 - [x] One confirmation for every move of people (`MovePeopleDialog` in `@yahel/ui`, worded by `apps/admin/src/shared/move-people.tsx`)
+- [x] A person's page and the Users list's bulk move confirm before moving; guests stay in Guests (`decisions.md`, Moving people between units)
 

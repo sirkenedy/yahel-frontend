@@ -146,7 +146,30 @@ const audiencesScreens: Screen[] = [
 const unitsScreens: Screen[] = [consolePage('organisational units', '/units', 'Organisational units')];
 // --- end units ---
 // --- members unit move ---
-const unitMoveScreens: Screen[] = [];
+const pickDesignTeam = async (page: Page) => {
+  await page.getByRole('button', { name: 'Unit: Lagos office. Change unit' }).click();
+  await page.getByRole('dialog', { name: 'Move Kofi to another unit' }).getByRole('radio', { name: /^Design team/ }).click();
+};
+const unitMoveScreens: Screen[] = [
+  consolePage('person, change unit', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await pickDesignTeam(page);
+    await twoFrames(page);
+  }),
+  consolePage('person, confirm unit change', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await pickDesignTeam(page);
+    await page.getByRole('button', { name: 'Move to Design team' }).click();
+    await page.getByRole('dialog', { name: 'Move Kofi Mensah to Design team?' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('users, confirm bulk move', '/users', 'Users', {}, async (page) => {
+    for (const name of ['Tunde Bakare', 'Priya Nair']) await page.getByRole('checkbox', { name: `Select ${name}` }).check();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('button', { name: 'Move to unit' }).click();
+    await page.getByRole('menuitem', { name: 'Lagos office' }).click();
+    await page.getByRole('dialog', { name: 'Move 2 people to Lagos office?' }).waitFor();
+    await twoFrames(page);
+  }),
+];
 // --- end members unit move ---
 
 /**

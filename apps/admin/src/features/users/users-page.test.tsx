@@ -140,18 +140,95 @@ describe('UsersPage', () => {
     expect(screen.getByText(m.shown(60))).toBeInTheDocument();
   });
 
-  it('moves the selected people in one request, with Reset passwords off', async () => {
+  it('confirms a move of the selected people, then moves them in one request, with Reset passwords off', async () => {
     const { api } = await open();
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
-    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Ngozi Adeyemi') }));
     const bar = screen.getByRole('toolbar', { name: b.label });
     expect(bar).toHaveTextContent(b.count(2));
     expect(within(bar).getByRole('button', { name: b.resetPasswords })).toBeDisabled();
     expect(within(bar).getByRole('button', { name: b.resetPasswords })).toHaveAccessibleDescription(b.resetLater);
     await userEvent.click(within(bar).getByRole('button', { name: b.move }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
+    expect(screen.queryByRole('menuitem', { name: 'Guests' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Northwind Studio' }));
+    expect(api.tenants.members.bulkMove).not.toHaveBeenCalled();
+
+    const confirm = screen.getByRole('dialog', { name: 'Move 2 people to Northwind Studio?' });
+    expect(within(confirm).getByRole('list', { name: 'People moving' })).toHaveTextContent('Kofi MensahNgozi Adeyemi');
+    expect(confirm).toHaveTextContent('From2 different units');
+    expect(confirm).toHaveTextContent('ToNorthwind Studio');
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Move 2 people' }));
     expect(api.tenants.members.bulkMove).toHaveBeenCalledTimes(1);
-    expect(api.tenants.members.bulkMove).toHaveBeenCalledWith(['m-kofi', 'm-tunde'], 'ou-design');
+    expect(api.tenants.members.bulkMove).toHaveBeenCalledWith(['m-kofi', 'm-ngozi'], 'ou-root');
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('2 people moved to Northwind Studio. Changes can take up to 24 hours to reach everyone.'));
+  });
+
+  it('leaves guests out of a move and says so, showing four names then how many more', async () => {
+    const { api } = await open();
+    for (const name of ['Amara Okafor', 'Chidi Eze', 'Kofi Mensah', 'Ngozi Adeyemi', 'Priya Nair', 'Tunde Bakare']) await userEvent.click(screen.getByRole('checkbox', { name: m.select(name) }));
+    await userEvent.click(screen.getByRole('button', { name: b.move }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Lagos office' }));
+    const confirm = screen.getByRole('dialog', { name: 'Move 5 people to Lagos office?' });
+    const chips = within(within(confirm).getByRole('list', { name: 'People moving' })).getAllByRole('listitem');
+    expect(chips.map((one) => one.textContent)).toEqual(['Amara Okafor', 'Kofi Mensah', 'Ngozi Adeyemi', 'Priya Nair', '+1 more']);
+    expect(confirm).toHaveTextContent(b.guestsLeft(1, 'Chidi Eze'));
+    expect(confirm).toHaveTextContent('From3 different units');
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Move 5 people' }));
+    expect(api.tenants.members.bulkMove).toHaveBeenCalledWith([amara._id, 'm-kofi', 'm-ngozi', 'm-priya', 'm-tunde'], 'ou-lagos');
+  });
+
+  it('names one unit as a path when everyone moving comes from it, and says nothing about guests when there are none', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Ngozi Adeyemi') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Priya Nair') }));
+    await userEvent.click(screen.getByRole('button', { name: b.move }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Northwind Studio' }));
+    const confirm = screen.getByRole('dialog', { name: 'Move 2 people to Northwind Studio?' });
+    expect(confirm).toHaveTextContent('FromNorthwind Studio › Lagos office › Design team');
+    expect(confirm).toHaveTextContent('They get Northwind Studio’s settings and apps instead of Design team’s.');
+    expect(confirm).not.toHaveTextContent('Guests always stay');
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Move 2 people to Northwind Studio?' })).not.toBeInTheDocument();
+  });
+
+  it('links Manage units to the units page', async () => {
+    await open();
+    expect(screen.getByRole('link', { name: m.units.manage })).toHaveAttribute('href', '/u/0/units');
+  });
+
+  it('opens no confirmation when only guests are selected', async () => {
+    const { api } = await open();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Chidi Eze') }));
+    await userEvent.click(screen.getByRole('button', { name: b.move }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Lagos office' }));
+    expect(notify).toHaveBeenCalledWith(b.onlyGuests, 'info');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(api.tenants.members.bulkMove).not.toHaveBeenCalled();
+  });
+
+  it('sends a bulk move once while it is under way', async () => {
+    const bulkMove = vi.fn(() => new Promise(() => undefined));
+    await open(northwind, { bulkMove });
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('button', { name: b.move }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
+    const confirm = screen.getByRole('dialog', { name: 'Move Kofi Mensah to Design team?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Move Kofi' }));
+    await userEvent.click(await within(confirm).findByRole('button', { name: 'Moving…' }));
+    expect(bulkMove).toHaveBeenCalledTimes(1);
+  });
+
+  it('names who a bulk move left behind, and why', async () => {
+    const bulkMove = vi.fn(async () => ({ succeeded: ['m-kofi'], failed: [{ memberId: 'm-tunde', code: 'MEMBER_SELF_ACTION_FORBIDDEN' }] }));
+    await open(northwind, { bulkMove });
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
+    await userEvent.click(screen.getByRole('button', { name: b.move }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Move 2 people to Design team?' })).getByRole('button', { name: 'Move 2 people' }));
+    const notice = await screen.findByRole('alert');
+    expect(notice).toHaveTextContent(b.partly(1, 2));
+    expect(notice).toHaveTextContent(b.failedFor('Tunde Bakare', b.why.MEMBER_SELF_ACTION_FORBIDDEN));
   });
 
   it('keeps suspend and delete off with yourself selected', async () => {
@@ -226,6 +303,7 @@ describe('UsersPage', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
     await userEvent.click(screen.getByRole('button', { name: b.move }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Design team' }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Move Kofi Mensah to Design team?' })).getByRole('button', { name: 'Move Kofi' }));
     await waitFor(() => expect(notify).toHaveBeenCalledWith(b.refused.unitGone, 'danger'));
     await userEvent.click(screen.getByRole('button', { name: b.suspend }));
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: b.suspend }));

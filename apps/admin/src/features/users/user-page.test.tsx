@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ApiError } from '@yahel/api-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dismissToast, useToast } from '../../toast';
 import { actionMessages as a, activityMessages as act, personWords as w, roleWords as r, securityMessages as sec, tabMessages as t, userMessages as m } from './messages';
@@ -19,9 +20,11 @@ const kofi = member({ _id: 'm-5', globalIdentityId: 'g-5', ouPath: '/lagos', pro
 
 const named = member({ _id: 'm-6', globalIdentityId: 'g-6', lastSignInAt: '2026-11-03T10:00:00Z', person: { displayName: 'Kofi Asante', firstName: 'Kofi', lastName: 'Asante', email: 'kofi.asante@northwind.example', photoUrl: null, accountType: 'managed' } });
 
+const guest = member({ _id: 'm-guest', globalIdentityId: 'g-guest', role: 'GUEST', type: 'guest', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'Chidi Eze', firstName: 'Chidi', lastName: 'Eze', email: 'chidi.eze@partner.example', photoUrl: null, accountType: 'personal' } });
+
 const show = (id: string, overrides: Record<string, unknown> = {}) => {
   const all = { update: vi.fn(async () => ({})), suspend: vi.fn(async () => ({})), reactivate: vi.fn(async () => ({})), remove: vi.fn(async () => null), resendInvite: vi.fn(async () => null), cancelInvite: vi.fn(async () => null), ...overrides };
-  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named], all);
+  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named, guest], all);
   render(
     <>
       <UserPage session={session} tenantId="t-1" memberId={id} slot="0" organisation="Northwind Studio" crumbs={[{ label: 'Users' }]} crumbsLabel="Breadcrumb" />
@@ -114,12 +117,72 @@ describe('UserPage', () => {
     expect(screen.getByText(m.lastSignedIn(whenOf('2026-11-03T10:00:00Z') ?? ''), { exact: false })).toBeInTheDocument();
   });
 
-  it('moves someone to another unit', async () => {
-    const api = show('m-5');
-    await userEvent.click(await screen.findByRole('button', { name: m.unitChip('Lagos office') }));
-    await userEvent.click(screen.getByRole('radio', { name: /Design team/ }));
-    await userEvent.click(screen.getByRole('button', { name: a.unit.move('Design team') }));
-    expect(api.changeUnit).toHaveBeenCalledWith('m-5', 'ou-design');
+  it('picks a unit, says the move is checked first, and moves only once it is confirmed', async () => {
+    const api = show('m-6');
+    await userEvent.click(await screen.findByRole('button', { name: m.unitChip('Northwind Studio') }));
+    const panel = screen.getByRole('dialog', { name: a.unit.title('Kofi') });
+    expect(panel).toHaveTextContent(a.unit.lede);
+    expect(within(panel).getByRole('radio', { name: /^Northwind Studio/ })).toHaveTextContent(a.unit.now);
+    expect(within(panel).getByRole('button', { name: a.unit.moveNothing })).toBeDisabled();
+    expect(panel).not.toHaveTextContent(a.unit.note('Kofi'));
+
+    await userEvent.click(within(panel).getByRole('radio', { name: /^Guests/ }));
+    expect(within(panel).getByRole('radio', { name: /^Guests/ })).toHaveAttribute('aria-checked', 'false');
+    expect(within(panel).getByRole('button', { name: a.unit.moveNothing })).toBeDisabled();
+
+    await userEvent.click(within(panel).getByRole('radio', { name: /^Design team/ }));
+    expect(panel).toHaveTextContent(a.unit.note('Kofi'));
+    expect(panel).not.toHaveTextContent('straight away');
+    await userEvent.click(within(panel).getByRole('button', { name: a.unit.move('Design team') }));
+    expect(api.changeUnit).not.toHaveBeenCalled();
+
+    const confirm = screen.getByRole('dialog', { name: 'Move Kofi Asante to Design team?' });
+    expect(confirm).toHaveTextContent('FromNorthwind Studio');
+    expect(confirm).toHaveTextContent('ToNorthwind Studio › Lagos office › Design team');
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Move Kofi' }));
+    expect(api.changeUnit).toHaveBeenCalledWith('m-6', 'ou-design');
+    expect(await screen.findByText('Kofi Asante moved to Design team. Changes can take up to 24 hours to reach everyone.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: a.unit.title('Kofi') })).not.toBeInTheDocument();
+  });
+
+  it('goes back to the panel when the confirmation is cancelled', async () => {
+    const api = show('m-6');
+    await userEvent.click(await screen.findByRole('button', { name: m.unitChip('Northwind Studio') }));
+    await userEvent.click(screen.getByRole('radio', { name: /^Lagos office/ }));
+    await userEvent.click(screen.getByRole('button', { name: a.unit.move('Lagos office') }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Move Kofi Asante to Lagos office?' })).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Move Kofi Asante to Lagos office?' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: a.unit.title('Kofi') })).toBeInTheDocument();
+    expect(api.changeUnit).not.toHaveBeenCalled();
+  });
+
+  it('sends a move once while it is under way', async () => {
+    const api = show('m-6', { changeUnit: vi.fn(() => new Promise(() => undefined)) });
+    await userEvent.click(await screen.findByRole('button', { name: m.unitChip('Northwind Studio') }));
+    await userEvent.click(screen.getByRole('radio', { name: /^Lagos office/ }));
+    await userEvent.click(screen.getByRole('button', { name: a.unit.move('Lagos office') }));
+    const confirm = screen.getByRole('dialog', { name: 'Move Kofi Asante to Lagos office?' });
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Move Kofi' }));
+    const pending = await within(confirm).findByRole('button', { name: 'Moving…' });
+    await userEvent.click(pending);
+    expect(api.changeUnit).toHaveBeenCalledTimes(1);
+    expect(within(confirm).getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  });
+
+  it('says why a move was refused', async () => {
+    show('m-6', { changeUnit: vi.fn(async () => Promise.reject(new ApiError({ status: 403, code: 'MEMBER_SELF_ACTION_FORBIDDEN', message: 'x' }))) });
+    await userEvent.click(await screen.findByRole('button', { name: m.unitChip('Northwind Studio') }));
+    await userEvent.click(screen.getByRole('radio', { name: /^Lagos office/ }));
+    await userEvent.click(screen.getByRole('button', { name: a.unit.move('Lagos office') }));
+    await userEvent.click(within(screen.getByRole('dialog', { name: 'Move Kofi Asante to Lagos office?' })).getByRole('button', { name: 'Move Kofi' }));
+    expect(await screen.findByText(a.failed.you)).toBeInTheDocument();
+  });
+
+  it('keeps a guest in Guests instead of opening the panel', async () => {
+    show('m-guest');
+    await userEvent.click(await screen.findByRole('button', { name: m.unitChip('Guests') }));
+    expect(await screen.findByText(a.unit.guestStays)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('resends sign-in details to someone invited', async () => {

@@ -7,7 +7,7 @@ import { useId, useState } from 'react';
 import { useStore } from 'zustand';
 import { notify } from '../../toast';
 import { actionMessages as a, personWords as w, roleWords as r, tabMessages as t, userMessages as m } from './messages';
-import { dayOf, nameOf, personOf, whenOf } from './people';
+import { dayOf, isGuest, nameOf, personOf, whenOf } from './people';
 import { aliasesQuery, memberQuery, membersQuery, unitsQuery } from './queries';
 import { guardOf, lockOf, useMemberChange } from './user-actions';
 import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, RestoreDataDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
@@ -177,7 +177,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
             <PersonStatus person={person} />
             <StatusTag tone="info">{w.role[data.role]}</StatusTag>
             {unit ? (
-              <FlowButton variant="chip" icon="folder" aria-label={m.unitChip(unit.name)} onPress={() => setOpen('unit')} isDisabled={units.length < 2}>
+              <FlowButton variant="chip" icon="folder" aria-label={m.unitChip(unit.name)} onPress={() => (isGuest(person) ? notify(a.unit.guestStays, 'info') : setOpen('unit'))} isDisabled={units.length < 2}>
                 {unit.name}
                 <FlowIcon name="chevron-down" />
               </FlowButton>

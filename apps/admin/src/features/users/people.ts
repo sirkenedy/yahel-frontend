@@ -1,5 +1,6 @@
 import type { MemberStatus, Profile, WorkspaceMember } from '@yahel/api-client';
 import { personWords as w } from './messages';
+import type { MovingPerson } from '../../shared/move-people';
 
 /** A member as Admin shows them: the signed-in administrator from their own profile, everyone else from the person the membership carries. */
 export interface Person {
@@ -27,6 +28,15 @@ export const personOf = (member: WorkspaceMember, me: Profile | null): Person =>
 };
 
 export const nameOf = (person: Person) => person.name ?? w.unnamed;
+
+/** Guests are kept in the Guests unit: nobody moves them out, or anyone else in. */
+export const isGuest = ({ member }: Person) => member.type === 'guest' || member.role === 'GUEST';
+
+/** A person as the move confirmation names them. */
+export const movingOf = (person: Person): MovingPerson => {
+  const name = nameOf(person);
+  return { id: person.member._id, name, firstName: person.name?.split(' ')[0] ?? name };
+};
 
 export type StatusFilter = 'all' | Exclude<MemberStatus, 'removed'>;
 export const statusFilters: readonly StatusFilter[] = ['all', 'active', 'invited', 'suspended'];
