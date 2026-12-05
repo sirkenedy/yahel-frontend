@@ -30,7 +30,7 @@ pnpm api:sync        # refresh the API client from the running backend
 pnpm tokens          # rebuild design tokens after changing packages/tokens/tokens/*.json
 ```
 
-`pnpm verify` runs: script tests, package boundaries, token checks, API contract check, lint, type check, unit tests, build, bundle budget, browser tests. Locally, run `pnpm verify:local` and only the browser specs your change touches (desktop and mobile-safari); the full matrix runs in CI. After opening the pull request, stop: don't wait for CI. A failing check is fixed in a new `/pre-pr` run.
+`pnpm verify` runs: script tests, package boundaries, token checks, API contract check, lint, type check, unit tests, build, bundle budget, browser tests. Locally, run `pnpm verify:local` and only the browser specs your change touches (desktop, and mobile-safari with `E2E_WEBKIT=1`); the full matrix runs in CI. After opening the pull request, stop: don't wait for CI. A failing check is fixed in a new `/pre-pr` run.
 
 ## The rules you will be tempted to break
 

@@ -10,7 +10,7 @@ Reviews happen here, before a pull request exists. How much review a change gets
 Run `pnpm verify:local` (everything `pnpm verify` runs except the full browser suite). Then run **only the browser tests for what you changed**, on desktop and mobile-safari:
 
 ```bash
-pnpm e2e <spec files for the screens you changed> --project=desktop --project=mobile-safari
+E2E_WEBKIT=1 pnpm e2e <spec files for the screens you changed> --project=desktop --project=mobile-safari
 ```
 
 Add `e2e/quality.spec.ts` if you added or changed a screen. CI runs the full browser matrix on every pull request, so it stays the safety net. Fix every failure before going further. Commit your work; the tree must be clean.
