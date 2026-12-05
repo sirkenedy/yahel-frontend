@@ -191,6 +191,11 @@ describe('UsersPage', () => {
     expect(screen.queryByRole('dialog', { name: 'Move 2 people to Northwind Studio?' })).not.toBeInTheDocument();
   });
 
+  it('links Manage units to the units page', async () => {
+    await open();
+    expect(screen.getByRole('link', { name: m.units.manage })).toHaveAttribute('href', '/u/0/units');
+  });
+
   it('opens no confirmation when only guests are selected', async () => {
     const { api } = await open();
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Chidi Eze') }));

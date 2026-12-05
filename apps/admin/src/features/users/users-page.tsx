@@ -157,7 +157,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   );
 
   const panel = (onHide?: () => void) => (
-    <UnitsPanel tree={countedTree(units, countOf, m.units.guestsLocked)} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/later/ous`} onHide={onHide} />
+    <UnitsPanel tree={countedTree(units, countOf, m.units.guestsLocked)} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/units`} onHide={onHide} />
   );
   // As designed: the panel starts open where the organisation has units of its own, and closed where it has none yet.
   const unitsHidden = !(unitsShown ?? (!compact && movableUnits(units).length > 0));
