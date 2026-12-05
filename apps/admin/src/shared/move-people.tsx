@@ -19,6 +19,8 @@ export interface MovePeopleProps {
   to: Unit;
   /** Every unit, to name the paths. */
   units: readonly Unit[];
+  /** Anything said before the changes, such as who was left out of the move. */
+  note?: string;
   isPending?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -30,7 +32,7 @@ const whoOf = (people: readonly MovingPerson[]) => (people.length === 1 ? people
 export const movedMessage = (people: readonly MovingPerson[], to: Unit) => m.moved(whoOf(people), to.name);
 
 /** The move confirmation in the console's words, for a person's page, the Users list and a unit's people alike. */
-export function MovePeople({ isOpen, people, from, to, units, isPending, onConfirm, onCancel }: MovePeopleProps) {
+export function MovePeople({ isOpen, people, from, to, units, note, isPending, onConfirm, onCancel }: MovePeopleProps) {
   const one = people.length === 1 ? people[0]! : null;
   const only = from.length === 1 ? from[0]! : null;
   return (
@@ -46,6 +48,7 @@ export function MovePeople({ isOpen, people, from, to, units, isPending, onConfi
       toLabel={m.to}
       to={trailOf(to, units)}
       points={[
+        ...(note ? [{ icon: 'info' as const, text: note }] : []),
         { icon: 'filter', text: one ? m.settingsOne(one.firstName, to.name, only?.name ?? null) : m.settingsMany(to.name, only?.name ?? null) },
         { icon: 'check', text: one ? m.keepOne(one.firstName) : m.keepMany },
         { icon: 'clock', text: m.delay },

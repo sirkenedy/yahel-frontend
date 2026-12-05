@@ -262,7 +262,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
                 tenantId={tenantId}
                 organisation={organisation}
                 selected={selected}
-                units={movableUnits(units)}
+                units={units}
                 onClear={() => setChosen(new Map())}
                 onReport={setReport}
               />

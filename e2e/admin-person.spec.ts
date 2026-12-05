@@ -1,13 +1,17 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { exampleBackupCodes, generatedPassword, openAdminConsole } from './support/admin-console';
-import { kofiAlias, kofiSecurity, northwind, people } from './support/admin-console-fixtures';
+import { kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
 import { securityLoaded } from './support/admin-console-screens';
 
 const kofi = `/users/${people.kofi._id}`;
 const card = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 const quick = (page: Page, name: string) => page.getByRole('toolbar', { name: 'Quick actions' }).getByRole('button', { name });
 const bodyOf = (api: Awaited<ReturnType<typeof openAdminConsole>>, method: string, path: string) => api.calls.filter((call) => call.method === method && call.path === path).map((call) => call.body);
+
+/** Refuses every request to an admin path with the backend's error, ahead of the console's mock. */
+const refuse = (page: Page, path: string, status: number, code: string) =>
+  page.route(`**/api${path}`, (route) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code, message: code }, meta: { requestId: 'refused' } }) }));
 
 test.describe('Admin console: a person’s page', () => {
   test('the header shows the name, address, status, role, unit and when they signed in', async ({ page }) => {
@@ -21,6 +25,64 @@ test.describe('Admin console: a person’s page', () => {
     await expect(card(page, 'Addresses').getByText(kofiAlias.address)).toBeVisible();
     await expect(card(page, 'Profile').getByText('kofi.mensah@mail.example')).toBeVisible();
     await expect(card(page, 'Profile').getByText('+234 802 555 0187')).toBeVisible();
+  });
+
+  test('moving someone to another unit shows what changes first, then moves them', async ({ page }) => {
+    const api = await openAdminConsole(page, kofi);
+
+    await page.getByRole('button', { name: 'Unit: Lagos office. Change unit' }).click();
+    const panel = page.getByRole('dialog', { name: 'Move Kofi to another unit' });
+    await expect(panel.getByText('Units decide which settings apply to someone.')).toBeVisible();
+    await expect(panel.getByRole('radio', { name: /^Lagos office/ })).toContainText('Now');
+    await panel.getByRole('radio', { name: /^Guests/ }).click();
+    await expect(panel.getByRole('button', { name: 'Move', exact: true })).toBeDisabled();
+    await panel.getByRole('radio', { name: /^Design team/ }).click();
+    await expect(panel.getByText('You’ll see what changes for Kofi before anything moves.')).toBeVisible();
+    await panel.getByRole('button', { name: 'Move to Design team' }).click();
+
+    const confirm = page.getByRole('dialog', { name: 'Move Kofi Mensah to Design team?' });
+    await expect(confirm.getByText('Northwind Studio › Lagos office', { exact: true })).toBeVisible();
+    await expect(confirm.getByText('Northwind Studio › Lagos office › Design team', { exact: true })).toBeVisible();
+    await expect(confirm.getByText('Kofi gets Design team’s settings and apps instead of Lagos office’s. Apps turned off in Design team stop working for them.')).toBeVisible();
+    expect(bodyOf(api, 'PATCH', `/v1/admin/members/${people.kofi._id}/ou`)).toEqual([]);
+    await confirm.getByRole('button', { name: 'Move Kofi' }).click();
+
+    await expect(page.getByText('Kofi Mensah moved to Design team. Changes can take up to 24 hours to reach everyone.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Unit: Design team. Change unit' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(bodyOf(api, 'PATCH', `/v1/admin/members/${people.kofi._id}/ou`)).toEqual([{ ouId: units.design._id }]);
+  });
+
+  test('cancelling the move confirmation moves no one', async ({ page }) => {
+    const api = await openAdminConsole(page, kofi);
+
+    await page.getByRole('button', { name: 'Unit: Lagos office. Change unit' }).click();
+    await page.getByRole('radio', { name: /^Northwind Studio/ }).click();
+    await page.getByRole('button', { name: 'Move to Northwind Studio' }).click();
+    await page.getByRole('dialog', { name: 'Move Kofi Mensah to Northwind Studio?' }).getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('dialog', { name: 'Move Kofi Mensah to Northwind Studio?' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Move Kofi to another unit' })).toBeVisible();
+    expect(bodyOf(api, 'PATCH', `/v1/admin/members/${people.kofi._id}/ou`)).toEqual([]);
+  });
+
+  test('a refused move says why, and the person stays where they were', async ({ page }) => {
+    await openAdminConsole(page, kofi);
+    await refuse(page, `/v1/admin/members/${people.kofi._id}/ou`, 403, 'MEMBER_SELF_ACTION_FORBIDDEN');
+
+    await page.getByRole('button', { name: 'Unit: Lagos office. Change unit' }).click();
+    await page.getByRole('radio', { name: /^Design team/ }).click();
+    await page.getByRole('button', { name: 'Move to Design team' }).click();
+    await page.getByRole('dialog', { name: 'Move Kofi Mensah to Design team?' }).getByRole('button', { name: 'Move Kofi' }).click();
+    await expect(page.getByText('You can’t do this to your own account here. Use your Yahel Account instead.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Unit: Lagos office. Change unit' })).toBeVisible();
+  });
+
+  test('a guest stays in Guests', async ({ page }) => {
+    await openAdminConsole(page, `/users/${people.chidi._id}`);
+
+    await page.getByRole('button', { name: 'Unit: Guests. Change unit' }).click();
+    await expect(page.getByText('Guests always stay in the Guests unit.')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('the Edit panel changes the name, the address and the profile', async ({ page }) => {
