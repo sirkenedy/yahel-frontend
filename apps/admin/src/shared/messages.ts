@@ -1,0 +1,21 @@
+/** Words more than one Admin feature shows: every move of people between units goes through the same confirmation. */
+export const moveMessages = {
+  title: (who: string, unit: string) => `Move ${who} to ${unit}?`,
+  people: (count: number) => `${count} people`,
+  lede: 'Check what changes before they move.',
+  peopleLabel: 'People moving',
+  more: (count: number) => `+${count} more`,
+  from: 'From',
+  to: 'To',
+  differentUnits: (count: number) => `${count} different units`,
+  settingsOne: (first: string, unit: string, instead: string | null) => `${first} gets ${unit}’s settings and apps${instead ? ` instead of ${instead}’s` : ''}. Apps turned off in ${unit} stop working for them.`,
+  settingsMany: (unit: string, instead: string | null) => `They get ${unit}’s settings and apps${instead ? ` instead of ${instead}’s` : ''}. Apps turned off in ${unit} stop working for them.`,
+  keepOne: (first: string) => `${first}’s account, email address, files and groups stay the same.`,
+  keepMany: 'Their accounts, email addresses, files and groups stay the same.',
+  delay: 'Changes can take up to 24 hours to reach everyone.',
+  confirm: (who: string) => `Move ${who}`,
+  moving: 'Moving…',
+  cancel: 'Cancel',
+  close: 'Close',
+  moved: (who: string, unit: string) => `${who} moved to ${unit}. Changes can take up to 24 hours to reach everyone.`,
+};

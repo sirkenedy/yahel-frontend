@@ -50,3 +50,14 @@ export const unitsOrRoot = (units: readonly Unit[], tenantId: string, organisati
 
 /** The units someone can be moved into: never the built-in Guests unit. */
 export const movableUnits = (units: readonly Unit[]) => units.filter((unit) => unit._id !== ORGANISATION_UNIT && !unit.isGuest);
+
+/** A unit's place in the tree by name, from the organisation down: "Northwind Studio › Lagos office › Design team". */
+export const trailOf = (unit: Unit, units: readonly Unit[], separator = ' › ') => {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  for (let at: Unit | undefined = unit; at && !seen.has(at._id); at = at.parentId ? units.find((one) => one._id === at!.parentId) : undefined) {
+    seen.add(at._id);
+    names.unshift(at.name);
+  }
+  return names.join(separator);
+};
