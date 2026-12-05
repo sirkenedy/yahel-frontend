@@ -3,7 +3,7 @@ import type { Screen } from './accounts-screens';
 import { settled } from './accounts-screens';
 import { openAdminConsole } from './admin-console';
 import type { AdminConsoleOptions } from './admin-console';
-import { northwind, people, units } from './admin-console-fixtures';
+import { groups, northwind, people, units } from './admin-console-fixtures';
 
 /** Opens a console page as Amara and hands it over once its heading is `heading`, its data has loaded and its entrance has finished. */
 const consolePage = (name: string, path: string, heading: string | RegExp, options: AdminConsoleOptions = {}, then?: (page: Page) => Promise<void>): Screen => ({
@@ -126,6 +126,29 @@ const overlayScreens: Screen[] = [
   }),
 ];
 
+// Each module's screens, in its own section, so parallel changes don't touch the same lines.
+// --- groups ---
+const groupsScreens: Screen[] = [
+  consolePage('groups', '/groups', 'Groups'),
+  consolePage('create group', '/groups/create', 'Create group'),
+  consolePage('inspect groups', '/groups/inspect', 'Inspect groups'),
+  consolePage('group', `/groups/${groups[2]!._id}`, 'Group'),
+];
+// --- end groups ---
+// --- target-audiences ---
+const audiencesScreens: Screen[] = [
+  consolePage('target audiences', '/audiences', 'Target audiences'),
+  consolePage('create target audience', '/audiences/create', 'Create target audience'),
+  consolePage('target audience', '/audiences/64f000000000000000000801', 'Target audience'),
+];
+// --- end target-audiences ---
+// --- units ---
+const unitsScreens: Screen[] = [consolePage('organisational units', '/units', 'Organisational units')];
+// --- end units ---
+// --- members unit move ---
+const unitMoveScreens: Screen[] = [];
+// --- end members unit move ---
+
 /**
  * The Admin console's screens in the accessibility and layout checks (`quality.spec.ts`), signed in as Amara with
  * Northwind Studio's six people (`admin-console-fixtures.ts`). A screen joins once it passes on every project.
@@ -177,6 +200,10 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('domains', '/domains', 'Domains'),
   consolePage('security', '/security', 'Security'),
   consolePage('apps', '/apps', 'Apps'),
+  ...groupsScreens,
+  ...audiencesScreens,
+  ...unitsScreens,
+  ...unitMoveScreens,
 ];
 
 /**

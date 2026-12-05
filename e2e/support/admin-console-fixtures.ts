@@ -244,3 +244,13 @@ export const dashboardOf = (members: readonly WorkspaceMemberDetails[], domainLi
     twoStep: { total: active.length, enrolled: active.filter((one) => one.twoStep.enrolled).length, required: active.filter((one) => one.twoStep.required).length, requiredNotEnrolled: active.filter((one) => one.twoStep.required && !one.twoStep.enrolled).length },
   };
 };
+
+// Each module's fixtures, in its own section, so parallel changes don't touch the same lines.
+// --- groups ---
+// --- end groups ---
+// --- target-audiences ---
+// --- end target-audiences ---
+// --- units ---
+// --- end units ---
+// --- members unit move ---
+// --- end members unit move ---
