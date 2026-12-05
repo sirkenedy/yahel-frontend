@@ -1,0 +1,1671 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T00:13:19Z"
+ },
+ "title": "Yahel Admin console: Groups",
+ "launch": {
+  "view": "canvas",
+  "page": "prototype"
+ },
+ "pages": [
+  {
+   "id": "prototype",
+   "name": "0 Clickable prototype"
+  },
+  {
+   "id": "web",
+   "name": "1 Groups \u00b7 web"
+  },
+  {
+   "id": "tablet",
+   "name": "2 Groups \u00b7 tablet"
+  },
+  {
+   "id": "phone",
+   "name": "3 Groups \u00b7 phone"
+  }
+ ],
+ "boards": {
+  "flow/GroupsPrototype.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Groups / Prototype \u00b7 light"
+  },
+  "flow/GroupsPrototypeDark.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Groups / Prototype \u00b7 dark"
+  },
+  "flow/Console.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Whole console / Prototype, from setup \u00b7 light"
+  },
+  "console/GroupsWeb.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 01 Groups / Web, light"
+  },
+  "console/GroupsWebDark.dc.html": {
+   "x": 0,
+   "y": 1699,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 01 Groups / Web, dark"
+  },
+  "console/GroupCreateWeb.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 935,
+   "page": "web",
+   "title": "Groups / 02 Create group, details / Web, light"
+  },
+  "console/GroupCreateWebDark.dc.html": {
+   "x": 1520,
+   "y": 1699,
+   "w": 1440,
+   "h": 935,
+   "page": "web",
+   "title": "Groups / 02 Create group, details / Web, dark"
+  },
+  "console/GroupCreateFilledWeb.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 935,
+   "page": "web",
+   "title": "Groups / 03 Create group, filling in / Web, light"
+  },
+  "console/GroupCreateFilledWebDark.dc.html": {
+   "x": 3040,
+   "y": 1699,
+   "w": 1440,
+   "h": 935,
+   "page": "web",
+   "title": "Groups / 03 Create group, filling in / Web, dark"
+  },
+  "console/GroupCreateErrorsWeb.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 961,
+   "page": "web",
+   "title": "Groups / 04 Create group, problems to fix / Web, light"
+  },
+  "console/GroupCreateErrorsWebDark.dc.html": {
+   "x": 4560,
+   "y": 1699,
+   "w": 1440,
+   "h": 961,
+   "page": "web",
+   "title": "Groups / 04 Create group, problems to fix / Web, dark"
+  },
+  "console/GroupCreateSecurityWeb.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1079,
+   "page": "web",
+   "title": "Groups / 05 Create group, Security label / Web, light"
+  },
+  "console/GroupCreateSecurityWebDark.dc.html": {
+   "x": 6080,
+   "y": 1699,
+   "w": 1440,
+   "h": 1079,
+   "page": "web",
+   "title": "Groups / 05 Create group, Security label / Web, dark"
+  },
+  "console/GroupAccessPublicWeb.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 06 Access, Public / Web, light"
+  },
+  "console/GroupAccessPublicWebDark.dc.html": {
+   "x": 7600,
+   "y": 1699,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 06 Access, Public / Web, dark"
+  },
+  "console/GroupAccessTeamWeb.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 07 Access, Team / Web, light"
+  },
+  "console/GroupAccessTeamWebDark.dc.html": {
+   "x": 9120,
+   "y": 1699,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 07 Access, Team / Web, dark"
+  },
+  "console/GroupAccessAnnounceWeb.dc.html": {
+   "x": 10640,
+   "y": 0,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 08 Access, Announcement only / Web, light"
+  },
+  "console/GroupAccessAnnounceWebDark.dc.html": {
+   "x": 10640,
+   "y": 1699,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 08 Access, Announcement only / Web, dark"
+  },
+  "console/GroupAccessRestrictedWeb.dc.html": {
+   "x": 12160,
+   "y": 0,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 09 Access, Restricted / Web, light"
+  },
+  "console/GroupAccessRestrictedWebDark.dc.html": {
+   "x": 12160,
+   "y": 1699,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 09 Access, Restricted / Web, dark"
+  },
+  "console/GroupAccessCustomWeb.dc.html": {
+   "x": 13680,
+   "y": 0,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 10 Access, Custom after an edit / Web, light"
+  },
+  "console/GroupAccessCustomWebDark.dc.html": {
+   "x": 13680,
+   "y": 1699,
+   "w": 1440,
+   "h": 1579,
+   "page": "web",
+   "title": "Groups / 10 Access, Custom after an edit / Web, dark"
+  },
+  "console/GroupCreatedWeb.dc.html": {
+   "x": 15200,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 11 Group created / Web, light"
+  },
+  "console/GroupCreatedWebDark.dc.html": {
+   "x": 15200,
+   "y": 1699,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 11 Group created / Web, dark"
+  },
+  "console/GroupsNewWeb.dc.html": {
+   "x": 16720,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 12 Groups, new group listed / Web, light"
+  },
+  "console/GroupsNewWebDark.dc.html": {
+   "x": 16720,
+   "y": 1699,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 12 Groups, new group listed / Web, dark"
+  },
+  "console/GroupDetailsWeb.dc.html": {
+   "x": 0,
+   "y": 3798,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 13 Group details / Web, light"
+  },
+  "console/GroupDetailsWebDark.dc.html": {
+   "x": 0,
+   "y": 5609,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 13 Group details / Web, dark"
+  },
+  "console/GroupSecurityWeb.dc.html": {
+   "x": 1520,
+   "y": 3798,
+   "w": 1440,
+   "h": 1155,
+   "page": "web",
+   "title": "Groups / 14 Group details, security group / Web, light"
+  },
+  "console/GroupSecurityWebDark.dc.html": {
+   "x": 1520,
+   "y": 5609,
+   "w": 1440,
+   "h": 1155,
+   "page": "web",
+   "title": "Groups / 14 Group details, security group / Web, dark"
+  },
+  "console/GroupMembersWeb.dc.html": {
+   "x": 3040,
+   "y": 3798,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 15 Members tab / Web, light"
+  },
+  "console/GroupMembersWebDark.dc.html": {
+   "x": 3040,
+   "y": 5609,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 15 Members tab / Web, dark"
+  },
+  "console/GroupAccessWeb.dc.html": {
+   "x": 4560,
+   "y": 3798,
+   "w": 1440,
+   "h": 1000,
+   "page": "web",
+   "title": "Groups / 16 Access settings / Web, light"
+  },
+  "console/GroupAccessWebDark.dc.html": {
+   "x": 4560,
+   "y": 5609,
+   "w": 1440,
+   "h": 1000,
+   "page": "web",
+   "title": "Groups / 16 Access settings / Web, dark"
+  },
+  "console/GroupAccessEditWeb.dc.html": {
+   "x": 6080,
+   "y": 3798,
+   "w": 1440,
+   "h": 1691,
+   "page": "web",
+   "title": "Groups / 17 Editing access settings / Web, light"
+  },
+  "console/GroupAccessEditWebDark.dc.html": {
+   "x": 6080,
+   "y": 5609,
+   "w": 1440,
+   "h": 1691,
+   "page": "web",
+   "title": "Groups / 17 Editing access settings / Web, dark"
+  },
+  "console/GroupRenameWeb.dc.html": {
+   "x": 7600,
+   "y": 3798,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 18 Rename / Web, light"
+  },
+  "console/GroupRenameWebDark.dc.html": {
+   "x": 7600,
+   "y": 5609,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 18 Rename / Web, dark"
+  },
+  "console/GroupAddMembersWeb.dc.html": {
+   "x": 9120,
+   "y": 3798,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 19 Add members / Web, light"
+  },
+  "console/GroupAddMembersWebDark.dc.html": {
+   "x": 9120,
+   "y": 5609,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 19 Add members / Web, dark"
+  },
+  "console/GroupBulkWeb.dc.html": {
+   "x": 10640,
+   "y": 3798,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 20 Upload a list / Web, light"
+  },
+  "console/GroupBulkWebDark.dc.html": {
+   "x": 10640,
+   "y": 5609,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 20 Upload a list / Web, dark"
+  },
+  "console/GroupBulkCheckedWeb.dc.html": {
+   "x": 12160,
+   "y": 3798,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 21 Upload a list, file checked / Web, light"
+  },
+  "console/GroupBulkCheckedWebDark.dc.html": {
+   "x": 12160,
+   "y": 5609,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 21 Upload a list, file checked / Web, dark"
+  },
+  "console/GroupMakeSecurityWeb.dc.html": {
+   "x": 13680,
+   "y": 3798,
+   "w": 1440,
+   "h": 1155,
+   "page": "web",
+   "title": "Groups / 22 Make it a security group / Web, light"
+  },
+  "console/GroupMakeSecurityWebDark.dc.html": {
+   "x": 13680,
+   "y": 5609,
+   "w": 1440,
+   "h": 1155,
+   "page": "web",
+   "title": "Groups / 22 Make it a security group / Web, dark"
+  },
+  "console/GroupSecurityBlockedWeb.dc.html": {
+   "x": 15200,
+   "y": 3798,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 23 Security label, not possible yet / Web, light"
+  },
+  "console/GroupSecurityBlockedWebDark.dc.html": {
+   "x": 15200,
+   "y": 5609,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 23 Security label, not possible yet / Web, dark"
+  },
+  "console/GroupDeleteWeb.dc.html": {
+   "x": 16720,
+   "y": 3798,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 24 Delete group / Web, light"
+  },
+  "console/GroupDeleteWebDark.dc.html": {
+   "x": 16720,
+   "y": 5609,
+   "w": 1440,
+   "h": 1176,
+   "page": "web",
+   "title": "Groups / 24 Delete group / Web, dark"
+  },
+  "console/GroupsInspectWeb.dc.html": {
+   "x": 0,
+   "y": 7820,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 25 Inspect groups / Web, light"
+  },
+  "console/GroupsInspectWebDark.dc.html": {
+   "x": 0,
+   "y": 9744,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 25 Inspect groups / Web, dark"
+  },
+  "console/GroupsInspectPickingWeb.dc.html": {
+   "x": 1520,
+   "y": 7820,
+   "w": 1440,
+   "h": 951,
+   "page": "web",
+   "title": "Groups / 26 Inspect, choosing / Web, light"
+  },
+  "console/GroupsInspectPickingWebDark.dc.html": {
+   "x": 1520,
+   "y": 9744,
+   "w": 1440,
+   "h": 951,
+   "page": "web",
+   "title": "Groups / 26 Inspect, choosing / Web, dark"
+  },
+  "console/GroupsInspectResultsWeb.dc.html": {
+   "x": 3040,
+   "y": 7820,
+   "w": 1440,
+   "h": 1804,
+   "page": "web",
+   "title": "Groups / 27 Inspect, results / Web, light"
+  },
+  "console/GroupsInspectResultsWebDark.dc.html": {
+   "x": 3040,
+   "y": 9744,
+   "w": 1440,
+   "h": 1804,
+   "page": "web",
+   "title": "Groups / 27 Inspect, results / Web, dark"
+  },
+  "console/GroupsTablet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 01 Groups / Tablet, light"
+  },
+  "console/GroupsTabletDark.dc.html": {
+   "x": 808,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 01 Groups / Tablet, dark"
+  },
+  "console/GroupCreateTablet.dc.html": {
+   "x": 1736,
+   "y": 0,
+   "w": 768,
+   "h": 1031,
+   "page": "tablet",
+   "title": "Groups / 02 Create group, details / Tablet, light"
+  },
+  "console/GroupCreateTabletDark.dc.html": {
+   "x": 2544,
+   "y": 0,
+   "w": 768,
+   "h": 1031,
+   "page": "tablet",
+   "title": "Groups / 02 Create group, details / Tablet, dark"
+  },
+  "console/GroupCreateFilledTablet.dc.html": {
+   "x": 3472,
+   "y": 0,
+   "w": 768,
+   "h": 1031,
+   "page": "tablet",
+   "title": "Groups / 03 Create group, filling in / Tablet, light"
+  },
+  "console/GroupCreateFilledTabletDark.dc.html": {
+   "x": 4280,
+   "y": 0,
+   "w": 768,
+   "h": 1031,
+   "page": "tablet",
+   "title": "Groups / 03 Create group, filling in / Tablet, dark"
+  },
+  "console/GroupCreateErrorsTablet.dc.html": {
+   "x": 5208,
+   "y": 0,
+   "w": 768,
+   "h": 1083,
+   "page": "tablet",
+   "title": "Groups / 04 Create group, problems to fix / Tablet, light"
+  },
+  "console/GroupCreateErrorsTabletDark.dc.html": {
+   "x": 6016,
+   "y": 0,
+   "w": 768,
+   "h": 1083,
+   "page": "tablet",
+   "title": "Groups / 04 Create group, problems to fix / Tablet, dark"
+  },
+  "console/GroupCreateSecurityTablet.dc.html": {
+   "x": 6944,
+   "y": 0,
+   "w": 768,
+   "h": 1194,
+   "page": "tablet",
+   "title": "Groups / 05 Create group, Security label / Tablet, light"
+  },
+  "console/GroupCreateSecurityTabletDark.dc.html": {
+   "x": 7752,
+   "y": 0,
+   "w": 768,
+   "h": 1194,
+   "page": "tablet",
+   "title": "Groups / 05 Create group, Security label / Tablet, dark"
+  },
+  "console/GroupAccessPublicTablet.dc.html": {
+   "x": 8680,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 06 Access, Public / Tablet, light"
+  },
+  "console/GroupAccessPublicTabletDark.dc.html": {
+   "x": 9488,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 06 Access, Public / Tablet, dark"
+  },
+  "console/GroupAccessTeamTablet.dc.html": {
+   "x": 10416,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 07 Access, Team / Tablet, light"
+  },
+  "console/GroupAccessTeamTabletDark.dc.html": {
+   "x": 11224,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 07 Access, Team / Tablet, dark"
+  },
+  "console/GroupAccessAnnounceTablet.dc.html": {
+   "x": 12152,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 08 Access, Announcement only / Tablet, light"
+  },
+  "console/GroupAccessAnnounceTabletDark.dc.html": {
+   "x": 12960,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 08 Access, Announcement only / Tablet, dark"
+  },
+  "console/GroupAccessRestrictedTablet.dc.html": {
+   "x": 13888,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 09 Access, Restricted / Tablet, light"
+  },
+  "console/GroupAccessRestrictedTabletDark.dc.html": {
+   "x": 14696,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 09 Access, Restricted / Tablet, dark"
+  },
+  "console/GroupAccessCustomTablet.dc.html": {
+   "x": 15624,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 10 Access, Custom after an edit / Tablet, light"
+  },
+  "console/GroupAccessCustomTabletDark.dc.html": {
+   "x": 16432,
+   "y": 0,
+   "w": 768,
+   "h": 1829,
+   "page": "tablet",
+   "title": "Groups / 10 Access, Custom after an edit / Tablet, dark"
+  },
+  "console/GroupCreatedTablet.dc.html": {
+   "x": 17360,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 11 Group created / Tablet, light"
+  },
+  "console/GroupCreatedTabletDark.dc.html": {
+   "x": 18168,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 11 Group created / Tablet, dark"
+  },
+  "console/GroupsNewTablet.dc.html": {
+   "x": 19096,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 12 Groups, new group listed / Tablet, light"
+  },
+  "console/GroupsNewTabletDark.dc.html": {
+   "x": 19904,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 12 Groups, new group listed / Tablet, dark"
+  },
+  "console/GroupDetailsTablet.dc.html": {
+   "x": 0,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 13 Group details / Tablet, light"
+  },
+  "console/GroupDetailsTabletDark.dc.html": {
+   "x": 808,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 13 Group details / Tablet, dark"
+  },
+  "console/GroupSecurityTablet.dc.html": {
+   "x": 1736,
+   "y": 2349,
+   "w": 768,
+   "h": 1550,
+   "page": "tablet",
+   "title": "Groups / 14 Group details, security group / Tablet, light"
+  },
+  "console/GroupSecurityTabletDark.dc.html": {
+   "x": 2544,
+   "y": 2349,
+   "w": 768,
+   "h": 1550,
+   "page": "tablet",
+   "title": "Groups / 14 Group details, security group / Tablet, dark"
+  },
+  "console/GroupMembersTablet.dc.html": {
+   "x": 3472,
+   "y": 2349,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 15 Members tab / Tablet, light"
+  },
+  "console/GroupMembersTabletDark.dc.html": {
+   "x": 4280,
+   "y": 2349,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 15 Members tab / Tablet, dark"
+  },
+  "console/GroupAccessTablet.dc.html": {
+   "x": 5208,
+   "y": 2349,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 16 Access settings / Tablet, light"
+  },
+  "console/GroupAccessTabletDark.dc.html": {
+   "x": 6016,
+   "y": 2349,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 16 Access settings / Tablet, dark"
+  },
+  "console/GroupAccessEditTablet.dc.html": {
+   "x": 6944,
+   "y": 2349,
+   "w": 768,
+   "h": 1953,
+   "page": "tablet",
+   "title": "Groups / 17 Editing access settings / Tablet, light"
+  },
+  "console/GroupAccessEditTabletDark.dc.html": {
+   "x": 7752,
+   "y": 2349,
+   "w": 768,
+   "h": 1953,
+   "page": "tablet",
+   "title": "Groups / 17 Editing access settings / Tablet, dark"
+  },
+  "console/GroupRenameTablet.dc.html": {
+   "x": 8680,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 18 Rename / Tablet, light"
+  },
+  "console/GroupRenameTabletDark.dc.html": {
+   "x": 9488,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 18 Rename / Tablet, dark"
+  },
+  "console/GroupAddMembersTablet.dc.html": {
+   "x": 10416,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 19 Add members / Tablet, light"
+  },
+  "console/GroupAddMembersTabletDark.dc.html": {
+   "x": 11224,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 19 Add members / Tablet, dark"
+  },
+  "console/GroupBulkTablet.dc.html": {
+   "x": 12152,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 20 Upload a list / Tablet, light"
+  },
+  "console/GroupBulkTabletDark.dc.html": {
+   "x": 12960,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 20 Upload a list / Tablet, dark"
+  },
+  "console/GroupBulkCheckedTablet.dc.html": {
+   "x": 13888,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 21 Upload a list, file checked / Tablet, light"
+  },
+  "console/GroupBulkCheckedTabletDark.dc.html": {
+   "x": 14696,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 21 Upload a list, file checked / Tablet, dark"
+  },
+  "console/GroupMakeSecurityTablet.dc.html": {
+   "x": 15624,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 22 Make it a security group / Tablet, light"
+  },
+  "console/GroupMakeSecurityTabletDark.dc.html": {
+   "x": 16432,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 22 Make it a security group / Tablet, dark"
+  },
+  "console/GroupSecurityBlockedTablet.dc.html": {
+   "x": 17360,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 23 Security label, not possible yet / Tablet, light"
+  },
+  "console/GroupSecurityBlockedTabletDark.dc.html": {
+   "x": 18168,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 23 Security label, not possible yet / Tablet, dark"
+  },
+  "console/GroupDeleteTablet.dc.html": {
+   "x": 19096,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 24 Delete group / Tablet, light"
+  },
+  "console/GroupDeleteTabletDark.dc.html": {
+   "x": 19904,
+   "y": 2349,
+   "w": 768,
+   "h": 1526,
+   "page": "tablet",
+   "title": "Groups / 24 Delete group / Tablet, dark"
+  },
+  "console/GroupsInspectTablet.dc.html": {
+   "x": 0,
+   "y": 4822,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 25 Inspect groups / Tablet, light"
+  },
+  "console/GroupsInspectTabletDark.dc.html": {
+   "x": 808,
+   "y": 4822,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 25 Inspect groups / Tablet, dark"
+  },
+  "console/GroupsInspectPickingTablet.dc.html": {
+   "x": 1736,
+   "y": 4822,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 26 Inspect, choosing / Tablet, light"
+  },
+  "console/GroupsInspectPickingTabletDark.dc.html": {
+   "x": 2544,
+   "y": 4822,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 26 Inspect, choosing / Tablet, dark"
+  },
+  "console/GroupsInspectResultsTablet.dc.html": {
+   "x": 3472,
+   "y": 4822,
+   "w": 768,
+   "h": 1795,
+   "page": "tablet",
+   "title": "Groups / 27 Inspect, results / Tablet, light"
+  },
+  "console/GroupsInspectResultsTabletDark.dc.html": {
+   "x": 4280,
+   "y": 4822,
+   "w": 768,
+   "h": 1795,
+   "page": "tablet",
+   "title": "Groups / 27 Inspect, results / Tablet, dark"
+  },
+  "console/GroupsMobile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1081,
+   "page": "phone",
+   "title": "Groups / 01 Groups / Phone, light"
+  },
+  "console/GroupsMobileDark.dc.html": {
+   "x": 430,
+   "y": 0,
+   "w": 390,
+   "h": 1081,
+   "page": "phone",
+   "title": "Groups / 01 Groups / Phone, dark"
+  },
+  "console/GroupCreateMobile.dc.html": {
+   "x": 980,
+   "y": 0,
+   "w": 390,
+   "h": 1061,
+   "page": "phone",
+   "title": "Groups / 02 Create group, details / Phone, light"
+  },
+  "console/GroupCreateMobileDark.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1061,
+   "page": "phone",
+   "title": "Groups / 02 Create group, details / Phone, dark"
+  },
+  "console/GroupCreateFilledMobile.dc.html": {
+   "x": 1960,
+   "y": 0,
+   "w": 390,
+   "h": 1107,
+   "page": "phone",
+   "title": "Groups / 03 Create group, filling in / Phone, light"
+  },
+  "console/GroupCreateFilledMobileDark.dc.html": {
+   "x": 2390,
+   "y": 0,
+   "w": 390,
+   "h": 1107,
+   "page": "phone",
+   "title": "Groups / 03 Create group, filling in / Phone, dark"
+  },
+  "console/GroupCreateErrorsMobile.dc.html": {
+   "x": 2940,
+   "y": 0,
+   "w": 390,
+   "h": 1132,
+   "page": "phone",
+   "title": "Groups / 04 Create group, problems to fix / Phone, light"
+  },
+  "console/GroupCreateErrorsMobileDark.dc.html": {
+   "x": 3370,
+   "y": 0,
+   "w": 390,
+   "h": 1132,
+   "page": "phone",
+   "title": "Groups / 04 Create group, problems to fix / Phone, dark"
+  },
+  "console/GroupCreateSecurityMobile.dc.html": {
+   "x": 3920,
+   "y": 0,
+   "w": 390,
+   "h": 1430,
+   "page": "phone",
+   "title": "Groups / 05 Create group, Security label / Phone, light"
+  },
+  "console/GroupCreateSecurityMobileDark.dc.html": {
+   "x": 4350,
+   "y": 0,
+   "w": 390,
+   "h": 1430,
+   "page": "phone",
+   "title": "Groups / 05 Create group, Security label / Phone, dark"
+  },
+  "console/GroupAccessPublicMobile.dc.html": {
+   "x": 4900,
+   "y": 0,
+   "w": 390,
+   "h": 2675,
+   "page": "phone",
+   "title": "Groups / 06 Access, Public / Phone, light"
+  },
+  "console/GroupAccessPublicMobileDark.dc.html": {
+   "x": 5330,
+   "y": 0,
+   "w": 390,
+   "h": 2675,
+   "page": "phone",
+   "title": "Groups / 06 Access, Public / Phone, dark"
+  },
+  "console/GroupAccessTeamMobile.dc.html": {
+   "x": 5880,
+   "y": 0,
+   "w": 390,
+   "h": 2695,
+   "page": "phone",
+   "title": "Groups / 07 Access, Team / Phone, light"
+  },
+  "console/GroupAccessTeamMobileDark.dc.html": {
+   "x": 6310,
+   "y": 0,
+   "w": 390,
+   "h": 2695,
+   "page": "phone",
+   "title": "Groups / 07 Access, Team / Phone, dark"
+  },
+  "console/GroupAccessAnnounceMobile.dc.html": {
+   "x": 6860,
+   "y": 0,
+   "w": 390,
+   "h": 2695,
+   "page": "phone",
+   "title": "Groups / 08 Access, Announcement only / Phone, light"
+  },
+  "console/GroupAccessAnnounceMobileDark.dc.html": {
+   "x": 7290,
+   "y": 0,
+   "w": 390,
+   "h": 2695,
+   "page": "phone",
+   "title": "Groups / 08 Access, Announcement only / Phone, dark"
+  },
+  "console/GroupAccessRestrictedMobile.dc.html": {
+   "x": 7840,
+   "y": 0,
+   "w": 390,
+   "h": 2655,
+   "page": "phone",
+   "title": "Groups / 09 Access, Restricted / Phone, light"
+  },
+  "console/GroupAccessRestrictedMobileDark.dc.html": {
+   "x": 8270,
+   "y": 0,
+   "w": 390,
+   "h": 2655,
+   "page": "phone",
+   "title": "Groups / 09 Access, Restricted / Phone, dark"
+  },
+  "console/GroupAccessCustomMobile.dc.html": {
+   "x": 8820,
+   "y": 0,
+   "w": 390,
+   "h": 2655,
+   "page": "phone",
+   "title": "Groups / 10 Access, Custom after an edit / Phone, light"
+  },
+  "console/GroupAccessCustomMobileDark.dc.html": {
+   "x": 9250,
+   "y": 0,
+   "w": 390,
+   "h": 2655,
+   "page": "phone",
+   "title": "Groups / 10 Access, Custom after an edit / Phone, dark"
+  },
+  "console/GroupCreatedMobile.dc.html": {
+   "x": 9800,
+   "y": 0,
+   "w": 390,
+   "h": 857,
+   "page": "phone",
+   "title": "Groups / 11 Group created / Phone, light"
+  },
+  "console/GroupCreatedMobileDark.dc.html": {
+   "x": 10230,
+   "y": 0,
+   "w": 390,
+   "h": 857,
+   "page": "phone",
+   "title": "Groups / 11 Group created / Phone, dark"
+  },
+  "console/GroupsNewMobile.dc.html": {
+   "x": 10780,
+   "y": 0,
+   "w": 390,
+   "h": 927,
+   "page": "phone",
+   "title": "Groups / 12 Groups, new group listed / Phone, light"
+  },
+  "console/GroupsNewMobileDark.dc.html": {
+   "x": 11210,
+   "y": 0,
+   "w": 390,
+   "h": 927,
+   "page": "phone",
+   "title": "Groups / 12 Groups, new group listed / Phone, dark"
+  },
+  "console/GroupDetailsMobile.dc.html": {
+   "x": 0,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 13 Group details / Phone, light"
+  },
+  "console/GroupDetailsMobileDark.dc.html": {
+   "x": 430,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 13 Group details / Phone, dark"
+  },
+  "console/GroupSecurityMobile.dc.html": {
+   "x": 980,
+   "y": 3215,
+   "w": 390,
+   "h": 1885,
+   "page": "phone",
+   "title": "Groups / 14 Group details, security group / Phone, light"
+  },
+  "console/GroupSecurityMobileDark.dc.html": {
+   "x": 1410,
+   "y": 3215,
+   "w": 390,
+   "h": 1885,
+   "page": "phone",
+   "title": "Groups / 14 Group details, security group / Phone, dark"
+  },
+  "console/GroupMembersMobile.dc.html": {
+   "x": 1960,
+   "y": 3215,
+   "w": 390,
+   "h": 1152,
+   "page": "phone",
+   "title": "Groups / 15 Members tab / Phone, light"
+  },
+  "console/GroupMembersMobileDark.dc.html": {
+   "x": 2390,
+   "y": 3215,
+   "w": 390,
+   "h": 1152,
+   "page": "phone",
+   "title": "Groups / 15 Members tab / Phone, dark"
+  },
+  "console/GroupAccessMobile.dc.html": {
+   "x": 2940,
+   "y": 3215,
+   "w": 390,
+   "h": 1793,
+   "page": "phone",
+   "title": "Groups / 16 Access settings / Phone, light"
+  },
+  "console/GroupAccessMobileDark.dc.html": {
+   "x": 3370,
+   "y": 3215,
+   "w": 390,
+   "h": 1793,
+   "page": "phone",
+   "title": "Groups / 16 Access settings / Phone, dark"
+  },
+  "console/GroupAccessEditMobile.dc.html": {
+   "x": 3920,
+   "y": 3215,
+   "w": 390,
+   "h": 2959,
+   "page": "phone",
+   "title": "Groups / 17 Editing access settings / Phone, light"
+  },
+  "console/GroupAccessEditMobileDark.dc.html": {
+   "x": 4350,
+   "y": 3215,
+   "w": 390,
+   "h": 2959,
+   "page": "phone",
+   "title": "Groups / 17 Editing access settings / Phone, dark"
+  },
+  "console/GroupRenameMobile.dc.html": {
+   "x": 4900,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 18 Rename / Phone, light"
+  },
+  "console/GroupRenameMobileDark.dc.html": {
+   "x": 5330,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 18 Rename / Phone, dark"
+  },
+  "console/GroupAddMembersMobile.dc.html": {
+   "x": 5880,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 19 Add members / Phone, light"
+  },
+  "console/GroupAddMembersMobileDark.dc.html": {
+   "x": 6310,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 19 Add members / Phone, dark"
+  },
+  "console/GroupBulkMobile.dc.html": {
+   "x": 6860,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 20 Upload a list / Phone, light"
+  },
+  "console/GroupBulkMobileDark.dc.html": {
+   "x": 7290,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 20 Upload a list / Phone, dark"
+  },
+  "console/GroupBulkCheckedMobile.dc.html": {
+   "x": 7840,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 21 Upload a list, file checked / Phone, light"
+  },
+  "console/GroupBulkCheckedMobileDark.dc.html": {
+   "x": 8270,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 21 Upload a list, file checked / Phone, dark"
+  },
+  "console/GroupMakeSecurityMobile.dc.html": {
+   "x": 8820,
+   "y": 3215,
+   "w": 390,
+   "h": 1817,
+   "page": "phone",
+   "title": "Groups / 22 Make it a security group / Phone, light"
+  },
+  "console/GroupMakeSecurityMobileDark.dc.html": {
+   "x": 9250,
+   "y": 3215,
+   "w": 390,
+   "h": 1817,
+   "page": "phone",
+   "title": "Groups / 22 Make it a security group / Phone, dark"
+  },
+  "console/GroupSecurityBlockedMobile.dc.html": {
+   "x": 9800,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 23 Security label, not possible yet / Phone, light"
+  },
+  "console/GroupSecurityBlockedMobileDark.dc.html": {
+   "x": 10230,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 23 Security label, not possible yet / Phone, dark"
+  },
+  "console/GroupDeleteMobile.dc.html": {
+   "x": 10780,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 24 Delete group / Phone, light"
+  },
+  "console/GroupDeleteMobileDark.dc.html": {
+   "x": 11210,
+   "y": 3215,
+   "w": 390,
+   "h": 1878,
+   "page": "phone",
+   "title": "Groups / 24 Delete group / Phone, dark"
+  },
+  "console/GroupsInspectMobile.dc.html": {
+   "x": 0,
+   "y": 6694,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Groups / 25 Inspect groups / Phone, light"
+  },
+  "console/GroupsInspectMobileDark.dc.html": {
+   "x": 430,
+   "y": 6694,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Groups / 25 Inspect groups / Phone, dark"
+  },
+  "console/GroupsInspectPickingMobile.dc.html": {
+   "x": 980,
+   "y": 6694,
+   "w": 390,
+   "h": 1192,
+   "page": "phone",
+   "title": "Groups / 26 Inspect, choosing / Phone, light"
+  },
+  "console/GroupsInspectPickingMobileDark.dc.html": {
+   "x": 1410,
+   "y": 6694,
+   "w": 390,
+   "h": 1192,
+   "page": "phone",
+   "title": "Groups / 26 Inspect, choosing / Phone, dark"
+  },
+  "console/GroupsInspectResultsMobile.dc.html": {
+   "x": 1960,
+   "y": 6694,
+   "w": 390,
+   "h": 2222,
+   "page": "phone",
+   "title": "Groups / 27 Inspect, results / Phone, light"
+  },
+  "console/GroupsInspectResultsMobileDark.dc.html": {
+   "x": 2390,
+   "y": 6694,
+   "w": 390,
+   "h": 2222,
+   "page": "phone",
+   "title": "Groups / 27 Inspect, results / Phone, dark"
+  },
+  "console/GroupsActionsWeb.dc.html": {
+   "x": 18240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 28 Groups, row actions / Web, light"
+  },
+  "console/GroupsActionsWebDark.dc.html": {
+   "x": 18240,
+   "y": 1699,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Groups / 28 Groups, row actions / Web, dark"
+  },
+  "console/GroupsActionsTablet.dc.html": {
+   "x": 20832,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 28 Groups, row actions / Tablet, light"
+  },
+  "console/GroupsActionsTabletDark.dc.html": {
+   "x": 21640,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Groups / 28 Groups, row actions / Tablet, dark"
+  },
+  "console/GroupsActionsMobile.dc.html": {
+   "x": 11760,
+   "y": 0,
+   "w": 390,
+   "h": 1081,
+   "page": "phone",
+   "title": "Groups / 28 Groups, row actions / Phone, light"
+  },
+  "console/GroupsActionsMobileDark.dc.html": {
+   "x": 12190,
+   "y": 0,
+   "w": 390,
+   "h": 1081,
+   "page": "phone",
+   "title": "Groups / 28 Groups, row actions / Phone, dark"
+  }
+ },
+ "order": [
+  "flow/GroupsPrototype.dc.html",
+  "flow/GroupsPrototypeDark.dc.html",
+  "flow/Console.dc.html",
+  "console/GroupsWeb.dc.html",
+  "console/GroupsWebDark.dc.html",
+  "console/GroupCreateWeb.dc.html",
+  "console/GroupCreateWebDark.dc.html",
+  "console/GroupCreateFilledWeb.dc.html",
+  "console/GroupCreateFilledWebDark.dc.html",
+  "console/GroupCreateErrorsWeb.dc.html",
+  "console/GroupCreateErrorsWebDark.dc.html",
+  "console/GroupCreateSecurityWeb.dc.html",
+  "console/GroupCreateSecurityWebDark.dc.html",
+  "console/GroupAccessPublicWeb.dc.html",
+  "console/GroupAccessPublicWebDark.dc.html",
+  "console/GroupAccessTeamWeb.dc.html",
+  "console/GroupAccessTeamWebDark.dc.html",
+  "console/GroupAccessAnnounceWeb.dc.html",
+  "console/GroupAccessAnnounceWebDark.dc.html",
+  "console/GroupAccessRestrictedWeb.dc.html",
+  "console/GroupAccessRestrictedWebDark.dc.html",
+  "console/GroupAccessCustomWeb.dc.html",
+  "console/GroupAccessCustomWebDark.dc.html",
+  "console/GroupCreatedWeb.dc.html",
+  "console/GroupCreatedWebDark.dc.html",
+  "console/GroupsNewWeb.dc.html",
+  "console/GroupsActionsWeb.dc.html",
+  "console/GroupsNewWebDark.dc.html",
+  "console/GroupsActionsWebDark.dc.html",
+  "console/GroupDetailsWeb.dc.html",
+  "console/GroupDetailsWebDark.dc.html",
+  "console/GroupSecurityWeb.dc.html",
+  "console/GroupSecurityWebDark.dc.html",
+  "console/GroupMembersWeb.dc.html",
+  "console/GroupMembersWebDark.dc.html",
+  "console/GroupAccessWeb.dc.html",
+  "console/GroupAccessWebDark.dc.html",
+  "console/GroupAccessEditWeb.dc.html",
+  "console/GroupAccessEditWebDark.dc.html",
+  "console/GroupRenameWeb.dc.html",
+  "console/GroupRenameWebDark.dc.html",
+  "console/GroupAddMembersWeb.dc.html",
+  "console/GroupAddMembersWebDark.dc.html",
+  "console/GroupBulkWeb.dc.html",
+  "console/GroupBulkWebDark.dc.html",
+  "console/GroupBulkCheckedWeb.dc.html",
+  "console/GroupBulkCheckedWebDark.dc.html",
+  "console/GroupMakeSecurityWeb.dc.html",
+  "console/GroupMakeSecurityWebDark.dc.html",
+  "console/GroupSecurityBlockedWeb.dc.html",
+  "console/GroupSecurityBlockedWebDark.dc.html",
+  "console/GroupDeleteWeb.dc.html",
+  "console/GroupDeleteWebDark.dc.html",
+  "console/GroupsInspectWeb.dc.html",
+  "console/GroupsInspectWebDark.dc.html",
+  "console/GroupsInspectPickingWeb.dc.html",
+  "console/GroupsInspectPickingWebDark.dc.html",
+  "console/GroupsInspectResultsWeb.dc.html",
+  "console/GroupsInspectResultsWebDark.dc.html",
+  "console/GroupsTablet.dc.html",
+  "console/GroupsTabletDark.dc.html",
+  "console/GroupCreateTablet.dc.html",
+  "console/GroupCreateTabletDark.dc.html",
+  "console/GroupCreateFilledTablet.dc.html",
+  "console/GroupCreateFilledTabletDark.dc.html",
+  "console/GroupCreateErrorsTablet.dc.html",
+  "console/GroupCreateErrorsTabletDark.dc.html",
+  "console/GroupCreateSecurityTablet.dc.html",
+  "console/GroupCreateSecurityTabletDark.dc.html",
+  "console/GroupAccessPublicTablet.dc.html",
+  "console/GroupAccessPublicTabletDark.dc.html",
+  "console/GroupAccessTeamTablet.dc.html",
+  "console/GroupAccessTeamTabletDark.dc.html",
+  "console/GroupAccessAnnounceTablet.dc.html",
+  "console/GroupAccessAnnounceTabletDark.dc.html",
+  "console/GroupAccessRestrictedTablet.dc.html",
+  "console/GroupAccessRestrictedTabletDark.dc.html",
+  "console/GroupAccessCustomTablet.dc.html",
+  "console/GroupAccessCustomTabletDark.dc.html",
+  "console/GroupCreatedTablet.dc.html",
+  "console/GroupCreatedTabletDark.dc.html",
+  "console/GroupsNewTablet.dc.html",
+  "console/GroupsActionsTablet.dc.html",
+  "console/GroupsNewTabletDark.dc.html",
+  "console/GroupsActionsTabletDark.dc.html",
+  "console/GroupDetailsTablet.dc.html",
+  "console/GroupDetailsTabletDark.dc.html",
+  "console/GroupSecurityTablet.dc.html",
+  "console/GroupSecurityTabletDark.dc.html",
+  "console/GroupMembersTablet.dc.html",
+  "console/GroupMembersTabletDark.dc.html",
+  "console/GroupAccessTablet.dc.html",
+  "console/GroupAccessTabletDark.dc.html",
+  "console/GroupAccessEditTablet.dc.html",
+  "console/GroupAccessEditTabletDark.dc.html",
+  "console/GroupRenameTablet.dc.html",
+  "console/GroupRenameTabletDark.dc.html",
+  "console/GroupAddMembersTablet.dc.html",
+  "console/GroupAddMembersTabletDark.dc.html",
+  "console/GroupBulkTablet.dc.html",
+  "console/GroupBulkTabletDark.dc.html",
+  "console/GroupBulkCheckedTablet.dc.html",
+  "console/GroupBulkCheckedTabletDark.dc.html",
+  "console/GroupMakeSecurityTablet.dc.html",
+  "console/GroupMakeSecurityTabletDark.dc.html",
+  "console/GroupSecurityBlockedTablet.dc.html",
+  "console/GroupSecurityBlockedTabletDark.dc.html",
+  "console/GroupDeleteTablet.dc.html",
+  "console/GroupDeleteTabletDark.dc.html",
+  "console/GroupsInspectTablet.dc.html",
+  "console/GroupsInspectTabletDark.dc.html",
+  "console/GroupsInspectPickingTablet.dc.html",
+  "console/GroupsInspectPickingTabletDark.dc.html",
+  "console/GroupsInspectResultsTablet.dc.html",
+  "console/GroupsInspectResultsTabletDark.dc.html",
+  "console/GroupsMobile.dc.html",
+  "console/GroupsMobileDark.dc.html",
+  "console/GroupCreateMobile.dc.html",
+  "console/GroupCreateMobileDark.dc.html",
+  "console/GroupCreateFilledMobile.dc.html",
+  "console/GroupCreateFilledMobileDark.dc.html",
+  "console/GroupCreateErrorsMobile.dc.html",
+  "console/GroupCreateErrorsMobileDark.dc.html",
+  "console/GroupCreateSecurityMobile.dc.html",
+  "console/GroupCreateSecurityMobileDark.dc.html",
+  "console/GroupAccessPublicMobile.dc.html",
+  "console/GroupAccessPublicMobileDark.dc.html",
+  "console/GroupAccessTeamMobile.dc.html",
+  "console/GroupAccessTeamMobileDark.dc.html",
+  "console/GroupAccessAnnounceMobile.dc.html",
+  "console/GroupAccessAnnounceMobileDark.dc.html",
+  "console/GroupAccessRestrictedMobile.dc.html",
+  "console/GroupAccessRestrictedMobileDark.dc.html",
+  "console/GroupAccessCustomMobile.dc.html",
+  "console/GroupAccessCustomMobileDark.dc.html",
+  "console/GroupCreatedMobile.dc.html",
+  "console/GroupCreatedMobileDark.dc.html",
+  "console/GroupsNewMobile.dc.html",
+  "console/GroupsActionsMobile.dc.html",
+  "console/GroupsNewMobileDark.dc.html",
+  "console/GroupsActionsMobileDark.dc.html",
+  "console/GroupDetailsMobile.dc.html",
+  "console/GroupDetailsMobileDark.dc.html",
+  "console/GroupSecurityMobile.dc.html",
+  "console/GroupSecurityMobileDark.dc.html",
+  "console/GroupMembersMobile.dc.html",
+  "console/GroupMembersMobileDark.dc.html",
+  "console/GroupAccessMobile.dc.html",
+  "console/GroupAccessMobileDark.dc.html",
+  "console/GroupAccessEditMobile.dc.html",
+  "console/GroupAccessEditMobileDark.dc.html",
+  "console/GroupRenameMobile.dc.html",
+  "console/GroupRenameMobileDark.dc.html",
+  "console/GroupAddMembersMobile.dc.html",
+  "console/GroupAddMembersMobileDark.dc.html",
+  "console/GroupBulkMobile.dc.html",
+  "console/GroupBulkMobileDark.dc.html",
+  "console/GroupBulkCheckedMobile.dc.html",
+  "console/GroupBulkCheckedMobileDark.dc.html",
+  "console/GroupMakeSecurityMobile.dc.html",
+  "console/GroupMakeSecurityMobileDark.dc.html",
+  "console/GroupSecurityBlockedMobile.dc.html",
+  "console/GroupSecurityBlockedMobileDark.dc.html",
+  "console/GroupDeleteMobile.dc.html",
+  "console/GroupDeleteMobileDark.dc.html",
+  "console/GroupsInspectMobile.dc.html",
+  "console/GroupsInspectMobileDark.dc.html",
+  "console/GroupsInspectPickingMobile.dc.html",
+  "console/GroupsInspectPickingMobileDark.dc.html",
+  "console/GroupsInspectResultsMobile.dc.html",
+  "console/GroupsInspectResultsMobileDark.dc.html"
+ ],
+ "notes": {
+  "proto-title": {
+   "x": 0,
+   "y": -320,
+   "text": "Groups \u00b7 Clickable prototype",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "prototype"
+  },
+  "proto-guide": {
+   "x": 0,
+   "y": 1020,
+   "w": 900,
+   "page": "prototype",
+   "size": "l",
+   "fill": "blue",
+   "text": "Groups, Yahel Admin console\n\nThis canvas holds the Groups module. The rest of the console (setup, Home, Users, Guests, settings) is on the main canvas, Yahel Admin console, which reached its board limit.\n\nPress Play on the first board: it opens on Directory \u203a Groups. Create a group, open Support, add members, upload a list, edit access settings, make Design a security group, or try Inspect groups.\n\nPages: 1 Web, 2 Tablet, 3 Phone. Each has three rows: the list and Create group, the group page, and Inspect groups."
+  },
+  "web-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Groups \u00b7 List and create a group",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 19760
+  },
+  "web-B": {
+   "x": 0,
+   "y": 3478,
+   "text": "Groups \u00b7 Group page",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 18240
+  },
+  "web-C": {
+   "x": 0,
+   "y": 7500,
+   "text": "Groups \u00b7 Inspect groups",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 4560
+  },
+  "tablet-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Groups \u00b7 List and create a group",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 22568
+  },
+  "tablet-B": {
+   "x": 0,
+   "y": 2029,
+   "text": "Groups \u00b7 Group page",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 20832
+  },
+  "tablet-C": {
+   "x": 0,
+   "y": 4502,
+   "text": "Groups \u00b7 Inspect groups",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 5208
+  },
+  "phone-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Groups \u00b7 List and create a group",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 12740
+  },
+  "phone-B": {
+   "x": 0,
+   "y": 2895,
+   "text": "Groups \u00b7 Group page",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 11760
+  },
+  "phone-C": {
+   "x": 0,
+   "y": 6374,
+   "text": "Groups \u00b7 Inspect groups",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 2960
+  }
+ },
+ "designSystems": []
+}

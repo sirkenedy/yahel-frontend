@@ -1,0 +1,837 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T01:23:38Z"
+ },
+ "title": "Yahel Admin console: Target audiences",
+ "launch": {
+  "view": "canvas",
+  "page": "prototype"
+ },
+ "pages": [
+  {
+   "id": "prototype",
+   "name": "0 Clickable prototype"
+  },
+  {
+   "id": "web",
+   "name": "1 Target audiences \u00b7 web"
+  },
+  {
+   "id": "tablet",
+   "name": "2 Target audiences \u00b7 tablet"
+  },
+  {
+   "id": "phone",
+   "name": "3 Target audiences \u00b7 phone"
+  }
+ ],
+ "boards": {
+  "flow/AudiencesPrototype.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Target audiences / Prototype \u00b7 light"
+  },
+  "flow/AudiencesPrototypeDark.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Target audiences / Prototype \u00b7 dark"
+  },
+  "flow/Console.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "Whole console / Prototype, from setup \u00b7 light"
+  },
+  "console/AudiencesWeb.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 01 Target audiences / Web, light"
+  },
+  "console/AudiencesWebDark.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 01 Target audiences / Web, dark"
+  },
+  "console/AudiencesActionsWeb.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 02 Row actions / Web, light"
+  },
+  "console/AudiencesActionsWebDark.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 02 Row actions / Web, dark"
+  },
+  "console/AudienceCreateWeb.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 03 Create, empty / Web, light"
+  },
+  "console/AudienceCreateWebDark.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 03 Create, empty / Web, dark"
+  },
+  "console/AudienceCreateFilledWeb.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 04 Create, filled in / Web, light"
+  },
+  "console/AudienceCreateFilledWebDark.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 04 Create, filled in / Web, dark"
+  },
+  "console/AudienceCreatedWeb.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 05 Created / Web, light"
+  },
+  "console/AudienceCreatedWebDark.dc.html": {
+   "x": 6080,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 05 Created / Web, dark"
+  },
+  "console/AudiencesNewWeb.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 06 List, new audience / Web, light"
+  },
+  "console/AudiencesNewWebDark.dc.html": {
+   "x": 7600,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 06 List, new audience / Web, dark"
+  },
+  "console/AudienceEmptyWeb.dc.html": {
+   "x": 0,
+   "y": 2440,
+   "w": 1440,
+   "h": 1170,
+   "page": "web",
+   "title": "Target audiences / 07 Audience details, no members / Web, light"
+  },
+  "console/AudienceEmptyWebDark.dc.html": {
+   "x": 0,
+   "y": 3802,
+   "w": 1440,
+   "h": 1170,
+   "page": "web",
+   "title": "Target audiences / 07 Audience details, no members / Web, dark"
+  },
+  "console/AudienceEditWeb.dc.html": {
+   "x": 1520,
+   "y": 2440,
+   "w": 1440,
+   "h": 1170,
+   "page": "web",
+   "title": "Target audiences / 08 Edit details / Web, light"
+  },
+  "console/AudienceEditWebDark.dc.html": {
+   "x": 1520,
+   "y": 3802,
+   "w": 1440,
+   "h": 1170,
+   "page": "web",
+   "title": "Target audiences / 08 Edit details / Web, dark"
+  },
+  "console/AudienceAddWeb.dc.html": {
+   "x": 3040,
+   "y": 2440,
+   "w": 1440,
+   "h": 1170,
+   "page": "web",
+   "title": "Target audiences / 09 Add members / Web, light"
+  },
+  "console/AudienceAddWebDark.dc.html": {
+   "x": 3040,
+   "y": 3802,
+   "w": 1440,
+   "h": 1170,
+   "page": "web",
+   "title": "Target audiences / 09 Add members / Web, dark"
+  },
+  "console/AudienceDetailsWeb.dc.html": {
+   "x": 4560,
+   "y": 2440,
+   "w": 1440,
+   "h": 1144,
+   "page": "web",
+   "title": "Target audiences / 10 Audience with members / Web, light"
+  },
+  "console/AudienceDetailsWebDark.dc.html": {
+   "x": 4560,
+   "y": 3802,
+   "w": 1440,
+   "h": 1144,
+   "page": "web",
+   "title": "Target audiences / 10 Audience with members / Web, dark"
+  },
+  "console/AudienceSelectedWeb.dc.html": {
+   "x": 6080,
+   "y": 2440,
+   "w": 1440,
+   "h": 1201,
+   "page": "web",
+   "title": "Target audiences / 11 Members selected / Web, light"
+  },
+  "console/AudienceSelectedWebDark.dc.html": {
+   "x": 6080,
+   "y": 3802,
+   "w": 1440,
+   "h": 1201,
+   "page": "web",
+   "title": "Target audiences / 11 Members selected / Web, dark"
+  },
+  "console/AudienceDeleteWeb.dc.html": {
+   "x": 7600,
+   "y": 2440,
+   "w": 1440,
+   "h": 1242,
+   "page": "web",
+   "title": "Target audiences / 12 Delete audience / Web, light"
+  },
+  "console/AudienceDeleteWebDark.dc.html": {
+   "x": 7600,
+   "y": 3802,
+   "w": 1440,
+   "h": 1242,
+   "page": "web",
+   "title": "Target audiences / 12 Delete audience / Web, dark"
+  },
+  "console/AudienceInUseWeb.dc.html": {
+   "x": 9120,
+   "y": 2440,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 13 Can\u2019t delete, in use / Web, light"
+  },
+  "console/AudienceInUseWebDark.dc.html": {
+   "x": 9120,
+   "y": 3802,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Target audiences / 13 Can\u2019t delete, in use / Web, dark"
+  },
+  "console/AudiencesTablet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 01 Target audiences / Tablet, light"
+  },
+  "console/AudiencesTabletDark.dc.html": {
+   "x": 808,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 01 Target audiences / Tablet, dark"
+  },
+  "console/AudiencesActionsTablet.dc.html": {
+   "x": 1736,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 02 Row actions / Tablet, light"
+  },
+  "console/AudiencesActionsTabletDark.dc.html": {
+   "x": 2544,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 02 Row actions / Tablet, dark"
+  },
+  "console/AudienceCreateTablet.dc.html": {
+   "x": 3472,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 03 Create, empty / Tablet, light"
+  },
+  "console/AudienceCreateTabletDark.dc.html": {
+   "x": 4280,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 03 Create, empty / Tablet, dark"
+  },
+  "console/AudienceCreateFilledTablet.dc.html": {
+   "x": 5208,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 04 Create, filled in / Tablet, light"
+  },
+  "console/AudienceCreateFilledTabletDark.dc.html": {
+   "x": 6016,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 04 Create, filled in / Tablet, dark"
+  },
+  "console/AudienceCreatedTablet.dc.html": {
+   "x": 6944,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 05 Created / Tablet, light"
+  },
+  "console/AudienceCreatedTabletDark.dc.html": {
+   "x": 7752,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 05 Created / Tablet, dark"
+  },
+  "console/AudiencesNewTablet.dc.html": {
+   "x": 8680,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 06 List, new audience / Tablet, light"
+  },
+  "console/AudiencesNewTabletDark.dc.html": {
+   "x": 9488,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 06 List, new audience / Tablet, dark"
+  },
+  "console/AudienceEmptyTablet.dc.html": {
+   "x": 0,
+   "y": 1544,
+   "w": 768,
+   "h": 1130,
+   "page": "tablet",
+   "title": "Target audiences / 07 Audience details, no members / Tablet, light"
+  },
+  "console/AudienceEmptyTabletDark.dc.html": {
+   "x": 808,
+   "y": 1544,
+   "w": 768,
+   "h": 1130,
+   "page": "tablet",
+   "title": "Target audiences / 07 Audience details, no members / Tablet, dark"
+  },
+  "console/AudienceEditTablet.dc.html": {
+   "x": 1736,
+   "y": 1544,
+   "w": 768,
+   "h": 1130,
+   "page": "tablet",
+   "title": "Target audiences / 08 Edit details / Tablet, light"
+  },
+  "console/AudienceEditTabletDark.dc.html": {
+   "x": 2544,
+   "y": 1544,
+   "w": 768,
+   "h": 1130,
+   "page": "tablet",
+   "title": "Target audiences / 08 Edit details / Tablet, dark"
+  },
+  "console/AudienceAddTablet.dc.html": {
+   "x": 3472,
+   "y": 1544,
+   "w": 768,
+   "h": 1130,
+   "page": "tablet",
+   "title": "Target audiences / 09 Add members / Tablet, light"
+  },
+  "console/AudienceAddTabletDark.dc.html": {
+   "x": 4280,
+   "y": 1544,
+   "w": 768,
+   "h": 1130,
+   "page": "tablet",
+   "title": "Target audiences / 09 Add members / Tablet, dark"
+  },
+  "console/AudienceDetailsTablet.dc.html": {
+   "x": 5208,
+   "y": 1544,
+   "w": 768,
+   "h": 1123,
+   "page": "tablet",
+   "title": "Target audiences / 10 Audience with members / Tablet, light"
+  },
+  "console/AudienceDetailsTabletDark.dc.html": {
+   "x": 6016,
+   "y": 1544,
+   "w": 768,
+   "h": 1123,
+   "page": "tablet",
+   "title": "Target audiences / 10 Audience with members / Tablet, dark"
+  },
+  "console/AudienceSelectedTablet.dc.html": {
+   "x": 6944,
+   "y": 1544,
+   "w": 768,
+   "h": 1180,
+   "page": "tablet",
+   "title": "Target audiences / 11 Members selected / Tablet, light"
+  },
+  "console/AudienceSelectedTabletDark.dc.html": {
+   "x": 7752,
+   "y": 1544,
+   "w": 768,
+   "h": 1180,
+   "page": "tablet",
+   "title": "Target audiences / 11 Members selected / Tablet, dark"
+  },
+  "console/AudienceDeleteTablet.dc.html": {
+   "x": 8680,
+   "y": 1544,
+   "w": 768,
+   "h": 1221,
+   "page": "tablet",
+   "title": "Target audiences / 12 Delete audience / Tablet, light"
+  },
+  "console/AudienceDeleteTabletDark.dc.html": {
+   "x": 9488,
+   "y": 1544,
+   "w": 768,
+   "h": 1221,
+   "page": "tablet",
+   "title": "Target audiences / 12 Delete audience / Tablet, dark"
+  },
+  "console/AudienceInUseTablet.dc.html": {
+   "x": 10416,
+   "y": 1544,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 13 Can\u2019t delete, in use / Tablet, light"
+  },
+  "console/AudienceInUseTabletDark.dc.html": {
+   "x": 11224,
+   "y": 1544,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Target audiences / 13 Can\u2019t delete, in use / Tablet, dark"
+  },
+  "console/AudiencesMobile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 01 Target audiences / Phone, light"
+  },
+  "console/AudiencesMobileDark.dc.html": {
+   "x": 430,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 01 Target audiences / Phone, dark"
+  },
+  "console/AudiencesActionsMobile.dc.html": {
+   "x": 980,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 02 Row actions / Phone, light"
+  },
+  "console/AudiencesActionsMobileDark.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 02 Row actions / Phone, dark"
+  },
+  "console/AudienceCreateMobile.dc.html": {
+   "x": 1960,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 03 Create, empty / Phone, light"
+  },
+  "console/AudienceCreateMobileDark.dc.html": {
+   "x": 2390,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 03 Create, empty / Phone, dark"
+  },
+  "console/AudienceCreateFilledMobile.dc.html": {
+   "x": 2940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 04 Create, filled in / Phone, light"
+  },
+  "console/AudienceCreateFilledMobileDark.dc.html": {
+   "x": 3370,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 04 Create, filled in / Phone, dark"
+  },
+  "console/AudienceCreatedMobile.dc.html": {
+   "x": 3920,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 05 Created / Phone, light"
+  },
+  "console/AudienceCreatedMobileDark.dc.html": {
+   "x": 4350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 05 Created / Phone, dark"
+  },
+  "console/AudiencesNewMobile.dc.html": {
+   "x": 4900,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 06 List, new audience / Phone, light"
+  },
+  "console/AudiencesNewMobileDark.dc.html": {
+   "x": 5330,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 06 List, new audience / Phone, dark"
+  },
+  "console/AudienceEmptyMobile.dc.html": {
+   "x": 0,
+   "y": 1364,
+   "w": 390,
+   "h": 1418,
+   "page": "phone",
+   "title": "Target audiences / 07 Audience details, no members / Phone, light"
+  },
+  "console/AudienceEmptyMobileDark.dc.html": {
+   "x": 430,
+   "y": 1364,
+   "w": 390,
+   "h": 1418,
+   "page": "phone",
+   "title": "Target audiences / 07 Audience details, no members / Phone, dark"
+  },
+  "console/AudienceEditMobile.dc.html": {
+   "x": 980,
+   "y": 1364,
+   "w": 390,
+   "h": 1418,
+   "page": "phone",
+   "title": "Target audiences / 08 Edit details / Phone, light"
+  },
+  "console/AudienceEditMobileDark.dc.html": {
+   "x": 1410,
+   "y": 1364,
+   "w": 390,
+   "h": 1418,
+   "page": "phone",
+   "title": "Target audiences / 08 Edit details / Phone, dark"
+  },
+  "console/AudienceAddMobile.dc.html": {
+   "x": 1960,
+   "y": 1364,
+   "w": 390,
+   "h": 1418,
+   "page": "phone",
+   "title": "Target audiences / 09 Add members / Phone, light"
+  },
+  "console/AudienceAddMobileDark.dc.html": {
+   "x": 2390,
+   "y": 1364,
+   "w": 390,
+   "h": 1418,
+   "page": "phone",
+   "title": "Target audiences / 09 Add members / Phone, dark"
+  },
+  "console/AudienceDetailsMobile.dc.html": {
+   "x": 2940,
+   "y": 1364,
+   "w": 390,
+   "h": 1439,
+   "page": "phone",
+   "title": "Target audiences / 10 Audience with members / Phone, light"
+  },
+  "console/AudienceDetailsMobileDark.dc.html": {
+   "x": 3370,
+   "y": 1364,
+   "w": 390,
+   "h": 1439,
+   "page": "phone",
+   "title": "Target audiences / 10 Audience with members / Phone, dark"
+  },
+  "console/AudienceSelectedMobile.dc.html": {
+   "x": 3920,
+   "y": 1364,
+   "w": 390,
+   "h": 1546,
+   "page": "phone",
+   "title": "Target audiences / 11 Members selected / Phone, light"
+  },
+  "console/AudienceSelectedMobileDark.dc.html": {
+   "x": 4350,
+   "y": 1364,
+   "w": 390,
+   "h": 1546,
+   "page": "phone",
+   "title": "Target audiences / 11 Members selected / Phone, dark"
+  },
+  "console/AudienceDeleteMobile.dc.html": {
+   "x": 4900,
+   "y": 1364,
+   "w": 390,
+   "h": 1558,
+   "page": "phone",
+   "title": "Target audiences / 12 Delete audience / Phone, light"
+  },
+  "console/AudienceDeleteMobileDark.dc.html": {
+   "x": 5330,
+   "y": 1364,
+   "w": 390,
+   "h": 1558,
+   "page": "phone",
+   "title": "Target audiences / 12 Delete audience / Phone, dark"
+  },
+  "console/AudienceInUseMobile.dc.html": {
+   "x": 5880,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 13 Can\u2019t delete, in use / Phone, light"
+  },
+  "console/AudienceInUseMobileDark.dc.html": {
+   "x": 6310,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Target audiences / 13 Can\u2019t delete, in use / Phone, dark"
+  }
+ },
+ "order": [
+  "flow/AudiencesPrototype.dc.html",
+  "flow/AudiencesPrototypeDark.dc.html",
+  "flow/Console.dc.html",
+  "console/AudiencesWeb.dc.html",
+  "console/AudiencesWebDark.dc.html",
+  "console/AudiencesActionsWeb.dc.html",
+  "console/AudiencesActionsWebDark.dc.html",
+  "console/AudienceCreateWeb.dc.html",
+  "console/AudienceCreateWebDark.dc.html",
+  "console/AudienceCreateFilledWeb.dc.html",
+  "console/AudienceCreateFilledWebDark.dc.html",
+  "console/AudienceCreatedWeb.dc.html",
+  "console/AudienceCreatedWebDark.dc.html",
+  "console/AudiencesNewWeb.dc.html",
+  "console/AudiencesNewWebDark.dc.html",
+  "console/AudienceEmptyWeb.dc.html",
+  "console/AudienceEmptyWebDark.dc.html",
+  "console/AudienceEditWeb.dc.html",
+  "console/AudienceEditWebDark.dc.html",
+  "console/AudienceAddWeb.dc.html",
+  "console/AudienceAddWebDark.dc.html",
+  "console/AudienceDetailsWeb.dc.html",
+  "console/AudienceDetailsWebDark.dc.html",
+  "console/AudienceSelectedWeb.dc.html",
+  "console/AudienceSelectedWebDark.dc.html",
+  "console/AudienceDeleteWeb.dc.html",
+  "console/AudienceDeleteWebDark.dc.html",
+  "console/AudienceInUseWeb.dc.html",
+  "console/AudienceInUseWebDark.dc.html",
+  "console/AudiencesTablet.dc.html",
+  "console/AudiencesTabletDark.dc.html",
+  "console/AudiencesActionsTablet.dc.html",
+  "console/AudiencesActionsTabletDark.dc.html",
+  "console/AudienceCreateTablet.dc.html",
+  "console/AudienceCreateTabletDark.dc.html",
+  "console/AudienceCreateFilledTablet.dc.html",
+  "console/AudienceCreateFilledTabletDark.dc.html",
+  "console/AudienceCreatedTablet.dc.html",
+  "console/AudienceCreatedTabletDark.dc.html",
+  "console/AudiencesNewTablet.dc.html",
+  "console/AudiencesNewTabletDark.dc.html",
+  "console/AudienceEmptyTablet.dc.html",
+  "console/AudienceEmptyTabletDark.dc.html",
+  "console/AudienceEditTablet.dc.html",
+  "console/AudienceEditTabletDark.dc.html",
+  "console/AudienceAddTablet.dc.html",
+  "console/AudienceAddTabletDark.dc.html",
+  "console/AudienceDetailsTablet.dc.html",
+  "console/AudienceDetailsTabletDark.dc.html",
+  "console/AudienceSelectedTablet.dc.html",
+  "console/AudienceSelectedTabletDark.dc.html",
+  "console/AudienceDeleteTablet.dc.html",
+  "console/AudienceDeleteTabletDark.dc.html",
+  "console/AudienceInUseTablet.dc.html",
+  "console/AudienceInUseTabletDark.dc.html",
+  "console/AudiencesMobile.dc.html",
+  "console/AudiencesMobileDark.dc.html",
+  "console/AudiencesActionsMobile.dc.html",
+  "console/AudiencesActionsMobileDark.dc.html",
+  "console/AudienceCreateMobile.dc.html",
+  "console/AudienceCreateMobileDark.dc.html",
+  "console/AudienceCreateFilledMobile.dc.html",
+  "console/AudienceCreateFilledMobileDark.dc.html",
+  "console/AudienceCreatedMobile.dc.html",
+  "console/AudienceCreatedMobileDark.dc.html",
+  "console/AudiencesNewMobile.dc.html",
+  "console/AudiencesNewMobileDark.dc.html",
+  "console/AudienceEmptyMobile.dc.html",
+  "console/AudienceEmptyMobileDark.dc.html",
+  "console/AudienceEditMobile.dc.html",
+  "console/AudienceEditMobileDark.dc.html",
+  "console/AudienceAddMobile.dc.html",
+  "console/AudienceAddMobileDark.dc.html",
+  "console/AudienceDetailsMobile.dc.html",
+  "console/AudienceDetailsMobileDark.dc.html",
+  "console/AudienceSelectedMobile.dc.html",
+  "console/AudienceSelectedMobileDark.dc.html",
+  "console/AudienceDeleteMobile.dc.html",
+  "console/AudienceDeleteMobileDark.dc.html",
+  "console/AudienceInUseMobile.dc.html",
+  "console/AudienceInUseMobileDark.dc.html"
+ ],
+ "notes": {
+  "proto-title": {
+   "x": 0,
+   "y": -320,
+   "text": "Target audiences \u00b7 Clickable prototype",
+   "kind": "title1",
+   "maxW": 4480,
+   "page": "prototype"
+  },
+  "proto-guide": {
+   "x": 0,
+   "y": 1020,
+   "w": 900,
+   "page": "prototype",
+   "size": "l",
+   "fill": "blue",
+   "text": "Target audiences, Yahel Admin console\n\nPress Play on the first board: it opens on Directory \u203a Target audiences. Create one, add people or groups, select several to remove, edit details, turn it on in Drive and Docs or Chat, and try deleting Team managers (it is in use, so it is blocked).\n\nThe default audience, Northwind Studio, is made by Yahel and updates itself: it can\u2019t be opened, edited or deleted.\n\nOther modules: main canvas Yahel Admin console, and Yahel Admin console: Groups.\n\nPages: 1 Web, 2 Tablet, 3 Phone, each in two rows: list and create, then the audience page."
+  },
+  "web-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Target audiences \u00b7 List and create an audience",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 9120
+  },
+  "web-B": {
+   "x": 0,
+   "y": 2120,
+   "text": "Target audiences \u00b7 Audience page",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 10640
+  },
+  "tablet-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Target audiences \u00b7 List and create an audience",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 10416
+  },
+  "tablet-B": {
+   "x": 0,
+   "y": 1224,
+   "text": "Target audiences \u00b7 Audience page",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 12152
+  },
+  "phone-A": {
+   "x": 0,
+   "y": -320,
+   "text": "Target audiences \u00b7 List and create an audience",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 5880
+  },
+  "phone-B": {
+   "x": 0,
+   "y": 1044,
+   "text": "Target audiences \u00b7 Audience page",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 6860
+  }
+ },
+ "designSystems": []
+}

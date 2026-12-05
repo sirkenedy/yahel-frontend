@@ -4,6 +4,16 @@ The design for Yahel Admin, the app business administrators land in after sign-u
 
 Board titles start with `Admin /`, then the section and the screen, so searching for "Admin / 2 Switch on mail" or "User details" finds the board. Each board is a static snapshot of the prototype in `project/flow/Console.dc.html`; the prototype is the source of truth for behaviour.
 
+The main file reached its board limit, so three modules have design files of their own, each pulled beside this one with its folders kept. All four files carry the same `Console.dc.html` (identical bytes), so the whole-console prototype includes every module:
+
+| Module | Index | Source file |
+|---|---|---|
+| Groups: list, create (details and access), the group page, members, access settings, security label, Inspect groups | [`groups/README.md`](groups/README.md) | "Yahel Admin console: Groups" |
+| Target audiences: list, create, the audience page, members, where it's suggested, delete | [`target-audiences/README.md`](target-audiences/README.md) | "Yahel Admin console: Target audiences" |
+| Organisational units: the unit tree, create, edit, move, delete, and moving people between units with a confirmation (from a unit, a person's page and the Users list) | [`units/README.md`](units/README.md) | "Yahel Admin console: Organisational units" |
+
+**Changing a person's unit now asks for confirmation first.** The `UserUnit…` and `UsersMove…` boards below still draw the earlier immediate move ("Settings for Design team will apply to Kofi straight away."); the prototype and the Units file's boards 21 and 22 (`units/project/console/UserUnitConfirm…`, `UsersBulkMoveConfirm…`) are the current design.
+
 To add a board: put the file in the folder for its area, add it to `project/canvas.json` with `"page"` set to that area and a title of the form `Admin / Section / Screen / Web, theme`.
 
 Canvas pages: 0 Overview, 1 Clickable prototype, 2 Setup flow, 3 Console, 4 Setup flow · phone, 5 Console · phone, 6 Setup flow · tablet, 7 Console · tablet. Rows on the phone and tablet pages match the desktop pages.
@@ -14,7 +24,7 @@ Below 900 px the side menu is a drawer that slides over the page (its own header
 
 | Board | File | What it shows |
 |---|---|---|
-| Overview | `project/Main.dc.html` | Scope of version 1, the decisions taken (setup runs full screen, verify by host connection or record, bought domains set themselves up, list addresses before switching mail, SPF, DKIM and DMARC together with DMARC watch-only) and open questions |
+| Overview | `project/Main.dc.html` | Scope of version 1, the decisions taken (setup runs full screen, verify by host connection or record, bought domains set themselves up, list addresses before switching mail, SPF, DKIM and DMARC together with DMARC watch-only) and open questions. Notes on the canvas link the Groups, Target audiences and Units files |
 
 ## 1 Clickable prototype (`project/flow/`)
 
@@ -26,7 +36,7 @@ Below 900 px the side menu is a drawer that slides over the page (its own header
 | Console, light | `ConsoleHome.dc.html` | The console home |
 | Phone | `ConsolePhone.dc.html` | Setup, own domain, at 390 wide |
 
-Where the logic lives in `Console.dc.html` (line ranges are from the 2026-11-28 version, 1088 lines; the 2026-11-29 version is longer): styles and colour variables, including the drawer, bottom-sheet, checkbox, segmented control, unit tree, chip and bulk-bar rules (lines 12-290), markup (291-547), logic (549-1087): host list (557-561), side menu tree with each page's one-line description and its routes (562-565), seed users (567-576), unit tree (577-578), groups, admin roles, password check and generator (581-584), add-people rows and custom-field types (585-587), seed data and the per-board starting states (590-654), navigation `go`/`back` (661-666), DNS checks and the "fail next check" switch (669-693), add a person in setup (698-709), user changes (710), add-people rows and submit (721-744), custom fields (745-753), edit details and aliases (754-767), `renderVals` (768-1086).
+Where the logic lives in `Console.dc.html` (line ranges are from the 2026-12-05 version, 1937 lines): styles and colour variables (lines 12-523), including the unit tree (202-206), Groups (235-366), Target audiences (368-392) and units, people in a unit and the move confirmation (394-452); markup (525-808): one line per page (Guests 680, Groups 681-685, Target audiences 686-689, Units 690, Users 691, a person's page 720), every dialog on line 766 and every side panel on line 795; logic (810-1936): host list (818-822), side menu tree with each page's one-line description and its routes (823-826), seed users (828-838), unit tree `ouSeed`/`ouDesc` (839-840), seed audiences (843), `openPMove`, which every move of people goes through (844), Groups helpers and `createGroup` (846-893), admin roles, password check and generator (894-896), the per-board starting states (905-1046: a person's unit confirmation 927, the Users list bulk confirmation 928, Units 930-953, Target audiences 954-967, Groups 968-997, a person's page 998-1015), navigation `go`/`back` (1053-1058), DNS checks (1061-1085), add a person in setup (1090-1101), add-people rows and submit (1113-1136), custom fields (1137-1145), edit details and aliases (1146-1160), `renderVals` (1162-1935): the person's unit panel opens the confirmation (`saveUnit` 1203, rows and note 1427-1428), the Users list "Move to unit" menu opens it too (1379), Guests (1471-1484), Groups (1485-1597), Target audiences (1598-1657), units (1659-1721), people in a unit and the confirmation `PMX` (1722-1753), the units page `OUX` (1754-1784), Groups bindings `GRP` (1785-1903).
 
 ## 2 Setup flow (`project/setup/`)
 
@@ -59,6 +69,8 @@ The console frame: top bar (menu toggle, "yahel admin" mark, search "Search peop
 | | `UserSecurityWeb` | Security tab: password (reset, ask for a new one at next sign-in), 2-step, backup codes, passkeys and security keys, recovery details, extra sign-in check, signed-in devices, connected apps |
 | | `UserActivityWeb` | Activity tab: a failed sign-ins alert, recent activity with a filter, "Check for problems" and the audit log link |
 | | `UserInvitedWeb`, `UserSuspendedWeb` | The same page for someone invited (banner "hasn't signed in yet", Resend sign-in details) and someone suspended (banner, Restore access; Restore replaces Suspend) |
+| | `GuestsWeb`, `GuestsInvitesOffWeb` | Guests: "How guests join" (invited from Yahel Chat, they accept by email, they appear here, their unit is always Guests); a Guest invitations switch; search; table with invited by and last signed in. With invitations off: "No one can invite new guests. The guests below keep their access", Turn invitations on |
+| | `GuestInvitedWeb`, `GuestDetailsWeb` | A guest's page: invitation pending (banner, Cancel invitation, Resend invitation) and accepted ("Invited by … in a Chat space"); "Guests sign in with their own email"; Remove … as a guest |
 | | `HomeAccountMenuWeb` | The account menu open |
 | | `HomeMenuCollapsedWeb`, `MenuAllOpenWeb`, `HomeMenuFooterHiddenWeb` | Side menu collapsed, every section open, footer hidden |
 | | `HomeMenuDrawerTablet`, `HomeMenuDrawerMobile` | The menu open as a drawer |
@@ -68,7 +80,8 @@ The console frame: top bar (menu toggle, "yahel admin" mark, search "Search peop
 | | `UserEditWeb` | Side panel: first and last name, address (old one kept as an alias), phone, job title, department, personal email |
 | | `UserAliasesWeb` | Side panel: add an alias on a verified domain, list with remove, "Up to 30" |
 | | `UserGroupsWeb` | Side panel: search groups, tick the ones they belong to, "Save 4 groups" |
-| | `UserUnitWeb` | Side panel: the unit tree with "Now", what changes, "Move to Design team" |
+| | `UserUnitWeb` | Side panel: the unit tree with "Now", what changes, "Move to Design team". Superseded: "Move to …" now opens a confirmation (see `units/README.md`, board 21) |
+| | `GuestEditWeb` | Side panel for a guest: name and profile details; the address can't be changed ("A guest signs in with their own email") |
 | | `UserRoleWeb` | Side panel: No admin role, Help desk, User admin, Groups admin, Super admin |
 | | `ResetPasswordWeb`, `ResetPasswordOwnWeb`, `ResetPasswordDoneWeb` | Reset password dialog: generate or set it, strength, "Ask them to change it", "Sign them out of every device"; the generated password with Copy and "Email it to them" |
 | | `UserSuspendWeb` | Suspend dialog listing what happens (signed out, mail held, everything kept, still a paid seat) |
@@ -76,7 +89,7 @@ The console frame: top bar (menu toggle, "yahel admin" mark, search "Search peop
 | | `RestoreDataWeb` | Restore deleted data: Mail and Files, a date range (last day, week, 25 days, dates) |
 | 04 Search and filters | `UsersNoMatchWeb` | No one matches the search, Show everyone |
 | | `UsersUnitWeb`, `UsersMultiWeb` | One unit picked ("People in Lagos office and its units" chip); several units picked (chips per unit) |
-| | `UsersSelectedWeb`, `UsersMoveWeb` | People selected: bulk bar (Move to unit, Reset passwords, Suspend, Delete, Clear selection); the Move to unit menu |
+| | `UsersSelectedWeb`, `UsersMoveWeb` | People selected: bulk bar (Move to unit, Reset passwords, Suspend, Delete, Clear selection); the Move to unit menu. Picking a unit now opens a confirmation (see `units/README.md`, board 22) |
 | | `UsersMoreWeb` | The More menu: Custom profile fields, Let people edit their profile, Bring in personal accounts, Recently deleted |
 | | `UsersUnitsOpenTablet`, `UsersUnitsOpenMobile` | The units panel open as a sheet |
 | 05 Settings | `DomainsWeb` | Primary domain with ownership, mail and protection status |
@@ -86,4 +99,4 @@ The console frame: top bar (menu toggle, "yahel admin" mark, search "Search peop
 | | `ProfileEditingWeb` | Let people edit their profile: switches for name, photo, phone numbers, address, job title and department |
 | | `RecentlyDeletedWeb` | Recently deleted accounts with days left and Restore |
 
-Sections 03 (Sharing and people) and 06 (Empty, loading and error states) have no boards in version 1.
+Sections 03 (Sharing and people) and 06 (Empty, loading and error states) have no boards in version 1. The 2026-12-05 update added the Guests boards above; the other boards changed only in their seed data (a second guest, so counts such as "5 people and 2 guests" moved by one, and later trial dates) and the shared stylesheet.
