@@ -45,8 +45,6 @@
 .groups-create { display: flex; flex-direction: column; gap: var(--ws-space-24); }
 .groups-create__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ws-space-64) * 4)), 1fr)); gap: var(--ws-space-20); align-items: start; }
 .groups-address { display: flex; flex-direction: column; gap: var(--ws-space-8); }
-.groups-owners { position: relative; }
-.groups-owners__add { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
 .groups-labels { display: flex; flex-direction: column; gap: var(--ws-space-8); margin: 0; padding: 0; border: 0; }
 .groups-label { padding: var(--ws-space-12) var(--ws-space-16); border-radius: var(--ws-radius-lg); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
 .groups-label[data-on] { background: var(--ws-color-daylight-canvas); }

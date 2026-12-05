@@ -648,6 +648,8 @@
 
 /* Picking people and groups: a labelled search, the picks as chips, the matches as ticks. */
 .ws-console-picker { display: flex; flex-direction: column; gap: var(--ws-space-12); min-width: 0; }
+.ws-console-picker__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--ws-space-12); min-width: 0; }
+.ws-console-picker__head > .ws-flow-button--link { align-self: center; }
 .ws-console-picker__label { color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-label-size); line-height: var(--ws-type-console-label-line); font-weight: var(--ws-type-console-label-weight); }
 .ws-console-picker__chips { display: flex; flex-wrap: wrap; gap: var(--ws-space-8); margin: 0; padding: 0; list-style: none; }
 .ws-console-picker__chip { display: inline-flex; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2)); box-sizing: border-box; max-width: 100%; min-height: var(--ws-space-40); padding: 0 var(--ws-space-2) 0 var(--ws-space-12); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-chip-size); line-height: var(--ws-type-console-chip-line); font-weight: var(--ws-weight-semibold); }

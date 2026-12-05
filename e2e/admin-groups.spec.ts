@@ -94,7 +94,14 @@ test.describe('Admin console: Groups', () => {
     await page.getByRole('textbox', { name: 'Group name' }).fill('Field marketers');
     await page.getByRole('textbox', { name: 'Group address' }).fill('field-marketers');
     await expect(page.getByText(`Mail sent to field-marketers@${northwind.domain} reaches every member.`)).toBeVisible();
-    await page.getByRole('button', { name: 'Add me' }).click();
+    const addMe = page.getByRole('button', { name: 'Add me' });
+    const [addBox, searchBox, labelBox] = await Promise.all([addMe.boundingBox(), page.getByRole('searchbox', { name: /^Owners/ }).boundingBox(), page.getByText(/^Owners · optional$/).boundingBox()]);
+    if (!addBox || !searchBox || !labelBox) throw new Error('Add me, the Owners label and its search must all be on screen');
+    expect(addBox.y + addBox.height).toBeLessThanOrEqual(searchBox.y);
+    expect(addBox.y).toBeLessThanOrEqual(labelBox.y + labelBox.height);
+    expect(addBox.y + addBox.height).toBeGreaterThanOrEqual(labelBox.y);
+    expect(addBox.height).toBeGreaterThanOrEqual(44);
+    await addMe.click();
     await expect(page.getByRole('list', { name: 'Owners chosen' })).toContainText('Amara Okafor');
     await page.getByRole('searchbox', { name: /^Owners/ }).fill('kofi');
     await page.getByRole('checkbox', { name: /Kofi Mensah/ }).click();
