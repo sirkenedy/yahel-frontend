@@ -143,7 +143,95 @@ const audiencesScreens: Screen[] = [
 ];
 // --- end target-audiences ---
 // --- units ---
-const unitsScreens: Screen[] = [consolePage('organisational units', '/units', 'Organisational units')];
+const unitsList = (page: Page) => page.getByRole('list', { name: 'Organisational units' });
+const unitAction = async (page: Page, unit: string, action: string) => {
+  await unitsList(page).getByRole('listitem').filter({ has: page.getByText(unit, { exact: true }) }).getByRole('button', { name: `${unit} actions` }).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${action}`) }).click();
+};
+const peopleOfDesign = async (page: Page) => {
+  await unitAction(page, 'Design team', 'People in this unit');
+  await page.getByRole('dialog', { name: 'People in Design team' }).getByRole('list', { name: 'People in Design team' }).waitFor();
+};
+const pickBothInDesign = async (page: Page) => {
+  await peopleOfDesign(page);
+  await page.getByRole('checkbox', { name: 'Select everyone in Design team' }).check();
+};
+const chooseForBoth = async (page: Page) => {
+  await pickBothInDesign(page);
+  await page.getByRole('button', { name: 'Move to another unit' }).click();
+  await page.getByRole('dialog', { name: 'Move 2 people to…' }).getByRole('radio', { name: /^Lagos office/ }).click();
+};
+const emptyUnit = { _id: '64f000000000000000000304', tenantId: northwind.tenantId, name: 'Media unit', path: '/lagos/design/media', parentId: units.design._id, isGuest: false, memberCount: 0 };
+const unitsScreens: Screen[] = [
+  consolePage('organisational units', '/units', 'Organisational units'),
+  consolePage('units, row actions', '/units', 'Organisational units', {}, async (page) => {
+    await unitsList(page).getByRole('button', { name: 'Lagos office actions' }).click();
+    await page.getByRole('menuitem', { name: /^Add a sub-unit/ }).waitFor();
+  }),
+  consolePage('units, search', '/units', 'Organisational units', {}, async (page) => {
+    await page.getByRole('searchbox', { name: 'Search units' }).fill('des');
+    await page.getByText('1 unit matches “des”').waitFor();
+  }),
+  consolePage('create unit', '/units', 'Organisational units', {}, async (page) => {
+    await page.getByRole('button', { name: 'Create unit' }).click();
+    await page.getByRole('dialog', { name: 'Create an organisational unit' }).waitFor();
+  }),
+  consolePage('create unit, choose where', '/units', 'Organisational units', {}, async (page) => {
+    await page.getByRole('button', { name: 'Create unit' }).click();
+    await page.getByRole('button', { name: 'Change where the unit goes' }).click();
+    await page.getByRole('dialog', { name: 'Choose where it goes' }).waitFor();
+  }),
+  consolePage('create unit, name taken', '/units', 'Organisational units', {}, async (page) => {
+    await page.getByRole('button', { name: 'Create unit' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Create an organisational unit' });
+    await dialog.getByRole('textbox', { name: 'Name' }).fill('Lagos office');
+    await dialog.getByRole('button', { name: 'Create unit' }).click();
+    await dialog.getByText('Pick a different name.', { exact: false }).waitFor();
+  }),
+  consolePage('edit unit', '/units', 'Organisational units', {}, async (page) => {
+    await unitAction(page, 'Design team', 'Edit details');
+    await page.getByRole('dialog', { name: 'Edit Design team' }).waitFor();
+  }),
+  consolePage('move unit, choose a place', '/units', 'Organisational units', { units: [...Object.values(units), emptyUnit] }, async (page) => {
+    await unitAction(page, 'Media unit', 'Move');
+    await page.getByRole('dialog', { name: 'Move Media unit' }).getByRole('radio', { name: /^Northwind Studio/ }).click();
+  }),
+  consolePage('move unit, check changes', '/units', 'Organisational units', { units: [...Object.values(units), emptyUnit] }, async (page) => {
+    await unitAction(page, 'Media unit', 'Move');
+    const dialog = page.getByRole('dialog', { name: 'Move Media unit' });
+    await dialog.getByRole('radio', { name: /^Northwind Studio/ }).click();
+    await dialog.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('dialog', { name: 'Move Media unit to Northwind Studio?' }).waitFor();
+  }),
+  consolePage('delete unit', '/units', 'Organisational units', { units: [...Object.values(units), emptyUnit] }, async (page) => {
+    await unitAction(page, 'Media unit', 'Delete');
+    await page.getByRole('alertdialog', { name: 'Delete Media unit?' }).waitFor();
+  }),
+  consolePage('can’t delete unit', '/units', 'Organisational units', {}, async (page) => {
+    await unitAction(page, 'Lagos office', 'Delete');
+    await page.getByRole('alertdialog', { name: 'Can’t delete Lagos office yet' }).waitFor();
+  }),
+  consolePage('people in a unit', '/units', 'Organisational units', {}, peopleOfDesign),
+  consolePage('people in a unit, selected', '/units', 'Organisational units', {}, pickBothInDesign),
+  consolePage('people in a unit, choose where', '/units', 'Organisational units', {}, chooseForBoth),
+  consolePage('people in a unit, confirm the move', '/units', 'Organisational units', {}, async (page) => {
+    await chooseForBoth(page);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('dialog', { name: 'Move 2 people to Lagos office?' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('people in a unit, unit empty', '/units', 'Organisational units', {}, async (page) => {
+    await unitAction(page, 'Design team', 'Delete');
+    await page.getByRole('button', { name: 'Move people' }).click();
+    await page.getByRole('checkbox', { name: 'Select everyone in Design team' }).check();
+    await page.getByRole('button', { name: 'Move to another unit' }).click();
+    await page.getByRole('radio', { name: /^Lagos office/ }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Move 2 people' }).click();
+    await page.getByText('No one is in Design team now').waitFor();
+    await twoFrames(page);
+  }),
+];
 // --- end units ---
 // --- members unit move ---
 const pickDesignTeam = async (page: Page) => {
