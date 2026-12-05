@@ -163,6 +163,11 @@ These are requirements on the backend, written down so the stand-ins are not mis
 ## Admin: Target audiences
 
 - [x] Placeholder pages and menu entry: `/u/<slot>/audiences`, `/audiences/create`, `/audiences/<id>` (`decisions.md` F-132)
+- [x] The list: members, description, Used in, the default audience read-only ("Managed by Yahel"), row actions
+- [x] Create with the live name check and the 40 and 150 character limits, then the "is ready" next steps
+- [x] The audience page: edit, delete (refused while used, naming the apps), "Where it's suggested" switches for Drive and Docs and Chat (`decisions.md`, Target audiences)
+- [x] Members: add people or groups with `PeoplePicker`, a People/Groups filter, search, select and remove
+- [ ] Move the per-app switches to the Apps pages' sharing settings once those exist
 
 ## Admin: Organisational units
 
