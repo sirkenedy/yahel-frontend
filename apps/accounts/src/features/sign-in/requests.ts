@@ -96,30 +96,25 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
    * administrator asked for one). The refusal carries a one-time token, which goes into the flow state and on to
    * the change-password step. Any other failure is the request's own.
    */
-  const orChangePassword = async (attempt: () => Promise<SignInOutcome>, isCurrent: () => boolean): Promise<SignInOutcome | 'left'> => {
-    try {
-      return await attempt();
-    } catch (error) {
-      const token = passwordChangeTokenOf(error);
-      if (!token) throw error;
-      if (!isCurrent()) return 'left';
-      store.dispatch({ type: 'password-change-required', token });
-      return 'change-password';
-    }
+  const orChangePassword = (error: unknown, isCurrent: () => boolean): 'change-password' | 'left' => {
+    const token = passwordChangeTokenOf(error);
+    if (!token) throw error;
+    if (!isCurrent()) return 'left';
+    store.dispatch({ type: 'password-change-required', token });
+    return 'change-password';
   };
 
   const password = useFlowRequest({
     visit,
     describe: describe('password'),
     run: async (value: string, { isCurrent }) => {
-      let unconfirmed = false;
-      const outcome = await orChangePassword(async () => {
-        const result = await signInOrConfirm(session, email(), value);
-        if (result.ok || result.reason !== 'unconfirmed') return settle(result);
-        unconfirmed = true;
-        return 'signed-in';
-      }, () => isCurrent() && isShown('password'));
-      if (!unconfirmed) return outcome;
+      let result;
+      try {
+        result = await signInOrConfirm(session, email(), value);
+      } catch (error) {
+        return orChangePassword(error, () => isCurrent() && isShown('password'));
+      }
+      if (result.ok || result.reason !== 'unconfirmed') return settle(result);
       // The proof is held only for the confirm step, and only if the person is still where they asked for it:
       // not left, and not on the way somewhere else while that page loads.
       if (!isCurrent() || !isShown('password')) return 'left' as const;
@@ -172,10 +167,10 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     visit,
     describe: describe('code'),
     run: (value: string, { isCurrent }) =>
-      orChangePassword(async () => {
-        await session.completeSecondStep(store.getState().challengeToken ?? '', value);
-        return 'signed-in';
-      }, () => isCurrent() && isShown('code')),
+      session.completeSecondStep(store.getState().challengeToken ?? '', value).then(
+        () => 'signed-in' as const,
+        (error: unknown) => orChangePassword(error, () => isCurrent() && isShown('code')),
+      ),
     onDone: (outcome) => {
       if (outcome !== 'left') afterSignIn(outcome);
     },

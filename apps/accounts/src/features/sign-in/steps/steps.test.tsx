@@ -20,7 +20,7 @@ import { EmailStep } from './email-step';
 import { HelpSentStep } from './help-sent-step';
 import { HelpStep } from './help-step';
 import { NewPasswordStep } from './new-password-step';
-import { ChangePasswordStep } from './change-password-step';
+import { ChangePasswordStep } from './new-password-step';
 import { PasskeyStep } from './passkey-step';
 import { PasswordStep } from './password-step';
 import { RecoverCodeStep } from './recover-code-step';
@@ -873,7 +873,7 @@ describe('ChangePasswordStep', () => {
   it('asks for the new password an administrator asked for, with no code, and saves one that meets the rules', async () => {
     const { actions, user } = setup(<ChangePasswordStep />, { state });
 
-    expect(screen.getByRole('heading', { name: m.changePasswordTitle })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: m.newPasswordTitle })).toBeInTheDocument();
     expect(screen.getByText(m.changePasswordLede)).toBeInTheDocument();
     expect(screen.queryByLabelText(m.recoverCodeLabel)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText(m.newPasswordLabel), 'Sunrise over Lekki 94!{Enter}');

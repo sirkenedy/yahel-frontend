@@ -126,13 +126,11 @@ export const signInMessages = {
   saveAndSignIn: 'Save and sign in',
   saving: 'Saving…',
 
-  changePasswordTitle: 'Choose a new password.',
-  changePasswordLede: 'Your administrator asked for a new one before you sign in. You’ll be signed out everywhere else.',
+  changePasswordLede: 'Your administrator asked for a new one. You’ll be signed out everywhere else.',
   sameAsTemporary: 'Choose a password that’s different from your temporary one.',
-  changeExpiredTitle: 'That took too long',
-  changeExpired: 'Sign in again with the same password, then choose your new one.',
+  changeExpired: 'Sign in again, then choose your new password.',
   temporaryExpiredTitle: 'Your temporary password has run out',
-  temporaryExpired: 'Reset your password, or ask your administrator for a new temporary one.',
+  temporaryExpired: 'Reset your password, or ask your administrator for a new one.',
 
   wrongCredentials: flow.wrongCredentials,
   cannotSignInTitle: flow.cannotSignInTitle,

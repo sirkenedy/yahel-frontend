@@ -143,7 +143,7 @@ test.describe('accounts: a new password an administrator asked for', () => {
     await openChangePasswordStep(page);
 
     await expect(page).toHaveURL(at('/signin/change-password'));
-    await expect(page.getByText('Your administrator asked for a new one before you sign in.', { exact: false })).toBeVisible();
+    await expect(page.getByText('Your administrator asked for a new one.', { exact: false })).toBeVisible();
     await expect(page.getByLabel('6-character code')).toHaveCount(0);
     await expect(field(page)).toHaveAttribute('autocomplete', 'new-password');
     await field(page).fill('sunrise');
@@ -183,7 +183,7 @@ test.describe('accounts: a new password an administrator asked for', () => {
     await field(page).fill(newPassword);
     await page.getByRole('button', { name: 'Save and sign in' }).click();
     await expect(page.getByRole('heading', { name: 'Enter your password.' })).toBeVisible();
-    await expect(page.getByText('Sign in again with the same password, then choose your new one.')).toBeVisible();
+    await expect(page.getByText('Sign in again, then choose your new password.')).toBeVisible();
 
     await password(page).fill(temporaryCredentials.password);
     await page.getByRole('button', { name: 'Sign in' }).click();

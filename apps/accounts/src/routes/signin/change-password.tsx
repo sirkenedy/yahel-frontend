@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { stepPath } from '../../features/sign-in/machine';
 import { stepInsteadOf } from '../../features/sign-in/route-guard';
-import { ChangePasswordStep } from '../../features/sign-in/steps/change-password-step';
+import { ChangePasswordStep } from '../../features/sign-in/steps/new-password-step';
 
 export const Route = createFileRoute('/signin/change-password')({
   beforeLoad: ({ context }) => {

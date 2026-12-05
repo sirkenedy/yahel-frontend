@@ -37,8 +37,8 @@ const rows: Record<FailureContext, Rows> = {
     TOKEN_MAX_ATTEMPTS: { place: 'banner', tone: 'danger', title: m.codeDeadTitle, text: m.tooManyCodes, next: 'sign-in-again' },
   },
   'email-code': { ...commonRows, ...sentCodeRows, TOO_MANY_ACCOUNTS: tooManyAccounts },
-  // The token is checked here, not the old password: a refused one sends the person back to sign in (requests.ts).
-  'change-password': { ...commonRows, ...standingRows, FORBIDDEN: afterPasswordRows.FORBIDDEN, TOO_MANY_ACCOUNTS: tooManyAccounts, VALIDATION_ERROR: { place: 'field', field: 'password', text: m.sameAsTemporary }, REFUSED: refusedPassword, INVALID_TOKEN: { place: 'banner', tone: 'warning', title: m.changeExpiredTitle, text: m.changeExpired } },
+  // The token is checked here, not the old password: a refused one sends the person back to sign in (requests.ts, `refusedPasswordChange`).
+  'change-password': { ...commonRows, ...standingRows, FORBIDDEN: afterPasswordRows.FORBIDDEN, TOO_MANY_ACCOUNTS: tooManyAccounts, VALIDATION_ERROR: { place: 'field', field: 'password', text: m.sameAsTemporary }, REFUSED: refusedPassword },
   reset: { ...commonRows, TOO_MANY_ACCOUNTS: tooManyAccounts, VALIDATION_ERROR: refusedPassword, REFUSED: refusedPassword },
   other: commonRows,
 };
@@ -68,7 +68,7 @@ export const carried = {
   'challenge-expired': { place: 'banner', tone: 'warning', title: m.challengeExpiredTitle, text: m.challengeExpired },
   'reset-done': { place: 'banner', tone: 'warning', title: m.resetDoneTitle, text: m.resetDoneSignInFailed },
   'email-confirmed': { place: 'banner', tone: 'success', title: m.emailConfirmedTitle, text: m.emailConfirmedSignIn },
-  'change-expired': { place: 'banner', tone: 'warning', title: m.changeExpiredTitle, text: m.changeExpired },
+  'change-expired': { place: 'banner', tone: 'warning', title: m.challengeExpiredTitle, text: m.changeExpired },
   'temporary-expired': { place: 'banner', tone: 'warning', title: m.temporaryExpiredTitle, text: m.temporaryExpired, next: 'reset-password' },
   wrong: { place: 'field', field: 'code', text: m.recoverCodeRejected },
   spent: { place: 'banner', tone: 'danger', title: m.codeDeadTitle, text: m.tooManyResetCodes, next: 'resend' },
