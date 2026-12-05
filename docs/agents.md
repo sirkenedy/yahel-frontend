@@ -9,8 +9,8 @@ How agents develop this repository without a person in every loop, what stops th
 Agents run in Claude Code on the author's machine, under a Claude subscription. Nothing in the repository needs an Anthropic key.
 
 1. Work on a branch (by hand, or with `/ship-task <issue>`).
-2. Run **`/pre-pr`**. It runs `pnpm verify`, works out which tier of review the change needs, runs that review, and fixes real defects.
-3. Only then does it record a **review receipt**, push, open the pull request and enable auto-merge.
+2. Run **`/pre-pr`**. It runs `pnpm verify:local` and the browser tests for what changed, works out which tier of review the change needs, runs that review, and fixes real defects. The full browser matrix runs in CI.
+3. Only then does it record a **review receipt**, push, open the pull request and enable auto-merge. Then it stops; it doesn't wait for CI. A failing check is fixed in a new `/pre-pr` run, reviewed as a fix round on the changed lines only.
 4. GitHub merges when three required checks are green: **CI passed**, **Review receipt**, **Protected paths**.
 
 ### Review is proportionate
