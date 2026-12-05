@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { AccountFace } from '../flow/account';
 import { FlowIcon } from '../flow/flow-icon';
 
@@ -40,19 +40,30 @@ export interface PeoplePickerProps {
   loadingText: string;
   /** A line under the list, such as "Showing 8 of 9". */
   footnote?: string;
+  /** A control on the label's line, at its far end, such as an "Add me" link. */
+  labelAction?: ReactNode;
 }
 
 /** Picks people, and groups where the caller offers them: a search, the matches as ticks, and what is picked as removable chips. It looks nothing up itself. */
-export function PeoplePicker({ label, placeholder, query, onQueryChange, options, isLoading = false, selected, onChange, chosenLabel, listLabel, removeLabel, groupTag, emptyText, loadingText, footnote }: PeoplePickerProps) {
+export function PeoplePicker({ label, placeholder, query, onQueryChange, options, isLoading = false, selected, onChange, chosenLabel, listLabel, removeLabel, groupTag, emptyText, loadingText, footnote, labelAction }: PeoplePickerProps) {
   const id = useId();
   const picked = new Set(selected.map((one) => one.id));
   const toggle = (option: PeoplePickerOption) => onChange(picked.has(option.id) ? selected.filter((one) => one.id !== option.id) : [...selected, option]);
 
   return (
     <div className="ws-console-picker">
-      <label className="ws-console-picker__label" htmlFor={id}>
-        {label}
-      </label>
+      {labelAction ? (
+        <div className="ws-console-picker__head">
+          <label className="ws-console-picker__label" htmlFor={id}>
+            {label}
+          </label>
+          {labelAction}
+        </div>
+      ) : (
+        <label className="ws-console-picker__label" htmlFor={id}>
+          {label}
+        </label>
+      )}
       <div className="ws-console-searchfield">
         <FlowIcon name="search" />
         <input id={id} type="search" autoComplete="off" spellCheck={false} placeholder={placeholder} value={query} onChange={(event) => onQueryChange(event.target.value)} />

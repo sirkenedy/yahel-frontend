@@ -94,7 +94,14 @@ test.describe('Admin console: Groups', () => {
     await page.getByRole('textbox', { name: 'Group name' }).fill('Field marketers');
     await page.getByRole('textbox', { name: 'Group address' }).fill('field-marketers');
     await expect(page.getByText(`Mail sent to field-marketers@${northwind.domain} reaches every member.`)).toBeVisible();
-    await page.getByRole('button', { name: 'Add me' }).click();
+    const addMe = page.getByRole('button', { name: 'Add me' });
+    const [addBox, searchBox, labelBox] = await Promise.all([addMe.boundingBox(), page.getByRole('searchbox', { name: /^Owners/ }).boundingBox(), page.getByText(/^Owners · optional$/).boundingBox()]);
+    if (!addBox || !searchBox || !labelBox) throw new Error('Add me, the Owners label and its search must all be on screen');
+    expect(addBox.y + addBox.height).toBeLessThanOrEqual(searchBox.y);
+    expect(addBox.y).toBeLessThanOrEqual(labelBox.y + labelBox.height);
+    expect(addBox.y + addBox.height).toBeGreaterThanOrEqual(labelBox.y);
+    expect(addBox.height).toBeGreaterThanOrEqual(44);
+    await addMe.click();
     await expect(page.getByRole('list', { name: 'Owners chosen' })).toContainText('Amara Okafor');
     await page.getByRole('searchbox', { name: /^Owners/ }).fill('kofi');
     await page.getByRole('checkbox', { name: /Kofi Mensah/ }).click();
@@ -197,11 +204,34 @@ test.describe('Admin console: Groups', () => {
     await expect(chip(page, 'Owners')).toHaveAccessibleName(/1/);
     await expect(chip(page, 'External')).toHaveAccessibleName(/2/);
     await expect(memberRow(page, 'help@paystack.example')).toContainText(`Outside ${northwind.name}`);
-    await expect(memberRow(page, 'Chidi Eze').getByRole('radio', { name: 'Owner' })).toHaveCount(0);
+    const roleSaves = () => api.calls.filter((call) => call.method === 'PATCH' && call.path.startsWith(`/v1/admin/groups/${support}/members/`));
+    await memberRow(page, 'Chidi Eze').getByRole('button', { name: /^Role of Chidi Eze in this group/ }).click();
+    await expect(page.getByRole('menuitemradio', { name: 'Manager' })).toBeVisible();
+    await expect(page.getByRole('menuitemradio', { name: 'Owner' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(memberRow(page, 'help@paystack.example').getByRole('button', { name: /^Role of/ })).toHaveCount(0);
 
-    await memberRow(page, 'Kofi Mensah').getByRole('radio', { name: 'Owner' }).check();
+    const kofi = memberRow(page, 'Kofi Mensah').getByRole('button', { name: /^Role of Kofi Mensah in this group/ });
+    await expect(kofi).toHaveAccessibleName('Role of Kofi Mensah in this group: Manager');
+    await kofi.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitemradio', { name: 'Manager' })).toBeChecked();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitemradio', { name: 'Owner' })).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    expect(roleSaves()).toHaveLength(0);
+
+    await kofi.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('End');
+    await expect(page.getByRole('menuitemradio', { name: 'Owner' })).toBeFocused();
+    await page.keyboard.press('Enter');
     await toast(page, 'Kofi Mensah is now an owner of Support.');
-    expect(api.calls.find((call) => call.method === 'PATCH' && call.path.startsWith(`/v1/admin/groups/${support}/members/`))?.body).toEqual({ role: 'owner' });
+    expect(roleSaves().map((call) => call.body)).toEqual([{ role: 'owner' }]);
 
     await page.getByRole('button', { name: 'Email delivery for Amara Okafor' }).click();
     const delivery = page.getByRole('dialog', { name: 'Email delivery for Amara' });

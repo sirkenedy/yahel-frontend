@@ -9,6 +9,7 @@ The people picker chooses people, groups or addresses: mail recipients, event gu
 ## Anatomy
 
 - **Label.** Required ("To", "Add people").
+- **Label action.** Optional. One link-style control on the label's line, at its far end, such as "Add me". It keeps its 44 px tap area and never overlaps the field; the label still names the field.
 - **Field.** Holds person tokens and the text being typed.
 - **Person token.** Avatar, name, optional external marker, remove control.
 - **Suggestion list.** Rows with avatar, name, address, and context (personal, or the organisation's name).

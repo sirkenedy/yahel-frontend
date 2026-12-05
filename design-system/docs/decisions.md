@@ -266,3 +266,12 @@ Measured against the boards with the on-demand comparison in `e2e/admin-design.s
   - The bulk bar's buttons are drawn 36 px on touch screens inside a 44 px tap area; the bulk Move to unit has no chevron.
   - Menus: 6 px padding and an 18 px radius, choices 40 px tall (44 on touch screens, 48 in a phone's sheet) at 14 px, the heading at 12 px; on a phone the sheet floats 8 px in from the edges, rounded all round, as drawn below 560 px. Wide menus' icons are 18 px.
   - Titles are 34 px on a tablet, as drawn; only phones take the 29 px title, record pages included.
+
+### People picker: an action on the label's line (2026-12-06)
+
+- **`PeoplePicker` takes an optional `labelAction`**, drawn at the far end of the label's line, as the Groups boards draw "Add me" beside "Owners · optional". It replaces an absolutely positioned link that sat on top of the search field. The row wraps on narrow screens, the action keeps its 44 px tap area, and the `<label>` stays tied to the search input. Callers that pass nothing render as before.
+
+### A member's role is picked from a menu (2026-12-06)
+
+- **A group member's role is a menu, not a segmented control.** The segmented control saved on every arrow key, so moving from Member to Owner saved Manager on the way, and two saves could finish out of order. A role is a permission, so it changes only on an explicit choice: arrows move through the menu without saving, Enter, Space or a click saves once, and Escape closes it unchanged. While a role is saving, every role menu on the page stays focusable but won't open.
+- **`ConsoleMenu` takes three optional props for this**: `selectedId` (the chosen item gets the leading check mark `menu.md` draws, and the items become `menuitemradio`), `accessibleName` (the button's name when its text is a value: "Role of Kofi Mensah in this group: Manager", which keeps the visible word in the name), and `isPending` (the button keeps focus and says it is busy, but doesn't open). Callers that pass none render as before.

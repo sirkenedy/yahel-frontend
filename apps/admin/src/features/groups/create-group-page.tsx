@@ -269,29 +269,27 @@ export function CreateGroupPage({ session, tenantId, organisation, slot, crumbs,
               </div>
             </div>
             <FlowTextField label={m.create.description} labelNote={m.create.optional} value={description} error={problems.description} onChange={setDescription} />
-            <div className="groups-owners">
-              <span className="groups-owners__add">
+            <PeoplePicker
+              label={`${m.create.owners} · ${m.create.optional}`}
+              placeholder={m.create.ownersPlaceholder}
+              query={ownerQuery}
+              onQueryChange={setOwnerQuery}
+              options={ownerOptions}
+              isLoading={Boolean(search) && people.isFetching}
+              selected={owners}
+              onChange={setOwners}
+              chosenLabel={m.create.ownersChosen}
+              listLabel={m.create.ownersList}
+              removeLabel={m.create.removeOwner}
+              groupTag={m.create.groupTag}
+              emptyText={search ? m.create.noOwnersMatch(search) : m.create.ownersEmpty}
+              loadingText={m.create.searching}
+              labelAction={
                 <FlowButton variant="link" onPress={() => void addMe()} isDisabled={!me}>
                   {m.create.addMe}
                 </FlowButton>
-              </span>
-              <PeoplePicker
-                label={`${m.create.owners} · ${m.create.optional}`}
-                placeholder={m.create.ownersPlaceholder}
-                query={ownerQuery}
-                onQueryChange={setOwnerQuery}
-                options={ownerOptions}
-                isLoading={Boolean(search) && people.isFetching}
-                selected={owners}
-                onChange={setOwners}
-                chosenLabel={m.create.ownersChosen}
-                listLabel={m.create.ownersList}
-                removeLabel={m.create.removeOwner}
-                groupTag={m.create.groupTag}
-                emptyText={search ? m.create.noOwnersMatch(search) : m.create.ownersEmpty}
-                loadingText={m.create.searching}
-              />
-            </div>
+              }
+            />
             <fieldset className="groups-labels">
               <legend className="ws-flow-field__label">{m.create.labels}</legend>
               <div className="groups-label" data-on>
