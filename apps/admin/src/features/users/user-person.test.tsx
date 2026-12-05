@@ -5,7 +5,7 @@ import type { MemberAlias, WorkspaceMember } from '@yahel/api-client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dismissToast, useToast } from '../../toast';
 import { actionMessages as a, securityMessages as sec, tabMessages as t, userMessages as m } from './messages';
-import { admin, blankProfile, invited, member, owner, pageOf, suspended, testSession } from './test-session';
+import { admin, blankProfile, invited, member, owner, pageOf, securityOf, suspended, testSession } from './test-session';
 import { UserPage } from './user-page';
 
 const navigate = vi.fn();
@@ -262,14 +262,15 @@ describe('the Aliases panel', () => {
 describe('the Security tab', () => {
   it('shows the password’s age, the switch, 2-step and its methods, and keeps the rest off', async () => {
     const changedAt = new Date(Date.now() - 3 * 86_400_000).toISOString();
-    const api = show('m-6', { get: vi.fn(async () => ({ ...kofi, security: { requirePasswordChange: false, passwordChangedAt: changedAt } })) });
+    const api = show('m-6', { security: vi.fn(async () => securityOf({ password: { lastChangedAt: changedAt, mustChangeAtNextSignIn: false }, twoStep: { enrolled: true, methods: ['totp', 'passkey'], required: true, backupCodesRemaining: 6 } })) });
     await userEvent.click(await screen.findByRole('tab', { name: t.security }));
-    expect(screen.getByRole('region', { name: sec.password })).toHaveTextContent(sec.lastChanged('3 days ago'));
+    expect(await screen.findByText(sec.lastChanged('3 days ago'))).toBeInTheDocument();
     const twoStep = screen.getByRole('region', { name: sec.twoStep });
     expect(twoStep).toHaveTextContent(sec.on);
     expect(twoStep).toHaveTextContent(`${sec.methods.totp} · ${sec.methods.passkey}`);
     expect(twoStep).toHaveTextContent(sec.required('Northwind Studio'));
-    expect(screen.getByRole('button', { name: sec.getBackup })).toBeDisabled();
+    expect(twoStep).toHaveTextContent(sec.backupLeft(6));
+    expect(screen.getByRole('button', { name: sec.getBackup })).toBeEnabled();
     expect(screen.getByRole('button', { name: sec.allow })).toBeDisabled();
     const ask = screen.getByRole('switch', { name: sec.askNew });
     expect(ask).not.toBeChecked();

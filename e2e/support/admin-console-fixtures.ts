@@ -1,4 +1,4 @@
-import type { AdminDashboard, MemberProfile, MemberRole, MemberStatus, Schemas, Workspace, WorkspaceDomain, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
+import type { AdminDashboard, MemberDevice, MemberPasskey, MemberProfile, MemberRole, MemberSecurityOverview, MemberStatus, Schemas, Workspace, WorkspaceDomain, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
 
 /**
  * The Admin console's example organisation, as the design boards draw it (`design-system/admin-console/`,
@@ -102,6 +102,45 @@ export const people = {
   ngozi: memberOf({ _id: '64f00000000000000000050e', globalIdentityId: '64f000000000000000000605', firstName: 'Ngozi', lastName: 'Adeyemi', email: `ngozi@${northwind.domain}`, role: 'MEMBER', status: 'suspended', unit: units.design, lastSignInAt: daysAgo(5, '16:20'), createdAt: daysAgo(2, '11:15'), jobTitle: 'Product designer', department: 'Design' }),
   chidi: memberOf({ _id: '64f000000000000000000513', globalIdentityId: '64f000000000000000000606', firstName: 'Chidi', lastName: 'Eze', email: 'chidi.eze@partner.example', role: 'GUEST', status: 'active', unit: units.guests, guest: true, lastSignInAt: daysAgo(3, '14:05'), createdAt: daysAgo(3, '13:30') }),
 } as const;
+
+/** What a person's Security tab reads, kept apart from the people so a test can change one person's. */
+export interface SecurityState {
+  password: MemberSecurityOverview['password'];
+  backupCodesRemaining: number;
+  recovery: MemberSecurityOverview['recovery'];
+  passkeys: MemberPasskey[];
+  devices: MemberDevice[];
+}
+
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
+/** Kofi's Security tab as the boards draw it: two keys, three devices, recovery details, a password three weeks old. */
+export const kofiSecurity: SecurityState = {
+  password: { lastChangedAt: daysAgo(21), mustChangeAtNextSignIn: false },
+  backupCodesRemaining: 8,
+  recovery: { email: 'kofi.mensah@example.com', phone: '+234 802 555 0187', phoneVerified: true },
+  passkeys: [
+    { _id: '64f000000000000000000901', deviceName: 'Passkey on iPhone', createdAt: '2026-10-12T10:00:00.000Z', lastUsedAt: daysAgo(1) },
+    { _id: '64f000000000000000000902', deviceName: 'YubiKey 5', createdAt: '2026-11-03T10:00:00.000Z', lastUsedAt: null },
+  ],
+  devices: [
+    { _id: '64f000000000000000000911', name: 'Chrome on Mac', os: 'macOS', lastSeenAt: minutesAgo(1), location: { city: 'Lagos', country: 'NG' }, signedIn: true },
+    { _id: '64f000000000000000000912', name: 'Yahel app on iPhone', os: 'iOS', lastSeenAt: daysAgo(1), location: { city: 'Lagos', country: 'NG' }, signedIn: true },
+    { _id: '64f000000000000000000913', name: 'Safari on iPad', os: 'iPadOS', lastSeenAt: daysAgo(4), location: { city: 'Abuja', country: 'NG' }, signedIn: true },
+  ],
+};
+
+/** Anyone else's Security tab: what the member record says, and nothing set up beyond it. */
+export const securityStateOf = (member: WorkspaceMemberDetails): SecurityState =>
+  member._id === people.kofi._id
+    ? structuredClone(kofiSecurity)
+    : {
+        password: { lastChangedAt: member.security.passwordChangedAt, mustChangeAtNextSignIn: member.security.requirePasswordChange },
+        backupCodesRemaining: member.twoStep.methods?.includes('totp') ? 8 : 0,
+        recovery: { email: member.profile.contact.email, phone: null, phoneVerified: false },
+        passkeys: member.twoStep.methods?.includes('passkey') ? [{ _id: `${member._id.slice(0, -2)}9f`, deviceName: 'Passkey on Mac', createdAt: member.createdAt ?? daysAgo(2), lastUsedAt: null }] : [],
+        devices: [],
+      };
 
 /** The account the boards' Recently deleted holds: Emeka Obi, removed 13 days ago, so 17 days are left to restore it. */
 export const deletedPeople = {

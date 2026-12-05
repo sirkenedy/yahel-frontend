@@ -1584,6 +1584,25 @@
         ],
         "type": "object"
       },
+      "MemberBackupCodesResponseDto": {
+        "properties": {
+          "codes": {
+            "description": "Shown once. They replace any earlier codes.",
+            "example": [
+              "3f9a1c0b7e",
+              "a02d5e8c41"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "codes"
+        ],
+        "type": "object"
+      },
       "MemberEmailDto": {
         "properties": {
           "email": {
@@ -1593,6 +1612,23 @@
         },
         "required": [
           "email"
+        ],
+        "type": "object"
+      },
+      "MemberPasswordStateDto": {
+        "properties": {
+          "lastChangedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "mustChangeAtNextSignIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lastChangedAt",
+          "mustChangeAtNextSignIn"
         ],
         "type": "object"
       },
@@ -1754,6 +1790,102 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "MemberRecoveryResponseDto": {
+        "properties": {
+          "email": {
+            "example": "kofi.home@example.com",
+            "nullable": true,
+            "type": "object"
+          },
+          "phone": {
+            "example": "+233201234567",
+            "nullable": true,
+            "type": "object"
+          },
+          "phoneVerified": {
+            "description": "Whether the person has confirmed the phone by text",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "email",
+          "phone",
+          "phoneVerified"
+        ],
+        "type": "object"
+      },
+      "MemberSecurityCountsDto": {
+        "properties": {
+          "devices": {
+            "description": "Devices that have signed in and not been removed",
+            "type": "number"
+          },
+          "passkeys": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "passkeys",
+          "devices"
+        ],
+        "type": "object"
+      },
+      "MemberSecurityResponseDto": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/MemberSecurityCountsDto"
+          },
+          "password": {
+            "$ref": "#/components/schemas/MemberPasswordStateDto"
+          },
+          "recovery": {
+            "$ref": "#/components/schemas/MemberRecoveryResponseDto"
+          },
+          "twoStep": {
+            "$ref": "#/components/schemas/MemberTwoStepStateDto"
+          }
+        },
+        "required": [
+          "password",
+          "twoStep",
+          "recovery",
+          "counts"
+        ],
+        "type": "object"
+      },
+      "MemberTwoStepStateDto": {
+        "properties": {
+          "backupCodesRemaining": {
+            "description": "Unused backup codes; 0 without an authenticator app",
+            "type": "number"
+          },
+          "enrolled": {
+            "description": "An authenticator app, or at least one passkey",
+            "type": "boolean"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "totp",
+                "passkey"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "required": {
+            "description": "Whether the policy for the person’s unit requires 2-step",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enrolled",
+          "methods",
+          "required",
+          "backupCodesRemaining"
+        ],
         "type": "object"
       },
       "MfaChallengeSubmitDto": {
@@ -2292,6 +2424,9 @@
               "auth.password_reset",
               "auth.password_reset_by_admin",
               "auth.admin_temporary_password",
+              "auth.passkey_removed_by_admin",
+              "auth.recovery_updated_by_admin",
+              "auth.backup_codes_generated_by_admin",
               "auth.phone_otp",
               "user.recovery_email_added",
               "user.recovery_email_added_alert",
@@ -2403,7 +2538,7 @@
             "type": "string"
           },
           "product": {
-            "description": "Product identifier: workspace for the unified web app, or a specific product for its dedicated mobile app",
+            "description": "The product whose push notifications this device receives: platform, drive, chat, calendar, mail, meet. A notification is pushed only to subscriptions of the product that owns its category.",
             "enum": [
               "platform",
               "drive",
@@ -2828,6 +2963,9 @@
               "auth.password_reset",
               "auth.password_reset_by_admin",
               "auth.admin_temporary_password",
+              "auth.passkey_removed_by_admin",
+              "auth.recovery_updated_by_admin",
+              "auth.backup_codes_generated_by_admin",
               "auth.phone_otp",
               "user.recovery_email_added",
               "user.recovery_email_added_alert",
@@ -3244,6 +3382,28 @@
               "MEMBER",
               "GUEST"
             ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateMemberRecoveryDto": {
+        "properties": {
+          "email": {
+            "description": "Recovery email, outside this organisation’s domains. Takes effect at once; null removes it. Left out, it is unchanged.",
+            "example": "kofi.home@example.com",
+            "nullable": true,
+            "type": "object"
+          },
+          "phone": {
+            "description": "Recovery phone: an international number, or a national number with phoneCountryCode; without either, the organisation’s country is used. Stored unverified until the person confirms it by text. null removes it.",
+            "example": "+233201234567",
+            "nullable": true,
+            "type": "object"
+          },
+          "phoneCountryCode": {
+            "description": "ISO 3166-1 alpha-2 country of a national phone number. Not stored.",
+            "example": "GH",
             "type": "string"
           }
         },
@@ -4877,6 +5037,123 @@
         ]
       }
     },
+    "/api/v1/admin/members/{memberId}/backup-codes": {
+      "post": {
+        "operationId": "AuthAdminMembersController_generateBackupCodes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberBackupCodesResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new backup codes for a person with an authenticator app. Shown once; earlier codes stop working, and their personal email is told",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/devices": {
+      "get": {
+        "operationId": "AuthAdminMembersController_findAllDevices",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pagination mode — page (default) or cursor",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor returned by a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the devices an account this organisation owns has signed in from, most recently seen first. Items: _id, name, os, lastSeenAt, location { city, country } | null, signedIn",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
     "/api/v1/admin/members/{memberId}/invite": {
       "delete": {
         "operationId": "AuthAdminMembersController_cancelInvite",
@@ -4940,6 +5217,124 @@
           }
         ],
         "summary": "Move a member into a different organizational unit",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/passkeys": {
+      "get": {
+        "operationId": "AuthAdminMembersController_findAllPasskeys",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pagination mode — page (default) or cursor",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor returned by a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the passkeys and security keys of an account this organisation owns, newest first. Items: _id, deviceName, createdAt, lastUsedAt",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/passkeys/{passkeyId}": {
+      "delete": {
+        "operationId": "AuthAdminMembersController_removePasskey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "passkeyId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove one of a person's passkeys. Their 2-step state updates at once, and their personal email is told",
         "tags": [
           "Members"
         ]
@@ -5113,6 +5508,52 @@
         ]
       }
     },
+    "/api/v1/admin/members/{memberId}/recovery": {
+      "patch": {
+        "operationId": "AuthAdminMembersController_updateRecovery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberRecoveryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberRecoveryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or remove a person's recovery email and phone. Takes effect at once; the old and new recovery emails are told",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
     "/api/v1/admin/members/{memberId}/resend-invite": {
       "post": {
         "operationId": "AuthAdminMembersController_resendInvite",
@@ -5143,6 +5584,40 @@
       }
     },
     "/api/v1/admin/members/{memberId}/security": {
+      "get": {
+        "operationId": "AuthAdminMembersController_getSecurity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberSecurityResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A person's Security tab: password age, 2-step with backup codes left, recovery details, and how many passkeys and devices they have. Accounts this organisation owns only",
+        "tags": [
+          "Members"
+        ]
+      },
       "patch": {
         "operationId": "AuthAdminMembersController_updateSecurity",
         "parameters": [
@@ -8345,6 +8820,9 @@
                 "auth.password_reset",
                 "auth.password_reset_by_admin",
                 "auth.admin_temporary_password",
+                "auth.passkey_removed_by_admin",
+                "auth.recovery_updated_by_admin",
+                "auth.backup_codes_generated_by_admin",
                 "auth.phone_otp",
                 "user.recovery_email_added",
                 "user.recovery_email_added_alert",

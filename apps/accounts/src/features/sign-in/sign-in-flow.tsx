@@ -21,8 +21,8 @@ import type { SignInRequests } from './requests';
 import type { SignInStore } from './store';
 
 export interface SignInFlowValue {
-  /** The flow state, without the password held for the confirm step: no step is ever handed it. */
-  state: Omit<SignInState, 'provenPassword'> & {
+  /** The flow state, without the password held for the confirm step or the password-change token: no step is ever handed either. */
+  state: Omit<SignInState, 'provenPassword' | 'passwordChangeToken'> & {
     step: SignInStep;
     profile: Profile | null;
     accounts: ClientAccount[];
@@ -60,6 +60,8 @@ export interface SignInFlowValue {
     resendResetCode: () => void;
     enterResetCode: (code: string) => void;
     saveNewPassword: (password: string) => void;
+    /** Saves the password an administrator asked for at sign-in, then finishes signing in. */
+    changePassword: (password: string) => void;
     requestHelp: (contact: string) => void;
     /** Leaves for the address the person was heading to before they were asked to sign in. */
     continueToApp: () => void;
@@ -112,7 +114,7 @@ export interface SignInFlowProviderProps {
  */
 export function SignInFlowProvider({ step, session, capabilities, passkeys, store, navigate, isShown, leave, returning = false, adminOnly = false, checkPhone = () => undefined, links, children }: SignInFlowProviderProps) {
   const queryClient = useQueryClient();
-  const { provenPassword, ...flow } = useStore(store);
+  const { provenPassword, passwordChangeToken, ...flow } = useStore(store);
   const profile = useStore(session.store, (snapshot) => snapshot.profile);
   const passkeyOffered = passkeys?.isSupported() ?? false;
   const accountList = useQuery(accountsQuery(capabilities.directory));
@@ -126,7 +128,7 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
   const requests = useSignInRequests({ visit: travel.visit, session, capabilities, passkeys, store, queryClient, navigate, isShown, leave: returning ? leave : null, adminOnly, checkPhone, recoveryOptions: () => recoveryOptions.data ?? [] });
 
   const facts = { signedIn: profile !== null, knownAccounts: accountList.isError ? null : accounts.length, passkeysOffered: passkeyOffered, helpOffered: capabilities.helpDesk !== null };
-  const back = backOf(step, { ...flow, provenPassword }, facts);
+  const back = backOf(step, { ...flow, provenPassword, passwordChangeToken }, facts);
 
   const value: SignInFlowValue = {
     state: {
@@ -191,6 +193,7 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
         navigate('new-password');
       },
       saveNewPassword: requests.newPassword.start,
+      changePassword: requests.changePassword.start,
       requestHelp: requests.help.start,
       continueToApp: leave,
     },
@@ -208,6 +211,7 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
         sendResetCode: status(requests.sendResetCode),
         resendResetCode: status(requests.resendResetCode, requests.resendResetCode.start),
         newPassword: status(requests.newPassword),
+        changePassword: status(requests.changePassword),
         help: status(requests.help),
         switchAccount: status(requests.switchAccount),
         removeAccount: status(requests.removeAccount),

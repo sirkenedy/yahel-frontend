@@ -3,6 +3,7 @@ import { expect, test } from './support/test';
 import { openAdminConsole } from './support/admin-console';
 import { deletedPeople, people, units } from './support/admin-console-fixtures';
 import { compareBoard } from './support/board-compare';
+import { securityLoaded } from './support/admin-console-screens';
 import type { BoardSize, BoardTheme } from './support/board-compare';
 
 // The boards draw Amara as an Admin, on a trial with 14 days left, with Emeka in Recently deleted.
@@ -77,7 +78,24 @@ const boards: { board: string; sizes?: BoardSize[]; open: (page: Page) => Promis
   { board: 'UserDetails', open: person(people.kofi) },
   { board: 'UserInvited', open: person(people.tunde) },
   { board: 'UserSuspended', open: person(people.ngozi) },
-  { board: 'UserSecurity', open: person(people.kofi, '?tab=security') },
+  { board: 'UserSecurity', open: person(people.kofi, '?tab=security', securityLoaded) },
+  {
+    board: 'UserBackupCodes',
+    open: person(people.kofi, '?tab=security', async (page) => {
+      await securityLoaded(page);
+      await page.getByRole('button', { name: 'Get backup codes' }).click();
+      await page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' }).getByRole('button', { name: 'Get new codes' }).click();
+      await page.getByRole('dialog', { name: 'Backup codes for Kofi' }).getByRole('list', { name: 'Backup codes' }).waitFor();
+    }),
+  },
+  {
+    board: 'UserRecovery',
+    open: person(people.kofi, '?tab=security', async (page) => {
+      await securityLoaded(page);
+      await page.getByRole('button', { name: 'Edit recovery details' }).click();
+      await page.getByRole('dialog', { name: 'Recovery details for Kofi' }).waitFor();
+    }),
+  },
   {
     board: 'UserEdit',
     open: person(people.kofi, '', async (page) => {

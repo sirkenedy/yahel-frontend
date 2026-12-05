@@ -215,6 +215,9 @@ describe('createApiClient', () => {
     ['members.signOut', (api: ReturnType<typeof createApiClient>) => api.tenants.members.signOut('m-1'), 'POST', '/api/v1/admin/members/m-1/sign-out', { revokedSessions: 3 }],
     ['members.aliases.remove', (api: ReturnType<typeof createApiClient>) => api.tenants.members.aliases.remove('m-1', 'a-1'), 'DELETE', '/api/v1/admin/members/m-1/aliases/a-1', null],
     ['members.cancelInvite', (api: ReturnType<typeof createApiClient>) => api.tenants.members.cancelInvite('m-1'), 'DELETE', '/api/v1/admin/members/m-1/invite', null],
+    ['members.security', (api: ReturnType<typeof createApiClient>) => api.tenants.members.security('m-1'), 'GET', '/api/v1/admin/members/m-1/security', { password: { lastChangedAt: null, mustChangeAtNextSignIn: false }, twoStep: { enrolled: true, methods: ['totp'], required: false, backupCodesRemaining: 6 }, recovery: { email: 'kofi@example.com', phone: null, phoneVerified: false }, counts: { passkeys: 0, devices: 2 } }],
+    ['members.removePasskey', (api: ReturnType<typeof createApiClient>) => api.tenants.members.removePasskey('m-1', 'pk-1'), 'DELETE', '/api/v1/admin/members/m-1/passkeys/pk-1', null],
+    ['members.backupCodes', (api: ReturnType<typeof createApiClient>) => api.tenants.members.backupCodes('m-1'), 'POST', '/api/v1/admin/members/m-1/backup-codes', { codes: ['3f9a1c0b7e', 'a02d5e8c41'] }],
   ] as const)('tenants.%s sends %s to the signed-in workspace, named only by the token', async (_, call, method, path, data) => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
@@ -237,6 +240,7 @@ describe('createApiClient', () => {
     ['members.bulkRemove', (api: ReturnType<typeof createApiClient>) => api.tenants.members.bulkRemove(['m-1']), 'POST', '/api/v1/admin/members/bulk-remove', { memberIds: ['m-1'] }, { succeeded: ['m-1'], failed: [] }],
     ['members.resetPassword', (api: ReturnType<typeof createApiClient>) => api.tenants.members.resetPassword('m-1', { mode: 'generate', requireChangeAtNextSignIn: true, signOutEverywhere: true }), 'POST', '/api/v1/admin/members/m-1/password-reset', { mode: 'generate', requireChangeAtNextSignIn: true, signOutEverywhere: true }, { resetId: 'r-1', password: 'Kx7#mPq2', requireChangeAtNextSignIn: true, revokedSessions: 2 }],
     ['members.emailPassword', (api: ReturnType<typeof createApiClient>) => api.tenants.members.emailPassword('m-1', 'r-1', { sendTo: 'personal_email' }), 'POST', '/api/v1/admin/members/m-1/password-reset/r-1/email', { sendTo: 'personal_email' }, null],
+    ['members.updateRecovery', (api: ReturnType<typeof createApiClient>) => api.tenants.members.updateRecovery('m-1', { email: 'kofi.home@example.com', phone: null }), 'PATCH', '/api/v1/admin/members/m-1/recovery', { email: 'kofi.home@example.com', phone: null }, { email: 'kofi.home@example.com', phone: null, phoneVerified: false }],
     ['members.updateSecurity', (api: ReturnType<typeof createApiClient>) => api.tenants.members.updateSecurity('m-1', { requirePasswordChange: true }), 'PATCH', '/api/v1/admin/members/m-1/security', { requirePasswordChange: true }, { requirePasswordChange: true }],
     ['members.changePrimaryAddress', (api: ReturnType<typeof createApiClient>) => api.tenants.members.changePrimaryAddress('m-1', { username: 'amaka.bello', domain: 'northwind.example' }), 'PUT', '/api/v1/admin/members/m-1/primary-address', { username: 'amaka.bello', domain: 'northwind.example' }, { email: 'amaka.bello@northwind.example', previousEmailKeptAsAlias: 'amaka.obi@northwind.example', signInDetailsResent: false }],
     ['members.aliases.add', (api: ReturnType<typeof createApiClient>) => api.tenants.members.aliases.add('m-1', { username: 'billing', domain: 'northwind.example' }), 'POST', '/api/v1/admin/members/m-1/aliases', { username: 'billing', domain: 'northwind.example' }, { _id: 'a-1', address: 'billing@northwind.example', domain: 'northwind.example', createdAt: '2026-12-01T10:00:00.000Z' }],
@@ -290,6 +294,45 @@ describe('createApiClient', () => {
 
     expect(fetchMock.mock.calls[0]![0]).toBe('http://api.test/api/v1/admin/members');
     expect(fetchMock.mock.calls[1]![0]).toBe('http://api.test/api/v1/admin/members?limit=100&status=removed');
+  });
+
+  it.each([
+    ['passkeys', (api: ReturnType<typeof createApiClient>) => api.tenants.members.passkeys('m-1', { limit: 20, page: 2 }), [{ _id: 'pk-1', deviceName: 'YubiKey 5', createdAt: '2026-11-03T10:00:00.000Z', lastUsedAt: null }]],
+    ['devices', (api: ReturnType<typeof createApiClient>) => api.tenants.members.devices('m-1', { limit: 20, page: 2 }), [{ _id: 'dv-1', name: 'Chrome on Mac', os: 'macOS', lastSeenAt: '2026-12-01T10:00:00.000Z', location: { city: 'Lagos', country: 'NG' }, signedIn: true }]],
+  ] as const)('members.%s reads one person’s list, a page at a time, with its paging', async (name, call, items) => {
+    const meta = { page: 2, limit: 20, total: 21, totalPages: 2, nextPage: null, previousPage: 1 };
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: items, meta: { ...meta, requestId: 'r-1' } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(call(api)).resolves.toEqual({ items, meta });
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe(`http://api.test/api/v1/admin/members/m-1/${name}?limit=20&page=2`);
+    expect(init.method).toBe('GET');
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('auth.completePasswordChange posts the token and the new password without a bearer token, and answers with the session', async () => {
+    const tokens = { accessToken: 'a', expiresIn: 3600, tokenType: 'Bearer', slot: 0, handle: 'h-0' };
+    const fetchMock = vi.fn().mockResolvedValue(json(201, { success: true, data: tokens }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(api.auth.completePasswordChange({ passwordChangeToken: 'pct-1', newPassword: 'Brand-new-1!' })).resolves.toEqual(tokens);
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('http://api.test/api/v1/auth/password-change-required');
+    expect(init.method).toBe('POST');
+    expect(init.headers.Authorization).toBeUndefined();
+    expect(JSON.parse(init.body)).toEqual({ passwordChangeToken: 'pct-1', newPassword: 'Brand-new-1!' });
+  });
+
+  it('keeps the one-time token a sign-in refused with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED carries', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(403, { success: false, error: { code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', message: 'Choose a new password' }, meta: { passwordChangeToken: 'pct-1', requestId: 'r-1' } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', fetch: fetchMock });
+
+    const error = await api.auth.login({ email: 'kofi@northwind.example', password: 'Temp-pass-1!' }).catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ status: 403, code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', details: { passwordChangeToken: 'pct-1' } });
   });
 
   it('members.aliases.list reads one person’s aliases with their count', async () => {

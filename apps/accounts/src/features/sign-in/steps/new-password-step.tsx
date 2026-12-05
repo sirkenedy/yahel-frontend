@@ -7,12 +7,25 @@ import { forField } from '../../../flow/feedback';
 import { useStepField } from '../../../flow/use-step-field';
 import { newPasswordProblem, passwordStrength } from '../validation';
 import { StepFrame } from './step-frame';
+import type { SignInFlowValue } from '../sign-in-flow';
 
-export function NewPasswordStep() {
-  const { state, actions, meta } = useSignInFlow();
+/** The new password after a reset code. */
+export const NewPasswordStep = () => <ChoosePassword lede={m.newPasswordLede} of={({ meta, actions }) => [meta.requests.newPassword, actions.saveNewPassword]} />;
+
+/**
+ * The new password an administrator asked for, chosen in the middle of signing in: the same look and rules, with
+ * its own lede, because the sign-in that led here already proved the old password.
+ */
+export const ChangePasswordStep = () => <ChoosePassword lede={m.changePasswordLede} of={({ meta, actions }) => [meta.requests.changePassword, actions.changePassword]} />;
+
+type RequestOf = (flow: SignInFlowValue) => readonly [SignInFlowValue['meta']['requests']['newPassword'], (password: string) => void];
+
+function ChoosePassword({ lede, of }: { lede: string; of: RequestOf }) {
+  const flow = useSignInFlow();
+  const { state } = flow;
+  const [request, save] = of(flow);
   const [revealed, setRevealed] = useState(false);
-  const request = meta.requests.newPassword;
-  const password = useStepField({ problemOf: newPasswordProblem, onValid: actions.saveNewPassword, hasFormat: true, refusal: forField(request.feedback, 'password') });
+  const password = useStepField({ problemOf: newPasswordProblem, onValid: save, hasFormat: true, refusal: forField(request.feedback, 'password') });
   const score = passwordStrength(password.value, state.email?.split('@')[0]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -21,7 +34,7 @@ export function NewPasswordStep() {
   };
 
   return (
-    <StepFrame title={m.newPasswordTitle} lede={m.newPasswordLede} requests={[request]}>
+    <StepFrame title={m.newPasswordTitle} lede={lede} requests={[request]}>
       <FlowStep.Form onSubmit={submit}>
         <FlowStep.Body>
           <UsernameHint value={state.email ?? ''} />

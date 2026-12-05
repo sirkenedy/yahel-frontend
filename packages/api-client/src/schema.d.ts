@@ -355,6 +355,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/members/{memberId}/backup-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create new backup codes for a person with an authenticator app. Shown once; earlier codes stop working, and their personal email is told */
+        post: operations["AuthAdminMembersController_generateBackupCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the devices an account this organisation owns has signed in from, most recently seen first. Items: _id, name, os, lastSeenAt, location { city, country } | null, signedIn */
+        get: operations["AuthAdminMembersController_findAllDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/members/{memberId}/invite": {
         parameters: {
             query?: never;
@@ -387,6 +421,40 @@ export interface paths {
         head?: never;
         /** Move a member into a different organizational unit */
         patch: operations["AdminMembersController_changeMemberOu"];
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/passkeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the passkeys and security keys of an account this organisation owns, newest first. Items: _id, deviceName, createdAt, lastUsedAt */
+        get: operations["AuthAdminMembersController_findAllPasskeys"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/passkeys/{passkeyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove one of a person's passkeys. Their 2-step state updates at once, and their personal email is told */
+        delete: operations["AuthAdminMembersController_removePasskey"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/members/{memberId}/password-reset": {
@@ -457,6 +525,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/members/{memberId}/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set or remove a person's recovery email and phone. Takes effect at once; the old and new recovery emails are told */
+        patch: operations["AuthAdminMembersController_updateRecovery"];
+        trace?: never;
+    };
     "/api/v1/admin/members/{memberId}/resend-invite": {
         parameters: {
             query?: never;
@@ -481,7 +566,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** A person's Security tab: password age, 2-step with backup codes left, recovery details, and how many passkeys and devices they have. Accounts this organisation owns only */
+        get: operations["AuthAdminMembersController_getSecurity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2592,9 +2678,24 @@ export interface components {
             /** @example harborpine.example */
             domain: string;
         };
+        MemberBackupCodesResponseDto: {
+            /**
+             * @description Shown once. They replace any earlier codes.
+             * @example [
+             *       "3f9a1c0b7e",
+             *       "a02d5e8c41"
+             *     ]
+             */
+            codes: string[];
+        };
         MemberEmailDto: {
             /** @example alice@acme.com */
             email: string;
+        };
+        MemberPasswordStateDto: {
+            /** Format: date-time */
+            lastChangedAt: string | null;
+            mustChangeAtNextSignIn: boolean;
         };
         MemberProfileAddressDto: {
             city?: Record<string, never> | null;
@@ -2654,6 +2755,34 @@ export interface components {
             buildingId?: Record<string, never> | null;
             floorName?: Record<string, never> | null;
             floorSection?: Record<string, never> | null;
+        };
+        MemberRecoveryResponseDto: {
+            /** @example kofi.home@example.com */
+            email: Record<string, never> | null;
+            /** @example +233201234567 */
+            phone: Record<string, never> | null;
+            /** @description Whether the person has confirmed the phone by text */
+            phoneVerified: boolean;
+        };
+        MemberSecurityCountsDto: {
+            /** @description Devices that have signed in and not been removed */
+            devices: number;
+            passkeys: number;
+        };
+        MemberSecurityResponseDto: {
+            counts: components["schemas"]["MemberSecurityCountsDto"];
+            password: components["schemas"]["MemberPasswordStateDto"];
+            recovery: components["schemas"]["MemberRecoveryResponseDto"];
+            twoStep: components["schemas"]["MemberTwoStepStateDto"];
+        };
+        MemberTwoStepStateDto: {
+            /** @description Unused backup codes; 0 without an authenticator app */
+            backupCodesRemaining: number;
+            /** @description An authenticator app, or at least one passkey */
+            enrolled: boolean;
+            methods: ("totp" | "passkey")[];
+            /** @description Whether the policy for the person’s unit requires 2-step */
+            required: boolean;
         };
         MfaChallengeSubmitDto: {
             /**
@@ -2911,7 +3040,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — any supported type; no tenant scope enforced */
             recipientQuery: Record<string, never>;
             /** @description Tag the broadcast with a tenantId for audit + ownership scoping (optional) */
@@ -2951,7 +3080,7 @@ export interface components {
              */
             platform: "web" | "ios" | "android";
             /**
-             * @description Product identifier: workspace for the unified web app, or a specific product for its dedicated mobile app
+             * @description The product whose push notifications this device receives: platform, drive, chat, calendar, mail, meet. A notification is pushed only to subscriptions of the product that owns its category.
              * @enum {string}
              */
             product: "platform" | "drive" | "chat" | "calendar" | "mail" | "meet";
@@ -3151,7 +3280,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — { type: "tenantMembers" | "userIds" | ... }. Scope is enforced to the caller tenant. */
             recipientQuery: Record<string, never>;
         };
@@ -3305,6 +3434,23 @@ export interface components {
             profile?: components["schemas"]["MemberProfileDto"];
             /** @enum {string} */
             role?: "ADMIN" | "MEMBER" | "GUEST";
+        };
+        UpdateMemberRecoveryDto: {
+            /**
+             * @description Recovery email, outside this organisation’s domains. Takes effect at once; null removes it. Left out, it is unchanged.
+             * @example kofi.home@example.com
+             */
+            email?: Record<string, never> | null;
+            /**
+             * @description Recovery phone: an international number, or a national number with phoneCountryCode; without either, the organisation’s country is used. Stored unverified until the person confirms it by text. null removes it.
+             * @example +233201234567
+             */
+            phone?: Record<string, never> | null;
+            /**
+             * @description ISO 3166-1 alpha-2 country of a national phone number. Not stored.
+             * @example GH
+             */
+            phoneCountryCode?: string;
         };
         UpdateMemberSecurityDto: {
             requirePasswordChange: boolean;
@@ -4112,6 +4258,54 @@ export interface operations {
             };
         };
     };
+    AuthAdminMembersController_generateBackupCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberBackupCodesResponseDto"];
+                };
+            };
+        };
+    };
+    AuthAdminMembersController_findAllDevices: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                order?: "ASC" | "DESC";
+                /** @description Pagination mode — page (default) or cursor */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor returned by a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuthAdminMembersController_cancelInvite: {
         parameters: {
             query?: never;
@@ -4147,6 +4341,53 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_findAllPasskeys: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                order?: "ASC" | "DESC";
+                /** @description Pagination mode — page (default) or cursor */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor returned by a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_removePasskey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+                passkeyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4247,6 +4488,31 @@ export interface operations {
             };
         };
     };
+    AuthAdminMembersController_updateRecovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMemberRecoveryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberRecoveryResponseDto"];
+                };
+            };
+        };
+    };
     AuthAdminMembersController_resendInvite: {
         parameters: {
             query?: never;
@@ -4263,6 +4529,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_getSecurity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSecurityResponseDto"];
+                };
             };
         };
     };
@@ -6323,7 +6610,7 @@ export interface operations {
                 /** @description Filter by recipient user ID */
                 userId?: string;
                 /** @description Filter by notification event */
-                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
                 /** @description Filter by delivery channel */
                 channel?: "in_app" | "email" | "sms" | "push";
                 /** @description Filter by delivery status */

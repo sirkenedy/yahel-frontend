@@ -7,7 +7,7 @@ import { accountsQuery } from '../../flow/accounts';
 import { confirmAndSignIn, resendConfirmation, signInOrConfirm } from '../../flow/email-confirmation';
 import { useFlowRequest } from '../../flow/use-flow-request';
 import { say } from '../../flow/toasts';
-import { describeSignInFailure, rejectedResetCode } from './feedback';
+import { describeSignInFailure, passwordChangeTokenOf, refusedPasswordChange, rejectedResetCode } from './feedback';
 import type { FailureContext } from './feedback';
 import { signInMessages as m } from './messages';
 import type { SignInStep } from './machine';
@@ -34,7 +34,7 @@ export interface SignInRequestDeps {
   recoveryOptions: () => RecoveryOption[];
 }
 
-type SignInOutcome = 'signed-in' | 'second-step' | 'phone-check';
+type SignInOutcome = 'signed-in' | 'second-step' | 'phone-check' | 'change-password';
 
 const isExpiredChallenge = (error: unknown) => isApiError(error) && error.code === 'INVALID_TOKEN';
 
@@ -88,13 +88,32 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
   const afterSignIn = (outcome: SignInOutcome) => {
     if (outcome === 'signed-in') finish();
     else if (outcome === 'second-step') navigate('code');
+    else if (outcome === 'change-password') navigate('change-password');
+  };
+
+  /**
+   * A sign-in that every other step has passed may still be refused until the account chooses a new password (an
+   * administrator asked for one). The refusal carries a one-time token, which goes into the flow state and on to
+   * the change-password step. Any other failure is the request's own.
+   */
+  const orChangePassword = (error: unknown, isCurrent: () => boolean): 'change-password' | 'left' => {
+    const token = passwordChangeTokenOf(error);
+    if (!token) throw error;
+    if (!isCurrent()) return 'left';
+    store.dispatch({ type: 'password-change-required', token });
+    return 'change-password';
   };
 
   const password = useFlowRequest({
     visit,
     describe: describe('password'),
     run: async (value: string, { isCurrent }) => {
-      const result = await signInOrConfirm(session, email(), value);
+      let result;
+      try {
+        result = await signInOrConfirm(session, email(), value);
+      } catch (error) {
+        return orChangePassword(error, () => isCurrent() && isShown('password'));
+      }
       if (result.ok || result.reason !== 'unconfirmed') return settle(result);
       // The proof is held only for the confirm step, and only if the person is still where they asked for it:
       // not left, and not on the way somewhere else while that page loads.
@@ -147,8 +166,14 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
   const code = useFlowRequest({
     visit,
     describe: describe('code'),
-    run: (value: string) => session.completeSecondStep(store.getState().challengeToken ?? '', value),
-    onDone: finish,
+    run: (value: string, { isCurrent }) =>
+      session.completeSecondStep(store.getState().challengeToken ?? '', value).then(
+        () => 'signed-in' as const,
+        (error: unknown) => orChangePassword(error, () => isCurrent() && isShown('code')),
+      ),
+    onDone: (outcome) => {
+      if (outcome !== 'left') afterSignIn(outcome);
+    },
     onFailed: (error) => {
       // The challenge has a short life. Once it is gone no code can work, so the person signs in again.
       if (!isExpiredChallenge(error)) return;
@@ -205,6 +230,25 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
       if (!rejected) return;
       store.dispatch({ type: 'reset-code-rejected', spent: rejected === 'spent' });
       navigate('recover-code', { replace: true });
+    },
+  });
+
+  // The token proves the old password (and any second step); the new one signs in as a password sign-in does.
+  const changePassword = useFlowRequest({
+    visit,
+    describe: describe('change-password'),
+    run: async (value: string) => {
+      const tokens = await session.api.auth.completePasswordChange({ passwordChangeToken: store.getState().passwordChangeToken ?? '', newPassword: value });
+      await session.establish(tokens);
+      return 'signed-in' as const;
+    },
+    onDone: finish,
+    onFailed: (error) => {
+      // A spent or expired token, or a temporary password that ran out, can't be retried here.
+      const why = refusedPasswordChange(error);
+      if (!why) return;
+      store.dispatch({ type: 'password-change-refused', why });
+      navigate('password', { replace: true });
     },
   });
 
@@ -266,7 +310,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     },
   });
 
-  return { password, confirmEmail, resendEmailCode, passkey, code, textCode, sendResetCode, resendResetCode, newPassword, help, switchAccount, removeAccount };
+  return { password, confirmEmail, resendEmailCode, passkey, code, textCode, sendResetCode, resendResetCode, newPassword, changePassword, help, switchAccount, removeAccount };
 }
 
 export type SignInRequests = ReturnType<typeof useSignInRequests>;

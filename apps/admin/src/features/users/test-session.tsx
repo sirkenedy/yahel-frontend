@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@yahel/api-client';
-import type { MemberListQuery, MemberProfile, Page, Profile, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
+import type { MemberListQuery, MemberProfile, MemberSecurityOverview, Page, Profile, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { LinkRouter } from '@yahel/ui';
 import type { ReactNode } from 'react';
@@ -28,6 +28,15 @@ export const member = (over: Partial<WorkspaceMember>): WorkspaceMember => ({
   lastSignInAt: null,
   inviteSentTo: null,
   createdAt: '2026-11-03T10:00:00Z',
+  ...over,
+});
+
+/** A person's Security tab as the server answers it: nothing set up unless `over` says so. */
+export const securityOf = (over: Partial<MemberSecurityOverview> = {}): MemberSecurityOverview => ({
+  password: { lastChangedAt: null, mustChangeAtNextSignIn: false },
+  twoStep: { enrolled: false, methods: [], required: false, backupCodesRemaining: 0 },
+  recovery: { email: null, phone: null, phoneVerified: false },
+  counts: { passkeys: 0, devices: 0 },
   ...over,
 });
 
@@ -84,6 +93,9 @@ export function testSession(members: WorkspaceMember[], overrides: Record<string
         bulkMove: vi.fn(async (ids: readonly string[]) => ({ succeeded: [...ids], failed: [] })),
         bulkSuspend: vi.fn(async (ids: readonly string[]) => ({ succeeded: [...ids], failed: [] })),
         bulkRemove: vi.fn(async (ids: readonly string[]) => ({ succeeded: [...ids], failed: [] })),
+        security: vi.fn(async () => securityOf()),
+        passkeys: vi.fn(async () => pageOf([])),
+        devices: vi.fn(async () => pageOf([])),
         ...overrides,
       },
       units: { list: vi.fn(async () => units) },

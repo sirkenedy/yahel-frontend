@@ -20,6 +20,7 @@ import { EmailStep } from './email-step';
 import { HelpSentStep } from './help-sent-step';
 import { HelpStep } from './help-step';
 import { NewPasswordStep } from './new-password-step';
+import { ChangePasswordStep } from './new-password-step';
 import { PasskeyStep } from './passkey-step';
 import { PasswordStep } from './password-step';
 import { RecoverCodeStep } from './recover-code-step';
@@ -52,6 +53,7 @@ const fakeActions = () => ({
     resendResetCode: vi.fn(),
     enterResetCode: vi.fn(),
     saveNewPassword: vi.fn(),
+    changePassword: vi.fn(),
     requestHelp: vi.fn(),
     continueToApp: vi.fn(),
 });
@@ -63,7 +65,7 @@ const flowValue = (actions: SignInFlowValue['actions'], { state, offers, request
     direction: 'forward',
     backHref,
       offers: { passkey: true, textCode: true, help: true, ...offers },
-      requests: { password: idle, confirmEmail: idle, resendEmailCode: idle, passkey: idle, code: idle, textCode: idle, sendResetCode: idle, resendResetCode: idle, newPassword: idle, help: idle, switchAccount: idle, removeAccount: idle, recoveryOptions: idle, ...requests },
+      requests: { password: idle, confirmEmail: idle, resendEmailCode: idle, passkey: idle, code: idle, textCode: idle, sendResetCode: idle, resendResetCode: idle, newPassword: idle, changePassword: idle, help: idle, switchAccount: idle, removeAccount: idle, recoveryOptions: idle, ...requests },
       screens: { account: state?.email ?? null, exits: { signIn: '/signin/email', resetPassword: '/signin/recover' }, serviceStatus: null, ...screens },
     },
 });
@@ -861,6 +863,43 @@ describe('NewPasswordStep', () => {
     const field = screen.getByLabelText(m.newPasswordLabel);
     expect(field).toBeInvalid();
     expect(field).toHaveAccessibleDescription(expect.stringContaining(m.passwordRefused));
+    expect(field).toHaveFocus();
+  });
+});
+
+describe('ChangePasswordStep', () => {
+  const state = { step: 'change-password' as const, email };
+
+  it('asks for the new password an administrator asked for, with no code, and saves one that meets the rules', async () => {
+    const { actions, user } = setup(<ChangePasswordStep />, { state });
+
+    expect(screen.getByRole('heading', { name: m.newPasswordTitle })).toBeInTheDocument();
+    expect(screen.getByText(m.changePasswordLede)).toBeInTheDocument();
+    expect(screen.queryByLabelText(m.recoverCodeLabel)).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText(m.newPasswordLabel), 'Sunrise over Lekki 94!{Enter}');
+
+    expect(actions.changePassword).toHaveBeenCalledWith('Sunrise over Lekki 94!');
+    expect(actions.saveNewPassword).not.toHaveBeenCalled();
+  });
+
+  it('turns down a weak password with the reason, and rates it as it is typed', async () => {
+    const { actions, user } = setup(<ChangePasswordStep />, { state });
+    await user.type(screen.getByLabelText(m.newPasswordLabel), 'sunrise');
+    expect(screen.getByText('Too weak · 7 characters')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: m.saveAndSignIn }));
+
+    expect(screen.getByLabelText(m.newPasswordLabel)).toHaveAccessibleDescription(expect.stringContaining('Use 8 or more characters, with a capital letter, a number and a symbol.'));
+    expect(actions.changePassword).not.toHaveBeenCalled();
+  });
+
+  it('says so while saving, and puts the temporary password’s refusal beside the field', () => {
+    setup(<ChangePasswordStep />, { state, requests: { changePassword: { isPending: true, feedback: { place: 'field', field: 'password', text: m.sameAsTemporary }, clear } } });
+
+    expect(screen.getByRole('button', { name: m.saving })).toBeInTheDocument();
+    const field = screen.getByLabelText(m.newPasswordLabel);
+    expect(field).toHaveAttribute('autocomplete', 'new-password');
+    expect(field).toHaveAccessibleDescription(expect.stringContaining(m.sameAsTemporary));
     expect(field).toHaveFocus();
   });
 });

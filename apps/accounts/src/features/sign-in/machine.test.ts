@@ -191,3 +191,17 @@ describe('confirming an email', () => {
     expect(stepOfPath('/signin/confirm-email')).toBe('confirm-email');
   });
 });
+
+describe('the new password an administrator asked for', () => {
+  const facts = { signedIn: false, knownAccounts: 1, passkeysOffered: false, helpOffered: false };
+  it('is shown only while a token is held, and leads back to the password', () => {
+    const signedIn = reduce({ ...initialSignInState, email: 'a@b.example', challengeToken: 'c-1' }, { type: 'password-change-required', token: 'pct-1' });
+    expect(signedIn).toMatchObject({ passwordChangeToken: 'pct-1', challengeToken: null });
+    expect(resumeStep('change-password', signedIn, facts)).toBe('change-password');
+    expect(resumeStep('change-password', { ...signedIn, passwordChangeToken: null }, facts)).toBe('password');
+    expect(backOf('change-password', signedIn, facts)).toBe('password');
+    expect(reduce(signedIn, { type: 'password-change-refused', why: 'temporary-expired' })).toMatchObject({ passwordChangeToken: null, passwordPrompt: 'temporary-expired' });
+    expect(reduce(signedIn, { type: 'signed-in' }).passwordChangeToken).toBeNull();
+    expect(reduce(signedIn, { type: 'another-account-wanted' }).passwordChangeToken).toBeNull();
+  });
+});

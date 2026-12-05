@@ -51,6 +51,12 @@ const setupOf = (...done: string[]) => (['account', 'verify_domain', 'switch_on_
 /** Waits two frames so a dialog's entrance has started and `settled` can wait it out. */
 const twoFrames = (page: Page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 const kofiPage = `/users/${people.kofi._id}`;
+const kofiSecurityPage = `${kofiPage}?tab=security`;
+/** The Security tab has its own requests: its keys and devices are listed once they come. */
+export const securityLoaded = async (page: Page) => {
+  await page.getByText('Passkey on iPhone').waitFor();
+  await page.getByText('Chrome on Mac').waitFor();
+};
 
 /**
  * Screens with a menu or dialog open. React Aria's visually hidden "Dismiss" buttons at the edges of each popover
@@ -86,6 +92,31 @@ const overlayScreens: Screen[] = [
   consolePage('person, addresses', kofiPage, 'Kofi Mensah', {}, async (page) => {
     await page.getByRole('region', { name: 'Addresses', exact: true }).getByRole('button', { name: 'Manage' }).click();
     await page.getByRole('dialog', { name: 'Addresses for Kofi' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, backup codes', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
+    await securityLoaded(page);
+    await page.getByRole('button', { name: 'Get backup codes' }).click();
+    await page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' }).getByRole('button', { name: 'Get new codes' }).click();
+    await page.getByRole('dialog', { name: 'Backup codes for Kofi' }).getByRole('list', { name: 'Backup codes' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, recovery details', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
+    await securityLoaded(page);
+    await page.getByRole('button', { name: 'Edit recovery details' }).click();
+    await page.getByRole('dialog', { name: 'Recovery details for Kofi' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, confirm new backup codes', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
+    await securityLoaded(page);
+    await page.getByRole('button', { name: 'Get backup codes' }).click();
+    await page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, remove a key', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
+    await securityLoaded(page);
+    await page.getByRole('button', { name: 'Remove YubiKey 5' }).click();
+    await page.getByRole('alertdialog', { name: 'Remove YubiKey 5?' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('person, reset password', kofiPage, 'Kofi Mensah', {}, async (page) => {
@@ -125,7 +156,10 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('person, suspended', `/users/${people.ngozi._id}`, 'Ngozi Adeyemi'),
   consolePage('person, guest', `/users/${people.chidi._id}`, 'Chidi Eze'),
   consolePage('person, yourself', `/users/${people.amara._id}`, 'Amara Okafor'),
-  consolePage('person, security', `/users/${people.kofi._id}?tab=security`, 'Kofi Mensah'),
+  consolePage('person, security', `/users/${people.kofi._id}?tab=security`, 'Kofi Mensah', {}, securityLoaded),
+  consolePage('person, security, guest', `/users/${people.chidi._id}?tab=security`, 'Chidi Eze', {}, async (page) => {
+    await page.getByText('Chidi signs in with their own Yahel account', { exact: false }).first().waitFor();
+  }),
   consolePage('person, activity', `/users/${people.kofi._id}?tab=activity`, 'Kofi Mensah'),
   consolePage('add people', '/users/add', 'Add people'),
   consolePage('add people, done', '/users/add', 'Add people', {}, async (page) => {

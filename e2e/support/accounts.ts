@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import { credentials, resetCode, twoStepCredentials } from './api';
+import { credentials, resetCode, temporaryCredentials, twoStepCredentials } from './api';
 
 /** The accounts app is served by its own preview server (see playwright.config.ts). */
 export const accountsUrl = 'http://localhost:4175';
@@ -94,6 +94,12 @@ export async function signInWithPassword(page: Page, account = credentials, quer
   await openPasswordStep(page, account.email, query);
   await page.getByLabel('Password', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+/** Signs in with a temporary password an administrator asked to be changed, and waits for the step that changes it. */
+export async function openChangePasswordStep(page: Page) {
+  await signInWithPassword(page, temporaryCredentials);
+  await page.getByRole('heading', { name: 'Choose a new password.' }).waitFor();
 }
 
 export async function openCodeStep(page: Page) {

@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import type { MemberListQuery, Page, WorkspaceMember } from '@yahel/api-client';
+import type { MemberListQuery, Page, PageMeta, WorkspaceMember } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 
 type Api = Pick<Session, 'api'>;
@@ -58,4 +58,28 @@ export const addressCheckQuery = ({ api }: Api, tenantId: string, addresses: rea
     queryKey: ['users', tenantId, 'address-check', addresses],
     queryFn: () => api.tenants.members.addressAvailability({ addresses: addresses.map((address) => ({ username: address.slice(0, address.lastIndexOf('@')), domain: address.slice(address.lastIndexOf('@') + 1) })) }),
     enabled: addresses.length > 0,
+  });
+
+/** A person's Security tab: password age, 2-step, recovery details and counts. Under the person's key, so refreshing the people refreshes it. */
+export const securityQuery = ({ api }: Api, tenantId: string, memberId: string) =>
+  queryOptions({ queryKey: ['users', tenantId, 'member', memberId, 'security'], queryFn: () => api.tenants.members.security(memberId) });
+
+/** How many keys or devices one page of the Security tab shows. */
+export const SECURITY_PAGE = 20;
+const nextOf = (meta: PageMeta) => meta.nextPage ?? undefined;
+
+export const passkeysQuery = ({ api }: Api, tenantId: string, memberId: string) =>
+  infiniteQueryOptions({
+    queryKey: ['users', tenantId, 'member', memberId, 'passkeys'],
+    queryFn: ({ pageParam }) => api.tenants.members.passkeys(memberId, { page: pageParam, limit: SECURITY_PAGE }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => nextOf(last.meta),
+  });
+
+export const devicesQuery = ({ api }: Api, tenantId: string, memberId: string) =>
+  infiniteQueryOptions({
+    queryKey: ['users', tenantId, 'member', memberId, 'devices'],
+    queryFn: ({ pageParam }) => api.tenants.members.devices(memberId, { page: pageParam, limit: SECURITY_PAGE }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => nextOf(last.meta),
   });

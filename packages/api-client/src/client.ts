@@ -1,6 +1,6 @@
 import { ApiError } from './errors';
 import type { paths } from './schema';
-import type { Acknowledgement, AddedDomain, AdminDashboard, BulkResult, ListOf, ListQuery, MemberAlias, MemberListQuery, MembershipRecord, MemberSecurity, Page, PasswordReset, SignedOut, UpdateMemberBody, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AuthContext, DomainVerified, Workspace, WorkspaceDomain, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas } from './types';
+import type { Acknowledgement, AddedDomain, AdminDashboard, BulkResult, ListOf, ListQuery, MemberAlias, MemberListQuery, MembershipRecord, MemberSecurity, MemberSecurityOverview, MemberRecovery, MemberPasskey, MemberDevice, UpdateMemberRecoveryBody, BackupCodes, Page, PasswordReset, SignedOut, UpdateMemberBody, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AuthContext, DomainVerified, Workspace, WorkspaceDomain, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas } from './types';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Path = keyof paths;
@@ -149,6 +149,8 @@ export function createApiClient(options: ApiClientOptions) {
       accounts: (signal?: AbortSignal) => request<ClientAccount[]>('GET', '/api/v1/auth/accounts', { signal }),
       /** Forgets an account in this browser, signing it out first if need be. Removing one already gone succeeds. */
       removeAccount: (handle: string) => request<Schemas['ClientRemovedResponseDto']>('DELETE', '/api/v1/auth/accounts/{handle}', { params: { handle } }),
+      /** Finishes a sign-in refused with `FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED`: the new password, with the token that refusal carried, signs in as login does. */
+      completePasswordChange: (body: Schemas['PasswordChangeRequiredDto']) => request<AuthTokens>('POST', '/api/v1/auth/password-change-required', { body }),
       mfaChallenge: (body: Schemas['MfaChallengeSubmitDto']) => request<AuthTokens>('POST', '/api/v1/auth/mfa/challenge', { body }),
       forgotPassword: (body: Schemas['ForgotPasswordDto']) => request<Acknowledgement>('POST', '/api/v1/auth/forgot-password', { body }),
       resetPassword: (body: Schemas['ResetPasswordDto']) => request<Acknowledgement>('POST', '/api/v1/auth/reset-password', { body }),
@@ -250,6 +252,18 @@ export function createApiClient(options: ApiClientOptions) {
         /** Changes the sign-in address: the old one is kept as an alias, the person is signed out everywhere, and someone who has not signed in yet is sent new sign-in details. */
         changePrimaryAddress: (memberId: string, body: Schemas['ChangePrimaryAddressDto']) =>
           request<Schemas['ChangePrimaryAddressResponseDto']>('PUT', '/api/v1/admin/members/{memberId}/primary-address', { auth: true, params: { memberId }, body }),
+        /** A person's Security tab: password age, 2-step with backup codes left, recovery details in full, and how many passkeys and devices. Accounts the workspace owns only (`MEMBER_NOT_MANAGED`). */
+        security: (memberId: string) => request<MemberSecurityOverview>('GET', '/api/v1/admin/members/{memberId}/security', { auth: true, params: { memberId } }),
+        /** A person's passkeys and security keys, newest first. */
+        passkeys: <Query extends ListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query) => requestList<MemberPasskey, Query>('/api/v1/admin/members/{memberId}/passkeys', query, { auth: true, params: { memberId } }),
+        /** Removes one passkey by its `_id`; their 2-step state follows at once and their personal email is told. Not yourself or the owner. */
+        removePasskey: (memberId: string, passkeyId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}/passkeys/{passkeyId}', { auth: true, params: { memberId, passkeyId } }),
+        /** The devices a person has signed in from and not removed, most recently seen first. */
+        devices: <Query extends ListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query) => requestList<MemberDevice, Query>('/api/v1/admin/members/{memberId}/devices', query, { auth: true, params: { memberId } }),
+        /** Sets or removes the recovery email and phone at once; a phone set here is unconfirmed until the person confirms it. Not yourself or the owner. */
+        updateRecovery: (memberId: string, body: UpdateMemberRecoveryBody) => request<MemberRecovery>('PATCH', '/api/v1/admin/members/{memberId}/recovery', { auth: true, params: { memberId }, body }),
+        /** New backup codes, shown once, for someone with an authenticator app (`TWO_STEP_NOT_ENROLLED` otherwise). Earlier codes stop working. */
+        backupCodes: (memberId: string) => request<BackupCodes>('POST', '/api/v1/admin/members/{memberId}/backup-codes', { auth: true, params: { memberId } }),
         /** Other addresses that deliver to the person and never sign in; up to 30 each. Accounts the workspace owns only. */
         aliases: {
           list: <Query extends ListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query, signal?: AbortSignal) =>

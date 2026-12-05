@@ -49,6 +49,14 @@ export const whenOf = (value: string | null | undefined, now = new Date()) => {
   return day(date);
 };
 
+/** A day as the boards write it in a list: "12 Oct", with the year only when it isn't this one. */
+export const shortDayOf = (value: string | null | undefined, now = new Date()) => {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', ...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) }).format(date);
+};
+
 export const dayOf = (value: string | null | undefined) => {
   if (!value) return null;
   const date = new Date(value);
