@@ -3,7 +3,7 @@ import type { Screen } from './accounts-screens';
 import { settled } from './accounts-screens';
 import { openAdminConsole } from './admin-console';
 import type { AdminConsoleOptions } from './admin-console';
-import { groups, northwind, people, units } from './admin-console-fixtures';
+import { audiences, groups, northwind, people, units } from './admin-console-fixtures';
 
 /** Opens a console page as Amara and hands it over once its heading is `heading`, its data has loaded and its entrance has finished. */
 const consolePage = (name: string, path: string, heading: string | RegExp, options: AdminConsoleOptions = {}, then?: (page: Page) => Promise<void>): Screen => ({
@@ -136,10 +136,40 @@ const groupsScreens: Screen[] = [
 ];
 // --- end groups ---
 // --- target-audiences ---
+const managersPage = `/audiences/${audiences.managers._id}`;
+/** Junior employees, just made: no members and not used yet, as the audience-page boards draw it. */
+const juniorOptions: AdminConsoleOptions = { audiences: [...Object.values(audiences), { ...audiences.managers, _id: '64f000000000000000000a03', name: 'Junior employees', description: 'Everyone below level 5', usedIn: [] }] };
+const managersDialog = (button: string, dialog: string | RegExp, role: 'dialog' | 'alertdialog' = 'dialog') => async (page: Page) => {
+  await page.getByRole('toolbar', { name: 'Audience actions' }).getByRole('button', { name: button }).click();
+  await page.getByRole(role, { name: dialog }).waitFor();
+  await twoFrames(page);
+};
 const audiencesScreens: Screen[] = [
   consolePage('target audiences', '/audiences', 'Target audiences'),
-  consolePage('create target audience', '/audiences/create', 'Create target audience'),
-  consolePage('target audience', '/audiences/64f000000000000000000801', 'Target audience'),
+  consolePage('target audiences, row actions', '/audiences', 'Target audiences', {}, async (page) => {
+    await page.getByRole('button', { name: 'Team managers actions' }).click();
+    await page.getByRole('menuitem', { name: 'Edit details' }).waitFor();
+  }),
+  consolePage('create target audience', '/audiences/create', 'Create a target audience'),
+  consolePage('target audience created', '/audiences/create', 'Create a target audience', {}, async (page) => {
+    await page.getByRole('textbox', { name: 'Name' }).fill('Junior employees');
+    await page.getByRole('textbox', { name: 'Description' }).fill('Everyone below level 5');
+    await page.getByRole('button', { name: 'Create', exact: true }).click();
+    await page.getByRole('heading', { level: 1, name: 'Junior employees is ready' }).waitFor();
+  }),
+  consolePage('target audience', managersPage, 'Team managers'),
+  consolePage('target audience, no members', '/audiences/64f000000000000000000a03', 'Junior employees', juniorOptions),
+  consolePage('target audience, members selected', managersPage, 'Team managers', {}, async (page) => {
+    for (const name of ['Kofi Mensah', 'Design']) await page.getByRole('checkbox', { name: `Select ${name}` }).check();
+    await page.getByRole('toolbar', { name: 'Selected members' }).waitFor();
+  }),
+  consolePage('target audience, edit', managersPage, 'Team managers', {}, managersDialog('Edit details', 'Edit Team managers')),
+  consolePage('target audience, add members', managersPage, 'Team managers', {}, async (page) => {
+    await managersDialog('Add members', 'Add members to Team managers')(page);
+    await page.getByRole('checkbox', { name: /Amara Okafor/ }).waitFor();
+  }),
+  consolePage('target audience, can’t delete', managersPage, 'Team managers', {}, managersDialog('Delete', 'Can’t delete Team managers yet', 'alertdialog')),
+  consolePage('target audience, delete', '/audiences/64f000000000000000000a03', 'Junior employees', juniorOptions, managersDialog('Delete', 'Delete Junior employees?', 'alertdialog')),
 ];
 // --- end target-audiences ---
 // --- units ---

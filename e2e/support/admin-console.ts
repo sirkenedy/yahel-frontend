@@ -1,7 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, dashboardOf, deletedPeople, domains, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
-import type { SecurityState } from './admin-console-fixtures';
+import { amara, audienceStateOf, dashboardOf, deletedPeople, domains, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
+import type { AudienceMemberRef, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import type { MockApi } from './api';
 
@@ -32,6 +32,12 @@ export interface AdminConsoleOptions {
   // --- groups ---
   // --- end groups ---
   // --- target-audiences ---
+  /** The workspace's target audiences. The default one and Team managers, as the boards draw them, by default. */
+  audiences?: Schemas['TargetAudienceResponseDto'][];
+  /** Who is in each audience, by audience id. Team managers' three, as drawn, by default. */
+  audienceMembers?: Record<string, AudienceMemberRef[]>;
+  /** Addresses that belong to both a person and a group, which adding to an audience refuses as ambiguous. */
+  ambiguousAddresses?: string[];
   // --- end target-audiences ---
   // --- units ---
   // --- end units ---
@@ -197,6 +203,39 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     // --- groups ---
     // --- end groups ---
     // --- target-audiences ---
+    const audienceRead = /^\/v1\/admin\/target-audiences(?:\/([^/]+))?(\/members)?$/.exec(path);
+    if (audienceRead) {
+      const state = audienceStateOf(page, options);
+      const [, id, listing] = audienceRead;
+      if (id === 'name-availability') {
+        const name = (url.searchParams.get('name') ?? '').trim().toLowerCase();
+        return ok(route, state.audiences.some((one) => one.name.toLowerCase() === name) ? { available: false, reason: 'already_taken' } : { available: true });
+      }
+      const counted = (one: Schemas['TargetAudienceResponseDto']) => ({
+        ...one,
+        memberCount: one.isDefault ? members.filter((member) => member.type === 'internal' && (member.status === 'active' || member.status === 'invited')).length : (state.members.get(one._id) ?? []).length,
+      });
+      if (!id) {
+        const search = url.searchParams.get('search')?.trim().toLowerCase();
+        const { items, meta } = pageOf(state.audiences.filter((one) => !search || one.name.toLowerCase().startsWith(search)).map(counted), url.searchParams);
+        return ok(route, items, meta);
+      }
+      const one = state.audiences.find((known) => known._id === id);
+      if (!one) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      if (!listing) return ok(route, counted(one));
+      if (one.isDefault) return fail(route, 403, 'TARGET_AUDIENCE_PROTECTED');
+      const search = url.searchParams.get('search')?.trim().toLowerCase();
+      const rows = (state.members.get(one._id) ?? []).flatMap((ref) => {
+        if (ref.kind === 'group') {
+          const group = groups.find((known) => known._id === ref.id);
+          return group ? [{ _id: group._id, kind: 'group' as 'user' | 'group', name: group.name, email: group.email, photoUrl: null }] : [];
+        }
+        const member = members.find((known) => known.globalIdentityId === ref.id);
+        return member?.person ? [{ _id: ref.id, kind: 'user' as 'user' | 'group', name: member.person.displayName ?? '', email: member.person.email ?? '', photoUrl: null }] : [];
+      });
+      const { items, meta } = pageOf(rows.filter((row) => !search || row.name.toLowerCase().startsWith(search) || row.email.startsWith(search)), url.searchParams);
+      return ok(route, items, meta);
+    }
     // --- end target-audiences ---
     // --- units ---
     // --- end units ---
@@ -282,6 +321,77 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     // --- groups ---
     // --- end groups ---
     // --- target-audiences ---
+    const audienceWrite = /^\/v1\/admin\/target-audiences(?:\/([^/]+))?(\/.*)?$/.exec(path);
+    if (audienceWrite) {
+      const state = audienceStateOf(page, options);
+      const [, id, rest = ''] = audienceWrite;
+      const nameTaken = (name: string, except?: string) => state.audiences.some((one) => one._id !== except && one.name.toLowerCase() === name.trim().toLowerCase());
+      if (method === 'POST' && !id) {
+        const { name, description } = body as Schemas['CreateTargetAudienceDto'];
+        if (!name?.trim() || name.length > 40 || (description?.length ?? 0) > 150) return fail(route, 422, 'VALIDATION_ERROR');
+        if (nameTaken(name)) return fail(route, 409, 'DUPLICATE_RECORD');
+        const made = { _id: `64f000000000000000000b${String(++state.made).padStart(2, '0')}`, tenantId: northwind.tenantId, name: name.trim(), ...(description ? { description } : {}), isDefault: false, memberCount: 0, usedIn: [], createdBy: amara.globalId, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        state.audiences.push(made);
+        return ok(route, made, {}, 201);
+      }
+      const one = state.audiences.find((known) => known._id === id);
+      if (!one) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      if (one.isDefault) return fail(route, 403, 'TARGET_AUDIENCE_PROTECTED');
+      const refs = state.members.get(one._id) ?? [];
+      const counted = () => ({ ...one, memberCount: (state.members.get(one._id) ?? []).length });
+      if (method === 'PATCH' && rest === '') {
+        const change = body as Schemas['UpdateTargetAudienceDto'];
+        if (change.name !== undefined && (!change.name.trim() || change.name.length > 40)) return fail(route, 422, 'VALIDATION_ERROR');
+        if (change.name && nameTaken(change.name, one._id)) return fail(route, 409, 'DUPLICATE_RECORD');
+        if (change.name !== undefined) one.name = change.name.trim();
+        if (change.description !== undefined) one.description = change.description;
+        return ok(route, counted());
+      }
+      const app = /^\/apps\/(drive|chat)$/.exec(rest);
+      if (method === 'PUT' && app) {
+        const on = (body as Schemas['SetAudienceAppDto']).on;
+        const name = app[1] as 'drive' | 'chat';
+        one.usedIn = on ? [...new Set([...one.usedIn, name])] : one.usedIn.filter((known) => known !== name);
+        return ok(route, counted());
+      }
+      if (method === 'DELETE' && rest === '') {
+        if (one.usedIn.length) return fail(route, 409, 'TARGET_AUDIENCE_IN_USE', { apps: one.usedIn });
+        state.audiences = state.audiences.filter((known) => known._id !== one._id);
+        state.members.delete(one._id);
+        return ok(route, null);
+      }
+      if (method === 'POST' && (rest === '/members' || rest === '/members/bulk-remove')) {
+        const emails = (body as Schemas['AddMembersDto']).members.map((member) => member.email.toLowerCase());
+        if (!emails.length || emails.length > 50) return fail(route, 422, 'VALIDATION_ERROR');
+        const resolve = (email: string): AudienceMemberRef | { problem: string } => {
+          const person = members.find((member) => member.person?.email?.toLowerCase() === email && member.status !== 'removed');
+          const group = groups.find((known) => known.email.toLowerCase() === email);
+          if (options.ambiguousAddresses?.includes(email) || (person && group)) return { problem: 'ambiguous' };
+          if (group) return { kind: 'group', id: group._id };
+          if (!person) return { problem: 'unknown' };
+          if (person.status !== 'active') return { problem: 'inactive' };
+          if (person.type === 'guest') return { problem: 'guest' };
+          return { kind: 'user', id: person.globalIdentityId };
+        };
+        const resolved = emails.map((email) => ({ email, ref: resolve(email) }));
+        const subject = (ref: AudienceMemberRef) => (ref.kind === 'user' ? `user:${ref.id}` : `group:${ref.id}#member`);
+        const has = (ref: AudienceMemberRef) => refs.some((known) => known.kind === ref.kind && known.id === ref.id);
+        if (rest === '/members/bulk-remove') {
+          const found = resolved.filter((one): one is { email: string; ref: AudienceMemberRef } => 'kind' in one.ref && has(one.ref));
+          state.members.set(one._id, refs.filter((known) => !found.some((gone) => gone.ref.kind === known.kind && gone.ref.id === known.id)));
+          return ok(route, { removed: found.map((gone) => ({ email: gone.email, subject: subject(gone.ref) })), notMember: emails.filter((email) => !found.some((gone) => gone.email === email)) });
+        }
+        const refused = (problem: string) => resolved.filter((one) => 'problem' in one.ref && one.ref.problem === problem).map((one) => one.email);
+        if (refused('ambiguous').length) return fail(route, 400, 'TARGET_AUDIENCE_AMBIGUOUS_EMAIL');
+        if (refused('inactive').length) return fail(route, 400, 'TARGET_AUDIENCE_MEMBER_NOT_IN_TENANT');
+        if (refused('guest').length) return fail(route, 422, 'TARGET_AUDIENCE_GUEST_NOT_ALLOWED', { emails: refused('guest') });
+        if (refused('unknown').length) return fail(route, 400, 'TARGET_AUDIENCE_MEMBERS_NOT_FOUND');
+        const fresh = resolved.filter((one): one is { email: string; ref: AudienceMemberRef } => 'kind' in one.ref && !has(one.ref));
+        state.members.set(one._id, [...refs, ...fresh.map((added) => added.ref)]);
+        return ok(route, { added: fresh.map((added) => ({ email: added.email, subject: subject(added.ref) })), alreadyMember: emails.filter((email) => !fresh.some((added) => added.email === email)) });
+      }
+      return fail(route, 404, 'NOT_FOUND');
+    }
     // --- end target-audiences ---
     // --- units ---
     // --- end units ---
