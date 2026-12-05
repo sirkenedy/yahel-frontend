@@ -296,6 +296,13 @@ export const boardSeats: Record<string, GroupSeat[]> = {
 // --- target-audiences ---
 // --- end target-audiences ---
 // --- units ---
+/** The units as the Organisational units boards describe them (the prototype's `ouSeed`). */
+export const describedUnits: WorkspaceUnit[] = [
+  { ...units.root, description: 'Everyone in your organisation' },
+  { ...units.guests, description: 'People from outside you invite. Yahel manages this unit.' },
+  { ...units.lagos, description: 'Staff based in the Lagos office' },
+  { ...units.design, description: 'Product and brand designers' },
+];
 // --- end units ---
 // --- members unit move ---
 // --- end members unit move ---

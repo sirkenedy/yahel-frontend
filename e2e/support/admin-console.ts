@@ -38,6 +38,8 @@ export interface AdminConsoleOptions {
   // --- target-audiences ---
   // --- end target-audiences ---
   // --- units ---
+  /** The units the server refuses to delete as not empty, with what it says is left, by unit id; otherwise it counts what is in them. */
+  unitsNotEmpty?: Record<string, { people: number; subUnits: { _id: string; name: string }[] }>;
   // --- end units ---
   // --- members unit move ---
   // --- end members unit move ---
@@ -300,6 +302,25 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     // --- target-audiences ---
     // --- end target-audiences ---
     // --- units ---
+    // A bulk move is answered before the sections, so the people it moved are moved here, before anyone is listed.
+    for (const call of api.calls as (MockApi['calls'][number] & { unitsApplied?: boolean })[]) {
+      if (call.unitsApplied || call.method !== 'POST' || call.path !== '/v1/admin/members/bulk-move') continue;
+      call.unitsApplied = true;
+      const { memberIds, ouId } = call.body as Schemas['BulkMoveMembersDto'];
+      const to = unitList.find((unit) => unit._id === ouId);
+      const refused = new Set((options.bulkRefusals ?? []).map((one) => one.memberId));
+      for (const member of members) {
+        if (!to || to.isGuest || !memberIds.includes(member._id) || refused.has(member._id) || member.type === 'guest') continue;
+        member.ouPath = to.path;
+        member.ou = { _id: to._id, name: to.name, path: to.path };
+      }
+      for (const unit of unitList) unit.memberCount = members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length;
+    }
+    const oneUnit = /^\/v1\/admin\/organizational-units\/([^/]+)$/.exec(path);
+    if (oneUnit) {
+      const unit = unitList.find((known) => known._id === oneUnit[1]);
+      return unit ? ok(route, unit) : fail(route, 404, 'RESOURCE_NOT_FOUND');
+    }
     // --- end units ---
     // --- members unit move ---
     // --- end members unit move ---
@@ -472,6 +493,69 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     // --- target-audiences ---
     // --- end target-audiences ---
     // --- units ---
+    // As the backend's units service answers: the top level and Guests are locked, Guests holds no units, names are unique among siblings, and only an empty unit goes.
+    const unitPath = /^\/v1\/admin\/organizational-units(?:\/([^/]+))?(\/move)?$/.exec(path);
+    if (unitPath) {
+      const [, unitId, isMove] = unitPath;
+      const unit = unitId ? unitList.find((known) => known._id === unitId) : undefined;
+      const root = unitList.find((known) => known.path === '/')!;
+      const slug = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const pathIn = (parent: WorkspaceUnit, name: string) => `${parent.path === '/' ? '' : parent.path}/${slug(name)}`;
+      const taken = (parentId: string, name: string, self?: string) => unitList.some((known) => known.parentId === parentId && known._id !== self && known.name.trim().toLowerCase() === name.trim().toLowerCase());
+      const rename = (from: string, to: string) => {
+        const moveUnder = (value: string) => (value === from ? to : value.startsWith(`${from}/`) ? `${to}${value.slice(from.length)}` : value);
+        for (const known of unitList) known.path = moveUnder(known.path);
+        for (const member of members) {
+          member.ouPath = moveUnder(member.ouPath ?? '/');
+          if (member.ou) member.ou = { ...member.ou, path: moveUnder(member.ou.path) };
+        }
+      };
+      if (method === 'POST' && !unitId) {
+        const { name, description, parentId } = body as Schemas['CreateOuDto'];
+        const parent = parentId ? unitList.find((known) => known._id === parentId) : root;
+        if (!parent) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+        if (parent.isGuest) return fail(route, 422, 'OU_GUEST_NO_CHILDREN');
+        if (taken(parent._id, name)) return fail(route, 409, 'DUPLICATE_RECORD');
+        const created: WorkspaceUnit = { _id: `64f0000000000000000003${String(unitList.length + 10).padStart(2, '0')}`, tenantId: root.tenantId, name, description: description ?? null, path: pathIn(parent, name), parentId: parent._id, isGuest: false, memberCount: 0 };
+        unitList.push(created);
+        return ok(route, created, {}, 201);
+      }
+      if (!unit) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      const locked = unit.path === '/' || unit.isGuest;
+      if (method === 'PATCH' && isMove) {
+        const { parentId } = body as Schemas['MoveOuDto'];
+        const parent = unitList.find((known) => known._id === parentId);
+        if (locked) return fail(route, 403, 'FORBIDDEN');
+        if (!parent) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+        if (parent.isGuest) return fail(route, 422, 'OU_GUEST_NO_CHILDREN');
+        if (parent.path === unit.path || parent.path.startsWith(`${unit.path}/`)) return fail(route, 422, 'VALIDATION_ERROR');
+        if (taken(parent._id, unit.name, unit._id)) return fail(route, 409, 'DUPLICATE_RECORD');
+        rename(unit.path, pathIn(parent, unit.name));
+        unit.parentId = parent._id;
+        return ok(route, unit);
+      }
+      if (method === 'PATCH') {
+        const change = body as Schemas['UpdateOuDto'];
+        if (locked) return fail(route, 403, 'FORBIDDEN');
+        if (change.name && taken(unit.parentId ?? '', change.name, unit._id)) return fail(route, 409, 'DUPLICATE_RECORD');
+        if (change.name) {
+          const parent = unitList.find((known) => known._id === unit.parentId) ?? root;
+          rename(unit.path, pathIn(parent, change.name));
+          unit.name = change.name;
+        }
+        if (change.description !== undefined) unit.description = change.description;
+        return ok(route, unit);
+      }
+      if (method === 'DELETE') {
+        if (locked) return fail(route, 403, 'FORBIDDEN');
+        const people = members.filter((member) => member.status !== 'removed' && member.ouPath === unit.path).length;
+        const subUnits = unitList.filter((known) => known.parentId === unit._id).map((known) => ({ _id: known._id, name: known.name }));
+        const said = options.unitsNotEmpty?.[unit._id];
+        if (said || people || subUnits.length) return fail(route, 422, 'OU_NOT_EMPTY', said ?? { people, subUnits });
+        unitList.splice(unitList.indexOf(unit), 1);
+        return ok(route, null);
+      }
+    }
     // --- end units ---
     // --- members unit move ---
     const moved = /^\/v1\/admin\/members\/([^/]+)\/ou$/.exec(path);

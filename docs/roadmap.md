@@ -175,6 +175,8 @@ These are requirements on the backend, written down so the stand-ins are not mis
 ## Admin: Organisational units
 
 - [x] Placeholder page and menu entry: `/u/<slot>/units` (`decisions.md` F-132)
+- [x] The unit tree with search, Collapse all and row actions; create, edit, move and delete, with Can't delete; People in a unit, moved through the shared confirmation (`decisions.md`, Organisational units)
+- [ ] Move the unit picker (disabled rows with a reason) into `@yahel/ui` beside `UnitTree`
 
 ## Admin: Moving people between units
 
