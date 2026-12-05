@@ -169,6 +169,13 @@ describe('removing a passkey', () => {
     expect(api.list).toHaveBeenCalled();
   });
 
+  it('sends one request for a double press', async () => {
+    const { api } = show('m-6', { removePasskey: vi.fn(() => new Promise(() => undefined)) });
+    await userEvent.click(await screen.findByRole('button', { name: sec.removeKey('YubiKey 5') }));
+    await userEvent.dblClick(within(screen.getByRole('alertdialog')).getByRole('button', { name: sec.remove }));
+    expect(api.removePasskey).toHaveBeenCalledTimes(1);
+  });
+
   it('warns that 2-step turns off when it is their only method', async () => {
     show('m-6', { security: vi.fn(async () => securityOf({ twoStep: { enrolled: true, methods: ['passkey'], required: false, backupCodesRemaining: 0 }, counts: { passkeys: 1, devices: 0 } })), passkeys: vi.fn(async () => list([iphone])) });
     await userEvent.click(await screen.findByRole('button', { name: sec.removeKey('Passkey on iPhone') }));
@@ -230,11 +237,13 @@ describe('backup codes', () => {
     expect(api.backupCodes).toHaveBeenCalledTimes(1);
   });
 
-  it('say when the authenticator app was turned off meanwhile', async () => {
-    show('m-6', { security: vi.fn(async () => ({ ...kofiSecurity, twoStep: { ...kofiSecurity.twoStep, backupCodesRemaining: 0 } })), backupCodes: vi.fn(async () => Promise.reject(refused(409, 'TWO_STEP_NOT_ENROLLED'))) });
+  it('say when the authenticator app was turned off meanwhile, and can be asked for again', async () => {
+    const { api } = show('m-6', { security: vi.fn(async () => ({ ...kofiSecurity, twoStep: { ...kofiSecurity.twoStep, backupCodesRemaining: 0 } })), backupCodes: vi.fn(async () => Promise.reject(refused(409, 'TWO_STEP_NOT_ENROLLED'))) });
     await userEvent.click(await screen.findByRole('button', { name: sec.getBackup }));
     expect(await screen.findByText(sec.noApp('Kofi'))).toBeInTheDocument();
     expect(screen.getByRole('button', { name: sec.copyAll })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: sec.newCodes }));
+    await vi.waitFor(() => expect(api.backupCodes).toHaveBeenCalledTimes(2));
   });
 });
 

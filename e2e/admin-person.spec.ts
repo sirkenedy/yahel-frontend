@@ -149,7 +149,7 @@ test.describe('Admin console: a person’s page', () => {
 
     await page.getByRole('button', { name: 'Get backup codes' }).click();
     const confirm = page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' });
-    await expect(confirm.getByText('The 8 codes Kofi has now stop working, and their personal email is told.')).toBeVisible();
+    await expect(confirm.getByText('Kofi’s 8 current codes will stop working. Yahel emails their personal address to say so.')).toBeVisible();
     expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/backup-codes`)).toHaveLength(0);
     await confirm.getByRole('button', { name: 'Get new codes' }).click();
     const dialog = page.getByRole('dialog', { name: 'Backup codes for Kofi' });
@@ -191,7 +191,7 @@ test.describe('Admin console: a person’s page', () => {
     await panel.getByRole('textbox', { name: 'Recovery phone' }).fill('');
     await panel.getByRole('button', { name: 'Save' }).click();
     await expect(panel).toBeHidden();
-    await expect(page.getByText('Kofi’s recovery details were saved. We’ve emailed their recovery address to say so.')).toBeVisible();
+    await expect(page.getByText('Kofi’s recovery details were saved. Yahel emails their recovery address to say so.')).toBeVisible();
     const recovery = card(page, 'Recovery details');
     await expect(recovery.getByText('kofi.home@mail.example')).toBeVisible();
     await expect(recovery.getByText('Not added')).toBeVisible();

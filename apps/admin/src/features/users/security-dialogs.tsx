@@ -3,7 +3,7 @@ import { isApiError } from '@yahel/api-client';
 import type { MemberPasskey, MemberRecovery, UpdateMemberRecoveryBody } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { ConsoleDialog, ConsolePanel, FlowButton, FlowNotice, FlowTextField } from '@yahel/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { notify } from '../../toast';
 import { securityMessages as m } from './messages';
@@ -32,6 +32,8 @@ export const keyName = (key: MemberPasskey) => key.deviceName?.trim() || m.unnam
 /** Removing one passkey, confirmed first; when it is their only 2-step method, the dialog says 2-step turns off. */
 export function RemovePasskeyDialog({ session, tenantId, memberId, name, onClose, passkey, isLast }: SecurityDialogProps & { passkey: MemberPasskey | null; isLast: boolean }) {
   const refresh = useRefreshUsers(tenantId);
+  // A second press before the first has re-rendered the button still sees the mutation idle; this sees it at once.
+  const sent = useRef(false);
   const remove = useMutation({
     mutationFn: (key: MemberPasskey) => session.api.tenants.members.removePasskey(memberId, key._id),
     onSuccess: async (_, key) => {
@@ -59,7 +61,11 @@ export function RemovePasskeyDialog({ session, tenantId, memberId, name, onClose
           <FlowButton variant="quiet" onPress={onClose} isDisabled={remove.isPending}>
             {m.cancel}
           </FlowButton>
-          <FlowButton variant="danger" isPending={remove.isPending} pendingLabel={m.working} onPress={() => passkey && !remove.isPending && remove.mutate(passkey)}>
+          <FlowButton variant="danger" isPending={remove.isPending} pendingLabel={m.working} onPress={() => {
+            if (!passkey || sent.current) return;
+            sent.current = true;
+            remove.mutate(passkey, { onSettled: () => (sent.current = false) });
+          }}>
             {m.remove}
           </FlowButton>
         </>
@@ -94,7 +100,13 @@ export function BackupCodesDialog({ session, tenantId, memberId, name, onClose, 
     onSuccess: () => void refresh(),
     onError: (error) => setNotice(securityFailureOf(error, name)),
   });
-  const { mutate, reset } = make;
+  const { reset } = make;
+  const making = useRef(false);
+  const mutate = useCallback(() => {
+    if (making.current) return;
+    making.current = true;
+    make.mutate(undefined, { onSettled: () => (making.current = false) });
+  }, [make]);
   const started = useRef(false);
   const makeAtOnce = remaining === 0;
   useEffect(() => {
@@ -135,13 +147,13 @@ export function BackupCodesDialog({ session, tenantId, memberId, name, onClose, 
             <FlowButton variant="quiet" onPress={() => (codes.length ? setConfirming(false) : close())}>
               {m.cancel}
             </FlowButton>
-            <FlowButton variant="ink" onPress={() => mutate()}>
+            <FlowButton variant="ink" onPress={() => mutate()} isPending={make.isPending} pendingLabel={m.working}>
               {m.newCodes}
             </FlowButton>
           </>
         ) : (
           <>
-            <FlowButton variant="quiet" onPress={() => setConfirming(true)} isPending={make.isPending} pendingLabel={m.working} isDisabled={!codes.length}>
+            <FlowButton variant="quiet" onPress={() => (codes.length ? setConfirming(true) : mutate())} isPending={make.isPending} pendingLabel={m.working} isDisabled={!codes.length && !notice}>
               {m.newCodes}
             </FlowButton>
             <FlowButton variant="quiet" icon="copy" onPress={copy} isDisabled={!codes.length}>
