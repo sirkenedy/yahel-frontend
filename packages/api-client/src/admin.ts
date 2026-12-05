@@ -1,0 +1,141 @@
+import { queryOf } from './client';
+import type { ApiClient } from './client';
+import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup } from './types';
+
+/**
+ * The organisation administrator's methods (`/api/v1/admin/*`), apart from the base client so that only the Admin app
+ * downloads them. They go through the base client's own `request`, so tokens, refresh and headers behave the same.
+ */
+export function createAdminClient({ request, requestList }: Pick<ApiClient, 'request' | 'requestList'>) {
+  return {
+    tenants: {
+      /** The workspace of the signed-in organisation context, with its settings and billing; the backend takes it from the access token. The one admin read allowed before a trial starts. */
+      get: (signal?: AbortSignal) => request<Workspace>('GET', '/api/v1/admin/tenants/me', { auth: true, signal }),
+      /** Home in one answer: people, 2-step, the primary domain, the setup checklist and billing. */
+      dashboard: (signal?: AbortSignal) => request<AdminDashboard>('GET', '/api/v1/admin/dashboard', { auth: true, signal }),
+      /** The signed-in workspace's domains; an owner or admin only. */
+      domains: {
+        list: (signal?: AbortSignal) => request<WorkspaceDomain[]>('GET', '/api/v1/admin/domains', { auth: true, signal }),
+        add: (body: Schemas['AddDomainDto']) => request<AddedDomain>('POST', '/api/v1/admin/domains', { auth: true, body }),
+        /** Looks the record up in public DNS now. */
+        verify: (domainId: string) => request<DomainVerified>('POST', '/api/v1/admin/domains/{domainId}/verify', { auth: true, params: { domainId } }),
+        /** Only a verified domain can be primary. */
+        setPrimary: (domainId: string) => request<WorkspaceDomain>('PATCH', '/api/v1/admin/domains/{domainId}/set-primary', { auth: true, params: { domainId } }),
+        /** The primary domain cannot be removed (`PRIMARY_DOMAIN_LOCKED`). */
+        remove: (domainId: string) => request<null>('DELETE', '/api/v1/admin/domains/{domainId}', { auth: true, params: { domainId } }),
+      },
+      /** The signed-in workspace's people; an owner or admin only. The owner cannot be suspended, removed or have their role changed (`FORBIDDEN`). */
+      members: {
+        /** People, filtered, sorted and paged on the server, with the paging in `meta` (`meta.total` in page mode). Removed people are left out unless `status` asks for them. `limit` is at most 100. */
+        list: <Query extends MemberListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) => requestList<WorkspaceMember, Query>('/api/v1/admin/members', query, { auth: true, signal }),
+        /** People removed from the workspace, newest first. */
+        listRemoved: (signal?: AbortSignal, limit = 100): Promise<Page<WorkspaceMember>> => requestList<WorkspaceMember, MemberListQuery>('/api/v1/admin/members', { limit, status: 'removed' }, { auth: true, signal }),
+        get: (memberId: string, signal?: AbortSignal) => request<WorkspaceMemberDetails>('GET', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId }, signal }),
+        /** Name (accounts the workspace owns), profile or role; only what is sent changes. Only ADMIN, MEMBER or GUEST can be given. */
+        update: (memberId: string, body: UpdateMemberBody) => request<WorkspaceMember>('PATCH', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId }, body }),
+        /** Creates up to 50 accounts at the workspace's verified domains: all or none. Each gets a temporary password, sent to `sendTo`. */
+        create: (body: Schemas['CreateMembersDto']) => request<Schemas['CreateMembersResponseDto']>('POST', '/api/v1/admin/members', { auth: true, body }),
+        /** Whether addresses at the workspace's verified domains are free, with up to 3 free suggestions each. Advice only: creating decides. */
+        addressAvailability: (body: Schemas['MemberAddressesDto'], signal?: AbortSignal) => request<Schemas['MemberAddressesResponseDto']>('POST', '/api/v1/admin/members/address-availability', { auth: true, body, signal }),
+        /** Only an active member can be suspended. */
+        suspend: (memberId: string) => request<MembershipRecord>('POST', '/api/v1/admin/members/{memberId}/suspend', { auth: true, params: { memberId } }),
+        /** Only a suspended member; refused with `SEAT_LIMIT_REACHED` when the plan is full. */
+        reactivate: (memberId: string) => request<MembershipRecord>('POST', '/api/v1/admin/members/{memberId}/reactivate', { auth: true, params: { memberId } }),
+        /** Removes the person from the workspace (a soft delete); nothing they own is moved. */
+        remove: (memberId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId } }),
+        /** Sends a pending invitation again. Needs the acting administrator's second step (`MfaRequiredGuard`). */
+        resendInvite: (memberId: string) => request<unknown>('POST', '/api/v1/admin/members/{memberId}/resend-invite', { auth: true, params: { memberId } }),
+        /** Withdraws a pending invitation. Needs the acting administrator's second step. */
+        cancelInvite: (memberId: string) => request<unknown>('DELETE', '/api/v1/admin/members/{memberId}/invite', { auth: true, params: { memberId } }),
+        /** Moves one person into a unit. */
+        changeUnit: (memberId: string, ouId: string) => request<MembershipRecord>('PATCH', '/api/v1/admin/members/{memberId}/ou', { auth: true, params: { memberId }, body: { ouId } satisfies Schemas['ChangeMemberOuDto'] }),
+        /** Up to 100 people at once in each bulk action. The owner, yourself and the last administrator are refused one by one under `failed`; the rest go through. */
+        bulkMove: (memberIds: readonly string[], ouId: string) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-move', { auth: true, body: { memberIds: [...memberIds], ouId } satisfies Schemas['BulkMoveMembersDto'] }),
+        bulkSuspend: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-suspend', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
+        bulkReactivate: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-reactivate', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
+        bulkRemove: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-remove', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
+        /** Generates a password (shown once) or sets one, optionally asking for a new one at next sign-in and signing them out everywhere. */
+        resetPassword: (memberId: string, body: Schemas['AdminPasswordResetDto']) => request<PasswordReset>('POST', '/api/v1/admin/members/{memberId}/password-reset', { auth: true, params: { memberId }, body }),
+        /** Emails a generated password once, within 10 minutes of the reset, to the person's personal email or to you. */
+        emailPassword: (memberId: string, resetId: string, body: Schemas['EmailTemporaryPasswordDto']) =>
+          request<null>('POST', '/api/v1/admin/members/{memberId}/password-reset/{resetId}/email', { auth: true, params: { memberId, resetId }, body }),
+        /** Asks for a new password at the next sign-in, or stops asking. Accounts the workspace owns only. */
+        updateSecurity: (memberId: string, body: Schemas['UpdateMemberSecurityDto']) => request<Pick<MemberSecurity, 'requirePasswordChange'>>('PATCH', '/api/v1/admin/members/{memberId}/security', { auth: true, params: { memberId }, body }),
+        /** Signs the person out on every device. */
+        signOut: (memberId: string) => request<SignedOut>('POST', '/api/v1/admin/members/{memberId}/sign-out', { auth: true, params: { memberId } }),
+        /** Changes the sign-in address: the old one is kept as an alias, the person is signed out everywhere, and someone who has not signed in yet is sent new sign-in details. */
+        changePrimaryAddress: (memberId: string, body: Schemas['ChangePrimaryAddressDto']) =>
+          request<Schemas['ChangePrimaryAddressResponseDto']>('PUT', '/api/v1/admin/members/{memberId}/primary-address', { auth: true, params: { memberId }, body }),
+        /** A person's Security tab: password age, 2-step with backup codes left, recovery details in full, and how many passkeys and devices. Accounts the workspace owns only (`MEMBER_NOT_MANAGED`). */
+        security: (memberId: string) => request<MemberSecurityOverview>('GET', '/api/v1/admin/members/{memberId}/security', { auth: true, params: { memberId } }),
+        /** A person's passkeys and security keys, newest first. */
+        passkeys: <Query extends ListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query) => requestList<MemberPasskey, Query>('/api/v1/admin/members/{memberId}/passkeys', query, { auth: true, params: { memberId } }),
+        /** Removes one passkey by its `_id`; their 2-step state follows at once and their personal email is told. Not yourself or the owner. */
+        removePasskey: (memberId: string, passkeyId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}/passkeys/{passkeyId}', { auth: true, params: { memberId, passkeyId } }),
+        /** The devices a person has signed in from and not removed, most recently seen first. */
+        devices: <Query extends ListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query) => requestList<MemberDevice, Query>('/api/v1/admin/members/{memberId}/devices', query, { auth: true, params: { memberId } }),
+        /** Sets or removes the recovery email and phone at once; a phone set here is unconfirmed until the person confirms it. Not yourself or the owner. */
+        updateRecovery: (memberId: string, body: UpdateMemberRecoveryBody) => request<MemberRecovery>('PATCH', '/api/v1/admin/members/{memberId}/recovery', { auth: true, params: { memberId }, body }),
+        /** New backup codes, shown once, for someone with an authenticator app (`TWO_STEP_NOT_ENROLLED` otherwise). Earlier codes stop working. */
+        backupCodes: (memberId: string) => request<BackupCodes>('POST', '/api/v1/admin/members/{memberId}/backup-codes', { auth: true, params: { memberId } }),
+        /** Other addresses that deliver to the person and never sign in; up to 30 each. Accounts the workspace owns only. */
+        aliases: {
+          list: <Query extends ListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query, signal?: AbortSignal) =>
+            requestList<MemberAlias, Query>('/api/v1/admin/members/{memberId}/aliases', query, { auth: true, params: { memberId }, signal }),
+          add: (memberId: string, body: Schemas['AddMemberAliasDto']) => request<MemberAlias>('POST', '/api/v1/admin/members/{memberId}/aliases', { auth: true, params: { memberId }, body }),
+          remove: (memberId: string, aliasId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}/aliases/{aliasId}', { auth: true, params: { memberId, aliasId } }),
+        },
+      },
+      /** The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. The root and Guests cannot be edited, moved or deleted. */
+      units: {
+        list: (signal?: AbortSignal) => request<WorkspaceUnit[]>('GET', '/api/v1/admin/organizational-units', { auth: true, signal }),
+        /** Without `parentId`, the unit goes directly under the organisation. */
+        create: (body: Schemas['CreateOuDto']) => request<WorkspaceUnit>('POST', '/api/v1/admin/organizational-units', { auth: true, body }),
+        get: (ouId: string) => request<WorkspaceUnit>('GET', '/api/v1/admin/organizational-units/{ouId}', { auth: true, params: { ouId } }),
+        update: (ouId: string, body: Schemas['UpdateOuDto']) => request<WorkspaceUnit>('PATCH', '/api/v1/admin/organizational-units/{ouId}', { auth: true, params: { ouId }, body }),
+        /** Moves the unit, with everything inside it, under another unit of the workspace that is not inside it. */
+        move: (ouId: string, parentId: string) => request<WorkspaceUnit>('PATCH', '/api/v1/admin/organizational-units/{ouId}/move', { auth: true, params: { ouId }, body: { parentId } satisfies Schemas['MoveOuDto'] }),
+        /** Its people move to the parent; refused while it has units inside it. */
+        remove: (ouId: string) => request<null>('DELETE', '/api/v1/admin/organizational-units/{ouId}', { auth: true, params: { ouId } }),
+      },
+      /** The signed-in workspace's groups, each with its own address. */
+      groups: {
+        /** Groups, filtered and paged on the server, with the paging in `meta`. */
+        list: <Query extends GroupListQuery = Record<never, never>>(query: Query = {} as Query) => requestList<WorkspaceGroup, Query>('/api/v1/admin/groups', query, { auth: true }),
+        /** Whether an address can be had for a new group. Advice only: creating decides. */
+        emailAvailability: (query: GroupEmailQuery, signal?: AbortSignal) =>
+          request<Schemas['EmailAvailabilityResponseDto']>('GET', '/api/v1/admin/groups/email-availability', { auth: true, query: queryOf(query), signal }),
+        /** The address's domain must be one of the workspace's verified domains. */
+        create: (body: Schemas['CreateGroupDto']) => request<WorkspaceGroup>('POST', '/api/v1/admin/groups', { auth: true, body }),
+        get: (groupId: string) => request<WorkspaceGroup>('GET', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId } }),
+        /** Name, description or labels; `labels` replaces the list, and Security stays once added. */
+        update: (groupId: string, body: Schemas['UpdateGroupDto']) => request<WorkspaceGroup>('PATCH', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId }, body }),
+        /** Replaces who may do what; the server works out `accessType` from the matrix. */
+        updateAccessSettings: (groupId: string, body: UpdateGroupAccessBody) => request<WorkspaceGroup>('PATCH', '/api/v1/admin/groups/{groupId}/access-settings', { auth: true, params: { groupId }, body }),
+        remove: (groupId: string) => request<null>('DELETE', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId } }),
+      },
+      /** The signed-in workspace's target audiences: who sharing suggests. The default one holds everyone and its members cannot be listed or changed (`TARGET_AUDIENCE_PROTECTED`). */
+      audiences: {
+        list: <Query extends TargetAudienceListQuery = Record<never, never>>(query: Query = {} as Query) => requestList<TargetAudience, Query>('/api/v1/admin/target-audiences', query, { auth: true }),
+        /** Whether a name is free in the workspace. Advice only: creating decides. */
+        nameAvailability: (name: string, signal?: AbortSignal) =>
+          request<Schemas['NameAvailabilityResponseDto']>('GET', '/api/v1/admin/target-audiences/name-availability', { auth: true, query: { name }, signal }),
+        create: (body: Schemas['CreateTargetAudienceDto']) => request<TargetAudience>('POST', '/api/v1/admin/target-audiences', { auth: true, body }),
+        get: (audienceId: string) => request<TargetAudience>('GET', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId } }),
+        update: (audienceId: string, body: Schemas['UpdateTargetAudienceDto']) => request<TargetAudience>('PATCH', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId }, body }),
+        remove: (audienceId: string) => request<null>('DELETE', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId } }),
+        /** People and groups, named by their addresses; up to 50 at a time. */
+        members: {
+          list: <Query extends AudienceMemberListQuery = Record<never, never>>(audienceId: string, query: Query = {} as Query) =>
+            requestList<AudienceMember, Query>('/api/v1/admin/target-audiences/{audienceId}/members', query, { auth: true, params: { audienceId } }),
+          add: (audienceId: string, emails: readonly string[]) =>
+            request<AudienceMembersAdded>('POST', '/api/v1/admin/target-audiences/{audienceId}/members', { auth: true, params: { audienceId }, body: { members: emails.map((email) => ({ email })) } satisfies Schemas['AddMembersDto'] }),
+          remove: (audienceId: string, emails: readonly string[]) =>
+            request<AudienceMembersRemoved>('POST', '/api/v1/admin/target-audiences/{audienceId}/members/bulk-remove', { auth: true, params: { audienceId }, body: { members: emails.map((email) => ({ email })) } satisfies Schemas['RemoveMembersDto'] }),
+        },
+      },
+    },
+  };
+}
+
+export type AdminClient = ReturnType<typeof createAdminClient>;

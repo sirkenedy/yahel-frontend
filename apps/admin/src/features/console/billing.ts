@@ -2,11 +2,11 @@ import type { Query, QueryClient } from '@tanstack/react-query';
 import { hashKey, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isSubscriptionRequired } from '@yahel/api-client';
 import type { BillingSummary } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 
 // Home reads the workspace under this same key, so one request answers both.
-export const consoleWorkspaceQuery = ({ api }: Pick<Session, 'api'>, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'details'], queryFn: () => api.tenants.get() });
+export const consoleWorkspaceQuery = ({ admin }: Pick<AdminSession, 'admin'>, tenantId: string) => queryOptions({ queryKey: ['workspace', tenantId, 'details'], queryFn: () => admin.tenants.get() });
 
 /** The free trial as the menu's Upgrade shows it. */
 export interface ConsoleTrial {
@@ -48,7 +48,7 @@ export const lastRefusedAt = (client: QueryClient, tenantId: string, changesSinc
  * refused with 402 and the workspace has not been asked again since. A read of the workspace that started after the
  * refusal settles it, so a trial started elsewhere shows on that read. It only watches the caches; it never refetches.
  */
-export function useConsoleBilling(session: Pick<Session, 'api'>, tenantId: string, billingHref: string) {
+export function useConsoleBilling(session: Pick<AdminSession, 'admin'>, tenantId: string, billingHref: string) {
   const client = useQueryClient();
   const workspace = useQuery(consoleWorkspaceQuery(session, tenantId));
   const workspaceHash = hashKey(consoleWorkspaceQuery(session, tenantId).queryKey);

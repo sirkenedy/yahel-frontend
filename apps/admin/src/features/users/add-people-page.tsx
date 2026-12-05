@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Schemas } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { ConsolePage, FlowButton, FlowIcon, FlowLink, FlowNotice } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
@@ -19,7 +19,7 @@ const m = { ...addMessages, usersBack: userMessages.usersBack };
 type CreateBody = Schemas['CreateMembersDto'];
 
 export interface AddPeoplePageProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   organisation: string;
   slot: string;
@@ -62,7 +62,7 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
     requestAnimationFrame(() => tableRef.current?.querySelectorAll<HTMLElement>(`[data-field='${field}']`)[index]?.focus());
 
   const create = useMutation({
-    mutationFn: ({ body }: { body: CreateBody; sent: number[] }) => session.api.tenants.members.create(body),
+    mutationFn: ({ body }: { body: CreateBody; sent: number[] }) => session.admin.tenants.members.create(body),
     onSuccess: (answer, { sent }) => {
       setAdded(
         answer.items.map((item, at) => {

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { isApiError } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
 import { actionMessages as m } from './messages';
 import type { Person } from './people';
@@ -65,7 +65,7 @@ export type MemberChange =
   | { kind: 'askNew'; on: boolean };
 
 export interface MemberChangeContext {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   slot: string;
   memberId: string;
@@ -106,7 +106,7 @@ export function useRefreshUsers(tenantId: string) {
 export function useMemberChange({ session, tenantId, slot, memberId: id, name }: MemberChangeContext, onDone?: () => void) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const api = session.api.tenants.members;
+  const api = session.admin.tenants.members;
   const refresh = useRefreshUsers(tenantId);
 
   return useMutation({

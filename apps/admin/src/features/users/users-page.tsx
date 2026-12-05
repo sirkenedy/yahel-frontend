@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import type { MemberListQuery } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { AccountFace, ConsolePage, ConsolePlaceholder, DataTable, FilterChip, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SearchField, StatusTag, useCompactConsole } from '@yahel/ui';
 import type { ConsoleCrumb, DataTableColumn, DataTableSort } from '@yahel/ui';
 import { useRef, useState } from 'react';
@@ -28,7 +28,7 @@ export interface UsersSearch {
 }
 
 export interface UsersPageProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   organisation: string;
   slot: string;

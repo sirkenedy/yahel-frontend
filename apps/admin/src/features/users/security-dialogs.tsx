@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { MemberPasskey, MemberRecovery, UpdateMemberRecoveryBody } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { ConsoleDialog, ConsolePanel, FlowButton, FlowNotice, FlowTextField } from '@yahel/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -10,7 +10,7 @@ import { securityMessages as m } from './messages';
 import { failureOf, useRefreshUsers } from './user-actions';
 
 interface SecurityDialogProps {
-  session: Session;
+  session: AdminSession;
   tenantId: string;
   memberId: string;
   /** The person's first name, or "this person". */
@@ -35,7 +35,7 @@ export function RemovePasskeyDialog({ session, tenantId, memberId, name, onClose
   // A second press before the first has re-rendered the button still sees the mutation idle; this sees it at once.
   const sent = useRef(false);
   const remove = useMutation({
-    mutationFn: (key: MemberPasskey) => session.api.tenants.members.removePasskey(memberId, key._id),
+    mutationFn: (key: MemberPasskey) => session.admin.tenants.members.removePasskey(memberId, key._id),
     onSuccess: async (_, key) => {
       onClose();
       notify(m.removed(keyName(key)));
@@ -94,7 +94,7 @@ export function BackupCodesDialog({ session, tenantId, memberId, name, onClose, 
       setConfirming(false);
       setCopied(false);
       setNotice(null);
-      const made = (await session.api.tenants.members.backupCodes(memberId)).codes;
+      const made = (await session.admin.tenants.members.backupCodes(memberId)).codes;
       setCodes(made);
     },
     onSuccess: () => void refresh(),
@@ -215,7 +215,7 @@ export function RecoveryPanel({ session, tenantId, memberId, name, onClose, isOp
     ...(phone !== was.phone ? { phone: phone || null } : {}),
   };
   const save = useMutation({
-    mutationFn: () => session.api.tenants.members.updateRecovery(memberId, body),
+    mutationFn: () => session.admin.tenants.members.updateRecovery(memberId, body),
     onSuccess: async () => {
       onClose();
       notify(m.recoverySaved(capital(name)));

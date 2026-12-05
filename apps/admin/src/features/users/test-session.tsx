@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@yahel/api-client';
-import type { MemberListQuery, MemberProfile, MemberSecurityOverview, Page, Profile, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { MemberListQuery, MemberProfile, MemberSecurityOverview, Page, Profile, WorkspaceGroup, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
+import type { AdminSession } from '../../shared/admin-session';
 import { LinkRouter } from '@yahel/ui';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
@@ -40,8 +40,8 @@ export const securityOf = (over: Partial<MemberSecurityOverview> = {}): MemberSe
   ...over,
 });
 
-/** A page of people as the server answers one, with all of them counted. */
-export const pageOf = (items: WorkspaceMember[]): Page<WorkspaceMember> => ({ items, meta: { page: 1, limit: 100, total: items.length, totalPages: 1, nextPage: null, previousPage: null } });
+/** A page as the server answers one, with all of it counted. */
+export const pageOf = <T,>(items: T[]): Page<T> => ({ items, meta: { page: 1, limit: 100, total: items.length, totalPages: 1, nextPage: null, previousPage: null } });
 
 export const owner = member({ _id: 'm-me', globalIdentityId: 'g-me', role: 'OWNER', lastSignInAt: '2026-11-20T09:41:00Z' });
 export const invited = member({ _id: 'm-2', globalIdentityId: 'g-2', status: 'invited', inviteExpiresAt: '2026-12-01T00:00:00Z' });
@@ -99,10 +99,11 @@ export function testSession(members: WorkspaceMember[], overrides: Record<string
         ...overrides,
       },
       units: { list: vi.fn(async () => units) },
+      groups: { list: vi.fn(async () => pageOf<WorkspaceGroup>([])) },
       domains: { list: vi.fn(async () => [{ _id: 'd-1', domain: 'northwind.example', status: 'verified', isPrimary: true }]) },
     },
   };
-  const session = { api, store: createStore(() => ({ status: 'signed-in', profile: me, slot: 0, handle: 'h' })) } as unknown as Session;
+  const session = { admin: api, store: createStore(() => ({ status: 'signed-in', profile: me, slot: 0, handle: 'h' })) } as unknown as AdminSession;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const navigate = vi.fn();
   const wrapper = ({ children }: { children: ReactNode }) => (

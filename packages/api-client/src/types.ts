@@ -1,4 +1,4 @@
-import type { components } from './schema';
+import type { components, paths } from './schema';
 
 export type Schemas = components['schemas'];
 
@@ -437,13 +437,92 @@ export interface SignedOut {
 export type MemberAlias = Schemas['MemberAliasResponseDto'];
 
 /**
- * One organisational unit, as `GET /admin/organizational-units` lists it. The description declares `parentId` and
- * `description` as objects; the lean `OrganizationalUnit` document carries the parent's id as a string and the
- * description as text.
+ * One organisational unit, as the admin unit routes answer it (`AdminOuResponseDto`). The description declares
+ * `parentId`, `description` and `createdBy` as objects; the backend sends the ids as strings and the description as text.
  */
-export interface WorkspaceUnit extends Omit<Schemas['OuResponseDto'], 'parentId' | 'description'> {
+export interface WorkspaceUnit extends Omit<Schemas['AdminOuResponseDto'], 'parentId' | 'description' | 'createdBy'> {
   parentId: string | null;
   description?: string | null;
+  createdBy?: string | null;
+}
+
+type GroupSchema = Schemas['GroupResponseDto'];
+export type GroupLabel = GroupSchema['labels'][number];
+/** Worked out by the server from the access matrix; `custom` when it matches no preset. */
+export type GroupAccessType = GroupSchema['accessType'];
+export type GroupJoinPolicy = GroupSchema['joinPolicy'];
+export type GroupAccessPermission = 'contactOwners' | 'viewConversations' | 'post' | 'viewMembers' | 'manageMembers';
+export type GroupAccessAudience = 'owners' | 'managers' | 'members' | 'entireOrg' | 'external';
+
+/**
+ * Who may do what in a group: each permission, then each audience, ticked or not (backend `AccessMatrix`).
+ * Hand-written: the description types the matrix as an empty object. The server always ticks `owners`.
+ */
+export type GroupAccessMatrix = Record<GroupAccessPermission, Record<GroupAccessAudience, boolean>>;
+
+/** One of a workspace's groups, as the admin group routes answer it. */
+export type WorkspaceGroup = Omit<GroupSchema, 'accessSettings'> & { accessSettings: GroupAccessMatrix };
+
+/** The body of `PATCH …/groups/{groupId}/access-settings`: the whole matrix, the join policy and the outside-member toggles. */
+export type UpdateGroupAccessBody = Omit<Schemas['UpdateAccessSettingsDto'], 'accessSettings'> & { accessSettings: GroupAccessMatrix };
+
+/** What `GET /admin/groups` can be asked for. */
+export interface GroupListQuery extends ListQuery {
+  /** Part of the name or of the address before the @. */
+  search?: string;
+  labels?: readonly GroupLabel[];
+  accessType?: GroupAccessType;
+}
+
+/** `GET /admin/groups/email-availability`: the address before the @, and a verified domain of the workspace. */
+export type GroupEmailQuery = NonNullable<paths['/api/v1/admin/groups/email-availability']['get']['parameters']['query']>;
+
+export type TargetAudience = Schemas['TargetAudienceResponseDto'];
+
+/** What `GET /admin/target-audiences` can be asked for. */
+export interface TargetAudienceListQuery extends ListQuery {
+  /** Part of the name. */
+  search?: string;
+  /** Only the default audience, or only the others. */
+  isDefault?: boolean;
+}
+
+/** What `GET …/target-audiences/{audienceId}/members` can be asked for. */
+export interface AudienceMemberListQuery extends ListQuery {
+  /** Part of the name or the address. */
+  search?: string;
+}
+
+/**
+ * One member of a target audience: a person or a whole group, listed alike (backend `findAllMembers`).
+ * Hand-written: the description declares no response body for this route.
+ */
+export interface AudienceMember {
+  _id: string;
+  kind: 'user' | 'group';
+  name: string;
+  email: string;
+  photoUrl: string | null;
+}
+
+/** An address added to or removed from an audience, with the authorisation subject it stands for (`user:<id>` or `group:<id>#member`). */
+export interface AudienceSubject {
+  email: string;
+  subject: string;
+}
+
+/** `POST …/target-audiences/{audienceId}/members`. Hand-written: the description declares no response body. */
+export interface AudienceMembersAdded {
+  added: AudienceSubject[];
+  /** Addresses that were members already. */
+  alreadyMember: string[];
+}
+
+/** `POST …/target-audiences/{audienceId}/members/bulk-remove`. Hand-written: the description declares no response body. */
+export interface AudienceMembersRemoved {
+  removed: AudienceSubject[];
+  /** Addresses that were not members. */
+  notMember: string[];
 }
 
 /** The DNS record that proves a domain is the workspace's (`DomainVerificationInstructions`). `host` is `@` for the domain itself. */

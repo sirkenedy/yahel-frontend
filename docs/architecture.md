@@ -44,7 +44,7 @@ Each package declares one kind in `package.json` (`nx.tags`). `scripts/check-bou
 | `type:data` | `api-client`, `auth` | `type:data` |
 | `type:tokens` | `tokens` | nothing |
 
-The check also rejects imports that reach into another package's `src/`, relative imports that leave a package, and imports of a workspace package that is not declared as a dependency. UI never depends on data: components take data and callbacks as props, so they can be tested and reused without a backend.
+The check also rejects imports that reach into another package's `src/`, relative imports that leave a package, and imports of a workspace package that is not declared as a dependency. It also keeps `@yahel/api-client/admin` (the `/api/v1/admin/*` methods, `createAdminClient`) to the Admin app: the base client from `@yahel/api-client` holds only what every app needs, so the accounts and main apps never download the administrator's methods. Admin adds them to its session as `session.admin` (`apps/admin/src/shared/admin-session.ts`), over the same `request`, so tokens, refresh and headers are shared (`decisions.md` F-133). UI never depends on data: components take data and callbacks as props, so they can be tested and reused without a backend.
 
 A further kind is planned as products arrive: `type:feature`, for logic shared by several apps (for example a file picker with its data), allowed to depend on ui and data.
 

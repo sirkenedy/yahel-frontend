@@ -10,6 +10,9 @@ const allowed = {
   'type:tokens': [],
 };
 
+// Entry points only some projects may import. The administrator's API methods ship in the Admin app alone (docs/decisions.md F-133).
+const restrictedEntries = { '@yahel/api-client/admin': ['@yahel/admin'] };
+
 const projects = ['apps', 'packages']
   .flatMap((root) => readdirSync(root).map((name) => join(root, name)))
   .filter((dir) => existsSync(join(dir, 'package.json')))
@@ -40,6 +43,9 @@ for (const project of projects) {
   if (!existsSync(src)) continue;
   for (const file of sourceFiles(src)) {
     const text = readFileSync(file, 'utf8');
+    for (const [, spec] of text.matchAll(/(?:from\s+|import\s*\(?\s*)['"](@yahel\/[^'"]+)['"]/g)) {
+      if (restrictedEntries[spec] && !restrictedEntries[spec].includes(project.name)) errors.push(`${file}: imports ${spec}, which only ${restrictedEntries[spec].join(', ')} may import`);
+    }
     for (const [, spec] of text.matchAll(/(?:from\s+|import\s+|@import\s+)['"]([^'"]+)['"]/g)) {
       if (spec.startsWith('.')) {
         const target = resolve(file, '..', spec);

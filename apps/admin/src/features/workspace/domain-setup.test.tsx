@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@yahel/api-client';
 import type { WorkspaceDomain } from '@yahel/api-client';
-import type { Session } from '@yahel/auth';
+import type { AdminSession } from '../../shared/admin-session';
 import { describe, expect, it, vi } from 'vitest';
 import { DomainSetup, setupDomainOf } from './domain-setup';
 import type { SetupStep } from './domain-setup';
@@ -17,7 +17,7 @@ const setup = (step: SetupStep, verify: () => Promise<unknown>, domains: Workspa
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <DomainSetup session={{ api } as unknown as Session} tenantId="t-1" slot="0" step={step} links={{ helpUrl: null, privacyUrl: null, termsUrl: null }} />
+      <DomainSetup session={{ admin: api } as unknown as AdminSession} tenantId="t-1" slot="0" step={step} links={{ helpUrl: null, privacyUrl: null, termsUrl: null }} />
     </QueryClientProvider>,
   );
   return { api, user: userEvent.setup() };
