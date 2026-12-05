@@ -96,6 +96,7 @@
 .ws-search { display: flex; align-items: center; gap: var(--ws-space-8); min-height: var(--ws-target-touch); padding: 0 var(--ws-space-12); border-radius: var(--ws-radius-md); background: var(--ws-color-fill-secondary); }
 .ws-search input::placeholder { color: var(--ws-color-label-secondary); }
 .ws-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.ws-search input:focus-visible { outline: 0; }
 .ws-search:focus-within { outline: var(--ws-border-focus) solid var(--ws-color-accent-default); }
 
 /* Selection controls: native inputs, restyled */

@@ -272,8 +272,10 @@
 .ws-flow-step :has(.ws-flow-search-select__panel) { position: relative; z-index: var(--ws-z-popover); }
 @keyframes ws-flow-dropdown-in { from { opacity: 0; transform: translateY(calc(var(--ws-space-4) * -1)) scale(0.98); } }
 .ws-flow-search-select__search { display: flex; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-space-2)); height: var(--ws-flow-dropdown-search); margin: var(--ws-space-2); padding: 0 var(--ws-space-12); border-radius: var(--ws-radius-field); background: var(--ws-color-daylight-canvas); color: var(--ws-color-daylight-mute); }
+.ws-flow-search-select__search:focus-within { box-shadow: 0 0 0 var(--ws-border-ring) var(--ws-color-daylight-ring), inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-accent); }
 .ws-flow-search-select__search > .ws-flow-icon { flex-shrink: 0; width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
 .ws-flow .ws-flow-search-select__input { flex: 1 1 0; min-width: 0; height: var(--ws-target-touch); padding: 0; border: 0; outline: 0; background: transparent; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-flow-link-size); }
+.ws-flow .ws-flow-search-select__input:focus-visible { outline: 0; }
 .ws-flow-search-select__list { margin: 0; padding: 0; list-style: none; max-height: var(--ws-flow-dropdown-list); overflow-y: auto; overscroll-behavior: contain; }
 .ws-flow-search-select__option { display: flex; align-items: center; gap: var(--ws-space-12); min-height: var(--ws-target-touch); padding: 0 var(--ws-space-12); border-radius: var(--ws-radius-field); font-size: var(--ws-type-flow-link-size); cursor: pointer; }
 .ws-flow-search-select__option[data-active] { background: var(--ws-color-daylight-selected); }

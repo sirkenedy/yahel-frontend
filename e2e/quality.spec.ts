@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './support/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { accountsScreens, settled } from './support/accounts-screens';
+import { openAdminConsole } from './support/admin-console';
 import { adminConsoleScreens } from './support/admin-console-screens';
 import { mockApi, signIn } from './support/api';
 import { createWorkspaceTo } from './support/business';
@@ -132,3 +133,63 @@ for (const screen of accountsScreens) {
     expect(Math.abs(heading!.x + heading!.width - (question!.x + question!.width))).toBeLessThan(1);
   });
 }
+
+/** What a focused field draws: its own outline, and the ring on the box around it. */
+const focusRings = (input: Locator, box: Locator) =>
+  Promise.all([
+    input.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { focusVisible: el.matches(':focus-visible'), inputOutline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 };
+    }),
+    box.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return style.boxShadow !== 'none' || (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0);
+    }),
+  ]).then(([input, boxRing]) => ({ ...input, boxRing }));
+
+/** Moves focus away and back with the keyboard, so the field is focused as a keyboard user reaches it. */
+const tabBackTo = async (page: Page, input: Locator) => {
+  await input.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+};
+
+// A search or address field draws its focus ring on the box around it; the field inside must not draw a second one.
+test.describe('focus: one ring on a field inside a box', () => {
+  test('the Users list search', async ({ page }) => {
+    await openAdminConsole(page, '/users');
+    const input = page.getByRole('searchbox', { name: 'Search people' });
+    await tabBackTo(page, input);
+    expect(await focusRings(input, page.locator('.ws-console-searchfield').filter({ has: input }))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+  });
+
+  test('the console bar search', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The bar hides its search on a narrow screen.');
+    await openAdminConsole(page, '/users');
+    const input = page.locator('.ws-console-search__input');
+    await tabBackTo(page, input);
+    expect(await focusRings(input, page.locator('.ws-console-search__field'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+  });
+
+  test('Add people: the name and the username', async ({ page }) => {
+    await openAdminConsole(page, '/users/add');
+    const name = page.getByRole('textbox', { name: 'First name, row 1' });
+    await tabBackTo(page, name);
+    expect(await focusRings(name, name)).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+
+    const username = page.getByRole('textbox', { name: 'Their new address, row 1' });
+    await tabBackTo(page, username);
+    expect(await focusRings(username, page.locator('.add-people__addr').filter({ has: username }))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+  });
+
+  test('a searchable dropdown', async ({ page }) => {
+    await mockApi(page);
+    await createWorkspaceTo(page, 'start');
+    await page.getByRole('combobox', { name: /^Country or region/ }).focus();
+    await page.keyboard.press('Enter');
+    const input = page.getByRole('textbox', { name: 'Search country' });
+    await expect(input).toBeFocused();
+    expect(await focusRings(input, page.locator('.ws-flow-search-select__search'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+  });
+});
