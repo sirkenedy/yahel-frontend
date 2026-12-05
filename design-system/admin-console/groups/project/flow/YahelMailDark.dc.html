@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yahel Mail, group message with email delivery</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;display=swap">
+<style>
+[data-root]{--r-1:12px;--r-2:20px;--bg:#F6F5F1;--surface:#FFFFFF;--field:#FFFFFF;--ink:#0D0F1A;--soft:#3A3D4F;--mute:#5B5E6B;--line:rgba(13,15,26,0.10);--line-strong:rgba(13,15,26,0.22);--accent:#2C38C4;--on-accent:#FFFFFF;--link:#2C38C4;--tint:#EEF1FF;--sel:#F1F3FF;--ring:rgba(44,56,196,0.16);--track:rgba(13,15,26,0.10);--ok:#0F6B3A;--err:#B32D22;--warn:#8A5300;--info-bg:#EEF1FF;--info-fg:#2C38C4;--ok-bg:#E8F4EC;--ok-fg:#0F6B3A;--warn-bg:#FFF4E5;--warn-fg:#8A5300;--shadow:0 1px 2px rgba(13,15,26,0.04),0 18px 48px rgba(13,15,26,0.07);color-scheme:light}
+[data-root][data-theme="dark"]{--bg:#0B0D1F;--surface:#141833;--field:#10142B;--ink:#F2F3FA;--soft:#C7CBE0;--mute:#9DA3C2;--line:rgba(255,255,255,0.10);--line-strong:rgba(255,255,255,0.22);--accent:#7C90FA;--on-accent:#0B0D1F;--link:#A9B7FF;--tint:rgba(124,144,250,0.16);--sel:rgba(124,144,250,0.12);--ring:rgba(124,144,250,0.28);--track:rgba(255,255,255,0.12);--ok:#6FD49A;--err:#FF8F85;--warn:#F5B85C;--info-bg:rgba(124,144,250,0.12);--info-fg:#A9B7FF;--ok-bg:rgba(111,212,154,0.12);--ok-fg:#6FD49A;--warn-bg:rgba(245,184,92,0.12);--warn-fg:#F5B85C;--shadow:0 1px 2px rgba(0,0,0,0.3),0 18px 48px rgba(0,0,0,0.35);color-scheme:dark}
+
+body{margin:0}
+[data-root]{min-height:100vh;box-sizing:border-box;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+[data-root] *{box-sizing:border-box}
+[data-root] button{font:inherit;color:inherit}
+[data-root] :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-mtop]{display:flex;align-items:center;gap:16px;height:68px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--bg)}
+[data-mbrand]{display:flex;align-items:center;gap:10px;width:236px;flex-shrink:0}
+[data-msearch]{flex:0 1 560px;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:999px;background:var(--field);border:1px solid var(--line-strong);color:var(--mute);font-size:15px}
+[data-mav]{width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+[data-mwrap]{flex:1 1 auto;display:flex;min-height:0}
+[data-mnav]{width:260px;flex-shrink:0;padding:20px 16px;display:flex;flex-direction:column;gap:2px}
+[data-mcomp]{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px;margin:0 0 14px;border:0;border-radius:18px;background:var(--tint);color:var(--link);font-size:15px;font-weight:650;cursor:pointer;align-self:flex-start}
+[data-mnl]{display:flex;align-items:center;gap:14px;min-height:40px;padding:0 14px;border-radius:999px;color:var(--soft);text-decoration:none;font-size:14.5px;font-weight:500}
+[data-mnl][aria-current="page"]{background:var(--sel);color:var(--ink);font-weight:650}
+[data-mnl]:hover{background:var(--sel)}
+[data-mcount]{font-size:13px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+[data-mnh]{font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:18px 14px 6px}
+[data-mmain]{flex:1 1 auto;min-width:0;padding:16px 24px 48px 8px}
+[data-mcard]{max-width:880px;border-radius:var(--r-2);background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line);padding:8px 0 28px}
+[data-mtool]{display:flex;align-items:center;gap:4px;padding:4px 16px 4px 12px}
+[data-mib]{width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+[data-mib]:hover{background:var(--sel)}
+[data-msub]{margin:6px 0 0;padding:0 28px;font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-0.02em;text-wrap:balance}
+[data-mgrp]{position:relative;margin:16px 28px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 10px 10px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+[data-mgic]{width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--link);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+[data-mgtx]{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:1px}
+[data-mgbtn]{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 14px;border:0;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+[data-mgbtn][data-off="true"]{color:var(--warn-fg);background:var(--warn-bg);box-shadow:none}
+[data-mgbtn] svg:last-child{color:var(--mute)}
+[data-mpop]{position:absolute;z-index:30;right:0;top:calc(100% + 6px);width:360px;padding:8px;border-radius:18px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 24px 64px rgba(8,10,24,0.2);display:flex;flex-direction:column;gap:2px}
+[data-mph]{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 6px 12px}
+[data-mopt]{display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:transparent;text-align:left;cursor:pointer}
+[data-mopt]:hover{background:var(--sel)}
+[data-mopt][aria-checked="true"]{background:var(--sel)}
+[data-mdot]{width:20px;height:20px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line-strong);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center}
+[data-mopt][aria-checked="true"] [data-mdot]{box-shadow:inset 0 0 0 2px var(--accent)}
+[data-mopt][aria-checked="true"] [data-mdot]::after{content:"";width:10px;height:10px;border-radius:999px;background:var(--accent)}
+[data-mpn]{display:flex;gap:8px;align-items:flex-start;margin:6px 4px 4px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:13px;line-height:18px;color:var(--soft)}
+[data-mpn] svg{flex-shrink:0;margin-top:1px;color:var(--mute)}
+[data-mfrom]{display:flex;align-items:flex-start;gap:12px;padding:22px 28px 0}
+[data-mtext]{padding:18px 28px 0 76px;font-size:15.5px;line-height:25px;color:var(--soft);max-width:760px}
+[data-mtext] p{margin:0 0 14px}
+[data-mact]{display:flex;gap:10px;padding:10px 28px 0 76px;flex-wrap:wrap}
+[data-mbtn]{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong);font-size:14.5px;font-weight:600;cursor:pointer}
+[data-mscrim]{display:none}
+[data-mtoast]{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:12px 12px 12px 18px;border-radius:14px;background:#0D0F1A;color:#fff;font-size:14.5px;box-shadow:0 18px 48px rgba(0,0,0,.3)}
+[data-mtoast] button{height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#A9B7FF !important;font-weight:650;cursor:pointer}
+[data-theme="dark"] [data-mtoast]{background:#F2F3FA;color:#0D0F1A}
+[data-theme="dark"] [data-mtoast] button{color:#2C38C4 !important}
+[data-mphone]{display:none}
+@media (max-width:1000px){[data-mnav]{display:none}[data-mbrand]{width:auto}[data-mmain]{padding:16px}}
+@media (max-width:600px){
+[data-mtop]{padding:0 12px;gap:10px;height:60px}[data-mbrand] [data-mword]{display:none !important}[data-msearch]{flex:1 1 auto;height:42px;font-size:14.5px}
+[data-mmain]{padding:0}[data-mcard]{border-radius:0;border:0;box-shadow:none;background:var(--bg)}
+[data-msub]{padding:0 16px;font-size:22px}[data-mgrp]{margin:14px 16px 0}[data-mgbtn]{width:100%;justify-content:space-between}
+[data-mfrom]{padding:20px 16px 0}[data-mtext]{padding:14px 16px 0}[data-mact]{padding:6px 16px 0}
+[data-mscrim]{display:block;position:fixed;inset:0;z-index:40;background:rgba(8,10,24,.5)}
+[data-mpop]{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:24px 24px 0 0;padding:8px 8px 20px}
+[data-mphone]{display:block;width:40px;height:4px;border-radius:999px;background:var(--line-strong);margin:4px auto 2px}
+[data-mtoast]{bottom:16px;left:16px;right:16px;transform:none;max-width:none;justify-content:space-between}
+}
+
+</style>
+</helmet>
+<div data-root data-theme="{{ theme }}" onKeyDown="{{ onKey }}"><header data-mtop><span data-mbrand><svg aria-hidden="true" style="width:27px;height:auto;display:block" width="48" height="48" viewBox="0 0 48 48"><defs><mask id="ymm" maskUnits="userSpaceOnUse" x="-4" y="-4" width="56" height="56"><rect x="-4" y="-4" width="56" height="56" fill="#FFFFFF"/><path d="M2 21.3h44" stroke="#000000" stroke-width="2.6" fill="none"/><path d="M19 43V33a5 5 0 0 1 10 0v10z" fill="#000000"/></mask></defs><g mask="url(#ymm)"><path d="M24 4 44 20H4z" fill="#C9D5FF"/><path d="M8 20h32v18a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5z" fill="#6F86F7"/></g></svg><span data-mword aria-hidden="true" style="display: flex; align-items: baseline; gap: 7px; font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; font-optical-sizing: auto; font-size: 22px; line-height: 1"><span style="font-weight: 700; letter-spacing: -0.035em">yahel</span><span style="font-weight: 400; letter-spacing: -0.02em; color: var(--mute)">mail</span></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Yahel Mail</span></span><div data-msearch role="search"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20"/></svg><span>Search mail</span></div><span style="flex: 1 1 auto"></span><span data-mav style="background: #E6F0FF; color: #2C38C4" aria-label="Tunde Bakare">TB</span></header><div data-mwrap><nav data-mnav aria-label="Mail folders"><button type="button" data-mcomp onClick="{{ noop }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4 10-10 3 3-10 10zM13.5 7.5l3 3"/></svg>Compose</button><a href="#" data-mnl aria-current="page" onClick="{{ noop }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5 6.5 5h11l2.5 8.5v5H4zM4 13.5h4.5l1 2h5l1-2H20"/></svg><span style="flex: 1 1 auto">Inbox</span><span data-mcount>12</span></a><a href="#" data-mnl onClick="{{ noop }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 16.4l-4.6 2.4.9-5.2L4.5 10l5.2-.7z"/></svg><span style="flex: 1 1 auto">Starred</span></a><a href="#" data-mnl onClick="{{ noop }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12 19.5 5l-4 14-3.5-5.5zM12 13.5l7.5-8.5"/></svg><span style="flex: 1 1 auto">Sent</span></a><a href="#" data-mnl onClick="{{ noop }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4"/></svg><span style="flex: 1 1 auto">Drafts</span><span data-mcount>2</span></a><span data-mnh>Groups</span><a href="#" data-mnl onClick="{{ noop }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15.5 11a3 3 0 1 0 0-6M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M14.5 14.6c2.3 0 4.3 1.5 5 4.4"/></svg><span style="flex: 1 1 auto">Lagos office</span><span data-mcount>3</span></a><a href="#" data-mnl onClick="{{ noop }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15.5 11a3 3 0 1 0 0-6M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M14.5 14.6c2.3 0 4.3 1.5 5 4.4"/></svg><span style="flex: 1 1 auto">Engineering</span></a></nav><main data-mmain><article data-mcard aria-labelledby="m-subj"><div data-mtool><button type="button" data-mib aria-label="Back to Inbox" title="Back to Inbox" onClick="{{ noop }}"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button type="button" data-mib aria-label="Archive" title="Archive" onClick="{{ noop }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v4H4zM5.5 9.5v9h13v-9M10 13h4"/></svg></button><span style="flex: 1 1 auto"></span><span style="font-size: 13px; color: var(--mute); padding-right: 6px">3 of 12</span></div><h1 id="m-subj" data-msub>Office closes at 3pm on Friday</h1><div data-mgrp><span data-mgic aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM15.5 11a3 3 0 1 0 0-6M3.5 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M14.5 14.6c2.3 0 4.3 1.5 5 4.4"/></svg></span><span data-mgtx><span style="font-size: 14px; font-weight: 600">Sent to Lagos office</span><span style="font-size: 13px; color: var(--mute); overflow-wrap: anywhere">{{ lineSub }}</span></span><button type="button" data-mgbtn data-off="{{ isOff }}" aria-haspopup="dialog" aria-expanded="{{ open }}" aria-controls="m-pop" onClick="{{ toggle }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16v11H4zM4.5 7l7.5 6 7.5-6"/></svg><span>{{ btnText }}</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button><sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><div data-mscrim onClick="{{ close }}"></div><div data-mpop id="m-pop" role="dialog" aria-labelledby="m-poph"><span data-mphone aria-hidden="true"></span><div data-mph><span id="m-poph" style="font-size: 15px; font-weight: 650">Emails from Lagos office</span><button type="button" data-mib aria-label="Close" title="Close" onClick="{{ close }}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div role="radiogroup" aria-labelledby="m-poph" style="display: flex; flex-direction: column; gap: 2px"><sc-for list="{{ opts }}" as="o" hint-placeholder-count="3"><button type="button" role="radio" data-mopt aria-checked="{{ o.on }}" onClick="{{ o.pick }}"><span data-mdot aria-hidden="true"></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14.5px; font-weight: 650">{{ o.label }}</span><span style="font-size: 13px; line-height: 18px; color: var(--soft)">{{ o.sub }}</span></span></button></sc-for></div><div data-mpn><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 11v5.5M12 7.8v.2"/></svg><span>You stay a member whatever you pick. Every message is kept under Groups in the side menu.</span></div></div></sc-if></div><div data-mfrom><span data-mav style="background: #4E5BD8; color: #fff">KO</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 650">Kehinde Owoputi <span style="font-weight: 500; color: var(--mute)">via Lagos office</span></span><span style="font-size: 13px; color: var(--mute)">to lagos@northwind.example</span></span><span style="font-size: 13px; color: var(--mute); white-space: nowrap">10:42</span></div><div data-mtext><p>Hi all,</p><p>The building team is servicing the generator on Friday, so the Lagos office closes at 3pm. Please save your work and log off by 2:45.</p><p>Meeting rooms are released from 3pm. If you had a late booking, move it to Monday or join from home.</p><p>Thanks,<br>Kehinde</p></div><div data-mact><button type="button" data-mbtn onClick="{{ noop }}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7 5 12l5 5M5.5 12H14a5 5 0 0 1 5 5v1"/></svg>Reply to group</button><button type="button" data-mbtn onClick="{{ noop }}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7 5 12l5 5M5.5 12H14a5 5 0 0 1 5 5v1"/></svg>Reply to Kehinde</button></div></article></main></div><sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div data-mtoast role="status"><span>{{ toast }}</span><button type="button" onClick="{{ undo }}">Undo</button></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark"},"menu":{"editor":"boolean","default":false},"pick":{"editor":"enum","options":["each","digest","none"],"default":"each"},"toast":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = this.initial(props); }
+initial(p) { p = p || {}; return { open: Boolean(p.menu), v: p.pick || 'each', prev: 'each', toast: p.toast ? this.msg(p.pick || 'each') : '' }; }
+msg(v) { return v === 'digest' ? 'You’ll get one email a day from Lagos office.' : v === 'none' ? 'Emails from Lagos office are off.' : 'You’ll get every email from Lagos office.'; }
+renderVals() {
+const st = this.state; const p = this.props || {};
+const pick = (v) => () => { if (v === this.state.v) return this.setState({ open: false }); clearTimeout(this.tt); this.setState({ prev: this.state.v, v, open: false, toast: this.msg(v) }); this.tt = setTimeout(() => this.setState({ toast: '' }), 6000); };
+return {
+theme: p.theme || 'light', open: st.open, isOff: st.v === 'none',
+btnText: st.v === 'digest' ? 'You get a daily summary' : st.v === 'none' ? 'Email is off' : 'You get every email',
+lineSub: st.v === 'none' ? 'You’re reading this because you opened the group. New messages won’t reach your inbox.' : 'lagos@northwind.example',
+opts: [['each', 'Every email', 'Each message lands in your inbox as it’s sent.'], ['digest', 'Daily summary', 'One email each evening with everything from the day.'], ['none', 'No email', 'Read messages under Groups when you want to.']].map((x) => ({ label: x[1], sub: x[2], on: st.v === x[0], pick: pick(x[0]) })),
+toggle: () => this.setState({ open: !this.state.open }), close: () => this.setState({ open: false }),
+onKey: (e) => { if (e && e.key === 'Escape' && this.state.open) this.setState({ open: false }); },
+hasToast: Boolean(st.toast), toast: st.toast,
+undo: () => { clearTimeout(this.tt); this.setState({ v: this.state.prev, toast: '' }); },
+noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+};
+}
+}
+</script>
+</body>
+</html>

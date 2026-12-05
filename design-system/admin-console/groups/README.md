@@ -2,7 +2,9 @@
 
 The Groups module of the Admin console. It is its own design file ("Yahel Admin console: Groups") because the main file reached its board limit; the rest of the console is in `../README.md`. The file's folders and `project/canvas.json` are kept as they are.
 
-Every board is drawn for web 1440 wide (`…Web`), tablet 768 wide (`…Tablet`) and phone 390 wide (`…Mobile`), each light (the plain name) and dark (`…Dark`). Board titles read `Groups / NN Screen / Web, light`. Canvas pages: 0 Clickable prototype, 1 Groups · web, 2 Groups · tablet, 3 Groups · phone; each viewport page has three rows: the list and Create group, the group page, and Inspect groups.
+Every board is drawn for web 1440 wide (`…Web`), tablet 768 wide (`…Tablet`) and phone 390 wide (`…Mobile`), each light (the plain name) and dark (`…Dark`). Board titles read `Groups / NN Screen / Web, light`. Canvas pages: 0 Clickable prototype, 1 Groups · web, 2 Groups · tablet, 3 Groups · phone, 4 Yahel Mail · member's view; each viewport page has three rows: the list and Create group, the group page, and Inspect groups. Page 4 is drawn for web and phone only, light and dark, with board titles `Groups / Mail, Screen / Web, light`.
+
+**Email delivery is each member's own choice.** New members always start on every email; there is no delivery choice when adding members. A member changes it from a group message in Yahel Mail (page 4). An admin can still set it for someone from the Members list (board 29), for special cases like a shared inbox.
 
 Each board is a static snapshot of the prototype; the prototype is the source of truth for behaviour.
 
@@ -12,9 +14,11 @@ Each board is a static snapshot of the prototype; the prototype is the source of
 |---|---|---|
 | Groups, light | `GroupsPrototype.dc.html` | Directory › Groups |
 | Groups, dark | `GroupsPrototypeDark.dc.html` | Same, dark |
+| Yahel Mail, light | `YahelMail.dc.html` | A group message in Yahel Mail, from a member's side: the "You get every email" button opens the delivery menu (a bottom sheet below 600 px), picking an option shows a toast with Undo, Escape closes the menu. A small prototype of its own (105 lines), not part of `Console.dc.html`; its `menu`, `pick` and `toast` props give page 4's boards |
+| Yahel Mail, dark | `YahelMailDark.dc.html` | Same, dark |
 | Whole console | `Console.dc.html` | Setup. The same file as `../project/flow/Console.dc.html` (identical bytes); it holds every module's markup and logic |
 
-Where Groups lives in `Console.dc.html` (2026-12-05 version, 1937 lines): styles for the list, create form, group page, add members, upload and Inspect (lines 235-366); page markup (681 list, 682 create, 683 created, 684 group page, 685 Inspect); dialogs (rename, add members, upload a list, make it a security group, delete) all on line 766; access presets and matrix helpers `accessPreset`, `accessMatch`, `accessTypes` (847-852); seed groups and membership resolution, including membership through other groups (853-871); create form state and `createGroup` with its checks (873-893); the per-board starting states (968-997); render values (1485-1597: list 1528, create 1533, group page 1539, add members 1554, upload 1561, Inspect 1568) and the `GRP` bindings (1785-1903: create 1799, created 1815, group page 1822, dialogs 1837, Inspect 1880).
+Where Groups lives in `Console.dc.html` (2026-12-05 evening version, 2202 lines): styles for the list, create form, group page, add members, upload and Inspect (lines 235-366); page markup (749 list, 750 create, 751 created, 752 group page with the Members tab's mail icon and delivery tag, 753 Inspect); dialogs (rename, add members, member email delivery, upload a list, make it a security group, delete) all on line 837; access presets and matrix helpers `accessPreset`, `accessMatch`, `accessTypes` (928-933); seed groups and membership resolution, including membership through other groups (934-952); create form state and `createGroup` with its checks (954-974); the per-board starting states (1075-1105; member email delivery 1093); render values (1593-1705: list 1636, create 1641, group page 1647 with each member's `deliv`, `delivLabel` and `openDeliv` 1653, add members 1662, upload 1669, Inspect 1676) and the `GRP` bindings (2050-2147: create 2064, created 2080, group page 2087, dialogs 2102 with the email delivery dialog `gdvOpts` and `gdvSave` 2118, Inspect 2145). A member's setting is stored per group in `groupDeliv` on the seed user.
 
 ## 1 List and create (`project/console/`)
 
@@ -37,16 +41,16 @@ Where Groups lives in `Console.dc.html` (2026-12-05 version, 1937 lines): styles
 |---|---|---|
 | 13 Group details | `GroupDetailsWeb` | Header with address and quick actions (Add members, Upload a list, Inspect); tabs Overview, Members, Access settings; cards About (Edit), Members (people in total, View all), Access, Admin roles ("Only security groups can hold admin roles", Make it a security group); Delete Support |
 | 14 Group details, security group | `GroupSecurityWeb` | "This is a security group"; Assign an admin role |
-| 15 Members tab | `GroupMembersWeb` | Search; rows with a role picker (Member, Manager, Owner); External tags; an outside address |
+| 15 Members tab | `GroupMembersWeb` | Search; rows with a role picker (Member, Manager, Owner); External tags; an outside address. Each row has a mail icon ("Email delivery for {name}"); anyone not on every email gets a tag beside their name (here Amara Okafor, "Daily summary") |
 | 16 Access settings | `GroupAccessWeb` | The grid read-only with Edit settings |
 | 17 Editing access settings | `GroupAccessEditWeb` | The grid editable; Save changes |
 | 18 Rename | `GroupRenameWeb` | Name and description; "The address stays support@…" |
-| 19 Add members | `GroupAddMembersWeb` | Search people (guests marked), picked chips, "Add them as" role, email delivery (Every email, Daily summary, No email); Add 2 members |
+| 19 Add members | `GroupAddMembersWeb` | Search people (guests marked), picked chips, "Add them as" role; Add 2 members. No delivery choice any more: "They'll get every email sent to the group. Each person can switch to a daily summary or no email from Yahel Mail." |
 | 20 Upload a list | `GroupBulkWeb` | CSV upload: template (blank or current members), member email required, role optional |
 | 21 Upload a list, file checked | `GroupBulkCheckedWeb` | "3 ready to add · 2 will be skipped" with a reason per row (already a member, no one has this address, ready external) |
 | 22 Make it a security group | `GroupMakeSecurityWeb` | Confirm dialog: what the label changes; "Add Security label" |
 | 23 Security label, not possible yet | `GroupSecurityBlockedWeb` | Blocked while the group has external members |
-| 24 Delete group | `GroupDeleteWeb` | Meant to show "Delete Support?" with what stops working. **The board shows the user delete dialog ("Delete Tunde Bakare?") instead**: the prototype's generic `del` starting state (line 1016) overrides `gdel`. The prototype itself shows the right dialog: "Delete {name}? You can't undo this." with "Mail sent to … will bounce, and anything shared with the group stops being shared with its members. Members keep their own accounts." and Delete group |
+| 24 Delete group | `GroupDeleteWeb` | Meant to show "Delete Support?" with what stops working. **The board shows the user delete dialog ("Delete Tunde Bakare?") instead**: the prototype's generic `del` starting state (line 1124) overrides `gdel`. The prototype itself shows the right dialog: "Delete {name}? You can't undo this." with "Mail sent to … will bounce, and anything shared with the group stops being shared with its members. Members keep their own accounts." and Delete group |
 
 ## 3 Inspect groups
 
@@ -55,3 +59,20 @@ Where Groups lives in `Console.dc.html` (2026-12-05 version, 1937 lines): styles
 | 25 Inspect groups | `GroupsInspectWeb` | Three kinds of search: Is someone in a group?, Which groups is someone in?, Who's in a group? |
 | 26 Inspect, choosing | `GroupsInspectPickingWeb` | Picking the person and group; direct only, or direct and through other groups |
 | 27 Inspect, results | `GroupsInspectResultsWeb` | A yes with the path ("through Design"); a person's groups with How; a group's people with How |
+
+## 4 Member email delivery
+
+| Board | Files | What it shows |
+|---|---|---|
+| 29 Member email delivery | `GroupMemberDeliveryWeb` | The Members tab with the dialog "Email delivery for Amara", "How messages sent to Support reach them.": Every email ("Each message arrives in their inbox as it's sent."), Daily summary ("One email a day with everything sent to the group.", picked), No email ("They stay a member and keep access to what's shared with the group. Messages don't reach their inbox."); a note "Amara can change this any time from a group message in Yahel Mail. Set it here only for special cases, like a shared inbox."; Cancel, Save |
+
+## 5 Yahel Mail · member's view (page 4, web and phone)
+
+A group message in Yahel Mail: "Office closes at 3pm on Friday" from Kehinde Owoputi via Lagos office, read by Tunde Bakare. Under the subject a strip reads "Sent to Lagos office" with the group's address and a button showing how this person gets the group's emails. The side menu has a Groups section listing the groups. On phones the menu opens as a bottom sheet and the toast spans the screen.
+
+| Board | Files | What it shows |
+|---|---|---|
+| 01 Group message, every email | `MailGroupLineWeb`, `MailGroupLineMobile` | The default: the button reads "You get every email" |
+| 02 Choosing how emails arrive | `MailGroupMenuWeb`, `MailGroupMenuMobile` | The menu (a bottom sheet on phones) "Emails from Lagos office": Every email ("Each message lands in your inbox as it's sent."), Daily summary ("One email each evening with everything from the day."), No email ("Read messages under Groups when you want to."); "You stay a member whatever you pick. Every message is kept under Groups in the side menu." |
+| 03 Switched to daily summary | `MailGroupDigestWeb`, `MailGroupDigestMobile` | The button reads "You get a daily summary"; a toast "You'll get one email a day from Lagos office." with Undo |
+| 04 Email turned off | `MailGroupOffWeb`, `MailGroupOffMobile` | The button reads "Email is off" in the warning colour; the strip says "You're reading this because you opened the group. New messages won't reach your inbox." |
