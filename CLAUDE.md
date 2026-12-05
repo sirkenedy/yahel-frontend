@@ -22,14 +22,15 @@ Agents merge their own work here once every check passes. Nobody may read your c
 
 ```bash
 pnpm dev             # run the shell app at http://localhost:5173 (backend at :3200)
-pnpm verify          # everything CI runs, in order. Must pass before any pull request.
+pnpm verify          # everything CI runs, in order. CI runs it on every pull request.
+pnpm verify:local    # verify without the full browser suite. Run it, plus the browser tests for what you changed, before /pre-pr
 pnpm e2e             # browser tests, desktop and mobile
 pnpm api:sync        # refresh the API client from the running backend
 /pre-pr              # in Claude Code: local review at the level the change needs, then open the pull request
 pnpm tokens          # rebuild design tokens after changing packages/tokens/tokens/*.json
 ```
 
-`pnpm verify` runs: script tests, package boundaries, token checks, API contract check, lint, type check, unit tests, build, bundle budget, browser tests.
+`pnpm verify` runs: script tests, package boundaries, token checks, API contract check, lint, type check, unit tests, build, bundle budget, browser tests. Locally, run `pnpm verify:local` and only the browser specs your change touches (desktop, and mobile-safari with `E2E_WEBKIT=1`); the full matrix runs in CI. After opening the pull request, stop: don't wait for CI. A failing check is fixed in a new `/pre-pr` run.
 
 ## The rules you will be tempted to break
 

@@ -24,6 +24,7 @@
     "check:budget": "node scripts/check-bundle-budget.mjs",
     "check:security": "pnpm audit --audit-level=high --prod",
     "verify": "pnpm test:scripts && pnpm check:boundaries && pnpm check:tokens && pnpm api:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:budget && pnpm e2e",
+    "verify:local": "pnpm test:scripts && pnpm check:boundaries && pnpm check:tokens && pnpm api:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:budget",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:attribution": "node scripts/check-attribution.mjs",
     "test:scripts": "node --test scripts/agent/*.test.mjs"
