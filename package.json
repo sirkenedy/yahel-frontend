@@ -27,7 +27,7 @@
     "verify:local": "pnpm test:scripts && pnpm check:boundaries && pnpm check:tokens && pnpm api:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:budget",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:attribution": "node scripts/check-attribution.mjs",
-    "test:scripts": "node --test scripts/agent/*.test.mjs"
+    "test:scripts": "node --test scripts/*.test.mjs scripts/agent/*.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
