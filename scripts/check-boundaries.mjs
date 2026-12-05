@@ -43,7 +43,7 @@ for (const project of projects) {
   if (!existsSync(src)) continue;
   for (const file of sourceFiles(src)) {
     const text = readFileSync(file, 'utf8');
-    for (const [, spec] of text.matchAll(/(?:from\s+|import\s*\(?\s*)['"](@yahel\/[^'"]+)['"]/g)) {
+    for (const [, spec] of text.matchAll(/(?:from\s+|import\s*\(?\s*|(?:require|vi\.(?:mock|doMock|importActual))\s*\(\s*)['"](@yahel\/[^'"]+)['"]/g)) {
       if (restrictedEntries[spec] && !restrictedEntries[spec].includes(project.name)) errors.push(`${file}: imports ${spec}, which only ${restrictedEntries[spec].join(', ')} may import`);
     }
     for (const [, spec] of text.matchAll(/(?:from\s+|import\s+|@import\s+)['"]([^'"]+)['"]/g)) {
