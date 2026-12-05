@@ -8,6 +8,9 @@ describe('the Admin menu', () => {
     expect(navHref('2', 'users')).toBe('/u/2/users');
     expect(navHref('2', 'domManage')).toBe('/u/2/domains');
     expect(navHref('2', 'alerts')).toBe('/u/2/later/alerts');
+    expect(navHref('2', 'groups')).toBe('/u/2/groups');
+    expect(navHref('2', 'audiences')).toBe('/u/2/audiences');
+    expect(navHref('2', 'ous')).toBe('/u/2/units');
     expect(navPages('2')).toHaveLength(48);
   });
 
@@ -16,6 +19,10 @@ describe('the Admin menu', () => {
     expect(navIdOf('/u/0')).toBe('home');
     expect(navIdOf('/u/0/users/m-1')).toBe('users');
     expect(navIdOf('/u/0/later/sso')).toBe('sso');
+    expect(navIdOf('/u/0/groups/g-1')).toBe('groups');
+    expect(navIdOf('/u/0/groups/create')).toBe('groups');
+    expect(navIdOf('/u/0/audiences/a-1')).toBe('audiences');
+    expect(navIdOf('/u/0/units')).toBe('ous');
     expect(navIdOf('/u/0/later/nothing')).toBeNull();
     expect(navIdOf('/u/0/setup')).toBeNull();
   });

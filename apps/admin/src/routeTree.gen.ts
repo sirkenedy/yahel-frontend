@@ -18,6 +18,14 @@ import { Route as USlotConsoleAppsRouteImport } from './routes/u/$slot/_console/
 import { Route as USlotConsoleBillingRouteImport } from './routes/u/$slot/_console/billing'
 import { Route as USlotConsoleDomainsRouteImport } from './routes/u/$slot/_console/domains'
 import { Route as USlotConsoleSecurityRouteImport } from './routes/u/$slot/_console/security'
+import { Route as USlotConsoleUnitsRouteImport } from './routes/u/$slot/_console/units'
+import { Route as USlotConsoleAudiencesIndexRouteImport } from './routes/u/$slot/_console/audiences.index'
+import { Route as USlotConsoleAudiencesAudienceIdRouteImport } from './routes/u/$slot/_console/audiences.$audienceId'
+import { Route as USlotConsoleAudiencesCreateRouteImport } from './routes/u/$slot/_console/audiences.create'
+import { Route as USlotConsoleGroupsIndexRouteImport } from './routes/u/$slot/_console/groups.index'
+import { Route as USlotConsoleGroupsGroupIdRouteImport } from './routes/u/$slot/_console/groups.$groupId'
+import { Route as USlotConsoleGroupsCreateRouteImport } from './routes/u/$slot/_console/groups.create'
+import { Route as USlotConsoleGroupsInspectRouteImport } from './routes/u/$slot/_console/groups.inspect'
 import { Route as USlotConsoleLaterPageRouteImport } from './routes/u/$slot/_console/later.$page'
 import { Route as USlotConsoleUsersIndexRouteImport } from './routes/u/$slot/_console/users.index'
 import { Route as USlotConsoleUsersMemberIdRouteImport } from './routes/u/$slot/_console/users.$memberId'
@@ -68,6 +76,52 @@ const USlotConsoleSecurityRoute = USlotConsoleSecurityRouteImport.update({
   path: '/security',
   getParentRoute: () => USlotConsoleRoute,
 } as any)
+const USlotConsoleUnitsRoute = USlotConsoleUnitsRouteImport.update({
+  id: '/units',
+  path: '/units',
+  getParentRoute: () => USlotConsoleRoute,
+} as any)
+const USlotConsoleAudiencesIndexRoute =
+  USlotConsoleAudiencesIndexRouteImport.update({
+    id: '/audiences/',
+    path: '/audiences/',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleAudiencesAudienceIdRoute =
+  USlotConsoleAudiencesAudienceIdRouteImport.update({
+    id: '/audiences/$audienceId',
+    path: '/audiences/$audienceId',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleAudiencesCreateRoute =
+  USlotConsoleAudiencesCreateRouteImport.update({
+    id: '/audiences/create',
+    path: '/audiences/create',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleGroupsIndexRoute = USlotConsoleGroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => USlotConsoleRoute,
+} as any)
+const USlotConsoleGroupsGroupIdRoute =
+  USlotConsoleGroupsGroupIdRouteImport.update({
+    id: '/groups/$groupId',
+    path: '/groups/$groupId',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleGroupsCreateRoute =
+  USlotConsoleGroupsCreateRouteImport.update({
+    id: '/groups/create',
+    path: '/groups/create',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleGroupsInspectRoute =
+  USlotConsoleGroupsInspectRouteImport.update({
+    id: '/groups/inspect',
+    path: '/groups/inspect',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
 const USlotConsoleLaterPageRoute = USlotConsoleLaterPageRouteImport.update({
   id: '/later/$page',
   path: '/later/$page',
@@ -103,11 +157,19 @@ export interface FileRoutesByFullPath {
   '/u/$slot/billing': typeof USlotConsoleBillingRoute
   '/u/$slot/domains': typeof USlotConsoleDomainsRoute
   '/u/$slot/security': typeof USlotConsoleSecurityRoute
+  '/u/$slot/units': typeof USlotConsoleUnitsRoute
   '/u/$slot/': typeof USlotConsoleIndexRoute
+  '/u/$slot/audiences/$audienceId': typeof USlotConsoleAudiencesAudienceIdRoute
+  '/u/$slot/audiences/create': typeof USlotConsoleAudiencesCreateRoute
+  '/u/$slot/groups/$groupId': typeof USlotConsoleGroupsGroupIdRoute
+  '/u/$slot/groups/create': typeof USlotConsoleGroupsCreateRoute
+  '/u/$slot/groups/inspect': typeof USlotConsoleGroupsInspectRoute
   '/u/$slot/later/$page': typeof USlotConsoleLaterPageRoute
   '/u/$slot/users/$memberId': typeof USlotConsoleUsersMemberIdRoute
   '/u/$slot/users/add': typeof USlotConsoleUsersAddRoute
   '/u/$slot/users/fields': typeof USlotConsoleUsersFieldsRoute
+  '/u/$slot/audiences/': typeof USlotConsoleAudiencesIndexRoute
+  '/u/$slot/groups/': typeof USlotConsoleGroupsIndexRoute
   '/u/$slot/users/': typeof USlotConsoleUsersIndexRoute
 }
 export interface FileRoutesByTo {
@@ -118,10 +180,18 @@ export interface FileRoutesByTo {
   '/u/$slot/billing': typeof USlotConsoleBillingRoute
   '/u/$slot/domains': typeof USlotConsoleDomainsRoute
   '/u/$slot/security': typeof USlotConsoleSecurityRoute
+  '/u/$slot/units': typeof USlotConsoleUnitsRoute
+  '/u/$slot/audiences/$audienceId': typeof USlotConsoleAudiencesAudienceIdRoute
+  '/u/$slot/audiences/create': typeof USlotConsoleAudiencesCreateRoute
+  '/u/$slot/groups/$groupId': typeof USlotConsoleGroupsGroupIdRoute
+  '/u/$slot/groups/create': typeof USlotConsoleGroupsCreateRoute
+  '/u/$slot/groups/inspect': typeof USlotConsoleGroupsInspectRoute
   '/u/$slot/later/$page': typeof USlotConsoleLaterPageRoute
   '/u/$slot/users/$memberId': typeof USlotConsoleUsersMemberIdRoute
   '/u/$slot/users/add': typeof USlotConsoleUsersAddRoute
   '/u/$slot/users/fields': typeof USlotConsoleUsersFieldsRoute
+  '/u/$slot/audiences': typeof USlotConsoleAudiencesIndexRoute
+  '/u/$slot/groups': typeof USlotConsoleGroupsIndexRoute
   '/u/$slot/users': typeof USlotConsoleUsersIndexRoute
 }
 export interface FileRoutesById {
@@ -134,11 +204,19 @@ export interface FileRoutesById {
   '/u/$slot/_console/billing': typeof USlotConsoleBillingRoute
   '/u/$slot/_console/domains': typeof USlotConsoleDomainsRoute
   '/u/$slot/_console/security': typeof USlotConsoleSecurityRoute
+  '/u/$slot/_console/units': typeof USlotConsoleUnitsRoute
   '/u/$slot/_console/': typeof USlotConsoleIndexRoute
+  '/u/$slot/_console/audiences/$audienceId': typeof USlotConsoleAudiencesAudienceIdRoute
+  '/u/$slot/_console/audiences/create': typeof USlotConsoleAudiencesCreateRoute
+  '/u/$slot/_console/groups/$groupId': typeof USlotConsoleGroupsGroupIdRoute
+  '/u/$slot/_console/groups/create': typeof USlotConsoleGroupsCreateRoute
+  '/u/$slot/_console/groups/inspect': typeof USlotConsoleGroupsInspectRoute
   '/u/$slot/_console/later/$page': typeof USlotConsoleLaterPageRoute
   '/u/$slot/_console/users/$memberId': typeof USlotConsoleUsersMemberIdRoute
   '/u/$slot/_console/users/add': typeof USlotConsoleUsersAddRoute
   '/u/$slot/_console/users/fields': typeof USlotConsoleUsersFieldsRoute
+  '/u/$slot/_console/audiences/': typeof USlotConsoleAudiencesIndexRoute
+  '/u/$slot/_console/groups/': typeof USlotConsoleGroupsIndexRoute
   '/u/$slot/_console/users/': typeof USlotConsoleUsersIndexRoute
 }
 export interface FileRouteTypes {
@@ -151,11 +229,19 @@ export interface FileRouteTypes {
     | '/u/$slot/billing'
     | '/u/$slot/domains'
     | '/u/$slot/security'
+    | '/u/$slot/units'
     | '/u/$slot/'
+    | '/u/$slot/audiences/$audienceId'
+    | '/u/$slot/audiences/create'
+    | '/u/$slot/groups/$groupId'
+    | '/u/$slot/groups/create'
+    | '/u/$slot/groups/inspect'
     | '/u/$slot/later/$page'
     | '/u/$slot/users/$memberId'
     | '/u/$slot/users/add'
     | '/u/$slot/users/fields'
+    | '/u/$slot/audiences/'
+    | '/u/$slot/groups/'
     | '/u/$slot/users/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -166,10 +252,18 @@ export interface FileRouteTypes {
     | '/u/$slot/billing'
     | '/u/$slot/domains'
     | '/u/$slot/security'
+    | '/u/$slot/units'
+    | '/u/$slot/audiences/$audienceId'
+    | '/u/$slot/audiences/create'
+    | '/u/$slot/groups/$groupId'
+    | '/u/$slot/groups/create'
+    | '/u/$slot/groups/inspect'
     | '/u/$slot/later/$page'
     | '/u/$slot/users/$memberId'
     | '/u/$slot/users/add'
     | '/u/$slot/users/fields'
+    | '/u/$slot/audiences'
+    | '/u/$slot/groups'
     | '/u/$slot/users'
   id:
     | '__root__'
@@ -181,11 +275,19 @@ export interface FileRouteTypes {
     | '/u/$slot/_console/billing'
     | '/u/$slot/_console/domains'
     | '/u/$slot/_console/security'
+    | '/u/$slot/_console/units'
     | '/u/$slot/_console/'
+    | '/u/$slot/_console/audiences/$audienceId'
+    | '/u/$slot/_console/audiences/create'
+    | '/u/$slot/_console/groups/$groupId'
+    | '/u/$slot/_console/groups/create'
+    | '/u/$slot/_console/groups/inspect'
     | '/u/$slot/_console/later/$page'
     | '/u/$slot/_console/users/$memberId'
     | '/u/$slot/_console/users/add'
     | '/u/$slot/_console/users/fields'
+    | '/u/$slot/_console/audiences/'
+    | '/u/$slot/_console/groups/'
     | '/u/$slot/_console/users/'
   fileRoutesById: FileRoutesById
 }
@@ -259,6 +361,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USlotConsoleSecurityRouteImport
       parentRoute: typeof USlotConsoleRoute
     }
+    '/u/$slot/_console/units': {
+      id: '/u/$slot/_console/units'
+      path: '/units'
+      fullPath: '/u/$slot/units'
+      preLoaderRoute: typeof USlotConsoleUnitsRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/audiences/': {
+      id: '/u/$slot/_console/audiences/'
+      path: '/audiences'
+      fullPath: '/u/$slot/audiences/'
+      preLoaderRoute: typeof USlotConsoleAudiencesIndexRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/audiences/$audienceId': {
+      id: '/u/$slot/_console/audiences/$audienceId'
+      path: '/audiences/$audienceId'
+      fullPath: '/u/$slot/audiences/$audienceId'
+      preLoaderRoute: typeof USlotConsoleAudiencesAudienceIdRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/audiences/create': {
+      id: '/u/$slot/_console/audiences/create'
+      path: '/audiences/create'
+      fullPath: '/u/$slot/audiences/create'
+      preLoaderRoute: typeof USlotConsoleAudiencesCreateRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/groups/': {
+      id: '/u/$slot/_console/groups/'
+      path: '/groups'
+      fullPath: '/u/$slot/groups/'
+      preLoaderRoute: typeof USlotConsoleGroupsIndexRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/groups/$groupId': {
+      id: '/u/$slot/_console/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/u/$slot/groups/$groupId'
+      preLoaderRoute: typeof USlotConsoleGroupsGroupIdRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/groups/create': {
+      id: '/u/$slot/_console/groups/create'
+      path: '/groups/create'
+      fullPath: '/u/$slot/groups/create'
+      preLoaderRoute: typeof USlotConsoleGroupsCreateRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/groups/inspect': {
+      id: '/u/$slot/_console/groups/inspect'
+      path: '/groups/inspect'
+      fullPath: '/u/$slot/groups/inspect'
+      preLoaderRoute: typeof USlotConsoleGroupsInspectRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
     '/u/$slot/_console/later/$page': {
       id: '/u/$slot/_console/later/$page'
       path: '/later/$page'
@@ -302,11 +460,19 @@ interface USlotConsoleRouteChildren {
   USlotConsoleBillingRoute: typeof USlotConsoleBillingRoute
   USlotConsoleDomainsRoute: typeof USlotConsoleDomainsRoute
   USlotConsoleSecurityRoute: typeof USlotConsoleSecurityRoute
+  USlotConsoleUnitsRoute: typeof USlotConsoleUnitsRoute
   USlotConsoleIndexRoute: typeof USlotConsoleIndexRoute
+  USlotConsoleAudiencesAudienceIdRoute: typeof USlotConsoleAudiencesAudienceIdRoute
+  USlotConsoleAudiencesCreateRoute: typeof USlotConsoleAudiencesCreateRoute
+  USlotConsoleGroupsGroupIdRoute: typeof USlotConsoleGroupsGroupIdRoute
+  USlotConsoleGroupsCreateRoute: typeof USlotConsoleGroupsCreateRoute
+  USlotConsoleGroupsInspectRoute: typeof USlotConsoleGroupsInspectRoute
   USlotConsoleLaterPageRoute: typeof USlotConsoleLaterPageRoute
   USlotConsoleUsersMemberIdRoute: typeof USlotConsoleUsersMemberIdRoute
   USlotConsoleUsersAddRoute: typeof USlotConsoleUsersAddRoute
   USlotConsoleUsersFieldsRoute: typeof USlotConsoleUsersFieldsRoute
+  USlotConsoleAudiencesIndexRoute: typeof USlotConsoleAudiencesIndexRoute
+  USlotConsoleGroupsIndexRoute: typeof USlotConsoleGroupsIndexRoute
   USlotConsoleUsersIndexRoute: typeof USlotConsoleUsersIndexRoute
 }
 
@@ -315,11 +481,19 @@ const USlotConsoleRouteChildren: USlotConsoleRouteChildren = {
   USlotConsoleBillingRoute: USlotConsoleBillingRoute,
   USlotConsoleDomainsRoute: USlotConsoleDomainsRoute,
   USlotConsoleSecurityRoute: USlotConsoleSecurityRoute,
+  USlotConsoleUnitsRoute: USlotConsoleUnitsRoute,
   USlotConsoleIndexRoute: USlotConsoleIndexRoute,
+  USlotConsoleAudiencesAudienceIdRoute: USlotConsoleAudiencesAudienceIdRoute,
+  USlotConsoleAudiencesCreateRoute: USlotConsoleAudiencesCreateRoute,
+  USlotConsoleGroupsGroupIdRoute: USlotConsoleGroupsGroupIdRoute,
+  USlotConsoleGroupsCreateRoute: USlotConsoleGroupsCreateRoute,
+  USlotConsoleGroupsInspectRoute: USlotConsoleGroupsInspectRoute,
   USlotConsoleLaterPageRoute: USlotConsoleLaterPageRoute,
   USlotConsoleUsersMemberIdRoute: USlotConsoleUsersMemberIdRoute,
   USlotConsoleUsersAddRoute: USlotConsoleUsersAddRoute,
   USlotConsoleUsersFieldsRoute: USlotConsoleUsersFieldsRoute,
+  USlotConsoleAudiencesIndexRoute: USlotConsoleAudiencesIndexRoute,
+  USlotConsoleGroupsIndexRoute: USlotConsoleGroupsIndexRoute,
   USlotConsoleUsersIndexRoute: USlotConsoleUsersIndexRoute,
 }
 
