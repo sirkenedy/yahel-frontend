@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ConsoleMenu } from './console-controls';
 import { MovePeopleDialog } from './move-people-dialog';
@@ -76,7 +76,7 @@ const everyone: PeoplePickerOption[] = [
   { id: 'design', name: 'Design', detail: 'design@northwind.example', kind: 'group' },
 ];
 
-function Picker({ onQuery }: { onQuery?: (query: string) => void }) {
+function Picker({ onQuery, labelAction }: { onQuery?: (query: string) => void; labelAction?: ReactNode }) {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<PeoplePickerOption[]>([]);
   const options = everyone.filter((one) => one.name.toLowerCase().includes(query.toLowerCase()));
@@ -99,6 +99,7 @@ function Picker({ onQuery }: { onQuery?: (query: string) => void }) {
       emptyText={`No one matches “${query}”.`}
       loadingText="Looking…"
       footnote={`Showing ${options.length} of ${everyone.length}`}
+      labelAction={labelAction}
     />
   );
 }
@@ -132,6 +133,14 @@ describe('PeoplePicker', () => {
     await userEvent.type(screen.getByRole('searchbox'), 'zz');
     expect(screen.getByRole('status')).toHaveTextContent('No one matches “zz”.');
   });
+
+  it('puts a label action on the label’s line and keeps the label naming the search', () => {
+    render(<Picker labelAction={<button type="button">Add me</button>} />);
+    const search = screen.getByRole('searchbox', { name: 'Search people and groups' });
+    const action = screen.getByRole('button', { name: 'Add me' });
+    expect(action.parentElement).toHaveClass('ws-console-picker__head');
+    expect(action.parentElement).not.toContainElement(search);
+  });
 });
 
 describe('ConsoleMenu row look', () => {
@@ -143,5 +152,31 @@ describe('ConsoleMenu row look', () => {
     await userEvent.click(button);
     await userEvent.click(screen.getByRole('menuitem', { name: 'Delete group' }));
     expect(onAction).toHaveBeenCalledWith('delete');
+  });
+});
+
+describe('ConsoleMenu picking one value', () => {
+  const roles = [
+    { id: 'member', label: 'Member' },
+    { id: 'manager', label: 'Manager' },
+  ];
+
+  it('shows and checks the chosen value, names the button with it, and acts only on a choice', async () => {
+    const onAction = vi.fn();
+    render(<ConsoleMenu label="Member" accessibleName="Role of Kofi: Member" items={roles} selectedId="member" onAction={onAction} />);
+    const button = screen.getByRole('button', { name: 'Role of Kofi: Member' });
+    expect(button).toHaveTextContent('Member');
+    button.focus();
+    await userEvent.keyboard('{Enter}{ArrowDown}');
+    expect(screen.getByRole('menuitemradio', { name: 'Member' })).toHaveAttribute('aria-checked', 'true');
+    expect(onAction).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it('doesn’t open while its choice is being saved', async () => {
+    render(<ConsoleMenu label="Member" accessibleName="Role of Kofi: Member" items={roles} selectedId="member" onAction={vi.fn()} isPending />);
+    await userEvent.click(screen.getByRole('button', { name: 'Role of Kofi: Member' }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 });

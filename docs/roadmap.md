@@ -159,14 +159,29 @@ These are requirements on the backend, written down so the stand-ins are not mis
 ## Admin: Groups
 
 - [x] Placeholder pages and menu entry: `/u/<slot>/groups`, `/groups/create`, `/groups/inspect`, `/groups/<id>` (`decisions.md` F-132)
+- [x] The list: search, All / Security / With external members with counts, members, access and labels, row actions (add, manage, access, rename, delete)
+- [x] Create a group in two steps (details with owners and labels, then access: preset, grid, who can join, external members, in plain words) and what's next
+- [x] A group's page: Overview (About, Members, Access, Admin roles, Delete), Access settings (view and edit), rename, the Security label with its blocked state, delete
+- [x] Members tab: search, filters with counts, role change, email delivery dialog and tag, remove; Add members; Upload a list with the dry-run preview
+- [x] Inspect groups: is someone in a group, which groups is someone in, who's in a group, directly or through other groups
+- [ ] Assign an admin role to a security group (waits for admin roles on the backend; the button shows the design's toast)
+- [ ] A group's created date on its About card (the backend sends none yet)
+- [ ] Yahel Mail's member's view of a group's email delivery (page 4 of the Groups design; a later task)
 
 ## Admin: Target audiences
 
 - [x] Placeholder pages and menu entry: `/u/<slot>/audiences`, `/audiences/create`, `/audiences/<id>` (`decisions.md` F-132)
+- [x] The list: members, description, Used in, the default audience read-only ("Managed by Yahel"), row actions
+- [x] Create with the live name check and the 40 and 150 character limits, then the "is ready" next steps
+- [x] The audience page: edit, delete (refused while used, naming the apps), "Where it's suggested" switches for Drive and Docs and Chat (`decisions.md`, Target audiences)
+- [x] Members: add people or groups with `PeoplePicker`, a People/Groups filter, search, select and remove
+- [ ] Move the per-app switches to the Apps pages' sharing settings once those exist
 
 ## Admin: Organisational units
 
 - [x] Placeholder page and menu entry: `/u/<slot>/units` (`decisions.md` F-132)
+- [x] The unit tree with search, Collapse all and row actions; create, edit, move and delete, with Can't delete; People in a unit, moved through the shared confirmation (`decisions.md`, Organisational units)
+- [ ] Move the unit picker (disabled rows with a reason) into `@yahel/ui` beside `UnitTree`
 
 ## Admin: Moving people between units
 

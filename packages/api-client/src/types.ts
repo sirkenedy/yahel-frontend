@@ -1,4 +1,4 @@
-import type { components, paths } from './schema';
+import type { components, operations, paths } from './schema';
 
 export type Schemas = components['schemas'];
 
@@ -437,8 +437,10 @@ export interface SignedOut {
 export type MemberAlias = Schemas['MemberAliasResponseDto'];
 
 /**
- * One organisational unit, as the admin unit routes answer it (`AdminOuResponseDto`). The description declares
- * `parentId`, `description` and `createdBy` as objects; the backend sends the ids as strings and the description as text.
+ * One organisational unit, as the admin unit routes answer it (`AdminOuResponseDto`). `memberCount` is the people directly
+ * in it; `memberCountTotal`, on list items only, adds every unit below it. A name is at most 60 characters and a
+ * description at most 150. The description declares `parentId`, `description` and `createdBy` as objects; the backend
+ * sends the ids as strings and the description as text.
  */
 export interface WorkspaceUnit extends Omit<Schemas['AdminOuResponseDto'], 'parentId' | 'description' | 'createdBy'> {
   parentId: string | null;
@@ -460,8 +462,18 @@ export type GroupAccessAudience = 'owners' | 'managers' | 'members' | 'entireOrg
  */
 export type GroupAccessMatrix = Record<GroupAccessPermission, Record<GroupAccessAudience, boolean>>;
 
-/** One of a workspace's groups, as the admin group routes answer it. */
+/**
+ * One of a workspace's groups, as the admin group routes answer it. `memberCount` counts people, outside addresses and
+ * nested groups (a nested group counts as one); `externalCount` is guests plus outside addresses.
+ */
 export type WorkspaceGroup = Omit<GroupSchema, 'accessSettings'> & { accessSettings: GroupAccessMatrix };
+
+/**
+ * The body of `POST /admin/groups`: the group, its first owners (membership ids; a guest is saved as manager, and the
+ * creator is not added) and its access settings, all written in one transaction. Without `accessSettings` the group gets
+ * the Public preset. Hand-written matrix: the description types it as an empty object.
+ */
+export type CreateGroupBody = Omit<Schemas['CreateGroupDto'], 'accessSettings'> & { accessSettings?: GroupAccessMatrix };
 
 /** The body of `PATCH …/groups/{groupId}/access-settings`: the whole matrix, the join policy and the outside-member toggles. */
 export type UpdateGroupAccessBody = Omit<Schemas['UpdateAccessSettingsDto'], 'accessSettings'> & { accessSettings: GroupAccessMatrix };
@@ -472,12 +484,169 @@ export interface GroupListQuery extends ListQuery {
   search?: string;
   labels?: readonly GroupLabel[];
   accessType?: GroupAccessType;
+  /** Only groups with guests or outside addresses (`true`), or only groups with none (`false`). */
+  hasExternal?: boolean;
+}
+
+type GroupMemberSchema = Schemas['GroupMemberResponseDto'];
+export type GroupRole = GroupMemberSchema['role'];
+/** How a member gets the group's email: every message, a digest, or none. */
+export type GroupDelivery = GroupMemberSchema['delivery'];
+/** A person (`user`), an outside address (`external`) or a nested group (`group`). */
+export type GroupMemberKind = GroupMemberSchema['kind'];
+/** `direct` is the group's own members; `all` adds everyone in nested groups (Inspect groups). */
+export type GroupMembershipScope = NonNullable<NonNullable<operations['AdminGroupsController_findAllMembers']['parameters']['query']>['scope']>;
+
+/** The nested group a membership comes through. Hand-written: the description types the nullable name as an object. */
+export interface GroupVia {
+  _id: string;
+  name: string | null;
+}
+
+/** How someone is in a group: as one of its own members, or through a nested group. */
+export type GroupMembershipPath = 'direct' | { via: GroupVia };
+
+/**
+ * One member of a group, as the members routes list it. `subject` (`user:<id>`, `external:<address>` or `group:<id>#member`)
+ * names it to change or remove it; `via` is there only with `scope=all`, `null` for a direct member.
+ * Hand-written: the description types the nullable strings as objects.
+ */
+export interface GroupMember extends Omit<GroupMemberSchema, 'email' | 'memberId' | 'name' | 'via'> {
+  email: string | null;
+  /** The membership id, for people in this organisation. */
+  memberId: string | null;
+  name: string | null;
+  via?: GroupVia | null;
+}
+
+/** The numbers on the members list's filter chips, after the search and before the other filters (backend `countGroupMembers`). */
+export interface GroupMemberCounts {
+  all: number;
+  owners: number;
+  managers: number;
+  members: number;
+  external: number;
+  groups: number;
+}
+
+/** What `GET …/groups/{groupId}/members` can be asked for. Sorted by name; `order` defaults to `ASC`. */
+export interface GroupMemberListQuery extends ListQuery {
+  /** Part of the name or the address. */
+  search?: string;
+  role?: GroupRole;
+  kind?: GroupMemberKind;
+  /** Only guests and outside addresses (`true`), or only the others (`false`). */
+  isExternal?: boolean;
+  /** Defaults to `direct`. */
+  scope?: GroupMembershipScope;
+}
+
+/**
+ * A page of a group's members, with the chip counts in `meta.counts` in either paging mode. Hand-written: the backend's
+ * `GroupMembersMetaResponseDto` is not referenced by the description.
+ */
+export type GroupMemberList<Query extends ListQuery> = ListOf<GroupMember, Query> & { meta: { counts: GroupMemberCounts } };
+
+/** A member to add, by address: a person, a group or an outside address. `role` defaults to member, `delivery` to each. */
+export type GroupMemberInput = Schemas['GroupMemberInputDto'];
+
+/**
+ * Why an address was not added: unknown (`NOT_FOUND`), outside addresses not allowed, a security group taking only people
+ * inside the organisation or refusing nesting, or an outside address the server cannot store.
+ */
+export type GroupMemberSkipReason = Schemas['SkippedGroupMemberResponseDto']['reason'];
+
+/** `POST …/groups/{groupId}/members`: what was added (or, on a dry run, would be), who was there already, and what was refused and why. */
+export type GroupMembersAdded = Schemas['AddGroupMembersResponseDto'];
+
+/** `POST …/groups/{groupId}/members/bulk-remove`: the subjects removed, and those that were not members. */
+export type GroupMembersRemoved = Schemas['RemoveGroupMembersResponseDto'];
+
+/** The body of `PATCH …/groups/{groupId}/members/{subject}`. A role is for people only; a guest given owner is saved as manager. */
+export type UpdateGroupMemberBody = Schemas['UpdateGroupMemberDto'];
+
+/**
+ * `GET …/groups/{groupId}/members/{memberId}/membership`: whether a person is in the group and how; `how` and `role` are
+ * `null` when not. Hand-written: the description types `how` as an object.
+ */
+export interface GroupMembershipCheck {
+  isMember: boolean;
+  how: GroupMembershipPath | null;
+  role: GroupRole | null;
+}
+
+/** One group a person is in, as `GET /admin/members/{memberId}/groups` lists it. A membership through a nested group is always `member`. Hand-written: the description types `how` as an object. */
+export interface PersonGroup extends Omit<Schemas['PersonGroupResponseDto'], 'how'> {
+  how: GroupMembershipPath;
+}
+
+/** What `GET /admin/members/{memberId}/groups` can be asked for. Sorted by group name; `order` defaults to `ASC`. */
+export interface PersonGroupListQuery extends ListQuery {
+  /** Part of the group's name or address. */
+  search?: string;
+  /** Defaults to `direct`. */
+  scope?: GroupMembershipScope;
+}
+
+/** What the viewer may do in a group, worked out by the server from its access settings and the viewer's role. */
+export type GroupPermissions = Schemas['GroupPermissionsResponseDto'];
+
+/** A group as people outside the Admin console see it. */
+export type GroupSummary = Schemas['UserGroupRefResponseDto'];
+
+/** `GET /groups/mine`: one of my groups, with my role, how I am in it, and what I can do. Hand-written: the description types `how` as an object. */
+export interface MyGroup extends Omit<Schemas['MyGroupResponseDto'], 'how'> {
+  how: GroupMembershipPath;
+}
+
+/** `GET /groups`: a group I can find (mine, or one open to joining or asking), with what I can do. */
+export type FindableGroup = Schemas['FindableGroupResponseDto'];
+
+/** `GET /groups/{groupId}`: one group I belong to or can find. Hand-written: the description types `how` as an object. */
+export interface GroupDetail extends Omit<Schemas['UserGroupDetailResponseDto'], 'how'> {
+  how: GroupMembershipPath | null;
+}
+
+/** What `GET /groups/mine` can be asked for. Sorted by name; `order` defaults to `ASC`. */
+export type MyGroupListQuery = PersonGroupListQuery;
+
+/** What `GET /groups` can be asked for. */
+export interface FindableGroupListQuery extends ListQuery {
+  /** Part of the name or of the address before the @. */
+  search?: string;
+}
+
+/** A request to join a group, oldest first. `requestId` approves or declines it. Hand-written: the description types the nullable strings as objects. */
+export interface GroupJoinRequest {
+  requestId: string;
+  memberId: string | null;
+  name: string | null;
+  email: string | null;
+  message: string | null;
+  requestedAt: string | null;
+}
+
+/** What joining, or an approved request, makes the person. */
+export interface GroupJoined {
+  role: GroupRole;
+}
+
+/** `POST …/join-requests`: accepted, whether or not the person had asked already. */
+export interface GroupJoinRequested {
+  requested: true;
 }
 
 /** `GET /admin/groups/email-availability`: the address before the @, and a verified domain of the workspace. */
 export type GroupEmailQuery = NonNullable<paths['/api/v1/admin/groups/email-availability']['get']['parameters']['query']>;
 
+/**
+ * One target audience. `memberCount` counts people plus groups (a group counts as one), and for the default audience its
+ * active and invited internal members; `usedIn` is the apps whose sharing settings offer it.
+ */
 export type TargetAudience = Schemas['TargetAudienceResponseDto'];
+
+/** An app whose sharing settings can offer a target audience ("Used in"). */
+export type TargetAudienceApp = TargetAudience['usedIn'][number];
 
 /** What `GET /admin/target-audiences` can be asked for. */
 export interface TargetAudienceListQuery extends ListQuery {

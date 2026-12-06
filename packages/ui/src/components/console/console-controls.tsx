@@ -263,10 +263,16 @@ export interface ConsoleMenuProps {
   wide?: boolean;
   /** On a phone the list rises from the bottom over a scrim. */
   sheet?: boolean;
+  /** The chosen item, for a menu that picks one value: it is checked, and the button's `label` shows it. */
+  selectedId?: string;
+  /** The button's accessible name when its text is a value, not an action: "Role of Kofi Mensah in this group: Manager". */
+  accessibleName?: string;
+  /** The choice is being saved: the button keeps focus but doesn't open, and says it is busy. */
+  isPending?: boolean;
 }
 
 /** A button that opens a short list of choices. */
-export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDisabled, heading, wide, sheet }: ConsoleMenuProps) {
+export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDisabled, heading, wide, sheet, selectedId, accessibleName, isPending }: ConsoleMenuProps) {
   const [open, setOpen] = useState(false);
   return (
     <MenuTrigger isOpen={open} onOpenChange={setOpen}>
@@ -275,7 +281,7 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
           <FlowIcon name={icon ?? 'more'} />
         </Button>
       ) : (
-        <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled}>
+        <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled} isPending={isPending} aria-label={accessibleName}>
           {icon ? <FlowIcon name={icon} /> : null}
           {label}
           {look === 'bulk' ? null : (
@@ -292,9 +298,22 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
             {heading}
           </div>
         ) : null}
-        <Menu className="ws-console-menu__list" aria-label={heading} onAction={(key) => onAction(String(key))} disabledKeys={items.filter((item) => item.isDisabled).map((item) => item.id)}>
+        <Menu
+          className="ws-console-menu__list"
+          aria-label={heading}
+          onAction={(key) => onAction(String(key))}
+          disabledKeys={items.filter((item) => item.isDisabled).map((item) => item.id)}
+          selectionMode={selectedId === undefined ? undefined : 'single'}
+          selectedKeys={selectedId === undefined ? undefined : [selectedId]}
+          disallowEmptySelection
+        >
           {items.map((item) => (
             <MenuItem key={item.id} id={item.id} className="ws-console-menu__item" textValue={item.label} data-depth={item.depth || undefined} style={item.depth ? ({ '--depth': item.depth } as CSSProperties) : undefined}>
+              {selectedId === undefined ? null : (
+                <span className="ws-console-menu__check" aria-hidden="true">
+                  {item.id === selectedId ? <FlowIcon name="check" /> : null}
+                </span>
+              )}
               {item.icon ? (
                 <span className="ws-console-menu__icon" aria-hidden="true">
                   <FlowIcon name={item.icon} />

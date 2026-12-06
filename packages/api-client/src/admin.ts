@@ -1,6 +1,6 @@
 import { queryOf } from './client';
 import type { ApiClient } from './client';
-import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup } from './types';
+import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup, CreateGroupBody, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembershipCheck, GroupMembershipScope, GroupMembersRemoved, PersonGroup, PersonGroupListQuery, TargetAudienceApp, UpdateGroupMemberBody } from './types';
 
 /**
  * The organisation administrator's methods (`/api/v1/admin/*`), apart from the base client so that only the Admin app
@@ -47,7 +47,7 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         resendInvite: (memberId: string) => request<unknown>('POST', '/api/v1/admin/members/{memberId}/resend-invite', { auth: true, params: { memberId } }),
         /** Withdraws a pending invitation. Needs the acting administrator's second step. */
         cancelInvite: (memberId: string) => request<unknown>('DELETE', '/api/v1/admin/members/{memberId}/invite', { auth: true, params: { memberId } }),
-        /** Moves one person into a unit. */
+        /** Moves one person into a unit. Guests stay in Guests and nobody else moves there (`MEMBER_GUEST_UNIT_LOCKED`); a bulk move refuses them one by one under `failed`. */
         changeUnit: (memberId: string, ouId: string) => request<MembershipRecord>('PATCH', '/api/v1/admin/members/{memberId}/ou', { auth: true, params: { memberId }, body: { ouId } satisfies Schemas['ChangeMemberOuDto'] }),
         /** Up to 100 people at once in each bulk action. The owner, yourself and the last administrator are refused one by one under `failed`; the rest go through. */
         bulkMove: (memberIds: readonly string[], ouId: string) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-move', { auth: true, body: { memberIds: [...memberIds], ouId } satisfies Schemas['BulkMoveMembersDto'] }),
@@ -85,8 +85,14 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
           add: (memberId: string, body: Schemas['AddMemberAliasDto']) => request<MemberAlias>('POST', '/api/v1/admin/members/{memberId}/aliases', { auth: true, params: { memberId }, body }),
           remove: (memberId: string, aliasId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}/aliases/{aliasId}', { auth: true, params: { memberId, aliasId } }),
         },
+        /** Inspect groups, from the person's side: the groups they are in, directly or (`scope: 'all'`) through nested groups, with their role. */
+        groups: <Query extends PersonGroupListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query, signal?: AbortSignal) =>
+          requestList<PersonGroup, Query>('/api/v1/admin/members/{memberId}/groups', query, { auth: true, params: { memberId }, signal }),
       },
-      /** The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. The root and Guests cannot be edited, moved or deleted. */
+      /**
+       * The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. The root and Guests cannot be edited, moved or deleted.
+       * Guests cannot hold units (`OU_GUEST_NO_CHILDREN`), and a unit with people or units in it cannot be deleted (`OU_NOT_EMPTY`, see `isUnitNotEmpty`).
+       */
       units: {
         list: (signal?: AbortSignal) => request<WorkspaceUnit[]>('GET', '/api/v1/admin/organizational-units', { auth: true, signal }),
         /** Without `parentId`, the unit goes directly under the organisation. */
@@ -95,7 +101,7 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         update: (ouId: string, body: Schemas['UpdateOuDto']) => request<WorkspaceUnit>('PATCH', '/api/v1/admin/organizational-units/{ouId}', { auth: true, params: { ouId }, body }),
         /** Moves the unit, with everything inside it, under another unit of the workspace that is not inside it. */
         move: (ouId: string, parentId: string) => request<WorkspaceUnit>('PATCH', '/api/v1/admin/organizational-units/{ouId}/move', { auth: true, params: { ouId }, body: { parentId } satisfies Schemas['MoveOuDto'] }),
-        /** Its people move to the parent; refused while it has units inside it. */
+        /** Only an empty unit: one with people or units inside it is refused with `OU_NOT_EMPTY`, whose details name them. */
         remove: (ouId: string) => request<null>('DELETE', '/api/v1/admin/organizational-units/{ouId}', { auth: true, params: { ouId } }),
       },
       /** The signed-in workspace's groups, each with its own address. */
@@ -106,13 +112,30 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         emailAvailability: (query: GroupEmailQuery, signal?: AbortSignal) =>
           request<Schemas['EmailAvailabilityResponseDto']>('GET', '/api/v1/admin/groups/email-availability', { auth: true, query: queryOf(query), signal }),
         /** The address's domain must be one of the workspace's verified domains. */
-        create: (body: Schemas['CreateGroupDto']) => request<WorkspaceGroup>('POST', '/api/v1/admin/groups', { auth: true, body }),
+        create: (body: CreateGroupBody) => request<WorkspaceGroup>('POST', '/api/v1/admin/groups', { auth: true, body }),
         get: (groupId: string) => request<WorkspaceGroup>('GET', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId } }),
         /** Name, description or labels; `labels` replaces the list, and Security stays once added. */
         update: (groupId: string, body: Schemas['UpdateGroupDto']) => request<WorkspaceGroup>('PATCH', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId }, body }),
         /** Replaces who may do what; the server works out `accessType` from the matrix. */
         updateAccessSettings: (groupId: string, body: UpdateGroupAccessBody) => request<WorkspaceGroup>('PATCH', '/api/v1/admin/groups/{groupId}/access-settings', { auth: true, params: { groupId }, body }),
         remove: (groupId: string) => request<null>('DELETE', '/api/v1/admin/groups/{groupId}', { auth: true, params: { groupId } }),
+        /** People, nested groups and outside addresses, named by their `subject`. Adding, changing and removing need the acting administrator's second step; at most 200 at a time. */
+        members: {
+          /** Sorted by name, with the filter chips' counts in `meta.counts`. `scope: 'all'` adds everyone in nested groups, each with `via`. */
+          list: <Query extends GroupMemberListQuery = Record<never, never>>(groupId: string, query: Query = {} as Query, signal?: AbortSignal) =>
+            requestList<GroupMember, Query>('/api/v1/admin/groups/{groupId}/members', query, { auth: true, params: { groupId }, signal }) as Promise<GroupMemberList<Query>>,
+          /** Adds by address; `dryRun` checks every row and writes nothing (the upload preview). Refused rows come back under `skipped`, not as an error. */
+          add: (groupId: string, members: readonly GroupMemberInput[], { dryRun = false }: { dryRun?: boolean } = {}) =>
+            request<GroupMembersAdded>('POST', '/api/v1/admin/groups/{groupId}/members', { auth: true, params: { groupId }, query: dryRun ? { dryRun: 'true' } : undefined, body: { members: [...members] } satisfies Schemas['AddGroupMembersDto'] }),
+          /** A role is for people only; a guest given owner is saved as manager. */
+          update: (groupId: string, subject: string, body: UpdateGroupMemberBody) =>
+            request<GroupMember>('PATCH', '/api/v1/admin/groups/{groupId}/members/{subject}', { auth: true, params: { groupId, subject }, body }),
+          remove: (groupId: string, subjects: readonly string[]) =>
+            request<GroupMembersRemoved>('POST', '/api/v1/admin/groups/{groupId}/members/bulk-remove', { auth: true, params: { groupId }, body: { subjects: [...subjects] } satisfies Schemas['RemoveGroupMembersDto'] }),
+          /** Inspect groups: whether a person is in the group and how. The server's default scope is `all`. */
+          membership: (groupId: string, memberId: string, scope?: GroupMembershipScope, signal?: AbortSignal) =>
+            request<GroupMembershipCheck>('GET', '/api/v1/admin/groups/{groupId}/members/{memberId}/membership', { auth: true, params: { groupId, memberId }, query: scope ? { scope } : undefined, signal }),
+        },
       },
       /** The signed-in workspace's target audiences: who sharing suggests. The default one holds everyone and its members cannot be listed or changed (`TARGET_AUDIENCE_PROTECTED`). */
       audiences: {
@@ -123,6 +146,10 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         create: (body: Schemas['CreateTargetAudienceDto']) => request<TargetAudience>('POST', '/api/v1/admin/target-audiences', { auth: true, body }),
         get: (audienceId: string) => request<TargetAudience>('GET', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId } }),
         update: (audienceId: string, body: Schemas['UpdateTargetAudienceDto']) => request<TargetAudience>('PATCH', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId }, body }),
+        /** Turns the audience on or off in an app's sharing settings ("Used in"), answering with the audience. Refused for the default audience; needs the acting administrator's second step. */
+        setApp: (audienceId: string, app: TargetAudienceApp, on: boolean) =>
+          request<TargetAudience>('PUT', '/api/v1/admin/target-audiences/{audienceId}/apps/{app}', { auth: true, params: { audienceId, app }, body: { on } satisfies Schemas['SetAudienceAppDto'] }),
+        /** Refused while the audience is used in any app. */
         remove: (audienceId: string) => request<null>('DELETE', '/api/v1/admin/target-audiences/{audienceId}', { auth: true, params: { audienceId } }),
         /** People and groups, named by their addresses; up to 50 at a time. */
         members: {

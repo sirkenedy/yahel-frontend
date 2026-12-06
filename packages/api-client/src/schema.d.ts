@@ -100,7 +100,7 @@ export interface paths {
         /** List groups for the tenant (paginated) */
         get: operations["AdminGroupsController_findAll"];
         put?: never;
-        /** Create a group — creator becomes the implicit owner */
+        /** Create a group, optionally with its first owners and access settings in the same transaction. The creator is not made an owner. */
         post: operations["AdminGroupsController_create"];
         delete?: never;
         options?: never;
@@ -159,6 +159,75 @@ export interface paths {
         head?: never;
         /** Replace the access-settings matrix + join policy + external toggles; server detects the access type */
         patch: operations["AdminGroupsController_updateAccessSettings"];
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List a group's direct members, with counts for the filter chips in meta.counts */
+        get: operations["AdminGroupsController_findAllMembers"];
+        put?: never;
+        /** Add people, groups or outside addresses by email (at most 200). ?dryRun=true checks every row and writes nothing. */
+        post: operations["AdminGroupsController_addMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}/members/bulk-remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove members by subject (at most 200) */
+        post: operations["AdminGroupsController_removeMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}/members/{memberId}/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect groups: is this person in the group, directly or through a nested group? */
+        get: operations["AdminGroupsController_checkMembership"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}/members/{subject}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a member's role or delivery. The subject is URL-encoded (group subjects carry '#'). A guest given owner is saved as manager. */
+        patch: operations["AdminGroupsController_updateMember"];
         trace?: never;
     };
     "/api/v1/admin/members": {
@@ -381,6 +450,23 @@ export interface paths {
         };
         /** List the devices an account this organisation owns has signed in from, most recently seen first. Items: _id, name, os, lastSeenAt, location { city, country } | null, signedIn */
         get: operations["AuthAdminMembersController_findAllDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect groups: the groups a person is in, directly or (scope=all) through nested groups */
+        get: operations["AdminMemberGroupsController_findAllGroupsOfMember"];
         put?: never;
         post?: never;
         delete?: never;
@@ -674,7 +760,7 @@ export interface paths {
         get: operations["AdminOrganizationalUnitsController_getOu"];
         put?: never;
         post?: never;
-        /** Delete an OU — members moved to parent, blocked if child OUs exist or if root/guest */
+        /** Delete an empty OU — refused with OU_NOT_EMPTY while it has people or sub-units, and for the root and Guests */
         delete: operations["AdminOrganizationalUnitsController_deleteOu"];
         options?: never;
         head?: never;
@@ -745,12 +831,29 @@ export interface paths {
         get: operations["AdminTargetAudiencesController_findOne"];
         put?: never;
         post?: never;
-        /** Delete a target audience */
+        /** Delete a target audience and its member tuples. Refused with TARGET_AUDIENCE_IN_USE while usedIn is not empty. */
         delete: operations["AdminTargetAudiencesController_remove"];
         options?: never;
         head?: never;
         /** Update target audience name or description */
         patch: operations["AdminTargetAudiencesController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/target-audiences/{audienceId}/apps/{app}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turn the audience on or off in an app's sharing settings ("Used in"). Refused for the default audience. */
+        put: operations["AdminTargetAudiencesController_setApp"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/target-audiences/{audienceId}/members": {
@@ -1505,6 +1608,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Groups I can find: mine, and groups open to joining or asking (not for guests) */
+        get: operations["GroupsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My groups, directly or (scope=all) through nested groups, with what I can do in each */
+        get: operations["GroupsController_findMine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One group I belong to or can find; otherwise 404 */
+        get: operations["GroupsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join a group anyone in the organisation can join (can.join) */
+        post: operations["GroupsController_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/join-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open join requests, for owners and managers */
+        get: operations["GroupsController_findJoinRequests"];
+        put?: never;
+        /** Ask to join (can.askToJoin); owners and managers are notified */
+        post: operations["GroupsController_requestToJoin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/join-requests/{requestId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a join request (owners and managers); the person becomes a member */
+        post: operations["GroupsController_approveJoinRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/join-requests/{requestId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a join request (owners and managers) */
+        post: operations["GroupsController_declineJoinRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leave a group I'm directly in; the last owner can't leave (GROUP_LAST_OWNER) */
+        post: operations["GroupsController_leave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change my own delivery setting (direct members) */
+        patch: operations["GroupsController_updateMyMembership"];
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The group's members, when can.viewMembers */
+        get: operations["GroupsController_findAllMembers"];
+        put?: never;
+        /** Add members, when can.manageMembers. Outside addresses only when can.inviteExternal; only an owner can make owners. */
+        post: operations["GroupsController_addMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/members/bulk-remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove members, when can.manageMembers; managers can't remove owners */
+        post: operations["GroupsController_removeMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -2100,6 +2392,16 @@ export interface components {
              */
             method: "TXT" | "CNAME";
         };
+        AddGroupMembersDto: {
+            members: components["schemas"]["GroupMemberInputDto"][];
+        };
+        AddGroupMembersResponseDto: {
+            /** @description Added, or ready to add on a dry run */
+            added: components["schemas"]["AddedGroupMemberResponseDto"][];
+            alreadyMember: string[];
+            dryRun: boolean;
+            skipped: components["schemas"]["SkippedGroupMemberResponseDto"][];
+        };
         AddMemberAliasDto: {
             /**
              * @description A verified domain of this organisation
@@ -2111,6 +2413,17 @@ export interface components {
         };
         AddMembersDto: {
             members: components["schemas"]["MemberEmailDto"][];
+        };
+        AddedGroupMemberResponseDto: {
+            /** @enum {string} */
+            delivery: "each" | "digest" | "none";
+            email: string;
+            isExternal: boolean;
+            /** @enum {string} */
+            kind: "user" | "external" | "group";
+            /** @enum {string} */
+            role: "owner" | "manager" | "member";
+            subject: string;
         };
         AddressAvailabilityDto: {
             /**
@@ -2158,7 +2471,10 @@ export interface components {
             description?: Record<string, never> | null;
             /** @description True for the dedicated guest OU; edit, move and delete are all blocked when true. */
             isGuest: boolean;
+            /** @description People directly in this unit */
             memberCount: number;
+            /** @description People in this unit and every unit below it. Present on list items. */
+            memberCountTotal?: number;
             name: string;
             /** @description Null for the root OU */
             parentId: Record<string, never> | null;
@@ -2366,6 +2682,11 @@ export interface components {
             timezones: Record<string, never>[];
         };
         CreateGroupDto: {
+            /** @description The access matrix from the wizard. Defaults to the Public preset. */
+            accessSettings?: Record<string, never>;
+            allowExternalMembers?: boolean;
+            /** @description Ignored unless allowExternalMembers is true. */
+            allowUserInviteExternal?: boolean;
             /** @example lead the company innovation */
             description?: string;
             /**
@@ -2375,6 +2696,8 @@ export interface components {
             emailDomain: string;
             /** @example engineering */
             emailLocalPart: string;
+            /** @enum {string} */
+            joinPolicy?: "anyone_can_ask" | "anyone_can_join" | "invited_only";
             /**
              * @example [
              *       "mailing",
@@ -2384,6 +2707,8 @@ export interface components {
             labels?: ("mailing" | "security")[];
             /** @example Engineering */
             name: string;
+            /** @description Membership ids of the first owners, written in the same transaction as the group. A guest is saved as manager. The creator is not added automatically. */
+            owners?: string[];
         };
         CreateMembersDto: {
             /** @description The unit to put everyone in. Defaults to the root unit. */
@@ -2525,9 +2850,84 @@ export interface components {
             /** @enum {string} */
             sendTo: "personal_email" | "me";
         };
+        FindableGroupResponseDto: {
+            can: components["schemas"]["GroupPermissionsResponseDto"];
+            group: components["schemas"]["UserGroupRefResponseDto"];
+            isMember: boolean;
+            /** @enum {string|null} */
+            role?: "owner" | "manager" | "member" | null;
+        };
         ForgotPasswordDto: {
             /** @example jane@acme.com */
             email: string;
+        };
+        GroupJoinRequestDto: {
+            /** @description Shown to the owners and managers */
+            message?: string;
+        };
+        GroupJoinRequestResponseDto: {
+            email: Record<string, never> | null;
+            memberId: Record<string, never> | null;
+            message: Record<string, never> | null;
+            name: Record<string, never> | null;
+            /** @description The person who asked (their account id); use it to approve or decline */
+            requestId: string;
+            requestedAt: Record<string, never> | null;
+        };
+        GroupMemberInputDto: {
+            /**
+             * @description Defaults to each
+             * @enum {string}
+             */
+            delivery?: "each" | "digest" | "none";
+            /** @example ada@northwind.example */
+            email: string;
+            /**
+             * @description Defaults to member. A guest given owner is saved as manager; outside addresses and groups are always member.
+             * @enum {string}
+             */
+            role?: "owner" | "manager" | "member";
+        };
+        GroupMemberResponseDto: {
+            /** @enum {string} */
+            delivery: "each" | "digest" | "none";
+            email: Record<string, never> | null;
+            /** @description A guest or an outside address */
+            isExternal: boolean;
+            /** @description A person who has left the organisation (CLAUDE.md §16) */
+            isFormerMember: boolean;
+            /** @enum {string} */
+            kind: "user" | "external" | "group";
+            /** @description The membership id, for people in this organisation */
+            memberId: Record<string, never> | null;
+            name: Record<string, never> | null;
+            /** @enum {string} */
+            role: "owner" | "manager" | "member";
+            /**
+             * @description Use it to change or remove the member
+             * @example user:665f1c2e9b1d4a0012ab34cd
+             */
+            subject: string;
+            /** @description scope=all only: the nested group the person came through, null when direct */
+            via?: components["schemas"]["GroupViaResponseDto"] | null;
+        };
+        GroupMembershipResponseDto: {
+            /** @description 'direct', { via }, or null when not a member */
+            how: Record<string, never> | null;
+            isMember: boolean;
+            /** @enum {string|null} */
+            role: "owner" | "manager" | "member" | null;
+        };
+        GroupPermissionsResponseDto: {
+            askToJoin: boolean;
+            contactOwners: boolean;
+            inviteExternal: boolean;
+            join: boolean;
+            leave: boolean;
+            manageMembers: boolean;
+            post: boolean;
+            viewConversations: boolean;
+            viewMembers: boolean;
         };
         GroupResponseDto: {
             _id: string;
@@ -2542,11 +2942,19 @@ export interface components {
             email: string;
             emailDomain: string;
             emailLocalPart: string;
+            /** @description Guests plus outside addresses */
+            externalCount: number;
             /** @enum {string} */
             joinPolicy: "anyone_can_ask" | "anyone_can_join" | "invited_only";
             labels: ("mailing" | "security")[];
+            /** @description People, outside addresses and nested groups; a nested group counts as one */
+            memberCount: number;
             name: string;
             tenantId: string;
+        };
+        GroupViaResponseDto: {
+            _id: string;
+            name: Record<string, never> | null;
         };
         IdentifyDto: {
             /** @example jane@acme.com */
@@ -2817,6 +3225,14 @@ export interface components {
             /** @description The new parent OU id. Must exist in the same tenant and must not be a descendant of the OU being moved. */
             parentId: string;
         };
+        MyGroupResponseDto: {
+            can: components["schemas"]["GroupPermissionsResponseDto"];
+            group: components["schemas"]["UserGroupRefResponseDto"];
+            /** @description 'direct' or { via: { _id, name } } */
+            how: Record<string, never>;
+            /** @enum {string} */
+            role: "owner" | "manager" | "member";
+        };
         NameAvailabilityResponseDto: {
             available: boolean;
             /** @enum {string} */
@@ -2836,7 +3252,10 @@ export interface components {
             _id: string;
             /** @description True for the dedicated guest OU; edit, move and delete are all blocked when true. */
             isGuest: boolean;
+            /** @description People directly in this unit */
             memberCount: number;
+            /** @description People in this unit and every unit below it. Present on list items. */
+            memberCountTotal?: number;
             name: string;
             /** @description Null for the root OU */
             parentId: Record<string, never> | null;
@@ -2944,6 +3363,21 @@ export interface components {
             /** @description The meta.passwordChangeToken returned with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED */
             passwordChangeToken: string;
         };
+        PersonGroupRefResponseDto: {
+            _id: string;
+            email: string;
+            name: string;
+        };
+        PersonGroupResponseDto: {
+            group: components["schemas"]["PersonGroupRefResponseDto"];
+            /** @description 'direct', or { via: { _id, name } } for a membership through a nested group */
+            how: Record<string, never>;
+            /**
+             * @description Indirect memberships are always member
+             * @enum {string}
+             */
+            role: "owner" | "manager" | "member";
+        };
         PersonToCreateDto: {
             /** @example northwind.example */
             domain: string;
@@ -3040,7 +3474,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — any supported type; no tenant scope enforced */
             recipientQuery: Record<string, never>;
             /** @description Tag the broadcast with a tenantId for audit + ownership scoping (optional) */
@@ -3247,6 +3681,20 @@ export interface components {
              */
             trustedContactEmail?: string;
         };
+        RemoveGroupMembersDto: {
+            /**
+             * @description Member subjects as the members list returns them
+             * @example [
+             *       "user:665f1c2e9b1d4a0012ab34cd",
+             *       "external:sam@outside.example"
+             *     ]
+             */
+            subjects: string[];
+        };
+        RemoveGroupMembersResponseDto: {
+            notMember: string[];
+            removed: string[];
+        };
         RemoveMembersDto: {
             members: components["schemas"]["MemberEmailDto"][];
         };
@@ -3280,7 +3728,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — { type: "tenantMembers" | "userIds" | ... }. Scope is enforced to the caller tenant. */
             recipientQuery: Record<string, never>;
         };
@@ -3296,12 +3744,21 @@ export interface components {
              */
             phone: string;
         };
+        SetAudienceAppDto: {
+            /** @description True to offer the audience in the app, false to stop. */
+            on: boolean;
+        };
         SetPasswordDto: {
             /**
              * @description Min 8 chars, must include uppercase, lowercase, number, and special character
              * @example Secure@123
              */
             newPassword: string;
+        };
+        SkippedGroupMemberResponseDto: {
+            email: string;
+            /** @enum {string} */
+            reason: "NOT_FOUND" | "EXTERNAL_NOT_ALLOWED" | "SECURITY_GROUP_INTERNAL_ONLY" | "SECURITY_GROUP_NESTING" | "INVALID_ADDRESS";
         };
         StartTenantTrialDto: {
             /**
@@ -3352,10 +3809,14 @@ export interface components {
             createdBy: string;
             description?: string;
             isDefault: boolean;
+            /** @description People plus groups, each group counting as one. For the default audience, the active and invited internal members. */
+            memberCount: number;
             name: string;
             tenantId: string;
             /** Format: date-time */
             updatedAt: string;
+            /** @description Apps whose sharing settings offer this audience */
+            usedIn: ("drive" | "chat")[];
         };
         TenantBillingResponseDto: {
             id: string;
@@ -3419,6 +3880,15 @@ export interface components {
             /** @example Platform Engineering */
             name?: string;
         };
+        UpdateGroupMemberDto: {
+            /** @enum {string} */
+            delivery?: "each" | "digest" | "none";
+            /**
+             * @description People only. A guest given owner is saved as manager.
+             * @enum {string}
+             */
+            role?: "owner" | "manager" | "member";
+        };
         UpdateMemberDto: {
             /**
              * @description Accounts this organisation owns only
@@ -3454,6 +3924,10 @@ export interface components {
         };
         UpdateMemberSecurityDto: {
             requirePasswordChange: boolean;
+        };
+        UpdateMyGroupMembershipDto: {
+            /** @enum {string} */
+            delivery: "each" | "digest" | "none";
         };
         UpdateOuDto: {
             /** @example The platform engineering team */
@@ -3582,6 +4056,23 @@ export interface components {
         UpdateTrustedContactDto: {
             /** @example parent.jane@gmail.com */
             trustedContactEmail: string;
+        };
+        UserGroupDetailResponseDto: {
+            can: components["schemas"]["GroupPermissionsResponseDto"];
+            group: components["schemas"]["UserGroupRefResponseDto"];
+            /** @description 'direct', { via }, or null when not a member */
+            how: Record<string, never> | null;
+            isMember: boolean;
+            memberCount: number;
+            /** @enum {string|null} */
+            role?: "owner" | "manager" | "member" | null;
+        };
+        UserGroupRefResponseDto: {
+            _id: string;
+            description?: string;
+            email: string;
+            labels: string[];
+            name: string;
         };
         VerifyEmailDto: {
             /**
@@ -3750,6 +4241,8 @@ export interface operations {
                 /** @description Comma-separated */
                 labels?: ("mailing" | "security")[];
                 accessType?: "public" | "team" | "announcement_only" | "restricted" | "custom";
+                /** @description 'true' for groups with guests or outside addresses */
+                hasExternal?: string;
                 /** @description Defaults to page */
                 paginationMode?: "page" | "cursor";
                 /** @description Opaque cursor from a previous cursor-mode response */
@@ -3902,6 +4395,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupResponseDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_findAllMembers: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description By name; defaults to ASC */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on name or email */
+                search?: string;
+                role?: "owner" | "manager" | "member";
+                kind?: "user" | "external" | "group";
+                /** @description 'true' or 'false' */
+                isExternal?: string;
+                /** @description 'all' adds everyone in nested groups, each with `via` (Inspect groups). Defaults to direct */
+                scope?: "direct" | "all";
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMemberResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminGroupsController_addMembers: {
+        parameters: {
+            query?: {
+                /** @description 'true' checks every row and writes nothing (the CSV upload preview) */
+                dryRun?: string;
+            };
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddGroupMembersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddGroupMembersResponseDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_removeMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveGroupMembersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveGroupMembersResponseDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_checkMembership: {
+        parameters: {
+            query?: {
+                /** @description Defaults to all */
+                scope?: "direct" | "all";
+            };
+            header?: never;
+            path: {
+                groupId: string;
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMembershipResponseDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_updateMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+                subject: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGroupMemberDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMemberResponseDto"];
                 };
             };
         };
@@ -4303,6 +4938,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminMemberGroupsController_findAllGroupsOfMember: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description By group name; defaults to ASC */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on group name or email */
+                search?: string;
+                /** @description Defaults to direct */
+                scope?: "direct" | "all";
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonGroupResponseDto"][];
+                };
             };
         };
     };
@@ -4914,6 +5582,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateTargetAudienceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetAudienceResponseDto"];
+                };
+            };
+        };
+    };
+    AdminTargetAudiencesController_setApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audienceId: string;
+                app: "drive" | "chat";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAudienceAppDto"];
             };
         };
         responses: {
@@ -5943,6 +6637,331 @@ export interface operations {
             };
         };
     };
+    GroupsController_findAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                order?: "ASC" | "DESC";
+                /** @description Partial match on name or email local-part */
+                search?: string;
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindableGroupResponseDto"][];
+                };
+            };
+        };
+    };
+    GroupsController_findMine: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description By name; defaults to ASC */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on group name or email */
+                search?: string;
+                /** @description Defaults to direct */
+                scope?: "direct" | "all";
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyGroupResponseDto"][];
+                };
+            };
+        };
+    };
+    GroupsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserGroupDetailResponseDto"];
+                };
+            };
+        };
+    };
+    GroupsController_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_findJoinRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                order?: "ASC" | "DESC";
+                /** @description Partial match on group name or email local-part */
+                search?: string;
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupJoinRequestResponseDto"][];
+                };
+            };
+        };
+    };
+    GroupsController_requestToJoin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupJoinRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_approveJoinRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_declineJoinRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_updateMyMembership: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMyGroupMembershipDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_findAllMembers: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description By name; defaults to ASC */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on name or email */
+                search?: string;
+                role?: "owner" | "manager" | "member";
+                kind?: "user" | "external" | "group";
+                /** @description 'true' or 'false': guests and outside addresses */
+                isExternal?: string;
+                /** @description 'all' lists every person, including those in nested groups, each with `via`. Defaults to direct */
+                scope?: "direct" | "all";
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMemberResponseDto"][];
+                };
+            };
+        };
+    };
+    GroupsController_addMembers: {
+        parameters: {
+            query?: {
+                /** @description 'true' checks every row and writes nothing (the CSV upload preview) */
+                dryRun?: string;
+            };
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddGroupMembersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddGroupMembersResponseDto"];
+                };
+            };
+        };
+    };
+    GroupsController_removeMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveGroupMembersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveGroupMembersResponseDto"];
+                };
+            };
+        };
+    };
     MeController_getMe: {
         parameters: {
             query?: never;
@@ -6610,7 +7629,7 @@ export interface operations {
                 /** @description Filter by recipient user ID */
                 userId?: string;
                 /** @description Filter by notification event */
-                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
                 /** @description Filter by delivery channel */
                 channel?: "in_app" | "email" | "sms" | "push";
                 /** @description Filter by delivery status */

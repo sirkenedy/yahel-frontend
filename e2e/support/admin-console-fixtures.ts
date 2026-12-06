@@ -247,10 +247,114 @@ export const dashboardOf = (members: readonly WorkspaceMemberDetails[], domainLi
 
 // Each module's fixtures, in its own section, so parallel changes don't touch the same lines.
 // --- groups ---
+type GridAudience = 'owners' | 'managers' | 'members' | 'entireOrg' | 'external';
+type GroupMatrix = Record<'contactOwners' | 'viewConversations' | 'post' | 'viewMembers' | 'manageMembers', Record<GridAudience, boolean>>;
+const tick = (...given: GridAudience[]) => Object.fromEntries((['owners', 'managers', 'members', 'entireOrg', 'external'] as const).map((one) => [one, one === 'owners' || given.includes(one)])) as Record<GridAudience, boolean>;
+const preset = (view: GridAudience[], post: GridAudience[], list: GridAudience[]): GroupMatrix => ({ contactOwners: tick('managers', 'members', 'entireOrg', 'external'), viewConversations: tick(...view), post: tick(...post), viewMembers: tick(...list), manageMembers: tick('managers') });
+
+/** The backend's access presets (`access-type-presets.util.ts`), for the mock to work a group's type out as the server does. */
+export const groupPresets = {
+  public: { accessSettings: preset(['managers', 'members', 'entireOrg'], ['managers', 'members', 'entireOrg'], ['managers', 'members', 'entireOrg']), joinPolicy: 'anyone_can_join' },
+  team: { accessSettings: preset(['managers', 'members'], ['managers', 'members'], ['managers', 'members']), joinPolicy: 'anyone_can_join' },
+  announcement_only: { accessSettings: preset(['managers', 'members', 'entireOrg'], ['managers'], ['managers']), joinPolicy: 'anyone_can_join' },
+  restricted: { accessSettings: preset(['managers', 'members'], ['managers', 'members'], ['managers', 'members']), joinPolicy: 'anyone_can_ask' },
+} as const;
+
+/** One member of a group in the mock: its authorisation subject, role and email delivery. */
+export interface GroupSeat {
+  subject: string;
+  role: 'owner' | 'manager' | 'member';
+  delivery: 'each' | 'digest' | 'none';
+}
+
+/** The prototype's five groups (`groupSeed`), with the access, labels and outside settings the boards draw. */
+export const boardGroups: Group[] = groups.map((one) => {
+  const shape = (
+    {
+      everyone: { type: 'announcement_only', description: 'Everyone at Northwind Studio. New people join automatically.' },
+      lagos: { type: 'team', description: 'Everyone who works from the Lagos office.' },
+      design: { type: 'restricted', description: 'Product and brand design.' },
+      support: { type: 'public', description: 'Customer questions. Replies go out from support@.', allowExternalMembers: true },
+      finance: { type: 'restricted', description: 'Budgets, invoices and payroll.' },
+    } as const
+  )[one.emailLocalPart as 'everyone' | 'lagos' | 'design' | 'support' | 'finance'];
+  const { accessSettings, joinPolicy } = groupPresets[shape.type];
+  return { ...one, description: shape.description, accessType: shape.type, accessSettings: structuredClone(accessSettings) as unknown as Group['accessSettings'], joinPolicy, allowExternalMembers: 'allowExternalMembers' in shape, labels: one.emailLocalPart === 'finance' ? ['mailing', 'security'] : ['mailing'], memberCount: 0, externalCount: 0 };
+});
+
+const user = (member: WorkspaceMemberDetails, role: GroupSeat['role'] = 'member', delivery: GroupSeat['delivery'] = 'each'): GroupSeat => ({ subject: `user:${member.globalIdentityId}`, role, delivery });
+
+/** Who is in each group, by group id, as the boards draw them. Lagos office holds Design, so Design's people are in it too. */
+export const boardSeats: Record<string, GroupSeat[]> = {
+  [groups[0]!._id]: [user(people.amara, 'owner'), user(people.kofi), user(people.tunde), user(people.priya), user(people.ngozi)],
+  [groups[1]!._id]: [user(people.kofi, 'owner'), user(people.tunde), { subject: `group:${groups[2]!._id}#member`, role: 'member', delivery: 'each' }],
+  [groups[2]!._id]: [user(people.amara, 'owner'), user(people.priya)],
+  [groups[3]!._id]: [user(people.amara, 'owner', 'digest'), user(people.kofi, 'manager'), user(people.chidi), { subject: 'external:help@paystack.example', role: 'member', delivery: 'each' }],
+  [groups[4]!._id]: [user(people.amara, 'owner')],
+};
 // --- end groups ---
 // --- target-audiences ---
+type Audience = Schemas['TargetAudienceResponseDto'];
+const audience = (id: string, name: string, description: string, fields: Partial<Audience> = {}): Audience => ({
+  _id: id,
+  tenantId: northwind.tenantId,
+  name,
+  description,
+  isDefault: false,
+  memberCount: 0,
+  usedIn: [],
+  createdBy: amara.globalId,
+  createdAt: daysAgo(2),
+  updatedAt: daysAgo(2),
+  ...fields,
+});
+
+/** The audiences the boards draw: the default one, which Yahel makes, and Team managers, used in Drive and Docs. */
+export const audiences = {
+  everyone: audience('64f000000000000000000a01', northwind.name, 'Default audience with everyone in your organisation. Updated automatically.', { isDefault: true, createdBy: '' }),
+  managers: audience('64f000000000000000000a02', 'Team managers', 'People who lead a team or a project', { usedIn: ['drive'] }),
+} as const;
+
+/** A member of an audience, by kind and id: a person's identity id, or a group's id. */
+export interface AudienceMemberRef {
+  kind: 'user' | 'group';
+  id: string;
+}
+
+/** Who is in each audience: Team managers holds Kofi, Ngozi and the Design group, as the boards draw it. */
+export const audienceMembers: Record<string, AudienceMemberRef[]> = {
+  [audiences.managers._id]: [
+    { kind: 'user', id: people.kofi.globalIdentityId },
+    { kind: 'user', id: people.ngozi.globalIdentityId },
+    { kind: 'group', id: groups[2]!._id },
+  ],
+};
+
+export interface AudienceState {
+  audiences: Audience[];
+  members: Map<string, AudienceMemberRef[]>;
+  made: number;
+}
+const audienceStates = new WeakMap<object, AudienceState>();
+
+/** The mock's audiences for one page, copied the first time they're asked for, so what a test changes stays in that test. */
+export function audienceStateOf(page: object, start: { audiences?: Audience[]; audienceMembers?: Record<string, AudienceMemberRef[]> }) {
+  let state = audienceStates.get(page);
+  if (!state) {
+    state = { audiences: structuredClone(start.audiences ?? Object.values(audiences)), members: new Map(Object.entries(structuredClone(start.audienceMembers ?? audienceMembers))), made: 0 };
+    audienceStates.set(page, state);
+  }
+  return state;
+}
 // --- end target-audiences ---
 // --- units ---
+/** The units as the Organisational units boards describe them (the prototype's `ouSeed`). */
+export const describedUnits: WorkspaceUnit[] = [
+  { ...units.root, description: 'Everyone in your organisation' },
+  { ...units.guests, description: 'People from outside you invite. Yahel manages this unit.' },
+  { ...units.lagos, description: 'Staff based in the Lagos office' },
+  { ...units.design, description: 'Product and brand designers' },
+];
 // --- end units ---
 // --- members unit move ---
 // --- end members unit move ---

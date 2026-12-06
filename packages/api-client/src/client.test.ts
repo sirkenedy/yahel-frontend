@@ -3,7 +3,7 @@ import { createAdminClient } from './admin';
 import type { AdminClient } from './admin';
 import { MAX_RETRY_AFTER, createApiClient } from './client';
 import type { ApiClientOptions } from './client';
-import { ApiError, SUBSCRIPTION_REQUIRED, isSubscriptionRequired } from './errors';
+import { ApiError, OU_NOT_EMPTY, SUBSCRIPTION_REQUIRED, isSubscriptionRequired, isUnitNotEmpty } from './errors';
 import { isPhoneRequired } from './types';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from './types';
 
@@ -601,5 +601,164 @@ describe('isPhoneRequired', () => {
     expect(isPhoneRequired({ phoneRequired: true, challengeToken: 'pc-1' })).toBe(true);
     expect(isPhoneRequired({ mfaRequired: true, challengeToken: 'c-1' })).toBe(false);
     expect(isPhoneRequired({ accessToken: 'a', expiresIn: 3600, slot: 0, handle: 'h' })).toBe(false);
+  });
+});
+
+const counts = { all: 3, owners: 1, managers: 0, members: 2, external: 1, groups: 1 };
+const access = { owners: true, managers: true, members: true, entireOrg: false, external: false };
+
+/** Calls one method with a mocked server and returns what it answered and the request it sent. */
+async function sent<T>(call: (fetchMock: typeof fetch) => Promise<T>, response: unknown, status = 200) {
+  const fetchMock = vi.fn().mockResolvedValue(json(status, response));
+  const answer = await call(fetchMock);
+  const [url, init] = fetchMock.mock.calls[0]!;
+  const address = new URL(url);
+  return { answer, path: address.pathname, query: Object.fromEntries(address.searchParams), method: init.method as string, body: init.body === undefined ? undefined : JSON.parse(init.body), authorization: init.headers.Authorization as string | undefined };
+}
+
+const adminWith = (fetchMock: typeof fetch) => adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+const baseWith = (fetchMock: typeof fetch) => createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+describe('admin client: group members, Inspect groups, audience apps and units', () => {
+  it('groups.members.list sends every filter and the scope, and keeps the chip counts beside the paging', async () => {
+    const items = [{ subject: 'user:g-2', kind: 'user', memberId: 'm-2', name: 'Kofi Asante', email: 'kofi@northwind.example', role: 'owner', isExternal: false, isFormerMember: false, delivery: 'each', via: null }];
+    const meta = { page: 2, limit: 20, total: 21, totalPages: 2, nextPage: null, previousPage: 1, counts };
+    const request = await sent((f) => adminWith(f).tenants.groups.members.list('g-1', { search: 'kofi', role: 'owner', kind: 'user', isExternal: false, scope: 'all', order: 'DESC', page: 2, limit: 20 }), { success: true, data: items, meta: { ...meta, requestId: 'r-1' } });
+
+    expect(request.answer).toEqual({ items, meta });
+    expect(request.answer.meta.counts.external).toBe(1);
+    expect(request).toMatchObject({ method: 'GET', path: '/api/v1/admin/groups/g-1/members', query: { search: 'kofi', role: 'owner', kind: 'user', isExternal: 'false', scope: 'all', order: 'DESC', page: '2', limit: '20' }, authorization: 'Bearer token-1' });
+  });
+
+  it('groups.members.list in cursor mode passes the cursor on and keeps the counts', async () => {
+    const request = await sent((f) => adminWith(f).tenants.groups.members.list('g-1', { paginationMode: 'cursor', cursor: 'c-1' }), { success: true, data: [], meta: { limit: 50, nextCursor: 'c-2', hasMore: true, counts, requestId: 'r-1' } });
+
+    expect(request.answer).toEqual({ items: [], meta: { limit: 50, nextCursor: 'c-2', hasMore: true, counts } });
+    expect(request.query).toEqual({ paginationMode: 'cursor', cursor: 'c-1' });
+  });
+
+  it('groups.members.add posts the addresses and answers with what was added, already there and skipped', async () => {
+    const data = { dryRun: false, added: [{ email: 'sam@outside.example', subject: 'external:sam@outside.example', kind: 'external', role: 'member', isExternal: true, delivery: 'each' }], alreadyMember: ['kofi@northwind.example'], skipped: [{ email: 'nobody@northwind.example', reason: 'NOT_FOUND' }] };
+    const request = await sent((f) => adminWith(f).tenants.groups.members.add('g-1', [{ email: 'sam@outside.example' }, { email: 'kofi@northwind.example', role: 'manager', delivery: 'digest' }]), { success: true, data });
+
+    expect(request.answer).toEqual(data);
+    expect(request).toMatchObject({ method: 'POST', path: '/api/v1/admin/groups/g-1/members', query: {}, body: { members: [{ email: 'sam@outside.example' }, { email: 'kofi@northwind.example', role: 'manager', delivery: 'digest' }] }, authorization: 'Bearer token-1' });
+  });
+
+  it('groups.members.add asks for a dry run in the query when told to', async () => {
+    const request = await sent((f) => adminWith(f).tenants.groups.members.add('g-1', [{ email: 'sam@outside.example' }], { dryRun: true }), { success: true, data: { dryRun: true, added: [], alreadyMember: [], skipped: [] } });
+
+    expect(request).toMatchObject({ method: 'POST', path: '/api/v1/admin/groups/g-1/members', query: { dryRun: 'true' }, body: { members: [{ email: 'sam@outside.example' }] } });
+  });
+
+  it('groups.members.update patches one member, its subject encoded since a group subject carries #', async () => {
+    const data = { subject: 'group:g-2#member', kind: 'group', role: 'member', delivery: 'none' };
+    const request = await sent((f) => adminWith(f).tenants.groups.members.update('g-1', 'group:g-2#member', { delivery: 'none' }), { success: true, data });
+
+    expect(request.answer).toEqual(data);
+    expect(request).toMatchObject({ method: 'PATCH', path: '/api/v1/admin/groups/g-1/members/group%3Ag-2%23member', body: { delivery: 'none' }, authorization: 'Bearer token-1' });
+  });
+
+  it('groups.members.remove posts the subjects to bulk-remove', async () => {
+    const data = { removed: ['user:g-2'], notMember: ['external:sam@outside.example'] };
+    const request = await sent((f) => adminWith(f).tenants.groups.members.remove('g-1', ['user:g-2', 'external:sam@outside.example']), { success: true, data });
+
+    expect(request.answer).toEqual(data);
+    expect(request).toMatchObject({ method: 'POST', path: '/api/v1/admin/groups/g-1/members/bulk-remove', body: { subjects: ['user:g-2', 'external:sam@outside.example'] } });
+  });
+
+  it('groups.members.membership asks whether a person is in the group, with the scope only when given', async () => {
+    const data = { isMember: true, how: { via: { _id: 'g-2', name: 'Design' } }, role: 'member' };
+    const direct = await sent((f) => adminWith(f).tenants.groups.members.membership('g-1', 'm-2', 'direct'), { success: true, data });
+    const any = await sent((f) => adminWith(f).tenants.groups.members.membership('g-1', 'm-2'), { success: true, data });
+
+    expect(direct.answer).toEqual(data);
+    expect(direct).toMatchObject({ method: 'GET', path: '/api/v1/admin/groups/g-1/members/m-2/membership', query: { scope: 'direct' }, authorization: 'Bearer token-1' });
+    expect(any.query).toEqual({});
+  });
+
+  it('members.groups lists the groups a person is in, with the scope and paging', async () => {
+    const items = [{ group: { _id: 'g-1', name: 'Engineering', email: 'engineering@northwind.example' }, how: 'direct', role: 'owner' }];
+    const meta = { page: 1, limit: 20, total: 1, totalPages: 1, nextPage: null, previousPage: null };
+    const request = await sent((f) => adminWith(f).tenants.members.groups('m-2', { search: 'eng', scope: 'all', limit: 20 }), { success: true, data: items, meta });
+
+    expect(request.answer).toEqual({ items, meta });
+    expect(request).toMatchObject({ method: 'GET', path: '/api/v1/admin/members/m-2/groups', query: { search: 'eng', scope: 'all', limit: '20' }, authorization: 'Bearer token-1' });
+  });
+
+  it('groups.list filters by outside members', async () => {
+    const request = await sent((f) => adminWith(f).tenants.groups.list({ hasExternal: true }), { success: true, data: [{ _id: 'g-1', memberCount: 4, externalCount: 1 }], meta: { page: 1, limit: 20, total: 1, totalPages: 1, nextPage: null, previousPage: null } });
+
+    expect(request.query).toEqual({ hasExternal: 'true' });
+  });
+
+  it('groups.create sends the first owners and the access settings with the group', async () => {
+    const body = { name: 'Engineering', emailLocalPart: 'engineering', emailDomain: 'northwind.example', owners: ['m-1', 'm-2'], accessSettings: { contactOwners: access, viewConversations: access, post: access, viewMembers: access, manageMembers: access }, joinPolicy: 'anyone_can_ask' as const, allowExternalMembers: true, allowUserInviteExternal: false };
+    const data = { _id: 'g-1', name: 'Engineering', memberCount: 2, externalCount: 0 };
+    const request = await sent((f) => adminWith(f).tenants.groups.create(body), { success: true, data });
+
+    expect(request.answer).toEqual(data);
+    expect(request).toMatchObject({ method: 'POST', path: '/api/v1/admin/groups', body });
+  });
+
+  it('audiences.setApp turns an app on with PUT and answers with the audience', async () => {
+    const data = { _id: 'ta-1', name: 'Team leads', isDefault: false, memberCount: 3, usedIn: ['drive'] };
+    const request = await sent((f) => adminWith(f).tenants.audiences.setApp('ta-1', 'drive', true), { success: true, data });
+
+    expect(request.answer).toEqual(data);
+    expect(request).toMatchObject({ method: 'PUT', path: '/api/v1/admin/target-audiences/ta-1/apps/drive', body: { on: true }, authorization: 'Bearer token-1' });
+  });
+
+  it('a unit that is not empty is refused with the people and units still in it', async () => {
+    const meta = { requestId: 'r-1', people: 2, subUnits: [{ _id: 'ou-3', name: 'Ikeja' }] };
+    const fetchMock = vi.fn().mockResolvedValue(json(422, { success: false, error: { code: OU_NOT_EMPTY, message: "Can't delete Lagos office yet." }, meta }));
+
+    const error = await adminWith(fetchMock).tenants.units.remove('ou-2').catch((e: unknown) => e);
+
+    expect(isUnitNotEmpty(error)).toBe(true);
+    if (!isUnitNotEmpty(error)) throw error;
+    expect(error.details).toEqual({ people: 2, subUnits: [{ _id: 'ou-3', name: 'Ikeja' }] });
+    expect(isUnitNotEmpty(new ApiError({ status: 422, code: 'OU_GUEST_NO_CHILDREN', message: 'No' }))).toBe(false);
+  });
+});
+
+describe('createApiClient groups', () => {
+  const can = { contactOwners: true, viewConversations: true, post: true, viewMembers: true, manageMembers: false, join: false, askToJoin: false, leave: true, inviteExternal: false };
+  const group = { _id: 'g-1', name: 'Engineering', email: 'engineering@northwind.example', labels: ['mailing'] };
+  const page = { page: 1, limit: 20, total: 1, totalPages: 1, nextPage: null, previousPage: null };
+
+  it.each([
+    ['mine', (api: ReturnType<typeof createApiClient>) => api.groups.mine({ search: 'eng', scope: 'all', limit: 20 }), '/api/v1/groups/mine', { search: 'eng', scope: 'all', limit: '20' }, [{ group, role: 'member', how: { via: { _id: 'g-2', name: 'Design' } }, can }]],
+    ['find', (api: ReturnType<typeof createApiClient>) => api.groups.find({ search: 'eng', page: 2 }), '/api/v1/groups', { search: 'eng', page: '2' }, [{ group, isMember: false, role: null, can }]],
+    ['members.list', (api: ReturnType<typeof createApiClient>) => api.groups.members.list('g-1', { role: 'owner', isExternal: true }), '/api/v1/groups/g-1/members', { role: 'owner', isExternal: 'true' }, [{ subject: 'user:g-2', role: 'owner' }]],
+    ['joinRequests.list', (api: ReturnType<typeof createApiClient>) => api.groups.joinRequests.list('g-1', { limit: 20 }), '/api/v1/groups/g-1/join-requests', { limit: '20' }, [{ requestId: 'gi-3', memberId: 'm-3', name: 'Ada', email: 'ada@northwind.example', message: null, requestedAt: '2026-12-01T10:00:00.000Z' }]],
+  ] as const)('groups.%s lists as the signed-in person, with the query and the paging', async (_, call, path, query, items) => {
+    const request = await sent<unknown>((f) => call(baseWith(f)), { success: true, data: items, meta: { ...page, requestId: 'r-1' } });
+
+    expect(request.answer).toEqual({ items, meta: page });
+    expect(request).toMatchObject({ method: 'GET', path, query, authorization: 'Bearer token-1' });
+  });
+
+  it.each([
+    ['get', (api: ReturnType<typeof createApiClient>) => api.groups.get('g-1'), 'GET', '/api/v1/groups/g-1', {}, undefined, { group, isMember: true, role: 'member', how: 'direct', memberCount: 12, can }],
+    ['members.add', (api: ReturnType<typeof createApiClient>) => api.groups.members.add('g-1', [{ email: 'ada@northwind.example' }], { dryRun: true }), 'POST', '/api/v1/groups/g-1/members', { dryRun: 'true' }, { members: [{ email: 'ada@northwind.example' }] }, { dryRun: true, added: [], alreadyMember: [], skipped: [] }],
+    ['members.remove', (api: ReturnType<typeof createApiClient>) => api.groups.members.remove('g-1', ['user:g-2']), 'POST', '/api/v1/groups/g-1/members/bulk-remove', {}, { subjects: ['user:g-2'] }, { removed: ['user:g-2'], notMember: [] }],
+    ['join', (api: ReturnType<typeof createApiClient>) => api.groups.join('g-1'), 'POST', '/api/v1/groups/g-1/join', {}, undefined, { role: 'member' }],
+    ['requestToJoin', (api: ReturnType<typeof createApiClient>) => api.groups.requestToJoin('g-1', 'I run the design reviews'), 'POST', '/api/v1/groups/g-1/join-requests', {}, { message: 'I run the design reviews' }, { requested: true }],
+    ['joinRequests.approve', (api: ReturnType<typeof createApiClient>) => api.groups.joinRequests.approve('g-1', 'gi-3'), 'POST', '/api/v1/groups/g-1/join-requests/gi-3/approve', {}, undefined, { role: 'member' }],
+    ['joinRequests.decline', (api: ReturnType<typeof createApiClient>) => api.groups.joinRequests.decline('g-1', 'gi-3'), 'POST', '/api/v1/groups/g-1/join-requests/gi-3/decline', {}, undefined, null],
+    ['leave', (api: ReturnType<typeof createApiClient>) => api.groups.leave('g-1'), 'POST', '/api/v1/groups/g-1/leave', {}, undefined, null],
+    ['updateMe', (api: ReturnType<typeof createApiClient>) => api.groups.updateMe('g-1', { delivery: 'digest' }), 'PATCH', '/api/v1/groups/g-1/me', {}, { delivery: 'digest' }, { delivery: 'digest' }],
+  ] as const)('groups.%s sends %s as the signed-in person and answers with what the server says', async (_, call, method, path, query, body, data) => {
+    const request = await sent<unknown>((f) => call(baseWith(f)), { success: true, data });
+
+    expect(request.answer).toEqual(data);
+    expect(request).toMatchObject({ method, path, query, body, authorization: 'Bearer token-1' });
+  });
+
+  it('groups.requestToJoin without a message sends an empty body', async () => {
+    const request = await sent((f) => baseWith(f).groups.requestToJoin('g-1'), { success: true, data: { requested: true } }, 202);
+
+    expect(request.body).toEqual({});
   });
 });

@@ -1,7 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, dashboardOf, deletedPeople, domains, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
-import type { SecurityState } from './admin-console-fixtures';
+import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
+import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import type { MockApi } from './api';
 
@@ -30,10 +30,22 @@ export interface AdminConsoleOptions {
 
   // Each module's options, in its own section, so parallel changes don't touch the same lines.
   // --- groups ---
+  /** The organisation's groups; the prototype's five by default. Their counts follow `groupSeats`. */
+  groups?: Schemas['GroupResponseDto'][];
+  /** Who is in each group, by group id; the boards' members by default. */
+  groupSeats?: Record<string, GroupSeat[]>;
   // --- end groups ---
   // --- target-audiences ---
+  /** The workspace's target audiences. The default one and Team managers, as the boards draw them, by default. */
+  audiences?: Schemas['TargetAudienceResponseDto'][];
+  /** Who is in each audience, by audience id. Team managers' three, as drawn, by default. */
+  audienceMembers?: Record<string, AudienceMemberRef[]>;
+  /** Addresses that belong to both a person and a group, which adding to an audience refuses as ambiguous. */
+  ambiguousAddresses?: string[];
   // --- end target-audiences ---
   // --- units ---
+  /** The units the server refuses to delete as not empty, with what it says is left, by unit id; otherwise it counts what is in them. */
+  unitsNotEmpty?: Record<string, { people: number; subUnits: { _id: string; name: string }[] }>;
   // --- end units ---
   // --- members unit move ---
   // --- end members unit move ---
@@ -154,6 +166,52 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   const domainList = options.domains ?? domains;
   const unitList = (options.units ?? Object.values(units)).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
 
+  // --- groups ---
+  const groupState: Schemas['GroupResponseDto'][] = structuredClone(options.groups ?? boardGroups);
+  const seats = new Map<string, GroupSeat[]>(Object.entries(structuredClone(options.groupSeats ?? boardSeats)));
+  let madeGroups = 50;
+  /** A seat as the members routes answer it, with the person or group it names. */
+  const memberRow = (seat: GroupSeat) => {
+    const [kind, rest] = seat.subject.split(/:(.*)/s) as ['user' | 'external' | 'group', string];
+    if (kind === 'user') {
+      const person = members.find((one) => one.globalIdentityId === rest);
+      return { subject: seat.subject, kind, memberId: person?._id ?? null, name: person?.person?.displayName ?? null, email: person?.person?.email ?? null, role: seat.role, isExternal: person?.type === 'guest', isFormerMember: !person || person.status === 'removed', delivery: seat.delivery };
+    }
+    if (kind === 'group') {
+      const nested = groupState.find((one) => `${one._id}#member` === rest);
+      return { subject: seat.subject, kind, memberId: null, name: nested?.name ?? null, email: nested?.email ?? null, role: seat.role, isExternal: false, isFormerMember: false, delivery: seat.delivery };
+    }
+    return { subject: seat.subject, kind, memberId: null, name: null, email: rest, role: seat.role, isExternal: true, isFormerMember: false, delivery: seat.delivery };
+  };
+  /** Everyone in a group, directly or through the groups inside it, each with the group they came through. */
+  const everyoneIn = (groupId: string, seen: string[] = []): { seat: GroupSeat; via: { _id: string; name: string } | null }[] => {
+    const out: { seat: GroupSeat; via: { _id: string; name: string } | null }[] = [];
+    for (const seat of seats.get(groupId) ?? []) {
+      if (!seat.subject.startsWith('group:')) {
+        out.push({ seat, via: null });
+        continue;
+      }
+      const nestedId = seat.subject.slice(6, -7);
+      const nested = groupState.find((one) => one._id === nestedId);
+      if (!nested || seen.includes(nestedId)) continue;
+      for (const inner of everyoneIn(nestedId, [...seen, groupId])) if (!out.some((one) => one.seat.subject === inner.seat.subject)) out.push({ seat: { ...inner.seat, role: 'member' }, via: inner.via ?? { _id: nested._id, name: nested.name } });
+    }
+    return out;
+  };
+  const counted = (group: Schemas['GroupResponseDto']) => {
+    const rows = (seats.get(group._id) ?? []).map(memberRow);
+    return { ...group, memberCount: rows.length, externalCount: rows.filter((row) => row.isExternal).length };
+  };
+  const groupList = () => groupState.map(counted);
+  /** Who holds an address: a group, a person or alias, or nobody. */
+  const addressHolder = (address: string) => (groupState.some((one) => one.email === address) ? 'group' : inUse(address) ? 'person' : null);
+  const typeOfGroup = (group: Schemas['GroupResponseDto']) => {
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    for (const [type, known] of Object.entries(groupPresets)) if (known.joinPolicy === group.joinPolicy && !group.allowExternalMembers && same(known.accessSettings, group.accessSettings)) return type as Schemas['GroupResponseDto']['accessType'];
+    return 'custom';
+  };
+  // --- end groups ---
+
   // Registered after the accounts mock, so these are asked first; anything else falls through to it.
   await page.route('**/api/v1/admin/**', async (route) => {
     const request = route.request();
@@ -191,14 +249,117 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     }
     if (path === '/v1/admin/domains') return ok(route, domainList);
     if (path === '/v1/admin/organizational-units') return ok(route, unitList);
-    if (path === '/v1/admin/groups') return ok(route, groups, { page: 1, limit: MAX_LIMIT, total: groups.length, totalPages: 1, nextPage: null, previousPage: null });
 
     // Each module's reads, in its own section.
     // --- groups ---
+    if (path === '/v1/admin/groups') {
+      const search = url.searchParams.get('search')?.toLowerCase();
+      const labels = csv(url.searchParams.get('labels'));
+      const external = url.searchParams.get('hasExternal');
+      const found = groupList()
+        .filter((one) => !search || one.name.toLowerCase().includes(search) || one.emailLocalPart.includes(search))
+        .filter((one) => !labels.length || labels.some((label) => (one.labels as string[]).includes(label)))
+        .filter((one) => external === null || (one.externalCount > 0) === flag(external, false));
+      const { items, meta } = pageOf(found, url.searchParams);
+      return ok(route, items, meta);
+    }
+    if (path === '/v1/admin/groups/email-availability') {
+      const address = `${url.searchParams.get('local')}@${url.searchParams.get('domain')}`.toLowerCase();
+      if (!verified(url.searchParams.get('domain') ?? '')) return ok(route, { available: false, reason: 'domain_not_verified' });
+      return ok(route, addressHolder(address) ? { available: false, reason: 'already_taken' } : { available: true });
+    }
+    const groupRead = /^\/v1\/admin\/groups\/([^/]+)(\/members(?:\/([^/]+)\/membership)?)?$/.exec(path);
+    if (groupRead) {
+      const found = groupList().find((one) => one._id === groupRead[1]);
+      if (!found) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      if (!groupRead[2]) return ok(route, found);
+      if (groupRead[3]) {
+        const member = members.find((one) => one._id === groupRead[3]);
+        if (!member) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+        const scope = url.searchParams.get('scope') ?? 'all';
+        const hit = everyoneIn(found._id).find((one) => one.seat.subject === `user:${member.globalIdentityId}` && (scope === 'all' || !one.via));
+        return ok(route, hit ? { isMember: true, how: hit.via ? { via: hit.via } : 'direct', role: hit.via ? 'member' : hit.seat.role } : { isMember: false, how: null, role: null });
+      }
+      const query = url.searchParams;
+      const search = query.get('search')?.toLowerCase();
+      const rows = (query.get('scope') === 'all' ? everyoneIn(found._id) : (seats.get(found._id) ?? []).map((seat) => ({ seat, via: null }))).map(({ seat, via }) => ({ ...memberRow(seat), ...(query.get('scope') === 'all' ? { via } : {}) }));
+      const searched = rows.filter((row) => !search || [row.name, row.email].some((field) => field?.toLowerCase().includes(search))).sort((a, b) => (a.name ?? a.email ?? '').localeCompare(b.name ?? b.email ?? ''));
+      const counts = { all: searched.length, owners: searched.filter((row) => row.role === 'owner').length, managers: searched.filter((row) => row.role === 'manager').length, members: searched.filter((row) => row.role === 'member').length, external: searched.filter((row) => row.isExternal).length, groups: searched.filter((row) => row.kind === 'group').length };
+      const role = query.get('role');
+      const kind = query.get('kind');
+      const external = query.get('isExternal');
+      const filtered = searched.filter((row) => (!role || row.role === role) && (!kind || row.kind === kind) && (external === null || row.isExternal === flag(external, false)));
+      const { items, meta } = pageOf(filtered, query);
+      return ok(route, items, { ...meta, counts });
+    }
+    const personGroups = /^\/v1\/admin\/members\/([^/]+)\/groups$/.exec(path);
+    if (personGroups) {
+      const member = members.find((one) => one._id === personGroups[1]);
+      if (!member) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      const deep = url.searchParams.get('scope') === 'all';
+      const items = groupList().flatMap((one) => {
+        const hit = everyoneIn(one._id).find((row) => row.seat.subject === `user:${member.globalIdentityId}` && (deep || !row.via));
+        return hit ? [{ group: { _id: one._id, name: one.name, email: one.email }, how: hit.via ? { via: hit.via } : 'direct', role: hit.via ? 'member' : hit.seat.role }] : [];
+      });
+      const page = pageOf(items, url.searchParams);
+      return ok(route, page.items, page.meta);
+    }
     // --- end groups ---
     // --- target-audiences ---
+    const audienceRead = /^\/v1\/admin\/target-audiences(?:\/([^/]+))?(\/members)?$/.exec(path);
+    if (audienceRead) {
+      const state = audienceStateOf(page, options);
+      const [, id, listing] = audienceRead;
+      if (id === 'name-availability') {
+        const name = (url.searchParams.get('name') ?? '').trim().toLowerCase();
+        return ok(route, state.audiences.some((one) => one.name.toLowerCase() === name) ? { available: false, reason: 'already_taken' } : { available: true });
+      }
+      const counted = (one: Schemas['TargetAudienceResponseDto']) => ({
+        ...one,
+        memberCount: one.isDefault ? members.filter((member) => member.type === 'internal' && (member.status === 'active' || member.status === 'invited')).length : (state.members.get(one._id) ?? []).length,
+      });
+      if (!id) {
+        const search = url.searchParams.get('search')?.trim().toLowerCase();
+        const { items, meta } = pageOf(state.audiences.filter((one) => !search || one.name.toLowerCase().startsWith(search)).map(counted), url.searchParams);
+        return ok(route, items, meta);
+      }
+      const one = state.audiences.find((known) => known._id === id);
+      if (!one) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      if (!listing) return ok(route, counted(one));
+      if (one.isDefault) return fail(route, 403, 'TARGET_AUDIENCE_PROTECTED');
+      const search = url.searchParams.get('search')?.trim().toLowerCase();
+      const rows = (state.members.get(one._id) ?? []).flatMap((ref) => {
+        if (ref.kind === 'group') {
+          const group = groups.find((known) => known._id === ref.id);
+          return group ? [{ _id: group._id, kind: 'group' as 'user' | 'group', name: group.name, email: group.email, photoUrl: null }] : [];
+        }
+        const member = members.find((known) => known.globalIdentityId === ref.id);
+        return member?.person ? [{ _id: ref.id, kind: 'user' as 'user' | 'group', name: member.person.displayName ?? '', email: member.person.email ?? '', photoUrl: null }] : [];
+      });
+      const { items, meta } = pageOf(rows.filter((row) => !search || row.name.toLowerCase().startsWith(search) || row.email.startsWith(search)), url.searchParams);
+      return ok(route, items, meta);
+    }
     // --- end target-audiences ---
     // --- units ---
+    // A bulk move is answered before the sections, so the people it moved are moved here, before anyone is listed.
+    for (const call of api.calls as (MockApi['calls'][number] & { unitsApplied?: boolean })[]) {
+      if (call.unitsApplied || call.method !== 'POST' || call.path !== '/v1/admin/members/bulk-move') continue;
+      call.unitsApplied = true;
+      const { memberIds, ouId } = call.body as Schemas['BulkMoveMembersDto'];
+      const to = unitList.find((unit) => unit._id === ouId);
+      const refused = new Set((options.bulkRefusals ?? []).map((one) => one.memberId));
+      for (const member of members) {
+        if (!to || to.isGuest || !memberIds.includes(member._id) || refused.has(member._id) || member.type === 'guest') continue;
+        member.ouPath = to.path;
+        member.ou = { _id: to._id, name: to.name, path: to.path };
+      }
+      for (const unit of unitList) unit.memberCount = members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length;
+    }
+    const oneUnit = /^\/v1\/admin\/organizational-units\/([^/]+)$/.exec(path);
+    if (oneUnit) {
+      const unit = unitList.find((known) => known._id === oneUnit[1]);
+      return unit ? ok(route, unit) : fail(route, 404, 'RESOURCE_NOT_FOUND');
+    }
     // --- end units ---
     // --- members unit move ---
     // --- end members unit move ---
@@ -280,10 +441,231 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
 
     // Each module's writes, in its own section.
     // --- groups ---
+    if (method === 'POST' && path === '/v1/admin/groups') {
+      const made = body as Schemas['CreateGroupDto'];
+      const email = `${made.emailLocalPart}@${made.emailDomain}`.toLowerCase();
+      if (!verified(made.emailDomain)) return fail(route, 422, 'VALIDATION_ERROR');
+      const holder = addressHolder(email);
+      if (holder) return fail(route, 409, holder === 'group' ? 'DUPLICATE_RECORD' : 'ADDRESS_UNAVAILABLE');
+      const security = (made.labels ?? []).includes('security');
+      if (security && made.allowExternalMembers) return fail(route, 409, 'GROUP_SECURITY_BLOCKED', { externalCount: 0, allowExternalMembers: true });
+      const settings = (made.accessSettings as unknown as Schemas['GroupResponseDto']['accessSettings']) ?? structuredClone(groupPresets.public.accessSettings);
+      const group: Schemas['GroupResponseDto'] = { _id: `64f0000000000000000007${String(++madeGroups).padStart(2, '0')}`, tenantId: northwind.tenantId, name: made.name, emailLocalPart: made.emailLocalPart.toLowerCase(), emailDomain: made.emailDomain, email, description: made.description, labels: made.labels ?? ['mailing'], accessSettings: settings, joinPolicy: made.joinPolicy ?? 'anyone_can_join', allowExternalMembers: Boolean(made.allowExternalMembers), allowUserInviteExternal: Boolean(made.allowUserInviteExternal), accessType: 'custom', createdBy: amara.globalId, memberCount: 0, externalCount: 0 };
+      group.accessType = typeOfGroup(group);
+      groupState.push(group);
+      seats.set(group._id, (made.owners ?? []).flatMap((id) => {
+        const owner = members.find((one) => one._id === id);
+        return owner ? [{ subject: `user:${owner.globalIdentityId}`, role: owner.type === 'guest' ? ('manager' as const) : ('owner' as const), delivery: 'each' as const }] : [];
+      }));
+      return ok(route, counted(group), {}, 201);
+    }
+    const groupWrite = /^\/v1\/admin\/groups\/([^/]+)(\/access-settings|\/members(?:\/bulk-remove|\/([^/]+))?)?$/.exec(path);
+    if (groupWrite) {
+      const group = groupState.find((one) => one._id === groupWrite[1]);
+      if (!group) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      const part = groupWrite[2] ?? '';
+      const list = seats.get(group._id) ?? [];
+      if (method === 'DELETE' && !part) {
+        groupState.splice(groupState.indexOf(group), 1);
+        seats.delete(group._id);
+        for (const [id, rows] of seats) seats.set(id, rows.filter((seat) => seat.subject !== `group:${group._id}#member`));
+        return route.fulfill({ status: 204 });
+      }
+      if (method === 'PATCH' && !part) {
+        const change = body as Schemas['UpdateGroupDto'];
+        const addsSecurity = change.labels?.includes('security') && !group.labels.includes('security');
+        if (addsSecurity && (counted(group).externalCount > 0 || group.allowExternalMembers)) return fail(route, 409, 'GROUP_SECURITY_BLOCKED', { externalCount: counted(group).externalCount, allowExternalMembers: group.allowExternalMembers });
+        if (change.name !== undefined) group.name = change.name;
+        if (change.description !== undefined) group.description = change.description;
+        if (change.labels) group.labels = [...new Set([...change.labels, ...(group.labels.includes('security') ? (['security'] as const) : [])])];
+        if (addsSecurity) for (const key of Object.keys(group.accessSettings) as (keyof typeof groupPresets.public.accessSettings)[]) if (key !== 'contactOwners') (group.accessSettings as unknown as typeof groupPresets.public.accessSettings)[key].external = false;
+        group.accessType = typeOfGroup(group);
+        return ok(route, counted(group));
+      }
+      if (method === 'PATCH' && part === '/access-settings') {
+        const change = body as Schemas['UpdateAccessSettingsDto'];
+        Object.assign(group, { accessSettings: change.accessSettings, joinPolicy: change.joinPolicy, allowExternalMembers: change.allowExternalMembers, allowUserInviteExternal: Boolean(change.allowExternalMembers && change.allowUserInviteExternal) });
+        group.accessType = typeOfGroup(group);
+        return ok(route, counted(group));
+      }
+      if (method === 'POST' && part === '/members') {
+        const asked = (body as Schemas['AddGroupMembersDto']).members;
+        const dryRun = new URL(route.request().url()).searchParams.get('dryRun') === 'true';
+        const answer = { dryRun, added: [] as object[], alreadyMember: [] as string[], skipped: [] as { email: string; reason: string }[] };
+        const adding: GroupSeat[] = [];
+        for (const one of asked) {
+          const email = one.email.toLowerCase();
+          const person = members.find((member) => member.person?.email === email && member.status !== 'removed');
+          const nested = groupState.find((other) => other.email === email);
+          const subject = person ? `user:${person.globalIdentityId}` : nested ? `group:${nested._id}#member` : `external:${email}`;
+          const outside = person ? person.type === 'guest' : !nested;
+          if (list.some((seat) => seat.subject === subject)) answer.alreadyMember.push(email);
+          else if (!person && !nested && email.endsWith(`@${northwind.domain}`)) answer.skipped.push({ email, reason: 'NOT_FOUND' });
+          else if (outside && group.labels.includes('security')) answer.skipped.push({ email, reason: 'SECURITY_GROUP_INTERNAL_ONLY' });
+          else if (outside && !group.allowExternalMembers) answer.skipped.push({ email, reason: 'EXTERNAL_NOT_ALLOWED' });
+          else {
+            const role = !person ? 'member' : person.type === 'guest' && one.role === 'owner' ? 'manager' : (one.role ?? 'member');
+            adding.push({ subject, role, delivery: 'each' });
+            answer.added.push({ email, subject, kind: person ? 'user' : nested ? 'group' : 'external', role, isExternal: outside, delivery: 'each' });
+          }
+        }
+        if (!dryRun) seats.set(group._id, [...list, ...adding]);
+        return ok(route, answer);
+      }
+      if (method === 'POST' && part === '/members/bulk-remove') {
+        const subjects = (body as Schemas['RemoveGroupMembersDto']).subjects;
+        seats.set(group._id, list.filter((seat) => !subjects.includes(seat.subject)));
+        return ok(route, { removed: subjects.filter((one) => list.some((seat) => seat.subject === one)), notMember: subjects.filter((one) => !list.some((seat) => seat.subject === one)) });
+      }
+      if (method === 'PATCH' && groupWrite[3]) {
+        const seat = list.find((one) => one.subject === decodeURIComponent(groupWrite[3]!));
+        if (!seat) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+        const change = body as Schemas['UpdateGroupMemberDto'];
+        const row = memberRow(seat);
+        if (change.role) seat.role = row.kind === 'user' && row.isExternal && change.role === 'owner' ? 'manager' : change.role;
+        if (change.delivery) seat.delivery = change.delivery;
+        return ok(route, memberRow(seat));
+      }
+      return fail(route, 404, 'NOT_FOUND');
+    }
     // --- end groups ---
     // --- target-audiences ---
+    const audienceWrite = /^\/v1\/admin\/target-audiences(?:\/([^/]+))?(\/.*)?$/.exec(path);
+    if (audienceWrite) {
+      const state = audienceStateOf(page, options);
+      const [, id, rest = ''] = audienceWrite;
+      const nameTaken = (name: string, except?: string) => state.audiences.some((one) => one._id !== except && one.name.toLowerCase() === name.trim().toLowerCase());
+      if (method === 'POST' && !id) {
+        const { name, description } = body as Schemas['CreateTargetAudienceDto'];
+        if (!name?.trim() || name.length > 40 || (description?.length ?? 0) > 150) return fail(route, 422, 'VALIDATION_ERROR');
+        if (nameTaken(name)) return fail(route, 409, 'DUPLICATE_RECORD');
+        const made = { _id: `64f000000000000000000b${String(++state.made).padStart(2, '0')}`, tenantId: northwind.tenantId, name: name.trim(), ...(description ? { description } : {}), isDefault: false, memberCount: 0, usedIn: [], createdBy: amara.globalId, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        state.audiences.push(made);
+        return ok(route, made, {}, 201);
+      }
+      const one = state.audiences.find((known) => known._id === id);
+      if (!one) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      if (one.isDefault) return fail(route, 403, 'TARGET_AUDIENCE_PROTECTED');
+      const refs = state.members.get(one._id) ?? [];
+      const counted = () => ({ ...one, memberCount: (state.members.get(one._id) ?? []).length });
+      if (method === 'PATCH' && rest === '') {
+        const change = body as Schemas['UpdateTargetAudienceDto'];
+        if (change.name !== undefined && (!change.name.trim() || change.name.length > 40)) return fail(route, 422, 'VALIDATION_ERROR');
+        if (change.name && nameTaken(change.name, one._id)) return fail(route, 409, 'DUPLICATE_RECORD');
+        if (change.name !== undefined) one.name = change.name.trim();
+        if (change.description !== undefined) one.description = change.description;
+        return ok(route, counted());
+      }
+      const app = /^\/apps\/(drive|chat)$/.exec(rest);
+      if (method === 'PUT' && app) {
+        const on = (body as Schemas['SetAudienceAppDto']).on;
+        const name = app[1] as 'drive' | 'chat';
+        one.usedIn = on ? [...new Set([...one.usedIn, name])] : one.usedIn.filter((known) => known !== name);
+        return ok(route, counted());
+      }
+      if (method === 'DELETE' && rest === '') {
+        if (one.usedIn.length) return fail(route, 409, 'TARGET_AUDIENCE_IN_USE', { apps: one.usedIn });
+        state.audiences = state.audiences.filter((known) => known._id !== one._id);
+        state.members.delete(one._id);
+        return ok(route, null);
+      }
+      if (method === 'POST' && (rest === '/members' || rest === '/members/bulk-remove')) {
+        const emails = (body as Schemas['AddMembersDto']).members.map((member) => member.email.toLowerCase());
+        if (!emails.length || emails.length > 50) return fail(route, 422, 'VALIDATION_ERROR');
+        const resolve = (email: string): AudienceMemberRef | { problem: string } => {
+          const person = members.find((member) => member.person?.email?.toLowerCase() === email && member.status !== 'removed');
+          const group = groups.find((known) => known.email.toLowerCase() === email);
+          if (options.ambiguousAddresses?.includes(email) || (person && group)) return { problem: 'ambiguous' };
+          if (group) return { kind: 'group', id: group._id };
+          if (!person) return { problem: 'unknown' };
+          if (person.status !== 'active') return { problem: 'inactive' };
+          if (person.type === 'guest') return { problem: 'guest' };
+          return { kind: 'user', id: person.globalIdentityId };
+        };
+        const resolved = emails.map((email) => ({ email, ref: resolve(email) }));
+        const subject = (ref: AudienceMemberRef) => (ref.kind === 'user' ? `user:${ref.id}` : `group:${ref.id}#member`);
+        const has = (ref: AudienceMemberRef) => refs.some((known) => known.kind === ref.kind && known.id === ref.id);
+        if (rest === '/members/bulk-remove') {
+          const found = resolved.filter((one): one is { email: string; ref: AudienceMemberRef } => 'kind' in one.ref && has(one.ref));
+          state.members.set(one._id, refs.filter((known) => !found.some((gone) => gone.ref.kind === known.kind && gone.ref.id === known.id)));
+          return ok(route, { removed: found.map((gone) => ({ email: gone.email, subject: subject(gone.ref) })), notMember: emails.filter((email) => !found.some((gone) => gone.email === email)) });
+        }
+        const refused = (problem: string) => resolved.filter((one) => 'problem' in one.ref && one.ref.problem === problem).map((one) => one.email);
+        if (refused('ambiguous').length) return fail(route, 400, 'TARGET_AUDIENCE_AMBIGUOUS_EMAIL');
+        if (refused('inactive').length) return fail(route, 400, 'TARGET_AUDIENCE_MEMBER_NOT_IN_TENANT');
+        if (refused('guest').length) return fail(route, 422, 'TARGET_AUDIENCE_GUEST_NOT_ALLOWED', { emails: refused('guest') });
+        if (refused('unknown').length) return fail(route, 400, 'TARGET_AUDIENCE_MEMBERS_NOT_FOUND');
+        const fresh = resolved.filter((one): one is { email: string; ref: AudienceMemberRef } => 'kind' in one.ref && !has(one.ref));
+        state.members.set(one._id, [...refs, ...fresh.map((added) => added.ref)]);
+        return ok(route, { added: fresh.map((added) => ({ email: added.email, subject: subject(added.ref) })), alreadyMember: emails.filter((email) => !fresh.some((added) => added.email === email)) });
+      }
+      return fail(route, 404, 'NOT_FOUND');
+    }
     // --- end target-audiences ---
     // --- units ---
+    // As the backend's units service answers: the top level and Guests are locked, Guests holds no units, names are unique among siblings, and only an empty unit goes.
+    const unitPath = /^\/v1\/admin\/organizational-units(?:\/([^/]+))?(\/move)?$/.exec(path);
+    if (unitPath) {
+      const [, unitId, isMove] = unitPath;
+      const unit = unitId ? unitList.find((known) => known._id === unitId) : undefined;
+      const root = unitList.find((known) => known.path === '/')!;
+      const slug = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const pathIn = (parent: WorkspaceUnit, name: string) => `${parent.path === '/' ? '' : parent.path}/${slug(name)}`;
+      const taken = (parentId: string, name: string, self?: string) => unitList.some((known) => known.parentId === parentId && known._id !== self && known.name.trim().toLowerCase() === name.trim().toLowerCase());
+      const rename = (from: string, to: string) => {
+        const moveUnder = (value: string) => (value === from ? to : value.startsWith(`${from}/`) ? `${to}${value.slice(from.length)}` : value);
+        for (const known of unitList) known.path = moveUnder(known.path);
+        for (const member of members) {
+          member.ouPath = moveUnder(member.ouPath ?? '/');
+          if (member.ou) member.ou = { ...member.ou, path: moveUnder(member.ou.path) };
+        }
+      };
+      if (method === 'POST' && !unitId) {
+        const { name, description, parentId } = body as Schemas['CreateOuDto'];
+        const parent = parentId ? unitList.find((known) => known._id === parentId) : root;
+        if (!parent) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+        if (parent.isGuest) return fail(route, 422, 'OU_GUEST_NO_CHILDREN');
+        if (taken(parent._id, name)) return fail(route, 409, 'DUPLICATE_RECORD');
+        const created: WorkspaceUnit = { _id: `64f0000000000000000003${String(unitList.length + 10).padStart(2, '0')}`, tenantId: root.tenantId, name, description: description ?? null, path: pathIn(parent, name), parentId: parent._id, isGuest: false, memberCount: 0 };
+        unitList.push(created);
+        return ok(route, created, {}, 201);
+      }
+      if (!unit) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      const locked = unit.path === '/' || unit.isGuest;
+      if (method === 'PATCH' && isMove) {
+        const { parentId } = body as Schemas['MoveOuDto'];
+        const parent = unitList.find((known) => known._id === parentId);
+        if (locked) return fail(route, 403, 'FORBIDDEN');
+        if (!parent) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+        if (parent.isGuest) return fail(route, 422, 'OU_GUEST_NO_CHILDREN');
+        if (parent.path === unit.path || parent.path.startsWith(`${unit.path}/`)) return fail(route, 422, 'VALIDATION_ERROR');
+        if (taken(parent._id, unit.name, unit._id)) return fail(route, 409, 'DUPLICATE_RECORD');
+        rename(unit.path, pathIn(parent, unit.name));
+        unit.parentId = parent._id;
+        return ok(route, unit);
+      }
+      if (method === 'PATCH') {
+        const change = body as Schemas['UpdateOuDto'];
+        if (locked) return fail(route, 403, 'FORBIDDEN');
+        if (change.name && taken(unit.parentId ?? '', change.name, unit._id)) return fail(route, 409, 'DUPLICATE_RECORD');
+        if (change.name) {
+          const parent = unitList.find((known) => known._id === unit.parentId) ?? root;
+          rename(unit.path, pathIn(parent, change.name));
+          unit.name = change.name;
+        }
+        if (change.description !== undefined) unit.description = change.description;
+        return ok(route, unit);
+      }
+      if (method === 'DELETE') {
+        if (locked) return fail(route, 403, 'FORBIDDEN');
+        const people = members.filter((member) => member.status !== 'removed' && member.ouPath === unit.path).length;
+        const subUnits = unitList.filter((known) => known.parentId === unit._id).map((known) => ({ _id: known._id, name: known.name }));
+        const said = options.unitsNotEmpty?.[unit._id];
+        if (said || people || subUnits.length) return fail(route, 422, 'OU_NOT_EMPTY', said ?? { people, subUnits });
+        unitList.splice(unitList.indexOf(unit), 1);
+        return ok(route, null);
+      }
+    }
     // --- end units ---
     // --- members unit move ---
     const moved = /^\/v1\/admin\/members\/([^/]+)\/ou$/.exec(path);
