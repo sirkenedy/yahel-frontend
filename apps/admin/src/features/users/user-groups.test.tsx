@@ -143,6 +143,48 @@ describe('the Groups panel', () => {
     expect(await screen.findByTestId('toast')).toHaveTextContent(g.saved('Kofi', 4));
   });
 
+  it('applies this admin’s changes to the person’s groups as the server has them when Save is pressed', async () => {
+    const api = show(kofi, kofisGroups);
+    const panel = await openPanel('Kofi');
+    await userEvent.click(within(panel).getByRole('checkbox', { name: /^Finance/ }));
+    // Meanwhile another admin took Kofi out of Support.
+    api.groups.mockResolvedValue(pageOf(kofisGroups.filter((one) => one.group._id !== 'support')));
+    await userEvent.click(within(panel).getByRole('button', { name: g.save(4) }));
+    expect(await screen.findByTestId('toast')).toHaveTextContent(g.saved('Kofi', 3));
+    expect(api.setGroups).toHaveBeenCalledWith('m-6', [
+      { groupId: 'everyone', role: 'member' },
+      { groupId: 'lagos', role: 'owner' },
+      { groupId: 'finance', role: 'member' },
+    ]);
+  });
+
+  it('unticks a group the server says no longer exists, so the rest can be saved again', async () => {
+    const setGroups = vi.fn(async (): Promise<{ items: PersonGroup[] }> => ({ items: [] }));
+    setGroups.mockRejectedValueOnce(new ApiError({ status: 422, code: 'VALIDATION_ERROR', message: 'x', details: { unknownGroupIds: ['finance'] } }));
+    show(kofi, kofisGroups, setGroups);
+    const panel = await openPanel('Kofi');
+    await userEvent.click(within(panel).getByRole('checkbox', { name: /^Finance/ }));
+    await userEvent.click(within(panel).getByRole('checkbox', { name: /^Everyone/ }));
+    await userEvent.click(within(panel).getByRole('button', { name: g.save(3) }));
+    expect(await within(panel).findByText(g.unknown('Finance'))).toBeInTheDocument();
+    await userEvent.click(await within(panel).findByRole('button', { name: g.save(2) }));
+    expect(setGroups).toHaveBeenLastCalledWith('m-6', [
+      { groupId: 'lagos', role: 'owner' },
+      { groupId: 'support', role: 'manager' },
+    ]);
+  });
+
+  it('lets a guest leave a group ticked for them even when guests can no longer join it', async () => {
+    show(chidi, [{ group: ref(finance), how: 'direct', role: 'member' }]);
+    const panel = await openPanel('Chidi');
+    const box = within(panel).getByRole('checkbox', { name: /^Finance/ });
+    expect(box).toBeChecked();
+    expect(box).toBeEnabled();
+    await userEvent.click(box);
+    expect(box).not.toBeChecked();
+    expect(box).toBeDisabled();
+  });
+
   const refusal = (status: number, code: string, details: Record<string, unknown> = {}) => new ApiError({ status, code, message: code, details });
   it.each([
     ['unknown groups', refusal(422, 'VALIDATION_ERROR', { unknownGroupIds: ['finance'] }), g.unknown('Finance')],
