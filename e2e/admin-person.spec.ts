@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { exampleBackupCodes, generatedPassword, openAdminConsole } from './support/admin-console';
-import { kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
+import { boardGroups, groups, kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
 import { securityLoaded } from './support/admin-console-screens';
 
 const kofi = `/users/${people.kofi._id}`;
@@ -138,6 +138,118 @@ test.describe('Admin console: a person’s page', () => {
     await panel.getByRole('button', { name: `Remove ${kofiAlias.address}` }).click();
     await expect(page.getByText(`${kofiAlias.address} removed.`)).toBeVisible();
     await expect(panel.getByText('1 alias · Up to 30, free.')).toBeVisible();
+  });
+
+  test('the Groups panel saves the whole set of groups in one request, and the card shows it', async ({ page }) => {
+    const api = await openAdminConsole(page, kofi);
+    const [everyone, lagos, design, support] = groups;
+    const groupsCard = card(page, 'Groups');
+    await expect(groupsCard.getByText('3 groups')).toBeVisible();
+    await expect(groupsCard.getByText(everyone!.email)).toBeVisible();
+
+    await groupsCard.getByRole('button', { name: 'Manage' }).click();
+    const panel = page.getByRole('dialog', { name: 'Groups for Kofi' });
+    await expect(panel.getByRole('checkbox', { name: /^Everyone/ })).toBeChecked();
+    await panel.getByRole('checkbox', { name: /^Design/ }).check();
+    await panel.getByRole('checkbox', { name: /^Everyone/ }).uncheck();
+    await panel.getByRole('button', { name: 'Save 3 groups' }).click();
+
+    await expect(page.getByText('Kofi is in 3 groups.')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const sent = bodyOf(api, 'PUT', `/v1/admin/members/${people.kofi._id}/groups`) as { groups: { groupId: string; role: string }[] }[];
+    expect(sent).toHaveLength(1);
+    expect([...sent[0]!.groups].sort((x, y) => x.groupId.localeCompare(y.groupId))).toEqual([
+      { groupId: lagos!._id, role: 'owner' },
+      { groupId: design!._id, role: 'member' },
+      { groupId: support!._id, role: 'manager' },
+    ]);
+    await expect(groupsCard.getByText(design!.email)).toBeVisible();
+    await expect(groupsCard.getByText(everyone!.email)).toHaveCount(0);
+    await expect(groupsCard.getByText('3 groups')).toBeVisible();
+  });
+
+  test('the Groups card shows each role and the group a membership comes through, and the panel locks it with the reason', async ({ page }) => {
+    await openAdminConsole(page, `/users/${people.priya._id}`);
+    const [, lagos] = groups;
+    const groupsCard = card(page, 'Groups');
+    await expect(groupsCard.getByText(`${lagos!.email} · through Design`)).toBeVisible();
+    await expect(groupsCard.getByText('Member').first()).toBeVisible();
+
+    await groupsCard.getByRole('button', { name: 'Manage' }).click();
+    const panel = page.getByRole('dialog', { name: 'Groups for Priya' });
+    await expect(panel.getByRole('checkbox', { name: /^Lagos office/ })).toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: /^Lagos office/ })).toBeDisabled();
+    await expect(panel.getByText('Groups marked “through” come from a group Priya is in, so they can’t be unticked here. Change that group instead.')).toBeVisible();
+  });
+
+  test('the Groups card says when someone is in no groups, and when their groups could not be loaded', async ({ page }) => {
+    await openAdminConsole(page, kofi, { groupSeats: {} });
+    await expect(card(page, 'Groups').getByText('Not in any groups yet.')).toBeVisible();
+
+    await page.route(/\/api\/v1\/admin\/members\/[^/]+\/groups\?/, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'INTERNAL_ERROR', message: 'x' }, meta: { requestId: 'refused' } }) }));
+    await page.reload();
+    await expect(card(page, 'Groups').getByText('Their groups could not be loaded.')).toBeVisible();
+    await expect(card(page, 'Groups').getByRole('button', { name: 'Try again' })).toBeVisible();
+  });
+
+  test('a guest isn’t offered security groups or groups that don’t allow people from outside', async ({ page }) => {
+    await openAdminConsole(page, `/users/${people.chidi._id}`);
+    await card(page, 'Groups').getByRole('button', { name: 'Manage' }).click();
+    const panel = page.getByRole('dialog', { name: 'Groups for Chidi' });
+    await expect(panel.getByRole('checkbox', { name: /^Finance/ })).toBeDisabled();
+    await expect(panel.getByText('finance@northwind.example · Guests can’t join security groups.')).toBeVisible();
+    await expect(panel.getByRole('checkbox', { name: /^Design/ })).toBeDisabled();
+    await expect(panel.getByText('design@northwind.example · This group doesn’t allow people from outside.')).toBeVisible();
+    await expect(panel.getByRole('checkbox', { name: /^Support/ })).toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: /^Support/ })).toBeEnabled();
+  });
+
+  test('the Groups panel searches the groups and shows more on request', async ({ page }) => {
+    const more = Array.from({ length: 51 }, (_, n) => ({ ...boardGroups[0]!, _id: `64f0000000000000000009${String(n).padStart(2, '0')}`, name: `Project ${String(n).padStart(2, '0')}`, email: `project${n}@northwind.example`, emailLocalPart: `project${n}` }));
+    await openAdminConsole(page, kofi, { groups: [...boardGroups, ...more] });
+    await card(page, 'Groups').getByRole('button', { name: 'Manage' }).click();
+    const panel = page.getByRole('dialog', { name: 'Groups for Kofi' });
+    await expect(panel.getByRole('checkbox')).toHaveCount(50);
+    await panel.getByRole('button', { name: 'Show more groups' }).click();
+    await expect(panel.getByRole('checkbox')).toHaveCount(56);
+
+    await panel.getByRole('searchbox', { name: 'Search groups' }).fill('fin');
+    await expect(panel.getByRole('checkbox')).toHaveCount(1);
+    await expect(panel.getByRole('checkbox', { name: /^Finance/ })).toBeVisible();
+    await panel.getByRole('searchbox', { name: 'Search groups' }).fill('zzz');
+    await expect(panel.getByText('No groups match that search.')).toBeVisible();
+  });
+
+  test('saving groups without 2-step verification says what to do', async ({ page }) => {
+    await openAdminConsole(page, kofi);
+    await page.route(`**/api/v1/admin/members/${people.kofi._id}/groups`, (route) =>
+      route.request().method() === 'PUT' ? route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'MFA_REQUIRED', message: 'x' }, meta: { requestId: 'refused' } }) }) : route.fallback(),
+    );
+    await card(page, 'Groups').getByRole('button', { name: 'Manage' }).click();
+    const panel = page.getByRole('dialog', { name: 'Groups for Kofi' });
+    await panel.getByRole('checkbox', { name: /^Design/ }).check();
+    await panel.getByRole('button', { name: 'Save 4 groups' }).click();
+    await expect(panel.getByText('This needs 2-step verification on your own account. Turn it on, sign in again, then try again.')).toBeVisible();
+  });
+
+  test('Cancel discards the ticks, and pressing Save twice sends one request', async ({ page }) => {
+    const api = await openAdminConsole(page, kofi);
+    const path = `/v1/admin/members/${people.kofi._id}/groups`;
+    await card(page, 'Groups').getByRole('button', { name: 'Manage' }).click();
+    let panel = page.getByRole('dialog', { name: 'Groups for Kofi' });
+    await panel.getByRole('checkbox', { name: /^Design/ }).check();
+    await panel.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await card(page, 'Groups').getByRole('button', { name: 'Manage' }).click();
+    panel = page.getByRole('dialog', { name: 'Groups for Kofi' });
+    await expect(panel.getByRole('checkbox', { name: /^Design/ })).not.toBeChecked();
+    expect(bodyOf(api, 'PUT', path)).toEqual([]);
+
+    await panel.getByRole('checkbox', { name: /^Design/ }).check();
+    await panel.getByRole('button', { name: 'Save 4 groups' }).dblclick();
+    await expect(page.getByText('Kofi is in 4 groups.')).toBeVisible();
+    expect(bodyOf(api, 'PUT', path)).toHaveLength(1);
   });
 
   test('the alias limit is said plainly', async ({ page }) => {

@@ -422,7 +422,6 @@ export const groupsMessages = {
     secondStep: 'Confirm it’s you with your second step, then try again.',
     securityBlocked: 'A security group can only have members of this organisation. Remove external members and turn off “Allow external members” first.',
     nestingCycle: 'A group can’t contain a group that already contains it.',
-    lastOwner: 'This is the group’s only owner. Make someone else an owner first.',
     addressTaken: 'This address is already used by a person, an alias or another group. Try another.',
     groupTaken: 'Another group already has this address. Try another.',
     domainNotVerified: 'This domain isn’t verified yet. Pick a verified one.',

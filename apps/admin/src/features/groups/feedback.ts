@@ -10,8 +10,6 @@ export function failureOf(error: unknown): string {
       return m.failed.securityBlocked;
     case 'GROUP_NESTING_CYCLE':
       return m.failed.nestingCycle;
-    case 'GROUP_LAST_OWNER':
-      return m.failed.lastOwner;
     case 'ADDRESS_UNAVAILABLE':
       return m.failed.addressTaken;
     case 'DUPLICATE_RECORD':

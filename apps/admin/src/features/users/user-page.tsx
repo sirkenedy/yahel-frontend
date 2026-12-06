@@ -12,7 +12,8 @@ import { aliasesQuery, memberQuery, membersQuery, unitsQuery } from './queries';
 import { guardOf, lockOf, useMemberChange } from './user-actions';
 import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, RestoreDataDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
 import { UserActivity } from './user-activity';
-import { AliasesPanel, EditPanel, GroupsPanel, RolePanel, UnitPanel } from './user-panels';
+import { GroupsCard, GroupsPanel } from './user-groups';
+import { AliasesPanel, EditPanel, RolePanel, UnitPanel } from './user-panels';
 import { UserSecurity } from './user-security';
 import { PersonFace, PersonStatus } from './users-page';
 import { unitOf, unitsOrRoot } from '../../shared/units';
@@ -253,9 +254,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                           ))}
                         </ul>
                       </ConsoleCard>
-                      <ConsoleCard title={m.groups} subtitle={m.notShared} icon="people-outline" action={<FlowButton variant="link" onPress={() => setOpen('groups')}>{m.manage}</FlowButton>}>
-                        {null}
-                      </ConsoleCard>
+                      <GroupsCard session={session} tenantId={tenantId} memberId={memberId} onManage={() => setOpen('groups')} />
                       <ConsoleCard title={m.role} icon="crown" action={canRole ? <FlowButton variant="link" onPress={() => setOpen('role')}>{m.change}</FlowButton> : undefined}>
                         <p className="user-role">
                           <span>{roleWords.name}</span>
@@ -326,7 +325,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
       {open === 'unit' ? <UnitPanel isOpen onClose={close} name={short} person={person} units={units} everyone={people} run={run} /> : null}
       {open === 'role' ? <RolePanel isOpen onClose={close} name={short} person={person} organisation={organisation} lock={lock} run={run} /> : null}
       {open === 'aliases' ? <AliasesPanel isOpen onClose={close} name={short} person={person} session={session} tenantId={tenantId} aliases={aliases} /> : null}
-      <GroupsPanel isOpen={open === 'groups'} onClose={close} name={short} session={session} tenantId={tenantId} />
+      {open === 'groups' ? <GroupsPanel onClose={close} name={short} Name={Short} isGuest={isGuest(person)} session={session} tenantId={tenantId} memberId={memberId} /> : null}
     </ConsolePage>
   );
 }

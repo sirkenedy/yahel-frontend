@@ -1,6 +1,6 @@
 import { queryOf } from './client';
 import type { ApiClient } from './client';
-import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup, CreateGroupBody, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembershipCheck, GroupMembershipScope, GroupMembersRemoved, PersonGroup, PersonGroupListQuery, TargetAudienceApp, UpdateGroupMemberBody } from './types';
+import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup, CreateGroupBody, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembershipCheck, GroupMembershipScope, GroupMembersRemoved, GroupRole, PersonGroup, PersonGroupListQuery, TargetAudienceApp, UpdateGroupMemberBody } from './types';
 
 /**
  * The organisation administrator's methods (`/api/v1/admin/*`), apart from the base client so that only the Admin app
@@ -88,6 +88,14 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         /** Inspect groups, from the person's side: the groups they are in, directly or (`scope: 'all'`) through nested groups, with their role. */
         groups: <Query extends PersonGroupListQuery = Record<never, never>>(memberId: string, query: Query = {} as Query, signal?: AbortSignal) =>
           requestList<PersonGroup, Query>('/api/v1/admin/members/{memberId}/groups', query, { auth: true, params: { memberId }, signal }),
+        /**
+         * Every group the person is directly in, with their role in each, saved in one transaction: groups left out are
+         * removed, at most 200. A guest given owner is saved as manager. Needs the acting administrator's second step.
+         * Hand-typed body and answer: the route is newer than the committed description, which `api:sync` brings in once
+         * the backend serving it is current.
+         */
+        setGroups: (memberId: string, groups: readonly { groupId: string; role: GroupRole }[]) =>
+          request<{ items: PersonGroup[] }>('PUT', '/api/v1/admin/members/{memberId}/groups', { auth: true, params: { memberId }, body: { groups: [...groups] } }),
       },
       /**
        * The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. The root and Guests cannot be edited, moved or deleted.
