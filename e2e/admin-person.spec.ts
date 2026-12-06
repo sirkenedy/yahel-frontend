@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { exampleBackupCodes, generatedPassword, openAdminConsole } from './support/admin-console';
-import { kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
+import { groups, kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
 import { securityLoaded } from './support/admin-console-screens';
 
 const kofi = `/users/${people.kofi._id}`;
@@ -138,6 +138,34 @@ test.describe('Admin console: a person’s page', () => {
     await panel.getByRole('button', { name: `Remove ${kofiAlias.address}` }).click();
     await expect(page.getByText(`${kofiAlias.address} removed.`)).toBeVisible();
     await expect(panel.getByText('1 alias · Up to 30, free.')).toBeVisible();
+  });
+
+  test('the Groups panel saves the whole set of groups in one request, and the card shows it', async ({ page }) => {
+    const api = await openAdminConsole(page, kofi);
+    const [everyone, lagos, design, support] = groups;
+    const groupsCard = card(page, 'Groups');
+    await expect(groupsCard.getByText('3 groups')).toBeVisible();
+    await expect(groupsCard.getByText(everyone!.email)).toBeVisible();
+
+    await groupsCard.getByRole('button', { name: 'Manage' }).click();
+    const panel = page.getByRole('dialog', { name: 'Groups for Kofi' });
+    await expect(panel.getByRole('checkbox', { name: /^Everyone/ })).toBeChecked();
+    await panel.getByRole('checkbox', { name: /^Design/ }).check();
+    await panel.getByRole('checkbox', { name: /^Everyone/ }).uncheck();
+    await panel.getByRole('button', { name: 'Save 3 groups' }).click();
+
+    await expect(page.getByText('Kofi is in 3 groups.')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const sent = bodyOf(api, 'PUT', `/v1/admin/members/${people.kofi._id}/groups`) as { groups: { groupId: string; role: string }[] }[];
+    expect(sent).toHaveLength(1);
+    expect([...sent[0]!.groups].sort((x, y) => x.groupId.localeCompare(y.groupId))).toEqual([
+      { groupId: lagos!._id, role: 'owner' },
+      { groupId: design!._id, role: 'member' },
+      { groupId: support!._id, role: 'manager' },
+    ]);
+    await expect(groupsCard.getByText(design!.email)).toBeVisible();
+    await expect(groupsCard.getByText(everyone!.email)).toHaveCount(0);
+    await expect(groupsCard.getByText('3 groups')).toBeVisible();
   });
 
   test('the alias limit is said plainly', async ({ page }) => {

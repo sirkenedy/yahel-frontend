@@ -359,6 +359,15 @@ const unitMoveScreens: Screen[] = [
   }),
 ];
 // --- end members unit move ---
+// --- member groups ---
+const memberGroupsScreens: Screen[] = [
+  consolePage('person, groups', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('region', { name: 'Groups', exact: true }).getByRole('button', { name: 'Manage' }).click();
+    await page.getByRole('dialog', { name: 'Groups for Kofi' }).getByRole('checkbox', { name: /^Everyone/ }).waitFor();
+    await twoFrames(page);
+  }),
+];
+// --- end member groups ---
 
 /**
  * The Admin console's screens in the accessibility and layout checks (`quality.spec.ts`), signed in as Amara with
@@ -415,6 +424,7 @@ export const adminConsoleScreens: Screen[] = [
   ...audiencesScreens,
   ...unitsScreens,
   ...unitMoveScreens,
+  ...memberGroupsScreens,
 ];
 
 /**

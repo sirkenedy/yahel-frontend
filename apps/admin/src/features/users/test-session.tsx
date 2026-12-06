@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError } from '@yahel/api-client';
-import type { MemberListQuery, MemberProfile, MemberSecurityOverview, Page, Profile, WorkspaceGroup, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
+import type { MemberListQuery, MemberProfile, MemberSecurityOverview, Page, PersonGroup, Profile, WorkspaceGroup, WorkspaceMember, WorkspaceUnit } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 import { LinkRouter } from '@yahel/ui';
 import type { ReactNode } from 'react';
@@ -96,10 +96,12 @@ export function testSession(members: WorkspaceMember[], overrides: Record<string
         security: vi.fn(async () => securityOf()),
         passkeys: vi.fn(async () => pageOf([])),
         devices: vi.fn(async () => pageOf([])),
+        groups: vi.fn(async (): Promise<Page<PersonGroup>> => pageOf<PersonGroup>([])),
+        setGroups: vi.fn(async (): Promise<{ items: PersonGroup[] }> => ({ items: [] })),
         ...overrides,
       },
       units: { list: vi.fn(async () => units) },
-      groups: { list: vi.fn(async () => pageOf<WorkspaceGroup>([])) },
+      groups: { list: vi.fn(async (): Promise<Page<WorkspaceGroup>> => pageOf<WorkspaceGroup>([])) },
       domains: { list: vi.fn(async () => [{ _id: 'd-1', domain: 'northwind.example', status: 'verified', isPrimary: true }]) },
     },
   };

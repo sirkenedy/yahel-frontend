@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import type { MemberListQuery, Page, PageMeta, WorkspaceMember } from '@yahel/api-client';
+import type { MemberListQuery, Page, PageMeta, PersonGroup, WorkspaceMember } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 
 type Admin = Pick<AdminSession, 'admin'>;
@@ -39,7 +39,35 @@ export const memberQuery = ({ admin }: Admin, tenantId: string, memberId: string
 
 export const unitsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'units'], queryFn: () => admin.tenants.units.list() });
 
-export const groupsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'groups'], queryFn: async () => (await admin.tenants.groups.list({ limit: 100 })).items });
+/** How many groups one page of a person's Groups panel asks for. */
+export const GROUPS_PAGE = 50;
+
+/** The organisation's groups for a person's Groups panel, searched and paged on the server. */
+export const groupsQuery = ({ admin }: Admin, tenantId: string, search: string) =>
+  infiniteQueryOptions({
+    queryKey: ['users', tenantId, 'groups', search],
+    queryFn: ({ pageParam }) => admin.tenants.groups.list({ search: search || undefined, page: pageParam, limit: GROUPS_PAGE }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => last.meta.nextPage ?? undefined,
+  });
+
+/**
+ * Every group a person is in, directly or through a nested group, every page of them. The Groups panel saves the whole
+ * set of direct groups, so none may be missing. Under the person's key, so refreshing the people refreshes it.
+ */
+export const personGroupsQuery = ({ admin }: Admin, tenantId: string, memberId: string) =>
+  queryOptions({
+    queryKey: ['users', tenantId, 'member', memberId, 'groups'],
+    queryFn: async () => {
+      const groups: PersonGroup[] = [];
+      for (let page: number | null = 1; page; ) {
+        const answer: Page<PersonGroup> = await admin.tenants.members.groups(memberId, { scope: 'all', page, limit: 100 });
+        groups.push(...answer.items);
+        page = answer.meta.nextPage;
+      }
+      return groups;
+    },
+  });
 
 export const removedQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'removed'], queryFn: () => admin.tenants.members.listRemoved() });
 

@@ -678,6 +678,35 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
       return ok(route, one);
     }
     // --- end members unit move ---
+    // --- member groups ---
+    const memberGroups = /^\/v1\/admin\/members\/([^/]+)\/groups$/.exec(path);
+    if (method === 'PUT' && memberGroups) {
+      const one = members.find((known) => known._id === memberGroups[1] && known.status !== 'removed');
+      if (!one) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      const subject = `user:${one.globalIdentityId}`;
+      const guest = one.type === 'guest';
+      // As the backend saves the set: unknown groups, then guests, then last owners, all before anything changes.
+      const asked = new Map((body as { groups: { groupId: string; role: GroupSeat['role'] }[] }).groups.map((want) => [want.groupId, guest && want.role === 'owner' ? 'manager' : want.role] as const));
+      const unknownGroupIds = [...asked.keys()].filter((id) => !groupState.some((known) => known._id === id));
+      if (unknownGroupIds.length) return fail(route, 422, 'VALIDATION_ERROR', { unknownGroupIds });
+      const seatIn = (groupId: string) => (seats.get(groupId) ?? []).find((seat) => seat.subject === subject);
+      const refusedGroupIds = guest ? [...asked.keys()].filter((id) => !seatIn(id) && groupState.some((known) => known._id === id && (known.labels.includes('security') || !known.allowExternalMembers))) : [];
+      if (refusedGroupIds.length) return fail(route, 422, 'VALIDATION_ERROR', { refusedGroupIds });
+      const groupIds = groupState.filter((known) => seatIn(known._id)?.role === 'owner' && asked.get(known._id) !== 'owner' && (seats.get(known._id) ?? []).filter((seat) => seat.role === 'owner').length <= 1).map((known) => known._id);
+      if (groupIds.length) return fail(route, 409, 'GROUP_LAST_OWNER', { groupIds });
+      for (const known of groupState) {
+        const list = seats.get(known._id) ?? [];
+        const seat = seatIn(known._id);
+        const role = asked.get(known._id);
+        if (seat && !role) list.splice(list.indexOf(seat), 1);
+        else if (seat && role) seat.role = role;
+        else if (role) list.push({ subject, role, delivery: 'each' });
+        seats.set(known._id, list);
+      }
+      const items = groupState.filter((known) => asked.has(known._id)).sort((x, y) => x.name.localeCompare(y.name)).map((known) => ({ group: { _id: known._id, name: known.name, email: known.email }, how: 'direct', role: asked.get(known._id) }));
+      return ok(route, { items });
+    }
+    // --- end member groups ---
 
     const match = /^\/v1\/admin\/members\/([^/]+)(\/.*)?$/.exec(path);
     const member = match && members.find((known) => known._id === match[1] && known.status !== 'removed');
