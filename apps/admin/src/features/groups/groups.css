@@ -84,7 +84,7 @@
 .groups-grid__mark[data-on] { color: var(--ws-color-daylight-link); }
 .groups-grid__mark .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
 .groups-cell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--ws-target-touch); height: var(--ws-target-touch); cursor: pointer; }
-.groups-cell input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.groups-cell input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 .groups-cell__box { display: inline-flex; align-items: center; justify-content: center; width: var(--ws-target-touch); height: var(--ws-target-touch); box-sizing: border-box; border-radius: var(--ws-radius-md); box-shadow: inset 0 0 0 var(--ws-border-control) var(--ws-color-daylight-control-line); background: var(--ws-color-daylight-surface); color: transparent; }
 .groups-cell__box .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
 .groups-cell:has(:checked) .groups-cell__box { background: var(--ws-color-daylight-tint); box-shadow: inset 0 0 0 var(--ws-border-control) var(--ws-color-daylight-accent); color: var(--ws-color-daylight-link); }
