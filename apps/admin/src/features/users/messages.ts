@@ -352,7 +352,6 @@ export const actionMessages = {
     tooMany: 'Someone can be in at most 200 groups directly. Untick some first.',
     unknown: (groups: string | null) => `${groups ? `These groups no longer exist: ${groups}.` : 'Some of these groups no longer exist.'} The list has been refreshed.`,
     refused: (name: string, groups: string | null) => `${name} is a guest, so they can’t join ${groups ?? 'some of these groups'}. Guests can’t join security groups or groups that don’t allow people from outside.`,
-    lastOwner: (name: string, groups: string | null) => `${name} is the only owner of ${groups ?? 'one of these groups'}. Make someone else an owner first.`,
     securityBlocked: 'One of these groups no longer takes people from outside your organisation. The list has been refreshed. Check it, then save again.',
   },
   restoreData: {

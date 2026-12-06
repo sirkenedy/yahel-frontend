@@ -220,21 +220,6 @@ test.describe('Admin console: a person’s page', () => {
     await expect(panel.getByText('No groups match that search.')).toBeVisible();
   });
 
-  test('a refused save says why in plain words, and the rest can be saved after', async ({ page }) => {
-    const api = await openAdminConsole(page, kofi);
-    await card(page, 'Groups').getByRole('button', { name: 'Manage' }).click();
-    const panel = page.getByRole('dialog', { name: 'Groups for Kofi' });
-    await panel.getByRole('checkbox', { name: /^Lagos office/ }).uncheck();
-    await panel.getByRole('button', { name: 'Save 2 groups' }).click();
-    await expect(panel.getByText('Kofi is the only owner of Lagos office. Make someone else an owner first.')).toBeVisible();
-
-    await panel.getByRole('checkbox', { name: /^Lagos office/ }).check();
-    await panel.getByRole('checkbox', { name: /^Design/ }).check();
-    await panel.getByRole('button', { name: 'Save 4 groups' }).click();
-    await expect(page.getByText('Kofi is in 4 groups.')).toBeVisible();
-    expect(bodyOf(api, 'PUT', `/v1/admin/members/${people.kofi._id}/groups`)).toHaveLength(2);
-  });
-
   test('saving groups without 2-step verification says what to do', async ({ page }) => {
     await openAdminConsole(page, kofi);
     await page.route(`**/api/v1/admin/members/${people.kofi._id}/groups`, (route) =>

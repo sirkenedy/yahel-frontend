@@ -34,7 +34,6 @@ export function groupsFailureOf(error: unknown, name: string, known: ReadonlyMap
   const { details } = error;
   if (error.code === 'VALIDATION_ERROR' && details['unknownGroupIds']) return g.unknown(namesOf(details['unknownGroupIds'], known));
   if (error.code === 'VALIDATION_ERROR' && details['refusedGroupIds']) return g.refused(name, namesOf(details['refusedGroupIds'], known));
-  if (error.code === 'GROUP_LAST_OWNER') return g.lastOwner(name, namesOf(details['groupIds'], known));
   if (error.code === 'GROUP_SECURITY_BLOCKED') return g.securityBlocked;
   if (error.status === 404) return a.failed.gone;
   return failureOf(error);

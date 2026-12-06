@@ -685,15 +685,13 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
       if (!one) return fail(route, 404, 'RESOURCE_NOT_FOUND');
       const subject = `user:${one.globalIdentityId}`;
       const guest = one.type === 'guest';
-      // As the backend saves the set: unknown groups, then guests, then last owners, all before anything changes.
+      // As the backend saves the set: unknown groups, then guests, both before anything changes.
       const asked = new Map((body as { groups: { groupId: string; role: GroupSeat['role'] }[] }).groups.map((want) => [want.groupId, guest && want.role === 'owner' ? 'manager' : want.role] as const));
       const unknownGroupIds = [...asked.keys()].filter((id) => !groupState.some((known) => known._id === id));
       if (unknownGroupIds.length) return fail(route, 422, 'VALIDATION_ERROR', { unknownGroupIds });
       const seatIn = (groupId: string) => (seats.get(groupId) ?? []).find((seat) => seat.subject === subject);
       const refusedGroupIds = guest ? [...asked.keys()].filter((id) => !seatIn(id) && groupState.some((known) => known._id === id && (known.labels.includes('security') || !known.allowExternalMembers))) : [];
       if (refusedGroupIds.length) return fail(route, 422, 'VALIDATION_ERROR', { refusedGroupIds });
-      const groupIds = groupState.filter((known) => seatIn(known._id)?.role === 'owner' && asked.get(known._id) !== 'owner' && (seats.get(known._id) ?? []).filter((seat) => seat.role === 'owner').length <= 1).map((known) => known._id);
-      if (groupIds.length) return fail(route, 409, 'GROUP_LAST_OWNER', { groupIds });
       for (const known of groupState) {
         const list = seats.get(known._id) ?? [];
         const seat = seatIn(known._id);

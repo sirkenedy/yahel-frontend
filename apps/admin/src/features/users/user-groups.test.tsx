@@ -189,7 +189,6 @@ describe('the Groups panel', () => {
   it.each([
     ['unknown groups', refusal(422, 'VALIDATION_ERROR', { unknownGroupIds: ['finance'] }), g.unknown('Finance')],
     ['a guest refused', refusal(422, 'VALIDATION_ERROR', { refusedGroupIds: ['finance', 'lagos'] }), g.refused('Kofi', 'Finance and Lagos office')],
-    ['the last owner', refusal(409, 'GROUP_LAST_OWNER', { groupIds: ['lagos'] }), g.lastOwner('Kofi', 'Lagos office')],
     ['a security group blocked', refusal(409, 'GROUP_SECURITY_BLOCKED'), g.securityBlocked],
     ['the second step', refusal(403, 'MFA_REQUIRED'), a.failed.secondStep],
     ['the person gone', refusal(404, 'RESOURCE_NOT_FOUND'), a.failed.gone],
