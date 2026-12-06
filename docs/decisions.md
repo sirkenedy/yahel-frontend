@@ -186,6 +186,8 @@ Decisions about the Groups pages go here.
   10. **The explainer's close is not remembered** across visits: Admin may not use web storage (rulebook 4.1), and no setting exists on the server for it.
   | Google Workspace's Admin console offers the same access presets (Public, Team, Announcement only, Restricted, Custom) over a who-can-do-what grid, asks before removing members, uploads members by CSV and has an Inspect groups tool (from memory, unverified). | Following the prototype's Team wording and its owner Post cell (the server would save something else); removing at once; uploading every row and letting the server refuse some (a file's own mistakes would cost a round trip, and a dry run shows each refusal first). |
 
+- **2026-12-06. Groups may have no owners or members.** Admins can always manage a group, so a group with no owners is not stuck: the Groups pages already say "No owners yet. Admins can manage it in the meantime." The backend stopped refusing removal of a group's last owner in #139, so the person page's Groups panel and the Groups pages no longer map `GROUP_LAST_OWNER` to its own message, and the browser tests' mock no longer refuses it. | Google Workspace allows a group with no owners or members, and administrators can still manage it (from memory, unverified). | Keeping the "only owner" refusal (decided against by the owner).
+
 ## Target audiences
 
 Decisions about the Target audiences pages go here.
