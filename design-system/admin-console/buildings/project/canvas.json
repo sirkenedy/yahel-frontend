@@ -25,6 +25,10 @@
   {
    "id": "phone",
    "name": "3 Resources \u00b7 phone"
+  },
+  {
+   "id": "big",
+   "name": "4 Thirty buildings \u00b7 bank example"
   }
  ],
  "boards": {
@@ -62,7 +66,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 917,
+   "h": 977,
    "page": "web",
    "title": "Buildings and resources / 01 Rooms and equipment / Web, light"
   },
@@ -86,7 +90,7 @@
    "x": 4560,
    "y": 0,
    "w": 1440,
-   "h": 917,
+   "h": 977,
    "page": "web",
    "title": "Buildings and resources / 04 Row actions / Web, light"
   },
@@ -94,7 +98,7 @@
    "x": 6080,
    "y": 0,
    "w": 1440,
-   "h": 917,
+   "h": 977,
    "page": "web",
    "title": "Buildings and resources / 05 Upload a list / Web, light"
   },
@@ -102,7 +106,7 @@
    "x": 7600,
    "y": 0,
    "w": 1440,
-   "h": 917,
+   "h": 977,
    "page": "web",
    "title": "Buildings and resources / 06 Upload a list, file checked / Web, light"
   },
@@ -110,7 +114,7 @@
    "x": 0,
    "y": 1037,
    "w": 1440,
-   "h": 917,
+   "h": 977,
    "page": "web",
    "title": "Buildings and resources / 01 Rooms and equipment / Web, dark"
   },
@@ -134,7 +138,7 @@
    "x": 4560,
    "y": 1037,
    "w": 1440,
-   "h": 917,
+   "h": 977,
    "page": "web",
    "title": "Buildings and resources / 04 Row actions / Web, dark"
   },
@@ -142,7 +146,7 @@
    "x": 6080,
    "y": 1037,
    "w": 1440,
-   "h": 917,
+   "h": 977,
    "page": "web",
    "title": "Buildings and resources / 05 Upload a list / Web, dark"
   },
@@ -150,7 +154,7 @@
    "x": 7600,
    "y": 1037,
    "w": 1440,
-   "h": 917,
+   "h": 977,
    "page": "web",
    "title": "Buildings and resources / 06 Upload a list, file checked / Web, dark"
   },
@@ -294,7 +298,7 @@
    "x": 1520,
    "y": 6722,
    "w": 1440,
-   "h": 900,
+   "h": 1065,
    "page": "web",
    "title": "Buildings and resources / 16 Add a building / Web, light"
   },
@@ -342,7 +346,7 @@
    "x": 1520,
    "y": 7742,
    "w": 1440,
-   "h": 900,
+   "h": 1065,
    "page": "web",
    "title": "Buildings and resources / 16 Add a building / Web, dark"
   },
@@ -646,7 +650,7 @@
    "x": 1736,
    "y": 4343,
    "w": 768,
-   "h": 1024,
+   "h": 1083,
    "page": "tablet",
    "title": "Buildings and resources / 16 Add a building / Tablet, light"
   },
@@ -694,7 +698,7 @@
    "x": 2544,
    "y": 4343,
    "w": 768,
-   "h": 1024,
+   "h": 1083,
    "page": "tablet",
    "title": "Buildings and resources / 16 Add a building / Tablet, dark"
   },
@@ -766,7 +770,7 @@
    "x": 0,
    "y": 0,
    "w": 390,
-   "h": 1168,
+   "h": 1236,
    "page": "phone",
    "title": "Buildings and resources / 01 Rooms and equipment / Phone, light"
   },
@@ -774,7 +778,7 @@
    "x": 980,
    "y": 0,
    "w": 390,
-   "h": 1112,
+   "h": 1105,
    "page": "phone",
    "title": "Buildings and resources / 02 First visit, no buildings yet / Phone, light"
   },
@@ -782,7 +786,7 @@
    "x": 1960,
    "y": 0,
    "w": 390,
-   "h": 980,
+   "h": 1033,
    "page": "phone",
    "title": "Buildings and resources / 03 Filtered by building and floor / Phone, light"
   },
@@ -790,7 +794,7 @@
    "x": 2940,
    "y": 0,
    "w": 390,
-   "h": 1168,
+   "h": 1236,
    "page": "phone",
    "title": "Buildings and resources / 04 Row actions / Phone, light"
   },
@@ -798,7 +802,7 @@
    "x": 3920,
    "y": 0,
    "w": 390,
-   "h": 1168,
+   "h": 1236,
    "page": "phone",
    "title": "Buildings and resources / 05 Upload a list / Phone, light"
   },
@@ -806,7 +810,7 @@
    "x": 4900,
    "y": 0,
    "w": 390,
-   "h": 1168,
+   "h": 1236,
    "page": "phone",
    "title": "Buildings and resources / 06 Upload a list, file checked / Phone, light"
   },
@@ -814,7 +818,7 @@
    "x": 430,
    "y": 0,
    "w": 390,
-   "h": 1168,
+   "h": 1236,
    "page": "phone",
    "title": "Buildings and resources / 01 Rooms and equipment / Phone, dark"
   },
@@ -822,7 +826,7 @@
    "x": 1410,
    "y": 0,
    "w": 390,
-   "h": 1112,
+   "h": 1105,
    "page": "phone",
    "title": "Buildings and resources / 02 First visit, no buildings yet / Phone, dark"
   },
@@ -830,7 +834,7 @@
    "x": 2390,
    "y": 0,
    "w": 390,
-   "h": 980,
+   "h": 1033,
    "page": "phone",
    "title": "Buildings and resources / 03 Filtered by building and floor / Phone, dark"
   },
@@ -838,7 +842,7 @@
    "x": 3370,
    "y": 0,
    "w": 390,
-   "h": 1168,
+   "h": 1236,
    "page": "phone",
    "title": "Buildings and resources / 04 Row actions / Phone, dark"
   },
@@ -846,7 +850,7 @@
    "x": 4350,
    "y": 0,
    "w": 390,
-   "h": 1168,
+   "h": 1236,
    "page": "phone",
    "title": "Buildings and resources / 05 Upload a list / Phone, dark"
   },
@@ -854,7 +858,7 @@
    "x": 5330,
    "y": 0,
    "w": 390,
-   "h": 1168,
+   "h": 1236,
    "page": "phone",
    "title": "Buildings and resources / 06 Upload a list, file checked / Phone, dark"
   },
@@ -998,7 +1002,7 @@
    "x": 980,
    "y": 4944,
    "w": 390,
-   "h": 844,
+   "h": 935,
    "page": "phone",
    "title": "Buildings and resources / 16 Add a building / Phone, light"
   },
@@ -1014,7 +1018,7 @@
    "x": 2940,
    "y": 4944,
    "w": 390,
-   "h": 869,
+   "h": 844,
    "page": "phone",
    "title": "Buildings and resources / 18 Features / Phone, light"
   },
@@ -1022,7 +1026,7 @@
    "x": 3920,
    "y": 4944,
    "w": 390,
-   "h": 869,
+   "h": 844,
    "page": "phone",
    "title": "Buildings and resources / 19 Add a feature / Phone, light"
   },
@@ -1030,7 +1034,7 @@
    "x": 4900,
    "y": 4944,
    "w": 390,
-   "h": 869,
+   "h": 844,
    "page": "phone",
    "title": "Buildings and resources / 20 Delete a feature / Phone, light"
   },
@@ -1046,7 +1050,7 @@
    "x": 1410,
    "y": 4944,
    "w": 390,
-   "h": 844,
+   "h": 935,
    "page": "phone",
    "title": "Buildings and resources / 16 Add a building / Phone, dark"
   },
@@ -1062,7 +1066,7 @@
    "x": 3370,
    "y": 4944,
    "w": 390,
-   "h": 869,
+   "h": 844,
    "page": "phone",
    "title": "Buildings and resources / 18 Features / Phone, dark"
   },
@@ -1070,7 +1074,7 @@
    "x": 4350,
    "y": 4944,
    "w": 390,
-   "h": 869,
+   "h": 844,
    "page": "phone",
    "title": "Buildings and resources / 19 Add a feature / Phone, dark"
   },
@@ -1078,7 +1082,7 @@
    "x": 5330,
    "y": 4944,
    "w": 390,
-   "h": 869,
+   "h": 844,
    "page": "phone",
    "title": "Buildings and resources / 20 Delete a feature / Phone, dark"
   },
@@ -1086,7 +1090,7 @@
    "x": 0,
    "y": 6373,
    "w": 390,
-   "h": 2495,
+   "h": 2488,
    "page": "phone",
    "title": "Buildings and resources / 21 Room insights / Phone, light"
   },
@@ -1094,7 +1098,7 @@
    "x": 980,
    "y": 6373,
    "w": 390,
-   "h": 1888,
+   "h": 1793,
    "page": "phone",
    "title": "Buildings and resources / 22 Room settings / Phone, light"
   },
@@ -1102,7 +1106,7 @@
    "x": 430,
    "y": 6373,
    "w": 390,
-   "h": 2495,
+   "h": 2488,
    "page": "phone",
    "title": "Buildings and resources / 21 Room insights / Phone, dark"
   },
@@ -1110,9 +1114,1057 @@
    "x": 1410,
    "y": 6373,
    "w": 390,
-   "h": 1888,
+   "h": 1793,
    "page": "phone",
    "title": "Buildings and resources / 22 Room settings / Phone, dark"
+  },
+  "flow/ResourcesPrototypeBig.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "30 buildings / Prototype \u00b7 light"
+  },
+  "flow/ResourcesPrototypeBigDark.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "prototype",
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "30 buildings / Prototype \u00b7 dark"
+  },
+  "console/Big30Web.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2674,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 01 Rooms and equipment, 30 buildings / Web, light"
+  },
+  "console/Big30PickerWeb.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2674,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02 Building picker, collapsed by country / Web, light"
+  },
+  "console/Big30CityWeb.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1636,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 03 Search and pick a whole city / Web, light"
+  },
+  "console/Big30FilteredWeb.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1636,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 04 Filtered to one city / Web, light"
+  },
+  "console/Big30OneWeb.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 3524,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 05 One building, floors appear / Web, light"
+  },
+  "console/Big30SearchWeb.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 3101,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 06 Search across all buildings / Web, light"
+  },
+  "console/Big30BuildingsWeb.dc.html": {
+   "x": 10640,
+   "y": 0,
+   "w": 1440,
+   "h": 3443,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 07 Buildings by country and state / Web, light"
+  },
+  "console/Big30BuildingsSearchWeb.dc.html": {
+   "x": 12160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 08 Find a building / Web, light"
+  },
+  "console/Big30WebDark.dc.html": {
+   "x": 0,
+   "y": 7619,
+   "w": 1440,
+   "h": 2674,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 01 Rooms and equipment, 30 buildings / Web, dark"
+  },
+  "console/Big30PickerWebDark.dc.html": {
+   "x": 1520,
+   "y": 7619,
+   "w": 1440,
+   "h": 2674,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02 Building picker, collapsed by country / Web, dark"
+  },
+  "console/Big30CityWebDark.dc.html": {
+   "x": 4560,
+   "y": 7619,
+   "w": 1440,
+   "h": 1636,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 03 Search and pick a whole city / Web, dark"
+  },
+  "console/Big30FilteredWebDark.dc.html": {
+   "x": 6080,
+   "y": 7619,
+   "w": 1440,
+   "h": 1636,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 04 Filtered to one city / Web, dark"
+  },
+  "console/Big30OneWebDark.dc.html": {
+   "x": 7600,
+   "y": 7619,
+   "w": 1440,
+   "h": 3524,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 05 One building, floors appear / Web, dark"
+  },
+  "console/Big30SearchWebDark.dc.html": {
+   "x": 9120,
+   "y": 7619,
+   "w": 1440,
+   "h": 3101,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 06 Search across all buildings / Web, dark"
+  },
+  "console/Big30BuildingsWebDark.dc.html": {
+   "x": 10640,
+   "y": 7619,
+   "w": 1440,
+   "h": 3443,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 07 Buildings by country and state / Web, dark"
+  },
+  "console/Big30BuildingsSearchWebDark.dc.html": {
+   "x": 12160,
+   "y": 7619,
+   "w": 1440,
+   "h": 900,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 08 Find a building / Web, dark"
+  },
+  "console/Big30Tablet.dc.html": {
+   "x": 0,
+   "y": 15758,
+   "w": 768,
+   "h": 2580,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 01 Rooms and equipment, 30 buildings / Tablet, light"
+  },
+  "console/Big30PickerTablet.dc.html": {
+   "x": 1896,
+   "y": 15758,
+   "w": 768,
+   "h": 2580,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02 Building picker, collapsed by country / Tablet, light"
+  },
+  "console/Big30CityTablet.dc.html": {
+   "x": 5688,
+   "y": 15758,
+   "w": 768,
+   "h": 1569,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 03 Search and pick a whole city / Tablet, light"
+  },
+  "console/Big30FilteredTablet.dc.html": {
+   "x": 7584,
+   "y": 15758,
+   "w": 768,
+   "h": 1569,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 04 Filtered to one city / Tablet, light"
+  },
+  "console/Big30OneTablet.dc.html": {
+   "x": 9480,
+   "y": 15758,
+   "w": 768,
+   "h": 3444,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 05 One building, floors appear / Tablet, light"
+  },
+  "console/Big30SearchTablet.dc.html": {
+   "x": 11376,
+   "y": 15758,
+   "w": 768,
+   "h": 2980,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 06 Search across all buildings / Tablet, light"
+  },
+  "console/Big30BuildingsTablet.dc.html": {
+   "x": 13272,
+   "y": 15758,
+   "w": 768,
+   "h": 3394,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 07 Buildings by country and state / Tablet, light"
+  },
+  "console/Big30BuildingsSearchTablet.dc.html": {
+   "x": 15168,
+   "y": 15758,
+   "w": 768,
+   "h": 1024,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 08 Find a building / Tablet, light"
+  },
+  "console/Big30TabletDark.dc.html": {
+   "x": 888,
+   "y": 15758,
+   "w": 768,
+   "h": 2580,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 01 Rooms and equipment, 30 buildings / Tablet, dark"
+  },
+  "console/Big30PickerTabletDark.dc.html": {
+   "x": 2784,
+   "y": 15758,
+   "w": 768,
+   "h": 2580,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02 Building picker, collapsed by country / Tablet, dark"
+  },
+  "console/Big30CityTabletDark.dc.html": {
+   "x": 6576,
+   "y": 15758,
+   "w": 768,
+   "h": 1569,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 03 Search and pick a whole city / Tablet, dark"
+  },
+  "console/Big30FilteredTabletDark.dc.html": {
+   "x": 8472,
+   "y": 15758,
+   "w": 768,
+   "h": 1569,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 04 Filtered to one city / Tablet, dark"
+  },
+  "console/Big30OneTabletDark.dc.html": {
+   "x": 10368,
+   "y": 15758,
+   "w": 768,
+   "h": 3444,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 05 One building, floors appear / Tablet, dark"
+  },
+  "console/Big30SearchTabletDark.dc.html": {
+   "x": 12264,
+   "y": 15758,
+   "w": 768,
+   "h": 2980,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 06 Search across all buildings / Tablet, dark"
+  },
+  "console/Big30BuildingsTabletDark.dc.html": {
+   "x": 14160,
+   "y": 15758,
+   "w": 768,
+   "h": 3394,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 07 Buildings by country and state / Tablet, dark"
+  },
+  "console/Big30BuildingsSearchTabletDark.dc.html": {
+   "x": 16056,
+   "y": 15758,
+   "w": 768,
+   "h": 1024,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 08 Find a building / Tablet, dark"
+  },
+  "console/Big30Mobile.dc.html": {
+   "x": 0,
+   "y": 24480,
+   "w": 390,
+   "h": 3094,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 01 Rooms and equipment, 30 buildings / Phone, light"
+  },
+  "console/Big30PickerMobile.dc.html": {
+   "x": 1020,
+   "y": 24480,
+   "w": 390,
+   "h": 3094,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02 Building picker, collapsed by country / Phone, light"
+  },
+  "console/Big30CityMobile.dc.html": {
+   "x": 3060,
+   "y": 24480,
+   "w": 390,
+   "h": 2028,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 03 Search and pick a whole city / Phone, light"
+  },
+  "console/Big30FilteredMobile.dc.html": {
+   "x": 4080,
+   "y": 24480,
+   "w": 390,
+   "h": 2028,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 04 Filtered to one city / Phone, light"
+  },
+  "console/Big30OneMobile.dc.html": {
+   "x": 5100,
+   "y": 24480,
+   "w": 390,
+   "h": 4155,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 05 One building, floors appear / Phone, light"
+  },
+  "console/Big30SearchMobile.dc.html": {
+   "x": 6120,
+   "y": 24480,
+   "w": 390,
+   "h": 3590,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 06 Search across all buildings / Phone, light"
+  },
+  "console/Big30BuildingsMobile.dc.html": {
+   "x": 7140,
+   "y": 24480,
+   "w": 390,
+   "h": 3724,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 07 Buildings by country and state / Phone, light"
+  },
+  "console/Big30BuildingsSearchMobile.dc.html": {
+   "x": 8160,
+   "y": 24480,
+   "w": 390,
+   "h": 844,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 08 Find a building / Phone, light"
+  },
+  "console/Big30MobileDark.dc.html": {
+   "x": 470,
+   "y": 24480,
+   "w": 390,
+   "h": 3094,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 01 Rooms and equipment, 30 buildings / Phone, dark"
+  },
+  "console/Big30PickerMobileDark.dc.html": {
+   "x": 1490,
+   "y": 24480,
+   "w": 390,
+   "h": 3094,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02 Building picker, collapsed by country / Phone, dark"
+  },
+  "console/Big30CityMobileDark.dc.html": {
+   "x": 3530,
+   "y": 24480,
+   "w": 390,
+   "h": 2028,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 03 Search and pick a whole city / Phone, dark"
+  },
+  "console/Big30FilteredMobileDark.dc.html": {
+   "x": 4550,
+   "y": 24480,
+   "w": 390,
+   "h": 2028,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 04 Filtered to one city / Phone, dark"
+  },
+  "console/Big30OneMobileDark.dc.html": {
+   "x": 5570,
+   "y": 24480,
+   "w": 390,
+   "h": 4155,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 05 One building, floors appear / Phone, dark"
+  },
+  "console/Big30SearchMobileDark.dc.html": {
+   "x": 6590,
+   "y": 24480,
+   "w": 390,
+   "h": 3590,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 06 Search across all buildings / Phone, dark"
+  },
+  "console/Big30BuildingsMobileDark.dc.html": {
+   "x": 7610,
+   "y": 24480,
+   "w": 390,
+   "h": 3724,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 07 Buildings by country and state / Phone, dark"
+  },
+  "console/Big30BuildingsSearchMobileDark.dc.html": {
+   "x": 8630,
+   "y": 24480,
+   "w": 390,
+   "h": 844,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 08 Find a building / Phone, dark"
+  },
+  "console/BuildingAddPinWeb.dc.html": {
+   "x": 0,
+   "y": 12662,
+   "w": 1440,
+   "h": 1575,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 23 Add a building, exact location / Web, light"
+  },
+  "console/BuildingAddPinWebDark.dc.html": {
+   "x": 0,
+   "y": 14437,
+   "w": 1440,
+   "h": 1575,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 23 Add a building, exact location / Web, dark"
+  },
+  "console/BuildingAddStateWeb.dc.html": {
+   "x": 1520,
+   "y": 12662,
+   "w": 1440,
+   "h": 1065,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 24 Choosing a state / Web, light"
+  },
+  "console/BuildingAddStateWebDark.dc.html": {
+   "x": 1520,
+   "y": 14437,
+   "w": 1440,
+   "h": 1065,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 24 Choosing a state / Web, dark"
+  },
+  "console/BuildingAddErrorsWeb.dc.html": {
+   "x": 3040,
+   "y": 12662,
+   "w": 1440,
+   "h": 1126,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 25 Add a building, missing fields / Web, light"
+  },
+  "console/BuildingAddErrorsWebDark.dc.html": {
+   "x": 3040,
+   "y": 14437,
+   "w": 1440,
+   "h": 1126,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 25 Add a building, missing fields / Web, dark"
+  },
+  "console/BuildingAddressWeb.dc.html": {
+   "x": 4560,
+   "y": 12662,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 26 Edit address / Web, light"
+  },
+  "console/BuildingAddressWebDark.dc.html": {
+   "x": 4560,
+   "y": 14437,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 26 Edit address / Web, dark"
+  },
+  "console/BuildingsMissingWeb.dc.html": {
+   "x": 6080,
+   "y": 12662,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 27 Building with no address / Web, light"
+  },
+  "console/BuildingsMissingWebDark.dc.html": {
+   "x": 6080,
+   "y": 14437,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 27 Building with no address / Web, dark"
+  },
+  "console/BuildingsBulkWeb.dc.html": {
+   "x": 7600,
+   "y": 12662,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 28 Upload a list of buildings / Web, light"
+  },
+  "console/BuildingsBulkWebDark.dc.html": {
+   "x": 7600,
+   "y": 14437,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 28 Upload a list of buildings / Web, dark"
+  },
+  "console/BuildingsBulkCheckedWeb.dc.html": {
+   "x": 9120,
+   "y": 12662,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 29 Check the rows before adding / Web, light"
+  },
+  "console/BuildingsBulkCheckedWebDark.dc.html": {
+   "x": 9120,
+   "y": 14437,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / 08 Buildings and resources / 29 Check the rows before adding / Web, dark"
+  },
+  "console/BuildingAddPinTablet.dc.html": {
+   "x": 0,
+   "y": 8514,
+   "w": 768,
+   "h": 1593,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 23 Add a building, exact location / Tablet, light"
+  },
+  "console/BuildingAddPinTabletDark.dc.html": {
+   "x": 888,
+   "y": 8514,
+   "w": 768,
+   "h": 1593,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 23 Add a building, exact location / Tablet, dark"
+  },
+  "console/BuildingAddStateTablet.dc.html": {
+   "x": 1896,
+   "y": 8514,
+   "w": 768,
+   "h": 1083,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 24 Choosing a state / Tablet, light"
+  },
+  "console/BuildingAddStateTabletDark.dc.html": {
+   "x": 2784,
+   "y": 8514,
+   "w": 768,
+   "h": 1083,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 24 Choosing a state / Tablet, dark"
+  },
+  "console/BuildingAddErrorsTablet.dc.html": {
+   "x": 3792,
+   "y": 8514,
+   "w": 768,
+   "h": 1144,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 25 Add a building, missing fields / Tablet, light"
+  },
+  "console/BuildingAddErrorsTabletDark.dc.html": {
+   "x": 4680,
+   "y": 8514,
+   "w": 768,
+   "h": 1144,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 25 Add a building, missing fields / Tablet, dark"
+  },
+  "console/BuildingAddressTablet.dc.html": {
+   "x": 5688,
+   "y": 8514,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 26 Edit address / Tablet, light"
+  },
+  "console/BuildingAddressTabletDark.dc.html": {
+   "x": 6576,
+   "y": 8514,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 26 Edit address / Tablet, dark"
+  },
+  "console/BuildingsMissingTablet.dc.html": {
+   "x": 7584,
+   "y": 8514,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 27 Building with no address / Tablet, light"
+  },
+  "console/BuildingsMissingTabletDark.dc.html": {
+   "x": 8472,
+   "y": 8514,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 27 Building with no address / Tablet, dark"
+  },
+  "console/BuildingsBulkTablet.dc.html": {
+   "x": 9480,
+   "y": 8514,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 28 Upload a list of buildings / Tablet, light"
+  },
+  "console/BuildingsBulkTabletDark.dc.html": {
+   "x": 10368,
+   "y": 8514,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 28 Upload a list of buildings / Tablet, dark"
+  },
+  "console/BuildingsBulkCheckedTablet.dc.html": {
+   "x": 11376,
+   "y": 8514,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 29 Check the rows before adding / Tablet, light"
+  },
+  "console/BuildingsBulkCheckedTabletDark.dc.html": {
+   "x": 12264,
+   "y": 8514,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / 08 Buildings and resources / 29 Check the rows before adding / Tablet, dark"
+  },
+  "console/BuildingAddPinMobile.dc.html": {
+   "x": 0,
+   "y": 9388,
+   "w": 390,
+   "h": 935,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 23 Add a building, exact location / Phone, light"
+  },
+  "console/BuildingAddPinMobileDark.dc.html": {
+   "x": 470,
+   "y": 9388,
+   "w": 390,
+   "h": 935,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 23 Add a building, exact location / Phone, dark"
+  },
+  "console/BuildingAddStateMobile.dc.html": {
+   "x": 1020,
+   "y": 9388,
+   "w": 390,
+   "h": 935,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 24 Choosing a state / Phone, light"
+  },
+  "console/BuildingAddStateMobileDark.dc.html": {
+   "x": 1490,
+   "y": 9388,
+   "w": 390,
+   "h": 935,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 24 Choosing a state / Phone, dark"
+  },
+  "console/BuildingAddErrorsMobile.dc.html": {
+   "x": 2040,
+   "y": 9388,
+   "w": 390,
+   "h": 935,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 25 Add a building, missing fields / Phone, light"
+  },
+  "console/BuildingAddErrorsMobileDark.dc.html": {
+   "x": 2510,
+   "y": 9388,
+   "w": 390,
+   "h": 935,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 25 Add a building, missing fields / Phone, dark"
+  },
+  "console/BuildingAddressMobile.dc.html": {
+   "x": 3060,
+   "y": 9388,
+   "w": 390,
+   "h": 935,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 26 Edit address / Phone, light"
+  },
+  "console/BuildingAddressMobileDark.dc.html": {
+   "x": 3530,
+   "y": 9388,
+   "w": 390,
+   "h": 935,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 26 Edit address / Phone, dark"
+  },
+  "console/BuildingsMissingMobile.dc.html": {
+   "x": 4080,
+   "y": 9388,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 27 Building with no address / Phone, light"
+  },
+  "console/BuildingsMissingMobileDark.dc.html": {
+   "x": 4550,
+   "y": 9388,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 27 Building with no address / Phone, dark"
+  },
+  "console/BuildingsBulkMobile.dc.html": {
+   "x": 5100,
+   "y": 9388,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 28 Upload a list of buildings / Phone, light"
+  },
+  "console/BuildingsBulkMobileDark.dc.html": {
+   "x": 5570,
+   "y": 9388,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 28 Upload a list of buildings / Phone, dark"
+  },
+  "console/BuildingsBulkCheckedMobile.dc.html": {
+   "x": 6120,
+   "y": 9388,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 29 Check the rows before adding / Phone, light"
+  },
+  "console/BuildingsBulkCheckedMobileDark.dc.html": {
+   "x": 6590,
+   "y": 9388,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 29 Check the rows before adding / Phone, dark"
+  },
+  "console/Big30CreateWeb.dc.html": {
+   "x": 13680,
+   "y": 0,
+   "w": 1440,
+   "h": 1648,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Web, light"
+  },
+  "console/Big30EditWeb.dc.html": {
+   "x": 15200,
+   "y": 0,
+   "w": 1440,
+   "h": 1522,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 10 Edit a resource, change building / Web, light"
+  },
+  "console/Big30InsightsWeb.dc.html": {
+   "x": 16720,
+   "y": 0,
+   "w": 1440,
+   "h": 7419,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 11 Insights for one state / Web, light"
+  },
+  "console/Big30InsightsPickerWeb.dc.html": {
+   "x": 18240,
+   "y": 0,
+   "w": 1440,
+   "h": 7419,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 12 Insights: all, a country, a state or a building / Web, light"
+  },
+  "console/Big30CreateWebDark.dc.html": {
+   "x": 13680,
+   "y": 7619,
+   "w": 1440,
+   "h": 1648,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Web, dark"
+  },
+  "console/Big30EditWebDark.dc.html": {
+   "x": 15200,
+   "y": 7619,
+   "w": 1440,
+   "h": 1522,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 10 Edit a resource, change building / Web, dark"
+  },
+  "console/Big30InsightsWebDark.dc.html": {
+   "x": 16720,
+   "y": 7619,
+   "w": 1440,
+   "h": 7419,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 11 Insights for one state / Web, dark"
+  },
+  "console/Big30InsightsPickerWebDark.dc.html": {
+   "x": 18240,
+   "y": 7619,
+   "w": 1440,
+   "h": 7419,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 12 Insights: all, a country, a state or a building / Web, dark"
+  },
+  "console/Big30CreateTablet.dc.html": {
+   "x": 17064,
+   "y": 15758,
+   "w": 768,
+   "h": 1980,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Tablet, light"
+  },
+  "console/Big30EditTablet.dc.html": {
+   "x": 18960,
+   "y": 15758,
+   "w": 768,
+   "h": 1957,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 10 Edit a resource, change building / Tablet, light"
+  },
+  "console/Big30InsightsTablet.dc.html": {
+   "x": 20856,
+   "y": 15758,
+   "w": 768,
+   "h": 8146,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 11 Insights for one state / Tablet, light"
+  },
+  "console/Big30InsightsPickerTablet.dc.html": {
+   "x": 22752,
+   "y": 15758,
+   "w": 768,
+   "h": 8146,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 12 Insights: all, a country, a state or a building / Tablet, light"
+  },
+  "console/Big30CreateTabletDark.dc.html": {
+   "x": 17952,
+   "y": 15758,
+   "w": 768,
+   "h": 1980,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Tablet, dark"
+  },
+  "console/Big30EditTabletDark.dc.html": {
+   "x": 19848,
+   "y": 15758,
+   "w": 768,
+   "h": 1957,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 10 Edit a resource, change building / Tablet, dark"
+  },
+  "console/Big30InsightsTabletDark.dc.html": {
+   "x": 21744,
+   "y": 15758,
+   "w": 768,
+   "h": 8146,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 11 Insights for one state / Tablet, dark"
+  },
+  "console/Big30InsightsPickerTabletDark.dc.html": {
+   "x": 23640,
+   "y": 15758,
+   "w": 768,
+   "h": 8146,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 12 Insights: all, a country, a state or a building / Tablet, dark"
+  },
+  "console/Big30CreateMobile.dc.html": {
+   "x": 9180,
+   "y": 24480,
+   "w": 390,
+   "h": 2026,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Phone, light"
+  },
+  "console/Big30EditMobile.dc.html": {
+   "x": 10200,
+   "y": 24480,
+   "w": 390,
+   "h": 2345,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 10 Edit a resource, change building / Phone, light"
+  },
+  "console/Big30InsightsMobile.dc.html": {
+   "x": 11220,
+   "y": 24480,
+   "w": 390,
+   "h": 13357,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 11 Insights for one state / Phone, light"
+  },
+  "console/Big30InsightsPickerMobile.dc.html": {
+   "x": 12240,
+   "y": 24480,
+   "w": 390,
+   "h": 13357,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 12 Insights: all, a country, a state or a building / Phone, light"
+  },
+  "console/Big30CreateMobileDark.dc.html": {
+   "x": 9650,
+   "y": 24480,
+   "w": 390,
+   "h": 2026,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Phone, dark"
+  },
+  "console/Big30EditMobileDark.dc.html": {
+   "x": 10670,
+   "y": 24480,
+   "w": 390,
+   "h": 2345,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 10 Edit a resource, change building / Phone, dark"
+  },
+  "console/Big30InsightsMobileDark.dc.html": {
+   "x": 11690,
+   "y": 24480,
+   "w": 390,
+   "h": 13357,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 11 Insights for one state / Phone, dark"
+  },
+  "console/Big30InsightsPickerMobileDark.dc.html": {
+   "x": 12710,
+   "y": 24480,
+   "w": 390,
+   "h": 13357,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 12 Insights: all, a country, a state or a building / Phone, dark"
+  },
+  "console/Big30PickerOpenWeb.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1636,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02b Open a country and a state / Web, light"
+  },
+  "console/Big30PickerOpenWebDark.dc.html": {
+   "x": 3040,
+   "y": 7619,
+   "w": 1440,
+   "h": 1636,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02b Open a country and a state / Web, dark"
+  },
+  "console/Big30PickerOpenTablet.dc.html": {
+   "x": 3792,
+   "y": 15758,
+   "w": 768,
+   "h": 1569,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02b Open a country and a state / Tablet, light"
+  },
+  "console/Big30PickerOpenTabletDark.dc.html": {
+   "x": 4680,
+   "y": 15758,
+   "w": 768,
+   "h": 1569,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02b Open a country and a state / Tablet, dark"
+  },
+  "console/Big30PickerOpenMobile.dc.html": {
+   "x": 2040,
+   "y": 24480,
+   "w": 390,
+   "h": 2038,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02b Open a country and a state / Phone, light"
+  },
+  "console/Big30PickerOpenMobileDark.dc.html": {
+   "x": 2510,
+   "y": 24480,
+   "w": 390,
+   "h": 2038,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 02b Open a country and a state / Phone, dark"
+  },
+  "console/PhoneAddSheetMobile.dc.html": {
+   "x": 0,
+   "y": 10843,
+   "w": 390,
+   "h": 1236,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 30 Phone: + opens what to add / Phone, light"
+  },
+  "console/PhoneAddSheetMobileDark.dc.html": {
+   "x": 470,
+   "y": 10843,
+   "w": 390,
+   "h": 1236,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 30 Phone: + opens what to add / Phone, dark"
+  },
+  "console/PhoneSectionsMobile.dc.html": {
+   "x": 1020,
+   "y": 10843,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 31 Phone: switch sections / Phone, light"
+  },
+  "console/PhoneSectionsMobileDark.dc.html": {
+   "x": 1490,
+   "y": 10843,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / 08 Buildings and resources / 31 Phone: switch sections / Phone, dark"
+  },
+  "flow/ResourcesPrototypePhone.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "prototype",
+   "is_interactive": true,
+   "title": "Buildings and resources / Phone prototype \u00b7 light"
+  },
+  "flow/ResourcesPrototypePhoneDark.dc.html": {
+   "x": 8070,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "prototype",
+   "is_interactive": true,
+   "title": "Buildings and resources / Phone prototype \u00b7 dark"
+  },
+  "flow/ResourcesPrototypeBigPhone.dc.html": {
+   "x": 8540,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "prototype",
+   "is_interactive": true,
+   "title": "30 buildings / Phone prototype \u00b7 light"
+  },
+  "flow/ResourcesPrototypeBigPhoneDark.dc.html": {
+   "x": 9010,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "prototype",
+   "is_interactive": true,
+   "title": "30 buildings / Phone prototype \u00b7 dark"
   }
  },
  "order": [
@@ -1250,7 +2302,137 @@
   "console/RoomInsightsMobile.dc.html",
   "console/RoomSettingsMobile.dc.html",
   "console/RoomInsightsMobileDark.dc.html",
-  "console/RoomSettingsMobileDark.dc.html"
+  "console/RoomSettingsMobileDark.dc.html",
+  "console/Big30Web.dc.html",
+  "console/Big30PickerWeb.dc.html",
+  "console/Big30CityWeb.dc.html",
+  "console/Big30FilteredWeb.dc.html",
+  "console/Big30OneWeb.dc.html",
+  "console/Big30SearchWeb.dc.html",
+  "console/Big30WebDark.dc.html",
+  "console/Big30PickerWebDark.dc.html",
+  "console/Big30CityWebDark.dc.html",
+  "console/Big30FilteredWebDark.dc.html",
+  "console/Big30OneWebDark.dc.html",
+  "console/Big30SearchWebDark.dc.html",
+  "console/Big30Tablet.dc.html",
+  "console/Big30PickerTablet.dc.html",
+  "console/Big30CityTablet.dc.html",
+  "console/Big30FilteredTablet.dc.html",
+  "console/Big30OneTablet.dc.html",
+  "console/Big30SearchTablet.dc.html",
+  "console/Big30TabletDark.dc.html",
+  "console/Big30PickerTabletDark.dc.html",
+  "console/Big30CityTabletDark.dc.html",
+  "console/Big30FilteredTabletDark.dc.html",
+  "console/Big30OneTabletDark.dc.html",
+  "console/Big30SearchTabletDark.dc.html",
+  "console/Big30Mobile.dc.html",
+  "console/Big30PickerMobile.dc.html",
+  "console/Big30CityMobile.dc.html",
+  "console/Big30FilteredMobile.dc.html",
+  "console/Big30OneMobile.dc.html",
+  "console/Big30SearchMobile.dc.html",
+  "console/Big30MobileDark.dc.html",
+  "console/Big30PickerMobileDark.dc.html",
+  "console/Big30CityMobileDark.dc.html",
+  "console/Big30FilteredMobileDark.dc.html",
+  "console/Big30OneMobileDark.dc.html",
+  "console/Big30SearchMobileDark.dc.html",
+  "flow/ResourcesPrototypeBig.dc.html",
+  "flow/ResourcesPrototypeBigDark.dc.html",
+  "console/BuildingAddPinWeb.dc.html",
+  "console/BuildingAddPinWebDark.dc.html",
+  "console/BuildingAddStateWeb.dc.html",
+  "console/BuildingAddStateWebDark.dc.html",
+  "console/BuildingAddErrorsWeb.dc.html",
+  "console/BuildingAddErrorsWebDark.dc.html",
+  "console/BuildingAddressWeb.dc.html",
+  "console/BuildingAddressWebDark.dc.html",
+  "console/BuildingsMissingWeb.dc.html",
+  "console/BuildingsMissingWebDark.dc.html",
+  "console/BuildingsBulkWeb.dc.html",
+  "console/BuildingsBulkWebDark.dc.html",
+  "console/BuildingsBulkCheckedWeb.dc.html",
+  "console/BuildingsBulkCheckedWebDark.dc.html",
+  "console/BuildingAddPinTablet.dc.html",
+  "console/BuildingAddPinTabletDark.dc.html",
+  "console/BuildingAddStateTablet.dc.html",
+  "console/BuildingAddStateTabletDark.dc.html",
+  "console/BuildingAddErrorsTablet.dc.html",
+  "console/BuildingAddErrorsTabletDark.dc.html",
+  "console/BuildingAddressTablet.dc.html",
+  "console/BuildingAddressTabletDark.dc.html",
+  "console/BuildingsMissingTablet.dc.html",
+  "console/BuildingsMissingTabletDark.dc.html",
+  "console/BuildingsBulkTablet.dc.html",
+  "console/BuildingsBulkTabletDark.dc.html",
+  "console/BuildingsBulkCheckedTablet.dc.html",
+  "console/BuildingsBulkCheckedTabletDark.dc.html",
+  "console/BuildingAddPinMobile.dc.html",
+  "console/BuildingAddPinMobileDark.dc.html",
+  "console/BuildingAddStateMobile.dc.html",
+  "console/BuildingAddStateMobileDark.dc.html",
+  "console/BuildingAddErrorsMobile.dc.html",
+  "console/BuildingAddErrorsMobileDark.dc.html",
+  "console/BuildingAddressMobile.dc.html",
+  "console/BuildingAddressMobileDark.dc.html",
+  "console/BuildingsMissingMobile.dc.html",
+  "console/BuildingsMissingMobileDark.dc.html",
+  "console/BuildingsBulkMobile.dc.html",
+  "console/BuildingsBulkMobileDark.dc.html",
+  "console/BuildingsBulkCheckedMobile.dc.html",
+  "console/BuildingsBulkCheckedMobileDark.dc.html",
+  "console/Big30BuildingsWeb.dc.html",
+  "console/Big30BuildingsSearchWeb.dc.html",
+  "console/Big30BuildingsWebDark.dc.html",
+  "console/Big30BuildingsSearchWebDark.dc.html",
+  "console/Big30BuildingsTablet.dc.html",
+  "console/Big30BuildingsSearchTablet.dc.html",
+  "console/Big30BuildingsTabletDark.dc.html",
+  "console/Big30BuildingsSearchTabletDark.dc.html",
+  "console/Big30BuildingsMobile.dc.html",
+  "console/Big30BuildingsSearchMobile.dc.html",
+  "console/Big30BuildingsMobileDark.dc.html",
+  "console/Big30BuildingsSearchMobileDark.dc.html",
+  "console/Big30CreateWeb.dc.html",
+  "console/Big30EditWeb.dc.html",
+  "console/Big30InsightsWeb.dc.html",
+  "console/Big30InsightsPickerWeb.dc.html",
+  "console/Big30CreateWebDark.dc.html",
+  "console/Big30EditWebDark.dc.html",
+  "console/Big30InsightsWebDark.dc.html",
+  "console/Big30InsightsPickerWebDark.dc.html",
+  "console/Big30CreateTablet.dc.html",
+  "console/Big30EditTablet.dc.html",
+  "console/Big30InsightsTablet.dc.html",
+  "console/Big30InsightsPickerTablet.dc.html",
+  "console/Big30CreateTabletDark.dc.html",
+  "console/Big30EditTabletDark.dc.html",
+  "console/Big30InsightsTabletDark.dc.html",
+  "console/Big30InsightsPickerTabletDark.dc.html",
+  "console/Big30CreateMobile.dc.html",
+  "console/Big30EditMobile.dc.html",
+  "console/Big30InsightsMobile.dc.html",
+  "console/Big30InsightsPickerMobile.dc.html",
+  "console/Big30CreateMobileDark.dc.html",
+  "console/Big30EditMobileDark.dc.html",
+  "console/Big30InsightsMobileDark.dc.html",
+  "console/Big30InsightsPickerMobileDark.dc.html",
+  "console/Big30PickerOpenWeb.dc.html",
+  "console/Big30PickerOpenWebDark.dc.html",
+  "console/Big30PickerOpenTablet.dc.html",
+  "console/Big30PickerOpenTabletDark.dc.html",
+  "console/Big30PickerOpenMobile.dc.html",
+  "console/Big30PickerOpenMobileDark.dc.html",
+  "console/PhoneAddSheetMobile.dc.html",
+  "console/PhoneAddSheetMobileDark.dc.html",
+  "console/PhoneSectionsMobile.dc.html",
+  "console/PhoneSectionsMobileDark.dc.html",
+  "flow/ResourcesPrototypePhone.dc.html",
+  "flow/ResourcesPrototypePhoneDark.dc.html",
+  "flow/ResourcesPrototypeBigPhone.dc.html",
+  "flow/ResourcesPrototypeBigPhoneDark.dc.html"
  ],
  "notes": {
   "proto-title": {
@@ -1258,7 +2440,7 @@
    "y": -320,
    "text": "Buildings and resources \u00b7 Clickable prototype",
    "kind": "title1",
-   "maxW": 4480,
+   "maxW": 7520,
    "page": "prototype"
   },
   "proto-guide": {
@@ -1268,7 +2450,7 @@
    "page": "prototype",
    "size": "l",
    "fill": "blue",
-   "text": "Buildings and resources, Yahel Admin console\n\nPress Play on the first board: it opens on Directory \u203a Buildings and resources. Everything is one page with tabs: Rooms and equipment, Buildings, Features, Insights and Room settings.\n\nTry: filter by building and floor, add a resource and watch the Calendar preview, open Lagoon and change its features, who can book it, or the people outside Northwind Studio who can book it. Add a building with floors, try deleting Lagos HQ (it has resources), add a feature, upload a list, and look at Insights and Room settings.\n\nGoogle locks room settings behind Enterprise; here they are designed from what Google documents (room release and booking limits).\n\nPages: 1 Web, 2 Tablet, 3 Phone, each with four rows."
+   "text": "Buildings and resources, Yahel Admin console\n\nPress Play on the first board: it opens on Directory \u203a Buildings and resources. Everything is one page with tabs: Rooms and equipment, Buildings, Features, Insights and Room settings.\n\nTry: filter by building and floor, add a resource and watch the Calendar preview, open Lagoon and change its features, who can book it, or the people outside Northwind Studio who can book it. Add a building with its address (country, state, city, an optional map pin) and floors, try deleting Lagos HQ (it has resources), add a feature, upload a list, and look at Insights and Room settings.\n\nGoogle locks room settings behind Enterprise; here they are designed from what Google documents (room release and booking limits).\n\nPages: 1 Web, 2 Tablet, 3 Phone, each with four rows.\n\nThe last two boards are the same page for a bank with 30 buildings in 14 cities: try the Building button, tick a city, search for a branch code, or Show all for one building. Page 4 shows each state."
   },
   "web-A": {
    "x": 0,
@@ -1365,6 +2547,80 @@
    "kind": "title1",
    "page": "phone",
    "maxW": 1960
+  },
+  "big-web": {
+   "x": 0,
+   "y": -320,
+   "text": "30 buildings \u00b7 Web (light, then dark)",
+   "kind": "title1",
+   "page": "big",
+   "maxW": 19760
+  },
+  "big-tablet": {
+   "x": 0,
+   "y": 15438,
+   "text": "30 buildings \u00b7 Tablet",
+   "kind": "title1",
+   "page": "big",
+   "maxW": 24648
+  },
+  "big-phone": {
+   "x": 0,
+   "y": 24160,
+   "text": "30 buildings \u00b7 Phone",
+   "kind": "title1",
+   "page": "big",
+   "maxW": 13260
+  },
+  "big-guide": {
+   "x": 19840,
+   "y": 0,
+   "w": 820,
+   "page": "big",
+   "size": "l",
+   "fill": "blue",
+   "text": "What changes when an organisation has many buildings\n\nThe page adapts on its own. Up to 6 buildings, admins keep one-tap building chips. Above 6, the chips become one Building button that opens a picker.\n\nLocations come from each building\u2019s address: country, state and city are required when a building is added. Buildings are grouped by state, and by country first when there is more than one country.\n\nThe picker opens collapsed: one row per country (or per state with one country). Open a country to see its states, and a state to see its buildings. Tick a whole country or state without opening it; collapsed rows show how many are selected. Search finds a building, city, state or code.\n\nWith more than one building in view, the room list groups rooms under each building: the first 3, then Show all. Six buildings load first, then 12 more at a time.\n\nThe Buildings tab groups the same way, with a search. Add a resource and Edit use the same picker to choose one building. Insights uses it to show all buildings, a country, a state or one building. Features stay one list for the whole organisation."
+  },
+  "web-E": {
+   "x": 0,
+   "y": 12342,
+   "text": "Buildings \u00b7 Address, upload and fixes",
+   "kind": "title1",
+   "page": "web",
+   "maxW": 10640
+  },
+  "tablet-E": {
+   "x": 0,
+   "y": 8194,
+   "text": "Buildings \u00b7 Address, upload and fixes",
+   "kind": "title1",
+   "page": "tablet",
+   "maxW": 13272
+  },
+  "phone-E": {
+   "x": 0,
+   "y": 9068,
+   "text": "Buildings \u00b7 Address, upload and fixes",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 7140
+  },
+  "phone-F": {
+   "x": 0,
+   "y": 10523,
+   "text": "Phone \u00b7 One + to add, one switcher for sections",
+   "kind": "title1",
+   "page": "phone",
+   "maxW": 2040
+  },
+  "phone-F-guide": {
+   "x": 2100,
+   "y": 10843,
+   "w": 700,
+   "page": "phone",
+   "size": "l",
+   "fill": "blue",
+   "text": "Design rules from here on\n\n1. One primary action per screen: one filled button, for the current tab.\n2. Actions sit with what they act on, in the same place on every tab. The page header has no buttons.\n3. Occasional tasks (upload, download) go in the \u22ef menu.\n4. On phones, content comes first: one + button opens what you can add, and one switcher lists every section, so nothing hides off-screen."
   }
  },
  "designSystems": []
