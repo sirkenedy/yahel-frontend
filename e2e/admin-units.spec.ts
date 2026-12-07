@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { WorkspaceUnit } from '../packages/api-client/src/types';
+import type { WorkspaceMemberDetails, WorkspaceUnit } from '../packages/api-client/src/types';
 import { expect, test } from './support/test';
 import { openAdminConsole } from './support/admin-console';
 import { describedUnits, northwind, people, units } from './support/admin-console-fixtures';
@@ -237,5 +237,23 @@ test.describe('Admin console: Organisational units', () => {
     await expect(panel.getByRole('link', { name: 'Open in Users' })).toHaveAttribute('href', new RegExp(`/users\\?units=${units.lagos._id}$`));
     await panel.getByRole('button', { name: 'Done' }).click();
     await expect(panel).toHaveCount(0);
+  });
+
+  test('shows a unit’s people a page at a time', async ({ page, isMobile }) => {
+    const many: WorkspaceMemberDetails[] = Array.from({ length: 60 }, (_, index) => {
+      const n = String(index).padStart(2, '0');
+      return { ...people.kofi, _id: `64f0000000000000000009${n}`, globalIdentityId: `64f0000000000000000008${n}`, person: { ...people.kofi.person!, displayName: `Person ${n}`, firstName: 'Person', lastName: n, email: `person${n}@${northwind.domain}` } };
+    });
+    await open(page, { members: [people.amara, ...many] });
+
+    if (isMobile) await act(page, 'Lagos office', 'People in this unit');
+    else await row(page, 'Lagos office').getByRole('button', { name: '60 people in Lagos office. Show them' }).click();
+    const panel = page.getByRole('dialog', { name: 'People in Lagos office' });
+    const listed = panel.getByRole('list', { name: 'People in Lagos office' }).getByRole('listitem');
+    await expect(listed).toHaveCount(50);
+    await expect(panel).toContainText('60 people are directly in this unit.');
+    await panel.getByRole('button', { name: 'Show more' }).click();
+    await expect(listed).toHaveCount(60);
+    await expect(panel.getByRole('button', { name: 'Show more' })).toHaveCount(0);
   });
 });

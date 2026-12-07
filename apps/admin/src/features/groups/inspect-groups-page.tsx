@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { GroupMembershipPath, GroupMembershipScope } from '@yahel/api-client';
 import { Choice, ChoiceGroup, ConsolePage, FlowButton, FlowChip, FlowChips, FlowIcon, FlowNotice } from '@yahel/ui';
@@ -105,10 +105,10 @@ function Result({ session, tenantId, slot, n, search }: { session: AdminSession;
   const navigate = useNavigate();
   const ran = search.ran!;
   const check = useQuery({ ...inspectCheckQuery(session, tenantId, ran.group?.id ?? '', ran.person?.id ?? '', ran.scope), enabled: search.kind === 'check' });
-  const groups = useQuery({ ...inspectGroupsQuery(session, tenantId, ran.person?.id ?? '', ran.scope), enabled: search.kind === 'groups' });
-  const members = useQuery({ ...inspectMembersQuery(session, tenantId, ran.group?.id ?? '', ran.scope), enabled: search.kind === 'members' });
+  const groups = useInfiniteQuery({ ...inspectGroupsQuery(session, tenantId, ran.person?.id ?? '', ran.scope), enabled: search.kind === 'groups' });
+  const members = useInfiniteQuery({ ...inspectMembersQuery(session, tenantId, ran.group?.id ?? '', ran.scope), enabled: search.kind === 'members' });
   const asked = search.kind === 'check' ? check : search.kind === 'groups' ? groups : members;
-  if (asked.isError)
+  if (!asked.data && asked.isError)
     return (
       <FlowNotice tone="danger" actions={<FlowButton onPress={() => void asked.refetch()}>{m.tryAgain}</FlowButton>}>
         {m.inspect.failed}
@@ -134,13 +134,18 @@ function Result({ session, tenantId, slot, n, search }: { session: AdminSession;
     );
   }
 
+  const list = search.kind === 'groups' ? groups : members;
+  const first = list.data?.pages[0]?.meta;
   const rows =
     search.kind === 'groups'
-      ? (groups.data?.items ?? []).map((row) => ({ key: row.group._id, name: row.group.name, detail: row.group.email, role: m.members.role[row.role], how: howOf(row.how), href: `/u/${slot}/groups/${row.group._id}` }))
-      : (members.data?.items ?? [])
+      ? (groups.data?.pages ?? []).flatMap((page) => page.items).map((row) => ({ key: row.group._id, name: row.group.name, detail: row.group.email, role: m.members.role[row.role], how: howOf(row.how), href: `/u/${slot}/groups/${row.group._id}` }))
+      : (members.data?.pages ?? [])
+          .flatMap((page) => page.items)
           .filter((row) => row.kind !== 'group')
           .map((row) => ({ key: row.subject, name: row.isExternal && row.kind === 'user' ? m.inspect.guestSuffix(row.name ?? row.email ?? '') : (row.name ?? row.email ?? m.members.formerName), detail: row.email ?? '', role: m.members.role[row.role], how: row.via ? (row.via.name ?? m.inspect.viaUnknown) : null, href: row.memberId ? `/u/${slot}/users/${row.memberId}` : null }));
-  const head = search.kind === 'groups' ? m.inspect.groupsHead(rows.length, ran.person!.name) : m.inspect.membersHead(rows.length, ran.group!.name);
+  // A group's direct members include nested groups, which this list leaves out of the people it counts.
+  const total = !first ? rows.length : search.kind === 'groups' ? first.total : first.total - (members.data?.pages[0]?.meta.counts.groups ?? 0);
+  const head = search.kind === 'groups' ? m.inspect.groupsHead(total, ran.person!.name) : m.inspect.membersHead(total, ran.group!.name);
   return (
     <section className="groups-result" aria-label={m.inspect.results(n)}>
       <p className="groups-result__head" role="status">
@@ -178,9 +183,20 @@ function Result({ session, tenantId, slot, n, search }: { session: AdminSession;
             </tbody>
           </table>
         </div>
-      ) : (
+      ) : !list.hasNextPage ? (
         <p className="groups-card__sub">{search.kind === 'groups' ? m.inspect.noGroups(search.deep) : m.inspect.noPeople}</p>
-      )}
+      ) : null}
+      {list.isFetchNextPageError ? (
+        <FlowNotice tone="danger" actions={<FlowButton onPress={() => void list.fetchNextPage()}>{m.tryAgain}</FlowButton>}>
+          {search.kind === 'groups' ? m.list.moreFailed : m.members.moreFailed}
+        </FlowNotice>
+      ) : list.hasNextPage ? (
+        <div className="groups-more">
+          <FlowButton variant="quiet" onPress={() => void list.fetchNextPage()} isPending={list.isFetchingNextPage} pendingLabel={m.list.loadingMore}>
+            {m.list.showMore}
+          </FlowButton>
+        </div>
+      ) : null}
     </section>
   );
 }

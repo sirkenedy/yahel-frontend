@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { WorkspaceMemberDetails } from '../packages/api-client/src/types';
 import { expect, test } from './support/test';
 import { openAdminConsole } from './support/admin-console';
 import { groups, northwind, people } from './support/admin-console-fixtures';
@@ -355,5 +356,46 @@ test.describe('Admin console: Groups', () => {
     await search.getByRole('button', { name: 'List members' }).click();
     await expect(search).toContainText('4 people in Lagos office');
     expect(everyone).toBeTruthy();
+  });
+
+  test('Inspect shows a long list of a person’s groups a page at a time', async ({ page }) => {
+    const many = Array.from({ length: 60 }, (_, index) => {
+      const n = String(index).padStart(2, '0');
+      return { ...groups[3]!, _id: `64f0000000000000000017${n}`, name: `Team ${n}`, emailLocalPart: `team${n}`, email: `team${n}@${northwind.domain}` };
+    });
+    const seat = { subject: `user:${people.kofi.globalIdentityId}`, role: 'member' as const, delivery: 'each' as const };
+    await openAdminConsole(page, '/groups/inspect', { groups: many, groupSeats: Object.fromEntries(many.map((one) => [one._id, [seat]])) });
+
+    const search = page.getByRole('region', { name: 'Search 1', exact: true });
+    await search.getByRole('radio', { name: /Which groups is someone in\?/ }).click();
+    await search.getByRole('searchbox', { name: 'Person' }).fill('kofi');
+    await search.getByRole('button', { name: /Kofi Mensah/ }).click();
+    await search.getByRole('button', { name: 'List groups' }).click();
+    await expect(search).toContainText('60 groups for Kofi Mensah');
+    const found = search.getByRole('table').getByRole('row').filter({ has: page.getByRole('link') });
+    await expect(found).toHaveCount(50);
+    await search.getByRole('button', { name: 'Show more' }).click();
+    await expect(found).toHaveCount(60);
+    await expect(search.getByRole('button', { name: 'Show more' })).toHaveCount(0);
+  });
+
+  test('Inspect shows a long list of members a page at a time', async ({ page }) => {
+    const many: WorkspaceMemberDetails[] = Array.from({ length: 60 }, (_, index) => {
+      const n = String(index).padStart(2, '0');
+      return { ...people.kofi, _id: `64f0000000000000000009${n}`, globalIdentityId: `64f0000000000000000008${n}`, person: { ...people.kofi.person!, displayName: `Person ${n}`, firstName: 'Person', lastName: n, email: `person${n}@${northwind.domain}` } };
+    });
+    await openAdminConsole(page, '/groups/inspect', { members: [...Object.values(people), ...many], groupSeats: { [support]: many.map((one) => ({ subject: `user:${one.globalIdentityId}`, role: 'member', delivery: 'each' })) } });
+
+    const search = page.getByRole('region', { name: 'Search 1', exact: true });
+    await search.getByRole('radio', { name: /Who’s in a group\?/ }).click();
+    await search.getByRole('searchbox', { name: 'Group' }).fill('support');
+    await search.getByRole('button', { name: /Support/ }).click();
+    await search.getByRole('button', { name: 'List members' }).click();
+    await expect(search).toContainText('60 people in Support');
+    const found = search.getByRole('table').getByRole('row').filter({ has: page.getByRole('link') });
+    await expect(found).toHaveCount(50);
+    await search.getByRole('button', { name: 'Show more' }).click();
+    await expect(found).toHaveCount(60);
+    await expect(search.getByRole('button', { name: 'Show more' })).toHaveCount(0);
   });
 });

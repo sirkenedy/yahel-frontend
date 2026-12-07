@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { notify } from '../../toast';
 import type * as Toast from '../../toast';
 import { unitsMessages as m } from './messages';
-import { testSession } from './test-session';
+import { people, person, testSession } from './test-session';
 import { UnitsPage } from './units-page';
 
 vi.mock('../../toast', async (original) => ({ ...(await original<typeof Toast>()), notify: vi.fn() }));
@@ -157,6 +157,48 @@ describe('UnitsPage', () => {
     await userEvent.click(within(await screen.findByRole('dialog', { name: 'Move 2 people to Northwind Studio?' })).getByRole('button', { name: 'Move 2 people' }));
     expect(await screen.findByText(m.people.partly(1, 2))).toBeInTheDocument();
     expect(screen.getByText(m.people.notMoved('Tunde Bakare', m.refused.self))).toBeInTheDocument();
+  });
+
+  it('pages a unit’s people 50 at a time and asks for the next page on Show more', async () => {
+    const more = person('m-ada', 'Ada Obi', 'ou-lagos');
+    const list = vi.fn(async (query: { page?: number }) =>
+      query.page === 2
+        ? { items: [more], meta: { page: 2, limit: 50, total: 3, totalPages: 2, nextPage: null, previousPage: 1 } }
+        : { items: people.slice(0, 2), meta: { page: 1, limit: 50, total: 3, totalPages: 2, nextPage: 2, previousPage: null } },
+    );
+    await open({ members: { list } });
+    await userEvent.click(within(rowOf('Lagos office')).getByRole('button', { name: m.showPeople(2, 'Lagos office') }));
+    const panel = await screen.findByRole('dialog', { name: m.people.title('Lagos office') });
+    await within(panel).findByRole('list', { name: m.people.list('Lagos office') });
+    expect(within(panel).getByText(m.people.lede(3))).toBeInTheDocument();
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ ouIds: ['ou-lagos'], includeSubUnits: false, sort: 'name', order: 'ASC', page: 1, limit: 50 }));
+    await userEvent.click(within(panel).getByRole('checkbox', { name: m.people.select('Kofi Mensah') }));
+    await userEvent.click(within(panel).getByRole('button', { name: m.people.showMore }));
+    await waitFor(() => expect(list).toHaveBeenCalledWith(expect.objectContaining({ ouIds: ['ou-lagos'], page: 2, limit: 50 })));
+    expect(await within(panel).findByRole('link', { name: 'Ada Obi' })).toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: m.people.showMore })).not.toBeInTheDocument();
+    expect(within(panel).getByText(m.people.selected(1))).toBeInTheDocument();
+  });
+
+  it('says when the next page of a unit’s people fails, and tries it again', async () => {
+    let failNext = true;
+    const list = vi.fn(async (query: { page?: number }) => {
+      if (query.page !== 2) return { items: people.slice(0, 2), meta: { page: 1, limit: 50, total: 3, totalPages: 2, nextPage: 2, previousPage: null } };
+      if (failNext) {
+        failNext = false;
+        throw new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'x' });
+      }
+      return { items: [person('m-ada', 'Ada Obi', 'ou-lagos')], meta: { page: 2, limit: 50, total: 3, totalPages: 2, nextPage: null, previousPage: 1 } };
+    });
+    await open({ members: { list } });
+    await userEvent.click(within(rowOf('Lagos office')).getByRole('button', { name: m.showPeople(2, 'Lagos office') }));
+    const panel = await screen.findByRole('dialog', { name: m.people.title('Lagos office') });
+    await userEvent.click(await within(panel).findByRole('button', { name: m.people.showMore }));
+    expect(await within(panel).findByText(m.people.moreFailed)).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'Kofi Mensah' })).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole('button', { name: m.tryAgain }));
+    expect(await within(panel).findByRole('link', { name: 'Ada Obi' })).toBeInTheDocument();
+    expect(within(panel).queryByText(m.people.moreFailed)).not.toBeInTheDocument();
   });
 
   it('fetches the units again when the server says one has gone', async () => {

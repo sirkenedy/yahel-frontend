@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { WorkspaceMember } from '@yahel/api-client';
 import { AccountFace, ConsolePanel, ConsolePlaceholder, FlowButton, FlowIcon, FlowLink, FlowNotice, SearchField, SelectBox, StatusTag } from '@yahel/ui';
 import { useState } from 'react';
@@ -36,7 +36,7 @@ export interface UnitPeoplePanelProps {
 /** Who is directly in a unit, to pick some and move them to another unit through the one move confirmation. */
 export function UnitPeoplePanel({ session, tenantId, slot, units, unit, forDelete, onClose, onDelete }: UnitPeoplePanelProps) {
   const queryClient = useQueryClient();
-  const list = useQuery(unitPeopleQuery(session, tenantId, unit._id));
+  const list = useInfiniteQuery(unitPeopleQuery(session, tenantId, unit._id));
   const [step, setStep] = useState<'list' | 'pick'>('list');
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -44,13 +44,14 @@ export function UnitPeoplePanel({ session, tenantId, slot, units, unit, forDelet
   const [confirming, setConfirming] = useState(false);
   const [report, setReport] = useState<{ done: number; total: number; failed: string[] } | null>(null);
 
-  const people = list.data?.items ?? [];
+  const people = (list.data?.pages ?? []).flatMap((page) => page.items);
+  const total = list.data?.pages[0]?.meta.total ?? people.length;
   const needle = q.trim().toLowerCase();
   const shown = people.filter((one) => !needle || nameOf(one).toLowerCase().includes(needle) || (one.person?.email ?? '').toLowerCase().includes(needle));
   const chosen = people.filter((one) => picked.has(one._id));
   const shownPicked = shown.filter((one) => picked.has(one._id)).length;
   const kids = kidsOf(units, unit._id);
-  const inSubUnits = Math.max(0, totalOf(unit, units) - (list.data?.meta.total ?? people.length));
+  const inSubUnits = Math.max(0, totalOf(unit, units) - total);
   const target = units.find((one) => one._id === to) ?? null;
   const moving = chosen.map(movingOf);
   const who = moving.length === 1 ? moving[0]!.name : m.who(moving.length);
@@ -193,6 +194,17 @@ export function UnitPeoplePanel({ session, tenantId, slot, units, unit, forDelet
               </ul>
               {!shown.length ? <p className="units-people__none">{m.noMatch(q.trim())}</p> : null}
             </div>
+            {list.isFetchNextPageError ? (
+              <FlowNotice tone="danger" actions={<FlowButton onPress={() => void list.fetchNextPage()}>{unitsMessages.tryAgain}</FlowButton>}>
+                {m.moreFailed}
+              </FlowNotice>
+            ) : list.hasNextPage ? (
+              <div className="units-people__more">
+                <FlowButton variant="quiet" onPress={() => void list.fetchNextPage()} isPending={list.isFetchingNextPage} pendingLabel={m.loadingMore}>
+                  {m.showMore}
+                </FlowButton>
+              </div>
+            ) : null}
           </>
         ) : null}
         {inSubUnits > 0 && kids.length ? (
@@ -227,7 +239,7 @@ export function UnitPeoplePanel({ session, tenantId, slot, units, unit, forDelet
         isOpen
         onOpenChange={(open) => (open || move.isPending ? undefined : onClose())}
         title={step === 'pick' ? m.pickTitle(who) : m.title(unit.name)}
-        lede={step === 'pick' ? m.pickLede : list.data ? m.lede(list.data.meta.total ?? people.length) : undefined}
+        lede={step === 'pick' ? m.pickLede : list.data ? m.lede(total) : undefined}
         closeLabel={unitsMessages.close}
         actions={actions}
       >
