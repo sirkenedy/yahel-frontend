@@ -62,13 +62,26 @@ export const groupMembersQuery = ({ admin }: Admin, tenantId: string, groupId: s
 export const groupMembersSummaryQuery = ({ admin }: Admin, tenantId: string, groupId: string) =>
   queryOptions({ queryKey: [...groupsKey(tenantId), 'group', groupId, 'summary'], queryFn: () => admin.tenants.groups.members.list(groupId, { limit: 5 }) });
 
+/** How many rows one page of an Inspect result asks for. */
+export const INSPECT_PAGE = 50;
+
 /** Inspect: a group's people, directly or through other groups. */
 export const inspectMembersQuery = ({ admin }: Admin, tenantId: string, groupId: string, scope: GroupMembershipScope) =>
-  queryOptions({ queryKey: [...groupsKey(tenantId), 'inspect', 'members', groupId, scope], queryFn: () => admin.tenants.groups.members.list(groupId, { scope, limit: 100 }) });
+  infiniteQueryOptions({
+    queryKey: [...groupsKey(tenantId), 'inspect', 'members', groupId, scope],
+    queryFn: ({ pageParam }) => admin.tenants.groups.members.list(groupId, { scope, page: pageParam, limit: INSPECT_PAGE }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => last.meta.nextPage ?? undefined,
+  });
 
 /** Inspect: the groups a person is in. */
 export const inspectGroupsQuery = ({ admin }: Admin, tenantId: string, memberId: string, scope: GroupMembershipScope) =>
-  queryOptions({ queryKey: [...groupsKey(tenantId), 'inspect', 'groups', memberId, scope], queryFn: () => admin.tenants.members.groups(memberId, { scope, limit: 100 }) });
+  infiniteQueryOptions({
+    queryKey: [...groupsKey(tenantId), 'inspect', 'groups', memberId, scope],
+    queryFn: ({ pageParam }) => admin.tenants.members.groups(memberId, { scope, page: pageParam, limit: INSPECT_PAGE }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => last.meta.nextPage ?? undefined,
+  });
 
 /** Inspect: whether a person is in a group, and how. */
 export const inspectCheckQuery = ({ admin }: Admin, tenantId: string, groupId: string, memberId: string, scope: GroupMembershipScope) =>

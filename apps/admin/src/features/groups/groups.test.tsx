@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@yahel/api-client';
-import type { GroupListQuery, GroupMember, Page, WorkspaceGroup } from '@yahel/api-client';
+import type { GroupListQuery, GroupMember, GroupMemberListQuery, Page, WorkspaceGroup } from '@yahel/api-client';
 import { LinkRouter } from '@yahel/ui';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -14,6 +14,7 @@ import type * as Toast from '../../toast';
 import { presetOf } from './access';
 import { CreateGroupPage } from './create-group-page';
 import { GroupsPage } from './groups-page';
+import { InspectGroupsPage } from './inspect-groups-page';
 import type { GroupsSearch } from './groups-page';
 import { MembersTab } from './members-tab';
 import type { MemberFilter } from './members-tab';
@@ -126,6 +127,50 @@ describe('Groups', () => {
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'Manager' }));
     await waitFor(() => expect(notify).toHaveBeenCalledWith('Confirm it’s you with your second step, then try again.', 'danger'));
     expect(await screen.findByRole('button', { name: 'Role of Kofi Mensah in this group: Member' })).toBeInTheDocument();
+  });
+
+  it('Inspect pages a group’s members 50 at a time and asks for the next page on Show more', async () => {
+    const { admin, session, wrapper } = setup();
+    const meta = (page: number, nextPage: number | null) => ({ page, limit: 50, total: 3, totalPages: 2, nextPage, previousPage: page > 1 ? page - 1 : null, counts: { all: 3, owners: 0, managers: 0, members: 3, external: 0, groups: 1 } });
+    admin.tenants.groups.members.list.mockImplementation((async (_groupId: string, query: GroupMemberListQuery = {}) =>
+      query.page === 2
+        ? { items: [seat({ subject: 'user:g-2', memberId: 'm-2', name: 'Chidi Eze', email: 'chidi@northwind.example' })], meta: meta(2, null) }
+        : { items: [seat({}), seat({ subject: 'group:g-finance#member', kind: 'group', memberId: null, name: 'Finance', email: 'finance@northwind.example' })], meta: meta(1, 2) }) as never);
+    Object.assign(admin.tenants.groups, { get: vi.fn(async () => support) });
+    render(<InspectGroupsPage session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" groupId={support._id} />, { wrapper });
+    await userEvent.click(await screen.findByRole('button', { name: 'List members' }));
+    expect(await screen.findByText('2 people in Support')).toBeInTheDocument();
+    expect(admin.tenants.groups.members.list).toHaveBeenCalledWith(support._id, { scope: 'all', page: 1, limit: 50 });
+    expect(screen.queryByText('Chidi Eze')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
+    await waitFor(() => expect(admin.tenants.groups.members.list).toHaveBeenCalledWith(support._id, { scope: 'all', page: 2, limit: 50 }));
+    expect(await screen.findByText('Chidi Eze')).toBeInTheDocument();
+    expect(screen.getByText('Kofi Mensah')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
+  });
+
+  it('Inspect pages the groups a person is in and asks for the next page on Show more', async () => {
+    const { admin, session, wrapper } = setup();
+    const kofi = { _id: 'm-1', person: { displayName: 'Kofi Mensah', email: 'kofi@northwind.example' }, type: 'internal' };
+    admin.tenants.members.list.mockImplementation((async () => pageOf([kofi])) as never);
+    const row = (group: WorkspaceGroup) => ({ group: { _id: group._id, name: group.name, email: group.email }, how: 'direct', role: 'member' });
+    const groups = vi.fn(async (_memberId: string, query: { page?: number }) =>
+      query.page === 2
+        ? { items: [row(support)], meta: { page: 2, limit: 50, total: 2, totalPages: 2, nextPage: null, previousPage: 1 } }
+        : { items: [row(finance)], meta: { page: 1, limit: 50, total: 2, totalPages: 2, nextPage: 2, previousPage: null } },
+    );
+    Object.assign(admin.tenants.members, { groups });
+    render(<InspectGroupsPage session={session} tenantId="t-1" organisation="Northwind Studio" slot="0" crumbs={[]} crumbsLabel="Breadcrumb" />, { wrapper });
+    await userEvent.click(screen.getByRole('radio', { name: /Which groups is someone in/ }));
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Person' }), 'kofi');
+    await userEvent.click(await screen.findByRole('button', { name: /Kofi Mensah/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'List groups' }));
+    expect(await screen.findByText('2 groups for Kofi Mensah')).toBeInTheDocument();
+    expect(groups).toHaveBeenCalledWith('m-1', { scope: 'all', page: 1, limit: 50 });
+    await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
+    await waitFor(() => expect(groups).toHaveBeenCalledWith('m-1', { scope: 'all', page: 2, limit: 50 }));
+    expect(await screen.findByRole('link', { name: 'Support' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Finance' })).toBeInTheDocument();
   });
 
   it('saves a role only on a choice, once, and takes no second choice while it saves', async () => {
