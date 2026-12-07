@@ -136,7 +136,7 @@ export const resourcesMessages = {
     title: 'Choose buildings',
     pickOne: 'Choose a building',
     heading: 'Buildings',
-    trigger: (label: string) => `Building: ${label}`,
+    triggerPrefix: 'Building: ',
     search: 'Find a building',
     searchPlaceholder: 'Find a building, city, state or code',
     allBuildings: 'All buildings',

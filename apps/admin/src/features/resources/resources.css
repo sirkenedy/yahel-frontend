@@ -108,7 +108,7 @@
 .res-table__rows > li:hover { background: var(--ws-color-daylight-selected); }
 .res-row__name, .res-brow__name, .res-frow__name { display: flex; align-items: center; gap: var(--ws-space-12); min-width: 0; }
 .res-row__titles, .res-brow__titles { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ws-space-2); min-width: 0; }
-.res-row__titles .ws-flow-button--link { min-height: 0; padding: 0; color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-name-size); font-weight: var(--ws-type-console-name-weight); text-align: start; text-decoration: none; overflow-wrap: anywhere; }
+.res-row__titles .ws-flow-button--link { min-height: var(--ws-target-pointer-min); padding: 0; color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-name-size); font-weight: var(--ws-type-console-name-weight); text-align: start; text-decoration: none; overflow-wrap: anywhere; }
 .res-row__titles .ws-flow-button--link:hover { color: var(--ws-color-daylight-link); text-decoration: underline; }
 .res-row__type, .res-brow__code { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-meta-size); }
 .res-brow__code { letter-spacing: var(--ws-type-console-label-tracking); }
@@ -320,5 +320,5 @@
 @media (pointer: coarse) {
   .res-page .ws-console-banner .ws-flow-button--round, .res-outside__row .ws-flow-button--round { width: var(--ws-target-touch); min-width: var(--ws-target-touch); height: var(--ws-target-touch); min-height: var(--ws-target-touch); }
   .res-count, .res-filter__chip button, .res-chip button, .res-floors__floor button, .res-pick__fold, .res-pick__fold-space { min-width: var(--ws-target-touch); min-height: var(--ws-target-touch); }
-  .res-pick__row, .res-linkbutton, .res-noaddress { min-height: var(--ws-target-touch); }
+  .res-pick__row, .res-linkbutton, .res-noaddress, .res-row__titles .ws-flow-button--link { min-height: var(--ws-target-touch); }
 }

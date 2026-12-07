@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ExternalBooker, Resource, ResourceDetails } from '@yahel/api-client';
-import { ConsoleDialog, ConsolePanel, FlowButton, FlowIcon, FlowNotice, FlowTextField } from '@yahel/ui';
+import { ConsoleDialog, ConsolePanel, FlowButton, FlowIcon, FlowNotice, FlowTextArea } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
@@ -215,7 +215,7 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
       }
     >
       <div className="res-form">
-        <FlowTextField label={m.label} placeholder={m.placeholder} help={m.help} rows={3} value={text} onChange={(next) => setText(next.slice(0, LIMITS.outsideText))} maxLength={LIMITS.outsideText} isDisabled={add.isPending} />
+        <FlowTextArea label={m.label} placeholder={m.placeholder} help={m.help} rows={3} value={text} onChange={(next) => setText(next.slice(0, LIMITS.outsideText))} maxLength={LIMITS.outsideText} isDisabled={add.isPending} />
         {entries.length ? (
           <ul className="res-outside-preview" aria-label={m.preview}>
             {entries.map((entry) => {

@@ -71,6 +71,8 @@ export const searchOf = (filter: RoomsFilter): RoomsSearch => ({
 });
 
 const ID = /^[\w-]+$/;
+/** An id made of digits alone comes back from the address as a number. */
+const textOf = (value: unknown) => (typeof value === 'number' ? String(value) : value);
 const isList = (value: unknown): value is string => typeof value === 'string' && value.split(',').every((part) => ID.test(part));
 
 /** Reads the filter from an address, dropping anything that isn't shaped as one. */
@@ -80,7 +82,7 @@ export function validateRoomsSearch(search: Record<string, unknown>): RoomsSearc
     kind: search.kind === 'rooms' || search.kind === 'equipment' ? search.kind : undefined,
     c: isList(search.c) ? search.c : undefined,
     s: isList(search.s) ? search.s : undefined,
-    b: isList(search.b) ? search.b : undefined,
-    fl: typeof search.fl === 'string' && ID.test(search.fl) ? search.fl : undefined,
+    b: isList(textOf(search.b)) ? (textOf(search.b) as string) : undefined,
+    fl: isList(textOf(search.fl)) ? (textOf(search.fl) as string) : undefined,
   };
 }
