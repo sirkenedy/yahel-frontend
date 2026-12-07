@@ -4,6 +4,7 @@ import { settled } from './accounts-screens';
 import { openAdminConsole } from './admin-console';
 import type { AdminConsoleOptions } from './admin-console';
 import { audiences, groups, northwind, people, units } from './admin-console-fixtures';
+import { boardIds } from './admin-resources';
 
 /** Opens a console page as Amara and hands it over once its heading is `heading`, its data has loaded and its entrance has finished. */
 const consolePage = (name: string, path: string, heading: string | RegExp, options: AdminConsoleOptions = {}, then?: (page: Page) => Promise<void>): Screen => ({
@@ -23,6 +24,67 @@ const tickTwo = async (page: Page) => {
   // Ticking scrolls the rows into view; the board shows the page from its top.
   await page.evaluate(() => window.scrollTo(0, 0));
 };
+
+// --- resources ---
+const resourceUpload = (path: string, title: string) =>
+  consolePage(`${title}, checked`, path, 'Buildings and resources', {}, async (page) => {
+    const dialog = page.getByRole('dialog', { name: title });
+    const file = title.endsWith('resources')
+      ? 'name,kind,building,floor,capacity,features\nLagoon,room,Lagos HQ,Floor 2,10,\nCreek,room,Lagos HQ,Floor 2,6,\nMezz,room,Lagos HQ,4,4,\n'
+      : 'name,ID,country,state,city,street,postal code,floors\nWuse 2,ABV-WS2,NG,FC,Abuja,,,G; 1\nKumasi office,,GH,,Kumasi,,,G\n';
+    await dialog.getByLabel('CSV file').setInputFiles({ name: 'list.csv', mimeType: 'text/csv', buffer: Buffer.from(file) });
+    await dialog.getByRole('list', { name: 'Rows in the file' }).waitFor();
+  });
+
+/** Buildings and resources: each tab, both organisations, the forms, the picker, the uploads and the phone's sheets. */
+const resourcesScreens: Screen[] = [
+  consolePage('resources', '/resources', 'Buildings and resources'),
+  consolePage('resources, first visit', '/resources', 'Buildings and resources', { resources: 'empty' }),
+  consolePage('resources, one building and a floor', `/resources?b=${boardIds.hq}`, 'Buildings and resources'),
+  consolePage('resources, row actions', '/resources', 'Buildings and resources', {}, async (page) => {
+    await page.getByRole('button', { name: 'Lagoon actions' }).click();
+    await page.getByRole('menu').waitFor();
+  }),
+  consolePage('resources, thirty buildings', '/resources', 'Buildings and resources', { resources: 'bank' }),
+  consolePage('resources, building picker', '/resources', 'Buildings and resources', { resources: 'bank' }, async (page) => {
+    await page.getByRole('button', { name: /^Building:/ }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose buildings' });
+    await picker.getByRole('button', { name: 'Show states in Nigeria' }).click();
+    await picker.getByRole('checkbox', { name: 'All of Lagos' }).click();
+  }),
+  consolePage('buildings', '/resources?tab=buildings', 'Buildings and resources'),
+  consolePage('buildings, missing address', '/resources?tab=buildings', 'Buildings and resources', { resourcesMissingAddress: true }),
+  consolePage('buildings, thirty', '/resources?tab=buildings', 'Buildings and resources', { resources: 'bank' }),
+  consolePage('add a building', '/resources?tab=buildings&open=building', 'Buildings and resources', {}, async (page) => {
+    const dialog = page.getByRole('dialog', { name: 'Add a building' });
+    await dialog.getByRole('button', { name: 'Add building' }).click();
+    await dialog.getByRole('button', { name: 'Add street address and map pin' }).click();
+  }),
+  consolePage('features', '/resources?tab=features', 'Buildings and resources'),
+  consolePage('insights', '/resources?tab=insights', 'Buildings and resources'),
+  consolePage('room settings', '/resources?tab=settings', 'Buildings and resources'),
+  resourceUpload('/resources?open=upload-resources', 'Upload a list of resources'),
+  resourceUpload('/resources?tab=buildings&open=upload-buildings', 'Upload a list of buildings'),
+  consolePage('add a resource, problems to fix', '/resources/create', 'Add a resource', {}, async (page) => {
+    await page.getByRole('button', { name: 'Add resource' }).click();
+    await page.getByText('Add how many people it seats.').waitFor();
+    // Pressing the button scrolls a feature chip under the sticky bar; the board shows the form from its top.
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }),
+  consolePage('resource page', `/resources/${boardIds.lagoon}`, 'Lagoon'),
+  consolePage('resource, edit details', `/resources/${boardIds.lagoon}?edit=true`, 'Lagoon', {}, async (page) => {
+    await page.getByRole('dialog', { name: 'Edit Lagoon' }).getByRole('textbox', { name: 'Capacity' }).waitFor();
+  }),
+  consolePage('resource, add people or domains', `/resources/${boardIds.lagoon}`, 'Lagoon', {}, async (page) => {
+    await page.getByRole('button', { name: 'Add people or domains' }).click();
+    await page.getByRole('textbox', { name: 'Email addresses or domains' }).fill('partner.example, nonsense');
+  }),
+  consolePage('resource, delete', `/resources/${boardIds.lagoon}`, 'Lagoon', {}, async (page) => {
+    await page.getByRole('button', { name: 'Delete resource' }).click();
+    await page.getByRole('alertdialog', { name: 'Delete Lagoon?' }).waitFor();
+  }),
+];
+// --- end resources ---
 
 /** The Users list in each state its boards draw. */
 const usersScreens: Screen[] = [
@@ -425,6 +487,7 @@ export const adminConsoleScreens: Screen[] = [
   ...unitsScreens,
   ...unitMoveScreens,
   ...memberGroupsScreens,
+  ...resourcesScreens,
 ];
 
 /**
