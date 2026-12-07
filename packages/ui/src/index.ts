@@ -17,6 +17,8 @@ export type { FlowDirection, FlowRowLayout, FlowStepProps } from './components/f
 export { FlowButton, FlowLink, FlowLinkCard } from './components/flow/flow-button';
 export type { FlowButtonProps, FlowButtonSize, FlowButtonVariant, FlowLinkCardProps, FlowLinkProps } from './components/flow/flow-button';
 export { FlowPasswordField, FlowTextField, UsernameHint } from './components/flow/flow-field';
+export { FlowTextArea } from './components/flow/flow-text-area';
+export type { FlowTextAreaProps } from './components/flow/flow-text-area';
 export type { FlowPasswordFieldProps, FlowTextFieldProps, UsernameHintProps } from './components/flow/flow-field';
 export { CodeInput } from './components/flow/code-input';
 export type { CodeInputProps } from './components/flow/code-input';
