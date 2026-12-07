@@ -1,0 +1,465 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import type { BookingAccess, BookingMaxDuration, BookingRulesBody, ResourceDetails, ResourceFeature } from '@yahel/api-client';
+import { BulkBar, BulkButton, Choice, ChoiceGroup, ConsoleCard, ConsoleColumns, ConsolePage, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SelectBox, ToggleChip } from '@yahel/ui';
+import type { ConsoleCrumb } from '@yahel/ui';
+import { useId, useState } from 'react';
+import type { AdminSession } from '../../shared/admin-session';
+import { notify } from '../../toast';
+import { codeOf, failureOf, isGone } from './failures';
+import { resourcesMessages } from './messages';
+import { KindTile, Tag } from './parts';
+import { bookerGroupsQuery, bookerUnitsQuery, domainsQuery, featuresQuery, resourceQuery, roomSettingsQuery, useRefreshResources } from './queries';
+import { DeleteResourceDialog, EditResourcePanel, OutsideDialog } from './resource-dialogs';
+import { FeatureToggles } from './resource-form';
+import './resources.css';
+
+const m = resourcesMessages.page;
+
+export interface ResourceSearch {
+  /** Just added: tagged New. */
+  fresh?: boolean;
+  /** Opened from a row's Edit details. */
+  edit?: boolean;
+}
+
+export interface ResourcePageProps {
+  session: AdminSession;
+  tenantId: string;
+  organisation: string;
+  slot: string;
+  resourceId: string;
+  crumbs: ConsoleCrumb[];
+  crumbsLabel: string;
+  search: ResourceSearch;
+  onSearch: (next: ResourceSearch) => void;
+}
+
+/** A resource's page: its details, features, who can book it and for how long, outside bookers and booking details. */
+export function ResourcePage(props: ResourcePageProps) {
+  const { session, tenantId, slot, resourceId, crumbs, crumbsLabel } = props;
+  const resource = useQuery(resourceQuery(session, tenantId, resourceId));
+  const back = { href: `/u/${slot}/resources`, label: resourcesMessages.back };
+  if (!resource.data) {
+    const gone = isGone(resource.error);
+    return (
+      <ConsolePage back={back} crumbs={crumbs} crumbsLabel={crumbsLabel} title={gone ? m.gone : resourcesMessages.title}>
+        {resource.isPending ? (
+          <div role="status" aria-label={m.loading} className="ws-skeleton console__placeholder" />
+        ) : gone ? (
+          <ConsolePlaceholder icon="door" title={m.gone} action={<FlowLink href={back.href} variant="quiet">{m.toList}</FlowLink>}>
+            {m.goneBody}
+          </ConsolePlaceholder>
+        ) : (
+          <FlowNotice tone="danger" actions={<FlowButton onPress={() => void resource.refetch()}>{resourcesMessages.tryAgain}</FlowButton>}>
+            {m.failed}
+          </FlowNotice>
+        )}
+      </ConsolePage>
+    );
+  }
+  return <ResourceLoaded {...props} resource={resource.data} back={back} />;
+}
+
+type Open = 'edit' | 'outside' | 'delete' | null;
+
+function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumbs, crumbsLabel, back, search, onSearch }: ResourcePageProps & { resource: ResourceDetails; back: { href: string; label: string } }) {
+  const navigate = useNavigate();
+  const domains = useQuery(domainsQuery(session, tenantId));
+  const [open, setOpen] = useState<Open>(search.edit ? 'edit' : null);
+  const calendarWhy = useId();
+  const close = () => {
+    if (open === 'edit' && search.edit) onSearch({ ...search, edit: undefined });
+    setOpen(null);
+  };
+  const isRoom = resource.category === 'meeting_space';
+  const where = [resource.location.building.name, resource.location.floor.name, resource.location.section].filter(Boolean).join(' · ');
+  const none = (value: string | null | undefined) => ({ value: value || m.none, empty: !value });
+
+  return (
+    <ConsolePage
+      back={back}
+      crumbs={[...crumbs, { label: resource.name }]}
+      crumbsLabel={crumbsLabel}
+      headCard
+      leading={<KindTile kind={resource.category} size="large" />}
+      title={resource.name}
+      titleAction={search.fresh ? <Tag tone="new">{resourcesMessages.newTag}</Tag> : undefined}
+      lede={
+        <span className="res-head">
+          <span className="res-head__where">{[resource.type || resourcesMessages.kindWord[resource.category], where].join(' · ')}</span>
+          <span className="res-head__pills">
+            <span className="res-pill" data-tone="info">
+              {isRoom && resource.capacity ? m.capacity(resource.capacity) : m.equipment}
+            </span>
+            <Tag>{resource.upcomingBookings === null ? m.upcomingLater : m.upcoming(resource.upcomingBookings)}</Tag>
+          </span>
+        </span>
+      }
+      wide
+      headExtra={
+        <div className="res-head__actions" role="toolbar" aria-label={m.actions}>
+          <FlowButton variant="primary" size="small" icon="pencil" onPress={() => setOpen('edit')}>
+            {m.editDetails}
+          </FlowButton>
+          <FlowButton variant="quiet" size="small" icon="external" isDisabled aria-describedby={calendarWhy}>
+            {m.openCalendar}
+          </FlowButton>
+          <span id={calendarWhy} className="ws-console-hidden">
+            {m.calendarLater}
+          </span>
+        </div>
+      }
+    >
+      <div className="res-columns">
+      <ConsoleColumns
+        start={
+          <>
+            <ConsoleCard title={m.details}>
+              <dl className="res-facts">
+                {[
+                  { label: m.facts.category, ...none(resourcesMessages.category[resource.category]) },
+                  { label: m.facts.type, ...none(resource.type) },
+                  { label: m.facts.building, ...none(resource.location.building.name) },
+                  { label: m.facts.floor, ...none([resource.location.floor.name, resource.location.section].filter(Boolean).join(' · ')) },
+                  { label: m.facts.capacity, ...none(isRoom && resource.capacity ? m.people(resource.capacity) : null) },
+                  { label: m.facts.description, ...none(resource.description) },
+                  { label: m.facts.note, ...none(resource.adminNote) },
+                ].map((fact) => (
+                  <div key={fact.label}>
+                    <dt>{fact.label}</dt>
+                    <dd data-empty={fact.empty || undefined}>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </ConsoleCard>
+            <FeaturesCard session={session} tenantId={tenantId} slot={slot} resource={resource} />
+            <WhoCard session={session} tenantId={tenantId} organisation={organisation} resource={resource} />
+            <OutsideCard session={session} tenantId={tenantId} organisation={organisation} resource={resource} onAdd={() => setOpen('outside')} />
+          </>
+        }
+        end={
+          <>
+            <BookingCard resource={resource} />
+            <ConsoleCard title={m.usage}>
+              {resource.usage ? (
+                <p className="res-usage">
+                  <span className="res-usage__value">{m.usageShare(resource.usage.bookedShare)}</span>
+                  <span>{m.usageOf}</span>
+                </p>
+              ) : (
+                <p className="res-quiet">{m.usageLater}</p>
+              )}
+            </ConsoleCard>
+          </>
+        }
+      />
+      </div>
+      <section className="res-danger" aria-labelledby="res-danger-title">
+        <span className="res-danger__text">
+          <h2 id="res-danger-title" className="ws-console-section-title">
+            {m.deleteTitle(resource.name)}
+          </h2>
+          <span className="res-quiet">{m.deleteAbout}</span>
+        </span>
+        <FlowButton variant="destructive" size="small" icon="trash" onPress={() => setOpen('delete')}>
+          {m.deleteButton}
+        </FlowButton>
+      </section>
+      {open === 'edit' ? <EditResourcePanel session={session} tenantId={tenantId} resource={resource} onClose={close} /> : null}
+      {open === 'outside' ? (
+        <OutsideDialog session={session} tenantId={tenantId} resource={resource} organisation={organisation} ownDomains={(domains.data ?? []).map((one) => one.domain)} onClose={close} />
+      ) : null}
+      {open === 'delete' ? (
+        <DeleteResourceDialog session={session} tenantId={tenantId} resource={resource} upcoming={resource.upcomingBookings} onClose={close} onDeleted={() => void navigate({ to: '/u/$slot/resources', params: { slot } })} />
+      ) : null}
+    </ConsolePage>
+  );
+}
+
+interface CardProps {
+  session: AdminSession;
+  tenantId: string;
+  resource: ResourceDetails;
+}
+
+/** Puts a saved resource in the cache and marks the lists stale. */
+function useSaved(session: AdminSession, tenantId: string, resourceId: string) {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshResources(tenantId);
+  const key = resourceQuery(session, tenantId, resourceId).queryKey;
+  return {
+    key,
+    queryClient,
+    saved: async (resource: ResourceDetails) => {
+      queryClient.setQueryData(key, resource);
+      await refresh();
+    },
+  };
+}
+
+function FeaturesCard({ session, tenantId, slot, resource }: CardProps & { slot: string }) {
+  const features = useQuery(featuresQuery(session, tenantId));
+  const [editing, setEditing] = useState<string[] | null>(null);
+  const { saved } = useSaved(session, tenantId, resource._id);
+  const save = useMutation({
+    mutationFn: (chosen: string[]) => session.admin.tenants.resources.update(resource._id, { features: chosen }),
+    onSuccess: async (next, chosen) => {
+      notify(m.featuresSaved(chosen.length));
+      setEditing(null);
+      await saved(next);
+    },
+  });
+  const catalogue: ResourceFeature[] = features.data ?? [];
+  return (
+    <ConsoleCard
+      title={m.features}
+      action={
+        editing ? undefined : (
+          <FlowButton variant="quiet" size="small" icon="pencil" onPress={() => setEditing(resource.features.map((one) => one._id))}>
+            {m.editFeatures}
+          </FlowButton>
+        )
+      }
+    >
+      {editing ? (
+        <div className="res-form">
+          <FeatureToggles features={catalogue} chosen={editing} onChange={setEditing} isDisabled={save.isPending} />
+          {save.isError ? <FlowNotice tone="danger">{failureOf(save.error)}</FlowNotice> : null}
+          <div className="res-card-foot">
+            <FlowLink variant="link" href={`/u/${slot}/resources?tab=features`}>
+              {m.manageFeatures}
+            </FlowLink>
+            <span className="res-card-foot__buttons">
+              <FlowButton variant="quiet" size="small" onPress={() => setEditing(null)} isDisabled={save.isPending}>
+                {resourcesMessages.cancel}
+              </FlowButton>
+              <FlowButton variant="primary" size="small" onPress={() => save.mutate(editing)} isPending={save.isPending} pendingLabel={resourcesMessages.saving}>
+                {resourcesMessages.save}
+              </FlowButton>
+            </span>
+          </div>
+        </div>
+      ) : resource.features.length ? (
+        <div className="res-tags">
+          {resource.features.map((one) => (
+            <Tag key={one._id}>{one.name}</Tag>
+          ))}
+        </div>
+      ) : (
+        <p className="res-quiet">{m.noFeaturesYet}</p>
+      )}
+    </ConsoleCard>
+  );
+}
+
+const durations: readonly BookingMaxDuration[] = ['30m', '1h', '4h', 'all_day'];
+
+/** Who can book it and for how long. Each change is saved at once and shown before the server answers; a refusal puts it back. */
+function WhoCard({ session, tenantId, organisation, resource }: CardProps & { organisation: string }) {
+  const groups = useQuery(bookerGroupsQuery(session, tenantId));
+  const units = useQuery(bookerUnitsQuery(session, tenantId));
+  const settings = useQuery(roomSettingsQuery(session, tenantId));
+  const longerWhy = useId();
+  const { key, queryClient, saved } = useSaved(session, tenantId, resource._id);
+  const rules = useMutation({
+    mutationFn: (body: BookingRulesBody) => session.admin.tenants.resources.setBookingRules(resource._id, body),
+    onMutate: (body) => {
+      const before = queryClient.getQueryData<ResourceDetails>(key);
+      if (before) queryClient.setQueryData<ResourceDetails>(key, { ...before, booking: { ...before.booking, ...body } });
+      return { before };
+    },
+    onError: (error, _, context) => {
+      if (context?.before) queryClient.setQueryData(key, context.before);
+      notify(isLonger(error) ? resourcesMessages.failed.shorterLimit : failureOf(error), 'danger');
+    },
+    onSuccess: async (next, body) => {
+      const limitChanged = body.maxDuration !== resource.booking.maxDuration;
+      notify(limitChanged && body.maxDuration ? m.longestSaved(resource.name, resourcesMessages.maxDuration[body.maxDuration]) : m.whoSaved(body.access, resource.name, organisation));
+      await saved(next);
+    },
+  });
+  const booking = resource.booking;
+  const send = (patch: Partial<BookingRulesBody>) => rules.mutate({ access: booking.access, groups: booking.groups, units: booking.units, maxDuration: booking.maxDuration, horizon: booking.horizon, ...patch });
+  const orgLimit = settings.data?.limits.maxDuration ?? null;
+  const limit = booking.maxDuration ?? orgLimit;
+  const tooLong = (duration: BookingMaxDuration) => orgLimit !== null && durations.indexOf(duration) > durations.indexOf(orgLimit);
+  const options: BookingAccess[] = booking.access === 'no_one' ? ['everyone', 'selected', 'no_one'] : ['everyone', 'selected'];
+  const unitChoices = (units.data ?? []).filter((unit) => unit.parentId && !unit.isGuest);
+  const groupChoices = groups.data?.items ?? [];
+  const toggle = (list: 'groups' | 'units', id: string, on: boolean) => {
+    const next = on ? [...booking[list], id] : booking[list].filter((one) => one !== id);
+    send(list === 'groups' ? { groups: next } : { units: next });
+  };
+  return (
+    <ConsoleCard title={m.who}>
+      <div className="res-form">
+        <ChoiceGroup label={m.who} value={booking.access} onChange={(access) => send({ access })} isDisabled={rules.isPending}>
+          {options.map((access) => {
+            const words = m.whoOptions[access](organisation);
+            return (
+              <Choice key={access} value={access} detail={words.detail}>
+                {words.label}
+              </Choice>
+            );
+          })}
+        </ChoiceGroup>
+        {booking.access === 'selected' ? (
+          <>
+            {groups.isError || units.isError ? (
+              <FlowNotice tone="danger" actions={<FlowButton onPress={() => void Promise.all([groups.refetch(), units.refetch()])}>{resourcesMessages.tryAgain}</FlowButton>}>
+                {resourcesMessages.failedLoad}
+              </FlowNotice>
+            ) : !groups.data || !units.data ? (
+              <div role="status" aria-label={resourcesMessages.loading} className="ws-skeleton res-skeleton" />
+            ) : groupChoices.length || unitChoices.length ? (
+              <div className="res-toggles" role="group" aria-label={m.whoList}>
+                {groupChoices.map((group) => (
+                  <ToggleChip key={group._id} detail={m.group} isSelected={booking.groups.includes(group._id)} onChange={(on) => toggle('groups', group._id, on)}>
+                    {group.name}
+                  </ToggleChip>
+                ))}
+                {unitChoices.map((unit) => (
+                  <ToggleChip key={unit._id} detail={m.unit} isSelected={booking.units.includes(unit._id)} onChange={(on) => toggle('units', unit._id, on)}>
+                    {unit.name}
+                  </ToggleChip>
+                ))}
+              </div>
+            ) : (
+              <p className="res-quiet">{m.whoNoChoices}</p>
+            )}
+            {!booking.groups.length && !booking.units.length ? (
+              <p className="res-note" data-tone="warning">
+                <FlowIcon name="warning" />
+                <span>{m.whoNone}</span>
+              </p>
+            ) : null}
+          </>
+        ) : null}
+        <div className="res-chipfield">
+          <FlowChips label={m.longest} value={limit ?? ''} onChange={(next) => next && send({ maxDuration: next === orgLimit && !booking.maxDuration ? null : next })} layout="segmented">
+            {durations.map((duration) => (
+              <FlowChip key={duration} value={duration} isDisabled={rules.isPending || tooLong(duration)} describedBy={tooLong(duration) ? longerWhy : undefined}>
+                {resourcesMessages.maxDuration[duration]}
+              </FlowChip>
+            ))}
+          </FlowChips>
+          <span id={longerWhy} className="ws-console-hidden">
+            {m.longerThanOrg}
+          </span>
+        </div>
+      </div>
+    </ConsoleCard>
+  );
+}
+
+/** The plan's one `VALIDATION_ERROR` on booking rules: a limit longer than the organisation's. */
+const isLonger = (error: unknown) => codeOf(error) === 'VALIDATION_ERROR';
+
+/** People and whole domains outside the organisation who may book it: ticked to remove several at once. */
+function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardProps & { organisation: string; onAdd: () => void }) {
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const { saved, key, queryClient } = useSaved(session, tenantId, resource._id);
+  const entries = resource.booking.externalBookers;
+  const remove = useMutation({
+    mutationFn: (values: string[]) => session.admin.tenants.resources.removeExternalBookers(resource._id, values),
+    onSuccess: async (_, values) => {
+      const now = queryClient.getQueryData<ResourceDetails>(key) ?? resource;
+      const next = { ...now, booking: { ...now.booking, externalBookers: now.booking.externalBookers.filter((one) => !values.includes(one.value)) } };
+      notify(values.length === 1 ? m.removedOne(values[0]!, resource.name) : m.removedMany(values.length, resource.name));
+      setPicked(new Set());
+      await saved(next);
+    },
+    onError: (error) => notify(failureOf(error), 'danger'),
+  });
+  const all = entries.length > 0 && picked.size === entries.length;
+  return (
+    <ConsoleCard
+      title={m.outside(organisation)}
+      action={
+        <FlowButton variant="quiet" size="small" icon="plus" onPress={onAdd}>
+          {m.outsideAdd}
+        </FlowButton>
+      }
+    >
+      <p className="res-quiet">{m.outsideAbout(resource.name)}</p>
+      {entries.length ? (
+        <div className="res-outside">
+          {picked.size ? (
+            <BulkBar label={m.outsideTable} count={m.selected(picked.size)} clearLabel={m.clearSelection} onClear={() => setPicked(new Set())}>
+              <BulkButton icon="trash" tone="danger" onPress={() => remove.mutate([...picked])} isDisabled={remove.isPending}>
+                {m.remove}
+              </BulkButton>
+            </BulkBar>
+          ) : null}
+          <div className="res-outside__head">
+            <SelectBox label={m.selectAll} isSelected={all} isIndeterminate={picked.size > 0 && !all} onChange={(on) => setPicked(on ? new Set(entries.map((one) => one.value)) : new Set())} />
+            <span>{m.who2}</span>
+          </div>
+          <ul className="res-outside__list" aria-label={m.outsideTable}>
+            {entries.map((entry) => (
+              <li key={entry.value} className="res-outside__row" data-picked={picked.has(entry.value) || undefined}>
+                <SelectBox
+                  label={m.select(entry.value)}
+                  isSelected={picked.has(entry.value)}
+                  onChange={(on) => {
+                    const next = new Set(picked);
+                    if (on) next.add(entry.value);
+                    else next.delete(entry.value);
+                    setPicked(next);
+                  }}
+                />
+                <KindTile kind={entry.kind === 'domain' ? 'outside' : 'person'} />
+                <span className="res-outside__text" data-sensitive>
+                  <span className="res-outside__value">{entry.value}</span>
+                  <span className="res-quiet">{entry.kind === 'domain' ? m.domainKind : m.personKind}</span>
+                </span>
+                <FlowButton variant="round" aria-label={m.removeOne(entry.value)} onPress={() => remove.mutate([entry.value])} isDisabled={remove.isPending}>
+                  <FlowIcon name="close" />
+                </FlowButton>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="res-quiet">{m.outsideNone(organisation)}</p>
+      )}
+    </ConsoleCard>
+  );
+}
+
+/** The booking address with Copy, the name Calendar shows and the resource's ID. */
+function BookingCard({ resource }: { resource: ResourceDetails }) {
+  const copy = () => {
+    if (!navigator.clipboard) return notify(m.copyFailed, 'danger');
+    navigator.clipboard.writeText(resource.email).then(
+      () => notify(m.copied, 'info'),
+      () => notify(m.copyFailed, 'danger'),
+    );
+  };
+  return (
+    <ConsoleCard title={m.booking}>
+      <div className="res-booking">
+        <div className="res-booking-line">
+          <span className="res-booking-line__label">{m.address}</span>
+          <span className="res-booking-line__value" data-sensitive>
+            {resource.email}
+          </span>
+          <span>
+            <FlowButton variant="quiet" size="small" icon="copy" onPress={copy}>
+              {m.copy}
+            </FlowButton>
+          </span>
+        </div>
+        <div className="res-booking-line">
+          <span className="res-booking-line__label">{m.calendarName}</span>
+          <span className="res-booking-line__value">{resource.calendarName}</span>
+        </div>
+        <div className="res-booking-line">
+          <span className="res-booking-line__label">{m.resourceId}</span>
+          <span className="res-booking-line__value">{resource._id}</span>
+        </div>
+      </div>
+    </ConsoleCard>
+  );
+}
