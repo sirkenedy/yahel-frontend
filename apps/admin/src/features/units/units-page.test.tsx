@@ -180,6 +180,27 @@ describe('UnitsPage', () => {
     expect(within(panel).getByText(m.people.selected(1))).toBeInTheDocument();
   });
 
+  it('says when the next page of a unit’s people fails, and tries it again', async () => {
+    let failNext = true;
+    const list = vi.fn(async (query: { page?: number }) => {
+      if (query.page !== 2) return { items: people.slice(0, 2), meta: { page: 1, limit: 50, total: 3, totalPages: 2, nextPage: 2, previousPage: null } };
+      if (failNext) {
+        failNext = false;
+        throw new ApiError({ status: 500, code: 'INTERNAL_ERROR', message: 'x' });
+      }
+      return { items: [person('m-ada', 'Ada Obi', 'ou-lagos')], meta: { page: 2, limit: 50, total: 3, totalPages: 2, nextPage: null, previousPage: 1 } };
+    });
+    await open({ members: { list } });
+    await userEvent.click(within(rowOf('Lagos office')).getByRole('button', { name: m.showPeople(2, 'Lagos office') }));
+    const panel = await screen.findByRole('dialog', { name: m.people.title('Lagos office') });
+    await userEvent.click(await within(panel).findByRole('button', { name: m.people.showMore }));
+    expect(await within(panel).findByText(m.people.moreFailed)).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'Kofi Mensah' })).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole('button', { name: m.tryAgain }));
+    expect(await within(panel).findByRole('link', { name: 'Ada Obi' })).toBeInTheDocument();
+    expect(within(panel).queryByText(m.people.moreFailed)).not.toBeInTheDocument();
+  });
+
   it('fetches the units again when the server says one has gone', async () => {
     const env = await open({ units: { update: vi.fn(async () => Promise.reject(new ApiError({ status: 404, code: 'RESOURCE_NOT_FOUND', message: 'gone' }))) } });
     await menu('Design team', m.menu.edit);
