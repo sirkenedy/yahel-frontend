@@ -691,8 +691,7 @@
 }
 
 /* A tab's plain count: "Buildings 30". */
-.ws-console-tabs__count { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(var(--ws-space-20) + var(--ws-space-2)); height: calc(var(--ws-space-20) + var(--ws-space-2)); padding: 0 calc(var(--ws-space-4) + var(--ws-space-2)); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-selected); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-label-size); font-weight: var(--ws-weight-bold); font-variant-numeric: tabular-nums; }
-.ws-console-tabs__tab[data-selected] .ws-console-tabs__count { background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-link); }
+.ws-console-tabs__count { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(var(--ws-space-20) + var(--ws-space-2)); height: calc(var(--ws-space-20) + var(--ws-space-2)); padding: 0 calc(var(--ws-space-4) + var(--ws-space-2)); border-radius: var(--ws-radius-full); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line-strong); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-label-size); font-weight: var(--ws-weight-bold); font-variant-numeric: tabular-nums; }
 
 /* A pill that is on or off, with a tick: one of several features. */
 .ws-console-toggle-chip { display: inline-flex; align-items: center; gap: var(--ws-space-8); min-height: calc(var(--ws-space-40)); box-sizing: border-box; padding: 0 var(--ws-space-12) 0 var(--ws-space-8); border: 0; border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line-strong); color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-console-cell-size); font-weight: var(--ws-weight-semibold); text-align: start; cursor: pointer; }
