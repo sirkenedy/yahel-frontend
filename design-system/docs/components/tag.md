@@ -83,3 +83,7 @@ A tag has one visual state. It does not respond to hover, press or focus, and is
 | "View only" | "RO" |
 
 Apple reference: none (no equivalent)
+
+## Toggle chip (`ToggleChip`)
+
+When each of several things is on or off, such as the features a room has or the groups that may book it, they are toggle chips: a pill with a round tick that fills with the accent when on (`aria-pressed`), the words, and an optional quieter detail ("Group"). Unlike a tag it is pressed; unlike a chip in a token field it is not removed. 40 px tall, 44 under a coarse pointer; disabled at `opacity.disabled`.

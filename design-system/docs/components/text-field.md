@@ -82,3 +82,7 @@ Width suggests the expected length: a postcode field is short, an address field 
 | "12 characters over the limit" | A field that silently stops accepting text |
 
 Apple reference: Text fields, Text views, read 2026-11-11
+
+## Several lines and placeholders
+
+`FlowTextArea` is the same field for a few lines (a description, a note): the frame, label, help and error of `FlowTextField` around a text area of `rows` lines that can be made taller. It is its own module so apps that don't use it don't load it. Both take a `placeholder`, an example in the muted text colour ("e.g. Lagoon"); it never stands in for the label.
