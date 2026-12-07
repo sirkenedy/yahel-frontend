@@ -267,15 +267,14 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
     onMutate: (body) => {
       const before = queryClient.getQueryData<ResourceDetails>(key);
       if (before) queryClient.setQueryData<ResourceDetails>(key, { ...before, booking: { ...before.booking, ...body } });
-      return { before };
+      return { before, limitChanged: before ? body.maxDuration !== before.booking.maxDuration : false };
     },
     onError: (error, _, context) => {
       if (context?.before) queryClient.setQueryData(key, context.before);
       notify(isLonger(error) ? resourcesMessages.failed.shorterLimit : failureOf(error), 'danger');
     },
-    onSuccess: async (next, body) => {
-      const limitChanged = body.maxDuration !== resource.booking.maxDuration;
-      notify(limitChanged && body.maxDuration ? m.longestSaved(resource.name, resourcesMessages.maxDuration[body.maxDuration]) : m.whoSaved(body.access, resource.name, organisation));
+    onSuccess: async (next, body, context) => {
+      notify(context?.limitChanged && body.maxDuration ? m.longestSaved(resource.name, resourcesMessages.maxDuration[body.maxDuration]) : m.whoSaved(body.access, resource.name, organisation));
       await saved(next);
     },
   });

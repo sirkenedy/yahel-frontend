@@ -174,17 +174,13 @@ export function ResourcesPage({ session, tenantId, organisation, slot, crumbs, c
     <ConsolePage wide crumbs={crumbs} crumbsLabel={crumbsLabel} title={m.title} lede={tree.data ? m.lede(tree.data.resourceCount, tree.data.buildingCount) : undefined}>
       <div className="res-page">
         <div className="res-switcher">
-          <span id="res-switcher-label" className="ws-console-hidden">
-            {m.sections.switcher}
-          </span>
-          <button type="button" className="res-switcher__button" aria-haspopup="dialog" aria-expanded={open?.kind === 'sections'} aria-labelledby="res-switcher-label res-switcher-value" onClick={() => setOpen({ kind: 'sections' })}>
-            <span id="res-switcher-value" className="res-switcher__value">
+          <button type="button" className="res-switcher__button" aria-haspopup="dialog" aria-expanded={open?.kind === 'sections'} onClick={() => setOpen({ kind: 'sections' })}>
+            <span className="ws-console-hidden">{`${m.sections.switcher}: `}</span>
+            <span className="res-switcher__value">
               <span className="res-switcher__name">{m.sections[tab].label}</span>
               {sectionCount(tab) ? <span className="res-count-pill">{sectionCount(tab)}</span> : null}
             </span>
-            <span className="res-switcher__more" aria-hidden="true">
-              {m.sections.open}
-            </span>
+            <span className="res-switcher__more">{m.sections.open}</span>
             <FlowIcon name="chevron-down" />
           </button>
         </div>

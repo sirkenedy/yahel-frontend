@@ -87,9 +87,9 @@ export function BuildingFilter({ tree, places, onChange }: BuildingFilterProps) 
           if (!next) setQ('');
         }}
         isActive={filtered}
-        triggerLabel={m.trigger(label)}
         trigger={
           <>
+            <span className="ws-console-hidden">{m.triggerPrefix}</span>
             <span className="res-filter__label">{label}</span>
             <span className="res-filter__count">{filtered ? m.resources(chosenResources) : m.buildings(tree.buildingCount)}</span>
           </>
