@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
-import { openAdminConsole } from './support/admin-console';
+import { adminConsoleUrl, mockAdminConsole, openAdminConsole } from './support/admin-console';
 import type { AdminConsoleOptions } from './support/admin-console';
 import { boardIds } from './support/admin-resources';
 
@@ -111,8 +111,7 @@ test.describe('Admin console: Buildings and resources', () => {
     await picker.getByRole('button', { name: 'Show 118 resources' }).click();
     await expect(page.getByRole('button', { name: /^Building: All of Lagos/ })).toBeVisible();
     await expect(page.getByText('118 results in 9 buildings')).toBeVisible();
-    const sent = callsTo(mock.calls, 'GET', '/v1/admin/resources/by-building').at(-1);
-    expect(sent).toBeDefined();
+    expect(callsTo(mock.calls, 'GET', '/v1/admin/resources/by-building').length).toBeGreaterThan(1);
 
     await page.getByRole('button', { name: /^Building:/ }).click();
     await picker.getByRole('searchbox', { name: 'Find a building' }).fill('accra');
@@ -227,7 +226,13 @@ test.describe('Admin console: Buildings and resources', () => {
     await page.getByRole('checkbox', { name: 'Select mabi.example' }).check();
     await page.getByRole('checkbox', { name: 'Select partner.example' }).check();
     await page.getByRole('toolbar', { name: 'People and domains outside the organisation' }).getByRole('button', { name: 'Remove' }).click();
+    const stop = page.getByRole('alertdialog', { name: 'Stop 2 entries booking Lagoon?' });
+    await expect(outside.getByRole('listitem')).toHaveCount(4);
+    await stop.getByRole('button', { name: 'Remove' }).click();
     await expect(outside.getByRole('listitem')).toHaveCount(2);
+    // On a phone the toast sits over the danger zone's button until it is closed.
+    await page.getByRole('button', { name: 'Dismiss' }).click();
+    expect(callsTo(mock.calls, 'DELETE', `/v1/admin/resources/${boardIds.lagoon}/external-bookers`).at(-1)?.body).toEqual({ values: ['mabi.example', 'partner.example'] });
 
     await page.getByRole('button', { name: 'Delete resource' }).click();
     const confirm = page.getByRole('alertdialog', { name: 'Delete Lagoon?' });
@@ -279,7 +284,7 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(dialog).toContainText('Time zone: Greenwich Mean Time (GMT+0), from Ghana.');
     await dialog.getByRole('textbox', { name: 'City or town' }).fill('Kumasi');
     await dialog.getByRole('button', { name: 'Add building' }).click();
-    await expect(dialog.getByText('Choose a region.')).toBeVisible();
+    await expect(dialog.getByText('Choose the region.')).toBeVisible();
     await choose(page, /^Region/, null, 'Ashanti');
 
     await dialog.getByRole('button', { name: 'Add next floor' }).click();
@@ -418,5 +423,76 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(sheet).toContainText('Many at once');
     await sheet.getByRole('button', { name: 'Upload buildings' }).click();
     await expect(page.getByRole('dialog', { name: 'Upload a list of buildings' })).toBeVisible();
+  });
+
+  test('the ⋯ menu downloads every resource, and the upload offers the blank template', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'More actions' }).click();
+    const all = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: 'Download all' }).click();
+    const file = await all;
+    expect(file.suggestedFilename()).toBe('resources.csv');
+    expect(await (await file.createReadStream()).toArray().then((parts) => Buffer.concat(parts).toString())).toContain('Lagoon,room,Lagos HQ,Floor 2,8');
+
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Upload a list' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Upload a list of resources' });
+    const blank = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Blank template' }).click();
+    expect((await blank).suggestedFilename()).toBe('resources-template.csv');
+  });
+
+  test('editing a resource can move it to another building and floor', async ({ page }) => {
+    const mock = await open(page, `/resources/${boardIds.lagoon}`);
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    const panel = page.getByRole('dialog', { name: 'Edit Lagoon' });
+    await panel.getByRole('radiogroup', { name: 'Building' }).getByRole('radio', { name: 'Abuja hub' }).check();
+    await panel.getByRole('radiogroup', { name: 'Floor' }).getByRole('radio', { name: 'Ground floor' }).check();
+    await expect(panel).toContainText('Abuja hub-G-East wing-Lagoon (8)');
+    await panel.getByRole('button', { name: 'Save' }).click();
+    await expect(panel).toHaveCount(0);
+    expect(callsTo(mock.calls, 'PATCH', `/v1/admin/resources/${boardIds.lagoon}`).at(-1)?.body).toEqual({ location: { building: boardIds.abuja, floor: expect.any(String), section: 'East wing' } });
+    await expect(page.getByText('Abuja hub · Ground floor · East wing').first()).toBeVisible();
+  });
+
+  test('room settings: booking limits and rooms that never release', async ({ page, isMobile }) => {
+    const mock = await open(page);
+    await goTo(page, 'Room settings', isMobile);
+    await page.getByRole('radiogroup', { name: 'Longest booking' }).getByRole('radio', { name: '1 hour' }).check();
+    await page.getByRole('radiogroup', { name: 'How far ahead people can book' }).getByRole('radio', { name: '1 year' }).check();
+    await page.getByRole('button', { name: 'Choose rooms' }).click();
+    await page.getByRole('group', { name: 'Rooms that never release' }).getByRole('button', { name: /^Harmattan/ }).click();
+    await expect(page.getByRole('button', { name: 'Let Harmattan release again' })).toBeVisible();
+    await page.getByRole('button', { name: 'Save room settings' }).click();
+    await expect.poll(() => callsTo(mock.calls, 'PATCH', '/v1/admin/room-settings').at(-1)?.body).toEqual({ release: { enabled: true, noCheckInAfterMinutes: 10, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: [boardIds.harmattan] }, limits: { maxDuration: '1h', horizon: '1y' } });
+  });
+
+  test('features: rename one and change its type', async ({ page }) => {
+    const mock = await open(page, '/resources?tab=features');
+    await rowAction(page, 'Whiteboard', 'Rename or change type');
+    const dialog = page.getByRole('dialog', { name: 'Edit feature' });
+    await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Whiteboard wall');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(callsTo(mock.calls, 'PATCH', /\/v1\/admin\/resource-features\//).at(-1)?.body).toEqual({ name: 'Whiteboard wall', type: 'other' });
+    await expect(page.getByRole('list', { name: 'Features' })).toContainText('Whiteboard wall');
+  });
+
+  test('a page that fails to load says so and tries again; a refused change is put back', async ({ page }) => {
+    const mock = await mockAdminConsole(page);
+    let failing = true;
+    await page.route('**/api/v1/admin/buildings/locations', (route) => (failing ? route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'x' } }) }) : route.fallback()));
+    await page.route(`**/api/v1/admin/resources/${boardIds.lagoon}/booking-rules`, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'INTERNAL', message: 'x' } }) }));
+    await page.goto(`${adminConsoleUrl}/u/${mock.slot}/resources`);
+    await expect(page.getByText('This couldn’t be loaded. Check your connection and try again.')).toBeVisible();
+    failing = false;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(resources(page).getByRole('listitem')).toHaveCount(5);
+
+    await page.goto(`${adminConsoleUrl}/u/${mock.slot}/resources/${boardIds.lagoon}`);
+    const who = page.getByRole('region', { name: 'Who can book it' });
+    await who.getByRole('radio', { name: /^Only certain groups or units/ }).click();
+    await expect(page.getByText('Something went wrong on our side. Try again.')).toBeVisible();
+    await expect(who.getByRole('radio', { name: /^Everyone in Northwind Studio/ })).toBeChecked();
   });
 });
