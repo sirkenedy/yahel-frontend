@@ -6,6 +6,8 @@ export interface ConsoleTab {
   label: string;
   /** A count that needs a look, such as failed sign-ins. */
   badge?: string;
+  /** How many things the tab holds, drawn plain after its name: "Buildings 30". */
+  count?: string;
   content: ReactNode;
 }
 
@@ -24,6 +26,7 @@ export function ConsoleTabs({ label, tabs, selected, onChange }: ConsoleTabsProp
         {tabs.map((tab) => (
           <Tab key={tab.id} id={tab.id} className="ws-console-tabs__tab">
             {tab.label}
+            {tab.count ? <>{' '}<span className="ws-console-tabs__count">{tab.count}</span></> : null}
             {tab.badge ? <span className="ws-console-tabs__badge">{tab.badge}</span> : null}
           </Tab>
         ))}
