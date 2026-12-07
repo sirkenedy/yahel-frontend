@@ -242,6 +242,7 @@ export function UnitPeoplePanel({ session, tenantId, slot, units, unit, forDelet
         lede={step === 'pick' ? m.pickLede : list.data ? m.lede(total) : undefined}
         closeLabel={unitsMessages.close}
         actions={actions}
+        actionSize="console"
       >
         {body()}
       </ConsolePanel>

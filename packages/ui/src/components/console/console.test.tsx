@@ -296,6 +296,22 @@ describe('ConsolePanel', () => {
     await userEvent.click(within(panel).getByRole('button', { name: 'Close' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it('marks console-sized actions only when asked', () => {
+    const { rerender } = render(
+      <ConsolePanel isOpen onOpenChange={() => undefined} title="People in Design team" closeLabel="Close" actions={<button type="button">Done</button>}>
+        People
+      </ConsolePanel>,
+    );
+    const footer = () => screen.getByRole('button', { name: 'Done' }).parentElement;
+    expect(footer()).not.toHaveAttribute('data-size');
+    rerender(
+      <ConsolePanel isOpen onOpenChange={() => undefined} title="People in Design team" closeLabel="Close" actions={<button type="button">Done</button>} actionSize="console">
+        People
+      </ConsolePanel>,
+    );
+    expect(footer()).toHaveAttribute('data-size', 'console');
+  });
 });
 
 describe('SearchField and sorting', () => {
