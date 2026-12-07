@@ -21,6 +21,19 @@
   outline-offset: var(--ws-border-focus-offset);
 }
 
+/* React Aria moves focus by script: into a menu when it opens, onto the item under the pointer, back to the button
+   that opened it. The browser counts that focus as visible even after a click, so for React Aria's parts its own
+   data-focus-visible decides, and a ring follows the keyboard only. Text inputs keep the browser's rule. */
+.ws-root [data-rac]:not(input, textarea):focus-visible:not([data-focus-visible]) {
+  outline: none;
+}
+
+/* A menu shows focus as the highlight on an item; no ring is drawn on the list or inside it. */
+.ws-root [role='menu']:focus-visible,
+.ws-root [role='menu'] :focus-visible {
+  outline: none;
+}
+
 /* Type roles */
 .ws-large-title { font-size: var(--ws-type-large-title-size); line-height: var(--ws-type-large-title-line); font-weight: var(--ws-type-large-title-weight); letter-spacing: var(--ws-type-large-title-tracking); margin: 0; }
 .ws-title-1 { font-size: var(--ws-type-title-1-size); line-height: var(--ws-type-title-1-line); font-weight: var(--ws-type-title-1-weight); letter-spacing: var(--ws-type-title-1-tracking); margin: 0; }

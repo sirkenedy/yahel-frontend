@@ -390,7 +390,6 @@
 .ws-console-menu__list { display: flex; flex-direction: column; gap: var(--ws-space-2); outline: none; }
 .ws-console-menu__item { display: flex; flex-direction: column; gap: var(--ws-space-2); min-height: var(--ws-space-40); justify-content: center; padding: 0 calc(var(--ws-space-8) + var(--ws-space-2)); border-radius: var(--ws-radius-md); font-size: var(--ws-type-console-button-size); font-weight: var(--ws-weight-semibold); cursor: pointer; outline: none; }
 .ws-console-menu__item[data-focused] { background: var(--ws-color-daylight-selected); }
-.ws-console-menu__item[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
 .ws-console-menu__item[data-disabled] { color: var(--ws-color-daylight-mute); cursor: default; }
 .ws-console-menu__detail { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-small-size); line-height: var(--ws-type-console-small-line); font-weight: var(--ws-weight-regular); }
 .ws-console-drawer-head { display: none; }
