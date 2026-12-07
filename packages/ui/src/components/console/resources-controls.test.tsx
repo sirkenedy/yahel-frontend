@@ -68,3 +68,16 @@ describe('ConsoleTabs', () => {
     expect(screen.getByRole('tab', { name: 'Insights' })).toBeInTheDocument();
   });
 });
+
+describe('FlowTextField with rows', () => {
+  it('is a labelled text box of several lines', async () => {
+    const onChange = vi.fn();
+    const { FlowTextField } = await import('../flow/flow-field');
+    render(<FlowTextField label="Description" rows={3} value="" onChange={onChange} />);
+
+    const box = screen.getByRole('textbox', { name: 'Description' });
+    expect(box.tagName).toBe('TEXTAREA');
+    await userEvent.type(box, 'A');
+    expect(onChange).toHaveBeenCalledWith('A');
+  });
+});
