@@ -225,3 +225,20 @@ test('focus: a row’s ⋯ menu rings for the keyboard, not for the pointer', as
   await expect(button).toBeFocused();
   expect(await focusedOutline(page)).toBe(true);
 });
+
+// A row's checkbox rings for the keyboard only.
+test('focus: a row’s checkbox rings for the keyboard, not for the pointer', async ({ page }) => {
+  await openAdminConsole(page, '/users');
+  const box = page.getByRole('checkbox', { name: /^Select / }).nth(1);
+  const ring = () => box.evaluate((el) => getComputedStyle(el.closest('.ws-console-select')!).outlineStyle !== 'none');
+
+  await box.click();
+  await expect(box).toBeChecked();
+  await expect(box).toBeFocused();
+  expect(await ring()).toBe(false);
+
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(box).toBeFocused();
+  expect(await ring()).toBe(true);
+});

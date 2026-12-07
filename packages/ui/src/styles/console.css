@@ -339,13 +339,15 @@
 /* Row selection, the unit tree, active filters, the selection bar and menus. */
 .ws-console-select { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: var(--ws-target-touch); height: var(--ws-target-touch); border-radius: var(--ws-radius-md); cursor: pointer; }
 .ws-console-select:hover { background: var(--ws-color-daylight-selected); }
+/* React Aria hides the input in a 1 px span. It is stretched over the box, unseen, so the input itself stays the target a pointer or a test reaches. */
+.ws-console-select > span:has(> input) { inset: 0 !important; width: auto !important; height: auto !important; margin: 0 !important; clip: auto !important; clip-path: none !important; }
 .ws-console-select input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 .ws-console-select__box { display: flex; box-sizing: border-box; width: var(--ws-size-indicator-pointer); height: var(--ws-size-indicator-pointer); border: var(--ws-border-control) solid var(--ws-color-daylight-control-line); border-radius: var(--ws-radius-xs); color: transparent; }
 .ws-console-select__box .ws-flow-icon { width: 100%; height: 100%; stroke-width: calc(var(--ws-border-focus) * 1.5); }
-.ws-console-select:has(:checked) .ws-console-select__box, .ws-console-select:has(:indeterminate) .ws-console-select__box { border-color: var(--ws-color-daylight-accent); background: var(--ws-color-daylight-accent); color: var(--ws-color-daylight-on-accent); }
-.ws-console-select:has(:indeterminate) .ws-flow-icon { display: none; }
-.ws-console-select:has(:indeterminate) .ws-console-select__box::after { content: ''; align-self: center; margin-inline: auto; width: 50%; height: var(--ws-border-focus); border-radius: var(--ws-radius-full); background: currentColor; }
-.ws-console-select:has(:focus-visible) { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
+.ws-console-select:is([data-selected], [data-indeterminate]) .ws-console-select__box { border-color: var(--ws-color-daylight-accent); background: var(--ws-color-daylight-accent); color: var(--ws-color-daylight-on-accent); }
+.ws-console-select[data-indeterminate] .ws-flow-icon { display: none; }
+.ws-console-select[data-indeterminate] .ws-console-select__box::after { content: ''; align-self: center; margin-inline: auto; width: 50%; height: var(--ws-border-focus); border-radius: var(--ws-radius-full); background: currentColor; }
+.ws-console-select[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
 .ws-console-table__select { width: var(--ws-target-touch); padding-inline: var(--ws-space-4) 0 !important; }
 /* From tablet up the boards draw the box column 52 px wide with the name flush after it; the 44 px box keeps its tap area and the board's centre. */
 @media (min-width: 640px) {
