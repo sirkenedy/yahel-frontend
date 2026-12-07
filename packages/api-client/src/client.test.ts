@@ -763,3 +763,69 @@ describe('createApiClient groups', () => {
     expect(request.body).toEqual({});
   });
 });
+
+describe('admin client: buildings and resources', () => {
+  const building = { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ', description: null, location: { country: 'NG', countryName: 'Nigeria', state: 'LA', stateName: 'Lagos', city: 'Lekki', street: null, area: null, postalCode: null, pin: null }, timeZone: 'Africa/Lagos', floors: [{ _id: 'f-1', name: 'Ground floor' }], resourceCount: 4, createdAt: '2026-12-07T10:00:00.000Z', updatedAt: '2026-12-07T10:00:00.000Z' };
+  const resource = { _id: 'r-1', category: 'meeting_space', name: 'Lagoon', type: 'Meeting room', location: { building: { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ' }, floor: { _id: 'f-1', name: 'Floor 2' }, section: 'East wing' }, capacity: 8, features: [], description: null, calendarName: 'Lagos HQ-2-East wing-Lagoon (8)', email: 'lagoon.los-hq@resource.northwind.example', createdAt: '2026-12-07T10:00:00.000Z' };
+  const page = { page: 1, limit: 20, total: 1, totalPages: 1, nextPage: null, previousPage: null };
+  const report = { rows: [{ row: 1, name: 'Lagoon', status: 'update', changes: [{ field: 'capacity', from: 8, to: 10 }] }], summary: { new: 0, update: 1, skipped: 0 } };
+  const settings = { release: { enabled: true, noCheckInAfterMinutes: 10, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: [] }, limits: { maxDuration: '4h', horizon: '6m' }, newResourceAccess: 'everyone' };
+
+  it('buildings.list sends the search, the places and the address filter, and keeps the missing-address count', async () => {
+    const meta = { ...page, missingAddressCount: 2 };
+    const request = await sent((f) => adminWith(f).tenants.buildings.list({ search: 'lag', countries: ['NG', 'GH'], states: ['NG-LA'], hasAddress: false, sort: 'name', order: 'ASC', limit: 20 }), { success: true, data: [building], meta: { ...meta, requestId: 'r-1' } });
+
+    expect(request.answer).toEqual({ items: [building], meta });
+    expect(request.answer.meta.missingAddressCount).toBe(2);
+    expect(request).toMatchObject({ method: 'GET', path: '/api/v1/admin/buildings', query: { search: 'lag', countries: 'NG,GH', states: 'NG-LA', hasAddress: 'false', sort: 'name', order: 'ASC', limit: '20' }, authorization: 'Bearer token-1' });
+  });
+
+  it('resources.list and resources.byBuilding send every filter as the backend reads them', async () => {
+    const flat = await sent((f) => adminWith(f).tenants.resources.list({ search: 'board', category: 'meeting_space', buildingIds: ['b-1'], floorIds: ['f-1', 'f-2'], featureIds: [], sort: 'name', page: 2, limit: 50 }), { success: true, data: [resource], meta: { ...page, requestId: 'r-1' } });
+    expect(flat.answer).toEqual({ items: [resource], meta: page });
+    expect(flat).toMatchObject({ method: 'GET', path: '/api/v1/admin/resources', query: { search: 'board', category: 'meeting_space', buildingIds: 'b-1', floorIds: 'f-1,f-2', sort: 'name', page: '2', limit: '50' } });
+
+    const groups = [{ building: { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ', location: building.location }, total: 4, resources: [resource] }];
+    const grouped = await sent((f) => adminWith(f).tenants.resources.byBuilding({ countries: ['NG'], states: ['GH-AA'], perBuilding: 3, paginationMode: 'cursor', limit: 6 }), { success: true, data: groups, meta: { limit: 6, nextCursor: 'c-1', hasMore: true, requestId: 'r-1' } });
+    expect(grouped.answer).toEqual({ items: groups, meta: { limit: 6, nextCursor: 'c-1', hasMore: true } });
+    expect(grouped).toMatchObject({ path: '/api/v1/admin/resources/by-building', query: { countries: 'NG', states: 'GH-AA', perBuilding: '3', paginationMode: 'cursor', limit: '6' } });
+  });
+
+  it('resources.counts asks with the same filters and answers with the chips’ numbers', async () => {
+    const data = { total: 5, byCategory: { all: 5, meetingSpaces: 4, equipment: 1 }, byFloor: [{ floorId: 'f-1', count: 2 }] };
+    const request = await sent((f) => adminWith(f).tenants.resources.counts({ buildingIds: ['b-1'], search: 'lag' }), { success: true, data });
+
+    expect(request.answer).toEqual(data);
+    expect(request).toMatchObject({ method: 'GET', path: '/api/v1/admin/resources/counts', query: { buildingIds: 'b-1', search: 'lag' } });
+  });
+
+  it.each([
+    ['buildings.locations', (api: AdminClient) => api.tenants.buildings.locations(), 'GET', '/api/v1/admin/buildings/locations', undefined, { buildingCount: 1, resourceCount: 4, countries: [], withoutAddress: [] }],
+    ['buildings.get', (api: AdminClient) => api.tenants.buildings.get('b-1'), 'GET', '/api/v1/admin/buildings/b-1', undefined, building],
+    ['buildings.create', (api: AdminClient) => api.tenants.buildings.create({ name: 'Lagos HQ', location: { country: 'NG', state: 'LA', city: 'Lekki' }, timeZone: 'Africa/Lagos', floors: [{ name: 'Ground floor' }] }), 'POST', '/api/v1/admin/buildings', { name: 'Lagos HQ', location: { country: 'NG', state: 'LA', city: 'Lekki' }, timeZone: 'Africa/Lagos', floors: [{ name: 'Ground floor' }] }, building],
+    ['buildings.update', (api: AdminClient) => api.tenants.buildings.update('b-1', { floors: [{ _id: 'f-1', name: 'G' }, { name: 'Floor 1' }] }), 'PATCH', '/api/v1/admin/buildings/b-1', { floors: [{ _id: 'f-1', name: 'G' }, { name: 'Floor 1' }] }, building],
+    ['buildings.remove', (api: AdminClient) => api.tenants.buildings.remove('b-1'), 'DELETE', '/api/v1/admin/buildings/b-1', undefined, null],
+    ['buildings.import', (api: AdminClient) => api.tenants.buildings.import([{ name: 'Wuse 2', country: 'NG', state: 'FC', city: 'Abuja', floors: ['G', '1'] }], { dryRun: true }), 'POST', '/api/v1/admin/buildings/import', { rows: [{ name: 'Wuse 2', country: 'NG', state: 'FC', city: 'Abuja', floors: ['G', '1'] }], dryRun: true }, report],
+    ['buildings.export', (api: AdminClient) => api.tenants.buildings.export(), 'GET', '/api/v1/admin/buildings/export', undefined, [{ name: 'Lagos HQ', code: 'LOS-HQ', country: 'NG', state: 'LA', city: 'Lekki', floors: ['G'] }]],
+    ['resources.get', (api: AdminClient) => api.tenants.resources.get('r-1'), 'GET', '/api/v1/admin/resources/r-1', undefined, resource],
+    ['resources.create', (api: AdminClient) => api.tenants.resources.create({ category: 'meeting_space', name: 'Creek', location: { building: 'b-1', floor: 'f-1' }, capacity: 6, features: ['ft-1'] }), 'POST', '/api/v1/admin/resources', { category: 'meeting_space', name: 'Creek', location: { building: 'b-1', floor: 'f-1' }, capacity: 6, features: ['ft-1'] }, resource],
+    ['resources.update', (api: AdminClient) => api.tenants.resources.update('r-1', { capacity: 10 }), 'PATCH', '/api/v1/admin/resources/r-1', { capacity: 10 }, resource],
+    ['resources.remove', (api: AdminClient) => api.tenants.resources.remove('r-1'), 'DELETE', '/api/v1/admin/resources/r-1', undefined, null],
+    ['resources.setBookingRules', (api: AdminClient) => api.tenants.resources.setBookingRules('r-1', { access: 'selected', groups: ['g-1'], units: ['ou-2'], maxDuration: '1h', horizon: null }), 'PUT', '/api/v1/admin/resources/r-1/booking-rules', { access: 'selected', groups: ['g-1'], units: ['ou-2'], maxDuration: '1h', horizon: null }, resource],
+    ['resources.addExternalBookers', (api: AdminClient) => api.tenants.resources.addExternalBookers('r-1', ['partner.example', 'ada@outside.example']), 'POST', '/api/v1/admin/resources/r-1/external-bookers', { values: ['partner.example', 'ada@outside.example'] }, { added: [{ kind: 'domain', value: 'partner.example' }], invalid: [] }],
+    ['resources.removeExternalBookers', (api: AdminClient) => api.tenants.resources.removeExternalBookers('r-1', ['partner.example']), 'DELETE', '/api/v1/admin/resources/r-1/external-bookers', { values: ['partner.example'] }, null],
+    ['resources.import', (api: AdminClient) => api.tenants.resources.import([{ name: 'Lagoon', category: 'meeting_space', building: 'LOS-HQ', floor: 'Floor 2', capacity: 10 }], { dryRun: false }), 'POST', '/api/v1/admin/resources/import', { rows: [{ name: 'Lagoon', category: 'meeting_space', building: 'LOS-HQ', floor: 'Floor 2', capacity: 10 }], dryRun: false }, report],
+    ['resources.export', (api: AdminClient) => api.tenants.resources.export(), 'GET', '/api/v1/admin/resources/export', undefined, []],
+    ['resourceFeatures.list', (api: AdminClient) => api.tenants.resourceFeatures.list(), 'GET', '/api/v1/admin/resource-features', undefined, [{ _id: 'ft-1', name: 'TV screen', type: 'other', usedBy: 2 }]],
+    ['resourceFeatures.create', (api: AdminClient) => api.tenants.resourceFeatures.create({ name: 'Whiteboard', type: 'other' }), 'POST', '/api/v1/admin/resource-features', { name: 'Whiteboard', type: 'other' }, { _id: 'ft-2', name: 'Whiteboard', type: 'other', usedBy: 0 }],
+    ['resourceFeatures.update', (api: AdminClient) => api.tenants.resourceFeatures.update('ft-2', { type: 'video_conferencing' }), 'PATCH', '/api/v1/admin/resource-features/ft-2', { type: 'video_conferencing' }, { _id: 'ft-2', name: 'Whiteboard', type: 'video_conferencing', usedBy: 0 }],
+    ['resourceFeatures.remove', (api: AdminClient) => api.tenants.resourceFeatures.remove('ft-2'), 'DELETE', '/api/v1/admin/resource-features/ft-2', undefined, null],
+    ['roomSettings.get', (api: AdminClient) => api.tenants.roomSettings.get(), 'GET', '/api/v1/admin/room-settings', undefined, settings],
+    ['roomSettings.update', (api: AdminClient) => api.tenants.roomSettings.update({ newResourceAccess: 'no_one' }), 'PATCH', '/api/v1/admin/room-settings', { newResourceAccess: 'no_one' }, settings],
+  ] as const)('tenants.%s sends %s to the signed-in workspace and answers with what the server says', async (_, call, method, path, body, data) => {
+    const request = await sent<unknown>((f) => call(adminWith(f)), { success: true, data });
+
+    expect(request.answer).toEqual(data);
+    expect(request).toMatchObject({ method, path, query: {}, body, authorization: 'Bearer token-1' });
+  });
+});
