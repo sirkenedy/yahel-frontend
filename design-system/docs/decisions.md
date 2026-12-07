@@ -275,3 +275,11 @@ Measured against the boards with the on-demand comparison in `e2e/admin-design.s
 
 - **A group member's role is a menu, not a segmented control.** The segmented control saved on every arrow key, so moving from Member to Owner saved Manager on the way, and two saves could finish out of order. A role is a permission, so it changes only on an explicit choice: arrows move through the menu without saving, Enter, Space or a click saves once, and Escape closes it unchanged. While a role is saving, every role menu on the page stays focusable but won't open.
 - **`ConsoleMenu` takes three optional props for this**: `selectedId` (the chosen item gets the leading check mark `menu.md` draws, and the items become `menuitemradio`), `accessibleName` (the button's name when its text is a value: "Role of Kofi Mensah in this group: Manager", which keeps the visible word in the name), and `isPending` (the button keeps focus and says it is busy, but doesn't open). Callers that pass none render as before.
+
+### Buildings and resources: shared pieces (2026-12-07)
+
+- **`ConsoleTabs` takes `count`**, a plain outlined count after a tab's name, as the Buildings and resources boards draw their tabs; `badge` keeps its warning look for counts that need a look (`tabs.md`).
+- **`ToggleChip`** for things that are each on or off, drawn as pills with a tick (`tag.md`), and **`ConsolePopover`** for a rich choice beside its button, the building picker (`popover.md`). Both are in `console-controls.tsx` and take every word as a prop.
+- **`FlowTextArea`** and a `placeholder` on `FlowTextField` (`text-field.md`). `FieldFrame` is exported inside the package so the text area shares the frame; it is not in the package's public entry.
+- **Icons:** `door` (a meeting space), `package` (something people borrow), `pin` (a map pin) and `tag` (a feature), drawn on the same 24-unit grid and stroke as the rest.
+- **Not shared yet:** the phone's + button and section switcher are built in the Admin feature, over `ConsolePanel` sheets; moving them into `@yahel/ui` as the floating action button (`floating-action-button.md`) and a section switcher is a follow-up.
