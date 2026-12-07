@@ -190,7 +190,7 @@ test.describe('Admin console: Organisational units', () => {
     await expect(blocked).toHaveCount(0);
   });
 
-  test('moves the people out of a unit through the confirmation, then deletes the empty unit', async ({ page }) => {
+  test('moves the people out of a unit through the confirmation, then deletes the empty unit', async ({ page, isMobile }) => {
     const api = await open(page);
 
     await act(page, 'Design team', 'Delete');
@@ -203,6 +203,17 @@ test.describe('Admin console: Organisational units', () => {
     await expect(panel.getByRole('list', { name: 'People in Design team' }).getByRole('listitem')).toHaveCount(2);
     await panel.getByRole('checkbox', { name: 'Select everyone in Design team' }).check();
     await expect(panel.getByText('2 people selected')).toBeVisible();
+    // The count sits level with the clear button beside it, as the board draws the footer.
+    const [count, clear] = await Promise.all([panel.getByText('2 people selected').boundingBox(), panel.getByRole('button', { name: 'Clear selection' }).boundingBox()]);
+    expect(Math.abs(count!.y + count!.height / 2 - (clear!.y + clear!.height / 2))).toBeLessThanOrEqual(1);
+    if (isMobile) {
+      // A phone keeps the clear button round and gives the action its own full-width row.
+      const moveOut = (await panel.getByRole('button', { name: 'Move to another unit' }).boundingBox())!;
+      expect(clear!.width).toBe(44);
+      expect(moveOut.y).toBeGreaterThanOrEqual(clear!.y + clear!.height);
+      expect(Math.abs(moveOut.x - clear!.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(moveOut.x + moveOut.width - (count!.x + count!.width))).toBeLessThanOrEqual(1);
+    }
     await panel.getByRole('button', { name: 'Move to another unit' }).click();
 
     const pick = page.getByRole('dialog', { name: 'Move 2 people to…' });
@@ -235,6 +246,8 @@ test.describe('Admin console: Organisational units', () => {
     await expect(panel).toContainText('Everyone is in exactly one unit, so to take people out of Lagos office, move them to another unit.');
     await expect(panel).toContainText('2 more people are in its sub-units (Design team). Open a sub-unit to see them.');
     await expect(panel.getByRole('link', { name: 'Open in Users' })).toHaveAttribute('href', new RegExp(`/users\\?units=${units.lagos._id}$`));
+    // The footer's actions are the console's 44 px, not the sign-in flow's.
+    for (const action of [panel.getByRole('link', { name: 'Open in Users' }), panel.getByRole('button', { name: 'Done' })]) expect((await action.boundingBox())!.height).toBe(44);
     await panel.getByRole('button', { name: 'Done' }).click();
     await expect(panel).toHaveCount(0);
   });

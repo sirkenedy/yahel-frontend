@@ -14,13 +14,15 @@ export interface ConsolePanelProps {
   children: ReactNode;
   /** Cancel first, then the action. */
   actions?: ReactNode;
+  /** `console`: 44 px actions, as the units boards draw them. `regular` (the default): 52 px, as the users boards draw them. */
+  actionSize?: 'regular' | 'console';
 }
 
 /**
  * A panel that slides in from the end of the page to change one part of something without leaving it.
  * Escape, the close button or pressing outside closes it; on a phone it rises as a sheet.
  */
-export function ConsolePanel({ isOpen, onOpenChange, title, lede, closeLabel, children, actions }: ConsolePanelProps) {
+export function ConsolePanel({ isOpen, onOpenChange, title, lede, closeLabel, children, actions, actionSize }: ConsolePanelProps) {
   return (
     <ModalOverlay className="ws-console-overlay ws-console-overlay--panel" isOpen={isOpen} onOpenChange={onOpenChange} isDismissable>
       <Modal className="ws-console-panel">
@@ -37,7 +39,7 @@ export function ConsolePanel({ isOpen, onOpenChange, title, lede, closeLabel, ch
             </Button>
           </div>
           <div className="ws-console-panel__body">{children}</div>
-          {actions ? <div className="ws-console-dialog__actions ws-console-panel__actions">{actions}</div> : null}
+          {actions ? <div className="ws-console-dialog__actions ws-console-panel__actions" data-size={actionSize === 'console' ? actionSize : undefined}>{actions}</div> : null}
         </Dialog>
       </Modal>
     </ModalOverlay>
