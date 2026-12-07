@@ -11,7 +11,7 @@ import { SetupRail } from './setup';
 import { DataTable } from './data-table';
 import { ConsoleDialog } from './console-dialog';
 import { ConsolePanel } from './console-panel';
-import { BulkBar, BulkButton, ConsoleMenu, FilterChip, QuickAction, SearchField, UnitTree } from './console-controls';
+import { BulkBar, BulkButton, ConsoleMenu, FilterChip, QuickAction, SearchField, SelectBox, UnitTree } from './console-controls';
 
 const items: ConsoleNavItem[] = [
   { id: 'home', label: 'Home', icon: 'home', href: '/home' },
@@ -280,6 +280,39 @@ describe('Selection bar, filter chips and menus', () => {
     expect(onClear).toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Lagos office, stop filtering' }));
     expect(onRemove).toHaveBeenCalled();
+  });
+});
+
+describe('SelectBox', () => {
+  it('ticks, shows a part selection, and marks focus from the keyboard only', async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <>
+        <button type="button">Before</button>
+        <SelectBox label="Select Kofi Mensah" isSelected={false} onChange={onChange} />
+      </>,
+    );
+    const box = screen.getByRole('checkbox', { name: 'Select Kofi Mensah' });
+    const frame = box.closest('.ws-console-select');
+
+    await userEvent.click(box);
+    expect(onChange).toHaveBeenCalledWith(true);
+    expect(box).toHaveFocus();
+    expect(frame).not.toHaveAttribute('data-focus-visible');
+
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    expect(box).toHaveFocus();
+    expect(frame).toHaveAttribute('data-focus-visible');
+
+    rerender(
+      <>
+        <button type="button">Before</button>
+        <SelectBox label="Select Kofi Mensah" isSelected={false} isIndeterminate onChange={onChange} />
+      </>,
+    );
+    expect(box).toBePartiallyChecked();
+    expect(frame).toHaveAttribute('data-indeterminate');
   });
 });
 

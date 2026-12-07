@@ -1,5 +1,5 @@
-import { Button, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
-import { useEffect, useId, useRef, useState } from 'react';
+import { Button, Checkbox, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
+import { useId, useState } from 'react';
 import type { ButtonProps } from 'react-aria-components';
 import type { CSSProperties, ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
@@ -15,19 +15,14 @@ export interface SelectBoxProps {
   isDisabled?: boolean;
 }
 
-/** A box that selects a row, or every row when some are already selected. */
+/** A box that selects a row, or every row when some are already selected. React Aria's checkbox, so its ring follows the keyboard only. */
 export function SelectBox({ label, isSelected, isIndeterminate = false, onChange, isDisabled }: SelectBoxProps) {
-  const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (ref.current) ref.current.indeterminate = isIndeterminate;
-  }, [isIndeterminate]);
   return (
-    <label className="ws-console-select">
-      <input ref={ref} type="checkbox" aria-label={label} checked={isSelected} disabled={isDisabled} onChange={(event) => onChange(event.target.checked)} />
+    <Checkbox className="ws-console-select" aria-label={label} isSelected={isSelected} isIndeterminate={isIndeterminate} onChange={onChange} isDisabled={isDisabled}>
       <span className="ws-console-select__box" aria-hidden="true">
         <FlowIcon name="check" />
       </span>
-    </label>
+    </Checkbox>
   );
 }
 

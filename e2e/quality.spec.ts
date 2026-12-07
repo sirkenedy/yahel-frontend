@@ -193,3 +193,52 @@ test.describe('focus: one ring on a field inside a box', () => {
     expect(await focusRings(input, page.locator('.ws-flow-search-select__search'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
   });
 });
+
+/** Whether the focused element draws an outline. */
+const focusedOutline = (page: Page) =>
+  page.evaluate(() => {
+    const style = getComputedStyle(document.activeElement!);
+    return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
+  });
+
+// A menu shows focus as the highlight on an item, never as a ring on the list; its button rings for the keyboard only.
+test('focus: a row’s ⋯ menu rings for the keyboard, not for the pointer', async ({ page }) => {
+  await openAdminConsole(page, '/groups');
+  const button = page.getByRole('button', { name: 'Actions for Support' });
+
+  await button.click();
+  await expect(page.getByRole('menu')).toBeFocused();
+  expect(await focusedOutline(page)).toBe(false);
+  await page.getByRole('menuitem', { name: 'Rename' }).hover();
+  await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeFocused();
+  expect(await focusedOutline(page)).toBe(false);
+  await page.mouse.click(1, 1);
+  await expect(button).toBeFocused();
+  expect(await focusedOutline(page)).toBe(false);
+
+  await page.keyboard.press('Enter');
+  const first = page.getByRole('menuitem').first();
+  await expect(first).toBeFocused();
+  expect(await focusedOutline(page)).toBe(false);
+  await expect(first).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  expect(await focusedOutline(page)).toBe(true);
+});
+
+// A row's checkbox rings for the keyboard only.
+test('focus: a row’s checkbox rings for the keyboard, not for the pointer', async ({ page }) => {
+  await openAdminConsole(page, '/users');
+  const box = page.getByRole('checkbox', { name: /^Select / }).nth(1);
+  const ring = () => box.evaluate((el) => getComputedStyle(el.closest('.ws-console-select')!).outlineStyle !== 'none');
+
+  await box.click();
+  await expect(box).toBeChecked();
+  await expect(box).toBeFocused();
+  expect(await ring()).toBe(false);
+
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(box).toBeFocused();
+  expect(await ring()).toBe(true);
+});
