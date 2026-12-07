@@ -69,11 +69,11 @@ describe('ConsoleTabs', () => {
   });
 });
 
-describe('FlowTextField with rows', () => {
+describe('FlowTextArea', () => {
   it('is a labelled text box of several lines', async () => {
     const onChange = vi.fn();
-    const { FlowTextField } = await import('../flow/flow-field');
-    render(<FlowTextField label="Description" rows={3} value="" onChange={onChange} />);
+    const { FlowTextArea } = await import('../flow/flow-text-area');
+    render(<FlowTextArea label="Description" rows={3} value="" onChange={onChange} />);
 
     const box = screen.getByRole('textbox', { name: 'Description' });
     expect(box.tagName).toBe('TEXTAREA');
