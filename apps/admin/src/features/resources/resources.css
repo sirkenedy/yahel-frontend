@@ -70,8 +70,10 @@
 .res-pick__fold { padding: 0; border: 0; border-radius: var(--ws-radius-md); background: transparent; color: var(--ws-color-daylight-soft); cursor: pointer; }
 .res-pick__fold:hover { background: var(--ws-color-daylight-selected); }
 .res-pick__fold:focus-visible, .res-pick__row:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
-.res-pick__fold .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); transition: transform var(--ws-duration-quick) ease; }
+.res-pick__fold .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); transition: transform var(--ws-duration-quick) var(--ws-easing-standard); }
 .res-pick__fold[aria-expanded='true'] .ws-flow-icon { transform: rotate(90deg); }
+[dir='rtl'] .res-pick__fold .ws-flow-icon, [dir='rtl'] .res-group__all .ws-flow-icon, [dir='rtl'] .res-sheet__option > .ws-flow-icon { transform: scaleX(-1); }
+[dir='rtl'] .res-pick__fold[aria-expanded='true'] .ws-flow-icon { transform: rotate(90deg); }
 .res-pick__row { display: flex; flex: 1 1 auto; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-space-2)); min-width: 0; min-height: var(--ws-space-48); padding: var(--ws-space-4) var(--ws-space-8); border: 0; border-radius: var(--ws-radius-md); background: transparent; color: var(--ws-color-daylight-ink); font: inherit; text-align: start; cursor: pointer; }
 .res-pick__row:hover { background: var(--ws-color-daylight-selected); }
 .res-pick__row[aria-checked='true'][role='radio'] { background: var(--ws-color-daylight-selected); }
@@ -86,7 +88,7 @@
 .res-pick__none { margin: 0; padding: var(--ws-space-16); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-cell-size); }
 .res-pick__foot { display: flex; justify-content: space-between; gap: var(--ws-space-8); padding: calc(var(--ws-space-8) + var(--ws-space-2)) var(--ws-space-4) var(--ws-space-4); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
 .res-tick { display: flex; flex: none; align-items: center; justify-content: center; width: var(--ws-space-20); height: var(--ws-space-20); border-radius: var(--ws-radius-xs); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 calc(var(--ws-border-hairline) * 1.5) var(--ws-color-daylight-line-strong); color: transparent; }
-.res-tick .ws-flow-icon { width: var(--ws-space-12); height: var(--ws-space-12); stroke-width: 3; }
+.res-tick .ws-flow-icon { width: var(--ws-space-12); height: var(--ws-space-12); }
 .res-tick[data-state='all'] { background: var(--ws-color-daylight-accent); box-shadow: none; color: var(--ws-color-daylight-on-accent); }
 .res-tick[data-state='some'] { background: var(--ws-color-daylight-accent); box-shadow: none; }
 .res-tick[data-state='some']::after { content: ''; width: calc(var(--ws-space-8) + var(--ws-space-2)); height: calc(var(--ws-border-hairline) * 2); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-on-accent); }
@@ -265,7 +267,7 @@
 .res-switcher__name { overflow: hidden; font-size: var(--ws-type-console-name-size); font-weight: var(--ws-weight-bold); text-overflow: ellipsis; white-space: nowrap; }
 .res-switcher__more { color: var(--ws-color-daylight-link); font-size: var(--ws-type-console-cell-size); font-weight: var(--ws-weight-semibold); }
 .res-fab { position: fixed; inset-block-end: max(var(--ws-space-20), env(safe-area-inset-bottom)); inset-inline-end: var(--ws-space-16); z-index: var(--ws-z-bar); align-items: center; justify-content: center; width: calc(var(--ws-space-48) + var(--ws-space-12)); height: calc(var(--ws-space-48) + var(--ws-space-12)); padding: 0; border: 0; border-radius: calc(var(--ws-radius-xl) + var(--ws-space-4)); background: var(--ws-color-daylight-accent); box-shadow: var(--ws-elevation-4); color: var(--ws-color-daylight-on-accent); cursor: pointer; }
-.res-fab .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); transition: transform var(--ws-duration-quick) ease; }
+.res-fab .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); transition: transform var(--ws-duration-quick) var(--ws-easing-standard); }
 .res-fab[aria-expanded='true'] .ws-flow-icon { transform: rotate(45deg); }
 .res-fab:focus-visible { outline: calc(var(--ws-border-focus) * 1.5) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus); }
 @media (prefers-reduced-motion: reduce) { .res-fab .ws-flow-icon { transition: none; } }

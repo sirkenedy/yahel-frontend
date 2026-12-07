@@ -248,7 +248,7 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
       ) : !list.data ? (
         <div role="status" aria-label={resourcesMessages.loading} className="ws-skeleton console__placeholder" />
       ) : isEmpty && !filtered ? (
-        <ConsolePlaceholder icon="door" align="center" title={m.noneYetTitle} action={<FlowButton variant="primary" icon="plus" onPress={onAddResource}>{m.add}</FlowButton>}>
+        <ConsolePlaceholder icon="door" align="center" title={m.noneYetTitle} action={<FlowButton variant="quiet" icon="plus" onPress={onAddResource}>{m.add}</FlowButton>}>
           {m.noneYet}
         </ConsolePlaceholder>
       ) : (

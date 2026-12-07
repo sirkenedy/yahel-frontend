@@ -203,6 +203,13 @@ describe('files', () => {
     expect(readResourcesFile(`name,kind,building,floor\n${'A,room,HQ,1\n'.repeat(501)}`)).toEqual({ ok: false, problem: 'A file can have up to 500 rows. Split it and upload each part.' });
   });
 
+  it('reads back a file it saved: cells guarded against formulas lose their guard', () => {
+    const saved = buildingsFile([{ name: 'Annex', code: 'ANX-01', country: 'NG', state: 'LA', city: 'Ikeja', floors: ['-1', 'G'] }]).text;
+    expect(saved).toContain("\"'-1; G\"");
+    const back = resourcesFile([{ name: '+Lab', category: 'meeting_space', building: 'Annex', floor: '-1', capacity: 4 }]).text;
+    expect(readResourcesFile(back)).toEqual({ ok: true, rows: [{ name: '+Lab', category: 'meeting_space', building: 'Annex', floor: '-1', capacity: 4, features: [] }] });
+  });
+
   it('reads a buildings file, leaving the places for the server to check', () => {
     expect(readBuildingsFile('name,ID,country,state,city,street,postal code,floors\nWuse 2,abv-ws2,NG,FCT,Abuja,,,G; 1; 2\nKumasi office,,GH,,Kumasi,,,G')).toEqual({
       ok: true,

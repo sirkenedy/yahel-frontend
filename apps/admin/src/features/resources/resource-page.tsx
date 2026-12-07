@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { BookingAccess, BookingMaxDuration, BookingRulesBody, ResourceDetails, ResourceFeature } from '@yahel/api-client';
-import { BulkBar, BulkButton, Choice, ChoiceGroup, ConsoleCard, ConsoleColumns, ConsolePage, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SelectBox, ToggleChip } from '@yahel/ui';
+import { BulkBar, BulkButton, Choice, ChoiceGroup, ConsoleCard, ConsoleDialog, ConsoleColumns, ConsolePage, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SelectBox, ToggleChip } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
 import { useId, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
@@ -264,7 +264,8 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
   const { key, queryClient, saved } = useSaved(session, tenantId, resource._id);
   const rules = useMutation({
     mutationFn: (body: BookingRulesBody) => session.admin.tenants.resources.setBookingRules(resource._id, body),
-    onMutate: (body) => {
+    onMutate: async (body) => {
+      await queryClient.cancelQueries({ queryKey: key });
       const before = queryClient.getQueryData<ResourceDetails>(key);
       if (before) queryClient.setQueryData<ResourceDetails>(key, { ...before, booking: { ...before.booking, ...body } });
       return { before, limitChanged: before ? body.maxDuration !== before.booking.maxDuration : false };
@@ -314,12 +315,12 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
             ) : groupChoices.length || unitChoices.length ? (
               <div className="res-toggles" role="group" aria-label={m.whoList}>
                 {groupChoices.map((group) => (
-                  <ToggleChip key={group._id} detail={m.group} isSelected={booking.groups.includes(group._id)} onChange={(on) => toggle('groups', group._id, on)}>
+                  <ToggleChip key={group._id} detail={m.group} isDisabled={rules.isPending} isSelected={booking.groups.includes(group._id)} onChange={(on) => toggle('groups', group._id, on)}>
                     {group.name}
                   </ToggleChip>
                 ))}
                 {unitChoices.map((unit) => (
-                  <ToggleChip key={unit._id} detail={m.unit} isSelected={booking.units.includes(unit._id)} onChange={(on) => toggle('units', unit._id, on)}>
+                  <ToggleChip key={unit._id} detail={m.unit} isDisabled={rules.isPending} isSelected={booking.units.includes(unit._id)} onChange={(on) => toggle('units', unit._id, on)}>
                     {unit.name}
                   </ToggleChip>
                 ))}
@@ -358,6 +359,7 @@ const isLonger = (error: unknown) => codeOf(error) === 'VALIDATION_ERROR';
 /** People and whole domains outside the organisation who may book it: ticked to remove several at once. */
 function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardProps & { organisation: string; onAdd: () => void }) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [confirming, setConfirming] = useState<string[] | null>(null);
   const { saved, key, queryClient } = useSaved(session, tenantId, resource._id);
   const entries = resource.booking.externalBookers;
   const remove = useMutation({
@@ -367,6 +369,7 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
       const next = { ...now, booking: { ...now.booking, externalBookers: now.booking.externalBookers.filter((one) => !values.includes(one.value)) } };
       notify(values.length === 1 ? m.removedOne(values[0]!, resource.name) : m.removedMany(values.length, resource.name));
       setPicked(new Set());
+      setConfirming(null);
       await saved(next);
     },
     onError: (error) => notify(failureOf(error), 'danger'),
@@ -386,7 +389,7 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
         <div className="res-outside">
           {picked.size ? (
             <BulkBar label={m.outsideTable} count={m.selected(picked.size)} clearLabel={m.clearSelection} onClear={() => setPicked(new Set())}>
-              <BulkButton icon="trash" tone="danger" onPress={() => remove.mutate([...picked])} isDisabled={remove.isPending}>
+              <BulkButton icon="trash" tone="danger" onPress={() => setConfirming([...picked])} isDisabled={remove.isPending}>
                 {m.remove}
               </BulkButton>
             </BulkBar>
@@ -413,7 +416,7 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
                   <span className="res-outside__value">{entry.value}</span>
                   <span className="res-quiet">{entry.kind === 'domain' ? m.domainKind : m.personKind}</span>
                 </span>
-                <FlowButton variant="round" aria-label={m.removeOne(entry.value)} onPress={() => remove.mutate([entry.value])} isDisabled={remove.isPending}>
+                <FlowButton variant="round" aria-label={m.removeOne(entry.value)} onPress={() => setConfirming([entry.value])} isDisabled={remove.isPending}>
                   <FlowIcon name="close" />
                 </FlowButton>
               </li>
@@ -423,6 +426,29 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
       ) : (
         <p className="res-quiet">{m.outsideNone(organisation)}</p>
       )}
+      {confirming ? (
+        <ConsoleDialog
+          isOpen
+          onOpenChange={(isOpen) => (isOpen || remove.isPending ? undefined : setConfirming(null))}
+          icon="trash"
+          tone="danger"
+          title={m.removeTitle(confirming, resource.name)}
+          lede={m.removeLede(resource.name)}
+          closeLabel={resourcesMessages.close}
+          actions={
+            <>
+              <FlowButton variant="quiet" onPress={() => setConfirming(null)} isDisabled={remove.isPending}>
+                {resourcesMessages.cancel}
+              </FlowButton>
+              <FlowButton variant="danger" onPress={() => remove.mutate(confirming)} isPending={remove.isPending} pendingLabel={resourcesMessages.saving}>
+                {m.remove}
+              </FlowButton>
+            </>
+          }
+        >
+          <p className="res-dialog-text">{m.removeBody}</p>
+        </ConsoleDialog>
+      ) : null}
     </ConsoleCard>
   );
 }
