@@ -51,7 +51,9 @@ export function csvRows(text: string): { rows: string[][]; separator: ',' | ';' 
     row.push(cell);
     rows.push(row);
   }
-  return { rows: rows.map((one) => one.map((value) => value.trim())).filter((one) => one.some(Boolean)), separator };
+  // A cell this app saved with a leading ' so a spreadsheet wouldn't run it as a formula reads back as it was.
+  const unguarded = (value: string) => (/^'[=+\-@\t\r]/.test(value) ? value.slice(1) : value);
+  return { rows: rows.map((one) => one.map((value) => unguarded(value.trim()))).filter((one) => one.some(Boolean)), separator };
 }
 
 /** Several values in one cell: "TV screen; Whiteboard". A semicolon or a bar parts them, or a comma in a file whose cells are parted by semicolons. */

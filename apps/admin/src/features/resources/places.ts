@@ -1,4 +1,5 @@
 import type { BuildingLocation, BuildingLocations, BuildingTreeBuilding } from '@yahel/api-client';
+import { postalWords, stateWordFallback, stateWords } from './messages';
 
 /**
  * Which buildings a list is narrowed to, as the server is asked: whole countries (`NG`), whole states (`NG-LA`) and single
@@ -197,37 +198,9 @@ export function placeLine(location: Pick<BuildingLocation, 'city' | 'stateName' 
   return [location.city, location.stateName, withCountry ? location.countryName : null].filter(Boolean).join(', ');
 }
 
-/** What a country calls its first-level divisions, where it is known; otherwise a word that fits most. */
-const stateWords: Record<string, string> = {
-  AU: 'State or territory',
-  BR: 'State',
-  CA: 'Province or territory',
-  CN: 'Province',
-  DE: 'State',
-  EG: 'Governorate',
-  ES: 'Province',
-  FR: 'Region',
-  GB: 'Nation',
-  GH: 'Region',
-  IE: 'County',
-  IN: 'State',
-  IT: 'Region',
-  JP: 'Prefecture',
-  KE: 'County',
-  MX: 'State',
-  NG: 'State',
-  NZ: 'Region',
-  SN: 'Region',
-  US: 'State',
-  ZA: 'Province',
-};
+export const STATE_WORD = stateWordFallback.unknown;
 
-export const STATE_WORD = 'State, region or province';
-
-export const stateWordOf = (country: string | null) => (country ? (stateWords[country] ?? STATE_WORD) : 'State');
-
-/** What a country calls its postal code, where it is known. */
-const postalWords: Record<string, string> = { GB: 'Postcode', GH: 'Digital address', IE: 'Eircode', IN: 'PIN code', US: 'ZIP code' };
+export const stateWordOf = (country: string | null) => (country ? (stateWords[country] ?? STATE_WORD) : stateWordFallback.none);
 
 export const postalWordOf = (country: string | null, fallback: string) => (country ? (postalWords[country] ?? fallback) : fallback);
 

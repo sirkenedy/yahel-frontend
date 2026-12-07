@@ -182,7 +182,7 @@ export const resourcesMessages = {
     description: 'Description',
     descriptionPlaceholder: 'Where to find it, what it’s good for',
     descriptionHelp: 'Shown to people when they book it.',
-    addNote: '+ Add a note only admins see',
+    addNote: 'Add a note only admins see',
     note: 'Note for admins',
     submit: 'Add resource',
     pending: 'Adding…',
@@ -262,6 +262,9 @@ export const resourcesMessages = {
     clearSelection: 'Clear selection',
     remove: 'Remove',
     removeOne: (value: string) => `Remove ${value}`,
+    removeTitle: (values: readonly string[], name: string) => (values.length === 1 ? `Stop ${values[0]} booking ${name}?` : `Stop ${values.length} entries booking ${name}?`),
+    removeLede: (name: string) => `They can’t book ${name} from their own calendar any more.`,
+    removeBody: 'Bookings they already made stay. You can add them again later.',
     domainKind: 'Domain · everyone at it',
     personKind: 'Person',
     removedOne: (value: string, name: string) => `${value} can’t book ${name} any more.`,
@@ -370,9 +373,9 @@ export const resourcesMessages = {
     countrySearchPlaceholder: 'Search',
     countryNone: 'Nothing matches.',
     state: 'State',
-    chooseState: (label: string) => `Choose a ${label.toLowerCase()}`,
+    chooseState: (label: string) => `Choose ${label.toLowerCase()}`,
     stateFirst: 'Choose a country first',
-    stateSearch: (label: string) => `Search ${label.toLowerCase()}s`,
+    stateSearch: (label: string) => `Search the list of ${label.toLowerCase()}`,
     noStates: 'This country has no states or regions to choose.',
     city: 'City or town',
     timeZone: 'Time zone',
@@ -413,7 +416,7 @@ export const resourcesMessages = {
       code: 'Use up to 12 letters, numbers and dashes.',
       codeTaken: (code: string) => `${code} is another building’s ID. Choose another.`,
       country: 'Choose a country.',
-      state: (label: string) => `Choose a ${label.toLowerCase()}.`,
+      state: (label: string) => `Choose the ${label.toLowerCase()}.`,
       city: 'Add the city or town.',
       timeZone: 'Choose the time zone.',
       floors: 'Add at least one floor.',
@@ -534,7 +537,7 @@ export const resourcesMessages = {
     currentResources: 'Your current list',
     currentBuildings: 'Your buildings',
     step2: 'Upload it',
-    resourcesStep2Detail: 'We check every row before anything changes.',
+    resourcesStep2Detail: 'Every row is checked before anything changes.',
     buildingsStep2Detail: 'Rows with an ID you already use update that building.',
     choose: 'Choose a CSV file',
     fileLabel: 'CSV file',
@@ -608,6 +611,36 @@ export const resourcesMessages = {
     shorterLimit: 'A room can only set a shorter limit than the organisation’s.',
   },
 };
+
+/** What a country calls its first-level divisions, where it is known. */
+export const stateWords: Record<string, string> = {
+  AU: 'State or territory',
+  BR: 'State',
+  CA: 'Province or territory',
+  CN: 'Province',
+  DE: 'State',
+  EG: 'Governorate',
+  ES: 'Province',
+  FR: 'Region',
+  GB: 'Nation',
+  GH: 'Region',
+  IE: 'County',
+  IN: 'State',
+  IT: 'Region',
+  JP: 'Prefecture',
+  KE: 'County',
+  MX: 'State',
+  NG: 'State',
+  NZ: 'Region',
+  SN: 'Region',
+  US: 'State',
+  ZA: 'Province',
+};
+/** The word for a country whose divisions aren't known, and for no country yet. */
+export const stateWordFallback = { unknown: 'State, region or province', none: 'State' };
+
+/** What a country calls its postal code, where it is known. */
+export const postalWords: Record<string, string> = { GB: 'Postcode', GH: 'Digital address', IE: 'Eircode', IN: 'PIN code', US: 'ZIP code' };
 
 /** The kind words the upload accepts, in either the template's word or the form's. */
 export const kindsInFile: Record<string, ResourceCategory> = {

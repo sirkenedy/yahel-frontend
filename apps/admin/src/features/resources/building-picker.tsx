@@ -184,7 +184,7 @@ export function BuildingChoice({ tree, value, onChange, label, error }: Building
           if (next && value) folds.setOpen(new Set(pathTo(tree, value)));
           if (!next) setQ('');
         }}
-        triggerLabel={`${label}: ${shown}`}
+        triggerLabel={error ? `${label}: ${shown}. ${error}` : `${label}: ${shown}`}
         trigger={<span className="res-filter__label">{shown}</span>}
       >
         <span className="res-pick__heading" aria-hidden="true">
