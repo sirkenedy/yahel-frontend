@@ -28,12 +28,6 @@
   outline: none;
 }
 
-/* A menu shows focus as the highlight on an item; no ring is drawn on the list or inside it. */
-.ws-root [role='menu']:focus-visible,
-.ws-root [role='menu'] :focus-visible {
-  outline: none;
-}
-
 /* Type roles */
 .ws-large-title { font-size: var(--ws-type-large-title-size); line-height: var(--ws-type-large-title-line); font-weight: var(--ws-type-large-title-weight); letter-spacing: var(--ws-type-large-title-tracking); margin: 0; }
 .ws-title-1 { font-size: var(--ws-type-title-1-size); line-height: var(--ws-type-title-1-line); font-weight: var(--ws-type-title-1-weight); letter-spacing: var(--ws-type-title-1-tracking); margin: 0; }
