@@ -124,6 +124,55 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(resources(page).getByRole('listitem')).toHaveCount(40);
   });
 
+  test('with thirty buildings, opening a country scrolls the picker’s list: the panel stays put and keeps its buttons', async ({ page, isMobile }) => {
+    await open(page, '/resources', { resources: 'bank' });
+    const trigger = page.getByRole('button', { name: /^Building: All buildings/ });
+    await trigger.click();
+    const picker = page.getByRole('dialog', { name: 'Choose buildings' });
+    const panel = picker.locator('xpath=..');
+    const list = picker.getByRole('group', { name: 'Buildings' });
+    await expect(picker.getByRole('checkbox')).toHaveCount(3);
+    const before = (await panel.boundingBox())!;
+    const below = (await trigger.boundingBox())!;
+    if (!isMobile) expect(before.y).toBeGreaterThanOrEqual(below.y + below.height);
+
+    await picker.getByRole('button', { name: 'Show states in Nigeria' }).click();
+    await picker.getByRole('button', { name: 'Show buildings in Lagos' }).click();
+    await expect(picker.getByRole('checkbox', { name: 'Marina HQ' })).toBeVisible();
+    await expect.poll(() => list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+
+    const after = (await panel.boundingBox())!;
+    const viewport = page.viewportSize()!;
+    if (isMobile) {
+      expect(after.y + after.height).toBeLessThanOrEqual(viewport.height);
+    } else {
+      expect(after.y).toBe(before.y);
+      expect(after.y).toBeGreaterThanOrEqual(below.y + below.height);
+    }
+    for (const name of ['Clear', 'Show all 251 resources']) {
+      const button = (await picker.getByRole('button', { name, exact: true }).boundingBox())!;
+      expect(button.y).toBeGreaterThanOrEqual(after.y);
+      expect(button.y + button.height).toBeLessThanOrEqual(after.y + after.height);
+    }
+    await expect(picker.getByRole('button', { name: 'Show all 251 resources' })).toBeInViewport();
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  });
+
+  test('the picker’s chevrons ring for the keyboard only', async ({ page }) => {
+    await open(page, '/resources', { resources: 'bank' });
+    await page.getByRole('button', { name: /^Building: All buildings/ }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose buildings' });
+    const nigeria = picker.getByRole('button', { name: /states in Nigeria$/ });
+    await nigeria.click();
+    await expect(nigeria).toBeFocused();
+    await expect(nigeria).toHaveCSS('outline-style', 'none');
+
+    await picker.getByRole('searchbox', { name: 'Find a building' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(nigeria).toBeFocused();
+    await expect(nigeria).not.toHaveCSS('outline-style', 'none');
+  });
+
   test('adds a resource, with the Calendar preview, and says what to fix', async ({ page, isMobile }) => {
     const mock = await open(page);
     await add(page, 'A resource', isMobile);

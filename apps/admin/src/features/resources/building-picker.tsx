@@ -1,5 +1,5 @@
 import type { BuildingLocations } from '@yahel/api-client';
-import { ConsolePopover, FlowButton, FlowIcon, SearchField } from '@yahel/ui';
+import { ConsolePopover, FlowButton, FlowIcon, FoldButton, SearchField } from '@yahel/ui';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { resourcesMessages } from './messages';
@@ -25,11 +25,7 @@ interface FoldProps {
 /** The chevron that opens a country or a state; a building gets a space of the same size, so names line up. */
 function Fold({ row, onToggle }: FoldProps) {
   if (row.kind === 'building') return <span className="res-pick__fold-space" aria-hidden="true" />;
-  return (
-    <button type="button" className="res-pick__fold" aria-expanded={row.isOpen} aria-label={m.show(row.kind === 'country' ? m.statesIn(row.label) : m.buildingsIn(row.label), Boolean(row.isOpen))} onClick={onToggle}>
-      <FlowIcon name="chevron-forward" />
-    </button>
-  );
+  return <FoldButton className="res-pick__fold" isExpanded={Boolean(row.isOpen)} label={m.show(row.kind === 'country' ? m.statesIn(row.label) : m.buildingsIn(row.label), Boolean(row.isOpen))} onToggle={onToggle} />;
 }
 
 const useFolds = (initial: Iterable<string> = []) => {
@@ -80,6 +76,7 @@ export function BuildingFilter({ tree, places, onChange }: BuildingFilterProps) 
     <div className="res-filter">
       <ConsolePopover
         title={m.title}
+        heading={m.heading}
         icon="building"
         isOpen={isOpen}
         onOpenChange={(next) => {
@@ -95,10 +92,9 @@ export function BuildingFilter({ tree, places, onChange }: BuildingFilterProps) 
           </>
         }
       >
-        <span className="res-pick__heading" aria-hidden="true">
-          {m.heading}
-        </span>
-        <SearchField label={m.search} placeholder={m.searchPlaceholder} value={q} onChange={setQ} />
+        <div className="res-pick__search">
+          <SearchField label={m.search} placeholder={m.searchPlaceholder} value={q} onChange={setQ} />
+        </div>
         <div className="res-pick__list" role="group" aria-label={m.heading}>
           {rows.map((row) => {
             const tick = tickOf(row.ids, chosen);
@@ -187,10 +183,9 @@ export function BuildingChoice({ tree, value, onChange, label, error }: Building
         triggerLabel={error ? `${label}: ${shown}. ${error}` : `${label}: ${shown}`}
         trigger={<span className="res-filter__label">{shown}</span>}
       >
-        <span className="res-pick__heading" aria-hidden="true">
-          {label}
-        </span>
-        <SearchField label={m.search} placeholder={m.searchPlaceholder} value={q} onChange={setQ} />
+        <div className="res-pick__search">
+          <SearchField label={m.search} placeholder={m.searchPlaceholder} value={q} onChange={setQ} />
+        </div>
         <div className="res-pick__list" role="group" aria-label={label}>
           {rows.map((row) => (
             <div key={row.key} className="res-pick__line" style={{ '--depth': row.depth } as CSSProperties}>
