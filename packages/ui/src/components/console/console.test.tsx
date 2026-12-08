@@ -11,6 +11,7 @@ import { SetupRail } from './setup';
 import { DataTable } from './data-table';
 import { ConsoleDialog } from './console-dialog';
 import { ConsolePanel } from './console-panel';
+import { ConsoleSheet } from './console-sheet';
 import { BulkBar, BulkButton, ConsoleMenu, FilterChip, QuickAction, SearchField, SelectBox, UnitTree } from './console-controls';
 
 const items: ConsoleNavItem[] = [
@@ -313,6 +314,24 @@ describe('SelectBox', () => {
     );
     expect(box).toBePartiallyChecked();
     expect(frame).toHaveAttribute('data-indeterminate');
+  });
+});
+
+describe('ConsoleSheet', () => {
+  it('is a dialog named by its title, with a decorative handle, closed by its close button or Escape', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <ConsoleSheet isOpen onOpenChange={onOpenChange} title="What do you want to add?" closeLabel="Close">
+        <button type="button">A building</button>
+      </ConsoleSheet>,
+    );
+    const sheet = screen.getByRole('dialog', { name: 'What do you want to add?' });
+    expect(sheet.querySelector('.ws-console-sheet__grab')).toHaveAttribute('aria-hidden', 'true');
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    onOpenChange.mockClear();
+    await userEvent.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 });
 

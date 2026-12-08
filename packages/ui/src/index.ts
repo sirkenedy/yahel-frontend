@@ -61,6 +61,8 @@ export type { ConsoleDialogProps } from './components/console/console-dialog';
 export { DataTable } from './components/console/data-table';
 export type { DataTableColumn, DataTableProps, DataTableSelection, DataTableSort } from './components/console/data-table';
 export { ConsolePanel } from './components/console/console-panel';
+export { ConsoleSheet } from './components/console/console-sheet';
+export type { ConsoleSheetProps } from './components/console/console-sheet';
 export { ConsoleTabs } from './components/console/console-tabs';
 export type { ConsoleTab, ConsoleTabsProps } from './components/console/console-tabs';
 export type { ConsolePanelProps } from './components/console/console-panel';

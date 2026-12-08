@@ -37,6 +37,8 @@ export interface FlowSearchSelectProps {
   isSensitive?: boolean;
   /** The trigger, for moving focus to the field when it needs attention. */
   inputRef?: Ref<HTMLButtonElement>;
+  /** Can't be opened: while the form saves, or until an earlier choice (a country before its states) is made. */
+  isDisabled?: boolean;
 }
 
 const folded = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -46,7 +48,7 @@ const folded = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').to
  * search at the top; the list scrolls inside it, so it never fills the page the way a platform list of hundreds does.
  * Written with no overlay library: the general-purpose select, popover and list cost several times this app's budget.
  */
-export function FlowSearchSelect({ label, items, value, onChange, placeholder, searchLabel, searchPlaceholder, emptyText, error, isSensitive, inputRef }: FlowSearchSelectProps) {
+export function FlowSearchSelect({ label, items, value, onChange, placeholder, searchLabel, searchPlaceholder, emptyText, error, isSensitive, inputRef, isDisabled }: FlowSearchSelectProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -69,7 +71,8 @@ export function FlowSearchSelect({ label, items, value, onChange, placeholder, s
   }, [keyed, items, query]);
   const chosen = items.find((item) => item.id === value);
   const optionId = (item: FlowSearchSelectItem) => `${id}o${item.id}`;
-  const activeItem = open ? shown[active] : undefined;
+  const isOpen = open && !isDisabled;
+  const activeItem = isOpen ? shown[active] : undefined;
   const activeId = activeItem ? optionId(activeItem) : undefined;
 
   const show = (typed = '') => {
@@ -155,11 +158,12 @@ export function FlowSearchSelect({ label, items, value, onChange, placeholder, s
         role="combobox"
         className="ws-flow-search-select__trigger"
         aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={open ? `${id}x` : undefined}
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? `${id}x` : undefined}
         aria-labelledby={`${id}l ${id}v`}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}e` : undefined}
+        disabled={isDisabled}
         onClick={() => (open ? close(false) : show())}
         onKeyDown={onTriggerKey}
       >
@@ -176,8 +180,9 @@ export function FlowSearchSelect({ label, items, value, onChange, placeholder, s
         </span>
         <FlowIcon name="chevron-down" />
       </button>
-      {open ? (
-        <div ref={panelRef} className="ws-flow-search-select__panel" data-align={alignEnd ? 'end' : undefined}>
+      {isOpen ? (
+        // data-label names the panel where it opens apart from its field, as the console does on a phone.
+        <div ref={panelRef} className="ws-flow-search-select__panel" data-align={alignEnd ? 'end' : undefined} data-label={label}>
           <div className="ws-flow-search-select__search">
             <FlowIcon name="search" />
             <input

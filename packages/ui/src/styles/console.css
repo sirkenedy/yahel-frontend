@@ -23,6 +23,17 @@
 @media (pointer: coarse) { .ws-flow-button--small { min-height: var(--ws-target-touch); } }
 .ws-console-page__head .ws-flow-button--primary { min-height: var(--ws-target-touch); padding: 0 var(--ws-space-20); font-size: var(--ws-type-console-cta-size); line-height: var(--ws-type-console-cta-line); font-weight: var(--ws-type-console-cta-weight); }
 .ws-flow-field__note { color: var(--ws-color-daylight-mute); font-weight: var(--ws-weight-medium); }
+/* A searchable list's search, as the console boards draw it: the console's pill search field, one ring when focused, 4 px under its field. */
+.ws-flow-search-select__panel { inset-block-start: calc(100% + var(--ws-space-4)); border-radius: var(--ws-radius-lg); }
+.ws-flow-search-select__search { height: var(--ws-target-touch); margin: var(--ws-space-4) var(--ws-space-4) var(--ws-space-2); padding: 0 var(--ws-space-16); border: var(--ws-border-hairline) solid var(--ws-color-daylight-line-strong); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-field); }
+.ws-flow-search-select__search:focus-within { border-color: var(--ws-color-daylight-accent); box-shadow: 0 0 0 var(--ws-border-focus-strong) var(--ws-color-daylight-ring); }
+.ws-flow-search-select__input { height: var(--ws-space-40); font-size: var(--ws-type-console-search-size); }
+.ws-flow-search-select__input::placeholder { color: var(--ws-color-daylight-mute); opacity: 1; }
+/* On a phone the list rises from the bottom of the screen over a scrim, named by its field, as the boards draw it. */
+@media (max-width: 639.98px) {
+  .ws-flow-search-select__panel, .ws-flow-search-select__panel[data-align='end'] { position: fixed; inset: auto var(--ws-space-8) var(--ws-space-8); width: auto; min-width: 0; max-width: none; box-shadow: 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line), var(--ws-elevation-4), 0 0 0 100vmax var(--ws-color-daylight-scrim); transform-origin: bottom center; }
+  .ws-flow-search-select__panel::before { content: attr(data-label); display: block; margin-block-end: var(--ws-space-4); padding: calc(var(--ws-space-4) + var(--ws-space-2)) calc(var(--ws-space-8) + var(--ws-space-2)) calc(var(--ws-space-8) + var(--ws-space-2)); border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-meta-size); font-weight: var(--ws-weight-bold); overflow-wrap: anywhere; }
+}
 
 .ws-console {
   min-height: 100dvh;
@@ -280,6 +291,18 @@
 @keyframes ws-console-fade { from { opacity: 0; } }
 @keyframes ws-console-rise { from { opacity: 0; transform: translateY(var(--ws-space-12)); } }
 
+/* A bottom sheet of choices on a phone: as tall as what it holds, anchored to the bottom, a grab handle on top. */
+.ws-console-overlay--sheet { align-items: flex-end; padding: 0; }
+.ws-console-sheet { box-sizing: border-box; width: 100%; max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain; padding: var(--ws-space-8) var(--ws-space-12) calc(var(--ws-space-20) + env(safe-area-inset-bottom)); border-radius: calc(var(--ws-radius-xl) + var(--ws-space-4)) calc(var(--ws-radius-xl) + var(--ws-space-4)) 0 0; background: var(--ws-color-daylight-surface); box-shadow: 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line), var(--ws-elevation-daylight-dialog); color: var(--ws-color-daylight-ink); font-family: var(--ws-font-text); font-size: var(--ws-type-console-body-size); line-height: var(--ws-type-console-body-line); }
+.ws-console-sheet[data-entering] { animation: ws-console-sheet-rise var(--ws-duration-standard) var(--ws-easing-standard); }
+@keyframes ws-console-sheet-rise { from { transform: translateY(100%); } }
+.ws-console-sheet__dialog { display: flex; flex-direction: column; gap: calc(var(--ws-space-4) + var(--ws-space-2)); outline: none; }
+.ws-console-sheet__grab { flex: none; width: var(--ws-space-40); height: var(--ws-space-4); margin: var(--ws-space-4) auto calc(var(--ws-space-4) + var(--ws-space-2)); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-line-strong); }
+.ws-console-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ws-space-8); padding: var(--ws-space-4) var(--ws-space-4) var(--ws-space-8) var(--ws-space-8); }
+.ws-console-sheet__title { margin: 0; min-width: 0; font-size: var(--ws-type-console-section-size); line-height: var(--ws-type-console-section-line); font-weight: var(--ws-weight-bold); letter-spacing: var(--ws-type-console-section-tracking); }
+/* 44 px already, so it takes none of the touch screens' extra tap area. */
+.ws-console-sheet .ws-console-sheet__close { --tap-gap: calc(var(--ws-space-4) * 0); width: var(--ws-target-touch); height: var(--ws-target-touch); }
+
 /* The setup shell: a rail of three bars under the header, then one column at the top of the page. */
 .ws-console-rail { display: flex; gap: calc(var(--ws-space-4) + var(--ws-space-2)); margin: 0; padding: 0 calc(var(--ws-space-40)); list-style: none; }
 .ws-console-rail li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ws-space-8); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-pill-size); line-height: var(--ws-type-console-pill-line); font-weight: var(--ws-type-console-pill-weight); }
@@ -330,7 +353,7 @@
 .ws-console-panel__titles h2 { margin: 0; }
 .ws-console-panel__body { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--ws-space-16); overflow-y: auto; padding: var(--ws-space-24); }
 .ws-console-panel__actions { align-items: center; padding: calc(var(--ws-space-12) + var(--ws-space-2)) var(--ws-space-24) var(--ws-space-20); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
-.ws-console-panel__actions[data-size='console'] .ws-flow-button:is(.ws-flow-button--primary, .ws-flow-button--quiet, .ws-flow-button--ink, .ws-flow-button--danger) { min-height: var(--ws-target-touch); padding: 0 var(--ws-space-20); font-size: var(--ws-type-console-cta-size); line-height: var(--ws-type-console-cta-line); font-weight: var(--ws-type-console-cta-weight); }
+:is(.ws-console-panel__actions, .ws-console-dialog__actions)[data-size='console'] .ws-flow-button:is(.ws-flow-button--primary, .ws-flow-button--quiet, .ws-flow-button--ink, .ws-flow-button--danger) { min-height: var(--ws-target-touch); padding: 0 var(--ws-space-20); font-size: var(--ws-type-console-cta-size); line-height: var(--ws-type-console-cta-line); font-weight: var(--ws-type-console-cta-weight); }
 .ws-console-panel { box-shadow: 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line), var(--ws-elevation-daylight-dialog); }
 .ws-console-panel__dialog .ws-console-dialog__lede { margin-block-start: var(--ws-space-2); }
 @keyframes ws-console-slide { from { transform: translateX(100%); } }
@@ -442,7 +465,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ws-console-overlay[data-entering], .ws-console-modal[data-entering] { animation: none; }
   .ws-console-nav, .ws-console-nav__chevron, .ws-console-nav-host, .ws-console-tree__toggle .ws-flow-icon { transition: none; }
-  .ws-console-panel[data-entering] { animation: none; }
+  .ws-console-panel[data-entering], .ws-console-sheet[data-entering] { animation: none; }
 }
 
 /* Console versions of shared controls, as the boards draw them */
@@ -641,7 +664,8 @@
 }
 
 /* A table row's ⋯ menu: the round icon button, 44 px to tap. */
-.ws-console-rowmenu .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); }
+/* Upright, as every console board draws a row's menu. */
+.ws-console-rowmenu .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); transform: rotate(90deg); }
 .ws-console-rowmenu[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
 
 /* Moving people between units: who, from and to, and what changes. */

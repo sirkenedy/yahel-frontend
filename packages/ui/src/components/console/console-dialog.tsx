@@ -25,10 +25,12 @@ export interface ConsoleDialogProps {
   tone?: 'info' | 'warning' | 'danger' | 'success';
   /** `md`: the 22 px title a record's dialogs use; `lg` (24 px) is for a page's own dialogs. A dialog with an icon is always `md`. */
   titleSize?: 'md' | 'lg';
+  /** `console`: 44 px actions, as the buildings and resources boards draw them. `regular` (the default): 52 px. */
+  actionSize?: 'regular' | 'console';
 }
 
 /** A modal dialog over the console: a title, what it means, and the choices. Escape closes it; focus stays inside. */
-export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, role = 'alertdialog', lede, closeLabel, size = 'sm', icon, tone = 'info', titleSize = 'lg' }: ConsoleDialogProps) {
+export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, role = 'alertdialog', lede, closeLabel, size = 'sm', icon, tone = 'info', titleSize = 'lg', actionSize }: ConsoleDialogProps) {
   return (
     <ModalOverlay className="ws-console-overlay" isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={role === 'dialog'}>
       <Modal className="ws-console-modal" data-size={size}>
@@ -52,7 +54,9 @@ export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, 
             ) : null}
           </div>
           <div className="ws-console-dialog__body">{children}</div>
-          <div className="ws-console-dialog__actions">{actions}</div>
+          <div className="ws-console-dialog__actions" data-size={actionSize === 'console' ? actionSize : undefined}>
+            {actions}
+          </div>
         </Dialog>
       </Modal>
     </ModalOverlay>

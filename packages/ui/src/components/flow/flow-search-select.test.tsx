@@ -32,6 +32,15 @@ describe('FlowSearchSelect', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
+  it('does not open while disabled', async () => {
+    render(<FlowSearchSelect label="State" items={items} value="" onChange={vi.fn()} placeholder="Choose a country first" searchLabel="Search state" searchPlaceholder="Search" emptyText="None" isDisabled />);
+
+    const state = screen.getByRole('combobox', { name: /^State/ });
+    expect(state).toBeDisabled();
+    await userEvent.click(state);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
   it('shows the placeholder while nothing is chosen', () => {
     render(<Codes initial="" />);
 
