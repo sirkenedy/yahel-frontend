@@ -364,10 +364,10 @@ test.describe('Admin console: Buildings and resources', () => {
   test('until the backend serves them, uploading and downloading a list of buildings say they aren’t available yet', async ({ page, isMobile }) => {
     const mock = await open(page, '/resources?tab=buildings', { buildingLists: 'missing' });
     await expect(page.getByRole('list', { name: 'Buildings' })).toContainText('Lagos HQ');
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Download all' }).click();
+    await expect(page.getByText('Downloading your buildings isn’t available yet. It’s on its way.')).toBeVisible();
     if (!isMobile) {
-      await page.getByRole('button', { name: 'More actions' }).click();
-      await page.getByRole('menuitem', { name: 'Download all' }).click();
-      await expect(page.getByText('Downloading your buildings isn’t available yet. It’s on its way.')).toBeVisible();
       await page.getByRole('button', { name: 'More actions' }).click();
       await page.getByRole('menuitem', { name: 'Upload a list' }).click();
     } else {
@@ -378,6 +378,8 @@ test.describe('Admin console: Buildings and resources', () => {
     const blank = page.waitForEvent('download');
     await dialog.getByRole('button', { name: 'Blank template' }).click();
     expect((await blank).suggestedFilename()).toBe('buildings-template.csv');
+    await dialog.getByRole('button', { name: 'Your buildings' }).click();
+    await expect(dialog.getByText('Downloading your buildings isn’t available yet. The blank template is ready now.')).toBeVisible();
     await dialog.getByLabel('CSV file').setInputFiles({ name: 'buildings.csv', mimeType: 'text/csv', buffer: Buffer.from('name,ID,country,state,city,street,postal code,floors\nWuse 2,ABV-WS2,NG,FC,Abuja,,,G; 1\n') });
     await expect(dialog.getByText('Uploading a list of buildings isn’t available yet. Add buildings one at a time with Add a building for now.')).toBeVisible();
     await expect(dialog.getByRole('button', { name: /^Add \d/ })).toHaveCount(0);

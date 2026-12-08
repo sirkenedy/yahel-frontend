@@ -53,7 +53,8 @@ export const isGone = (error: unknown) => isApiError(error) && (error.status ===
  * `GET /admin/buildings/export` yet: the first is an unknown route (404, `BAD_REQUEST`), the second reads `export` as a
  * building ID (404, `RESOURCE_NOT_FOUND`). Said calmly as not available yet, not as a failure.
  */
-export const isBuildingListMissing = (kind: 'resources' | 'buildings', error: unknown) => kind === 'buildings' && isApiError(error) && error.status === 404;
+export const isBuildingListMissing = (kind: 'resources' | 'buildings', error: unknown) =>
+  kind === 'buildings' && isApiError(error) && error.status === 404 && (error.code === 'BAD_REQUEST' || error.code === 'RESOURCE_NOT_FOUND');
 
 /** How many resources a `BUILDING_NOT_EMPTY` refusal says are still in the building (`meta.resourceCount`), or `null` for another error. */
 export function resourcesLeft(error: unknown): number | null {

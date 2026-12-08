@@ -81,7 +81,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
     try {
       csv = isResources ? resourcesFile(current ? await session.admin.tenants.resources.export() : []) : buildingsFile(current ? await session.admin.tenants.buildings.export() : []);
     } catch (error) {
-      return failed(error);
+      return isBuildingListMissing(kind, error) ? setProblem({ text: m.buildingsDownloadSoon, tone: 'info' }) : failed(error);
     }
     saveFile(name, csv);
     notify(m.downloaded(name), 'info');

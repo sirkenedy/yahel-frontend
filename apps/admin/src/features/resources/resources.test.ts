@@ -323,6 +323,7 @@ describe('refusals', () => {
     expect(isBuildingListMissing('buildings', refused('BAD_REQUEST', 404))).toBe(true);
     expect(isBuildingListMissing('resources', refused('RESOURCE_NOT_FOUND', 404))).toBe(false);
     expect(isBuildingListMissing('buildings', refused('VALIDATION_ERROR', 400))).toBe(false);
+    expect(isBuildingListMissing('buildings', refused('SOMETHING_ELSE', 404))).toBe(false);
     expect(isBuildingListMissing('buildings', new Error('boom'))).toBe(false);
   });
 });

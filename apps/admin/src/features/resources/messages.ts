@@ -541,6 +541,7 @@ export const resourcesMessages = {
     resourcesStep2Detail: 'Every row is checked before anything changes.',
     buildingsStep2Detail: 'Rows with an ID you already use update that building.',
     buildingsSoon: 'Uploading a list of buildings isn’t available yet. Add buildings one at a time with Add a building for now.',
+    buildingsDownloadSoon: 'Downloading your buildings isn’t available yet. The blank template is ready now.',
     choose: 'Choose a CSV file',
     fileLabel: 'CSV file',
     chooseAnother: 'Choose another',
