@@ -134,6 +134,8 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(picker.getByRole('checkbox')).toHaveCount(3);
     const before = (await panel.boundingBox())!;
     const below = (await trigger.boundingBox())!;
+    // Clicking the trigger may scroll the page to reach it on a short phone; from here on nothing behind the sheet may move.
+    const scrolled = await page.evaluate(() => window.scrollY);
     if (!isMobile) expect(before.y).toBeGreaterThanOrEqual(below.y + below.height);
 
     await picker.getByRole('button', { name: 'Show states in Nigeria' }).click();
@@ -145,6 +147,7 @@ test.describe('Admin console: Buildings and resources', () => {
     const viewport = page.viewportSize()!;
     if (isMobile) {
       expect(after.y + after.height).toBeLessThanOrEqual(viewport.height);
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
     } else {
       expect(after.y).toBe(before.y);
       expect(after.y).toBeGreaterThanOrEqual(below.y + below.height);
@@ -155,7 +158,8 @@ test.describe('Admin console: Buildings and resources', () => {
       expect(button.y + button.height).toBeLessThanOrEqual(after.y + after.height);
     }
     await expect(picker.getByRole('button', { name: 'Show all 251 resources' })).toBeInViewport();
-    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+    // Beside its button on a wide screen the panel never covers the page's header; on a phone the sheet covers the page by design.
+    if (!isMobile) await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   });
 
   test('the picker’s chevrons ring for the keyboard only', async ({ page }) => {
