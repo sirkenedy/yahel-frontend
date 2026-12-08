@@ -271,7 +271,7 @@
 .res-building__heading { margin: 0; color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-form-section-size); font-weight: var(--ws-type-console-form-section-weight); letter-spacing: var(--ws-type-console-form-section-tracking); }
 /* The boards' building form: errors at 13.5 px and medium weight, with no second alert icon inside the field. */
 .res-building .ws-flow-field__error { gap: calc(var(--ws-space-4) + var(--ws-space-2)); font-size: var(--ws-type-console-fine-size); line-height: var(--ws-type-console-fine-line); font-weight: var(--ws-weight-medium); }
-.res-building .ws-flow-field__control > .ws-flow-icon { display: none; }
+.res-building .ws-flow-field__control:not(.ws-flow-select) > .ws-flow-icon { display: none; }
 .res-building__code, .res-building__zone { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2)); font-size: var(--ws-type-console-meta-size); line-height: var(--ws-type-console-small-line); }
 .res-building .res-building__code { margin-block-start: calc(var(--ws-space-12) * -1); }
 .res-building__code + .res-linkbutton { margin-block-start: calc(var(--ws-space-8) * -1); }
