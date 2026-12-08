@@ -4,6 +4,60 @@
  */
 
 export interface paths {
+    "/api/v1/admin/buildings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the organisation's buildings, with missingAddressCount in meta */
+        get: operations["AdminBuildingsController_findAll"];
+        put?: never;
+        /** Add a building with its location, time zone and floors */
+        post: operations["AdminBuildingsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buildings/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buildings grouped by country and state, with counts, for the building picker */
+        get: operations["AdminBuildingsController_findLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buildings/{buildingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a building */
+        get: operations["AdminBuildingsController_findOne"];
+        put?: never;
+        post?: never;
+        /** Delete an empty building */
+        delete: operations["AdminBuildingsController_delete"];
+        options?: never;
+        head?: never;
+        /** Edit a building: name, ID, description, location, time zone or floors */
+        patch: operations["AdminBuildingsController_update"];
+        trace?: never;
+    };
     "/api/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -467,7 +521,8 @@ export interface paths {
         };
         /** Inspect groups: the groups a person is in, directly or (scope=all) through nested groups */
         get: operations["AdminMemberGroupsController_findAllGroupsOfMember"];
-        put?: never;
+        /** Set every group a person is directly in, with a role per group (at most 200), in one transaction. Groups left out are removed. */
+        put: operations["AdminMemberGroupsController_setGroupsOfMember"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1737,7 +1792,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Leave a group I'm directly in; the last owner can't leave (GROUP_LAST_OWNER) */
+        /** Leave a group I'm directly in, even as its last owner */
         post: operations["GroupsController_leave"];
         delete?: never;
         options?: never;
@@ -2457,6 +2512,26 @@ export interface components {
             /** @example kofi.asante */
             username: string;
         };
+        AdminBuildingResponseDto: {
+            _id: string;
+            /** @example PHC-01 */
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy?: string;
+            description: Record<string, never> | null;
+            /** @description Lowest first */
+            floors: components["schemas"]["BuildingFloorResponseDto"][];
+            location: components["schemas"]["BuildingLocationResponseDto"] | null;
+            /** @example Port Harcourt office */
+            name: string;
+            resourceCount: number;
+            tenant: string;
+            /** @example Africa/Lagos */
+            timeZone: Record<string, never> | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         AdminDashboardResponseDto: {
             /** @description The same summary as GET /v1/admin/tenants/me `billing` */
             billing: components["schemas"]["TenantBillingResponseDto"];
@@ -2535,6 +2610,94 @@ export interface components {
              * @enum {string}
              */
             type: "personal" | "tenant";
+        };
+        BuildingFloorDto: {
+            /** @description An existing floor's id, to keep it when editing */
+            _id?: string;
+            /** @example Floor 1 */
+            name: string;
+        };
+        BuildingFloorResponseDto: {
+            _id: string;
+            /** @example Floor 1 */
+            name: string;
+        };
+        BuildingLocationDto: {
+            /** @example Trans Amadi */
+            area?: string;
+            /** @example Port Harcourt */
+            city: string;
+            /**
+             * @description ISO 3166-1 alpha-2
+             * @example NG
+             */
+            country: string;
+            /** @description Where the entrance is */
+            pin?: components["schemas"]["BuildingPinDto"];
+            /** @example 500272 */
+            postalCode?: string;
+            /**
+             * @description ISO subdivision code from GET /v1/countries/public/:country/states. Required when the country has states
+             * @example RI
+             */
+            state?: string;
+            /** @example 24 Aba Road */
+            street?: string;
+        };
+        BuildingLocationResponseDto: {
+            area: Record<string, never> | null;
+            /** @example Port Harcourt */
+            city: string;
+            /** @example NG */
+            country: string;
+            /** @example Nigeria */
+            countryName: string;
+            pin: components["schemas"]["BuildingPinResponseDto"] | null;
+            postalCode: Record<string, never> | null;
+            /** @example RI */
+            state: Record<string, never> | null;
+            /** @example Rivers */
+            stateName: Record<string, never> | null;
+            street: Record<string, never> | null;
+        };
+        BuildingLocationTreeResponseDto: {
+            buildingCount: number;
+            /** @description Most buildings first, then by name; buildings A-Z */
+            countries: components["schemas"]["BuildingTreeCountryResponseDto"][];
+            resourceCount: number;
+            withoutAddress: components["schemas"]["BuildingTreeBuildingResponseDto"][];
+        };
+        BuildingPinDto: {
+            /** @example 4.8156 */
+            lat: number;
+            /** @example 7.0498 */
+            lng: number;
+        };
+        BuildingPinResponseDto: {
+            lat: number;
+            lng: number;
+        };
+        BuildingTreeBuildingResponseDto: {
+            _id: string;
+            city: Record<string, never> | null;
+            code: string;
+            name: string;
+            resourceCount: number;
+        };
+        BuildingTreeCountryResponseDto: {
+            buildingCount: number;
+            country: string;
+            countryName: string;
+            resourceCount: number;
+            states: components["schemas"]["BuildingTreeStateResponseDto"][];
+        };
+        BuildingTreeStateResponseDto: {
+            buildingCount: number;
+            buildings: components["schemas"]["BuildingTreeBuildingResponseDto"][];
+            resourceCount: number;
+            /** @description Null for a country with no states */
+            state: Record<string, never> | null;
+            stateName: Record<string, never> | null;
         };
         BulkInviteMembersDto: {
             invitees: components["schemas"]["InviteeDto"][];
@@ -2680,6 +2843,25 @@ export interface components {
             phonecode: string;
             /** @example Africa/Lagos */
             timezones: Record<string, never>[];
+        };
+        CreateBuildingDto: {
+            /**
+             * @description Used in booking addresses. Made from the name when left out
+             * @example PHC-01
+             */
+            code?: string;
+            /** @example Sales team */
+            description?: string;
+            /** @description Lowest first */
+            floors: components["schemas"]["BuildingFloorDto"][];
+            location: components["schemas"]["BuildingLocationDto"];
+            /** @example Port Harcourt office */
+            name: string;
+            /**
+             * @description IANA time zone; one of the country's zones
+             * @example Africa/Lagos
+             */
+            timeZone: string;
         };
         CreateGroupDto: {
             /** @description The access matrix from the wizard. Defaults to the Public preset. */
@@ -3099,6 +3281,15 @@ export interface components {
         MemberEmailDto: {
             /** @example alice@acme.com */
             email: string;
+        };
+        MemberGroupInputDto: {
+            /** @example 507f1f77bcf86cd7994390a9 */
+            groupId: string;
+            /**
+             * @description A guest given owner is saved as manager.
+             * @enum {string}
+             */
+            role: "owner" | "manager" | "member";
         };
         MemberPasswordStateDto: {
             /** Format: date-time */
@@ -3748,6 +3939,14 @@ export interface components {
             /** @description True to offer the audience in the app, false to stop. */
             on: boolean;
         };
+        SetMemberGroupsDto: {
+            /** @description Every group the person is directly in; groups left out are removed. Empty removes them from all. */
+            groups: components["schemas"]["MemberGroupInputDto"][];
+        };
+        SetMemberGroupsResponseDto: {
+            /** @description The direct groups after the save, by name */
+            items: components["schemas"]["PersonGroupResponseDto"][];
+        };
         SetPasswordDto: {
             /**
              * @description Min 8 chars, must include uppercase, lowercase, number, and special character
@@ -3871,6 +4070,29 @@ export interface components {
             allowUserInviteExternal?: boolean;
             /** @enum {string} */
             joinPolicy: "anyone_can_ask" | "anyone_can_join" | "invited_only";
+        };
+        UpdateBuildingDto: {
+            /**
+             * @description Existing booking addresses keep the old ID
+             * @example PHC-01
+             */
+            code?: string;
+            /**
+             * @description An empty string clears it
+             * @example Sales team
+             */
+            description?: string;
+            /** @description The whole ordered list, lowest first. Floors sent with their _id are kept; others are added */
+            floors?: components["schemas"]["BuildingFloorDto"][];
+            /** @description Replaces the whole location */
+            location?: components["schemas"]["BuildingLocationDto"];
+            /** @example Port Harcourt office */
+            name?: string;
+            /**
+             * @description Required with a location in another country
+             * @example Africa/Lagos
+             */
+            timeZone?: string;
         };
         UpdateGroupDto: {
             /** @example Owns the shared runtime and tooling */
@@ -4114,6 +4336,151 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AdminBuildingsController_findAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Defaults to createdAt (newest first); name sorts A-Z ignoring case */
+                sort?: "name" | "createdAt";
+                /** @description Defaults to DESC for createdAt and ASC for name */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on name, building ID, city, state or country */
+                search?: string;
+                /** @description Comma-separated ISO codes, e.g. NG,GH */
+                countries?: string;
+                /** @description Comma-separated country-state pairs, e.g. NG-LA,NG-RI. Widens countries, as ticks in the picker do */
+                states?: string;
+                /** @description 'true' or 'false' */
+                hasAddress?: string;
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBuildingResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminBuildingsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBuildingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBuildingResponseDto"];
+                };
+            };
+        };
+    };
+    AdminBuildingsController_findLocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildingLocationTreeResponseDto"];
+                };
+            };
+        };
+    };
+    AdminBuildingsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                buildingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBuildingResponseDto"];
+                };
+            };
+        };
+    };
+    AdminBuildingsController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                buildingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBuildingsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                buildingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBuildingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBuildingResponseDto"];
+                };
+            };
+        };
+    };
     AdminDashboardController_getDashboard: {
         parameters: {
             query?: never;
@@ -4235,6 +4602,9 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                /** @description Defaults to createdAt (newest first); name sorts A-Z ignoring case */
+                sort?: "name" | "createdAt";
+                /** @description Defaults to DESC for createdAt and ASC for name */
                 order?: "ASC" | "DESC";
                 /** @description Partial match on name or email local-part */
                 search?: string;
@@ -4970,6 +5340,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PersonGroupResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminMemberGroupsController_setGroupsOfMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetMemberGroupsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetMemberGroupsResponseDto"];
                 };
             };
         };

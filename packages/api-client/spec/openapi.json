@@ -239,6 +239,77 @@
         ],
         "type": "object"
       },
+      "AdminBuildingResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "code": {
+            "example": "PHC-01",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "object"
+          },
+          "floors": {
+            "description": "Lowest first",
+            "items": {
+              "$ref": "#/components/schemas/BuildingFloorResponseDto"
+            },
+            "type": "array"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BuildingLocationResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "example": "Port Harcourt office",
+            "type": "string"
+          },
+          "resourceCount": {
+            "type": "number"
+          },
+          "tenant": {
+            "type": "string"
+          },
+          "timeZone": {
+            "example": "Africa/Lagos",
+            "nullable": true,
+            "type": "object"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "tenant",
+          "name",
+          "code",
+          "description",
+          "location",
+          "timeZone",
+          "floors",
+          "resourceCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "AdminDashboardResponseDto": {
         "properties": {
           "billing": {
@@ -471,6 +542,298 @@
           "logoUrl",
           "role",
           "isCurrent"
+        ],
+        "type": "object"
+      },
+      "BuildingFloorDto": {
+        "properties": {
+          "_id": {
+            "description": "An existing floor's id, to keep it when editing",
+            "type": "string"
+          },
+          "name": {
+            "example": "Floor 1",
+            "maxLength": 20,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "BuildingFloorResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "example": "Floor 1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "BuildingLocationDto": {
+        "properties": {
+          "area": {
+            "example": "Trans Amadi",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "city": {
+            "example": "Port Harcourt",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2",
+            "example": "NG",
+            "type": "string"
+          },
+          "pin": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BuildingPinDto"
+              }
+            ],
+            "description": "Where the entrance is"
+          },
+          "postalCode": {
+            "example": "500272",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "state": {
+            "description": "ISO subdivision code from GET /v1/countries/public/:country/states. Required when the country has states",
+            "example": "RI",
+            "type": "string"
+          },
+          "street": {
+            "example": "24 Aba Road",
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "city"
+        ],
+        "type": "object"
+      },
+      "BuildingLocationResponseDto": {
+        "properties": {
+          "area": {
+            "nullable": true,
+            "type": "object"
+          },
+          "city": {
+            "example": "Port Harcourt",
+            "type": "string"
+          },
+          "country": {
+            "example": "NG",
+            "type": "string"
+          },
+          "countryName": {
+            "example": "Nigeria",
+            "type": "string"
+          },
+          "pin": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BuildingPinResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "postalCode": {
+            "nullable": true,
+            "type": "object"
+          },
+          "state": {
+            "example": "RI",
+            "nullable": true,
+            "type": "object"
+          },
+          "stateName": {
+            "example": "Rivers",
+            "nullable": true,
+            "type": "object"
+          },
+          "street": {
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "country",
+          "countryName",
+          "state",
+          "stateName",
+          "city",
+          "street",
+          "area",
+          "postalCode",
+          "pin"
+        ],
+        "type": "object"
+      },
+      "BuildingLocationTreeResponseDto": {
+        "properties": {
+          "buildingCount": {
+            "type": "number"
+          },
+          "countries": {
+            "description": "Most buildings first, then by name; buildings A-Z",
+            "items": {
+              "$ref": "#/components/schemas/BuildingTreeCountryResponseDto"
+            },
+            "type": "array"
+          },
+          "resourceCount": {
+            "type": "number"
+          },
+          "withoutAddress": {
+            "items": {
+              "$ref": "#/components/schemas/BuildingTreeBuildingResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "buildingCount",
+          "resourceCount",
+          "countries",
+          "withoutAddress"
+        ],
+        "type": "object"
+      },
+      "BuildingPinDto": {
+        "properties": {
+          "lat": {
+            "example": 4.8156,
+            "type": "number"
+          },
+          "lng": {
+            "example": 7.0498,
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "type": "object"
+      },
+      "BuildingPinResponseDto": {
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "type": "object"
+      },
+      "BuildingTreeBuildingResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "city": {
+            "nullable": true,
+            "type": "object"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "resourceCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "code",
+          "city",
+          "resourceCount"
+        ],
+        "type": "object"
+      },
+      "BuildingTreeCountryResponseDto": {
+        "properties": {
+          "buildingCount": {
+            "type": "number"
+          },
+          "country": {
+            "type": "string"
+          },
+          "countryName": {
+            "type": "string"
+          },
+          "resourceCount": {
+            "type": "number"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/BuildingTreeStateResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "country",
+          "countryName",
+          "buildingCount",
+          "resourceCount",
+          "states"
+        ],
+        "type": "object"
+      },
+      "BuildingTreeStateResponseDto": {
+        "properties": {
+          "buildingCount": {
+            "type": "number"
+          },
+          "buildings": {
+            "items": {
+              "$ref": "#/components/schemas/BuildingTreeBuildingResponseDto"
+            },
+            "type": "array"
+          },
+          "resourceCount": {
+            "type": "number"
+          },
+          "state": {
+            "description": "Null for a country with no states",
+            "nullable": true,
+            "type": "object"
+          },
+          "stateName": {
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "state",
+          "stateName",
+          "buildingCount",
+          "resourceCount",
+          "buildings"
         ],
         "type": "object"
       },
@@ -796,6 +1159,49 @@
           "currency",
           "flag",
           "timezones"
+        ],
+        "type": "object"
+      },
+      "CreateBuildingDto": {
+        "properties": {
+          "code": {
+            "description": "Used in booking addresses. Made from the name when left out",
+            "example": "PHC-01",
+            "maxLength": 12,
+            "type": "string"
+          },
+          "description": {
+            "example": "Sales team",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "floors": {
+            "description": "Lowest first",
+            "items": {
+              "$ref": "#/components/schemas/BuildingFloorDto"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "location": {
+            "$ref": "#/components/schemas/BuildingLocationDto"
+          },
+          "name": {
+            "example": "Port Harcourt office",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "IANA time zone; one of the country's zones",
+            "example": "Africa/Lagos",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "location",
+          "timeZone",
+          "floors"
         ],
         "type": "object"
       },
@@ -2015,6 +2421,28 @@
         },
         "required": [
           "email"
+        ],
+        "type": "object"
+      },
+      "MemberGroupInputDto": {
+        "properties": {
+          "groupId": {
+            "example": "507f1f77bcf86cd7994390a9",
+            "type": "string"
+          },
+          "role": {
+            "description": "A guest given owner is saved as manager.",
+            "enum": [
+              "owner",
+              "manager",
+              "member"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId",
+          "role"
         ],
         "type": "object"
       },
@@ -3567,6 +3995,37 @@
         ],
         "type": "object"
       },
+      "SetMemberGroupsDto": {
+        "properties": {
+          "groups": {
+            "description": "Every group the person is directly in; groups left out are removed. Empty removes them from all.",
+            "items": {
+              "$ref": "#/components/schemas/MemberGroupInputDto"
+            },
+            "maxItems": 200,
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "type": "object"
+      },
+      "SetMemberGroupsResponseDto": {
+        "properties": {
+          "items": {
+            "description": "The direct groups after the save, by name",
+            "items": {
+              "$ref": "#/components/schemas/PersonGroupResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "SetPasswordDto": {
         "properties": {
           "newPassword": {
@@ -3911,6 +4370,49 @@
           "joinPolicy",
           "allowExternalMembers"
         ],
+        "type": "object"
+      },
+      "UpdateBuildingDto": {
+        "properties": {
+          "code": {
+            "description": "Existing booking addresses keep the old ID",
+            "example": "PHC-01",
+            "maxLength": 12,
+            "type": "string"
+          },
+          "description": {
+            "description": "An empty string clears it",
+            "example": "Sales team",
+            "maxLength": 120,
+            "type": "string"
+          },
+          "floors": {
+            "description": "The whole ordered list, lowest first. Floors sent with their _id are kept; others are added",
+            "items": {
+              "$ref": "#/components/schemas/BuildingFloorDto"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BuildingLocationDto"
+              }
+            ],
+            "description": "Replaces the whole location"
+          },
+          "name": {
+            "example": "Port Harcourt office",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "Required with a location in another country",
+            "example": "Africa/Lagos",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "UpdateGroupDto": {
@@ -4497,6 +4999,308 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/api/v1/admin/buildings": {
+      "get": {
+        "operationId": "AdminBuildingsController_findAll",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Defaults to createdAt (newest first); name sorts A-Z ignoring case",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "name",
+                "createdAt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to DESC for createdAt and ASC for name",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on name, building ID, city, state or country",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated ISO codes, e.g. NG,GH",
+            "in": "query",
+            "name": "countries",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated country-state pairs, e.g. NG-LA,NG-RI. Widens countries, as ticks in the picker do",
+            "in": "query",
+            "name": "states",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'true' or 'false'",
+            "in": "query",
+            "name": "hasAddress",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminBuildingResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the organisation's buildings, with missingAddressCount in meta",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "post": {
+        "operationId": "AdminBuildingsController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBuildingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBuildingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a building with its location, time zone and floors",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/buildings/locations": {
+      "get": {
+        "operationId": "AdminBuildingsController_findLocations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingLocationTreeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Buildings grouped by country and state, with counts, for the building picker",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/buildings/{buildingId}": {
+      "delete": {
+        "operationId": "AdminBuildingsController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "buildingId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an empty building",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "get": {
+        "operationId": "AdminBuildingsController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "buildingId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBuildingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a building",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminBuildingsController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "buildingId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBuildingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBuildingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a building: name, ID, description, location, time zone or floors",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminDashboardController_getDashboard",
@@ -4692,6 +5496,20 @@
             }
           },
           {
+            "description": "Defaults to createdAt (newest first); name sorts A-Z ignoring case",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "name",
+                "createdAt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to DESC for createdAt and ASC for name",
             "in": "query",
             "name": "order",
             "required": false,
@@ -6319,6 +7137,50 @@
           }
         ],
         "summary": "Inspect groups: the groups a person is in, directly or (scope=all) through nested groups",
+        "tags": [
+          "Groups"
+        ]
+      },
+      "put": {
+        "operationId": "AdminMemberGroupsController_setGroupsOfMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetMemberGroupsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetMemberGroupsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set every group a person is directly in, with a role per group (at most 200), in one transaction. Groups left out are removed.",
         "tags": [
           "Groups"
         ]
@@ -9477,7 +10339,7 @@
             "bearer": []
           }
         ],
-        "summary": "Leave a group I'm directly in; the last owner can't leave (GROUP_LAST_OWNER)",
+        "summary": "Leave a group I'm directly in, even as its last owner",
         "tags": [
           "Groups"
         ]
