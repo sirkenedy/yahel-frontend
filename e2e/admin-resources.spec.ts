@@ -284,7 +284,7 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(dialog).toContainText('Time zone: Greenwich Mean Time (GMT+0), from Ghana.');
     await dialog.getByRole('textbox', { name: 'City or town' }).fill('Kumasi');
     await dialog.getByRole('button', { name: 'Add building' }).click();
-    await expect(dialog.getByText('Choose the region.')).toBeVisible();
+    await expect(dialog.getByText('Choose a region.')).toBeVisible();
     await choose(page, /^Region/, null, 'Ashanti');
 
     await dialog.getByRole('button', { name: 'Add next floor' }).click();
@@ -337,7 +337,8 @@ test.describe('Admin console: Buildings and resources', () => {
     await choose(page, /^Country/, 'Nigeria', /^Nigeria/);
     await choose(page, /^State/, null, /Federal Capital/);
     await dialog.getByRole('textbox', { name: 'City or town' }).fill('Abuja');
-    await dialog.getByRole('button', { name: 'Add street address and map pin' }).click();
+    // Editing the address alone shows the whole address at once (board 26).
+    await expect(dialog.getByRole('button', { name: 'Add street address and map pin' })).toHaveCount(0);
     await dialog.getByRole('textbox', { name: /^Street address/ }).fill('Plot 5, Aminu Kano Crescent');
     await dialog.getByRole('button', { name: 'Save' }).click();
     await expect(dialog).toHaveCount(0);
@@ -519,5 +520,55 @@ test.describe('Admin console: Buildings and resources', () => {
     await who.getByRole('radio', { name: /^Only certain groups or units/ }).click();
     await expect(page.getByText('Something went wrong on our side. Try again.')).toBeVisible();
     await expect(who.getByRole('radio', { name: /^Everyone in Northwind Studio/ })).toBeChecked();
+  });
+
+  test('a list’s search is one field with one focus ring, and a state waits for its country', async ({ page }) => {
+    await open(page, '/resources?tab=buildings&open=building');
+    const dialog = page.getByRole('dialog', { name: 'Add a building' });
+    await expect(dialog.getByRole('combobox', { name: /^State/ })).toBeDisabled();
+    await dialog.getByRole('combobox', { name: /^Country/ }).click();
+    const search = page.getByRole('textbox', { name: /^Search/ });
+    await expect(search).toBeFocused();
+    const input = await search.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { border: style.borderTopWidth, background: style.backgroundColor, outline: style.outlineStyle, shadow: style.boxShadow };
+    });
+    expect(input).toEqual({ border: '0px', background: 'rgba(0, 0, 0, 0)', outline: 'none', shadow: 'none' });
+    // The one ring is the search field's own, round it.
+    const field = await search.evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).boxShadow);
+    expect(field).not.toBe('none');
+    await search.fill('nigeria');
+    await page.getByRole('option', { name: /^Nigeria/ }).click();
+    await expect(dialog.getByRole('combobox', { name: /^State/ })).toBeEnabled();
+  });
+
+  test('on a phone, the + and the section switcher open sheets only as tall as their choices', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The + button and the section switcher are for phones');
+    // Measured where it rests: under reduced motion it doesn't rise from below the screen.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    for (const [opener, name] of [
+      [page.getByRole('button', { name: 'Add', exact: true }), 'What do you want to add?'],
+      [page.getByRole('button', { name: /^Section/ }), 'Buildings and resources'],
+    ] as const) {
+      await opener.click();
+      const sheet = page.getByRole('dialog', { name });
+      await expect(sheet).toBeVisible();
+      const { top, bottom, viewport, gap, handle } = await sheet.evaluate((el) => {
+        const box = el.parentElement!.getBoundingClientRect();
+        const last = el.lastElementChild!.getBoundingClientRect();
+        const grab = el.querySelector('.ws-console-sheet__grab')!.getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom, viewport: window.innerHeight, gap: box.bottom - last.bottom, handle: grab.width > 0 && grab.height > 0 };
+      });
+      expect(handle).toBe(true);
+      expect(Math.round(bottom)).toBe(viewport);
+      expect(top).toBeGreaterThan(viewport * 0.2);
+      // Only its own bottom padding (and the safe area) under the last choice: no empty space.
+      expect(gap).toBeLessThan(40);
+      // One closes with Escape, the other with its ✕.
+      if (name === 'What do you want to add?') await page.keyboard.press('Escape');
+      else await sheet.getByRole('button', { name: 'Close' }).click();
+      await expect(sheet).toHaveCount(0);
+    }
   });
 });

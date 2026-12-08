@@ -4,10 +4,11 @@ import type { ConsoleMenuItem, FlowIconName } from '@yahel/ui';
 import type { ReactNode } from 'react';
 import { resourcesMessages as m } from './messages';
 
-const icons: Record<ResourceCategory | 'building' | 'feature' | 'outside' | 'person' | 'file', FlowIconName> = {
+const icons: Record<ResourceCategory | 'building' | 'place' | 'feature' | 'outside' | 'person' | 'file', FlowIconName> = {
   meeting_space: 'door',
   equipment: 'package',
   building: 'building',
+  place: 'pin',
   feature: 'tag',
   outside: 'globe',
   person: 'person',

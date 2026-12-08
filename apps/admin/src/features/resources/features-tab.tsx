@@ -106,6 +106,7 @@ export function FeatureDialog({ session, tenantId, feature, onClose }: { session
   };
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       role="dialog"
       size="md"
@@ -174,6 +175,7 @@ function DeleteFeatureDialog({ session, tenantId, feature, onClose }: { session:
   });
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       onOpenChange={closeUnless(remove.isPending, onClose)}
       icon="trash"

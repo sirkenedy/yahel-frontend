@@ -116,6 +116,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
 
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       role="dialog"
       size="lg"
@@ -170,7 +171,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
         </div>
       ) : (
         <>
-          <ol className="res-steps">
+          <ol className="res-steps" data-layout={isResources ? undefined : 'list'}>
             <li className="res-steps__step">
               <span className="res-steps__n" aria-hidden="true">
                 1

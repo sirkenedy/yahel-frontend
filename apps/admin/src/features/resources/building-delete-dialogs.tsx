@@ -30,6 +30,7 @@ export function DeleteBuildingDialog({ session, tenantId, building, onClose, onB
   });
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       onOpenChange={closeUnless(remove.isPending, onClose)}
       icon="trash"
@@ -58,9 +59,10 @@ export function DeleteBuildingDialog({ session, tenantId, building, onClose, onB
 export function CantDeleteBuildingDialog({ building, resources, onClose, onShow }: { building: Pick<Building, 'name'>; resources: number; onClose: () => void; onShow: () => void }) {
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       onOpenChange={(open) => (open ? undefined : onClose())}
-      icon="warning"
+      icon="lock"
       tone="warning"
       title={m.blockedTitle(building.name)}
       lede={m.blockedLede}
