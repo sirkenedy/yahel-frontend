@@ -94,8 +94,7 @@ export function FlowSearchSelect({ label, items, value, onChange, placeholder, s
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
-      // The panel itself is hit only where it catches taps around the list (the console's phone scrim).
-      if (!rootRef.current?.contains(event.target as Node) || event.target === panelRef.current) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
@@ -182,8 +181,10 @@ export function FlowSearchSelect({ label, items, value, onChange, placeholder, s
         <FlowIcon name="chevron-down" />
       </button>
       {isOpen ? (
-        // data-label names the panel where it opens apart from its field, as the console does on a phone.
-        <div ref={panelRef} className="ws-flow-search-select__panel" data-align={alignEnd ? 'end' : undefined} data-label={label}>
+        // data-label names the panel where it opens apart from its field, as the console does on a phone. A click on the panel
+        // itself is a tap on the scrim it draws there: it closes on the click, so the tap's click can't land on what is under it.
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the scrim is a pointer target only; Escape closes the list from the keyboard
+        <div ref={panelRef} className="ws-flow-search-select__panel" data-align={alignEnd ? 'end' : undefined} data-label={label} onClick={(event) => event.target === event.currentTarget && setOpen(false)}>
           <div className="ws-flow-search-select__search">
             <FlowIcon name="search" />
             <input
