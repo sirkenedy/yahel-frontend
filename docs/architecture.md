@@ -129,6 +129,7 @@ Admin's modules are built in parallel, so each owns its files and shares only th
 - **Groups:** `features/groups/**`, the bodies of the `groups.*` routes, `e2e/admin-groups.spec.ts`, and the `groups` sections.
 - **Target audiences:** `features/audiences/**`, the bodies of the `audiences.*` routes, `e2e/admin-audiences.spec.ts`, and the `target-audiences` sections.
 - **Units:** `features/units/**`, the body of the `units` route, `e2e/admin-units.spec.ts`, and the `units` sections.
+- **Buildings and resources:** `features/resources/**`, the bodies of the `resources.*` routes, `e2e/admin-resources.spec.ts`, its own mock `e2e/support/admin-resources.ts`, and the `resources` sections.
 
 The sections are marked `// --- <module> ---` … `// --- end <module> ---` in `e2e/support/admin-console.ts` (options, reads, writes), `admin-console-fixtures.ts` and `admin-console-screens.ts`, and are headed by the module at the end of `decisions.md` and `roadmap.md`. A module's pull request edits only inside its own sections.
 

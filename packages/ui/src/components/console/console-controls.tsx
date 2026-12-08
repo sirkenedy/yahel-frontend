@@ -1,4 +1,4 @@
-import { Button, Checkbox, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
+import { Button, Checkbox, Dialog, DialogTrigger, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
 import { useId, useState } from 'react';
 import type { ButtonProps } from 'react-aria-components';
 import type { CSSProperties, ReactNode } from 'react';
@@ -342,3 +342,62 @@ export const FlowSwitch = ({ label, isSelected, onChange, isDisabled, describedB
     <span className="ws-console-switch__knob" aria-hidden="true" />
   </button>
 );
+
+export interface ToggleChipProps {
+  /** The visible words: "TV screen". */
+  children: ReactNode;
+  /** A second, quieter line or word after the name, such as "Group". */
+  detail?: string;
+  isSelected: boolean;
+  onChange: (isSelected: boolean) => void;
+  isDisabled?: boolean;
+}
+
+/** One of several things that can each be on or off, drawn as a pill with a tick: a resource's features. A native toggle button. */
+export const ToggleChip = ({ children, detail, isSelected, onChange, isDisabled }: ToggleChipProps) => (
+  <button type="button" className="ws-console-toggle-chip" aria-pressed={isSelected} disabled={isDisabled} onClick={() => onChange(!isSelected)}>
+    <span className="ws-console-toggle-chip__tick" aria-hidden="true">
+      <FlowIcon name="check" />
+    </span>
+    <span>{children}</span>
+    {detail ? <>{' '}<span className="ws-console-toggle-chip__detail">{detail}</span></> : null}
+  </button>
+);
+
+export interface ConsolePopoverProps {
+  /** What the button shows: the current choice, such as "All buildings · 30 buildings". */
+  trigger: ReactNode;
+  /** The button's accessible name when what it shows is a value: "Building: Marina HQ". */
+  triggerLabel?: string;
+  icon?: FlowIconName;
+  /** Names the panel that opens: "Choose buildings". */
+  title: string;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  /** Drawn as chosen, as a filter in use is. */
+  isActive?: boolean;
+  /** `field`: as wide as a form field. `pill`: a filter button. */
+  look?: 'pill' | 'field';
+  isInvalid?: boolean;
+  children: ReactNode;
+}
+
+/** A button that opens a small panel of its own beside it, for a choice too rich for a menu: a tree with a search. Escape or pressing outside closes it. */
+export function ConsolePopover({ trigger, triggerLabel, icon, title, isOpen, onOpenChange, isActive, look = 'pill', isInvalid, children }: ConsolePopoverProps) {
+  return (
+    <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Button className="ws-console-popover-trigger" data-look={look} data-active={isActive || undefined} data-invalid={isInvalid || undefined} aria-label={triggerLabel}>
+        {icon ? <FlowIcon name={icon} /> : null}
+        <span className="ws-console-popover-trigger__text">{trigger}</span>
+        <span className="ws-console-popover-trigger__chevron">
+          <FlowIcon name="chevron-down" />
+        </span>
+      </Button>
+      <Popover className="ws-console-popover" placement="bottom start" data-look={look}>
+        <Dialog className="ws-console-popover__dialog" aria-label={title}>
+          {children}
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  );
+}

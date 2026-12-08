@@ -188,3 +188,9 @@ These are requirements on the backend, written down so the stand-ins are not mis
 - [x] One confirmation for every move of people (`MovePeopleDialog` in `@yahel/ui`, worded by `apps/admin/src/shared/move-people.tsx`)
 - [x] A person's page and the Users list's bulk move confirm before moving; guests stay in Guests (`decisions.md`, Moving people between units)
 
+
+## Admin: Buildings and resources
+
+- [x] Directory › Buildings and resources (`/u/<slot>/resources`): Rooms and equipment (chips for up to six buildings, the Building picker and the grouped list above six, kind and floor filters with the server's counts, search, row actions), Buildings (location, floors, time zone, the missing-address warning, grouped by country and state above six), Features, Room settings, Insights to come, Add a resource with its Calendar preview, a resource's page, both uploads with a dry run, and the phone's section switcher and + button (`decisions.md`, Buildings and resources)
+- [ ] Run against the backend once its routes ship: `pnpm api:sync`, replace the hand-written types and the `planned` path cast in `packages/api-client/src/admin.ts`, and check the contract questions listed in the pull request
+- [ ] Upcoming bookings, usage, Open its calendar and Room insights, when Calendar exists

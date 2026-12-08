@@ -836,3 +836,314 @@ export type PhoneChallengeSent = Schemas['PhoneChallengeSentResponseDto'];
 export type Country = Omit<Schemas['CountryResponseDto'], 'timezones'> & { timezones: { zoneName: string }[] };
 export type CountryState = Schemas['StateResponseDto'];
 export type City = Schemas['CityResponseDto'];
+
+// --- Buildings and resources ---
+// Hand-written from the backend plan (`directory/plans/buildings-and-resources-plan.md` §3 and §4) while the routes are
+// being built: the committed description has none of them yet. `pnpm api:sync` replaces these with generated types once
+// the backend serves them (docs/decisions.md, Buildings and resources).
+
+/** Where a building's entrance is. */
+export interface BuildingPin {
+  lat: number;
+  lng: number;
+}
+
+/** A building's location, with the country's and state's names resolved by the server. `state` is the ISO subdivision code (`RI`), `null` for a country without states. */
+export interface BuildingLocation {
+  country: string;
+  countryName: string;
+  state: string | null;
+  stateName: string | null;
+  city: string;
+  street: string | null;
+  area: string | null;
+  postalCode: string | null;
+  pin: BuildingPin | null;
+}
+
+/** One floor of a building. Resources point at the floor's `_id`, so renaming a floor never moves them. */
+export interface BuildingFloor {
+  _id: string;
+  name: string;
+}
+
+/**
+ * One building (`AdminBuildingResponseDto`). `location` is required by the API but may be `null` on older or synced
+ * buildings, which the "no address yet" banner is for. `resourceCount` is a stored counter. `timeZoneLabel` is what the
+ * plan says the server will send ("West Africa Time (GMT+1)"); until it does the app names the zone itself.
+ */
+export interface Building {
+  _id: string;
+  name: string;
+  /** The building ID used in booking addresses: up to 12 capital letters, digits and hyphens (`PHC-01`). */
+  code: string;
+  description: string | null;
+  location: BuildingLocation | null;
+  /** An IANA time zone, one of the country's. */
+  timeZone: string | null;
+  timeZoneLabel?: string | null;
+  /** Lowest first. */
+  floors: BuildingFloor[];
+  resourceCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A building's location as it is sent: the country's ISO code, the state's subdivision code (required where the country has states). */
+export interface BuildingLocationInput {
+  country: string;
+  state?: string;
+  city: string;
+  street?: string;
+  area?: string;
+  postalCode?: string;
+  pin?: BuildingPin;
+}
+
+/** A floor as it is sent: an existing floor keeps its `_id`; one without is new. */
+export interface BuildingFloorInput {
+  _id?: string;
+  name: string;
+}
+
+/** `POST /admin/buildings`. Without `code` the server makes one from the name. */
+export interface CreateBuildingBody {
+  name: string;
+  code?: string;
+  description?: string;
+  location: BuildingLocationInput;
+  /** Always sent, and one of the chosen country's zones. */
+  timeZone: string;
+  /** The whole ordered list, lowest first. */
+  floors: BuildingFloorInput[];
+}
+
+/** `PATCH /admin/buildings/{buildingId}`: only what is sent changes; `floors` replaces the list, and dropping a floor in use is refused (`FLOOR_IN_USE`). */
+export type UpdateBuildingBody = Partial<CreateBuildingBody>;
+
+/** What `GET /admin/buildings` can be asked for. `states` are country-state pairs (`NG-LA`). */
+export interface BuildingListQuery extends ListQuery {
+  /** Part of the name, building ID, city, state or country. */
+  search?: string;
+  countries?: readonly string[];
+  states?: readonly string[];
+  hasAddress?: boolean;
+  sort?: 'name' | 'createdAt';
+}
+
+/** A page of buildings, with how many in the whole organisation have no address in `meta`. */
+export type BuildingList<Query extends ListQuery> = ListOf<Building, Query> & { meta: { missingAddressCount: number } };
+
+/** A building in the picker's tree. */
+export interface BuildingTreeBuilding {
+  _id: string;
+  name: string;
+  code: string;
+  city: string | null;
+  resourceCount: number;
+}
+
+export interface BuildingTreeState {
+  /** `null` for a country without states. */
+  state: string | null;
+  stateName: string | null;
+  buildingCount: number;
+  resourceCount: number;
+  buildings: BuildingTreeBuilding[];
+}
+
+export interface BuildingTreeCountry {
+  country: string;
+  countryName: string;
+  buildingCount: number;
+  resourceCount: number;
+  states: BuildingTreeState[];
+}
+
+/** `GET /admin/buildings/locations`: every building by country and state, most buildings first, with the counts the picker shows. */
+export interface BuildingLocations {
+  buildingCount: number;
+  resourceCount: number;
+  countries: BuildingTreeCountry[];
+  withoutAddress: BuildingTreeBuilding[];
+}
+
+/** A meeting space (room, booth, desk) or something people borrow. */
+export type ResourceCategory = 'meeting_space' | 'equipment';
+export type ResourceFeatureType = 'video_conferencing' | 'telephony' | 'other';
+/** Who can book a resource: everyone in the organisation, the chosen groups and units, or no one yet. */
+export type BookingAccess = 'everyone' | 'selected' | 'no_one';
+export type BookingMaxDuration = '30m' | '1h' | '4h' | 'all_day';
+export type BookingHorizon = '1m' | '3m' | '6m' | '1y';
+export type NewResourceAccess = 'everyone' | 'no_one';
+
+/** Someone outside the organisation who may book a resource: one person's address, or everyone at a domain. */
+export interface ExternalBooker {
+  kind: 'person' | 'domain';
+  value: string;
+}
+
+/** One feature of the organisation's catalogue. `usedBy` counts the resources that have it. */
+export interface ResourceFeature {
+  _id: string;
+  name: string;
+  type: ResourceFeatureType;
+  usedBy: number;
+}
+
+export type ResourceFeatureRef = Pick<ResourceFeature, '_id' | 'name' | 'type'>;
+
+/** A resource's building and floor, resolved by the server. */
+export interface ResourcePlace {
+  building: Pick<Building, '_id' | 'name' | 'code'>;
+  floor: BuildingFloor;
+  section: string | null;
+}
+
+/**
+ * One resource as the lists name it. `calendarName` and `email` are the server's: the name is rebuilt from the building,
+ * floor, section, name and capacity; the booking address never changes once made.
+ */
+export interface Resource {
+  _id: string;
+  category: ResourceCategory;
+  name: string;
+  type: string | null;
+  location: ResourcePlace;
+  /** `null` for equipment. */
+  capacity: number | null;
+  features: ResourceFeatureRef[];
+  description: string | null;
+  calendarName: string;
+  email: string;
+  createdAt: string;
+}
+
+/** Who can book a resource and for how long. A `null` limit means the organisation's default. */
+export interface ResourceBooking {
+  access: BookingAccess;
+  groups: string[];
+  units: string[];
+  maxDuration: BookingMaxDuration | null;
+  horizon: BookingHorizon | null;
+  externalBookers: ExternalBooker[];
+}
+
+/** `GET /admin/resources/{resourceId}`. `upcomingBookings` and `usage` stay `null` until Calendar exists. */
+export interface ResourceDetails extends Resource {
+  adminNote: string | null;
+  booking: ResourceBooking;
+  createdBy: MemberRef | null;
+  upcomingBookings: number | null;
+  usage: { bookedShare: number } | null;
+}
+
+/** `POST /admin/resources`. Equipment has no capacity; a meeting space must have one (`RESOURCE_CAPACITY_REQUIRED`). */
+export interface CreateResourceBody {
+  category: ResourceCategory;
+  name: string;
+  type?: string;
+  location: { building: string; floor: string; section?: string };
+  capacity?: number;
+  features?: string[];
+  description?: string;
+  adminNote?: string;
+}
+
+/** `PATCH /admin/resources/{resourceId}`: only what is sent changes. The booking address never does. */
+export type UpdateResourceBody = Partial<CreateResourceBody>;
+
+/** What `GET /admin/resources` and its grouped and counted forms can be asked for. `states` are country-state pairs (`NG-LA`). */
+export interface ResourceListQuery extends ListQuery {
+  /** Part of the name, type or a feature. */
+  search?: string;
+  category?: ResourceCategory;
+  buildingIds?: readonly string[];
+  countries?: readonly string[];
+  states?: readonly string[];
+  floorIds?: readonly string[];
+  featureIds?: readonly string[];
+  sort?: 'name' | 'capacity' | 'createdAt';
+}
+
+/** `GET /admin/resources/by-building`: up to `perBuilding` resources (3 by default) in each building, paged over buildings. */
+export interface ResourceGroupQuery extends ResourceListQuery {
+  perBuilding?: number;
+}
+
+/** One building's slice of the grouped list: how many match there, and the first few. */
+export interface ResourceGroup {
+  building: Pick<Building, '_id' | 'name' | 'code' | 'location'>;
+  total: number;
+  resources: Resource[];
+}
+
+/** `GET /admin/resources/counts`: the chips' numbers, each counted without its own filter. `byFloor` only when one building is chosen. */
+export interface ResourceCounts {
+  total: number;
+  byCategory: { all: number; meetingSpaces: number; equipment: number };
+  byFloor?: { floorId: string; count: number }[];
+}
+
+/** `PUT …/resources/{resourceId}/booking-rules`: the whole rule. A limit longer than the organisation's is refused (`VALIDATION_ERROR`). */
+export type BookingRulesBody = Omit<ResourceBooking, 'externalBookers'>;
+
+/** `POST …/external-bookers`: what was added, and the entries the server could not read as an address or a domain. */
+export interface ExternalBookersAdded {
+  added: ExternalBooker[];
+  invalid: string[];
+}
+
+/** One resource row of an upload, as the client reads it from the CSV. Building by name or ID, floor and features by name. */
+export interface ResourceImportRow {
+  name: string;
+  category: ResourceCategory;
+  building: string;
+  floor: string;
+  capacity?: number | null;
+  features?: string[];
+}
+
+/** One building row of an upload. Country by ISO code or name, state by code or name; rows whose `code` is in use update that building. */
+export interface BuildingImportRow {
+  name: string;
+  code?: string;
+  country: string;
+  state?: string;
+  city: string;
+  street?: string;
+  postalCode?: string;
+  floors: string[];
+}
+
+/** What an upload would do (a dry run) or did, row by row. `row` counts from 1 among the rows sent. `reason` is the server's sentence for a skipped row. */
+export interface ImportReportRow {
+  row: number;
+  name: string;
+  status: 'new' | 'update' | 'skipped';
+  changes?: { field: string; from: string | number | null; to: string | number | null }[];
+  reason?: string;
+}
+
+export interface ImportReport {
+  rows: ImportReportRow[];
+  summary: { new: number; update: number; skipped: number };
+}
+
+/** The organisation's room settings: stored now, enforced by Calendar once it exists. */
+export interface RoomSettings {
+  release: {
+    enabled: boolean;
+    noCheckInAfterMinutes: 5 | 10 | 15;
+    releaseDeclinedRecurring: boolean;
+    emailOrganiser: boolean;
+    /** Rooms that never release, by resource id. */
+    neverRelease: string[];
+  };
+  limits: { maxDuration: BookingMaxDuration; horizon: BookingHorizon };
+  newResourceAccess: NewResourceAccess;
+}
+
+/** `PATCH /admin/room-settings`: each part sent replaces that part. */
+export type UpdateRoomSettingsBody = Partial<RoomSettings>;
+// --- end buildings and resources ---

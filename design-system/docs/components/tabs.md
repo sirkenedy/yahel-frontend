@@ -65,3 +65,7 @@ Two to six tabs. With more, restructure or use a select. Tabs are as wide as the
 - Parallel wording across a set: all nouns, not a mix of nouns and verbs.
 
 Apple reference: Tab views, read 2026-11-11
+
+## Counts on tabs
+
+A tab may carry a plain count after its name (`ConsoleTab.count`): an outlined pill in the soft text colour, the same whether or not the tab is chosen ("Buildings 30"). The warning-coloured `badge` stays for a count that needs a look.

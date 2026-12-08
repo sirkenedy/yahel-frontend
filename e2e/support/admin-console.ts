@@ -3,6 +3,8 @@ import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Sche
 import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
 import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
+import { mockResources } from './admin-resources';
+import type { ResourcesDataset } from './admin-resources';
 import type { MockApi } from './api';
 
 /** The Admin console is served by its own preview server (see playwright.config.ts). */
@@ -49,6 +51,12 @@ export interface AdminConsoleOptions {
   // --- end units ---
   // --- members unit move ---
   // --- end members unit move ---
+  // --- resources ---
+  /** Buildings and resources: the board's two buildings by default, the thirty-building bank, or none yet. */
+  resources?: ResourcesDataset;
+  /** Abuja hub has no address (board 27). */
+  resourcesMissingAddress?: boolean;
+  // --- end resources ---
 }
 
 /** The backup codes the mock's `POST …/backup-codes` hands out: examples in the backend's shape, never real secrets. */
@@ -820,6 +828,11 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     if (method === 'POST' && rest === '/resend-invite') return ok(route, null);
     return fail(route, 404, 'NOT_FOUND');
   }
+
+  // --- resources ---
+  // Registered last, so asked first: the Buildings and resources routes answer from their own module.
+  await mockResources(page, options, (call) => api.calls.push({ ...call, authorization: 'Bearer', client: 'web' }));
+  // --- end resources ---
 
   return { calls: api.calls, slot, failNext: api.failNext };
 }

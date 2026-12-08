@@ -1,0 +1,238 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ExternalBooker, Resource, ResourceDetails } from '@yahel/api-client';
+import { ConsoleDialog, ConsolePanel, FlowButton, FlowIcon, FlowNotice, FlowTextArea } from '@yahel/ui';
+import { useState } from 'react';
+import type { AdminSession } from '../../shared/admin-session';
+import { notify } from '../../toast';
+import { codeOf, failureOf } from './failures';
+import { resourcesMessages } from './messages';
+import { LIMITS } from './naming';
+import { closeUnless } from './parts';
+import { allBuildingsQuery, locationsQuery, resourceQuery, useRefreshResources } from './queries';
+import { CapacityField, draftCalendarName, draftErrors, draftOf, NameFields, PlaceFields, TextFields, updateBodyOf } from './resource-form';
+import type { DraftErrors, ResourceDraft } from './resource-form';
+
+interface DialogBase {
+  session: AdminSession;
+  tenantId: string;
+  onClose: () => void;
+}
+
+/** Deleting a resource: the prototype's words (the board draws the user delete dialog by mistake). */
+export function DeleteResourceDialog({ session, tenantId, resource, upcoming, onClose, onDeleted }: DialogBase & { resource: Pick<Resource, '_id' | 'name'>; upcoming?: number | null; onDeleted?: () => void }) {
+  const m = resourcesMessages.deleteResource;
+  const refresh = useRefreshResources(tenantId);
+  const remove = useMutation({
+    mutationFn: () => session.admin.tenants.resources.remove(resource._id),
+    onSuccess: async () => {
+      notify(m.done(resource.name));
+      onClose();
+      onDeleted?.();
+      await refresh();
+    },
+  });
+  return (
+    <ConsoleDialog
+      isOpen
+      onOpenChange={closeUnless(remove.isPending, onClose)}
+      icon="trash"
+      tone="danger"
+      title={m.title(resource.name)}
+      lede={m.lede}
+      closeLabel={resourcesMessages.close}
+      actions={
+        <>
+          <FlowButton variant="quiet" onPress={onClose} isDisabled={remove.isPending}>
+            {resourcesMessages.cancel}
+          </FlowButton>
+          <FlowButton variant="danger" onPress={() => remove.mutate()} isPending={remove.isPending} pendingLabel={m.pending}>
+            {m.submit}
+          </FlowButton>
+        </>
+      }
+    >
+      <p className="res-dialog-text">{upcoming ? m.upcoming(resource.name, upcoming) : m.body}</p>
+      {remove.isError ? <FlowNotice tone="danger">{failureOf(remove.error)}</FlowNotice> : null}
+    </ConsoleDialog>
+  );
+}
+
+/** Editing a resource's details from its page. Only what changed is sent; the booking address never changes. */
+export function EditResourcePanel({ session, tenantId, resource, onClose }: DialogBase & { resource: ResourceDetails }) {
+  const m = resourcesMessages.edit;
+  const queryClient = useQueryClient();
+  const refresh = useRefreshResources(tenantId);
+  const tree = useQuery(locationsQuery(session, tenantId));
+  const buildings = useQuery(allBuildingsQuery(session, tenantId));
+  const before = draftOf(resource);
+  const [draft, setDraft] = useState<ResourceDraft>(before);
+  const [errors, setErrors] = useState<DraftErrors>({});
+  const building = buildings.data?.items.find((one) => one._id === draft.building) ?? null;
+  const save = useMutation({
+    mutationFn: () => session.admin.tenants.resources.update(resource._id, updateBodyOf(before, draft)),
+    onSuccess: async (saved) => {
+      queryClient.setQueryData(resourceQuery(session, tenantId, resource._id).queryKey, saved);
+      notify(m.done);
+      onClose();
+      await refresh();
+    },
+    onError: (error) => {
+      const code = codeOf(error);
+      if (code === 'RESOURCE_NAME_TAKEN' || code === 'DUPLICATE_RECORD') setErrors({ name: resourcesMessages.create.nameTaken(building?.name ?? resource.location.building.name, draft.name.trim()) });
+      else if (code === 'RESOURCE_CAPACITY_REQUIRED') setErrors({ capacity: resourcesMessages.create.capacityMissing });
+      else if (code === 'FLOOR_NOT_FOUND') setErrors({ floor: resourcesMessages.create.floorGone });
+    },
+  });
+  const change = (patch: Partial<ResourceDraft>) => {
+    setDraft((now) => ({ ...now, ...patch }));
+    setErrors({});
+    save.reset();
+  };
+  const submit = () => {
+    if (save.isPending) return;
+    const found = draftErrors(draft, building);
+    if (Object.keys(found).length) return setErrors(found);
+    if (!Object.keys(updateBodyOf(before, draft)).length) {
+      notify(m.nothing, 'info');
+      return onClose();
+    }
+    save.mutate();
+  };
+  const fieldError = ['RESOURCE_NAME_TAKEN', 'DUPLICATE_RECORD', 'RESOURCE_CAPACITY_REQUIRED', 'FLOOR_NOT_FOUND'].includes(codeOf(save.error) ?? '');
+  return (
+    <ConsolePanel
+      isOpen
+      onOpenChange={closeUnless(save.isPending, onClose)}
+      title={m.title(resource.name)}
+      lede={m.lede}
+      closeLabel={resourcesMessages.close}
+      actionSize="console"
+      actions={
+        <>
+          <FlowButton variant="quiet" onPress={onClose} isDisabled={save.isPending}>
+            {resourcesMessages.cancel}
+          </FlowButton>
+          <FlowButton variant="primary" onPress={submit} isPending={save.isPending} pendingLabel={resourcesMessages.saving}>
+            {resourcesMessages.save}
+          </FlowButton>
+        </>
+      }
+    >
+      {!tree.data || !buildings.data ? (
+        tree.isError || buildings.isError ? (
+          <FlowNotice tone="danger" actions={<FlowButton onPress={() => void Promise.all([tree.refetch(), buildings.refetch()])}>{resourcesMessages.tryAgain}</FlowButton>}>
+            {resourcesMessages.failedLoad}
+          </FlowNotice>
+        ) : (
+          <div role="status" aria-label={resourcesMessages.loading} className="ws-skeleton res-skeleton" />
+        )
+      ) : (
+        <div className="res-form">
+          {save.isError && !fieldError ? <FlowNotice tone="danger">{failureOf(save.error)}</FlowNotice> : null}
+          <NameFields draft={draft} onChange={change} errors={errors} isDisabled={save.isPending} suggestions={false} />
+          <PlaceFields draft={draft} onChange={change} errors={errors} tree={tree.data} buildings={buildings.data.items} isDisabled={save.isPending} />
+          <CapacityField draft={draft} onChange={change} errors={errors} isDisabled={save.isPending} />
+          <TextFields draft={draft} onChange={change} isDisabled={save.isPending} noteAlways />
+          <div className="res-booking-line">
+            <span className="res-booking-line__label">{m.newName}</span>
+            <span className="res-booking-line__value">{draftCalendarName(draft, building)}</span>
+            <span className="res-quiet">{m.addressStays}</span>
+          </div>
+        </div>
+      )}
+    </ConsolePanel>
+  );
+}
+
+const PERSON = /^[^@\s]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+
+export interface OutsideEntry {
+  value: string;
+  kind: ExternalBooker['kind'] | 'bad';
+  why: 'domain' | 'person' | 'bad' | 'inside' | 'already';
+}
+
+/**
+ * The entries typed into "Add people or domains", each read as a person, a whole domain, or neither. An entry at one of
+ * the organisation's own domains, or one already on the list, is not added.
+ */
+export function readOutside(text: string, existing: readonly ExternalBooker[], ownDomains: readonly string[]): OutsideEntry[] {
+  const seen = new Set<string>();
+  return text
+    .split(/[\s,;]+/)
+    .map((part) => part.trim().toLowerCase())
+    .filter((part) => part && !seen.has(part) && seen.add(part))
+    .map((value): OutsideEntry => {
+      const kind = PERSON.test(value) ? 'person' : DOMAIN.test(value) ? 'domain' : 'bad';
+      if (kind === 'bad') return { value, kind, why: 'bad' };
+      const domain = kind === 'person' ? value.split('@')[1]! : value;
+      if (ownDomains.some((own) => domain === own || domain.endsWith(`.${own}`))) return { value, kind, why: 'inside' };
+      if (existing.some((one) => one.value.toLowerCase() === value)) return { value, kind, why: 'already' };
+      return { value, kind, why: kind };
+    });
+}
+
+/** Letting people or whole domains outside the organisation book a resource. Each entry is read as it is typed; the server reads them again. */
+export function OutsideDialog({ session, tenantId, resource, organisation, ownDomains, onClose }: DialogBase & { resource: ResourceDetails; organisation: string; ownDomains: readonly string[] }) {
+  const m = resourcesMessages.outsideDialog;
+  const queryClient = useQueryClient();
+  const refresh = useRefreshResources(tenantId);
+  const [text, setText] = useState('');
+  const entries = readOutside(text, resource.booking.externalBookers, ownDomains);
+  const ready = entries.filter((entry) => entry.why === 'person' || entry.why === 'domain');
+  const add = useMutation({
+    mutationFn: () => session.admin.tenants.resources.addExternalBookers(resource._id, ready.map((entry) => entry.value)),
+    onSuccess: async (result) => {
+      queryClient.setQueryData(resourceQuery(session, tenantId, resource._id).queryKey, (now: ResourceDetails | undefined) =>
+        now ? { ...now, booking: { ...now.booking, externalBookers: [...now.booking.externalBookers, ...result.added] } } : now,
+      );
+      notify(result.invalid.length ? m.refused(result.invalid) : m.done(result.added.length, resource.name, entries.length - ready.length), result.invalid.length ? 'danger' : 'success');
+      onClose();
+      await refresh();
+    },
+  });
+  const why = (entry: OutsideEntry) => (entry.why === 'domain' ? m.domain(entry.value) : entry.why === 'person' ? m.person : entry.why === 'inside' ? m.inside(organisation) : entry.why === 'already' ? m.already : m.bad);
+  return (
+    <ConsoleDialog
+      isOpen
+      role="dialog"
+      size="md"
+      onOpenChange={closeUnless(add.isPending, onClose)}
+      icon="globe"
+      title={m.title}
+      lede={m.lede(resource.name)}
+      closeLabel={resourcesMessages.close}
+      actions={
+        <>
+          <FlowButton variant="quiet" onPress={onClose} isDisabled={add.isPending}>
+            {resourcesMessages.cancel}
+          </FlowButton>
+          <FlowButton variant="primary" onPress={() => add.mutate()} isDisabled={!ready.length} isPending={add.isPending} pendingLabel={m.pending}>
+            {m.submit(ready.length)}
+          </FlowButton>
+        </>
+      }
+    >
+      <div className="res-form">
+        <FlowTextArea label={m.label} placeholder={m.placeholder} help={m.help} rows={3} value={text} onChange={(next) => setText(next.slice(0, LIMITS.outsideText))} maxLength={LIMITS.outsideText} isDisabled={add.isPending} />
+        {entries.length ? (
+          <ul className="res-outside-preview" aria-label={m.preview}>
+            {entries.map((entry) => {
+              const ok = entry.why === 'person' || entry.why === 'domain';
+              return (
+                <li key={entry.value} data-bad={!ok || undefined}>
+                  <FlowIcon name={ok ? 'check' : 'alert'} />
+                  <span className="res-outside-preview__value">{entry.value}</span>
+                  <span className="res-outside-preview__why">{why(entry)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {add.isError ? <FlowNotice tone="danger">{failureOf(add.error)}</FlowNotice> : null}
+      </div>
+    </ConsoleDialog>
+  );
+}
+

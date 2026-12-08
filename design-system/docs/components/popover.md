@@ -74,3 +74,7 @@ A popover shows a small amount of detail or a few controls next to the thing the
 | "Done" (after changing settings) | "Close" next to "Cancel" with no difference between them |
 
 Apple reference: Popovers, read 2026-11-11
+
+## Console popover (`ConsolePopover`)
+
+Built for the Admin console's building picker (Buildings and resources). A button that shows the current choice ("All of Lagos · 118 resources", or in a form the chosen building) opens a Controls popover beside it, holding a search, a tree of choices and, for a filter, Clear and "Show N resources". `look="pill"` is the filter button (drawn chosen with `isActive`), `look="field"` sits in a form at the field's width and shows `isInvalid`. It is a React Aria dialog named by `title`; Escape and pressing outside close it. On a phone it keeps the popover rather than a sheet, at the screen's width less the gutters, because the boards draw it so.

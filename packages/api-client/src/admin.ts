@@ -1,5 +1,6 @@
 import { queryOf } from './client';
 import type { ApiClient } from './client';
+import type { Building, BuildingImportRow, BuildingList, BuildingListQuery, BuildingLocations, BookingRulesBody, CreateBuildingBody, CreateResourceBody, ExternalBookersAdded, ImportReport, ListOf, Resource, ResourceCounts, ResourceDetails, ResourceFeature, ResourceFeatureType, ResourceGroup, ResourceGroupQuery, ResourceImportRow, ResourceListQuery, RoomSettings, UpdateBuildingBody, UpdateResourceBody, UpdateRoomSettingsBody } from './types';
 import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup, CreateGroupBody, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembershipCheck, GroupMembershipScope, GroupMembersRemoved, GroupRole, PersonGroup, PersonGroupListQuery, TargetAudienceApp, UpdateGroupMemberBody } from './types';
 
 /**
@@ -7,6 +8,11 @@ import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerifi
  * downloads them. They go through the base client's own `request`, so tokens, refresh and headers behave the same.
  */
 export function createAdminClient({ request, requestList }: Pick<ApiClient, 'request' | 'requestList'>) {
+  /**
+   * A route the backend plan names that the committed API description does not have yet (Buildings and resources). The
+   * plan is the contract until the backend ships; then `pnpm api:sync` adds the routes to `paths` and this cast goes.
+   */
+  const planned = (path: PlannedPath) => path as unknown as Parameters<ApiClient['request']>[1];
   return {
     tenants: {
       /** The workspace of the signed-in organisation context, with its settings and billing; the backend takes it from the access token. The one admin read allowed before a trial starts. */
@@ -169,8 +175,85 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
             request<AudienceMembersRemoved>('POST', '/api/v1/admin/target-audiences/{audienceId}/members/bulk-remove', { auth: true, params: { audienceId }, body: { members: emails.map((email) => ({ email })) } satisfies Schemas['RemoveMembersDto'] }),
         },
       },
+      /**
+       * The organisation's buildings, each with its location, time zone and ordered floors. A building with resources in
+       * it can't be deleted (`BUILDING_NOT_EMPTY`, with `resourceCount`), and a floor in use can't be dropped (`FLOOR_IN_USE`).
+       */
+      buildings: {
+        /** Buildings, searched and paged on the server; `meta.missingAddressCount` counts the organisation's buildings without an address. */
+        list: <Query extends BuildingListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) =>
+          requestList<Building, Query>(planned('/api/v1/admin/buildings'), query, { auth: true, signal }) as Promise<BuildingList<Query>>,
+        /** Every building by country and state, with counts: the building picker's tree. */
+        locations: (signal?: AbortSignal) => request<BuildingLocations>('GET', planned('/api/v1/admin/buildings/locations'), { auth: true, signal }),
+        get: (buildingId: string, signal?: AbortSignal) => request<Building>('GET', planned('/api/v1/admin/buildings/{buildingId}'), { auth: true, params: { buildingId }, signal }),
+        create: (body: CreateBuildingBody) => request<Building>('POST', planned('/api/v1/admin/buildings'), { auth: true, body }),
+        update: (buildingId: string, body: UpdateBuildingBody) => request<Building>('PATCH', planned('/api/v1/admin/buildings/{buildingId}'), { auth: true, params: { buildingId }, body }),
+        remove: (buildingId: string) => request<null>('DELETE', planned('/api/v1/admin/buildings/{buildingId}'), { auth: true, params: { buildingId } }),
+        /** Checks (`dryRun`) or applies up to 500 rows; matched on the building ID, and an update only adds floors. Answers row by row either way. */
+        import: (rows: readonly BuildingImportRow[], { dryRun }: { dryRun: boolean }) => request<ImportReport>('POST', planned('/api/v1/admin/buildings/import'), { auth: true, body: { rows: [...rows], dryRun } }),
+        /** Every building as upload rows ("Your buildings"). */
+        export: () => request<BuildingImportRow[]>('GET', planned('/api/v1/admin/buildings/export'), { auth: true }),
+      },
+      /** Rooms and equipment people book in Calendar. Each has its own booking address, made once and never changed. */
+      resources: {
+        /** A flat list: one building, search results, or a small organisation's whole list. */
+        list: <Query extends ResourceListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) => requestList<Resource, Query>(planned('/api/v1/admin/resources'), query, { auth: true, signal }),
+        /** The grouped list: buildings ordered by country, state and name, each with its first `perBuilding` resources, paged over buildings. */
+        byBuilding: <Query extends ResourceGroupQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) =>
+          requestList<ResourceGroup, Query>(planned('/api/v1/admin/resources/by-building'), query, { auth: true, signal }) as Promise<ListOf<ResourceGroup, Query>>,
+        /** The filter chips' numbers for the same filters; paging is ignored. */
+        counts: (query: ResourceListQuery = {}, signal?: AbortSignal) => request<ResourceCounts>('GET', planned('/api/v1/admin/resources/counts'), { auth: true, query: queryOf(query), signal }),
+        get: (resourceId: string, signal?: AbortSignal) => request<ResourceDetails>('GET', planned('/api/v1/admin/resources/{resourceId}'), { auth: true, params: { resourceId }, signal }),
+        /** The name must be new in its building (`RESOURCE_NAME_TAKEN`). The server makes the calendar name and the booking address. */
+        create: (body: CreateResourceBody) => request<ResourceDetails>('POST', planned('/api/v1/admin/resources'), { auth: true, body }),
+        update: (resourceId: string, body: UpdateResourceBody) => request<ResourceDetails>('PATCH', planned('/api/v1/admin/resources/{resourceId}'), { auth: true, params: { resourceId }, body }),
+        /** Removes it from Calendar and releases its booking address. */
+        remove: (resourceId: string) => request<null>('DELETE', planned('/api/v1/admin/resources/{resourceId}'), { auth: true, params: { resourceId } }),
+        /** Replaces who can book it and its own limits. */
+        setBookingRules: (resourceId: string, body: BookingRulesBody) => request<ResourceDetails>('PUT', planned('/api/v1/admin/resources/{resourceId}/booking-rules'), { auth: true, params: { resourceId }, body }),
+        /** People's addresses or whole domains outside the organisation; the server reads each entry and answers with what it couldn't. */
+        addExternalBookers: (resourceId: string, values: readonly string[]) =>
+          request<ExternalBookersAdded>('POST', planned('/api/v1/admin/resources/{resourceId}/external-bookers'), { auth: true, params: { resourceId }, body: { values: [...values] } }),
+        removeExternalBookers: (resourceId: string, values: readonly string[]) =>
+          request<unknown>('DELETE', planned('/api/v1/admin/resources/{resourceId}/external-bookers'), { auth: true, params: { resourceId }, body: { values: [...values] } }),
+        /** Checks (`dryRun`) or applies up to 500 rows: buildings and floors must exist; a row matching a resource in the same building updates it. */
+        import: (rows: readonly ResourceImportRow[], { dryRun }: { dryRun: boolean }) => request<ImportReport>('POST', planned('/api/v1/admin/resources/import'), { auth: true, body: { rows: [...rows], dryRun } }),
+        /** Every resource as upload rows ("Your current list"). */
+        export: () => request<ResourceImportRow[]>('GET', planned('/api/v1/admin/resources/export'), { auth: true }),
+      },
+      /** The organisation's one list of features rooms can have; deleting one takes it off every resource. */
+      resourceFeatures: {
+        list: (signal?: AbortSignal) => request<ResourceFeature[]>('GET', planned('/api/v1/admin/resource-features'), { auth: true, signal }),
+        create: (body: { name: string; type: ResourceFeatureType }) => request<ResourceFeature>('POST', planned('/api/v1/admin/resource-features'), { auth: true, body }),
+        update: (featureId: string, body: { name?: string; type?: ResourceFeatureType }) =>
+          request<ResourceFeature>('PATCH', planned('/api/v1/admin/resource-features/{featureId}'), { auth: true, params: { featureId }, body }),
+        remove: (featureId: string) => request<null>('DELETE', planned('/api/v1/admin/resource-features/{featureId}'), { auth: true, params: { featureId } }),
+      },
+      /** Room release, booking limits and who can book new resources, for the whole organisation. */
+      roomSettings: {
+        get: (signal?: AbortSignal) => request<RoomSettings>('GET', planned('/api/v1/admin/room-settings'), { auth: true, signal }),
+        update: (body: UpdateRoomSettingsBody) => request<RoomSettings>('PATCH', planned('/api/v1/admin/room-settings'), { auth: true, body }),
+      },
     },
   };
 }
 
 export type AdminClient = ReturnType<typeof createAdminClient>;
+
+type PlannedPath =
+  | '/api/v1/admin/buildings'
+  | '/api/v1/admin/buildings/locations'
+  | '/api/v1/admin/buildings/import'
+  | '/api/v1/admin/buildings/export'
+  | '/api/v1/admin/buildings/{buildingId}'
+  | '/api/v1/admin/resources'
+  | '/api/v1/admin/resources/by-building'
+  | '/api/v1/admin/resources/counts'
+  | '/api/v1/admin/resources/import'
+  | '/api/v1/admin/resources/export'
+  | '/api/v1/admin/resources/{resourceId}'
+  | '/api/v1/admin/resources/{resourceId}/booking-rules'
+  | '/api/v1/admin/resources/{resourceId}/external-bookers'
+  | '/api/v1/admin/resource-features'
+  | '/api/v1/admin/resource-features/{featureId}'
+  | '/api/v1/admin/room-settings';

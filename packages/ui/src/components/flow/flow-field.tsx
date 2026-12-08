@@ -27,14 +27,18 @@ export interface FlowTextFieldProps extends Omit<AriaTextFieldProps, 'className'
   action?: ReactNode;
   /** The value is personal: it is blurred, unless focused, while the shell is hiding private details. */
   isSensitive?: boolean;
+  /** An example, muted inside the empty field: "e.g. Lagoon". Never instead of the label. */
+  placeholder?: string;
 }
 
-interface FieldFrameProps extends FlowTextFieldProps {
+export interface FieldFrameProps extends FlowTextFieldProps {
   /** A control inside the field's border, after the input. */
   trailing?: ReactNode;
+  /** In place of the one-line input, such as a text area. */
+  control?: ReactNode;
 }
 
-function FieldFrame({ label, labelNote, help, error, trailing, inputRef, suffix, success, isValid, action, isSensitive, ...props }: FieldFrameProps) {
+export function FieldFrame({ label, labelNote, help, error, trailing, inputRef, suffix, success, isValid, action, isSensitive, placeholder, control, ...props }: FieldFrameProps) {
   const invalid = props.isInvalid ?? Boolean(error);
   return (
     <AriaTextField validationBehavior="aria" {...props} isInvalid={invalid} className="ws-flow-field">
@@ -43,7 +47,7 @@ function FieldFrame({ label, labelNote, help, error, trailing, inputRef, suffix,
         {labelNote ? <span className="ws-flow-field__note"> · {labelNote}</span> : null}
       </Label>
       <div className="ws-flow-field__control" data-sensitive={isSensitive || undefined}>
-        <Input ref={inputRef} className="ws-flow-field__input" />
+        {control ?? <Input ref={inputRef} placeholder={placeholder} className="ws-flow-field__input" />}
         {suffix ? <span className="ws-flow-field__suffix">{suffix}</span> : null}
         {invalid ? <FlowIcon name="alert" /> : isValid ? <FlowIcon name="check-circle" /> : null}
         {trailing}
