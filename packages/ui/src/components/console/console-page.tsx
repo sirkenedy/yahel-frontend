@@ -1,6 +1,8 @@
 import { Link } from 'react-aria-components';
 import type { ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
+import { ConsoleIcon } from './console-icon';
+import type { ConsoleIconName } from './console-icon';
 import type { FlowIconName } from '../flow/flow-icon';
 
 export interface ConsoleCrumb {
@@ -236,7 +238,7 @@ export function StatusTag({ tone = 'neutral', icon, children }: StatusTagProps) 
 
 export interface ConsoleBannerProps {
   tone?: 'info' | 'warning' | 'danger' | 'success';
-  icon: FlowIconName;
+  icon: ConsoleIconName;
   title: string;
   children?: ReactNode;
   /** At the end of the row: one or two buttons. */
@@ -250,7 +252,7 @@ export function ConsoleBanner({ tone = 'info', icon, title, children, action, si
   return (
     <section className="ws-console-banner" data-tone={tone} data-size={size === 'large' ? 'large' : undefined} aria-label={title}>
       <span className="ws-console-banner__icon" aria-hidden="true">
-        <FlowIcon name={icon} />
+        <ConsoleIcon name={icon} />
       </span>
       <span className="ws-console-banner__text">
         <span className="ws-console-banner__title">{title}</span>

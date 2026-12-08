@@ -529,7 +529,7 @@
 .ws-console-table thead td { border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
 
 /* Buttons in the console, as the boards draw them: page actions 44 (primary) and 40 (outlined) tall; no trailing arrow unless asked for. */
-:is(.ws-console, .ws-console-modal, .ws-console-panel) .ws-flow-button__arrow:not([data-keep]) { display: none; }
+:is(.ws-console, .ws-console-modal, .ws-console-panel, .ws-console-popover) .ws-flow-button__arrow:not([data-keep]) { display: none; }
 .ws-console .ws-flow-button--primary { min-height: var(--ws-target-touch); padding: 0 var(--ws-space-20); font-size: var(--ws-type-console-cta-size); line-height: var(--ws-type-console-cta-line); font-weight: var(--ws-type-console-cta-weight); white-space: nowrap; }
 .ws-console .ws-flow-button--quiet { min-height: var(--ws-space-40); padding: 0 var(--ws-space-16); font-size: var(--ws-type-console-button-size); line-height: var(--ws-type-console-button-line); font-weight: var(--ws-type-console-button-weight); white-space: nowrap; }
 .ws-console .ws-flow-button--link { min-height: var(--ws-target-touch); font-size: var(--ws-type-console-row-size); }
@@ -742,6 +742,14 @@
 .ws-console-popover-trigger > .ws-flow-icon, .ws-console-popover-trigger__chevron .ws-flow-icon { flex: none; width: var(--ws-icon-sm); height: var(--ws-icon-sm); color: var(--ws-color-daylight-soft); }
 .ws-console-popover-trigger__chevron { display: flex; flex: none; }
 .ws-console-popover-trigger__text { display: flex; flex: 1 1 auto; align-items: baseline; gap: var(--ws-space-8); min-width: 0; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ws-console-popover { z-index: var(--ws-z-popover); box-sizing: border-box; width: calc(var(--ws-space-64) * 6.5); max-width: calc(100vw - var(--ws-space-32)); padding: calc(var(--ws-space-4) + var(--ws-space-2)); border-radius: calc(var(--ws-radius-lg) + var(--ws-space-4)); background: var(--ws-color-daylight-surface); box-shadow: 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line), var(--ws-elevation-4); color: var(--ws-color-daylight-ink); font-family: var(--ws-font-text); }
+.ws-console-popover { z-index: var(--ws-z-popover); display: flex; flex-direction: column; box-sizing: border-box; width: calc(var(--ws-space-64) * 6.5 + var(--ws-space-4)); max-width: calc(100vw - var(--ws-space-32)); padding: calc(var(--ws-space-4) + var(--ws-space-2)); border-radius: calc(var(--ws-radius-lg) + var(--ws-space-2)); background: var(--ws-color-daylight-surface); box-shadow: 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line), var(--ws-elevation-4); color: var(--ws-color-daylight-ink); font-family: var(--ws-font-text); font-size: var(--ws-type-console-body-size); line-height: var(--ws-type-console-body-line); overflow: hidden; }
 .ws-console-popover[data-look='field'] { width: var(--trigger-width); min-width: min(calc(var(--ws-space-64) * 5), calc(100vw - var(--ws-space-32))); }
-.ws-console-popover__dialog { display: flex; flex-direction: column; gap: var(--ws-space-8); outline: none; }
+.ws-console-popover__dialog { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; outline: none; }
+/* The phone's sheet names what it lists; the panel beside a button on a wider screen doesn't. */
+.ws-console-popover__heading { display: none; margin-block-end: var(--ws-space-4); padding: calc(var(--ws-space-4) + var(--ws-space-2)) calc(var(--ws-space-8) + var(--ws-space-2)) calc(var(--ws-space-8) + var(--ws-space-2)); border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-small-size); font-weight: var(--ws-weight-bold); }
+/* As a form field's list, the boards cap it at 300 px. */
+.ws-console-popover[data-look='field'] .ws-console-popover__dialog { max-height: calc(var(--ws-space-48) * 6); }
+@media (max-width: 639.98px) {
+  .ws-console-popover[data-look='pill'] { position: fixed !important; inset: auto var(--ws-space-8) max(var(--ws-space-8), env(safe-area-inset-bottom)) var(--ws-space-8) !important; width: auto; max-width: none; max-height: 70dvh !important; padding: calc(var(--ws-space-8) + var(--ws-space-2)); border-radius: calc(var(--ws-radius-xl) + var(--ws-space-2)); }
+  .ws-console-popover[data-look='pill'] .ws-console-popover__heading { display: block; }
+}

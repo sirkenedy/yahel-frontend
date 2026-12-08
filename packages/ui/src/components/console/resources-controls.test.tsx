@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { ConsolePopover, ToggleChip } from './console-controls';
+import { ConsolePopover, FoldButton, ToggleChip } from './console-controls';
 import { ConsoleTabs } from './console-tabs';
 
 describe('ToggleChip', () => {
@@ -32,7 +32,7 @@ describe('ToggleChip', () => {
 function Picker() {
   const [open, setOpen] = useState(false);
   return (
-    <ConsolePopover trigger="All buildings" triggerLabel="Building: All buildings" title="Choose buildings" isOpen={open} onOpenChange={setOpen} isActive>
+    <ConsolePopover trigger="All buildings" triggerLabel="Building: All buildings" title="Choose buildings" heading="Buildings" isOpen={open} onOpenChange={setOpen} isActive>
       <button type="button" onClick={() => setOpen(false)}>
         Done
       </button>
@@ -79,5 +79,27 @@ describe('FlowTextArea', () => {
     expect(box.tagName).toBe('TEXTAREA');
     await userEvent.type(box, 'A');
     expect(onChange).toHaveBeenCalledWith('A');
+  });
+});
+
+describe('ConsolePopover on a phone', () => {
+  it('names its sheet with the heading, kept from assistive technology, which reads the panel’s title', async () => {
+    render(<Picker />);
+    await userEvent.click(screen.getByRole('button', { name: 'Building: All buildings' }));
+    const panel = screen.getByRole('dialog', { name: 'Choose buildings' });
+    expect(panel).toHaveTextContent('Buildings');
+    expect(screen.getByText('Buildings')).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('FoldButton', () => {
+  it('says what it shows and whether it is open, and turns over when pressed', async () => {
+    const onToggle = vi.fn();
+    render(<FoldButton className="fold" label="Show states in Nigeria" isExpanded={false} onToggle={onToggle} />);
+    const fold = screen.getByRole('button', { name: 'Show states in Nigeria' });
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(fold);
+    expect(onToggle).toHaveBeenCalledOnce();
+    expect(fold).not.toHaveAttribute('data-focus-visible');
   });
 });

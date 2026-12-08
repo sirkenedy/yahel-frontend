@@ -1,6 +1,6 @@
 import { Button, Checkbox, Dialog, DialogTrigger, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
-import { useId, useState } from 'react';
-import type { ButtonProps } from 'react-aria-components';
+import { useCallback, useId, useLayoutEffect, useState } from 'react';
+import type { ButtonProps, PopoverRenderProps } from 'react-aria-components';
 import type { CSSProperties, ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
 import type { FlowIconName } from '../flow/flow-icon';
@@ -364,6 +364,22 @@ export const ToggleChip = ({ children, detail, isSelected, onChange, isDisabled 
   </button>
 );
 
+export interface FoldButtonProps {
+  /** Says what it shows or hides: "Show states in Nigeria". */
+  label: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+  /** The page's own look for it. */
+  className: string;
+}
+
+/** The chevron that opens or closes a branch of a tree the page draws itself. React Aria's button, so its ring follows the keyboard only. */
+export const FoldButton = ({ label, isExpanded, onToggle, className }: FoldButtonProps) => (
+  <Button className={className} aria-label={label} aria-expanded={isExpanded} onPress={onToggle}>
+    <FlowIcon name="chevron-forward" />
+  </Button>
+);
+
 export interface ConsolePopoverProps {
   /** What the button shows: the current choice, such as "All buildings · 30 buildings". */
   trigger: ReactNode;
@@ -372,6 +388,8 @@ export interface ConsolePopoverProps {
   icon?: FlowIconName;
   /** Names the panel that opens: "Choose buildings". */
   title: string;
+  /** A short heading the phone's sheet shows above a `pill` panel, as the boards draw it: "Buildings". Wider screens don't show it. */
+  heading?: string;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   /** Drawn as chosen, as a filter in use is. */
@@ -382,8 +400,31 @@ export interface ConsolePopoverProps {
   children: ReactNode;
 }
 
-/** A button that opens a small panel of its own beside it, for a choice too rich for a menu: a tree with a search. Escape or pressing outside closes it. */
-export function ConsolePopover({ trigger, triggerLabel, icon, title, isOpen, onOpenChange, isActive, look = 'pill', isInvalid, children }: ConsolePopoverProps) {
+type PlacementAxis = NonNullable<PopoverRenderProps['placement']>;
+
+interface SideLockProps {
+  side: PlacementAxis | null;
+  onLock: (side: PlacementAxis | null) => void;
+}
+
+/** Records the side the panel opened on, and lets it go when the panel closes. */
+function SideLock({ side, onLock }: SideLockProps) {
+  useLayoutEffect(() => {
+    if (side) onLock(side);
+  }, [side, onLock]);
+  useLayoutEffect(() => () => onLock(null), [onLock]);
+  return null;
+}
+
+/**
+ * A button that opens a small panel of its own beside it, for a choice too rich for a menu: a tree with a search.
+ * Escape or pressing outside closes it. The panel opens below the button, or above it when there is no room below,
+ * and stays on that side while it is open: what grows inside it scrolls, so it never jumps or splits. On a phone it
+ * rises from the bottom of the screen as a sheet.
+ */
+export function ConsolePopover({ trigger, triggerLabel, icon, title, heading, isOpen, onOpenChange, isActive, look = 'pill', isInvalid, children }: ConsolePopoverProps) {
+  const [side, setSide] = useState<PlacementAxis | null>(null);
+  const lock = useCallback((next: PlacementAxis | null) => setSide((before) => (next === null ? null : (before ?? next))), []);
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
       <Button className="ws-console-popover-trigger" data-look={look} data-active={isActive || undefined} data-invalid={isInvalid || undefined} aria-label={triggerLabel}>
@@ -393,10 +434,21 @@ export function ConsolePopover({ trigger, triggerLabel, icon, title, isOpen, onO
           <FlowIcon name="chevron-down" />
         </span>
       </Button>
-      <Popover className="ws-console-popover" placement="bottom start" data-look={look}>
-        <Dialog className="ws-console-popover__dialog" aria-label={title}>
-          {children}
-        </Dialog>
+      {isOpen && look === 'pill' ? <div className="ws-console-menu-scrim" aria-hidden="true" /> : null}
+      <Popover className="ws-console-popover" placement={side === 'top' ? 'top start' : 'bottom start'} shouldFlip={!side} offset={6} data-look={look}>
+        {({ placement }) => (
+          <>
+            <SideLock side={placement} onLock={lock} />
+            <Dialog className="ws-console-popover__dialog" aria-label={title}>
+              {heading ? (
+                <span className="ws-console-popover__heading" aria-hidden="true">
+                  {heading}
+                </span>
+              ) : null}
+              {children}
+            </Dialog>
+          </>
+        )}
       </Popover>
     </DialogTrigger>
   );
