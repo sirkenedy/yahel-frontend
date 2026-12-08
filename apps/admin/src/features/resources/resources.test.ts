@@ -3,7 +3,7 @@ import type { Building, BuildingLocations, Page, ResourceDetails, ResourceGroup,
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import type { AdminSession } from '../../shared/admin-session';
-import { failureOf, isGone, resourcesLeft } from './failures';
+import { failureOf, isBuildingListMissing, isGone, resourcesLeft } from './failures';
 import { filterOf, isFiltered, listQueryOf, oneBuildingOf, searchOf, validateRoomsSearch } from './filters';
 import { bookingAddressOf, buildingCodeOf, calendarNameOf, cleanCode, floorCode, isCodeValid, nextFloorName, slugOf } from './naming';
 import { idsOf, noPlaces, pickerRows, placeLine, placesLabel, placesOf, postalWordOf, stateWordOf, tickOf, timeZoneLabel } from './places';
@@ -39,6 +39,7 @@ const words = { all: 'All buildings', allOf: (place: string) => `All of ${place}
 
 const building: Building = {
   _id: 'b-1',
+  tenant: 't-1',
   name: 'Lagos HQ',
   code: 'LOS-HQ',
   description: null,
@@ -315,6 +316,14 @@ describe('refusals', () => {
     expect(resourcesLeft(refused('FLOOR_IN_USE'))).toBeNull();
     expect(isGone(refused('RESOURCE_NOT_FOUND', 404))).toBe(true);
     expect(isGone(refused('FORBIDDEN', 403))).toBe(false);
+  });
+
+  it('reads a 404 from the building upload or download as not shipped yet, and nothing else', () => {
+    expect(isBuildingListMissing('buildings', refused('RESOURCE_NOT_FOUND', 404))).toBe(true);
+    expect(isBuildingListMissing('buildings', refused('BAD_REQUEST', 404))).toBe(true);
+    expect(isBuildingListMissing('resources', refused('RESOURCE_NOT_FOUND', 404))).toBe(false);
+    expect(isBuildingListMissing('buildings', refused('VALIDATION_ERROR', 400))).toBe(false);
+    expect(isBuildingListMissing('buildings', new Error('boom'))).toBe(false);
   });
 });
 

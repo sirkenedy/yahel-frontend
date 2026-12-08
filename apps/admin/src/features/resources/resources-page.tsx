@@ -10,7 +10,7 @@ import { BuildingDialog } from './building-dialog';
 import type { BuildingDialogMode } from './building-dialog';
 import { BuildingsTab } from './buildings-tab';
 import { FeatureDialog, FeaturesTab } from './features-tab';
-import { failureOf } from './failures';
+import { failureOf, isBuildingListMissing } from './failures';
 import { filterOf, searchOf } from './filters';
 import type { RoomsFilter, RoomsSearch } from './filters';
 import { InsightsTab } from './insights-tab';
@@ -89,7 +89,8 @@ export function ResourcesPage({ session, tenantId, organisation, slot, crumbs, c
         notify(m.buildings.downloaded(name, rows.length), 'info');
       }
     } catch (error) {
-      notify(failureOf(error), 'danger');
+      if (isBuildingListMissing(what, error)) notify(m.buildings.downloadSoon, 'info');
+      else notify(failureOf(error), 'danger');
     }
   };
   const counts: Partial<Record<SectionId, number>> = tree.data ? { rooms: tree.data.resourceCount, buildings: tree.data.buildingCount, ...(features.data ? { features: features.data.length } : {}) } : {};

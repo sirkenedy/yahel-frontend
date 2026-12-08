@@ -9,8 +9,9 @@ import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerifi
  */
 export function createAdminClient({ request, requestList }: Pick<ApiClient, 'request' | 'requestList'>) {
   /**
-   * A route the backend plan names that the committed API description does not have yet (Buildings and resources). The
-   * plan is the contract until the backend ships; then `pnpm api:sync` adds the routes to `paths` and this cast goes.
+   * A route the backend plan names that the committed API description does not have yet: the building upload and
+   * download, and everything under resources, resource features and room settings. The plan is the contract until the
+   * backend ships each one; then `pnpm api:sync` adds the route to `paths` and it leaves this list.
    */
   const planned = (path: PlannedPath) => path as unknown as Parameters<ApiClient['request']>[1];
   return {
@@ -182,16 +183,16 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
       buildings: {
         /** Buildings, searched and paged on the server; `meta.missingAddressCount` counts the organisation's buildings without an address. */
         list: <Query extends BuildingListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) =>
-          requestList<Building, Query>(planned('/api/v1/admin/buildings'), query, { auth: true, signal }) as Promise<BuildingList<Query>>,
+          requestList<Building, Query>('/api/v1/admin/buildings', query, { auth: true, signal }) as Promise<BuildingList<Query>>,
         /** Every building by country and state, with counts: the building picker's tree. */
-        locations: (signal?: AbortSignal) => request<BuildingLocations>('GET', planned('/api/v1/admin/buildings/locations'), { auth: true, signal }),
-        get: (buildingId: string, signal?: AbortSignal) => request<Building>('GET', planned('/api/v1/admin/buildings/{buildingId}'), { auth: true, params: { buildingId }, signal }),
-        create: (body: CreateBuildingBody) => request<Building>('POST', planned('/api/v1/admin/buildings'), { auth: true, body }),
-        update: (buildingId: string, body: UpdateBuildingBody) => request<Building>('PATCH', planned('/api/v1/admin/buildings/{buildingId}'), { auth: true, params: { buildingId }, body }),
-        remove: (buildingId: string) => request<null>('DELETE', planned('/api/v1/admin/buildings/{buildingId}'), { auth: true, params: { buildingId } }),
-        /** Checks (`dryRun`) or applies up to 500 rows; matched on the building ID, and an update only adds floors. Answers row by row either way. */
+        locations: (signal?: AbortSignal) => request<BuildingLocations>('GET', '/api/v1/admin/buildings/locations', { auth: true, signal }),
+        get: (buildingId: string, signal?: AbortSignal) => request<Building>('GET', '/api/v1/admin/buildings/{buildingId}', { auth: true, params: { buildingId }, signal }),
+        create: (body: CreateBuildingBody) => request<Building>('POST', '/api/v1/admin/buildings', { auth: true, body }),
+        update: (buildingId: string, body: UpdateBuildingBody) => request<Building>('PATCH', '/api/v1/admin/buildings/{buildingId}', { auth: true, params: { buildingId }, body }),
+        remove: (buildingId: string) => request<null>('DELETE', '/api/v1/admin/buildings/{buildingId}', { auth: true, params: { buildingId } }),
+        /** Checks (`dryRun`) or applies up to 500 rows; matched on the building ID, and an update only adds floors. Answers row by row either way. Planned: until the backend ships it, it answers 404. */
         import: (rows: readonly BuildingImportRow[], { dryRun }: { dryRun: boolean }) => request<ImportReport>('POST', planned('/api/v1/admin/buildings/import'), { auth: true, body: { rows: [...rows], dryRun } }),
-        /** Every building as upload rows ("Your buildings"). */
+        /** Every building as upload rows ("Your buildings"). Planned: until the backend ships it, it answers 404. */
         export: () => request<BuildingImportRow[]>('GET', planned('/api/v1/admin/buildings/export'), { auth: true }),
       },
       /** Rooms and equipment people book in Calendar. Each has its own booking address, made once and never changed. */
@@ -241,11 +242,8 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
 export type AdminClient = ReturnType<typeof createAdminClient>;
 
 type PlannedPath =
-  | '/api/v1/admin/buildings'
-  | '/api/v1/admin/buildings/locations'
   | '/api/v1/admin/buildings/import'
   | '/api/v1/admin/buildings/export'
-  | '/api/v1/admin/buildings/{buildingId}'
   | '/api/v1/admin/resources'
   | '/api/v1/admin/resources/by-building'
   | '/api/v1/admin/resources/counts'

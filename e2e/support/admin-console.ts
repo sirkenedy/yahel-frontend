@@ -56,6 +56,8 @@ export interface AdminConsoleOptions {
   resources?: ResourcesDataset;
   /** Abuja hub has no address (board 27). */
   resourcesMissingAddress?: boolean;
+  /** `missing`: the building upload and download answer 404, as the backend does until they ship. */
+  buildingLists?: 'planned' | 'missing';
   // --- end resources ---
 }
 

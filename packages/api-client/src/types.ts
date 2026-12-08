@@ -837,24 +837,18 @@ export type Country = Omit<Schemas['CountryResponseDto'], 'timezones'> & { timez
 export type CountryState = Schemas['StateResponseDto'];
 export type City = Schemas['CityResponseDto'];
 
-// --- Buildings and resources ---
-// Hand-written from the backend plan (`directory/plans/buildings-and-resources-plan.md` §3 and §4) while the routes are
-// being built: the committed description has none of them yet. `pnpm api:sync` replaces these with generated types once
-// the backend serves them (docs/decisions.md, Buildings and resources).
+// --- Buildings ---
+// Generated from the API description since the backend shipped buildings. The description declares the nullable text
+// fields (`description`, `timeZone`, a location's `state`, `street`, `area`, `postalCode`, the tree's `city` and
+// `state`) as objects; the backend sends text or `null`, so those few are typed here.
 
 /** Where a building's entrance is. */
-export interface BuildingPin {
-  lat: number;
-  lng: number;
-}
+export type BuildingPin = Schemas['BuildingPinResponseDto'];
 
 /** A building's location, with the country's and state's names resolved by the server. `state` is the ISO subdivision code (`RI`), `null` for a country without states. */
-export interface BuildingLocation {
-  country: string;
-  countryName: string;
+export interface BuildingLocation extends Omit<Schemas['BuildingLocationResponseDto'], 'state' | 'stateName' | 'street' | 'area' | 'postalCode' | 'pin'> {
   state: string | null;
   stateName: string | null;
-  city: string;
   street: string | null;
   area: string | null;
   postalCode: string | null;
@@ -862,66 +856,34 @@ export interface BuildingLocation {
 }
 
 /** One floor of a building. Resources point at the floor's `_id`, so renaming a floor never moves them. */
-export interface BuildingFloor {
-  _id: string;
-  name: string;
-}
+export type BuildingFloor = Schemas['BuildingFloorResponseDto'];
 
 /**
- * One building (`AdminBuildingResponseDto`). `location` is required by the API but may be `null` on older or synced
- * buildings, which the "no address yet" banner is for. `resourceCount` is a stored counter. `timeZoneLabel` is what the
- * plan says the server will send ("West Africa Time (GMT+1)"); until it does the app names the zone itself.
+ * One building (`AdminBuildingResponseDto`). `location` is `null` on a building without an address, which the "no
+ * address yet" banner is for; `code` is the building ID used in booking addresses (up to 12 capital letters, digits and
+ * hyphens, `PHC-01`); `timeZone` is an IANA zone, one of the country's; floors are lowest first. The backend doesn't
+ * send `timeZoneLabel` (the plan named it), so the app names the zone itself; it is read only if it ever arrives.
  */
-export interface Building {
-  _id: string;
-  name: string;
-  /** The building ID used in booking addresses: up to 12 capital letters, digits and hyphens (`PHC-01`). */
-  code: string;
+export interface Building extends Omit<Schemas['AdminBuildingResponseDto'], 'description' | 'location' | 'timeZone'> {
   description: string | null;
   location: BuildingLocation | null;
-  /** An IANA time zone, one of the country's. */
   timeZone: string | null;
   timeZoneLabel?: string | null;
-  /** Lowest first. */
-  floors: BuildingFloor[];
-  resourceCount: number;
-  createdAt: string;
-  updatedAt: string;
 }
 
 /** A building's location as it is sent: the country's ISO code, the state's subdivision code (required where the country has states). */
-export interface BuildingLocationInput {
-  country: string;
-  state?: string;
-  city: string;
-  street?: string;
-  area?: string;
-  postalCode?: string;
-  pin?: BuildingPin;
-}
+export type BuildingLocationInput = Schemas['BuildingLocationDto'];
 
 /** A floor as it is sent: an existing floor keeps its `_id`; one without is new. */
-export interface BuildingFloorInput {
-  _id?: string;
-  name: string;
-}
+export type BuildingFloorInput = Schemas['BuildingFloorDto'];
 
-/** `POST /admin/buildings`. Without `code` the server makes one from the name. */
-export interface CreateBuildingBody {
-  name: string;
-  code?: string;
-  description?: string;
-  location: BuildingLocationInput;
-  /** Always sent, and one of the chosen country's zones. */
-  timeZone: string;
-  /** The whole ordered list, lowest first. */
-  floors: BuildingFloorInput[];
-}
+/** `POST /admin/buildings`. Without `code` the server makes one from the name; `timeZone` is always sent, one of the country's zones. */
+export type CreateBuildingBody = Schemas['CreateBuildingDto'];
 
-/** `PATCH /admin/buildings/{buildingId}`: only what is sent changes; `floors` replaces the list, and dropping a floor in use is refused (`FLOOR_IN_USE`). */
-export type UpdateBuildingBody = Partial<CreateBuildingBody>;
+/** `PATCH /admin/buildings/{buildingId}`: only what is sent changes; `floors` replaces the list (floors sent with their `_id` are kept), and an empty `description` clears it. */
+export type UpdateBuildingBody = Schemas['UpdateBuildingDto'];
 
-/** What `GET /admin/buildings` can be asked for. `states` are country-state pairs (`NG-LA`). */
+/** What `GET /admin/buildings` can be asked for; lists are sent comma-separated. `states` are country-state pairs (`NG-LA`). */
 export interface BuildingListQuery extends ListQuery {
   /** Part of the name, building ID, city, state or country. */
   search?: string;
@@ -935,38 +897,32 @@ export interface BuildingListQuery extends ListQuery {
 export type BuildingList<Query extends ListQuery> = ListOf<Building, Query> & { meta: { missingAddressCount: number } };
 
 /** A building in the picker's tree. */
-export interface BuildingTreeBuilding {
-  _id: string;
-  name: string;
-  code: string;
+export interface BuildingTreeBuilding extends Omit<Schemas['BuildingTreeBuildingResponseDto'], 'city'> {
   city: string | null;
-  resourceCount: number;
 }
 
-export interface BuildingTreeState {
+export interface BuildingTreeState extends Omit<Schemas['BuildingTreeStateResponseDto'], 'state' | 'stateName' | 'buildings'> {
   /** `null` for a country without states. */
   state: string | null;
   stateName: string | null;
-  buildingCount: number;
-  resourceCount: number;
   buildings: BuildingTreeBuilding[];
 }
 
-export interface BuildingTreeCountry {
-  country: string;
-  countryName: string;
-  buildingCount: number;
-  resourceCount: number;
+export interface BuildingTreeCountry extends Omit<Schemas['BuildingTreeCountryResponseDto'], 'states'> {
   states: BuildingTreeState[];
 }
 
 /** `GET /admin/buildings/locations`: every building by country and state, most buildings first, with the counts the picker shows. */
-export interface BuildingLocations {
-  buildingCount: number;
-  resourceCount: number;
+export interface BuildingLocations extends Omit<Schemas['BuildingLocationTreeResponseDto'], 'countries' | 'withoutAddress'> {
   countries: BuildingTreeCountry[];
   withoutAddress: BuildingTreeBuilding[];
 }
+
+// --- Resources ---
+// Hand-written from the backend plan (`directory/plans/buildings-and-resources-plan.md` §3 and §4) while the routes are
+// being built: the committed description has none of them yet. `pnpm api:sync` replaces these with generated types once
+// the backend serves them (docs/decisions.md, Buildings and resources). The building upload and download rows below are
+// the plan's too.
 
 /** A meeting space (room, booth, desk) or something people borrow. */
 export type ResourceCategory = 'meeting_space' | 'equipment';

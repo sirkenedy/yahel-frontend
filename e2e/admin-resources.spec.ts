@@ -361,6 +361,29 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(page.getByRole('list', { name: 'Buildings' })).toContainText('Wuse 2');
   });
 
+  test('until the backend serves them, uploading and downloading a list of buildings say they aren’t available yet', async ({ page, isMobile }) => {
+    const mock = await open(page, '/resources?tab=buildings', { buildingLists: 'missing' });
+    await expect(page.getByRole('list', { name: 'Buildings' })).toContainText('Lagos HQ');
+    if (!isMobile) {
+      await page.getByRole('button', { name: 'More actions' }).click();
+      await page.getByRole('menuitem', { name: 'Download all' }).click();
+      await expect(page.getByText('Downloading your buildings isn’t available yet. It’s on its way.')).toBeVisible();
+      await page.getByRole('button', { name: 'More actions' }).click();
+      await page.getByRole('menuitem', { name: 'Upload a list' }).click();
+    } else {
+      await page.getByRole('button', { name: 'Add', exact: true }).click();
+      await page.getByRole('dialog', { name: 'What do you want to add?' }).getByRole('button', { name: 'Upload buildings' }).click();
+    }
+    const dialog = page.getByRole('dialog', { name: 'Upload a list of buildings' });
+    const blank = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Blank template' }).click();
+    expect((await blank).suggestedFilename()).toBe('buildings-template.csv');
+    await dialog.getByLabel('CSV file').setInputFiles({ name: 'buildings.csv', mimeType: 'text/csv', buffer: Buffer.from('name,ID,country,state,city,street,postal code,floors\nWuse 2,ABV-WS2,NG,FC,Abuja,,,G; 1\n') });
+    await expect(dialog.getByText('Uploading a list of buildings isn’t available yet. Add buildings one at a time with Add a building for now.')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /^Add \d/ })).toHaveCount(0);
+    expect(callsTo(mock.calls, 'POST', '/v1/admin/buildings/import')).toHaveLength(1);
+  });
+
   test('the Buildings tab groups many buildings by country and state, and searches them', async ({ page }) => {
     await open(page, '/resources?tab=buildings', { resources: 'bank' });
     await expect(page.getByRole('heading', { level: 3, name: 'Lagos' })).toBeVisible();
