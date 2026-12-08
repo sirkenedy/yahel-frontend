@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import type { GroupMember, GroupMemberListQuery, GroupRole, WorkspaceGroup } from '@yahel/api-client';
-import { AccountFace, ConsoleMenu, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowIcon, FlowNotice, SearchField, StatusTag } from '@yahel/ui';
+import { AccountFace, ConsoleIcon, ConsoleMenu, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowIcon, FlowNotice, SearchField, StatusTag } from '@yahel/ui';
 import { useRef, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
@@ -137,7 +137,7 @@ export function MembersTab({ session, tenantId, organisation, slot, group, filte
                     <span className="groups-member__spacer" />
                   ) : (
                     <FlowButton variant="round" aria-label={m.members.deliveryFor(name)} onPress={() => setDialog({ kind: 'delivery', member })}>
-                      <FlowIcon name="envelope" />
+                      <ConsoleIcon name="envelope" />
                     </FlowButton>
                   )}
                   <FlowButton variant="round" aria-label={m.members.remove(name)} onPress={() => setDialog({ kind: 'remove', member })}>

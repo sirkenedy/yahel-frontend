@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
 import { ConsoleIcon } from './console-icon';
 import type { ConsoleIconName } from './console-icon';
-import type { FlowIconName } from '../flow/flow-icon';
 
 export interface ConsoleCrumb {
   label: string;
@@ -111,7 +110,7 @@ export interface ConsoleCardProps {
   title: string;
   /** A short muted line under the title: "1 primary and 1 alias", or what is not known yet. */
   subtitle?: ReactNode;
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   /** At the end of the heading: a link such as "View all". */
   action?: ReactNode;
   children: ReactNode;
@@ -127,7 +126,7 @@ export function ConsoleCard({ title, subtitle, icon, action, children, level = 2
       <div className="ws-console-card__head">
         {icon ? (
           <span className="ws-console-card__icon" aria-hidden="true">
-            <FlowIcon name={icon} />
+            <ConsoleIcon name={icon} />
           </span>
         ) : null}
         {subtitle ? (
@@ -183,7 +182,7 @@ export function ConsoleFacts({ facts }: ConsoleFactsProps) {
 }
 
 export interface ConsolePlaceholderProps {
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   title: string;
   children: ReactNode;
   /** What is planned for the page, as short phrases. */
@@ -202,7 +201,7 @@ export function ConsolePlaceholder({ icon = 'clock', title, children, planned, p
   return (
     <div className="ws-console-empty" data-align={align} data-look={look}>
       <span className="ws-console-empty__icon" aria-hidden="true">
-        <FlowIcon name={icon} />
+        <ConsoleIcon name={icon} />
       </span>
       <p className="ws-console-empty__title">{title}</p>
       <div className="ws-console-empty__body">{children}</div>
@@ -222,7 +221,7 @@ export type StatusTagTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info
 export interface StatusTagProps {
   tone?: StatusTagTone;
   /** Defaults to the tone's icon. */
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   children: string;
 }
 
@@ -230,7 +229,7 @@ export interface StatusTagProps {
 export function StatusTag({ tone = 'neutral', icon, children }: StatusTagProps) {
   return (
     <span className="ws-console-tag" data-tone={tone}>
-      {icon ? <FlowIcon name={icon} /> : null}
+      {icon ? <ConsoleIcon name={icon} /> : null}
       {children}
     </span>
   );

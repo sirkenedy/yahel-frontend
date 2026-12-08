@@ -1,13 +1,13 @@
 import type { GroupAccessType } from '@yahel/api-client';
 import { Choice, ChoiceGroup, FlowChip, FlowChips, FlowIcon, FlowSwitch } from '@yahel/ui';
-import type { FlowIconName } from '@yahel/ui';
+import type { ConsoleIconName } from '@yahel/ui';
 import { useId, useState } from 'react';
 import { accessTypes, cellsOf, isLocked, joinPolicies, permissions, presetOf, toggleCell, typeOf, widest, audiences } from './access';
 import type { AccessBundle, AccessPreset } from './access';
 import { GroupTile } from './group-tile';
 import { groupsMessages as m } from './messages';
 
-export const typeIcons: Record<GroupAccessType, FlowIconName> = { public: 'globe', team: 'people-outline', announcement_only: 'megaphone', restricted: 'lock', custom: 'sliders' };
+export const typeIcons: Record<GroupAccessType, ConsoleIconName> = { public: 'globe', team: 'people-outline', announcement_only: 'megaphone', restricted: 'lock', custom: 'sliders' };
 
 /** An access type with its icon and what it means. */
 export function AccessTypeLine({ type, organisation, eyebrow }: { type: GroupAccessType; organisation: string; eyebrow?: string }) {

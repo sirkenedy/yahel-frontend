@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { isApiError } from '@yahel/api-client';
 import type { GroupAccessType, WorkspaceGroup, WorkspaceMember } from '@yahel/api-client';
-import { ConsolePage, FlowButton, FlowCheckbox, FlowIcon, FlowLink, FlowNotice, FlowSelect, FlowTextField, PeoplePicker } from '@yahel/ui';
+import { ConsoleIcon, ConsolePage, FlowButton, FlowCheckbox, FlowIcon, FlowLink, FlowNotice, FlowSelect, FlowTextField, PeoplePicker } from '@yahel/ui';
 import type { PeoplePickerOption } from '@yahel/ui';
 import { useRef, useState } from 'react';
 import { useStore } from 'zustand';
@@ -295,7 +295,7 @@ export function CreateGroupPage({ session, tenantId, organisation, slot, crumbs,
               <div className="groups-label" data-on>
                 <FlowCheckbox isSelected isDisabled onChange={() => undefined}>
                   <span className="groups-label__title">
-                    <FlowIcon name="envelope" />
+                    <ConsoleIcon name="envelope" />
                     {m.labels.mailing}
                     <span className="ws-console-tag">{m.labels.alwaysOn}</span>
                   </span>

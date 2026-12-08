@@ -1,6 +1,7 @@
 import { FlowButton } from '../flow/flow-button';
 import { FlowIcon } from '../flow/flow-icon';
-import type { FlowIconName } from '../flow/flow-icon';
+import { ConsoleIcon } from './console-icon';
+import type { ConsoleIconName } from './console-icon';
 import { ConsoleDialog } from './console-dialog';
 
 export interface MovePeopleDialogPerson {
@@ -9,7 +10,7 @@ export interface MovePeopleDialogPerson {
 }
 
 export interface MovePeopleDialogPoint {
-  icon: FlowIconName;
+  icon: ConsoleIconName;
   text: string;
 }
 
@@ -98,7 +99,7 @@ export function MovePeopleDialog({ isOpen, title, lede, people, peopleLabel, mor
         {points.map((point) => (
           <li key={point.text}>
             <span className="ws-console-move__icon" aria-hidden="true">
-              <FlowIcon name={point.icon} />
+              <ConsoleIcon name={point.icon} />
             </span>
             <span>{point.text}</span>
           </li>

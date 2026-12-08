@@ -1,7 +1,8 @@
 import { Button, Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import type { ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
-import type { FlowIconName } from '../flow/flow-icon';
+import { ConsoleIcon } from './console-icon';
+import type { ConsoleIconName } from './console-icon';
 
 export interface ConsoleDialogProps {
   isOpen: boolean;
@@ -21,7 +22,7 @@ export interface ConsoleDialogProps {
   /** The board's width: `sm` 520, `md` 560, `lg` 600. */
   size?: 'sm' | 'md' | 'lg';
   /** A tile before the title, in the dialog's tone: a pause for suspending, a bin for removing. */
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   tone?: 'info' | 'warning' | 'danger' | 'success';
   /** `md`: the 22 px title a record's dialogs use; `lg` (24 px) is for a page's own dialogs. A dialog with an icon is always `md`. */
   titleSize?: 'md' | 'lg';
@@ -38,7 +39,7 @@ export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, 
           <div className="ws-console-dialog__head">
             {icon ? (
               <span className="ws-console-dialog__glyph" data-tone={tone} aria-hidden="true">
-                <FlowIcon name={icon} />
+                <ConsoleIcon name={icon} />
               </span>
             ) : null}
             <span className="ws-console-dialog__titles">
@@ -64,12 +65,12 @@ export function ConsoleDialog({ isOpen, onOpenChange, title, children, actions, 
 }
 
 /** A list of what something means, each line led by a small accent icon. */
-export function ConsolePoints({ items, icon = 'check' }: { items: readonly string[]; icon?: FlowIconName }) {
+export function ConsolePoints({ items, icon = 'check' }: { items: readonly string[]; icon?: ConsoleIconName }) {
   return (
     <ul className="ws-console-points">
       {items.map((item) => (
         <li key={item}>
-          <FlowIcon name={icon} />
+          <ConsoleIcon name={icon} />
           <span>{item}</span>
         </li>
       ))}
