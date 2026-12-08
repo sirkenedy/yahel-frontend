@@ -571,4 +571,30 @@ test.describe('Admin console: Buildings and resources', () => {
       await expect(sheet).toHaveCount(0);
     }
   });
+
+  test('on a phone, a list rises from the bottom named by its field, and a tap beside it only closes it', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The list opens apart from its field on phones only');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/resources?tab=buildings&open=building');
+    const dialog = page.getByRole('dialog', { name: 'Add a building' });
+    await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Kumasi office');
+    const close = await dialog.getByRole('button', { name: 'Close' }).boundingBox();
+    await dialog.getByRole('combobox', { name: /^Country/ }).click();
+    const list = page.locator('.ws-flow-search-select__panel');
+    await expect(list).toBeVisible();
+    const { bottom, viewport, label } = await list.evaluate((el) => ({ bottom: el.getBoundingClientRect().bottom, viewport: window.innerHeight, label: getComputedStyle(el, '::before').content }));
+    expect(viewport - bottom).toBeLessThan(16);
+    expect(label).toContain('Country');
+    // A tap on the dimmed area over the dialog's ✕ closes the list and nothing else.
+    await page.mouse.click(close!.x + close!.width / 2, close!.y + close!.height / 2);
+    await expect(list).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Kumasi office');
+    // And a tap above the dialog, on its own backdrop, doesn't close the dialog either.
+    await dialog.getByRole('combobox', { name: /^Country/ }).click();
+    await expect(list).toBeVisible();
+    await page.mouse.click(20, 30);
+    await expect(list).toHaveCount(0);
+    await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Kumasi office');
+  });
 });

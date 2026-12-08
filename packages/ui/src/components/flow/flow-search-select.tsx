@@ -94,7 +94,8 @@ export function FlowSearchSelect({ label, items, value, onChange, placeholder, s
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      // The panel itself is hit only where it catches taps around the list (the console's phone scrim).
+      if (!rootRef.current?.contains(event.target as Node) || event.target === panelRef.current) setOpen(false);
     };
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);

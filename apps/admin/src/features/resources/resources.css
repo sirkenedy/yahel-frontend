@@ -4,9 +4,9 @@
 .res-quiet { margin: 0; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-cell-size); line-height: var(--ws-type-console-row-line); overflow-wrap: anywhere; }
 .res-dialog-text { margin: 0; color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-row-size); line-height: var(--ws-type-console-row-line); }
 .res-form { display: flex; flex-direction: column; gap: var(--ws-space-16); min-width: 0; }
-/* The console boards draw a form's fields 48 px tall with 15.5 px text, lists that open from a field included. */
+/* The console boards draw a form's fields 48 px tall, lists that open from a field included. Text is 16 px, not the drawn 15.5, so iOS doesn't zoom on focus. */
 .res-form :is(.ws-flow-field__control, .ws-flow-search-select__trigger) { min-height: var(--ws-space-48); padding-inline: calc(var(--ws-space-12) + var(--ws-space-2)); border-radius: var(--ws-radius-md); }
-.res-form :is(.ws-flow-field__input, .ws-flow-search-select__trigger) { font-size: var(--ws-type-console-address-size); }
+.res-form :is(.ws-flow-field__input, .ws-flow-search-select__trigger) { font-size: var(--ws-type-console-domain-size); }
 .res-form .ws-flow-field { gap: calc(var(--ws-space-4) + var(--ws-space-2) + var(--ws-border-hairline)); }
 .res-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ws-space-12); align-items: start; }
 .res-skeleton { height: var(--ws-space-64); border-radius: var(--ws-radius-lg); }
