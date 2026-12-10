@@ -85,6 +85,29 @@ const resourcesScreens: Screen[] = [
     await page.getByRole('button', { name: 'Delete resource' }).click();
     await page.getByRole('alertdialog', { name: 'Delete Lagoon?' }).waitFor();
   }),
+  consolePage('add a resource, features picker', '/resources/create', 'Add a resource', { resources: 'bank' }, async (page) => {
+    await page.getByRole('button', { name: 'Add features' }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose features' });
+    await picker.getByRole('button', { name: /^Video conferencing/ }).click();
+    await picker.getByRole('checkbox', { name: /^Air conditioning/ }).click();
+  }),
+  consolePage('add a resource, features picker searched', '/resources/create', 'Add a resource', { resources: 'bank' }, async (page) => {
+    await page.getByRole('button', { name: 'Add features' }).click();
+    await page.getByRole('dialog', { name: 'Choose features' }).getByRole('searchbox', { name: 'Find a feature' }).fill('screen');
+  }),
+  consolePage('room settings, rooms picker', '/resources?tab=settings', 'Buildings and resources', { resources: 'bank' }, async (page) => {
+    await page.getByRole('button', { name: 'Choose rooms' }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose rooms that never release' });
+    await picker.getByRole('searchbox', { name: 'Find a room or building' }).fill('marina');
+    await picker.getByRole('checkbox', { name: /^Niger/ }).click();
+  }),
+  consolePage('features, thirty', '/resources?tab=features', 'Buildings and resources', { resources: 'bank' }, async (page) => {
+    await page.getByRole('navigation', { name: 'Pages of features' }).waitFor();
+  }),
+  consolePage('features, nothing matches', '/resources?tab=features', 'Buildings and resources', { resources: 'bank' }, async (page) => {
+    await page.getByRole('searchbox', { name: 'Find a feature' }).fill('zzz');
+    await page.getByRole('button', { name: 'Clear search and filters' }).waitFor();
+  }),
 ];
 // --- end resources ---
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Building, BuildingLocations, CreateResourceBody, ResourceCategory, ResourceDetails, ResourceFeature, UpdateResourceBody } from '@yahel/api-client';
-import { Choice, ChoiceGroup, FlowChip, FlowChips, FlowIcon, FlowTextArea, FlowTextField, ToggleChip } from '@yahel/ui';
+import { Choice, ChoiceGroup, FlowChip, FlowChips, FlowIcon, FlowTextArea, FlowTextField, MultiPicker, ToggleChip } from '@yahel/ui';
 import { BuildingChoice } from './building-picker';
 import { codeOf } from './failures';
 import { resourcesMessages } from './messages';
@@ -241,6 +241,50 @@ export function FeatureToggles({ features, chosen, onChange, isDisabled, label =
         </ToggleChip>
       ))}
     </div>
+  );
+}
+
+/** Above this many features, the forms show only the chosen ones and a picker, as the boards' long-list notes say. */
+export const FEATURE_CHIPS_UP_TO = 8;
+const featureTypes = ['video_conferencing', 'telephony', 'other'] as const;
+const pm = resourcesMessages.longList;
+
+/** The five features on the most resources, ties A to Z. */
+export const mostUsedOf = (features: readonly ResourceFeature[]) =>
+  features
+    .filter((one) => one.usedBy > 0)
+    .sort((a, b) => b.usedBy - a.usedBy || a.name.localeCompare(b.name))
+    .slice(0, 5)
+    .map((one) => one._id);
+
+/** A resource's features: tickable chips for a short list, the chosen ones and a picker for a long one. */
+export function FeaturesField({ features, chosen, onChange, isDisabled }: { features: readonly ResourceFeature[]; chosen: readonly string[]; onChange: (chosen: string[]) => void; isDisabled?: boolean }) {
+  if (features.length <= FEATURE_CHIPS_UP_TO) return <FeatureToggles features={features} chosen={chosen} onChange={onChange} isDisabled={isDisabled} />;
+  return (
+    <MultiPicker
+      items={features.map((one) => ({ id: one._id, label: one.name, detail: pm.onResources(one.usedBy), group: one.type }))}
+      groups={featureTypes.map((type) => ({ id: type, label: resourcesMessages.featureType[type] }))}
+      selected={chosen}
+      onChange={onChange}
+      title={pm.featuresTitle}
+      heading={pm.features}
+      countLabel={pm.chosen(chosen.length)}
+      buttonLabel={chosen.length ? pm.change : pm.addFeatures}
+      searchLabel={pm.findFeature}
+      searchPlaceholder={pm.findFeature}
+      top={{ label: pm.mostUsed, ids: mostUsedOf(features) }}
+      allLabel={pm.byType}
+      groupDetail={pm.featuresGroupDetail}
+      noMatch={pm.noMatch}
+      removeLabel={pm.remove}
+      emptyLabel={pm.noFeatures}
+      moreLabel={pm.more}
+      chipsLabel={pm.chosenFeatures}
+      clearLabel={pm.clear}
+      doneLabel={pm.done}
+      closeLabel={resourcesMessages.close}
+      isDisabled={isDisabled}
+    />
   );
 }
 

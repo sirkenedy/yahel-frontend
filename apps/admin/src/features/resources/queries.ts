@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions, useQueryClient } from '@tanstack/react-query';
-import type { Building, BuildingListQuery, Page, ResourceFeature, ResourceGroup, ResourceListQuery } from '@yahel/api-client';
+import type { Building, BuildingListQuery, Page, Resource, ResourceFeature, ResourceGroup, ResourceListQuery } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 
 type Admin = Pick<AdminSession, 'admin'>;
@@ -101,10 +101,18 @@ export const resourceQuery = ({ admin }: Admin, tenantId: string, resourceId: st
   queryOptions({ queryKey: [...resourcesKey(tenantId), 'resource', resourceId], queryFn: () => admin.tenants.resources.get(resourceId) });
 
 /** Meeting spaces matching a search, for the rooms that never release. */
-export const roomChoicesQuery = ({ admin }: Admin, tenantId: string, search: string) =>
+/** Every meeting space A to Z, for the rooms that never release: pages of 100, one after another, so 230 rooms are three requests. */
+export const allRoomsQuery = ({ admin }: Admin, tenantId: string) =>
   queryOptions({
-    queryKey: [...resourcesKey(tenantId), 'room-choices', search],
-    queryFn: () => admin.tenants.resources.list({ category: 'meeting_space', search: search || undefined, sort: 'name', order: 'ASC', limit: CHOICES_LIMIT }),
+    queryKey: [...resourcesKey(tenantId), 'all-rooms'],
+    queryFn: async () => {
+      const items: Resource[] = [];
+      for (let page = 1; ; page += 1) {
+        const answer = await admin.tenants.resources.list({ category: 'meeting_space', sort: 'name', order: 'ASC', page, limit: CHOICES_LIMIT });
+        items.push(...answer.items);
+        if (!answer.meta.nextPage) return items;
+      }
+    },
   });
 
 /** The workspace's domains: an outside booker can't be at one of them. */

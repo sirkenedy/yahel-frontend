@@ -448,3 +448,15 @@
 /* Upload a list of resources (board 05): step titles at 14.5 px, their lines at 13.5 px in soft ink. */
 .res-steps:not([data-layout]) .res-steps__title { font-size: var(--ws-type-console-row-size); }
 .res-steps:not([data-layout]) .res-steps__body .res-quiet { color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-fine-size); line-height: calc(var(--ws-type-console-fine-line) - var(--ws-border-hairline)); }
+
+/* The Features tab's tools for a long list (boards Big30 18-20): search with the sort beside it, the type chips under them. */
+.res-fsort { display: flex; flex: none; align-items: center; gap: var(--ws-space-8); }
+.res-fsort__label { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-cell-size); }
+.res-fsort .ws-flow-chips__list[data-layout='segmented'] { flex-wrap: nowrap; }
+.res-fsort .ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill { flex: none; }
+@media (max-width: 639.98px) {
+  .res-fsort { flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
+  .res-fchips { margin: 0 calc(var(--ws-space-16) * -1); padding: 0 var(--ws-space-16) var(--ws-space-4); overflow-x: auto; scrollbar-width: none; }
+  .res-fchips .ws-flow-chips__list { flex-wrap: nowrap; }
+  .res-fchips .ws-flow-pill { flex-shrink: 0; }
+}

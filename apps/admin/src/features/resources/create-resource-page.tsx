@@ -12,7 +12,7 @@ import { resourcesMessages } from './messages';
 import { bookingAddressOf } from './naming';
 import { KindTile, Tag } from './parts';
 import { allBuildingsQuery, featuresQuery, locationsQuery, platformConfigQuery, useRefreshResources, workspaceSlugQuery } from './queries';
-import { capacityOf, CapacityField, CategoryChoice, createBodyOf, draftCalendarName, draftErrors, emptyDraft, FeatureToggles, fieldErrorsOf, NameFields, PlaceFields, TextFields } from './resource-form';
+import { capacityOf, CapacityField, CategoryChoice, createBodyOf, draftCalendarName, draftErrors, emptyDraft, FeaturesField, fieldErrorsOf, NameFields, PlaceFields, TextFields } from './resource-form';
 import type { DraftErrors, ResourceDraft } from './resource-form';
 import './resources.css';
 
@@ -130,7 +130,7 @@ function CreateForm({ session, tenantId, slot, tree, buildings, features, start 
             <span className="res-field-label">
               {m.features} <span className="res-field-note">· {resourcesMessages.optional}</span>
             </span>
-            <FeatureToggles features={features} chosen={draft.features} onChange={(next) => change({ features: next })} isDisabled={busy} />
+            <FeaturesField features={features} chosen={draft.features} onChange={(next) => change({ features: next })} isDisabled={busy} />
           </div>
         </>
       ),

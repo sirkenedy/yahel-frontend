@@ -4,13 +4,15 @@ import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import type { AdminSession } from '../../shared/admin-session';
 import { accessOf, groupBooker, groupIdsOf, inputsOf, outsideOf, withInside, withOutside, withoutOutside } from './bookers';
+import { featuresShown, filterCounts } from './features-tab';
 import { failureOf, fileRefusalOf, isGone, isLongerThanOrganisation, refusedEntries, resourcesLeft } from './failures';
 import { filterOf, isFiltered, listQueryOf, oneBuildingOf, searchOf, validateRoomsSearch } from './filters';
+import { resourcesMessages } from './messages';
 import { bookingAddressOf, buildingCodeOf, calendarNameOf, cleanCode, floorCode, isCodeValid, nextFloorName, slugOf } from './naming';
 import { idsOf, noPlaces, pickerRows, placeLine, placesLabel, placesOf, postalWordOf, stateWordOf, tickOf, timeZoneLabel } from './places';
 import { allBuildingsQuery, featuresQuery, resourceGroupsQuery } from './queries';
 import { readOutside } from './resource-dialogs';
-import { createBodyOf, draftCalendarName, draftErrors, draftOf, emptyDraft, updateBodyOf } from './resource-form';
+import { createBodyOf, draftCalendarName, draftErrors, draftOf, emptyDraft, mostUsedOf, updateBodyOf } from './resource-form';
 import { settingsChanges } from './room-settings-tab';
 import { whatOf } from './upload-dialog';
 
@@ -439,5 +441,34 @@ describe('queries', () => {
     const answer = await new QueryClient().fetchQuery(featuresQuery(session, 't-1'));
     expect(answer).toEqual({ items: [feature(1), feature(2)], total: 2 });
     expect(list.mock.calls.map(([query]) => query)).toEqual([1, 2].map((page) => ({ sort: 'name', order: 'ASC', page, limit: 100 })));
+  });
+});
+
+describe('long lists', () => {
+  const f = (name: string, type: ResourceFeature['type'], usedBy: number): ResourceFeature => ({ _id: name, tenant: 't', name, type, usedBy, createdAt: '', updatedAt: '' });
+  const list = [f('TV screen', 'other', 154), f('Air conditioning', 'other', 120), f('Ceiling camera', 'video_conferencing', 0), f('Speakerphone', 'telephony', 0), f('Dual screens', 'video_conferencing', 0), f('Conference phone', 'telephony', 70)];
+
+  it('lists features A to Z, by most or least use with ties A to Z, searched by name or type and filtered by type or Not used', () => {
+    expect(featuresShown(list, '', 'all', 'name').map((one) => one.name)).toEqual(['Air conditioning', 'Ceiling camera', 'Conference phone', 'Dual screens', 'Speakerphone', 'TV screen']);
+    expect(featuresShown(list, '', 'all', 'most').map((one) => one.name).slice(0, 3)).toEqual(['TV screen', 'Air conditioning', 'Conference phone']);
+    expect(featuresShown(list, '', 'all', 'least').map((one) => one.name).slice(0, 3)).toEqual(['Ceiling camera', 'Dual screens', 'Speakerphone']);
+    expect(featuresShown(list, 'screen', 'all', 'name').map((one) => one.name)).toEqual(['Dual screens', 'TV screen']);
+    expect(featuresShown(list, 'telephony', 'all', 'name').map((one) => one.name)).toEqual(['Conference phone', 'Speakerphone']);
+    expect(featuresShown(list, '', 'unused', 'name')).toHaveLength(3);
+    expect(featuresShown(list, 'screen', 'telephony', 'name')).toEqual([]);
+    expect(filterCounts(list)).toEqual({ all: 6, video_conferencing: 2, telephony: 2, other: 2, unused: 3 });
+  });
+
+  it('picks the five most used features, ties A to Z, leaving out the unused', () => {
+    expect(mostUsedOf(list)).toEqual(['TV screen', 'Air conditioning', 'Conference phone']);
+  });
+
+  it('names a room’s floor and seats, one seat in the singular, and a building once when its city has its name', () => {
+    expect(resourcesMessages.settings.roomDetail('Floor 1', 18)).toBe('Floor 1 · 18 seats');
+    expect(resourcesMessages.settings.roomDetail('Ground floor', 1)).toBe('Ground floor · 1 seat');
+    expect(resourcesMessages.settings.roomsGroup('Marina HQ', 'Lagos')).toBe('Marina HQ, Lagos');
+    expect(resourcesMessages.settings.roomsGroup('Ikoyi', 'Ikoyi')).toBe('Ikoyi');
+    expect(resourcesMessages.settings.roomsGroupDetail(1, 35)).toBe('1 of 35 chosen');
+    expect(resourcesMessages.settings.roomsGroupDetail(0, 1)).toBe('1 room');
   });
 });

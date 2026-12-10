@@ -13,7 +13,7 @@ import { resourcesMessages } from './messages';
 import { KindTile, Tag } from './parts';
 import { bookerGroupsQuery, domainsQuery, featuresQuery, resourceQuery, roomSettingsQuery, useRefreshResources } from './queries';
 import { DeleteResourceDialog, EditResourceDialog, OutsideDialog } from './resource-dialogs';
-import { FeatureToggles } from './resource-form';
+import { FeaturesField } from './resource-form';
 import './resources.css';
 
 const m = resourcesMessages.page;
@@ -225,7 +225,7 @@ function FeaturesCard({ session, tenantId, slot, resource }: CardProps & { slot:
     >
       {editing ? (
         <div className="res-form">
-          <FeatureToggles features={catalogue} chosen={editing} onChange={setEditing} isDisabled={save.isPending} />
+          <FeaturesField features={catalogue} chosen={editing} onChange={setEditing} isDisabled={save.isPending} />
           {save.isError ? <FlowNotice tone="danger">{failureOf(save.error)}</FlowNotice> : null}
           <div className="res-card-foot">
             <FlowLink variant="link" href={`/u/${slot}/resources?tab=features`}>

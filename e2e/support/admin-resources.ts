@@ -83,6 +83,15 @@ const starterFeatures = (): StoredFeature[] => [
   feature(featureIds.access, 'Step-free access', 'other'),
 ];
 
+/** The bank's other 21 features (design page 4): 26 in all, 7 video conferencing, 4 telephony and 15 other, 16 on no resource. */
+const bankExtras: [string, ResourceFeature['type']][] = [
+  ['Video bar (4K)', 'video_conferencing'], ['Dual screens', 'video_conferencing'], ['Ceiling camera', 'video_conferencing'], ['Wireless screen sharing', 'video_conferencing'], ['Projector', 'video_conferencing'], ['Recording allowed', 'video_conferencing'],
+  ['Ceiling microphones', 'telephony'], ['Speakerphone', 'telephony'], ['Hearing loop', 'telephony'],
+  ['Flip chart', 'other'], ['Air conditioning', 'other'], ['Generator backup', 'other'], ['Power at every seat', 'other'], ['Standing desk', 'other'], ['Privacy blinds', 'other'], ['Lockable door', 'other'], ['Natural light', 'other'], ['Kitchenette nearby', 'other'], ['Prayer room nearby', 'other'], ['Parents’ room nearby', 'other'], ['Wheelchair space at table', 'other'],
+];
+const bankFeatureId = (name: string) => id('6520', 6 + bankExtras.findIndex(([one]) => one === name));
+const bankFeatures = (): StoredFeature[] => [...starterFeatures(), ...bankExtras.map(([name, type]) => feature(bankFeatureId(name), name, type))];
+
 /** A resource as the mock keeps it: ids for the building, floor, features and booker groups, as the backend stores them. Equipment may have no building or floor. */
 interface Stored {
   _id: string;
@@ -187,7 +196,7 @@ function bankData() {
         floor: b.floors[(j + 1) % b.floors.length]!._id,
         section: null,
         capacity: isKit ? null : isBooth ? 1 : big ? 18 : seats[(i + j) % seats.length]!,
-        features: isKit ? [] : featureSets[(i + j) % featureSets.length]!,
+        features: isKit ? [] : [...featureSets[(i + j) % featureSets.length]!, ...((i + j) % 7 ? [bankFeatureId('Air conditioning')] : []), ...(j % 7 === 2 ? [bankFeatureId('Ceiling microphones'), bankFeatureId('Flip chart'), bankFeatureId('Hearing loop')] : []), ...(j % 7 === 3 ? [bankFeatureId('Wireless screen sharing')] : [])],
         description: null,
         adminNote: null,
         email: '',
@@ -231,7 +240,7 @@ export function resourcesStateOf(page: object, options: ResourcesOptions): State
     const data = options.resources === 'empty' ? { buildings: [], resources: [] } : options.resources === 'bank' ? bankData() : boardData(Boolean(options.resourcesMissingAddress));
     state = {
       ...data,
-      features: starterFeatures(),
+      features: options.resources === 'bank' ? bankFeatures() : starterFeatures(),
       settings: { release: { enabled: true, noCheckInAfterMinutes: 10, noCheckIn: true, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: [] }, limits: { maxDuration: '4h', horizon: '6m' }, newResourceAccess: 'everyone' },
       made: 0,
     };

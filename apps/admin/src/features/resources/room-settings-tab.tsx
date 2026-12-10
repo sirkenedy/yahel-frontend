@@ -1,13 +1,12 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BookingHorizon, BookingMaxDuration, NewResourceAccess, Resource, RoomSettings, UpdateRoomSettingsBody } from '@yahel/api-client';
-import { Choice, ChoiceGroup, ConsoleCard, FlowButton, FlowCheckbox, FlowChip, FlowChips, FlowIcon, FlowNotice, FlowSwitch, SearchField, ToggleChip } from '@yahel/ui';
+import { Choice, ChoiceGroup, ConsoleCard, FlowButton, FlowCheckbox, FlowChip, FlowChips, FlowIcon, FlowNotice, FlowSwitch, MultiPicker, ToggleChip } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
 import { failureOf } from './failures';
 import { resourcesMessages } from './messages';
-import { roomChoicesQuery, roomSettingsQuery } from './queries';
-import { useDebouncedValue } from './use-debounced-value';
+import { allRoomsQuery, roomSettingsQuery } from './queries';
 
 const m = resourcesMessages.settings;
 const minutes = [5, 10, 15] as const;
@@ -43,6 +42,44 @@ const neverReleaseOf = (room: Resource): Release['neverRelease'][number] => ({
   building: room.location.building?.name ? { _id: room.location.building._id, name: room.location.building.name } : null,
 });
 
+/** Above this many rooms, the rooms that never release are chosen in the picker, grouped by building. */
+const ROOM_CHIPS_UP_TO = 8;
+const pm = resourcesMessages.longList;
+
+/** The rooms that never release, for an organisation with many rooms: the chosen ones as chips, and the picker grouped by building. */
+function NeverReleasePicker({ rooms, never, onChange }: { rooms: Resource[]; never: Release['neverRelease']; onChange: (never: Release['neverRelease']) => void }) {
+  const groups = new Map<string, { id: string; label: string }>();
+  for (const room of rooms) {
+    const building = room.location.building;
+    if (building && !groups.has(building._id)) groups.set(building._id, { id: building._id, label: m.roomsGroup(building.name ?? '', building.location?.city ?? null) });
+  }
+  const selected = never.map((one) => one._id);
+  return (
+    <MultiPicker
+      items={rooms.map((room) => ({ id: room._id, label: room.name, detail: m.roomDetail(room.location.floor?.name ?? null, room.capacity), group: room.location.building?._id ?? '' }))}
+      groups={[...groups.values()].sort((a, b) => a.label.localeCompare(b.label))}
+      selected={selected}
+      onChange={(ids) => onChange(ids.map((id) => never.find((one) => one._id === id) ?? neverReleaseOf(rooms.find((room) => room._id === id)!)))}
+      title={m.roomsPicker}
+      heading={m.never}
+      countLabel={pm.chosen(selected.length)}
+      buttonLabel={m.chooseRooms}
+      searchLabel={m.roomsSearch}
+      searchPlaceholder={m.roomsSearch}
+      groupDetail={m.roomsGroupDetail}
+      noMatch={pm.noMatch}
+      removeLabel={m.neverRemove}
+      emptyLabel={m.neverNone}
+      moreLabel={pm.more}
+      chipsLabel={m.never}
+      clearLabel={pm.clear}
+      doneLabel={pm.done}
+      closeLabel={resourcesMessages.close}
+      layout="inline"
+    />
+  );
+}
+
 /** Room settings: room release, booking limits and who can book new resources, for every room that doesn't set its own. */
 export function RoomSettingsTab({ session, tenantId, organisation }: { session: AdminSession; tenantId: string; organisation: string }) {
   const settings = useQuery(roomSettingsQuery(session, tenantId));
@@ -62,9 +99,7 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<RoomSettings>(saved);
   const [choosing, setChoosing] = useState(false);
-  const [q, setQ] = useState('');
-  const search = useDebouncedValue(q.trim(), 300);
-  const rooms = useQuery({ ...roomChoicesQuery(session, tenantId, search), placeholderData: keepPreviousData });
+  const rooms = useQuery(allRoomsQuery(session, tenantId));
   const save = useMutation({
     mutationFn: (body: UpdateRoomSettingsBody) => session.admin.tenants.roomSettings.update(body),
     onSuccess: (next) => {
@@ -121,38 +156,48 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
               </span>
             </FlowCheckbox>
             <span className="res-field-label">{m.never}</span>
-            <div className="res-tags">
-              {never.length ? null : <span className="res-quiet">{m.neverNone}</span>}
-              {never.map((room) => (
-                <span key={room._id} className="res-chip">
-                  <span>{room.building ? m.neverIn(room.name, room.building.name) : room.name}</span>
-                  <button type="button" aria-label={m.neverRemove(room.name)} onClick={() => setRelease({ neverRelease: never.filter((one) => one._id !== room._id) })}>
-                    <FlowIcon name="close" />
-                  </button>
-                </span>
-              ))}
-              <FlowButton variant="quiet" size="small" icon={choosing ? 'chevron-down' : 'plus'} onPress={() => setChoosing(!choosing)} aria-expanded={choosing}>
-                {m.chooseRooms}
-              </FlowButton>
-            </div>
-            {choosing ? (
-              <div className="res-form">
-                <SearchField label={m.roomSearch} placeholder={m.roomSearch} value={q} onChange={setQ} />
-                <div className="res-toggles" role="group" aria-label={m.roomsList}>
-                  {(rooms.data?.items ?? []).map((room) => (
-                    <ToggleChip
-                      key={room._id}
-                      detail={[room.location.building?.name, room.location.floor?.name].filter(Boolean).join(' · ')}
-                      isSelected={never.some((one) => one._id === room._id)}
-                      onChange={(on) => setRelease({ neverRelease: on ? [...never, neverReleaseOf(room)] : never.filter((one) => one._id !== room._id) })}
-                    >
-                      {room.name}
-                    </ToggleChip>
+            {!rooms.data ? (
+              rooms.isError ? (
+                <FlowNotice tone="danger" actions={<FlowButton onPress={() => void rooms.refetch()}>{resourcesMessages.tryAgain}</FlowButton>}>
+                  {resourcesMessages.failedLoad}
+                </FlowNotice>
+              ) : (
+                <div role="status" aria-label={resourcesMessages.loading} className="ws-skeleton res-skeleton" />
+              )
+            ) : rooms.data.length > ROOM_CHIPS_UP_TO ? (
+              <NeverReleasePicker rooms={rooms.data} never={never} onChange={(neverRelease) => setRelease({ neverRelease })} />
+            ) : (
+              <>
+                <div className="res-tags">
+                  {never.length ? null : <span className="res-quiet">{m.neverNone}</span>}
+                  {never.map((room) => (
+                    <span key={room._id} className="res-chip">
+                      <span>{room.building ? m.neverIn(room.name, room.building.name) : room.name}</span>
+                      <button type="button" aria-label={m.neverRemove(room.name)} onClick={() => setRelease({ neverRelease: never.filter((one) => one._id !== room._id) })}>
+                        <FlowIcon name="close" />
+                      </button>
+                    </span>
                   ))}
+                  <FlowButton variant="quiet" size="small" icon={choosing ? 'chevron-down' : 'plus'} onPress={() => setChoosing(!choosing)} aria-expanded={choosing}>
+                    {m.chooseRooms}
+                  </FlowButton>
                 </div>
-                {rooms.data && rooms.data.meta.totalPages > 1 ? <p className="res-quiet">{m.roomsMore}</p> : null}
-              </div>
-            ) : null}
+                {choosing ? (
+                  <div className="res-toggles" role="group" aria-label={m.roomsList}>
+                    {(rooms.data ?? []).map((room) => (
+                      <ToggleChip
+                        key={room._id}
+                        detail={[room.location.building?.name, room.location.floor?.name].filter(Boolean).join(' · ')}
+                        isSelected={never.some((one) => one._id === room._id)}
+                        onChange={(on) => setRelease({ neverRelease: on ? [...never, neverReleaseOf(room)] : never.filter((one) => one._id !== room._id) })}
+                      >
+                        {room.name}
+                      </ToggleChip>
+                    ))}
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
         ) : null}
       </ConsoleCard>

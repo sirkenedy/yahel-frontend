@@ -883,3 +883,168 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Kumasi office');
   });
 });
+
+test.describe('Admin console: Buildings and resources, long lists', () => {
+  const picker = (page: Page) => page.getByRole('dialog', { name: 'Choose features' });
+
+  test('with 8 or fewer features the forms keep tickable chips and the Features tab stays a plain table', async ({ page, isMobile }) => {
+    await open(page, '/resources/create');
+    await expect(page.getByRole('group', { name: 'Features' }).getByRole('button', { name: 'TV screen' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add features' })).toHaveCount(0);
+    await open(page, '/resources?tab=features');
+    await expect(page.getByRole('list', { name: 'Features' }).getByRole('listitem')).toHaveCount(5);
+    await expect(page.getByRole('searchbox', { name: 'Find a feature' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Pages of features' })).toHaveCount(0);
+    if (isMobile) await expect(page.getByRole('list', { name: 'Features' })).toContainText('Other · 2 resources');
+  });
+
+  test('above 8 features, Add a resource shows the chosen ones and a picker: most used, groups by type, search, Clear and Done', async ({ page }) => {
+    const mock = await open(page, '/resources/create', { resources: 'bank' });
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Bonny');
+    await page.getByRole('textbox', { name: 'Capacity' }).fill('6');
+    await expect(page.getByText('No features yet')).toBeVisible();
+    await page.getByRole('button', { name: 'Add features' }).click();
+    const dialog = picker(page);
+    await expect(dialog).toContainText('None chosen');
+    const list = dialog.getByRole('group', { name: 'Choose features' });
+    await expect(list).toContainText('Most used');
+    await expect(list.getByRole('checkbox').first()).toHaveAccessibleName(/^Air conditioning/);
+    await expect(list.getByRole('checkbox').first()).toContainText(/On \d+ resources/);
+    await expect(list.getByRole('checkbox')).toHaveCount(5);
+    await expect(list.getByRole('button', { name: /^Video conferencing 7 features/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(list.getByRole('button', { name: /^Telephony 4 features/ })).toBeVisible();
+    await expect(list.getByRole('button', { name: /^Other 15 features/ })).toBeVisible();
+
+    await list.getByRole('checkbox', { name: /^Air conditioning/ }).click();
+    await list.getByRole('button', { name: /^Other/ }).click();
+    await list.getByRole('checkbox', { name: /^TV screen/ }).last().click();
+    await expect(dialog).toContainText('2 chosen');
+    await expect(list.getByRole('button', { name: /^Other 2 of 15 chosen/ })).toBeVisible();
+
+    await dialog.getByRole('searchbox', { name: 'Find a feature' }).fill('screen');
+    await expect(list).not.toContainText('Most used');
+    await expect(list.getByRole('checkbox')).toHaveText([/^Dual screens/, /^Wireless screen sharing/, /^TV screen/]);
+    await dialog.getByRole('searchbox', { name: 'Find a feature' }).fill('telephony');
+    await expect(list.getByRole('checkbox')).toHaveCount(4);
+    await dialog.getByRole('searchbox', { name: 'Find a feature' }).fill('zzz');
+    await expect(list).toContainText('Nothing matches “zzz”.');
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await expect(page.getByRole('list', { name: 'Chosen features' }).getByRole('listitem')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Remove TV screen' }).click();
+    await expect(page.getByRole('list', { name: 'Chosen features' }).getByRole('listitem')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Add or remove' }).click();
+    await expect(picker(page).getByRole('searchbox', { name: 'Find a feature' })).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(picker(page)).toHaveCount(0);
+
+    await page.getByRole('button', { name: /^Building:/ }).click();
+    const buildings = page.getByRole('dialog', { name: 'Choose a building' });
+    await buildings.getByRole('searchbox', { name: 'Find a building' }).fill('trans');
+    await buildings.getByRole('radio', { name: /Trans Amadi/ }).click();
+    await page.getByRole('button', { name: 'Add resource' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Bonny' })).toBeVisible();
+    expect((callsTo(mock.calls, 'POST', '/v1/admin/resources').at(-1)?.body as { features: string[] }).features).toHaveLength(1);
+  });
+
+  test('the picker keeps at most 8 chips, then "+N more", and Clear empties the choice', async ({ page }) => {
+    await open(page, '/resources/create', { resources: 'bank' });
+    await page.getByRole('button', { name: 'Add features' }).click();
+    const list = picker(page).getByRole('group', { name: 'Choose features' });
+    await list.getByRole('button', { name: /^Other/ }).click();
+    for (const one of (await list.getByRole('checkbox').all()).slice(5, 15)) await one.click();
+    await expect(picker(page)).toContainText('10 chosen');
+    await picker(page).getByRole('button', { name: 'Done' }).click();
+    const chips = page.getByRole('list', { name: 'Chosen features' }).getByRole('listitem');
+    await expect(chips).toHaveCount(9);
+    await expect(chips.last()).toHaveText('+2 more');
+    await page.getByRole('button', { name: 'Add or remove' }).click();
+    await picker(page).getByRole('button', { name: 'Clear' }).click();
+    await expect(picker(page)).toContainText('None chosen');
+  });
+
+  test('a resource’s features are edited with the picker on its page, and saved', async ({ page }) => {
+    const mock = await open(page, '/resources', { resources: 'bank' });
+    await page.getByRole('searchbox', { name: 'Search resources' }).fill('idanre');
+    await page.getByRole('link', { name: /^Idanre/ }).first().click();
+    const card = page.getByRole('region', { name: 'Features' });
+    await card.getByRole('button', { name: 'Edit' }).click();
+    await expect(card.getByRole('link', { name: 'Manage the list of features' })).toBeVisible();
+    await card.getByRole('button', { name: /^(Add or remove|Add features)$/ }).click();
+    await picker(page).getByRole('button', { name: /^Telephony/ }).click();
+    await picker(page).getByRole('checkbox', { name: /^Speakerphone/ }).click();
+    await picker(page).getByRole('button', { name: 'Done' }).click();
+    await expect(card.getByRole('button', { name: 'Remove Speakerphone' })).toBeVisible();
+    await card.getByRole('button', { name: 'Save' }).click();
+    await expect(card.getByRole('button', { name: 'Edit' })).toBeVisible();
+    await expect(card).toContainText('Speakerphone');
+    expect((callsTo(mock.calls, 'PATCH', /\/v1\/admin\/resources\//).at(-1)?.body as { features: string[] }).features.length).toBeGreaterThan(0);
+  });
+
+  test('above 8 rooms, the rooms that never release are chosen by building in the picker', async ({ page }) => {
+    const mock = await open(page, '/resources?tab=settings', { resources: 'bank' });
+    await page.getByRole('button', { name: 'Choose rooms' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Choose rooms that never release' });
+    await expect(dialog).toContainText('None chosen');
+    const list = dialog.getByRole('group', { name: 'Choose rooms that never release' });
+    await expect(list).not.toContainText('Most used');
+    await expect(list.getByRole('button', { name: /^Marina HQ, Lagos \d+ rooms/ })).toBeVisible();
+    // A building named after its city isn't named twice.
+    await expect(list.getByRole('button', { name: /^Ikoyi \d+ rooms/ })).toBeVisible();
+    await dialog.getByRole('searchbox', { name: 'Find a room or building' }).fill('marina');
+    const booth = list.getByRole('checkbox', { name: /^Focus booth 1/ });
+    await expect(booth).toContainText(/Floor \d · 1 seat$/);
+    await list.getByRole('checkbox', { name: /^Niger/ }).click();
+    await expect(dialog).toContainText('1 chosen');
+    await expect(list.getByRole('button', { name: /^Marina HQ, Lagos 1 of \d+ chosen/ })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByRole('button', { name: 'Let Niger release again' })).toBeVisible();
+    await page.getByRole('button', { name: 'Save room settings' }).click();
+    await expect.poll(() => callsTo(mock.calls, 'PATCH', '/v1/admin/room-settings').length).toBe(1);
+    expect((callsTo(mock.calls, 'PATCH', '/v1/admin/room-settings')[0]!.body as { release: { neverRelease: string[] } }).release.neverRelease).toHaveLength(1);
+    expect(callsTo(mock.calls, 'GET', /\/v1\/admin\/resources\?.*category=meeting_space/).length).toBeLessThanOrEqual(3);
+  });
+
+  test('above 8 features, the Features tab has search, sort, type filters with counts, Not used and pages of 10', async ({ page, isMobile }) => {
+    await open(page, '/resources?tab=features', { resources: 'bank' });
+    const rows = page.getByRole('list', { name: 'Features' }).getByRole('listitem');
+    const filter = page.getByRole('radiogroup', { name: 'Show' });
+    await expect(filter.getByRole('radio')).toHaveCount(5);
+    for (const [name, count] of [['All', 26], ['Video conferencing', 7], ['Telephony', 4], ['Other', 15], ['Not used', 16]] as const) await expect(filter.getByRole('radio', { name: `${name} ${count}` })).toBeVisible();
+    await expect(rows).toHaveCount(10);
+    await expect(rows.first()).toContainText('Air conditioning');
+    const pager = page.getByRole('navigation', { name: 'Pages of features' });
+    await expect(pager).toContainText('1–10 of 26');
+    await expect(pager.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    await pager.getByRole('button', { name: 'Next' }).click();
+    await expect(pager).toContainText('11–20 of 26');
+    await filter.getByRole('radio', { name: /^Not used/ }).check();
+    await expect(pager).toContainText('1–10 of 16');
+    await expect(rows.first()).toContainText('Not used yet');
+
+    await filter.getByRole('radio', { name: /^All/ }).check();
+    await page.getByRole('radiogroup', { name: 'Sort' }).getByRole('radio', { name: 'Most used' }).check();
+    await expect(rows.first()).toContainText('Air conditioning');
+    await page.getByRole('radiogroup', { name: 'Sort' }).getByRole('radio', { name: 'Least used' }).check();
+    // Ties A to Z: the unused features first, alphabetically.
+    await expect(rows.first()).toContainText('Ceiling camera');
+
+    await page.getByRole('searchbox', { name: 'Find a feature' }).fill('screen');
+    await expect(rows).toHaveCount(3);
+    await expect(pager).toHaveCount(0);
+    await expect(filter.getByRole('radio', { name: 'All 26' })).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Find a feature' }).fill('zzz');
+    await expect(page.getByText('No features match “zzz”.')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear search and filters' }).click();
+    await expect(rows).toHaveCount(10);
+    await expect(page.getByRole('radiogroup', { name: 'Sort' }).getByRole('radio', { name: 'Least used' })).toBeChecked();
+    await filter.getByRole('radio', { name: /^Telephony/ }).check();
+    await page.getByRole('searchbox', { name: 'Find a feature' }).fill('camera');
+    await expect(page.getByText('No features match “camera”.')).toBeVisible();
+    if (isMobile) {
+      await page.getByRole('button', { name: 'Clear search and filters' }).click();
+      await expect(rows.first()).toContainText(/(Other|Video conferencing|Telephony) · /);
+    }
+  });
+});
