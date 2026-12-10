@@ -13,10 +13,11 @@ const items = [
   { id: 'spk', label: 'Speakerphone', detail: 'Not used yet', group: 'phone' },
 ];
 
-function Picker(props: Partial<MultiPickerProps>) {
-  const [selected, setSelected] = useState<string[]>(props.selected ? [...props.selected] : []);
+function Picker({ selected: initial, ...props }: Partial<MultiPickerProps>) {
+  const [selected, setSelected] = useState<string[]>(initial ? [...initial] : []);
   return (
     <MultiPicker
+      {...props}
       items={items}
       groups={[{ id: 'video', label: 'Video conferencing' }, { id: 'phone', label: 'Telephony' }, { id: 'other', label: 'Other' }]}
       selected={selected}
@@ -38,8 +39,7 @@ function Picker(props: Partial<MultiPickerProps>) {
       clearLabel="Clear"
       doneLabel="Done"
       closeLabel="Close"
-      {...props}
-      {...(props.selected ? { selected, onChange: setSelected } : {})}
+      chipLimit={props.chipLimit}
     />
   );
 }
@@ -91,7 +91,7 @@ describe('MultiPicker', () => {
 });
 
 describe('ConsolePager', () => {
-  const props = { pageSize: 10, label: 'Pages of features', rangeLabel: (from: number, to: number, total: number) => `${from}–${to} of ${total}`, previousLabel: 'Previous', nextLabel: 'Next' };
+  const props = { pageSize: 10, label: 'Pagination', rangeLabel: (from: number, to: number, total: number) => `${from}–${to} of ${total}`, previousLabel: 'Previous', nextLabel: 'Next' };
 
   it('shows nothing when everything fits on one page', () => {
     const { container } = render(<ConsolePager page={1} total={10} onPage={() => undefined} {...props} />);
@@ -101,7 +101,7 @@ describe('ConsolePager', () => {
   it('says where the list is and moves a page at a time, with Previous off on the first page and Next off on the last', async () => {
     const onPage = vi.fn();
     const { rerender } = render(<ConsolePager page={1} total={26} onPage={onPage} {...props} />);
-    const pager = screen.getByRole('navigation', { name: 'Pages of features' });
+    const pager = screen.getByRole('navigation', { name: 'Pagination' });
     expect(within(pager).getByText('1–10 of 26')).toBeTruthy();
     expect(within(pager).getByRole('button', { name: 'Previous' }).hasAttribute('disabled')).toBe(true);
     await userEvent.click(within(pager).getByRole('button', { name: 'Next' }));

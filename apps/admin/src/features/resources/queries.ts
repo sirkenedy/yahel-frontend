@@ -101,6 +101,8 @@ export const resourceQuery = ({ admin }: Admin, tenantId: string, resourceId: st
   queryOptions({ queryKey: [...resourcesKey(tenantId), 'resource', resourceId], queryFn: () => admin.tenants.resources.get(resourceId) });
 
 /** Meeting spaces matching a search, for the rooms that never release. */
+const ROOM_PAGES_MAX = 50;
+
 /** Every meeting space A to Z, for the rooms that never release: pages of 100, one after another, so 230 rooms are three requests. */
 export const allRoomsQuery = ({ admin }: Admin, tenantId: string) =>
   queryOptions({
@@ -110,7 +112,8 @@ export const allRoomsQuery = ({ admin }: Admin, tenantId: string) =>
       for (let page = 1; ; page += 1) {
         const answer = await admin.tenants.resources.list({ category: 'meeting_space', sort: 'name', order: 'ASC', page, limit: CHOICES_LIMIT });
         items.push(...answer.items);
-        if (!answer.meta.nextPage) return items;
+        // Never more than 50 pages (5,000 rooms), whatever the answers say.
+        if (!answer.meta.nextPage || page >= ROOM_PAGES_MAX) return items;
       }
     },
   });

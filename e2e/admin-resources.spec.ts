@@ -894,7 +894,7 @@ test.describe('Admin console: Buildings and resources, long lists', () => {
     await open(page, '/resources?tab=features');
     await expect(page.getByRole('list', { name: 'Features' }).getByRole('listitem')).toHaveCount(5);
     await expect(page.getByRole('searchbox', { name: 'Find a feature' })).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: 'Pages of features' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Pagination' })).toHaveCount(0);
     if (isMobile) await expect(page.getByRole('list', { name: 'Features' })).toContainText('Other · 2 resources');
   });
 
@@ -999,11 +999,41 @@ test.describe('Admin console: Buildings and resources, long lists', () => {
     await expect(dialog).toContainText('1 chosen');
     await expect(list.getByRole('button', { name: /^Marina HQ, Lagos 1 of \d+ chosen/ })).toBeVisible();
     await dialog.getByRole('button', { name: 'Done' }).click();
-    await expect(page.getByRole('button', { name: 'Let Niger release again' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Let Niger · Marina HQ release again' })).toBeVisible();
     await page.getByRole('button', { name: 'Save room settings' }).click();
     await expect.poll(() => callsTo(mock.calls, 'PATCH', '/v1/admin/room-settings').length).toBe(1);
     expect((callsTo(mock.calls, 'PATCH', '/v1/admin/room-settings')[0]!.body as { release: { neverRelease: string[] } }).release.neverRelease).toHaveLength(1);
     expect(callsTo(mock.calls, 'GET', /\/v1\/admin\/resources\?.*category=meeting_space/).length).toBeLessThanOrEqual(3);
+  });
+
+  test('Room settings says when the rooms can’t be loaded, and Try again loads them', async ({ page }) => {
+    let failing = true;
+    await open(page, '/resources?tab=settings', { resources: 'bank' });
+    // Registered after the mock, so it answers first; the reload asks for the rooms again.
+    await page.route(/\/api\/v1\/admin\/resources\?.*category=meeting_space/, (route) =>
+      failing ? route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'x' } }) }) : route.fallback(),
+    );
+    await page.reload();
+    const card = page.getByRole('region', { name: 'Room release' });
+    await expect(card.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Choose rooms' })).toHaveCount(0);
+    failing = false;
+    await card.getByRole('button', { name: 'Try again' }).click();
+    await expect(card.getByRole('button', { name: 'Choose rooms' })).toBeVisible();
+  });
+
+  test('deleting the only feature on the last page shows the page before it', async ({ page }) => {
+    await open(page, '/resources?tab=features', { resources: 'bank' });
+    // "s" finds 11 features by name or type: ten on page 1, Wireless screen sharing alone on page 2.
+    await page.getByRole('searchbox', { name: 'Find a feature' }).fill('s');
+    const pager = page.getByRole('navigation', { name: 'Pagination' });
+    await pager.getByRole('button', { name: 'Next page' }).click();
+    await expect(pager).toContainText('11–11 of 11');
+    await page.getByRole('button', { name: 'Wireless screen sharing actions' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    await page.getByRole('alertdialog', { name: 'Delete Wireless screen sharing?' }).getByRole('button', { name: 'Delete feature' }).click();
+    await expect(page.getByRole('list', { name: 'Features' }).getByRole('listitem')).toHaveCount(10);
+    await expect(pager).toHaveCount(0);
   });
 
   test('above 8 features, the Features tab has search, sort, type filters with counts, Not used and pages of 10', async ({ page, isMobile }) => {
@@ -1014,10 +1044,10 @@ test.describe('Admin console: Buildings and resources, long lists', () => {
     for (const [name, count] of [['All', 26], ['Video conferencing', 7], ['Telephony', 4], ['Other', 15], ['Not used', 16]] as const) await expect(filter.getByRole('radio', { name: `${name} ${count}` })).toBeVisible();
     await expect(rows).toHaveCount(10);
     await expect(rows.first()).toContainText('Air conditioning');
-    const pager = page.getByRole('navigation', { name: 'Pages of features' });
+    const pager = page.getByRole('navigation', { name: 'Pagination' });
     await expect(pager).toContainText('1–10 of 26');
-    await expect(pager.getByRole('button', { name: 'Previous' })).toBeDisabled();
-    await pager.getByRole('button', { name: 'Next' }).click();
+    await expect(pager.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    await pager.getByRole('button', { name: 'Next page' }).click();
     await expect(pager).toContainText('11–20 of 26');
     await filter.getByRole('radio', { name: /^Not used/ }).check();
     await expect(pager).toContainText('1–10 of 16');

@@ -12,6 +12,8 @@ export interface MultiPickerItem {
   detail?: string;
   /** The group it is listed under. */
   group: string;
+  /** What its chip says when the name alone could be another item's: "Niger · Marina HQ". */
+  chipLabel?: string;
 }
 
 export interface MultiPickerGroup {
@@ -59,7 +61,7 @@ export interface MultiPickerProps {
   layout?: 'stacked' | 'inline';
 }
 
-const NARROW = '(max-width: 640px)';
+const NARROW = '(max-width: 639.98px)';
 const media = () => (typeof window.matchMedia === 'function' ? window.matchMedia(NARROW) : null);
 const subscribe = (change: () => void) => {
   const query = media();
@@ -94,8 +96,8 @@ export function MultiPicker(props: MultiPickerProps) {
         <ul className="ws-console-mpk__chips" aria-label={chipsLabel}>
           {chosen.slice(0, chipLimit).map((item) => (
             <li key={item.id} className="ws-console-mpk__chip">
-              <span>{item.label}</span>
-              <button type="button" aria-label={removeLabel(item.label)} title={removeLabel(item.label)} onClick={() => toggle(item.id)} disabled={isDisabled}>
+              <span>{item.chipLabel ?? item.label}</span>
+              <button type="button" aria-label={removeLabel(item.chipLabel ?? item.label)} title={removeLabel(item.chipLabel ?? item.label)} onClick={() => toggle(item.id)} disabled={isDisabled}>
                 <FlowIcon name="close" />
               </button>
             </li>
@@ -206,7 +208,7 @@ function PickerPanel({ items, groups, selected, onChange, searchLabel, searchPla
         {q && !shown.length ? <p className="ws-console-mpk__nothing">{noMatch(query.trim())}</p> : null}
       </div>
       <div className="ws-console-mpk__foot">
-        <FlowButton variant="quiet" size="small" onPress={() => onChange([])}>
+        <FlowButton variant="quiet" size="small" isDisabled={!selected.length} onPress={() => onChange([])}>
           {clearLabel}
         </FlowButton>
         <FlowButton variant="primary" size="small" onPress={onDone}>

@@ -79,7 +79,9 @@ function FeatureList({ features, onEdit, onDelete }: { features: ResourceFeature
   const [page, setPage] = useState(1);
   const long = features.length > FEATURE_CHIPS_UP_TO;
   const all = long ? featuresShown(features, search, filter, sort) : features;
-  const shown = long ? all.slice((page - 1) * PAGE, page * PAGE) : all;
+  // A deletion can empty the last page: show the last one there is.
+  const current = Math.min(page, Math.max(1, Math.ceil(all.length / PAGE)));
+  const shown = long ? all.slice((current - 1) * PAGE, current * PAGE) : all;
   const counts = filterCounts(features);
   const fresh = <T,>(set: (value: T) => void) => (value: T) => {
     set(value);
@@ -168,7 +170,7 @@ function FeatureList({ features, onEdit, onDelete }: { features: ResourceFeature
               </li>
             ))}
           </ul>
-          {long ? <ConsolePager page={page} pageSize={PAGE} total={all.length} onPage={setPage} label={t.pages} rangeLabel={t.range} previousLabel={t.previous} nextLabel={t.next} /> : null}
+          {long ? <ConsolePager page={current} pageSize={PAGE} total={all.length} onPage={setPage} label={t.pages} rangeLabel={t.range} previousLabel={t.previous} nextLabel={t.next} previousName={t.previousPage} nextName={t.nextPage} /> : null}
         </div>
       )}
     </>

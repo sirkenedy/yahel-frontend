@@ -828,5 +828,5 @@
 /* A list's pages: where it is, then Previous and Next. */
 .ws-console-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ws-space-12); padding: var(--ws-space-12) var(--ws-space-16); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-cell-size); font-variant-numeric: tabular-nums; }
 .ws-console-pager__buttons { display: flex; gap: var(--ws-space-8); }
-@media (max-width: 640px) { .ws-console-pager { padding: var(--ws-space-12); } }
+@media (max-width: 639.98px) { .ws-console-pager { padding: var(--ws-space-12); } }
 .ws-console-sheet__head .ws-console-mpk__count { margin-inline-start: auto; }

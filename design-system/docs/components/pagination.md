@@ -65,4 +65,6 @@ Buttons follow `button.md`: `target.touch` on touch, `target.pointer` on pointer
 - End. Good: "No more messages". Bad: "You've reached the end of the internet!".
 - Error. Good: "Unable to load more. Try again." Bad: "Fetch failed".
 
+Admin console exception: the Buildings and resources boards write the range as "1–10 of 26" with buttons reading "Previous" and "Next" (still named "Previous page" and "Next page"); `ConsolePager` follows them there (decisions.md, 2026-12-10).
+
 Apple reference: Page controls, read 2026-11-11 (covers the page indicator only; no Apple equivalent for load more or numbered pages)

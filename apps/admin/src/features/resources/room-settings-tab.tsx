@@ -56,7 +56,7 @@ function NeverReleasePicker({ rooms, never, onChange }: { rooms: Resource[]; nev
   const selected = never.map((one) => one._id);
   return (
     <MultiPicker
-      items={rooms.map((room) => ({ id: room._id, label: room.name, detail: m.roomDetail(room.location.floor?.name ?? null, room.capacity), group: room.location.building?._id ?? '' }))}
+      items={rooms.map((room) => ({ id: room._id, label: room.name, chipLabel: room.location.building?.name ? m.neverIn(room.name, room.location.building.name) : room.name, detail: m.roomDetail(room.location.floor?.name ?? null, room.capacity), group: room.location.building?._id ?? '' }))}
       groups={[...groups.values()].sort((a, b) => a.label.localeCompare(b.label))}
       selected={selected}
       onChange={(ids) => onChange(ids.map((id) => never.find((one) => one._id === id) ?? neverReleaseOf(rooms.find((room) => room._id === id)!)))}

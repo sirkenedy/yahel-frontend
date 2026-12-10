@@ -102,7 +102,7 @@ const resourcesScreens: Screen[] = [
     await picker.getByRole('checkbox', { name: /^Niger/ }).click();
   }),
   consolePage('features, thirty', '/resources?tab=features', 'Buildings and resources', { resources: 'bank' }, async (page) => {
-    await page.getByRole('navigation', { name: 'Pages of features' }).waitFor();
+    await page.getByRole('navigation', { name: 'Pagination' }).waitFor();
   }),
   consolePage('features, nothing matches', '/resources?tab=features', 'Buildings and resources', { resources: 'bank' }, async (page) => {
     await page.getByRole('searchbox', { name: 'Find a feature' }).fill('zzz');
