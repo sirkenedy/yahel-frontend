@@ -35,7 +35,7 @@ export function FeaturesTab({ session, tenantId, onAdd, onEdit }: FeaturesTabPro
         ) : (
           <div role="status" aria-label={resourcesMessages.loading} className="ws-skeleton console__placeholder" />
         )
-      ) : !features.data.length ? (
+      ) : !features.data.items.length ? (
         <ConsolePlaceholder icon="tag" align="center" title={m.noneYetTitle}>
           {m.noneYet}
         </ConsolePlaceholder>
@@ -48,7 +48,7 @@ export function FeaturesTab({ session, tenantId, onAdd, onEdit }: FeaturesTabPro
             <span />
           </div>
           <ul className="res-table__rows" aria-label={m.table}>
-            {features.data.map((feature) => (
+            {features.data.items.map((feature) => (
               <li key={feature._id} className="res-frow">
                 <span className="res-frow__name">
                   <KindTile kind="feature" />

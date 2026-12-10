@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { BookingHorizon, BookingMaxDuration, NewResourceAccess, RoomSettings, UpdateRoomSettingsBody } from '@yahel/api-client';
+import type { BookingHorizon, BookingMaxDuration, NewResourceAccess, Resource, RoomSettings, UpdateRoomSettingsBody } from '@yahel/api-client';
 import { Choice, ChoiceGroup, ConsoleCard, FlowButton, FlowCheckbox, FlowChip, FlowChips, FlowIcon, FlowNotice, FlowSwitch, SearchField, ToggleChip } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
@@ -15,14 +15,33 @@ const durations: readonly BookingMaxDuration[] = ['30m', '1h', '4h', 'all_day'];
 const horizons: readonly BookingHorizon[] = ['1m', '3m', '6m', '1y'];
 const accesses: readonly NewResourceAccess[] = ['everyone', 'no_one'];
 
-/** Only the parts of the settings that changed, each sent whole. */
+type Release = RoomSettings['release'];
+
+/** Room release as it is sent: every field, the rooms that never release as ids. */
+const releaseBody = (release: Release): NonNullable<UpdateRoomSettingsBody['release']> => ({
+  enabled: release.enabled,
+  noCheckInAfterMinutes: release.noCheckInAfterMinutes,
+  noCheckIn: release.noCheckIn,
+  releaseDeclinedRecurring: release.releaseDeclinedRecurring,
+  emailOrganiser: release.emailOrganiser,
+  neverRelease: release.neverRelease.map((room) => room._id),
+});
+
+/** Only the parts of the settings that changed, each sent whole, as the server replaces each part it is sent. */
 export function settingsChanges(before: RoomSettings, after: RoomSettings): UpdateRoomSettingsBody {
   const body: UpdateRoomSettingsBody = {};
-  if (JSON.stringify(before.release) !== JSON.stringify(after.release)) body.release = after.release;
-  if (JSON.stringify(before.limits) !== JSON.stringify(after.limits)) body.limits = after.limits;
+  if (JSON.stringify(releaseBody(before.release)) !== JSON.stringify(releaseBody(after.release))) body.release = releaseBody(after.release);
+  if (before.limits.maxDuration !== after.limits.maxDuration || before.limits.horizon !== after.limits.horizon) body.limits = { maxDuration: after.limits.maxDuration, horizon: after.limits.horizon };
   if (before.newResourceAccess !== after.newResourceAccess) body.newResourceAccess = after.newResourceAccess;
   return body;
 }
+
+/** A room as the never-release list keeps it: its name and building, as the server answers. */
+const neverReleaseOf = (room: Resource): Release['neverRelease'][number] => ({
+  _id: room._id,
+  name: room.name,
+  building: room.location.building?.name ? { _id: room.location.building._id, name: room.location.building.name } : null,
+});
 
 /** Room settings: room release, booking limits and who can book new resources, for every room that doesn't set its own. */
 export function RoomSettingsTab({ session, tenantId, organisation }: { session: AdminSession; tenantId: string; organisation: string }) {
@@ -46,7 +65,6 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
   const [q, setQ] = useState('');
   const search = useDebouncedValue(q.trim(), 300);
   const rooms = useQuery({ ...roomChoicesQuery(session, tenantId, search), placeholderData: keepPreviousData });
-  const known = useQuery(roomChoicesQuery(session, tenantId, ''));
   const save = useMutation({
     mutationFn: (body: UpdateRoomSettingsBody) => session.admin.tenants.roomSettings.update(body),
     onSuccess: (next) => {
@@ -55,8 +73,8 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
     },
   });
   const release = draft.release;
-  const setRelease = (patch: Partial<RoomSettings['release']>) => setDraft((now) => ({ ...now, release: { ...now.release, ...patch } }));
-  const nameOf = (id: string) => [...(known.data?.items ?? []), ...(rooms.data?.items ?? [])].find((one) => one._id === id);
+  const setRelease = (patch: Partial<Release>) => setDraft((now) => ({ ...now, release: { ...now.release, ...patch } }));
+  const never = release.neverRelease;
   const changes = settingsChanges(saved, draft);
   return (
     <div className="res-tab">
@@ -73,7 +91,7 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
         {release.enabled ? (
           <div className="res-form">
             <span className="res-field-label">{m.when}</span>
-            <FlowCheckbox isSelected isDisabled onChange={() => undefined}>
+            <FlowCheckbox isSelected={release.noCheckIn} onChange={(noCheckIn) => setRelease({ noCheckIn })}>
               <span className="res-check-text">
                 <span>{m.noCheckIn}</span>
                 <span className="res-quiet">{m.noCheckInDetail}</span>
@@ -81,7 +99,7 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
             </FlowCheckbox>
             <div className="res-wait">
               <span className="res-quiet">{m.wait}</span>
-              <FlowChips label={m.waitLabel} isLabelHidden value={String(release.noCheckInAfterMinutes)} onChange={(value) => setRelease({ noCheckInAfterMinutes: Number(value) as RoomSettings['release']['noCheckInAfterMinutes'] })} layout="compact">
+              <FlowChips label={m.waitLabel} isLabelHidden value={String(release.noCheckInAfterMinutes)} onChange={(value) => setRelease({ noCheckInAfterMinutes: Number(value) as Release['noCheckInAfterMinutes'] })} layout="compact">
                 {minutes.map((one) => (
                   <FlowChip key={one} value={String(one)}>
                     {m.minutes(one)}
@@ -104,18 +122,15 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
             </FlowCheckbox>
             <span className="res-field-label">{m.never}</span>
             <div className="res-tags">
-              {release.neverRelease.length ? null : <span className="res-quiet">{m.neverNone}</span>}
-              {release.neverRelease.map((id) => {
-                const name = nameOf(id)?.name ?? id;
-                return (
-                  <span key={id} className="res-chip">
-                    <span>{name}</span>
-                    <button type="button" aria-label={m.neverRemove(name)} onClick={() => setRelease({ neverRelease: release.neverRelease.filter((one) => one !== id) })}>
-                      <FlowIcon name="close" />
-                    </button>
-                  </span>
-                );
-              })}
+              {never.length ? null : <span className="res-quiet">{m.neverNone}</span>}
+              {never.map((room) => (
+                <span key={room._id} className="res-chip">
+                  <span>{room.building ? m.neverIn(room.name, room.building.name) : room.name}</span>
+                  <button type="button" aria-label={m.neverRemove(room.name)} onClick={() => setRelease({ neverRelease: never.filter((one) => one._id !== room._id) })}>
+                    <FlowIcon name="close" />
+                  </button>
+                </span>
+              ))}
               <FlowButton variant="quiet" size="small" icon={choosing ? 'chevron-down' : 'plus'} onPress={() => setChoosing(!choosing)} aria-expanded={choosing}>
                 {m.chooseRooms}
               </FlowButton>
@@ -127,9 +142,9 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
                   {(rooms.data?.items ?? []).map((room) => (
                     <ToggleChip
                       key={room._id}
-                      detail={[room.location.building.name, room.location.floor.name].join(' · ')}
-                      isSelected={release.neverRelease.includes(room._id)}
-                      onChange={(on) => setRelease({ neverRelease: on ? [...release.neverRelease, room._id] : release.neverRelease.filter((one) => one !== room._id) })}
+                      detail={[room.location.building?.name, room.location.floor?.name].filter(Boolean).join(' · ')}
+                      isSelected={never.some((one) => one._id === room._id)}
+                      onChange={(on) => setRelease({ neverRelease: on ? [...never, neverReleaseOf(room)] : never.filter((one) => one._id !== room._id) })}
                     >
                       {room.name}
                     </ToggleChip>

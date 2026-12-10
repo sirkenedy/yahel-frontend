@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions, useQueryClient } from '@tanstack/react-query';
-import type { Building, BuildingListQuery, Page, ResourceGroup, ResourceListQuery } from '@yahel/api-client';
+import type { Building, BuildingListQuery, Page, ResourceFeature, ResourceGroup, ResourceListQuery } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 
 type Admin = Pick<AdminSession, 'admin'>;
@@ -14,7 +14,7 @@ export const PER_BUILDING = 3;
 export const PER_BUILDING_SEARCHING = 5;
 /** The most buildings one page of the Buildings tab asks for. */
 export const BUILDINGS_PAGE = 100;
-/** How many groups, units or rooms a picker on a resource's page or in Room settings lists. */
+/** How many groups or rooms a picker on a resource's page or in Room settings lists. */
 export const CHOICES_LIMIT = 100;
 
 // The backend takes the workspace from the access token; the keys still name it, so one workspace's data never answers for another's after a switch.
@@ -23,8 +23,22 @@ export const resourcesKey = (tenantId: string) => ['resources', tenantId] as con
 export const locationsQuery = ({ admin }: Admin, tenantId: string) =>
   queryOptions({ queryKey: [...resourcesKey(tenantId), 'locations'], queryFn: () => admin.tenants.buildings.locations() });
 
+/** The most features one page asks for. */
+export const FEATURES_PAGE = 100;
+
+/** Every feature, A to Z, page after page, with the server's total for the tab's count. */
 export const featuresQuery = ({ admin }: Admin, tenantId: string) =>
-  queryOptions({ queryKey: [...resourcesKey(tenantId), 'features'], queryFn: () => admin.tenants.resourceFeatures.list() });
+  queryOptions({
+    queryKey: [...resourcesKey(tenantId), 'features'],
+    queryFn: async () => {
+      const items: ResourceFeature[] = [];
+      for (let page = 1; ; page += 1) {
+        const answer = await admin.tenants.resourceFeatures.list({ sort: 'name', order: 'ASC', page, limit: FEATURES_PAGE });
+        items.push(...answer.items);
+        if (!answer.meta.nextPage) return { items, total: answer.meta.total };
+      }
+    },
+  });
 
 export const roomSettingsQuery = ({ admin }: Admin, tenantId: string) =>
   queryOptions({ queryKey: [...resourcesKey(tenantId), 'room-settings'], queryFn: () => admin.tenants.roomSettings.get() });
@@ -93,14 +107,20 @@ export const roomChoicesQuery = ({ admin }: Admin, tenantId: string, search: str
     queryFn: () => admin.tenants.resources.list({ category: 'meeting_space', search: search || undefined, sort: 'name', order: 'ASC', limit: CHOICES_LIMIT }),
   });
 
-/** The workspace's domains: the primary one goes into the booking address preview. */
+/** The workspace's domains: an outside booker can't be at one of them. */
 export const domainsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: [...resourcesKey(tenantId), 'domains'], queryFn: () => admin.tenants.domains.list() });
 
-/** The groups and units who can be given a resource. */
+/** The groups who can be given a resource. */
 export const bookerGroupsQuery = ({ admin }: Admin, tenantId: string) =>
   queryOptions({ queryKey: [...resourcesKey(tenantId), 'booker-groups'], queryFn: () => admin.tenants.groups.list({ limit: CHOICES_LIMIT }) });
 
-export const bookerUnitsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: [...resourcesKey(tenantId), 'booker-units'], queryFn: () => admin.tenants.units.list() });
+/** The organisation's slug, the last part of every booking address. Kept with the reference lists, so a resource change doesn't fetch it again. */
+export const workspaceSlugQuery = ({ admin }: Admin, tenantId: string) =>
+  queryOptions({ queryKey: [...resourcesKey(tenantId), 'reference', 'workspace'], queryFn: async () => (await admin.tenants.get()).slug, staleTime: Infinity });
+
+/** Yahel's mail domains: booking addresses are at its resource domain. The same for every organisation. */
+export const platformConfigQuery = ({ admin }: Admin, tenantId: string) =>
+  queryOptions({ queryKey: [...resourcesKey(tenantId), 'reference', 'platform'], queryFn: () => admin.reference.platformConfig(), staleTime: Infinity });
 
 /** Every country, for a building's location. Reference data, the same for every organisation, so it is kept while the page is open. */
 export const countriesQuery = ({ api }: Api, tenantId: string) => queryOptions({ queryKey: [...resourcesKey(tenantId), 'reference', 'countries'], queryFn: () => api.reference.countries(), staleTime: Infinity });
