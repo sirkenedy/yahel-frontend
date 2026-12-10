@@ -490,7 +490,19 @@ const listCell = (cell: string) => cell.split(',').map((one) => one.trim()).filt
 type Values = Record<string, string | string[] | undefined>;
 type Read = { ok: true; rows: { line: number; values: Values }[] } | { ok: false; status: number; meta: Record<string, unknown> };
 
-/** The uploaded file's text from a multipart body: the part named `file`. */
+/** The files the tests chose, by name, for a request whose body the browser didn't hand over. */
+const chosenFiles = new Map<string, string>();
+
+/**
+ * A CSV file for `setInputFiles`, remembered by name. WebKit doesn't give Playwright the bytes of a file inside a
+ * multipart body (the part arrives with its name and no content), so the mock falls back to what the test chose.
+ */
+export function csvUpload(name: string, text: string) {
+  chosenFiles.set(name, text);
+  return { name, mimeType: 'text/csv', buffer: Buffer.from(text) };
+}
+
+/** The uploaded file's text from a multipart body: the part named `file`, or the chosen file of that name when the part came without its bytes. */
 function uploadedText(body: Buffer | null, contentType: string): string | null {
   const boundary = /boundary=(?:"([^"]+)"|([^;]+))/.exec(contentType);
   if (!body || !boundary) return null;
@@ -499,7 +511,9 @@ function uploadedText(body: Buffer | null, contentType: string): string | null {
   const part = text.split(marker).find((one) => /name="file"/.test(one));
   if (!part) return null;
   const at = part.indexOf('\r\n\r\n');
-  return part.slice(at + 4).replace(/\r\n$/, '');
+  const content = part.slice(at + 4).replace(/\r\n$/, '');
+  const filename = /filename="([^"]*)"/.exec(part)?.[1];
+  return content.length || !filename || !chosenFiles.has(filename) ? content : chosenFiles.get(filename)!;
 }
 
 /** Reads an upload as the backend does, or refuses the whole file: too big, a required column missing, too many rows. */

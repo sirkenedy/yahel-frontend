@@ -2,7 +2,7 @@ import type { Download, Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { adminConsoleUrl, mockAdminConsole, openAdminConsole } from './support/admin-console';
 import type { AdminConsoleOptions } from './support/admin-console';
-import { bankIds, boardIds } from './support/admin-resources';
+import { bankIds, boardIds, csvUpload } from './support/admin-resources';
 import { groups } from './support/admin-console-fixtures';
 
 type Section = 'Rooms and equipment' | 'Buildings' | 'Features' | 'Insights' | 'Room settings';
@@ -41,7 +41,7 @@ async function choose(page: Page, field: RegExp, search: string | null, option: 
 
 const chip = (page: Page, name: string | RegExp) => page.getByRole('radio', { name });
 const inUrl = async (page: Page, id: string) => expect.poll(() => decodeURIComponent(page.url())).toContain(id);
-const csvFile = (name: string, text: string) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
+const csvFile = csvUpload;
 const downloaded = async (download: Promise<Download>) => {
   const file = await download;
   return { name: file.suggestedFilename(), text: Buffer.concat(await (await file.createReadStream()).toArray()).toString() };
