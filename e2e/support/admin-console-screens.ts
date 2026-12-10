@@ -4,7 +4,7 @@ import { settled } from './accounts-screens';
 import { openAdminConsole } from './admin-console';
 import type { AdminConsoleOptions } from './admin-console';
 import { audiences, groups, northwind, people, units } from './admin-console-fixtures';
-import { boardIds } from './admin-resources';
+import { bankIds, boardIds } from './admin-resources';
 
 /** Opens a console page as Amara and hands it over once its heading is `heading`, its data has loaded and its entrance has finished. */
 const consolePage = (name: string, path: string, heading: string | RegExp, options: AdminConsoleOptions = {}, then?: (page: Page) => Promise<void>): Screen => ({
@@ -30,8 +30,8 @@ const resourceUpload = (path: string, title: string) =>
   consolePage(`${title}, checked`, path, 'Buildings and resources', {}, async (page) => {
     const dialog = page.getByRole('dialog', { name: title });
     const file = title.endsWith('resources')
-      ? 'name,kind,building,floor,capacity,features\nLagoon,room,Lagos HQ,Floor 2,10,\nCreek,room,Lagos HQ,Floor 2,6,\nMezz,room,Lagos HQ,4,4,\n'
-      : 'name,ID,country,state,city,street,postal code,floors\nWuse 2,ABV-WS2,NG,FC,Abuja,,,G; 1\nKumasi office,,GH,,Kumasi,,,G\n';
+      ? `Resource ID,Name,Building ID,Kind,Floor,Capacity\n${boardIds.lagoon},Lagoon,LOS-HQ,meeting_space,Floor 2,10\n,Creek,LOS-HQ,meeting_space,Floor 2,6\n,Mezz,LOS-HQ,meeting_space,4,4\n`
+      : 'Building ID,Name,Floors,City,State,Country\nABV-WS2,Wuse 2,"Ground floor,Floor 1",Abuja,FC,Nigeria\n,Kumasi office,Ground floor,Kumasi,,Ghana\n';
     await dialog.getByLabel('CSV file').setInputFiles({ name: 'list.csv', mimeType: 'text/csv', buffer: Buffer.from(file) });
     await dialog.getByRole('list', { name: 'Rows in the file' }).waitFor();
   });
@@ -46,6 +46,8 @@ const resourcesScreens: Screen[] = [
     await page.getByRole('menu').waitFor();
   }),
   consolePage('resources, thirty buildings', '/resources', 'Buildings and resources', { resources: 'bank' }),
+  consolePage('resources, not in a building', '/resources?others=true', 'Buildings and resources', { resources: 'bank' }),
+  consolePage('resource, equipment in no building', `/resources/${bankIds.van}`, 'Delivery van', { resources: 'bank' }),
   consolePage('resources, building picker', '/resources', 'Buildings and resources', { resources: 'bank' }, async (page) => {
     await page.getByRole('button', { name: /^Building:/ }).click();
     const picker = page.getByRole('dialog', { name: 'Choose buildings' });
