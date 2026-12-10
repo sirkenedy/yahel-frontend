@@ -192,5 +192,5 @@ These are requirements on the backend, written down so the stand-ins are not mis
 ## Admin: Buildings and resources
 
 - [x] Directory › Buildings and resources (`/u/<slot>/resources`): Rooms and equipment (chips for up to six buildings, the Building picker and the grouped list above six, kind and floor filters with the server's counts, search, row actions), Buildings (location, floors, time zone, the missing-address warning, grouped by country and state above six), Features, Room settings, Insights to come, Add a resource with its Calendar preview, a resource's page, both uploads with a dry run, and the phone's section switcher and + button (`decisions.md`, Buildings and resources)
-- [ ] Run against the backend once its routes ship: `pnpm api:sync`, replace the hand-written types and the `planned` path cast in `packages/api-client/src/admin.ts`, and check the contract questions listed in the pull request
+- [x] Run against the backend once its routes ship: synced from the backend at `229ad86`, the hand-written types and the `planned` path cast are gone, who can book is the bookers list (no units), the uploads and downloads are the server's CSV, and room settings are real (`decisions.md`, Buildings and resources, 2026-12-10)
 - [ ] Upcoming bookings, usage, Open its calendar and Room insights, when Calendar exists

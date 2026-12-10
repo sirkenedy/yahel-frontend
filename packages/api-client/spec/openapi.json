@@ -257,7 +257,7 @@
           },
           "description": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "floors": {
             "description": "Lowest first",
@@ -288,7 +288,7 @@
           "timeZone": {
             "example": "Africa/Lagos",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "updatedAt": {
             "format": "date-time",
@@ -455,6 +455,150 @@
         ],
         "type": "object"
       },
+      "AdminResourceFeatureResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "name": {
+            "example": "TV screen",
+            "type": "string"
+          },
+          "tenant": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "video_conferencing",
+              "telephony",
+              "other"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedBy": {
+            "description": "Resources that have this feature",
+            "type": "number"
+          }
+        },
+        "required": [
+          "_id",
+          "tenant",
+          "name",
+          "type",
+          "usedBy",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "AdminResourceResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "adminNote": {
+            "description": "Only admins see it",
+            "nullable": true,
+            "type": "string"
+          },
+          "booking": {
+            "$ref": "#/components/schemas/ResourceBookingResponseDto"
+          },
+          "calendarName": {
+            "description": "Worked out on each read from the building, floor, section, name and capacity; not stored",
+            "example": "Lagos HQ-2-East wing-Lagoon (8)",
+            "type": "string"
+          },
+          "capacity": {
+            "description": "Seats for a meeting space; how many there are for equipment, when set",
+            "example": 8,
+            "nullable": true,
+            "type": "number"
+          },
+          "category": {
+            "enum": [
+              "meeting_space",
+              "equipment"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "description": "Never changes",
+            "example": "lagoon.los-hq.northwind@resource.yahel.com",
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceFeatureRefResponseDto"
+            },
+            "type": "array"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResourceLocationResponseDto"
+              }
+            ],
+            "description": "Mirrors the stored location, with the building and floor resolved"
+          },
+          "name": {
+            "example": "Lagoon",
+            "type": "string"
+          },
+          "tenant": {
+            "type": "string"
+          },
+          "type": {
+            "example": "Meeting room",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "tenant",
+          "category",
+          "name",
+          "type",
+          "location",
+          "capacity",
+          "features",
+          "description",
+          "adminNote",
+          "calendarName",
+          "email",
+          "booking",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "AdminTenantResponseDto": {
         "properties": {
           "_id": {
@@ -545,6 +689,38 @@
         ],
         "type": "object"
       },
+      "BookerInputDto": {
+        "properties": {
+          "domain": {
+            "description": "When type is domain; only that exact domain, not its subdomains",
+            "example": "mabi.example",
+            "type": "string"
+          },
+          "email": {
+            "description": "When type is person",
+            "example": "tolu.ade@gmail.com",
+            "type": "string"
+          },
+          "group": {
+            "description": "Group id, when type is group",
+            "type": "string"
+          },
+          "type": {
+            "description": "organisation, group, person (outside email) or domain (outside domain)",
+            "enum": [
+              "organisation",
+              "group",
+              "person",
+              "domain"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
       "BuildingFloorDto": {
         "properties": {
           "_id": {
@@ -629,7 +805,7 @@
         "properties": {
           "area": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "city": {
             "example": "Port Harcourt",
@@ -654,21 +830,21 @@
           },
           "postalCode": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "state": {
             "example": "RI",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "stateName": {
             "example": "Rivers",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "street": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           }
         },
         "required": [
@@ -753,7 +929,7 @@
           },
           "city": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "code": {
             "type": "string"
@@ -821,11 +997,11 @@
           "state": {
             "description": "Null for a country with no states",
             "nullable": true,
-            "type": "object"
+            "type": "string"
           },
           "stateName": {
             "nullable": true,
-            "type": "object"
+            "type": "string"
           }
         },
         "required": [
@@ -834,6 +1010,111 @@
           "buildingCount",
           "resourceCount",
           "buildings"
+        ],
+        "type": "object"
+      },
+      "BulkFieldChangeDto": {
+        "properties": {
+          "field": {
+            "example": "capacity",
+            "type": "string"
+          },
+          "from": {
+            "description": "The stored value",
+            "example": 8,
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "type": "object"
+          },
+          "to": {
+            "description": "The value from the file",
+            "example": 10,
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "field",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "BulkImportResultDto": {
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BulkRowResultDto"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/BulkImportSummaryDto"
+          }
+        },
+        "required": [
+          "dryRun",
+          "summary",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "BulkImportSummaryDto": {
+        "properties": {
+          "created": {
+            "type": "number"
+          },
+          "skipped": {
+            "type": "number"
+          },
+          "unchanged": {
+            "type": "number"
+          },
+          "updated": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "created",
+          "updated",
+          "unchanged",
+          "skipped"
         ],
         "type": "object"
       },
@@ -883,6 +1164,87 @@
         "required": [
           "memberIds",
           "ouId"
+        ],
+        "type": "object"
+      },
+      "BulkRowResultDto": {
+        "properties": {
+          "changes": {
+            "description": "Updated rows: what changes",
+            "items": {
+              "$ref": "#/components/schemas/BulkFieldChangeDto"
+            },
+            "type": "array"
+          },
+          "context": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Values to word the reason with",
+            "example": {
+              "building": "Lagos HQ",
+              "floor": "4"
+            },
+            "type": "object"
+          },
+          "id": {
+            "description": "The record, once it exists",
+            "nullable": true,
+            "type": "string"
+          },
+          "key": {
+            "description": "What the row matched on",
+            "example": "LOS-HQ / Lagoon",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Skipped rows: why. The shared reasons (duplicate_in_file, missing_field, invalid_value) or the module's own",
+            "example": "unknown_floor",
+            "type": "string"
+          },
+          "row": {
+            "description": "The line in the file (the header is line 1)",
+            "example": 4,
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "created",
+              "updated",
+              "unchanged",
+              "skipped"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "status",
+          "key",
+          "id"
+        ],
+        "type": "object"
+      },
+      "CanBookResponseDto": {
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Which entry let them book; null when they can't",
+            "enum": [
+              "organisation",
+              "group",
+              "outside_person",
+              "outside_domain"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "reason"
         ],
         "type": "object"
       },
@@ -1329,6 +1691,89 @@
         ],
         "type": "object"
       },
+      "CreateResourceDto": {
+        "properties": {
+          "adminNote": {
+            "description": "Only admins see it",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "capacity": {
+            "description": "Seats for a meeting space (required); how many there are for equipment (optional)",
+            "example": 6,
+            "maximum": 9999,
+            "minimum": 1,
+            "type": "number"
+          },
+          "category": {
+            "description": "A meeting space, or something people borrow",
+            "enum": [
+              "meeting_space",
+              "equipment"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "description": "Shown to people when they book it",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "features": {
+            "description": "Feature ids",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResourceLocationDto"
+              }
+            ],
+            "description": "Where it is. A meeting space needs a building and a floor"
+          },
+          "name": {
+            "description": "Unique in its building",
+            "example": "Creek",
+            "maxLength": 60,
+            "type": "string"
+          },
+          "type": {
+            "example": "Meeting room",
+            "maxLength": 40,
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateResourceFeatureDto": {
+        "properties": {
+          "name": {
+            "example": "Ring light",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "video_conferencing",
+              "telephony",
+              "other"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object"
+      },
       "CreateTargetAudienceDto": {
         "properties": {
           "description": {
@@ -1567,6 +2012,18 @@
           "total",
           "required",
           "requiredNotEnrolled"
+        ],
+        "type": "object"
+      },
+      "DeleteResourceFeatureResponseDto": {
+        "properties": {
+          "removedFromResources": {
+            "description": "Resources the feature was taken off",
+            "type": "number"
+          }
+        },
+        "required": [
+          "removedFromResources"
         ],
         "type": "object"
       },
@@ -2819,6 +3276,48 @@
         ],
         "type": "object"
       },
+      "NeverReleaseBuildingRefResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "example": "Lagos HQ",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "NeverReleaseRoomResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "building": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NeverReleaseBuildingRefResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "example": "Lagoon",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "building"
+        ],
+        "type": "object"
+      },
       "OuPoliciesDto": {
         "properties": {
           "inheritFromParent": {
@@ -3305,6 +3804,25 @@
         "required": [
           "challengeToken",
           "code"
+        ],
+        "type": "object"
+      },
+      "PlatformConfigResponseDto": {
+        "properties": {
+          "emailDomain": {
+            "description": "The platform's own mail domain, for personal accounts",
+            "example": "yahel.com",
+            "type": "string"
+          },
+          "resourceEmailDomain": {
+            "description": "The domain of every room and equipment booking address, e.g. lagoon.los-hq.northwind@resource.yahel.com",
+            "example": "resource.yahel.com",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailDomain",
+          "resourceEmailDomain"
         ],
         "type": "object"
       },
@@ -3890,6 +4408,439 @@
           "email",
           "token",
           "password"
+        ],
+        "type": "object"
+      },
+      "ResourceBookerGroupResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "email": {
+            "example": "sales@northwind.example",
+            "type": "string"
+          },
+          "name": {
+            "example": "Sales team",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "email"
+        ],
+        "type": "object"
+      },
+      "ResourceBookerResponseDto": {
+        "properties": {
+          "domain": {
+            "description": "When type is domain",
+            "example": "mabi.example",
+            "type": "string"
+          },
+          "email": {
+            "description": "When type is person",
+            "example": "tolu.ade@gmail.com",
+            "type": "string"
+          },
+          "group": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResourceBookerGroupResponseDto"
+              }
+            ],
+            "description": "When type is group"
+          },
+          "type": {
+            "enum": [
+              "organisation",
+              "group",
+              "person",
+              "domain"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "ResourceBookingResponseDto": {
+        "properties": {
+          "bookers": {
+            "description": "Who can book it: the organisation or groups, plus outside people and domains. Empty means no one",
+            "items": {
+              "$ref": "#/components/schemas/ResourceBookerResponseDto"
+            },
+            "type": "array"
+          },
+          "maxDuration": {
+            "description": "Null means the organisation's default",
+            "enum": [
+              "30m",
+              "1h",
+              "4h",
+              "all_day"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookers",
+          "maxDuration"
+        ],
+        "type": "object"
+      },
+      "ResourceBuildingGroupResponseDto": {
+        "properties": {
+          "building": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResourceBuildingRefResponseDto"
+              }
+            ],
+            "description": "Null for the Others group: resources with no building, listed last",
+            "nullable": true,
+            "type": "object"
+          },
+          "resources": {
+            "description": "The first perBuilding, A-Z",
+            "items": {
+              "$ref": "#/components/schemas/AdminResourceResponseDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "Resources in this building that match the filters",
+            "type": "number"
+          }
+        },
+        "required": [
+          "building",
+          "total",
+          "resources"
+        ],
+        "type": "object"
+      },
+      "ResourceBuildingRefResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "code": {
+            "description": "Null only if the building could not be read",
+            "example": "LOS-HQ",
+            "nullable": true,
+            "type": "string"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BuildingLocationResponseDto"
+              }
+            ],
+            "description": "The building's location, as on the building",
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "description": "Null only if the building could not be read",
+            "example": "Lagos HQ",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "code",
+          "location"
+        ],
+        "type": "object"
+      },
+      "ResourceCategoryCountsResponseDto": {
+        "properties": {
+          "all": {
+            "type": "number"
+          },
+          "equipment": {
+            "type": "number"
+          },
+          "meetingSpaces": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "all",
+          "meetingSpaces",
+          "equipment"
+        ],
+        "type": "object"
+      },
+      "ResourceCountsResponseDto": {
+        "properties": {
+          "byCategory": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResourceCategoryCountsResponseDto"
+              }
+            ],
+            "description": "Counted without the category filter"
+          },
+          "byFloor": {
+            "description": "Only when exactly one building is chosen; counted without the floor filter. Resources with no floor are left out",
+            "items": {
+              "$ref": "#/components/schemas/ResourceFloorCountResponseDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "total": {
+            "description": "Resources matching every filter, the kind and floor chips included",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "byCategory",
+          "byFloor"
+        ],
+        "type": "object"
+      },
+      "ResourceFeatureRefResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "example": "TV screen",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "video_conferencing",
+              "telephony",
+              "other"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "type"
+        ],
+        "type": "object"
+      },
+      "ResourceFloorCountResponseDto": {
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "floorId": {
+            "description": "A floor id; resources with no floor are not counted here",
+            "type": "string"
+          }
+        },
+        "required": [
+          "floorId",
+          "count"
+        ],
+        "type": "object"
+      },
+      "ResourceFloorRefResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "name": {
+            "description": "Null only if the floor was removed",
+            "example": "Floor 2",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "ResourceLocationDto": {
+        "properties": {
+          "building": {
+            "description": "Building id. Required for a meeting space; optional for equipment",
+            "type": "string"
+          },
+          "floor": {
+            "description": "One of the building's floor ids. Required for a meeting space",
+            "type": "string"
+          },
+          "section": {
+            "example": "West wing",
+            "maxLength": 40,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ResourceLocationResponseDto": {
+        "properties": {
+          "building": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResourceBuildingRefResponseDto"
+              }
+            ],
+            "description": "Null for equipment with no building",
+            "nullable": true,
+            "type": "object"
+          },
+          "floor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResourceFloorRefResponseDto"
+              }
+            ],
+            "description": "Null when no floor is set",
+            "nullable": true,
+            "type": "object"
+          },
+          "section": {
+            "example": "East wing",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "building",
+          "floor",
+          "section"
+        ],
+        "type": "object"
+      },
+      "RoomBookingLimitsResponseDto": {
+        "properties": {
+          "horizon": {
+            "description": "How far ahead people can book",
+            "enum": [
+              "1m",
+              "3m",
+              "6m",
+              "1y"
+            ],
+            "example": "6m",
+            "type": "string"
+          },
+          "maxDuration": {
+            "description": "Longest booking",
+            "enum": [
+              "30m",
+              "1h",
+              "4h",
+              "all_day"
+            ],
+            "example": "4h",
+            "type": "string"
+          }
+        },
+        "required": [
+          "maxDuration",
+          "horizon"
+        ],
+        "type": "object"
+      },
+      "RoomReleaseResponseDto": {
+        "properties": {
+          "emailOrganiser": {
+            "description": "Email the organiser when their room is released",
+            "example": true,
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Release unused rooms",
+            "example": true,
+            "type": "boolean"
+          },
+          "neverRelease": {
+            "description": "Meeting spaces that never release, with their names. A room deleted or no longer a meeting space is left out",
+            "items": {
+              "$ref": "#/components/schemas/NeverReleaseRoomResponseDto"
+            },
+            "type": "array"
+          },
+          "noCheckIn": {
+            "description": "Release when no one checks in on the room's Meet device",
+            "example": true,
+            "type": "boolean"
+          },
+          "noCheckInAfterMinutes": {
+            "description": "Minutes after the meeting's start",
+            "enum": [
+              5,
+              10,
+              15
+            ],
+            "example": 10,
+            "type": "number"
+          },
+          "releaseDeclinedRecurring": {
+            "description": "Release when everyone declines one occurrence of a recurring meeting",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "noCheckInAfterMinutes",
+          "noCheckIn",
+          "releaseDeclinedRecurring",
+          "emailOrganiser",
+          "neverRelease"
+        ],
+        "type": "object"
+      },
+      "RoomSettingsResponseDto": {
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/RoomBookingLimitsResponseDto"
+          },
+          "newResourceAccess": {
+            "enum": [
+              "everyone",
+              "no_one"
+            ],
+            "type": "string"
+          },
+          "release": {
+            "$ref": "#/components/schemas/RoomReleaseResponseDto"
+          },
+          "tenant": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "tenant",
+          "release",
+          "limits",
+          "newResourceAccess",
+          "createdAt",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -4648,6 +5599,242 @@
         ],
         "type": "object"
       },
+      "UpdateResourceBookingDto": {
+        "properties": {
+          "bookers": {
+            "description": "Everyone who can book it, the whole list. The organisation or groups, not both, plus outside people and domains. Empty means no one",
+            "items": {
+              "$ref": "#/components/schemas/BookerInputDto"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "maxDuration": {
+            "description": "Longest booking. Send null to use the organisation's default",
+            "enum": [
+              "30m",
+              "1h",
+              "4h",
+              "all_day"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateResourceDto": {
+        "properties": {
+          "adminNote": {
+            "description": "An empty string clears it",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "booking": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateResourceBookingDto"
+              }
+            ],
+            "description": "Who can book it and for how long. Only the keys sent change"
+          },
+          "capacity": {
+            "description": "Seats for a meeting space; how many there are for equipment. Send null to clear an equipment count",
+            "maximum": 9999,
+            "minimum": 1,
+            "nullable": true,
+            "type": "number"
+          },
+          "category": {
+            "enum": [
+              "meeting_space",
+              "equipment"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "description": "An empty string clears it",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "features": {
+            "description": "Feature ids, the whole list; an empty list removes them all",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateResourceLocationDto"
+              }
+            ],
+            "description": "Only the keys sent change. For equipment, null clears location.building (and its floor) or location.floor. A meeting space moving building needs location.floor too"
+          },
+          "name": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "type": {
+            "description": "An empty string clears it",
+            "maxLength": 40,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateResourceFeatureDto": {
+        "properties": {
+          "name": {
+            "example": "Ring light",
+            "maxLength": 40,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "video_conferencing",
+              "telephony",
+              "other"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateResourceLocationDto": {
+        "properties": {
+          "building": {
+            "description": "Building id. Send null to take equipment out of its building",
+            "nullable": true,
+            "type": "string"
+          },
+          "floor": {
+            "description": "One of the building's floor ids. Send null to clear an equipment item's floor",
+            "nullable": true,
+            "type": "string"
+          },
+          "section": {
+            "description": "Send null or an empty string to clear it",
+            "maxLength": 40,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateRoomBookingLimitsDto": {
+        "properties": {
+          "horizon": {
+            "description": "How far ahead people can book",
+            "enum": [
+              "1m",
+              "3m",
+              "6m",
+              "1y"
+            ],
+            "example": "6m",
+            "type": "string"
+          },
+          "maxDuration": {
+            "description": "Longest booking",
+            "enum": [
+              "30m",
+              "1h",
+              "4h",
+              "all_day"
+            ],
+            "example": "4h",
+            "type": "string"
+          }
+        },
+        "required": [
+          "maxDuration",
+          "horizon"
+        ],
+        "type": "object"
+      },
+      "UpdateRoomReleaseDto": {
+        "properties": {
+          "emailOrganiser": {
+            "description": "Email the organiser when their room is released",
+            "example": true,
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Release unused rooms",
+            "example": true,
+            "type": "boolean"
+          },
+          "neverRelease": {
+            "description": "Meeting spaces that never release, by resource id. The whole list; each must be this organisation's meeting space",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "type": "array"
+          },
+          "noCheckIn": {
+            "description": "Release when no one checks in on the room's Meet device",
+            "example": true,
+            "type": "boolean"
+          },
+          "noCheckInAfterMinutes": {
+            "description": "Minutes after the meeting's start",
+            "enum": [
+              5,
+              10,
+              15
+            ],
+            "example": 10,
+            "type": "number"
+          },
+          "releaseDeclinedRecurring": {
+            "description": "Release when everyone declines one occurrence of a recurring meeting",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "noCheckInAfterMinutes",
+          "noCheckIn",
+          "releaseDeclinedRecurring",
+          "emailOrganiser",
+          "neverRelease"
+        ],
+        "type": "object"
+      },
+      "UpdateRoomSettingsDto": {
+        "properties": {
+          "limits": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateRoomBookingLimitsDto"
+              }
+            ],
+            "description": "Booking limits for every room. A room can set a shorter limit"
+          },
+          "newResourceAccess": {
+            "description": "Who can book a resource when it is added: everyone in the organisation, or no one until you choose",
+            "enum": [
+              "everyone",
+              "no_one"
+            ],
+            "type": "string"
+          },
+          "release": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateRoomReleaseDto"
+              }
+            ],
+            "description": "Room release"
+          }
+        },
+        "type": "object"
+      },
       "UpdateTargetAudienceDto": {
         "properties": {
           "description": {
@@ -5162,6 +6349,205 @@
           }
         ],
         "summary": "Add a building with its location, time zone and floors",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/buildings/export": {
+      "get": {
+        "operationId": "AdminBuildingsController_export",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Defaults to createdAt (newest first); name sorts A-Z ignoring case",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "name",
+                "createdAt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to DESC for createdAt and ASC for name",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on name, building ID, city, state or country",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated ISO codes, e.g. NG,GH",
+            "in": "query",
+            "name": "countries",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated country-state pairs, e.g. NG-LA,NG-RI. Widens countries, as ticks in the picker do",
+            "in": "query",
+            "name": "states",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'true' or 'false'",
+            "in": "query",
+            "name": "hasAddress",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the buildings matching the list filters as CSV, in the template columns",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/buildings/import": {
+      "post": {
+        "operationId": "AdminBuildingsController_import",
+        "parameters": [
+          {
+            "description": "'true' checks every row and writes nothing",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportResultDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a CSV of buildings: a new or blank Building ID adds one, a known ID updates it. dryRun=true checks and writes nothing",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/buildings/import/template": {
+      "get": {
+        "operationId": "AdminBuildingsController_template",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The blank CSV template for uploading buildings, with an example row",
         "tags": [
           "Buildings and resources"
         ]
@@ -6096,6 +7482,128 @@
           }
         ],
         "summary": "Remove members by subject (at most 200)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}/members/export": {
+      "get": {
+        "operationId": "AdminGroupsController_exportMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the direct members as CSV: the upload columns plus Member Name",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}/members/import": {
+      "post": {
+        "operationId": "AdminGroupsController_importMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'true' checks every row and writes nothing",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportResultDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a CSV of members. New addresses are added; a member already in the group gets the role in the file. Never removes anyone. dryRun=true checks and writes nothing",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/api/v1/admin/groups/{groupId}/members/import/template": {
+      "get": {
+        "operationId": "AdminGroupsController_importTemplate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The blank member upload template: Google's Group Email, Member Email, Member Type and Member Role",
         "tags": [
           "Groups"
         ]
@@ -8020,6 +9528,1131 @@
         "summary": "Move an OU under a new parent — cascades the subtree path rewrite",
         "tags": [
           "Organizational Units"
+        ]
+      }
+    },
+    "/api/v1/admin/resource-features": {
+      "get": {
+        "operationId": "AdminResourceFeaturesController_findAll",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Defaults to createdAt (newest first); name sorts A-Z ignoring case",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "name",
+                "createdAt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to DESC for createdAt and ASC for name",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Partial match on the name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "video_conferencing",
+                "telephony",
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminResourceFeatureResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the organisation's features, each with how many resources have it",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "post": {
+        "operationId": "AdminResourceFeaturesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResourceFeatureDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResourceFeatureResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a feature people can filter rooms by",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resource-features/{featureId}": {
+      "delete": {
+        "operationId": "AdminResourceFeaturesController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "featureId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResourceFeatureResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a feature and take it off every resource",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "get": {
+        "operationId": "AdminResourceFeaturesController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "featureId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResourceFeatureResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a feature",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminResourceFeaturesController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "featureId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateResourceFeatureDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResourceFeatureResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a feature or change its type",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resources": {
+      "get": {
+        "operationId": "AdminResourcesController_findAll",
+        "parameters": [
+          {
+            "description": "Partial match on name, type or feature name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "enum": [
+                "meeting_space",
+                "equipment"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated building ids",
+            "in": "query",
+            "name": "buildingIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated ISO country codes; widens buildingIds",
+            "in": "query",
+            "name": "countries",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated country-state pairs, e.g. NG-LA; widens buildingIds",
+            "in": "query",
+            "name": "states",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'false' for resources with no building (the Others group), 'true' for the rest",
+            "in": "query",
+            "name": "hasBuilding",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated floor ids",
+            "in": "query",
+            "name": "floorIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated feature ids; a resource must have all of them",
+            "in": "query",
+            "name": "featureIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Defaults to createdAt (newest first); name sorts A-Z ignoring case",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "name",
+                "createdAt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to DESC for createdAt and ASC for name",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminResourceResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List resources",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "post": {
+        "operationId": "AdminResourcesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResourceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResourceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a meeting space or piece of equipment; Yahel builds its name in Calendar and booking address",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resources/by-building": {
+      "get": {
+        "operationId": "AdminResourcesController_findByBuilding",
+        "parameters": [
+          {
+            "description": "Partial match on name, type or feature name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "enum": [
+                "meeting_space",
+                "equipment"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated building ids",
+            "in": "query",
+            "name": "buildingIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated ISO country codes; widens buildingIds",
+            "in": "query",
+            "name": "countries",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated country-state pairs, e.g. NG-LA; widens buildingIds",
+            "in": "query",
+            "name": "states",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'false' for resources with no building (the Others group), 'true' for the rest",
+            "in": "query",
+            "name": "hasBuilding",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated floor ids",
+            "in": "query",
+            "name": "floorIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated feature ids; a resource must have all of them",
+            "in": "query",
+            "name": "featureIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page of buildings",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Buildings per page",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Resources per building; defaults to 3",
+            "in": "query",
+            "name": "perBuilding",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResourceBuildingGroupResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resources grouped under each building, the first few per building; pages over buildings",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resources/counts": {
+      "get": {
+        "operationId": "AdminResourcesController_counts",
+        "parameters": [
+          {
+            "description": "Partial match on name, type or feature name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "enum": [
+                "meeting_space",
+                "equipment"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated building ids",
+            "in": "query",
+            "name": "buildingIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated ISO country codes; widens buildingIds",
+            "in": "query",
+            "name": "countries",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated country-state pairs, e.g. NG-LA; widens buildingIds",
+            "in": "query",
+            "name": "states",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'false' for resources with no building (the Others group), 'true' for the rest",
+            "in": "query",
+            "name": "hasBuilding",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated floor ids",
+            "in": "query",
+            "name": "floorIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated feature ids; a resource must have all of them",
+            "in": "query",
+            "name": "featureIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceCountsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Counts for the kind and floor chips, for the same filters as the list",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resources/export": {
+      "get": {
+        "operationId": "AdminResourcesController_export",
+        "parameters": [
+          {
+            "description": "Partial match on name, type or feature name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "enum": [
+                "meeting_space",
+                "equipment"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated building ids",
+            "in": "query",
+            "name": "buildingIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated ISO country codes; widens buildingIds",
+            "in": "query",
+            "name": "countries",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated country-state pairs, e.g. NG-LA; widens buildingIds",
+            "in": "query",
+            "name": "states",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "'false' for resources with no building (the Others group), 'true' for the rest",
+            "in": "query",
+            "name": "hasBuilding",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated floor ids",
+            "in": "query",
+            "name": "floorIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated feature ids; a resource must have all of them",
+            "in": "query",
+            "name": "featureIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the resources matching the list filters as CSV, in the template columns",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resources/import": {
+      "post": {
+        "operationId": "AdminResourcesController_import",
+        "parameters": [
+          {
+            "description": "'true' checks every row and writes nothing",
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkImportResultDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a CSV of resources: a blank Resource ID adds one, an ID updates it. dryRun=true checks and writes nothing",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resources/import/template": {
+      "get": {
+        "operationId": "AdminResourcesController_template",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The blank CSV template for uploading resources, with an example row",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resources/{resourceId}": {
+      "delete": {
+        "operationId": "AdminResourcesController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a resource for good and free its booking address",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "get": {
+        "operationId": "AdminResourcesController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResourceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a resource",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminResourcesController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateResourceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResourceResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a resource; its name in Calendar follows, its booking address stays",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/resources/{resourceId}/can-book": {
+      "get": {
+        "operationId": "AdminResourcesController_canBook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The person to check",
+            "in": "query",
+            "name": "email",
+            "required": true,
+            "schema": {
+              "example": "ade@northwind.example",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CanBookResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether a person, in or outside the organisation, can book this resource, and why",
+        "tags": [
+          "Buildings and resources"
+        ]
+      }
+    },
+    "/api/v1/admin/room-settings": {
+      "get": {
+        "operationId": "AdminRoomSettingsController_findOne",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomSettingsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The organisation's room settings: room release, booking limits and who can book new resources",
+        "tags": [
+          "Buildings and resources"
+        ]
+      },
+      "patch": {
+        "description": "Send any of release, limits and newResourceAccess; each part sent replaces that part. neverRelease must list this organisation's meeting spaces, else 422 VALIDATION_ERROR with meta.unknownResources",
+        "operationId": "AdminRoomSettingsController_update",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoomSettingsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomSettingsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change room settings",
+        "tags": [
+          "Buildings and resources"
         ]
       }
     },
@@ -12043,6 +14676,28 @@
         "summary": "Force-delete any tenant (super-admin)",
         "tags": [
           "Platform-tenants"
+        ]
+      }
+    },
+    "/api/v1/reference/platform-config": {
+      "get": {
+        "operationId": "ReferenceController_getPlatformConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformConfigResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Non-secret platform values clients need, such as the mail domains",
+        "tags": [
+          "Reference"
         ]
       }
     },

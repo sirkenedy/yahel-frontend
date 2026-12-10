@@ -14,12 +14,15 @@ export interface ApiClientOptions {
 }
 
 interface RequestOptions {
+  /** Sent as JSON; `FormData` is sent as it is, with the browser's own content type. */
   body?: unknown;
   params?: Record<string, string>;
   /** Appended to the address as `?key=value`. */
   query?: Record<string, string>;
   auth?: boolean;
   signal?: AbortSignal;
+  /** A success is answered with the response itself, unread: a file. A failure is read as any other. */
+  raw?: boolean;
 }
 
 interface Envelope {
@@ -76,6 +79,7 @@ export function createApiClient(options: ApiClientOptions) {
 
   async function send(method: Method, path: Path, request: RequestOptions, retried: boolean): Promise<Envelope> {
     const token = request.auth ? options.getAccessToken?.() : null;
+    const form = request.body instanceof FormData;
     let response: Response;
     try {
       response = await doFetch(url(path, request.params, request.query), {
@@ -85,10 +89,10 @@ export function createApiClient(options: ApiClientOptions) {
         headers: {
           Accept: 'application/json',
           ...CLIENT_HEADER,
-          ...(request.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(request.body === undefined || form ? {} : { 'Content-Type': 'application/json' }),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: request.body === undefined ? undefined : JSON.stringify(request.body),
+        body: form ? (request.body as FormData) : request.body === undefined ? undefined : JSON.stringify(request.body),
         signal: request.signal,
       });
     } catch (cause) {
@@ -96,6 +100,7 @@ export function createApiClient(options: ApiClientOptions) {
       throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'Network request failed' });
     }
 
+    if (request.raw && response.ok) return { data: response };
     const envelope = (await response.json().catch(() => ({}))) as Envelope;
 
     if (response.ok) return envelope;

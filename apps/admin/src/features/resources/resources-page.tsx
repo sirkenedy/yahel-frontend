@@ -10,14 +10,14 @@ import { BuildingDialog } from './building-dialog';
 import type { BuildingDialogMode } from './building-dialog';
 import { BuildingsTab } from './buildings-tab';
 import { FeatureDialog, FeaturesTab } from './features-tab';
-import { failureOf, isBuildingListMissing } from './failures';
-import { filterOf, searchOf } from './filters';
+import { failureOf } from './failures';
+import { filterOf, listQueryOf, oneBuildingOf, searchOf } from './filters';
 import type { RoomsFilter, RoomsSearch } from './filters';
 import { InsightsTab } from './insights-tab';
 import { resourcesMessages } from './messages';
 import type { SectionId } from './messages';
 import { featuresQuery, locationsQuery } from './queries';
-import { buildingsFile, resourcesFile, saveFile } from './resource-file';
+import { saveFile } from './resource-file';
 import { RoomSettingsTab } from './room-settings-tab';
 import { RoomsTab } from './rooms-tab';
 import { UploadDialog } from './upload-dialog';
@@ -76,24 +76,18 @@ export function ResourcesPage({ session, tenantId, organisation, slot, crumbs, c
     if (tree.data && !tree.data.buildingCount) return setOpen({ kind: 'building', mode: 'add', building: null });
     void navigate({ to: '/u/$slot/resources/create', params: { slot }, search: { b: filter.places.buildings.length === 1 ? filter.places.buildings[0] : undefined } });
   };
+  /** Download all: the server's CSV, for the resources the list's filters show, or every building. */
   const download = async (what: 'resources' | 'buildings') => {
-    const name = `${what}.csv`;
     try {
-      if (what === 'resources') {
-        const rows = await session.admin.tenants.resources.export();
-        saveFile(name, resourcesFile(rows));
-        notify(m.rooms.downloaded(name, rows.length), 'info');
-      } else {
-        const rows = await session.admin.tenants.buildings.export();
-        saveFile(name, buildingsFile(rows));
-        notify(m.buildings.downloaded(name, rows.length), 'info');
-      }
+      const saved = what === 'resources' ? await session.admin.tenants.resources.export(listQueryOf(filter, filter.q, oneBuildingOf(tree.data, filter.places))) : await session.admin.tenants.buildings.export();
+      const name = saved.filename ?? `${what}.csv`;
+      saveFile(name, saved.blob);
+      notify((what === 'resources' ? m.rooms : m.buildings).downloaded(name), 'info');
     } catch (error) {
-      if (isBuildingListMissing(what, error)) notify(m.buildings.downloadSoon, 'info');
-      else notify(failureOf(error), 'danger');
+      notify(failureOf(error), 'danger');
     }
   };
-  const counts: Partial<Record<SectionId, number>> = tree.data ? { rooms: tree.data.resourceCount, buildings: tree.data.buildingCount, ...(features.data ? { features: features.data.length } : {}) } : {};
+  const counts: Partial<Record<SectionId, number>> = tree.data ? { rooms: tree.data.resourceCount, buildings: tree.data.buildingCount, ...(features.data ? { features: features.data.total } : {}) } : {};
 
   const content = (id: SectionId) => {
     if (!tree.data) {

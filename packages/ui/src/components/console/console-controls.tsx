@@ -158,20 +158,28 @@ export interface BulkBarProps {
   clearLabel: string;
   onClear: () => void;
   children: ReactNode;
+  /** `ink` (the default): the dark bar over a list. `inline`: the light bar at the top of a table in a card, the clear button first, as the resource page's outside bookers draw it. */
+  look?: 'ink' | 'inline';
 }
 
 /** What can be done to the selected rows, shown while any are selected. */
-export const BulkBar = ({ label, count, clearLabel, onClear, children }: BulkBarProps) => (
-  <div className="ws-console-bulk" role="toolbar" aria-label={label}>
-    <span className="ws-console-bulk__count" aria-live="polite">
-      {count}
-    </span>
-    {children}
+export const BulkBar = ({ label, count, clearLabel, onClear, children, look }: BulkBarProps) => {
+  const clear = (
     <Button className="ws-console-bulk__button ws-console-bulk__clear" aria-label={clearLabel} onPress={onClear}>
       <FlowIcon name="close" />
     </Button>
-  </div>
-);
+  );
+  return (
+    <div className="ws-console-bulk" role="toolbar" aria-label={label} data-look={look === 'inline' ? look : undefined}>
+      {look === 'inline' ? clear : null}
+      <span className="ws-console-bulk__count" aria-live="polite">
+        {count}
+      </span>
+      {children}
+      {look === 'inline' ? null : clear}
+    </div>
+  );
+};
 
 /** A button in the selection bar. `danger` for one that removes. */
 /** Why a control is off, kept out of the layout: the board draws no line for it, so it is the control's description. */
@@ -242,6 +250,8 @@ export interface ConsoleMenuItem {
   icon?: ConsoleIconName;
   /** How far in it sits, for a tree such as units. */
   depth?: number;
+  /** `danger`: a destructive action, drawn red. */
+  tone?: 'danger';
 }
 
 export interface ConsoleMenuProps {
@@ -304,7 +314,7 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
           disallowEmptySelection
         >
           {items.map((item) => (
-            <MenuItem key={item.id} id={item.id} className="ws-console-menu__item" textValue={item.label} data-depth={item.depth || undefined} style={item.depth ? ({ '--depth': item.depth } as CSSProperties) : undefined}>
+            <MenuItem key={item.id} id={item.id} className="ws-console-menu__item" textValue={item.label} data-depth={item.depth || undefined} data-tone={item.tone} style={item.depth ? ({ '--depth': item.depth } as CSSProperties) : undefined}>
               {selectedId === undefined ? null : (
                 <span className="ws-console-menu__check" aria-hidden="true">
                   {item.id === selectedId ? <FlowIcon name="check" /> : null}

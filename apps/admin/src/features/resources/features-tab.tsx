@@ -1,17 +1,41 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { ResourceFeature, ResourceFeatureType } from '@yahel/api-client';
-import { Choice, ChoiceGroup, ConsoleDialog, ConsoleMenu, ConsolePlaceholder, FlowButton, FlowNotice, FlowTextField } from '@yahel/ui';
+import { Choice, ChoiceGroup, ConsoleDialog, ConsoleMenu, ConsolePager, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowNotice, FlowTextField, SearchField } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
 import { codeOf, failureOf } from './failures';
 import { resourcesMessages } from './messages';
 import { LIMITS } from './naming';
+import { FEATURE_CHIPS_UP_TO } from './resource-form';
 import { closeUnless, KindTile, TabBar } from './parts';
 import { featuresQuery, useRefreshResources } from './queries';
 
 const m = resourcesMessages.features;
 const types: readonly ResourceFeatureType[] = ['video_conferencing', 'telephony', 'other'];
+const t = m.tools;
+const PAGE = 10;
+
+export type FeatureSort = 'name' | 'most' | 'least';
+export type FeatureFilter = ResourceFeatureType | 'all' | 'unused';
+const sorts: readonly FeatureSort[] = ['name', 'most', 'least'];
+const filters: readonly FeatureFilter[] = ['all', ...types, 'unused'];
+
+const inFilter = (feature: ResourceFeature, filter: FeatureFilter) => (filter === 'all' ? true : filter === 'unused' ? feature.usedBy === 0 : feature.type === filter);
+
+/**
+ * The Features tab's list as it is shown: searched by name or type, filtered by a type or "Not used", sorted A to Z or
+ * by use (ties A to Z), one page of ten. Done in the browser over the whole list, which the tab already loads.
+ */
+export function featuresShown(features: readonly ResourceFeature[], search: string, filter: FeatureFilter, sort: FeatureSort) {
+  const q = search.trim().toLowerCase();
+  const found = features.filter((one) => inFilter(one, filter) && (!q || one.name.toLowerCase().includes(q) || resourcesMessages.featureType[one.type].toLowerCase().includes(q)));
+  const byName = (a: ResourceFeature, b: ResourceFeature) => a.name.localeCompare(b.name);
+  return found.sort(sort === 'name' ? byName : (a, b) => (sort === 'most' ? b.usedBy - a.usedBy : a.usedBy - b.usedBy) || byName(a, b));
+}
+
+/** How many features each filter chip holds, counted over every feature whatever the search. */
+export const filterCounts = (features: readonly ResourceFeature[]) => Object.fromEntries(filters.map((filter) => [filter, features.filter((one) => inFilter(one, filter)).length])) as Record<FeatureFilter, number>;
 
 interface FeaturesTabProps {
   session: AdminSession;
@@ -35,10 +59,83 @@ export function FeaturesTab({ session, tenantId, onAdd, onEdit }: FeaturesTabPro
         ) : (
           <div role="status" aria-label={resourcesMessages.loading} className="ws-skeleton console__placeholder" />
         )
-      ) : !features.data.length ? (
+      ) : !features.data.items.length ? (
         <ConsolePlaceholder icon="tag" align="center" title={m.noneYetTitle}>
           {m.noneYet}
         </ConsolePlaceholder>
+      ) : (
+        <FeatureList features={features.data.items} onEdit={onEdit} onDelete={setDeleting} />
+      )}
+      {deleting ? <DeleteFeatureDialog session={session} tenantId={tenantId} feature={deleting} onClose={() => setDeleting(null)} /> : null}
+    </div>
+  );
+}
+
+/** The table, with a search, a sort, type filters and pages once the list is long. */
+function FeatureList({ features, onEdit, onDelete }: { features: ResourceFeature[]; onEdit: (feature: ResourceFeature) => void; onDelete: (feature: ResourceFeature) => void }) {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<FeatureFilter>('all');
+  const [sort, setSort] = useState<FeatureSort>('name');
+  const [page, setPage] = useState(1);
+  const long = features.length > FEATURE_CHIPS_UP_TO;
+  const all = long ? featuresShown(features, search, filter, sort) : features;
+  // A deletion can empty the last page: show the last one there is.
+  const current = Math.min(page, Math.max(1, Math.ceil(all.length / PAGE)));
+  const shown = long ? all.slice((current - 1) * PAGE, current * PAGE) : all;
+  const counts = filterCounts(features);
+  const fresh = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value);
+    setPage(1);
+  };
+  return (
+    <>
+      {long ? (
+        <div className="res-tools res-ftools">
+          <div className="res-tools__line">
+            <span className="res-tools__search">
+              <SearchField label={t.search} placeholder={t.search} value={search} onChange={fresh(setSearch)} />
+            </span>
+            <span className="res-fsort">
+              <span className="res-fsort__label" aria-hidden="true">
+                {t.sort}
+              </span>
+              <FlowChips label={t.sort} isLabelHidden value={sort} onChange={fresh(setSort)} layout="segmented">
+                {sorts.map((one) => (
+                  <FlowChip key={one} value={one}>
+                    {t.sorts[one]}
+                  </FlowChip>
+                ))}
+              </FlowChips>
+            </span>
+          </div>
+          <div className="res-fchips">
+            <FlowChips label={t.filter} isLabelHidden value={filter} onChange={fresh(setFilter)} layout="filter">
+              {filters.map((one) => (
+                <FlowChip key={one} value={one} badge={String(counts[one])}>
+                  {one === 'all' ? t.all : one === 'unused' ? t.unused : resourcesMessages.featureType[one]}
+                </FlowChip>
+              ))}
+            </FlowChips>
+          </div>
+        </div>
+      ) : null}
+      {!all.length ? (
+        <div className="res-table">
+          <div className="res-table__none">
+            <span>{search.trim() ? t.noMatch(search.trim()) : t.noneHere}</span>
+            <FlowButton
+              variant="quiet"
+              size="small"
+              onPress={() => {
+                setSearch('');
+                setFilter('all');
+                setPage(1);
+              }}
+            >
+              {t.clear}
+            </FlowButton>
+          </div>
+        </div>
       ) : (
         <div className="res-table">
           <div className="res-table__head res-frow" aria-hidden="true">
@@ -48,7 +145,7 @@ export function FeaturesTab({ session, tenantId, onAdd, onEdit }: FeaturesTabPro
             <span />
           </div>
           <ul className="res-table__rows" aria-label={m.table}>
-            {features.data.map((feature) => (
+            {shown.map((feature) => (
               <li key={feature._id} className="res-frow">
                 <span className="res-frow__name">
                   <KindTile kind="feature" />
@@ -63,21 +160,20 @@ export function FeaturesTab({ session, tenantId, onAdd, onEdit }: FeaturesTabPro
                   <ConsoleMenu
                     look="row"
                     label={m.actions(feature.name)}
-                    heading={feature.name}
                     items={[
                       { id: 'edit', label: m.menu.edit, icon: 'pencil' },
-                      { id: 'delete', label: m.menu.delete, icon: 'trash' },
+                      { id: 'delete', label: m.menu.delete, icon: 'trash', tone: 'danger' },
                     ]}
-                    onAction={(id) => (id === 'edit' ? onEdit(feature) : setDeleting(feature))}
+                    onAction={(id) => (id === 'edit' ? onEdit(feature) : onDelete(feature))}
                   />
                 </span>
               </li>
             ))}
           </ul>
+          {long ? <ConsolePager page={current} pageSize={PAGE} total={all.length} onPage={setPage} label={t.pages} rangeLabel={t.range} previousLabel={t.previous} nextLabel={t.next} previousName={t.previousPage} nextName={t.nextPage} /> : null}
         </div>
       )}
-      {deleting ? <DeleteFeatureDialog session={session} tenantId={tenantId} feature={deleting} onClose={() => setDeleting(null)} /> : null}
-    </div>
+    </>
   );
 }
 

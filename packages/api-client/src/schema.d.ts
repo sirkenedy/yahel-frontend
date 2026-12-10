@@ -22,6 +22,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/buildings/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the buildings matching the list filters as CSV, in the template columns */
+        get: operations["AdminBuildingsController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buildings/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a CSV of buildings: a new or blank Building ID adds one, a known ID updates it. dryRun=true checks and writes nothing */
+        post: operations["AdminBuildingsController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/buildings/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The blank CSV template for uploading buildings, with an example row */
+        get: operations["AdminBuildingsController_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/buildings/locations": {
         parameters: {
             query?: never;
@@ -244,6 +295,57 @@ export interface paths {
         put?: never;
         /** Remove members by subject (at most 200) */
         post: operations["AdminGroupsController_removeMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}/members/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the direct members as CSV: the upload columns plus Member Name */
+        get: operations["AdminGroupsController_exportMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}/members/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a CSV of members. New addresses are added; a member already in the group gets the role in the file. Never removes anyone. dryRun=true checks and writes nothing */
+        post: operations["AdminGroupsController_importMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{groupId}/members/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The blank member upload template: Google's Group Email, Member Email, Member Type and Member Role */
+        get: operations["AdminGroupsController_importTemplate"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -838,6 +940,203 @@ export interface paths {
         head?: never;
         /** Move an OU under a new parent — cascades the subtree path rewrite */
         patch: operations["AdminOrganizationalUnitsController_moveOu"];
+        trace?: never;
+    };
+    "/api/v1/admin/resource-features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the organisation's features, each with how many resources have it */
+        get: operations["AdminResourceFeaturesController_findAll"];
+        put?: never;
+        /** Add a feature people can filter rooms by */
+        post: operations["AdminResourceFeaturesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/resource-features/{featureId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a feature */
+        get: operations["AdminResourceFeaturesController_findOne"];
+        put?: never;
+        post?: never;
+        /** Delete a feature and take it off every resource */
+        delete: operations["AdminResourceFeaturesController_delete"];
+        options?: never;
+        head?: never;
+        /** Rename a feature or change its type */
+        patch: operations["AdminResourceFeaturesController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List resources */
+        get: operations["AdminResourcesController_findAll"];
+        put?: never;
+        /** Add a meeting space or piece of equipment; Yahel builds its name in Calendar and booking address */
+        post: operations["AdminResourcesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/resources/by-building": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resources grouped under each building, the first few per building; pages over buildings */
+        get: operations["AdminResourcesController_findByBuilding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/resources/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts for the kind and floor chips, for the same filters as the list */
+        get: operations["AdminResourcesController_counts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/resources/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the resources matching the list filters as CSV, in the template columns */
+        get: operations["AdminResourcesController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/resources/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a CSV of resources: a blank Resource ID adds one, an ID updates it. dryRun=true checks and writes nothing */
+        post: operations["AdminResourcesController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/resources/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The blank CSV template for uploading resources, with an example row */
+        get: operations["AdminResourcesController_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/resources/{resourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a resource */
+        get: operations["AdminResourcesController_findOne"];
+        put?: never;
+        post?: never;
+        /** Delete a resource for good and free its booking address */
+        delete: operations["AdminResourcesController_delete"];
+        options?: never;
+        head?: never;
+        /** Edit a resource; its name in Calendar follows, its booking address stays */
+        patch: operations["AdminResourcesController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/resources/{resourceId}/can-book": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether a person, in or outside the organisation, can book this resource, and why */
+        get: operations["AdminResourcesController_canBook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/room-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The organisation's room settings: room release, booking limits and who can book new resources */
+        get: operations["AdminRoomSettingsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change room settings
+         * @description Send any of release, limits and newResourceAccess; each part sent replaces that part. neverRelease must list this organisation's meeting spaces, else 422 VALIDATION_ERROR with meta.unknownResources
+         */
+        patch: operations["AdminRoomSettingsController_update"];
         trace?: never;
     };
     "/api/v1/admin/target-audiences": {
@@ -2403,6 +2702,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reference/platform-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Non-secret platform values clients need, such as the mail domains */
+        get: operations["ReferenceController_getPlatformConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/domain-claims/check": {
         parameters: {
             query?: never;
@@ -2519,7 +2835,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             createdBy?: string;
-            description: Record<string, never> | null;
+            description: string | null;
             /** @description Lowest first */
             floors: components["schemas"]["BuildingFloorResponseDto"][];
             location: components["schemas"]["BuildingLocationResponseDto"] | null;
@@ -2528,7 +2844,7 @@ export interface components {
             resourceCount: number;
             tenant: string;
             /** @example Africa/Lagos */
-            timeZone: Record<string, never> | null;
+            timeZone: string | null;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -2578,6 +2894,58 @@ export interface components {
             resetId: Record<string, never> | null;
             revokedSessions?: number;
         };
+        AdminResourceFeatureResponseDto: {
+            _id: string;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy?: string;
+            /** @example TV screen */
+            name: string;
+            tenant: string;
+            /** @enum {string} */
+            type: "video_conferencing" | "telephony" | "other";
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Resources that have this feature */
+            usedBy: number;
+        };
+        AdminResourceResponseDto: {
+            _id: string;
+            /** @description Only admins see it */
+            adminNote: string | null;
+            booking: components["schemas"]["ResourceBookingResponseDto"];
+            /**
+             * @description Worked out on each read from the building, floor, section, name and capacity; not stored
+             * @example Lagos HQ-2-East wing-Lagoon (8)
+             */
+            calendarName: string;
+            /**
+             * @description Seats for a meeting space; how many there are for equipment, when set
+             * @example 8
+             */
+            capacity: number | null;
+            /** @enum {string} */
+            category: "meeting_space" | "equipment";
+            /** Format: date-time */
+            createdAt: string;
+            createdBy?: string;
+            description: string | null;
+            /**
+             * @description Never changes
+             * @example lagoon.los-hq.northwind@resource.yahel.com
+             */
+            email: string;
+            features: components["schemas"]["ResourceFeatureRefResponseDto"][];
+            /** @description Mirrors the stored location, with the building and floor resolved */
+            location: components["schemas"]["ResourceLocationResponseDto"];
+            /** @example Lagoon */
+            name: string;
+            tenant: string;
+            /** @example Meeting room */
+            type: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         AdminTenantResponseDto: {
             _id: string;
             billing: components["schemas"]["TenantBillingResponseDto"];
@@ -2610,6 +2978,25 @@ export interface components {
              * @enum {string}
              */
             type: "personal" | "tenant";
+        };
+        BookerInputDto: {
+            /**
+             * @description When type is domain; only that exact domain, not its subdomains
+             * @example mabi.example
+             */
+            domain?: string;
+            /**
+             * @description When type is person
+             * @example tolu.ade@gmail.com
+             */
+            email?: string;
+            /** @description Group id, when type is group */
+            group?: string;
+            /**
+             * @description organisation, group, person (outside email) or domain (outside domain)
+             * @enum {string}
+             */
+            type: "organisation" | "group" | "person" | "domain";
         };
         BuildingFloorDto: {
             /** @description An existing floor's id, to keep it when editing */
@@ -2645,7 +3032,7 @@ export interface components {
             street?: string;
         };
         BuildingLocationResponseDto: {
-            area: Record<string, never> | null;
+            area: string | null;
             /** @example Port Harcourt */
             city: string;
             /** @example NG */
@@ -2653,12 +3040,12 @@ export interface components {
             /** @example Nigeria */
             countryName: string;
             pin: components["schemas"]["BuildingPinResponseDto"] | null;
-            postalCode: Record<string, never> | null;
+            postalCode: string | null;
             /** @example RI */
-            state: Record<string, never> | null;
+            state: string | null;
             /** @example Rivers */
-            stateName: Record<string, never> | null;
-            street: Record<string, never> | null;
+            stateName: string | null;
+            street: string | null;
         };
         BuildingLocationTreeResponseDto: {
             buildingCount: number;
@@ -2679,7 +3066,7 @@ export interface components {
         };
         BuildingTreeBuildingResponseDto: {
             _id: string;
-            city: Record<string, never> | null;
+            city: string | null;
             code: string;
             name: string;
             resourceCount: number;
@@ -2696,8 +3083,33 @@ export interface components {
             buildings: components["schemas"]["BuildingTreeBuildingResponseDto"][];
             resourceCount: number;
             /** @description Null for a country with no states */
-            state: Record<string, never> | null;
-            stateName: Record<string, never> | null;
+            state: string | null;
+            stateName: string | null;
+        };
+        BulkFieldChangeDto: {
+            /** @example capacity */
+            field: string;
+            /**
+             * @description The stored value
+             * @example 8
+             */
+            from: (string | number | boolean | string[]) | null;
+            /**
+             * @description The value from the file
+             * @example 10
+             */
+            to: (string | number | boolean | string[]) | null;
+        };
+        BulkImportResultDto: {
+            dryRun: boolean;
+            rows: components["schemas"]["BulkRowResultDto"][];
+            summary: components["schemas"]["BulkImportSummaryDto"];
+        };
+        BulkImportSummaryDto: {
+            created: number;
+            skipped: number;
+            unchanged: number;
+            updated: number;
         };
         BulkInviteMembersDto: {
             invitees: components["schemas"]["InviteeDto"][];
@@ -2711,6 +3123,47 @@ export interface components {
             memberIds: string[];
             /** @description Target organizational unit id */
             ouId: string;
+        };
+        BulkRowResultDto: {
+            /** @description Updated rows: what changes */
+            changes?: components["schemas"]["BulkFieldChangeDto"][];
+            /**
+             * @description Values to word the reason with
+             * @example {
+             *       "building": "Lagos HQ",
+             *       "floor": "4"
+             *     }
+             */
+            context?: {
+                [key: string]: string;
+            };
+            /** @description The record, once it exists */
+            id: string | null;
+            /**
+             * @description What the row matched on
+             * @example LOS-HQ / Lagoon
+             */
+            key: string;
+            /**
+             * @description Skipped rows: why. The shared reasons (duplicate_in_file, missing_field, invalid_value) or the module's own
+             * @example unknown_floor
+             */
+            reason?: string;
+            /**
+             * @description The line in the file (the header is line 1)
+             * @example 4
+             */
+            row: number;
+            /** @enum {string} */
+            status: "created" | "updated" | "unchanged" | "skipped";
+        };
+        CanBookResponseDto: {
+            allowed: boolean;
+            /**
+             * @description Which entry let them book; null when they can't
+             * @enum {string|null}
+             */
+            reason: "organisation" | "group" | "outside_person" | "outside_domain" | null;
         };
         ChangeMemberOuDto: {
             /** @description The OU id to move this member into. Must belong to the same tenant. */
@@ -2909,6 +3362,39 @@ export interface components {
             parentId?: string;
             policies?: components["schemas"]["OuPoliciesDto"];
         };
+        CreateResourceDto: {
+            /** @description Only admins see it */
+            adminNote?: string;
+            /**
+             * @description Seats for a meeting space (required); how many there are for equipment (optional)
+             * @example 6
+             */
+            capacity?: number;
+            /**
+             * @description A meeting space, or something people borrow
+             * @enum {string}
+             */
+            category: "meeting_space" | "equipment";
+            /** @description Shown to people when they book it */
+            description?: string;
+            /** @description Feature ids */
+            features?: string[];
+            /** @description Where it is. A meeting space needs a building and a floor */
+            location?: components["schemas"]["ResourceLocationDto"];
+            /**
+             * @description Unique in its building
+             * @example Creek
+             */
+            name: string;
+            /** @example Meeting room */
+            type?: string;
+        };
+        CreateResourceFeatureDto: {
+            /** @example Ring light */
+            name: string;
+            /** @enum {string} */
+            type: "video_conferencing" | "telephony" | "other";
+        };
         CreateTargetAudienceDto: {
             /** @example manager list here */
             description?: string;
@@ -2984,6 +3470,10 @@ export interface components {
             requiredNotEnrolled: number;
             /** @description Active internal members */
             total: number;
+        };
+        DeleteResourceFeatureResponseDto: {
+            /** @description Resources the feature was taken off */
+            removedFromResources: number;
         };
         DomainClaimDto: {
             /**
@@ -3429,6 +3919,17 @@ export interface components {
             /** @enum {string} */
             reason?: "already_taken";
         };
+        NeverReleaseBuildingRefResponseDto: {
+            _id: string;
+            /** @example Lagos HQ */
+            name: string;
+        };
+        NeverReleaseRoomResponseDto: {
+            _id: string;
+            building: components["schemas"]["NeverReleaseBuildingRefResponseDto"] | null;
+            /** @example Lagoon */
+            name: string;
+        };
         OuPoliciesDto: {
             inheritFromParent?: boolean;
             mfaRequired?: boolean;
@@ -3655,6 +4156,18 @@ export interface components {
              * @example Kehinde's MacBook
              */
             deviceName?: string;
+        };
+        PlatformConfigResponseDto: {
+            /**
+             * @description The platform's own mail domain, for personal accounts
+             * @example yahel.com
+             */
+            emailDomain: string;
+            /**
+             * @description The domain of every room and equipment booking address, e.g. lagoon.los-hq.northwind@resource.yahel.com
+             * @example resource.yahel.com
+             */
+            resourceEmailDomain: string;
         };
         PlatformSendBroadcastDto: {
             /** @description Override the definition default channels */
@@ -3909,6 +4422,166 @@ export interface components {
              * @example A7kZq2
              */
             token: string;
+        };
+        ResourceBookerGroupResponseDto: {
+            _id: string;
+            /** @example sales@northwind.example */
+            email: string;
+            /** @example Sales team */
+            name: string;
+        };
+        ResourceBookerResponseDto: {
+            /**
+             * @description When type is domain
+             * @example mabi.example
+             */
+            domain?: string;
+            /**
+             * @description When type is person
+             * @example tolu.ade@gmail.com
+             */
+            email?: string;
+            /** @description When type is group */
+            group?: components["schemas"]["ResourceBookerGroupResponseDto"];
+            /** @enum {string} */
+            type: "organisation" | "group" | "person" | "domain";
+        };
+        ResourceBookingResponseDto: {
+            /** @description Who can book it: the organisation or groups, plus outside people and domains. Empty means no one */
+            bookers: components["schemas"]["ResourceBookerResponseDto"][];
+            /**
+             * @description Null means the organisation's default
+             * @enum {string|null}
+             */
+            maxDuration: "30m" | "1h" | "4h" | "all_day" | null;
+        };
+        ResourceBuildingGroupResponseDto: {
+            /** @description Null for the Others group: resources with no building, listed last */
+            building: components["schemas"]["ResourceBuildingRefResponseDto"] | null;
+            /** @description The first perBuilding, A-Z */
+            resources: components["schemas"]["AdminResourceResponseDto"][];
+            /** @description Resources in this building that match the filters */
+            total: number;
+        };
+        ResourceBuildingRefResponseDto: {
+            _id: string;
+            /**
+             * @description Null only if the building could not be read
+             * @example LOS-HQ
+             */
+            code: string | null;
+            /** @description The building's location, as on the building */
+            location: components["schemas"]["BuildingLocationResponseDto"] | null;
+            /**
+             * @description Null only if the building could not be read
+             * @example Lagos HQ
+             */
+            name: string | null;
+        };
+        ResourceCategoryCountsResponseDto: {
+            all: number;
+            equipment: number;
+            meetingSpaces: number;
+        };
+        ResourceCountsResponseDto: {
+            /** @description Counted without the category filter */
+            byCategory: components["schemas"]["ResourceCategoryCountsResponseDto"];
+            /** @description Only when exactly one building is chosen; counted without the floor filter. Resources with no floor are left out */
+            byFloor: components["schemas"]["ResourceFloorCountResponseDto"][] | null;
+            /** @description Resources matching every filter, the kind and floor chips included */
+            total: number;
+        };
+        ResourceFeatureRefResponseDto: {
+            _id: string;
+            /** @example TV screen */
+            name: string;
+            /** @enum {string} */
+            type: "video_conferencing" | "telephony" | "other";
+        };
+        ResourceFloorCountResponseDto: {
+            count: number;
+            /** @description A floor id; resources with no floor are not counted here */
+            floorId: string;
+        };
+        ResourceFloorRefResponseDto: {
+            _id: string;
+            /**
+             * @description Null only if the floor was removed
+             * @example Floor 2
+             */
+            name: string | null;
+        };
+        ResourceLocationDto: {
+            /** @description Building id. Required for a meeting space; optional for equipment */
+            building?: string;
+            /** @description One of the building's floor ids. Required for a meeting space */
+            floor?: string;
+            /** @example West wing */
+            section?: string;
+        };
+        ResourceLocationResponseDto: {
+            /** @description Null for equipment with no building */
+            building: components["schemas"]["ResourceBuildingRefResponseDto"] | null;
+            /** @description Null when no floor is set */
+            floor: components["schemas"]["ResourceFloorRefResponseDto"] | null;
+            /** @example East wing */
+            section: string | null;
+        };
+        RoomBookingLimitsResponseDto: {
+            /**
+             * @description How far ahead people can book
+             * @example 6m
+             * @enum {string}
+             */
+            horizon: "1m" | "3m" | "6m" | "1y";
+            /**
+             * @description Longest booking
+             * @example 4h
+             * @enum {string}
+             */
+            maxDuration: "30m" | "1h" | "4h" | "all_day";
+        };
+        RoomReleaseResponseDto: {
+            /**
+             * @description Email the organiser when their room is released
+             * @example true
+             */
+            emailOrganiser: boolean;
+            /**
+             * @description Release unused rooms
+             * @example true
+             */
+            enabled: boolean;
+            /** @description Meeting spaces that never release, with their names. A room deleted or no longer a meeting space is left out */
+            neverRelease: components["schemas"]["NeverReleaseRoomResponseDto"][];
+            /**
+             * @description Release when no one checks in on the room's Meet device
+             * @example true
+             */
+            noCheckIn: boolean;
+            /**
+             * @description Minutes after the meeting's start
+             * @example 10
+             * @enum {number}
+             */
+            noCheckInAfterMinutes: 5 | 10 | 15;
+            /**
+             * @description Release when everyone declines one occurrence of a recurring meeting
+             * @example true
+             */
+            releaseDeclinedRecurring: boolean;
+        };
+        RoomSettingsResponseDto: {
+            _id: string;
+            /** Format: date-time */
+            createdAt: string;
+            limits: components["schemas"]["RoomBookingLimitsResponseDto"];
+            /** @enum {string} */
+            newResourceAccess: "everyone" | "no_one";
+            release: components["schemas"]["RoomReleaseResponseDto"];
+            tenant: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         SendBroadcastDto: {
             /** @description Override the definition default channels */
@@ -4202,6 +4875,103 @@ export interface components {
             /** @example recovery@example.com */
             recoveryEmail: string;
         };
+        UpdateResourceBookingDto: {
+            /** @description Everyone who can book it, the whole list. The organisation or groups, not both, plus outside people and domains. Empty means no one */
+            bookers?: components["schemas"]["BookerInputDto"][];
+            /**
+             * @description Longest booking. Send null to use the organisation's default
+             * @enum {string|null}
+             */
+            maxDuration?: "30m" | "1h" | "4h" | "all_day" | null;
+        };
+        UpdateResourceDto: {
+            /** @description An empty string clears it */
+            adminNote?: string;
+            /** @description Who can book it and for how long. Only the keys sent change */
+            booking?: components["schemas"]["UpdateResourceBookingDto"];
+            /** @description Seats for a meeting space; how many there are for equipment. Send null to clear an equipment count */
+            capacity?: number | null;
+            /** @enum {string} */
+            category?: "meeting_space" | "equipment";
+            /** @description An empty string clears it */
+            description?: string;
+            /** @description Feature ids, the whole list; an empty list removes them all */
+            features?: string[];
+            /** @description Only the keys sent change. For equipment, null clears location.building (and its floor) or location.floor. A meeting space moving building needs location.floor too */
+            location?: components["schemas"]["UpdateResourceLocationDto"];
+            name?: string;
+            /** @description An empty string clears it */
+            type?: string;
+        };
+        UpdateResourceFeatureDto: {
+            /** @example Ring light */
+            name?: string;
+            /** @enum {string} */
+            type?: "video_conferencing" | "telephony" | "other";
+        };
+        UpdateResourceLocationDto: {
+            /** @description Building id. Send null to take equipment out of its building */
+            building?: string | null;
+            /** @description One of the building's floor ids. Send null to clear an equipment item's floor */
+            floor?: string | null;
+            /** @description Send null or an empty string to clear it */
+            section?: string | null;
+        };
+        UpdateRoomBookingLimitsDto: {
+            /**
+             * @description How far ahead people can book
+             * @example 6m
+             * @enum {string}
+             */
+            horizon: "1m" | "3m" | "6m" | "1y";
+            /**
+             * @description Longest booking
+             * @example 4h
+             * @enum {string}
+             */
+            maxDuration: "30m" | "1h" | "4h" | "all_day";
+        };
+        UpdateRoomReleaseDto: {
+            /**
+             * @description Email the organiser when their room is released
+             * @example true
+             */
+            emailOrganiser: boolean;
+            /**
+             * @description Release unused rooms
+             * @example true
+             */
+            enabled: boolean;
+            /** @description Meeting spaces that never release, by resource id. The whole list; each must be this organisation's meeting space */
+            neverRelease: string[];
+            /**
+             * @description Release when no one checks in on the room's Meet device
+             * @example true
+             */
+            noCheckIn: boolean;
+            /**
+             * @description Minutes after the meeting's start
+             * @example 10
+             * @enum {number}
+             */
+            noCheckInAfterMinutes: 5 | 10 | 15;
+            /**
+             * @description Release when everyone declines one occurrence of a recurring meeting
+             * @example true
+             */
+            releaseDeclinedRecurring: boolean;
+        };
+        UpdateRoomSettingsDto: {
+            /** @description Booking limits for every room. A room can set a shorter limit */
+            limits?: components["schemas"]["UpdateRoomBookingLimitsDto"];
+            /**
+             * @description Who can book a resource when it is added: everyone in the organisation, or no one until you choose
+             * @enum {string}
+             */
+            newResourceAccess?: "everyone" | "no_one";
+            /** @description Room release */
+            release?: components["schemas"]["UpdateRoomReleaseDto"];
+        };
         UpdateTargetAudienceDto: {
             /** @example All team leads across engineering */
             description?: string;
@@ -4394,6 +5164,88 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminBuildingResponseDto"];
                 };
+            };
+        };
+    };
+    AdminBuildingsController_export: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Defaults to createdAt (newest first); name sorts A-Z ignoring case */
+                sort?: "name" | "createdAt";
+                /** @description Defaults to DESC for createdAt and ASC for name */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on name, building ID, city, state or country */
+                search?: string;
+                /** @description Comma-separated ISO codes, e.g. NG,GH */
+                countries?: string;
+                /** @description Comma-separated country-state pairs, e.g. NG-LA,NG-RI. Widens countries, as ticks in the picker do */
+                states?: string;
+                /** @description 'true' or 'false' */
+                hasAddress?: string;
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBuildingsController_import: {
+        parameters: {
+            query?: {
+                /** @description 'true' checks every row and writes nothing */
+                dryRun?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkImportResultDto"];
+                };
+            };
+        };
+    };
+    AdminBuildingsController_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4857,6 +5709,75 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RemoveGroupMembersResponseDto"];
                 };
+            };
+        };
+    };
+    AdminGroupsController_exportMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminGroupsController_importMembers: {
+        parameters: {
+            query?: {
+                /** @description 'true' checks every row and writes nothing */
+                dryRun?: string;
+            };
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkImportResultDto"];
+                };
+            };
+        };
+    };
+    AdminGroupsController_importTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5845,6 +6766,487 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminOuResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourceFeaturesController_findAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Defaults to createdAt (newest first); name sorts A-Z ignoring case */
+                sort?: "name" | "createdAt";
+                /** @description Defaults to DESC for createdAt and ASC for name */
+                order?: "ASC" | "DESC";
+                /** @description Partial match on the name */
+                search?: string;
+                type?: "video_conferencing" | "telephony" | "other";
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminResourceFeatureResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminResourceFeaturesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateResourceFeatureDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminResourceFeatureResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourceFeaturesController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                featureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminResourceFeatureResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourceFeaturesController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                featureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteResourceFeatureResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourceFeaturesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                featureId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateResourceFeatureDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminResourceFeatureResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourcesController_findAll: {
+        parameters: {
+            query?: {
+                /** @description Partial match on name, type or feature name */
+                search?: string;
+                category?: "meeting_space" | "equipment";
+                /** @description Comma-separated building ids */
+                buildingIds?: string;
+                /** @description Comma-separated ISO country codes; widens buildingIds */
+                countries?: string;
+                /** @description Comma-separated country-state pairs, e.g. NG-LA; widens buildingIds */
+                states?: string;
+                /** @description 'false' for resources with no building (the Others group), 'true' for the rest */
+                hasBuilding?: string;
+                /** @description Comma-separated floor ids */
+                floorIds?: string;
+                /** @description Comma-separated feature ids; a resource must have all of them */
+                featureIds?: string;
+                page?: number;
+                limit?: number;
+                /** @description Defaults to createdAt (newest first); name sorts A-Z ignoring case */
+                sort?: "name" | "createdAt";
+                /** @description Defaults to DESC for createdAt and ASC for name */
+                order?: "ASC" | "DESC";
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminResourceResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminResourcesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateResourceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminResourceResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourcesController_findByBuilding: {
+        parameters: {
+            query?: {
+                /** @description Partial match on name, type or feature name */
+                search?: string;
+                category?: "meeting_space" | "equipment";
+                /** @description Comma-separated building ids */
+                buildingIds?: string;
+                /** @description Comma-separated ISO country codes; widens buildingIds */
+                countries?: string;
+                /** @description Comma-separated country-state pairs, e.g. NG-LA; widens buildingIds */
+                states?: string;
+                /** @description 'false' for resources with no building (the Others group), 'true' for the rest */
+                hasBuilding?: string;
+                /** @description Comma-separated floor ids */
+                floorIds?: string;
+                /** @description Comma-separated feature ids; a resource must have all of them */
+                featureIds?: string;
+                /** @description Page of buildings */
+                page?: number;
+                /** @description Buildings per page */
+                limit?: number;
+                /** @description Resources per building; defaults to 3 */
+                perBuilding?: number;
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceBuildingGroupResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminResourcesController_counts: {
+        parameters: {
+            query?: {
+                /** @description Partial match on name, type or feature name */
+                search?: string;
+                category?: "meeting_space" | "equipment";
+                /** @description Comma-separated building ids */
+                buildingIds?: string;
+                /** @description Comma-separated ISO country codes; widens buildingIds */
+                countries?: string;
+                /** @description Comma-separated country-state pairs, e.g. NG-LA; widens buildingIds */
+                states?: string;
+                /** @description 'false' for resources with no building (the Others group), 'true' for the rest */
+                hasBuilding?: string;
+                /** @description Comma-separated floor ids */
+                floorIds?: string;
+                /** @description Comma-separated feature ids; a resource must have all of them */
+                featureIds?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceCountsResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourcesController_export: {
+        parameters: {
+            query?: {
+                /** @description Partial match on name, type or feature name */
+                search?: string;
+                category?: "meeting_space" | "equipment";
+                /** @description Comma-separated building ids */
+                buildingIds?: string;
+                /** @description Comma-separated ISO country codes; widens buildingIds */
+                countries?: string;
+                /** @description Comma-separated country-state pairs, e.g. NG-LA; widens buildingIds */
+                states?: string;
+                /** @description 'false' for resources with no building (the Others group), 'true' for the rest */
+                hasBuilding?: string;
+                /** @description Comma-separated floor ids */
+                floorIds?: string;
+                /** @description Comma-separated feature ids; a resource must have all of them */
+                featureIds?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminResourcesController_import: {
+        parameters: {
+            query?: {
+                /** @description 'true' checks every row and writes nothing */
+                dryRun?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkImportResultDto"];
+                };
+            };
+        };
+    };
+    AdminResourcesController_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminResourcesController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminResourceResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourcesController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminResourcesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateResourceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminResourceResponseDto"];
+                };
+            };
+        };
+    };
+    AdminResourcesController_canBook: {
+        parameters: {
+            query: {
+                /** @description The person to check */
+                email: string;
+            };
+            header?: never;
+            path: {
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CanBookResponseDto"];
+                };
+            };
+        };
+    };
+    AdminRoomSettingsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomSettingsResponseDto"];
+                };
+            };
+        };
+    };
+    AdminRoomSettingsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoomSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomSettingsResponseDto"];
                 };
             };
         };
@@ -8163,6 +9565,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ReferenceController_getPlatformConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformConfigResponseDto"];
+                };
             };
         };
     };

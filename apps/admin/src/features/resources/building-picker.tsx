@@ -163,7 +163,7 @@ export function BuildingChoice({ tree, value, onChange, label, error }: Building
   const folds = useFolds(value ? pathTo(tree, value) : []);
   const current = buildingsOf(tree).find((one) => one._id === value) ?? null;
   const rows = pickerRows(tree, q, folds.open, m.noAddress);
-  const shown = current ? [current.name, current.city].filter(Boolean).join(' · ') : m.pickOne;
+  const shown = current ? [current.name, current.city === current.name ? null : current.city].filter(Boolean).join(' · ') : m.pickOne;
   return (
     <div className="res-choice">
       <span className="res-field-label" aria-hidden="true">
@@ -217,7 +217,7 @@ export function BuildingChoice({ tree, value, onChange, label, error }: Building
                     <span className="res-pick__name" data-kind={row.kind}>
                       {row.label}
                     </span>
-                    <span className="res-pick__detail">{detailOf(row)}</span>
+                    <span className="res-pick__detail">{m.buildings(row.buildingCount)}</span>
                   </span>
                 </button>
               )}

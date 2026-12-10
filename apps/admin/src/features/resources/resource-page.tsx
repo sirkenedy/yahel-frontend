@@ -1,17 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import type { BookingAccess, BookingMaxDuration, BookingRulesBody, ResourceDetails, ResourceFeature } from '@yahel/api-client';
+import type { BookingMaxDuration, ResourceBooker, ResourceDetails, ResourceFeature } from '@yahel/api-client';
 import { BulkBar, BulkButton, Choice, ChoiceGroup, ConsoleCard, ConsoleDialog, ConsoleColumns, ConsolePage, ConsolePlaceholder, FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, FlowNotice, SelectBox, ToggleChip } from '@yahel/ui';
 import type { ConsoleCrumb } from '@yahel/ui';
 import { useId, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
-import { codeOf, failureOf, isGone } from './failures';
+import { accessOf, everyoneInside, groupBooker, groupIdsOf, inputsOf, outsideOf, withInside, withoutOutside } from './bookers';
+import type { BookingAccess } from './bookers';
+import { failureOf, isGone } from './failures';
 import { resourcesMessages } from './messages';
 import { KindTile, Tag } from './parts';
-import { bookerGroupsQuery, bookerUnitsQuery, domainsQuery, featuresQuery, resourceQuery, roomSettingsQuery, useRefreshResources } from './queries';
-import { DeleteResourceDialog, EditResourcePanel, OutsideDialog } from './resource-dialogs';
-import { FeatureToggles } from './resource-form';
+import { bookerGroupsQuery, domainsQuery, featuresQuery, resourceQuery, roomSettingsQuery, useRefreshResources } from './queries';
+import { DeleteResourceDialog, EditResourceDialog, OutsideDialog } from './resource-dialogs';
+import { FeaturesField } from './resource-form';
 import './resources.css';
 
 const m = resourcesMessages.page;
@@ -72,8 +74,7 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
     if (open === 'edit' && search.edit) onSearch({ ...search, edit: undefined });
     setOpen(null);
   };
-  const isRoom = resource.category === 'meeting_space';
-  const where = [resource.location.building.name, resource.location.floor.name, resource.location.section].filter(Boolean).join(' · ');
+  const where = [resource.location.building?.name, resource.location.floor?.name, resource.location.section].filter(Boolean).join(' · ') || m.noPlace;
   const none = (value: string | null | undefined) => ({ value: value || m.none, empty: !value });
 
   return (
@@ -90,9 +91,9 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
           <span className="res-head__where">{[resource.type || resourcesMessages.kindWord[resource.category], where].join(' · ')}</span>
           <span className="res-head__pills">
             <span className="res-pill" data-tone="info">
-              {isRoom && resource.capacity ? m.capacity(resource.capacity) : m.equipment}
+              {resource.capacity ? m.capacity(resource.capacity) : m.equipment}
             </span>
-            <Tag>{resource.upcomingBookings === null ? m.upcomingLater : m.upcoming(resource.upcomingBookings)}</Tag>
+            <Tag>{typeof resource.upcomingBookings === 'number' ? m.upcoming(resource.upcomingBookings) : m.upcomingLater}</Tag>
           </span>
         </span>
       }
@@ -120,9 +121,9 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
                 {[
                   { label: m.facts.category, ...none(resourcesMessages.category[resource.category]) },
                   { label: m.facts.type, ...none(resource.type) },
-                  { label: m.facts.building, ...none(resource.location.building.name) },
-                  { label: m.facts.floor, ...none([resource.location.floor.name, resource.location.section].filter(Boolean).join(' · ')) },
-                  { label: m.facts.capacity, ...none(isRoom && resource.capacity ? m.people(resource.capacity) : null) },
+                  { label: m.facts.building, ...none(resource.location.building?.name) },
+                  { label: m.facts.floor, ...none([resource.location.floor?.name, resource.location.section].filter(Boolean).join(' · ')) },
+                  { label: m.facts.capacity, ...none(resource.capacity ? (resource.category === 'equipment' ? m.count(resource.capacity) : m.people(resource.capacity)) : null) },
                   { label: m.facts.description, ...none(resource.description) },
                   { label: m.facts.note, ...none(resource.adminNote) },
                 ].map((fact) => (
@@ -166,12 +167,12 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
           {m.deleteButton}
         </FlowButton>
       </section>
-      {open === 'edit' ? <EditResourcePanel session={session} tenantId={tenantId} resource={resource} onClose={close} /> : null}
+      {open === 'edit' ? <EditResourceDialog session={session} tenantId={tenantId} resource={resource} onClose={close} /> : null}
       {open === 'outside' ? (
         <OutsideDialog session={session} tenantId={tenantId} resource={resource} organisation={organisation} ownDomains={(domains.data ?? []).map((one) => one.domain)} onClose={close} />
       ) : null}
       {open === 'delete' ? (
-        <DeleteResourceDialog session={session} tenantId={tenantId} resource={resource} upcoming={resource.upcomingBookings} onClose={close} onDeleted={() => void navigate({ to: '/u/$slot/resources', params: { slot } })} />
+        <DeleteResourceDialog session={session} tenantId={tenantId} resource={resource} upcoming={resource.upcomingBookings ?? null} onClose={close} onDeleted={() => void navigate({ to: '/u/$slot/resources', params: { slot } })} />
       ) : null}
     </ConsolePage>
   );
@@ -210,7 +211,7 @@ function FeaturesCard({ session, tenantId, slot, resource }: CardProps & { slot:
       await saved(next);
     },
   });
-  const catalogue: ResourceFeature[] = features.data ?? [];
+  const catalogue: ResourceFeature[] = features.data?.items ?? [];
   return (
     <ConsoleCard
       title={m.features}
@@ -224,7 +225,7 @@ function FeaturesCard({ session, tenantId, slot, resource }: CardProps & { slot:
     >
       {editing ? (
         <div className="res-form">
-          <FeatureToggles features={catalogue} chosen={editing} onChange={setEditing} isDisabled={save.isPending} />
+          <FeaturesField features={catalogue} chosen={editing} onChange={setEditing} isDisabled={save.isPending} />
           {save.isError ? <FlowNotice tone="danger">{failureOf(save.error)}</FlowNotice> : null}
           <div className="res-card-foot">
             <FlowLink variant="link" href={`/u/${slot}/resources?tab=features`}>
@@ -255,80 +256,93 @@ function FeaturesCard({ session, tenantId, slot, resource }: CardProps & { slot:
 
 const durations: readonly BookingMaxDuration[] = ['30m', '1h', '4h', 'all_day'];
 
-/** Who can book it and for how long. Each change is saved at once and shown before the server answers; a refusal puts it back. */
+/** What one save on the Who card changes: who can book (the whole list), or the longest booking. */
+type BookingChange = { bookers: ResourceBooker[]; access: BookingAccess } | { maxDuration: BookingMaxDuration | null };
+
+/**
+ * Who can book it and for how long. Each change is saved at once and shown before the server answers; a refusal puts it
+ * back. Choosing "Only certain groups" takes away everyone in the organisation straight away, as it said it would, and
+ * keeps the groups open to tick until one is.
+ */
 function WhoCard({ session, tenantId, organisation, resource }: CardProps & { organisation: string }) {
   const groups = useQuery(bookerGroupsQuery(session, tenantId));
-  const units = useQuery(bookerUnitsQuery(session, tenantId));
   const settings = useQuery(roomSettingsQuery(session, tenantId));
   const longerWhy = useId();
+  const [picking, setPicking] = useState(false);
   const { key, queryClient, saved } = useSaved(session, tenantId, resource._id);
   const rules = useMutation({
-    mutationFn: (body: BookingRulesBody) => session.admin.tenants.resources.setBookingRules(resource._id, body),
-    onMutate: async (body) => {
-      await queryClient.cancelQueries({ queryKey: key });
+    mutationFn: (change: BookingChange) =>
+      session.admin.tenants.resources.update(resource._id, { booking: 'bookers' in change ? { bookers: inputsOf(change.bookers) } : { maxDuration: change.maxDuration } }),
+    onMutate: (change) => {
       const before = queryClient.getQueryData<ResourceDetails>(key);
-      if (before) queryClient.setQueryData<ResourceDetails>(key, { ...before, booking: { ...before.booking, ...body } });
-      return { before, limitChanged: before ? body.maxDuration !== before.booking.maxDuration : false };
+      if (before) queryClient.setQueryData<ResourceDetails>(key, { ...before, booking: { ...before.booking, ...('bookers' in change ? { bookers: change.bookers } : { maxDuration: change.maxDuration }) } });
+      return { before };
     },
     onError: (error, _, context) => {
       if (context?.before) queryClient.setQueryData(key, context.before);
-      notify(isLonger(error) ? resourcesMessages.failed.shorterLimit : failureOf(error), 'danger');
+      setPicking(false);
+      notify(failureOf(error), 'danger');
     },
-    onSuccess: async (next, body, context) => {
-      notify(context?.limitChanged && body.maxDuration ? m.longestSaved(resource.name, resourcesMessages.maxDuration[body.maxDuration]) : m.whoSaved(body.access, resource.name, organisation));
+    onSuccess: async (next, change) => {
+      notify('bookers' in change ? m.whoSaved(change.access, resource.name, organisation) : change.maxDuration ? m.longestSaved(resource.name, resourcesMessages.maxDuration[change.maxDuration]) : m.longestDefault(resource.name));
       await saved(next);
     },
   });
   const booking = resource.booking;
-  const send = (patch: Partial<BookingRulesBody>) => rules.mutate({ access: booking.access, groups: booking.groups, units: booking.units, maxDuration: booking.maxDuration, horizon: booking.horizon, ...patch });
+  const current = accessOf(booking.bookers);
+  const access: BookingAccess = picking && current !== 'everyone' ? 'selected' : current;
+  const chosen = groupIdsOf(booking.bookers);
+  const sendInside = (inside: ResourceBooker[], next: BookingAccess) => rules.mutate({ bookers: withInside(booking.bookers, inside), access: next });
+  const choose = (next: BookingAccess) => {
+    setPicking(next === 'selected');
+    if (next === 'everyone') sendInside([everyoneInside], 'everyone');
+    else if (next === 'selected' && current === 'everyone') sendInside([], 'selected');
+    else if (next === 'no_one') sendInside([], 'no_one');
+  };
+  const groupChoices = groups.data?.items ?? [];
+  const toggle = (groupId: string, on: boolean) => {
+    setPicking(true);
+    const inside = booking.bookers.filter((one) => one.type === 'group' && (on || one.group?._id !== groupId));
+    const added = on ? groupChoices.find((one) => one._id === groupId) : undefined;
+    sendInside(added ? [...inside, groupBooker(added)] : inside, 'selected');
+  };
   const orgLimit = settings.data?.limits.maxDuration ?? null;
   const limit = booking.maxDuration ?? orgLimit;
   const tooLong = (duration: BookingMaxDuration) => orgLimit !== null && durations.indexOf(duration) > durations.indexOf(orgLimit);
-  const options: BookingAccess[] = booking.access === 'no_one' ? ['everyone', 'selected', 'no_one'] : ['everyone', 'selected'];
-  const unitChoices = (units.data ?? []).filter((unit) => unit.parentId && !unit.isGuest);
-  const groupChoices = groups.data?.items ?? [];
-  const toggle = (list: 'groups' | 'units', id: string, on: boolean) => {
-    const next = on ? [...booking[list], id] : booking[list].filter((one) => one !== id);
-    send(list === 'groups' ? { groups: next } : { units: next });
-  };
+  const options: BookingAccess[] = access === 'no_one' ? ['everyone', 'selected', 'no_one'] : ['everyone', 'selected'];
   return (
     <ConsoleCard title={m.who}>
       <div className="res-form">
-        <ChoiceGroup label={m.who} value={booking.access} onChange={(access) => send({ access })} isDisabled={rules.isPending}>
-          {options.map((access) => {
-            const words = m.whoOptions[access](organisation);
+        <ChoiceGroup label={m.who} value={access} onChange={choose} isDisabled={rules.isPending}>
+          {options.map((one) => {
+            const words = m.whoOptions[one](organisation);
             return (
-              <Choice key={access} value={access} detail={words.detail}>
+              <Choice key={one} value={one} detail={words.detail}>
                 {words.label}
               </Choice>
             );
           })}
         </ChoiceGroup>
-        {booking.access === 'selected' ? (
+        {access === 'selected' ? (
           <>
-            {groups.isError || units.isError ? (
-              <FlowNotice tone="danger" actions={<FlowButton onPress={() => void Promise.all([groups.refetch(), units.refetch()])}>{resourcesMessages.tryAgain}</FlowButton>}>
+            {groups.isError ? (
+              <FlowNotice tone="danger" actions={<FlowButton onPress={() => void groups.refetch()}>{resourcesMessages.tryAgain}</FlowButton>}>
                 {resourcesMessages.failedLoad}
               </FlowNotice>
-            ) : !groups.data || !units.data ? (
+            ) : !groups.data ? (
               <div role="status" aria-label={resourcesMessages.loading} className="ws-skeleton res-skeleton" />
-            ) : groupChoices.length || unitChoices.length ? (
+            ) : groupChoices.length ? (
               <div className="res-toggles" role="group" aria-label={m.whoList}>
                 {groupChoices.map((group) => (
-                  <ToggleChip key={group._id} detail={m.group} isDisabled={rules.isPending} isSelected={booking.groups.includes(group._id)} onChange={(on) => toggle('groups', group._id, on)}>
+                  <ToggleChip key={group._id} detail={m.group} isDisabled={rules.isPending} isSelected={chosen.includes(group._id)} onChange={(on) => toggle(group._id, on)}>
                     {group.name}
-                  </ToggleChip>
-                ))}
-                {unitChoices.map((unit) => (
-                  <ToggleChip key={unit._id} detail={m.unit} isDisabled={rules.isPending} isSelected={booking.units.includes(unit._id)} onChange={(on) => toggle('units', unit._id, on)}>
-                    {unit.name}
                   </ToggleChip>
                 ))}
               </div>
             ) : (
               <p className="res-quiet">{m.whoNoChoices}</p>
             )}
-            {!booking.groups.length && !booking.units.length ? (
+            {!chosen.length ? (
               <p className="res-note" data-tone="warning">
                 <FlowIcon name="warning" />
                 <span>{m.whoNone}</span>
@@ -337,7 +351,7 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
           </>
         ) : null}
         <div className="res-chipfield">
-          <FlowChips label={m.longest} value={limit ?? ''} onChange={(next) => next && send({ maxDuration: next === orgLimit && !booking.maxDuration ? null : next })} layout="segmented">
+          <FlowChips label={m.longest} value={limit ?? ''} onChange={(next) => next && rules.mutate({ maxDuration: next === orgLimit && !booking.maxDuration ? null : next })} layout="segmented">
             {durations.map((duration) => (
               <FlowChip key={duration} value={duration} isDisabled={rules.isPending || tooLong(duration)} describedBy={tooLong(duration) ? longerWhy : undefined}>
                 {resourcesMessages.maxDuration[duration]}
@@ -353,20 +367,18 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
   );
 }
 
-/** The plan's one `VALIDATION_ERROR` on booking rules: a limit longer than the organisation's. */
-const isLonger = (error: unknown) => codeOf(error) === 'VALIDATION_ERROR';
-
 /** People and whole domains outside the organisation who may book it: ticked to remove several at once. */
 function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardProps & { organisation: string; onAdd: () => void }) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [confirming, setConfirming] = useState<string[] | null>(null);
   const { saved, key, queryClient } = useSaved(session, tenantId, resource._id);
-  const entries = resource.booking.externalBookers;
+  const entries = outsideOf(resource.booking.bookers);
   const remove = useMutation({
-    mutationFn: (values: string[]) => session.admin.tenants.resources.removeExternalBookers(resource._id, values),
-    onSuccess: async (_, values) => {
+    mutationFn: (values: string[]) => {
       const now = queryClient.getQueryData<ResourceDetails>(key) ?? resource;
-      const next = { ...now, booking: { ...now.booking, externalBookers: now.booking.externalBookers.filter((one) => !values.includes(one.value)) } };
+      return session.admin.tenants.resources.update(resource._id, { booking: { bookers: inputsOf(withoutOutside(now.booking.bookers, values)) } });
+    },
+    onSuccess: async (next, values) => {
       notify(values.length === 1 ? m.removedOne(values[0]!, resource.name) : m.removedMany(values.length, resource.name));
       setPicked(new Set());
       setConfirming(null);
@@ -388,8 +400,8 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
       {entries.length ? (
         <div className="res-outside">
           {picked.size ? (
-            <BulkBar label={m.outsideTable} count={m.selected(picked.size)} clearLabel={m.clearSelection} onClear={() => setPicked(new Set())}>
-              <BulkButton icon="trash" tone="danger" onPress={() => setConfirming([...picked])} isDisabled={remove.isPending}>
+            <BulkBar look="inline" label={m.outsideTable} count={m.selected(picked.size)} clearLabel={m.clearSelection} onClear={() => setPicked(new Set())}>
+              <BulkButton icon="close" tone="danger" onPress={() => setConfirming([...picked])} isDisabled={remove.isPending}>
                 {m.remove}
               </BulkButton>
             </BulkBar>

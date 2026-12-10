@@ -7,12 +7,12 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
-import { codeOf, failureOf } from './failures';
+import { failureOf } from './failures';
 import { resourcesMessages } from './messages';
 import { bookingAddressOf } from './naming';
 import { KindTile, Tag } from './parts';
-import { allBuildingsQuery, domainsQuery, featuresQuery, locationsQuery, useRefreshResources } from './queries';
-import { CapacityField, CategoryChoice, createBodyOf, draftCalendarName, draftErrors, emptyDraft, FeatureToggles, NameFields, PlaceFields, TextFields } from './resource-form';
+import { allBuildingsQuery, featuresQuery, locationsQuery, platformConfigQuery, useRefreshResources, workspaceSlugQuery } from './queries';
+import { capacityOf, CapacityField, CategoryChoice, createBodyOf, draftCalendarName, draftErrors, emptyDraft, FeaturesField, fieldErrorsOf, NameFields, PlaceFields, TextFields } from './resource-form';
 import type { DraftErrors, ResourceDraft } from './resource-form';
 import './resources.css';
 
@@ -37,7 +37,7 @@ export function CreateResourcePage({ session, tenantId, slot, crumbs, crumbsLabe
   const listHref = `/u/${slot}/resources`;
   const back = { href: listHref, label: resourcesMessages.back };
   const page = (children: ReactNode) => (
-    <ConsolePage wide back={back} crumbs={[...crumbs, { label: m.title }]} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede} ledeLook="prose">
+    <ConsolePage wide back={back} crumbs={[...crumbs, { label: m.title }]} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede}>
       {children}
     </ConsolePage>
   );
@@ -61,7 +61,7 @@ export function CreateResourcePage({ session, tenantId, slot, crumbs, crumbsLabe
     );
   }
   const start = buildings.data.items.find((one) => one._id === building) ?? buildings.data.items[0]!;
-  return page(<CreateForm session={session} tenantId={tenantId} slot={slot} tree={tree.data} buildings={buildings.data.items} features={features.data} start={start} />);
+  return page(<CreateForm session={session} tenantId={tenantId} slot={slot} tree={tree.data} buildings={buildings.data.items} features={features.data.items} start={start} />);
 }
 
 interface CreateFormProps {
@@ -77,7 +77,8 @@ interface CreateFormProps {
 function CreateForm({ session, tenantId, slot, tree, buildings, features, start }: CreateFormProps) {
   const navigate = useNavigate();
   const refresh = useRefreshResources(tenantId);
-  const domains = useQuery(domainsQuery(session, tenantId));
+  const orgSlug = useQuery(workspaceSlugQuery(session, tenantId));
+  const platform = useQuery(platformConfigQuery(session, tenantId));
   const [draft, setDraft] = useState<ResourceDraft>(() => emptyDraft(start));
   const [errors, setErrors] = useState<DraftErrors>({});
   const building = buildings.find((one) => one._id === draft.building) ?? null;
@@ -88,12 +89,7 @@ function CreateForm({ session, tenantId, slot, tree, buildings, features, start 
       await refresh();
       void navigate({ to: '/u/$slot/resources/$resourceId', params: { slot, resourceId: made._id }, search: { fresh: true } });
     },
-    onError: (error) => {
-      const code = codeOf(error);
-      if (code === 'RESOURCE_NAME_TAKEN' || code === 'DUPLICATE_RECORD') setErrors({ name: m.nameTaken(building?.name ?? '', draft.name.trim()) });
-      else if (code === 'RESOURCE_CAPACITY_REQUIRED') setErrors({ capacity: m.capacityMissing });
-      else if (code === 'FLOOR_NOT_FOUND') setErrors({ floor: m.floorGone });
-    },
+    onError: (error) => setErrors(fieldErrorsOf(error, building?.name ?? null, draft.name.trim())),
   });
   const change = (patch: Partial<ResourceDraft>) => {
     setDraft((now) => ({ ...now, ...patch }));
@@ -106,11 +102,11 @@ function CreateForm({ session, tenantId, slot, tree, buildings, features, start 
     setErrors(found);
     if (!Object.keys(found).length) create.mutate();
   };
-  const fieldError = ['RESOURCE_NAME_TAKEN', 'DUPLICATE_RECORD', 'RESOURCE_CAPACITY_REQUIRED', 'FLOOR_NOT_FOUND'].includes(codeOf(create.error) ?? '');
-  const primary = domains.data?.find((one) => one.isPrimary)?.domain ?? null;
+  const fieldError = Object.keys(fieldErrorsOf(create.error, null, '')).length > 0;
   const floor = building?.floors.find((one) => one._id === draft.floor) ?? null;
   const chosen = features.filter((one) => draft.features.includes(one._id));
-  const address = bookingAddressOf(draft.name, building?.code ?? null, primary);
+  const address = bookingAddressOf(draft.name, building?.code ?? null, orgSlug.data ?? null, platform.data?.resourceEmailDomain ?? null);
+  const capacity = capacityOf(draft);
   const busy = create.isPending;
   const sections = [
     {
@@ -134,7 +130,7 @@ function CreateForm({ session, tenantId, slot, tree, buildings, features, start 
             <span className="res-field-label">
               {m.features} <span className="res-field-note">· {resourcesMessages.optional}</span>
             </span>
-            <FeatureToggles features={features} chosen={draft.features} onChange={(next) => change({ features: next })} isDisabled={busy} />
+            <FeaturesField features={features} chosen={draft.features} onChange={(next) => change({ features: next })} isDisabled={busy} />
           </div>
         </>
       ),
@@ -172,7 +168,8 @@ function CreateForm({ session, tenantId, slot, tree, buildings, features, start 
               </span>
             </div>
             <div className="res-preview__tags">
-              <Tag>{draft.category === 'meeting_space' ? p.capacity(Number.parseInt(draft.capacity, 10) || null) : draft.type.trim() || resourcesMessages.kindWord.equipment}</Tag>
+              {draft.category === 'equipment' ? <Tag>{draft.type.trim() || resourcesMessages.kindWord.equipment}</Tag> : null}
+              {draft.category === 'meeting_space' || capacity ? <Tag>{p.capacity(capacity)}</Tag> : null}
               {chosen.map((one) => (
                 <Tag key={one._id}>{one.name}</Tag>
               ))}
