@@ -767,10 +767,11 @@ describe('createApiClient groups', () => {
 
 describe('admin client: buildings and resources', () => {
   const building = { _id: 'b-1', tenant: 't-1', name: 'Lagos HQ', code: 'LOS-HQ', description: null, location: { country: 'NG', countryName: 'Nigeria', state: 'LA', stateName: 'Lagos', city: 'Lekki', street: null, area: null, postalCode: null, pin: null }, timeZone: 'Africa/Lagos', floors: [{ _id: 'f-1', name: 'Ground floor' }], resourceCount: 4, createdAt: '2026-12-07T10:00:00.000Z', updatedAt: '2026-12-07T10:00:00.000Z' };
-  const resource = { _id: 'r-1', category: 'meeting_space', name: 'Lagoon', type: 'Meeting room', location: { building: { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ' }, floor: { _id: 'f-1', name: 'Floor 2' }, section: 'East wing' }, capacity: 8, features: [], description: null, calendarName: 'Lagos HQ-2-East wing-Lagoon (8)', email: 'lagoon.los-hq@resource.northwind.example', createdAt: '2026-12-07T10:00:00.000Z' };
+  const resource = { _id: 'r-1', tenant: 't-1', category: 'meeting_space', name: 'Lagoon', type: 'Meeting room', location: { building: { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ', location: null }, floor: { _id: 'f-1', name: 'Floor 2' }, section: 'East wing' }, capacity: 8, features: [], description: null, adminNote: null, booking: { bookers: [{ type: 'organisation' }], maxDuration: null }, calendarName: 'Lagos HQ-2-East wing-Lagoon (8)', email: 'lagoon.los-hq.northwind@resource.yahel.example', createdAt: '2026-12-07T10:00:00.000Z', updatedAt: '2026-12-07T10:00:00.000Z' };
   const page = { page: 1, limit: 20, total: 1, totalPages: 1, nextPage: null, previousPage: null };
-  const report = { rows: [{ row: 1, name: 'Lagoon', status: 'update', changes: [{ field: 'capacity', from: 8, to: 10 }] }], summary: { new: 0, update: 1, skipped: 0 } };
-  const settings = { release: { enabled: true, noCheckInAfterMinutes: 10, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: [] }, limits: { maxDuration: '4h', horizon: '6m' }, newResourceAccess: 'everyone' };
+  const report = { dryRun: true, summary: { created: 0, updated: 1, unchanged: 0, skipped: 0 }, rows: [{ row: 1, status: 'updated', key: 'LOS-HQ / Lagoon', id: 'r-1', changes: [{ field: 'capacity', from: 8, to: 10 }] }] };
+  const settings = { _id: 's-1', tenant: 't-1', release: { enabled: true, noCheckInAfterMinutes: 10, noCheckIn: true, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: [] }, limits: { maxDuration: '4h', horizon: '6m' }, newResourceAccess: 'everyone', createdAt: '2026-12-07T10:00:00.000Z', updatedAt: '2026-12-07T10:00:00.000Z' };
+  const csvFile = () => new Blob(['Name,Kind\nLagoon,meeting_space\n'], { type: 'text/csv' });
 
   it('buildings.list sends the search, the places and the address filter, and keeps the missing-address count', async () => {
     const meta = { ...page, missingAddressCount: 2 };
@@ -781,37 +782,97 @@ describe('admin client: buildings and resources', () => {
     expect(request).toMatchObject({ method: 'GET', path: '/api/v1/admin/buildings', query: { search: 'lag', countries: 'NG,GH', states: 'NG-LA', hasAddress: 'false', sort: 'name', order: 'ASC', limit: '20' }, authorization: 'Bearer token-1' });
   });
 
-  it('the building routes the backend serves are in the API description; the upload, the download and everything else here are still planned', () => {
+  it('every Buildings and resources route the client calls is in the API description, and none is planned any more', () => {
     const served = (path: string, method: string) => Boolean((spec.paths as Record<string, Record<string, unknown> | undefined>)[path]?.[method]);
 
     for (const [path, method] of [
       ['/api/v1/admin/buildings', 'get'],
-      ['/api/v1/admin/buildings', 'post'],
-      ['/api/v1/admin/buildings/locations', 'get'],
-      ['/api/v1/admin/buildings/{buildingId}', 'get'],
-      ['/api/v1/admin/buildings/{buildingId}', 'patch'],
-      ['/api/v1/admin/buildings/{buildingId}', 'delete'],
-    ] as const)
-      expect(served(path, method), `${method} ${path}`).toBe(true);
-    for (const [path, method] of [
       ['/api/v1/admin/buildings/import', 'post'],
+      ['/api/v1/admin/buildings/import/template', 'get'],
       ['/api/v1/admin/buildings/export', 'get'],
       ['/api/v1/admin/resources', 'get'],
+      ['/api/v1/admin/resources/by-building', 'get'],
+      ['/api/v1/admin/resources/counts', 'get'],
+      ['/api/v1/admin/resources/import', 'post'],
+      ['/api/v1/admin/resources/import/template', 'get'],
+      ['/api/v1/admin/resources/export', 'get'],
+      ['/api/v1/admin/resources/{resourceId}', 'patch'],
       ['/api/v1/admin/resource-features', 'get'],
-      ['/api/v1/admin/room-settings', 'get'],
+      ['/api/v1/admin/resource-features/{featureId}', 'delete'],
+      ['/api/v1/admin/room-settings', 'patch'],
+      ['/api/v1/reference/platform-config', 'get'],
     ] as const)
-      expect(served(path, method), `${method} ${path}`).toBe(false);
+      expect(served(path, method), `${method} ${path}`).toBe(true);
+    for (const path of ['/api/v1/admin/resources/{resourceId}/booking-rules', '/api/v1/admin/resources/{resourceId}/external-bookers']) expect(spec.paths).not.toHaveProperty(path);
   });
 
-  it('the building upload and download answer 404 as an ApiError while the backend has no such route', async () => {
+  it('an upload sends the file as multipart, with the auth header, the client header and no JSON content type, and answers with the report', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: report }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+    const file = csvFile();
+
+    await expect(api.tenants.resources.import(file, { dryRun: true })).resolves.toEqual(report);
+    await api.tenants.buildings.import(file, { dryRun: false });
+
+    const [dryUrl, dry] = fetchMock.mock.calls[0]!;
+    const [realUrl] = fetchMock.mock.calls[1]!;
+    expect(dryUrl).toBe('http://api.test/api/v1/admin/resources/import?dryRun=true');
+    expect(realUrl).toBe('http://api.test/api/v1/admin/buildings/import');
+    expect(dry.method).toBe('POST');
+    expect(dry.body).toBeInstanceOf(FormData);
+    expect((dry.body as FormData).get('file')).toBeInstanceOf(Blob);
+    expect(dry.headers).toMatchObject({ Authorization: 'Bearer token-1', 'X-Yahel-Client': 'web' });
+    expect(dry.headers).not.toHaveProperty('Content-Type');
+  });
+
+  it('an upload refused whole is an ApiError with the server’s details; a session that ran out is refreshed and the file sent again', async () => {
+    const refreshSession = vi.fn().mockResolvedValue(true);
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(json(404, { success: false, error: { code: 'RESOURCE_NOT_FOUND', message: 'Building not found' }, meta: { requestId: 'r-8' } }))
-      .mockResolvedValueOnce(json(404, { success: false, error: { code: 'BAD_REQUEST', message: 'Cannot POST /api/v1/admin/buildings/import' }, meta: { requestId: 'r-9' } }));
+      .mockResolvedValueOnce(json(401, { success: false, error: { code: 'SESSION_EXPIRED', message: 'x' } }))
+      .mockResolvedValueOnce(json(422, { success: false, error: { code: 'VALIDATION_ERROR', message: 'The file is missing required columns' }, meta: { missingHeaders: ['Name'], requestId: 'r-2' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', refreshSession, fetch: fetchMock });
+
+    await expect(api.tenants.resources.import(csvFile(), { dryRun: true })).rejects.toMatchObject({ status: 422, code: 'VALIDATION_ERROR', details: { missingHeaders: ['Name'] } });
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[1]![1].body).toBeInstanceOf(FormData);
+  });
+
+  it('a download answers with the file and, where the browser may read it, its name; the export takes the list filters', async () => {
+    const csv = (name: string | null) => new Response('\uFEFFName,Kind\r\n', { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', ...(name ? { 'Content-Disposition': `attachment; filename="${name}"` } : {}) } });
+    const fetchMock = vi.fn().mockResolvedValueOnce(csv('resources-2026-12-10.csv')).mockResolvedValueOnce(csv(null));
     const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
 
-    await expect(api.tenants.buildings.export()).rejects.toMatchObject({ status: 404, code: 'RESOURCE_NOT_FOUND' });
-    await expect(api.tenants.buildings.import([], { dryRun: true })).rejects.toMatchObject({ status: 404, code: 'BAD_REQUEST' });
+    const file = await api.tenants.resources.export({ buildingIds: ['b-1'], hasBuilding: true, category: 'equipment' });
+    expect(file.filename).toBe('resources-2026-12-10.csv');
+    expect(await file.blob.text()).toContain('Name,Kind');
+    expect(fetchMock.mock.calls[0]![0]).toBe('http://api.test/api/v1/admin/resources/export?buildingIds=b-1&hasBuilding=true&category=equipment');
+    expect(fetchMock.mock.calls[0]![1].headers.Authorization).toBe('Bearer token-1');
+
+    await expect(api.tenants.buildings.template()).resolves.toMatchObject({ filename: null });
+    expect(fetchMock.mock.calls[1]![0]).toBe('http://api.test/api/v1/admin/buildings/import/template');
+  });
+
+  it('a download that fails is read as any other refusal', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(403, { success: false, error: { code: 'FORBIDDEN', message: 'x' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(api.tenants.resources.template()).rejects.toMatchObject({ status: 403, code: 'FORBIDDEN' });
+  });
+
+  it('reference.platformConfig asks without a token for the platform’s mail domains', async () => {
+    const data = { emailDomain: 'yahel.example', resourceEmailDomain: 'resource.yahel.example' };
+    const request = await sent((f) => adminWith(f).reference.platformConfig(), { success: true, data });
+
+    expect(request).toMatchObject({ method: 'GET', path: '/api/v1/reference/platform-config', answer: data, authorization: undefined });
+  });
+
+  it('resourceFeatures.list is a paged list, sorted as asked', async () => {
+    const feature = { _id: 'ft-1', tenant: 't-1', name: 'TV screen', type: 'other', usedBy: 2, createdAt: '2026-12-07T10:00:00.000Z', updatedAt: '2026-12-07T10:00:00.000Z' };
+    const request = await sent((f) => adminWith(f).tenants.resourceFeatures.list({ sort: 'name', order: 'ASC', page: 2, limit: 100 }), { success: true, data: [feature], meta: { ...page, requestId: 'r-1' } });
+
+    expect(request.answer).toEqual({ items: [feature], meta: page });
+    expect(request).toMatchObject({ method: 'GET', path: '/api/v1/admin/resource-features', query: { sort: 'name', order: 'ASC', page: '2', limit: '100' } });
   });
 
   it('resources.list and resources.byBuilding send every filter as the backend reads them', async () => {
@@ -839,23 +900,17 @@ describe('admin client: buildings and resources', () => {
     ['buildings.create', (api: AdminClient) => api.tenants.buildings.create({ name: 'Lagos HQ', location: { country: 'NG', state: 'LA', city: 'Lekki' }, timeZone: 'Africa/Lagos', floors: [{ name: 'Ground floor' }] }), 'POST', '/api/v1/admin/buildings', { name: 'Lagos HQ', location: { country: 'NG', state: 'LA', city: 'Lekki' }, timeZone: 'Africa/Lagos', floors: [{ name: 'Ground floor' }] }, building],
     ['buildings.update', (api: AdminClient) => api.tenants.buildings.update('b-1', { floors: [{ _id: 'f-1', name: 'G' }, { name: 'Floor 1' }] }), 'PATCH', '/api/v1/admin/buildings/b-1', { floors: [{ _id: 'f-1', name: 'G' }, { name: 'Floor 1' }] }, building],
     ['buildings.remove', (api: AdminClient) => api.tenants.buildings.remove('b-1'), 'DELETE', '/api/v1/admin/buildings/b-1', undefined, null],
-    ['buildings.import', (api: AdminClient) => api.tenants.buildings.import([{ name: 'Wuse 2', country: 'NG', state: 'FC', city: 'Abuja', floors: ['G', '1'] }], { dryRun: true }), 'POST', '/api/v1/admin/buildings/import', { rows: [{ name: 'Wuse 2', country: 'NG', state: 'FC', city: 'Abuja', floors: ['G', '1'] }], dryRun: true }, report],
-    ['buildings.export', (api: AdminClient) => api.tenants.buildings.export(), 'GET', '/api/v1/admin/buildings/export', undefined, [{ name: 'Lagos HQ', code: 'LOS-HQ', country: 'NG', state: 'LA', city: 'Lekki', floors: ['G'] }]],
     ['resources.get', (api: AdminClient) => api.tenants.resources.get('r-1'), 'GET', '/api/v1/admin/resources/r-1', undefined, resource],
     ['resources.create', (api: AdminClient) => api.tenants.resources.create({ category: 'meeting_space', name: 'Creek', location: { building: 'b-1', floor: 'f-1' }, capacity: 6, features: ['ft-1'] }), 'POST', '/api/v1/admin/resources', { category: 'meeting_space', name: 'Creek', location: { building: 'b-1', floor: 'f-1' }, capacity: 6, features: ['ft-1'] }, resource],
     ['resources.update', (api: AdminClient) => api.tenants.resources.update('r-1', { capacity: 10 }), 'PATCH', '/api/v1/admin/resources/r-1', { capacity: 10 }, resource],
     ['resources.remove', (api: AdminClient) => api.tenants.resources.remove('r-1'), 'DELETE', '/api/v1/admin/resources/r-1', undefined, null],
-    ['resources.setBookingRules', (api: AdminClient) => api.tenants.resources.setBookingRules('r-1', { access: 'selected', groups: ['g-1'], units: ['ou-2'], maxDuration: '1h', horizon: null }), 'PUT', '/api/v1/admin/resources/r-1/booking-rules', { access: 'selected', groups: ['g-1'], units: ['ou-2'], maxDuration: '1h', horizon: null }, resource],
-    ['resources.addExternalBookers', (api: AdminClient) => api.tenants.resources.addExternalBookers('r-1', ['partner.example', 'ada@outside.example']), 'POST', '/api/v1/admin/resources/r-1/external-bookers', { values: ['partner.example', 'ada@outside.example'] }, { added: [{ kind: 'domain', value: 'partner.example' }], invalid: [] }],
-    ['resources.removeExternalBookers', (api: AdminClient) => api.tenants.resources.removeExternalBookers('r-1', ['partner.example']), 'DELETE', '/api/v1/admin/resources/r-1/external-bookers', { values: ['partner.example'] }, null],
-    ['resources.import', (api: AdminClient) => api.tenants.resources.import([{ name: 'Lagoon', category: 'meeting_space', building: 'LOS-HQ', floor: 'Floor 2', capacity: 10 }], { dryRun: false }), 'POST', '/api/v1/admin/resources/import', { rows: [{ name: 'Lagoon', category: 'meeting_space', building: 'LOS-HQ', floor: 'Floor 2', capacity: 10 }], dryRun: false }, report],
-    ['resources.export', (api: AdminClient) => api.tenants.resources.export(), 'GET', '/api/v1/admin/resources/export', undefined, []],
-    ['resourceFeatures.list', (api: AdminClient) => api.tenants.resourceFeatures.list(), 'GET', '/api/v1/admin/resource-features', undefined, [{ _id: 'ft-1', name: 'TV screen', type: 'other', usedBy: 2 }]],
+    ['resources.update with who can book', (api: AdminClient) => api.tenants.resources.update('r-1', { booking: { bookers: [{ type: 'group', group: 'g-1' }, { type: 'person', email: 'ada@outside.example' }, { type: 'domain', domain: 'partner.example' }] } }), 'PATCH', '/api/v1/admin/resources/r-1', { booking: { bookers: [{ type: 'group', group: 'g-1' }, { type: 'person', email: 'ada@outside.example' }, { type: 'domain', domain: 'partner.example' }] } }, resource],
+    ['resources.update with the longest booking', (api: AdminClient) => api.tenants.resources.update('r-1', { booking: { maxDuration: null } }), 'PATCH', '/api/v1/admin/resources/r-1', { booking: { maxDuration: null } }, resource],
     ['resourceFeatures.create', (api: AdminClient) => api.tenants.resourceFeatures.create({ name: 'Whiteboard', type: 'other' }), 'POST', '/api/v1/admin/resource-features', { name: 'Whiteboard', type: 'other' }, { _id: 'ft-2', name: 'Whiteboard', type: 'other', usedBy: 0 }],
     ['resourceFeatures.update', (api: AdminClient) => api.tenants.resourceFeatures.update('ft-2', { type: 'video_conferencing' }), 'PATCH', '/api/v1/admin/resource-features/ft-2', { type: 'video_conferencing' }, { _id: 'ft-2', name: 'Whiteboard', type: 'video_conferencing', usedBy: 0 }],
-    ['resourceFeatures.remove', (api: AdminClient) => api.tenants.resourceFeatures.remove('ft-2'), 'DELETE', '/api/v1/admin/resource-features/ft-2', undefined, null],
+    ['resourceFeatures.remove', (api: AdminClient) => api.tenants.resourceFeatures.remove('ft-2'), 'DELETE', '/api/v1/admin/resource-features/ft-2', undefined, { removedFromResources: 2 }],
     ['roomSettings.get', (api: AdminClient) => api.tenants.roomSettings.get(), 'GET', '/api/v1/admin/room-settings', undefined, settings],
-    ['roomSettings.update', (api: AdminClient) => api.tenants.roomSettings.update({ newResourceAccess: 'no_one' }), 'PATCH', '/api/v1/admin/room-settings', { newResourceAccess: 'no_one' }, settings],
+    ['roomSettings.update', (api: AdminClient) => api.tenants.roomSettings.update({ release: { enabled: true, noCheckInAfterMinutes: 5, noCheckIn: false, releaseDeclinedRecurring: true, emailOrganiser: false, neverRelease: ['r-1'] }, newResourceAccess: 'no_one' }), 'PATCH', '/api/v1/admin/room-settings', { release: { enabled: true, noCheckInAfterMinutes: 5, noCheckIn: false, releaseDeclinedRecurring: true, emailOrganiser: false, neverRelease: ['r-1'] }, newResourceAccess: 'no_one' }, settings],
   ] as const)('tenants.%s sends %s to the signed-in workspace and answers with what the server says', async (_, call, method, path, body, data) => {
     const request = await sent<unknown>((f) => call(adminWith(f)), { success: true, data });
 

@@ -919,97 +919,73 @@ export interface BuildingLocations extends Omit<Schemas['BuildingLocationTreeRes
 }
 
 // --- Resources ---
-// Hand-written from the backend plan (`directory/plans/buildings-and-resources-plan.md` §3 and §4) while the routes are
-// being built: the committed description has none of them yet. `pnpm api:sync` replaces these with generated types once
-// the backend serves them (docs/decisions.md, Buildings and resources). The building upload and download rows below are
-// the plan's too.
+// Generated from the API description since the backend shipped resources, features, room settings and the uploads
+// (backend PR #143-#149). Hand-written only where the description is looser than the backend: `ResourceDetails` keeps
+// the Calendar figures the backend doesn't send yet, and the upload report names its reason codes.
 
 /** A meeting space (room, booth, desk) or something people borrow. */
-export type ResourceCategory = 'meeting_space' | 'equipment';
-export type ResourceFeatureType = 'video_conferencing' | 'telephony' | 'other';
-/** Who can book a resource: everyone in the organisation, the chosen groups and units, or no one yet. */
-export type BookingAccess = 'everyone' | 'selected' | 'no_one';
-export type BookingMaxDuration = '30m' | '1h' | '4h' | 'all_day';
-export type BookingHorizon = '1m' | '3m' | '6m' | '1y';
-export type NewResourceAccess = 'everyone' | 'no_one';
-
-/** Someone outside the organisation who may book a resource: one person's address, or everyone at a domain. */
-export interface ExternalBooker {
-  kind: 'person' | 'domain';
-  value: string;
-}
+export type ResourceCategory = Schemas['AdminResourceResponseDto']['category'];
+export type ResourceFeatureType = Schemas['AdminResourceFeatureResponseDto']['type'];
+export type BookingMaxDuration = NonNullable<Schemas['ResourceBookingResponseDto']['maxDuration']>;
+export type BookingHorizon = Schemas['RoomBookingLimitsResponseDto']['horizon'];
+export type NewResourceAccess = Schemas['RoomSettingsResponseDto']['newResourceAccess'];
 
 /** One feature of the organisation's catalogue. `usedBy` counts the resources that have it. */
-export interface ResourceFeature {
-  _id: string;
-  name: string;
-  type: ResourceFeatureType;
-  usedBy: number;
+export type ResourceFeature = Schemas['AdminResourceFeatureResponseDto'];
+export type ResourceFeatureRef = Schemas['ResourceFeatureRefResponseDto'];
+
+/** What `GET /admin/resource-features` can be asked for. */
+export interface ResourceFeatureListQuery extends ListQuery {
+  search?: string;
+  type?: ResourceFeatureType;
+  sort?: 'name' | 'createdAt';
 }
 
-export type ResourceFeatureRef = Pick<ResourceFeature, '_id' | 'name' | 'type'>;
+/** A resource's building as the server resolves it; `name` and `code` are `null` if the building has gone. */
+export interface ResourceBuildingRef extends Omit<Schemas['ResourceBuildingRefResponseDto'], 'location'> {
+  location: BuildingLocation | null;
+}
 
-/** A resource's building and floor, resolved by the server. */
-export interface ResourcePlace {
-  building: Pick<Building, '_id' | 'name' | 'code'>;
-  floor: BuildingFloor;
-  section: string | null;
+/** Where a resource is. Equipment may have no building and no floor; a meeting space always has both. */
+export interface ResourcePlace extends Omit<Schemas['ResourceLocationResponseDto'], 'building'> {
+  building: ResourceBuildingRef | null;
 }
 
 /**
- * One resource as the lists name it. `calendarName` and `email` are the server's: the name is rebuilt from the building,
- * floor, section, name and capacity; the booking address never changes once made.
+ * Who may book a resource, as the server answers: everyone in the organisation, a group (named), one outside person's
+ * address, or everyone at an outside domain. The organisation and groups never come together.
  */
-export interface Resource {
-  _id: string;
-  category: ResourceCategory;
-  name: string;
-  type: string | null;
+export type ResourceBooker = Schemas['ResourceBookerResponseDto'];
+/** A booker as it is sent: a group by its id. */
+export type ResourceBookerInput = Schemas['BookerInputDto'];
+
+/** Who can book a resource, and its own longest booking (`null` is the organisation's). */
+export type ResourceBooking = Schemas['ResourceBookingResponseDto'];
+
+/**
+ * One resource. `calendarName` and `email` are the server's: the name is rebuilt from the building, floor, section, name
+ * and capacity; the booking address never changes once made.
+ */
+export interface Resource extends Omit<Schemas['AdminResourceResponseDto'], 'location'> {
   location: ResourcePlace;
-  /** `null` for equipment. */
-  capacity: number | null;
-  features: ResourceFeatureRef[];
-  description: string | null;
-  calendarName: string;
-  email: string;
-  createdAt: string;
 }
 
-/** Who can book a resource and for how long. A `null` limit means the organisation's default. */
-export interface ResourceBooking {
-  access: BookingAccess;
-  groups: string[];
-  units: string[];
-  maxDuration: BookingMaxDuration | null;
-  horizon: BookingHorizon | null;
-  externalBookers: ExternalBooker[];
-}
-
-/** `GET /admin/resources/{resourceId}`. `upcomingBookings` and `usage` stay `null` until Calendar exists. */
+/** `GET /admin/resources/{resourceId}`. Calendar's figures aren't sent until Calendar exists; missing reads as "later". */
 export interface ResourceDetails extends Resource {
-  adminNote: string | null;
-  booking: ResourceBooking;
-  createdBy: MemberRef | null;
-  upcomingBookings: number | null;
-  usage: { bookedShare: number } | null;
+  upcomingBookings?: number | null;
+  usage?: { bookedShare: number } | null;
 }
 
-/** `POST /admin/resources`. Equipment has no capacity; a meeting space must have one (`RESOURCE_CAPACITY_REQUIRED`). */
-export interface CreateResourceBody {
-  category: ResourceCategory;
-  name: string;
-  type?: string;
-  location: { building: string; floor: string; section?: string };
-  capacity?: number;
-  features?: string[];
-  description?: string;
-  adminNote?: string;
-}
+/** `POST /admin/resources`. A meeting space needs a building, a floor and a capacity; equipment needs none of them. */
+export type CreateResourceBody = Schemas['CreateResourceDto'];
 
-/** `PATCH /admin/resources/{resourceId}`: only what is sent changes. The booking address never does. */
-export type UpdateResourceBody = Partial<CreateResourceBody>;
+/**
+ * `PATCH /admin/resources/{resourceId}`: only what is sent changes, and `null` clears a place. `booking.bookers` replaces
+ * the whole list; a `booking.maxDuration` longer than the organisation's is refused (`VALIDATION_ERROR`).
+ */
+export type UpdateResourceBody = Schemas['UpdateResourceDto'];
 
-/** What `GET /admin/resources` and its grouped and counted forms can be asked for. `states` are country-state pairs (`NG-LA`). */
+/** What `GET /admin/resources` and its grouped, counted and downloaded forms can be asked for. `states` are country-state pairs (`NG-LA`). */
 export interface ResourceListQuery extends ListQuery {
   /** Part of the name, type or a feature. */
   search?: string;
@@ -1017,9 +993,11 @@ export interface ResourceListQuery extends ListQuery {
   buildingIds?: readonly string[];
   countries?: readonly string[];
   states?: readonly string[];
+  /** `false`: only resources in no building (the grouped list's Others). */
+  hasBuilding?: boolean;
   floorIds?: readonly string[];
   featureIds?: readonly string[];
-  sort?: 'name' | 'capacity' | 'createdAt';
+  sort?: 'name' | 'createdAt';
 }
 
 /** `GET /admin/resources/by-building`: up to `perBuilding` resources (3 by default) in each building, paged over buildings. */
@@ -1027,79 +1005,55 @@ export interface ResourceGroupQuery extends ResourceListQuery {
   perBuilding?: number;
 }
 
-/** One building's slice of the grouped list: how many match there, and the first few. */
-export interface ResourceGroup {
-  building: Pick<Building, '_id' | 'name' | 'code' | 'location'>;
-  total: number;
+/** One building's slice of the grouped list: how many match there, and the first few. `building` is `null` for Others, which comes last. */
+export interface ResourceGroup extends Omit<Schemas['ResourceBuildingGroupResponseDto'], 'building' | 'resources'> {
+  building: ResourceBuildingRef | null;
   resources: Resource[];
 }
 
-/** `GET /admin/resources/counts`: the chips' numbers, each counted without its own filter. `byFloor` only when one building is chosen. */
-export interface ResourceCounts {
-  total: number;
-  byCategory: { all: number; meetingSpaces: number; equipment: number };
-  byFloor?: { floorId: string; count: number }[];
+/** `GET /admin/resources/counts`: the chips' numbers, each counted without its own filter. `byFloor` is `null` unless one building is chosen. */
+export type ResourceCounts = Schemas['ResourceCountsResponseDto'];
+
+/** Why the server skipped a row of an upload. Any upload can say the first three. */
+export type ImportSkipReason =
+  | 'duplicate_in_file'
+  | 'missing_field'
+  | 'invalid_value'
+  | 'name_taken'
+  | 'unknown_country'
+  | 'unknown_state'
+  | 'state_required'
+  | 'time_zone_required'
+  | 'invalid_time_zone'
+  | 'invalid_coordinates'
+  | 'unknown_resource'
+  | 'unknown_building'
+  | 'unknown_floor'
+  | 'unknown_feature'
+  | 'location_required'
+  | 'capacity_required';
+
+/** What an upload would do (a dry run) or did to one row. `row` counts from 1 under the heading; `key` names the row. */
+export type ImportReportRow = Schemas['BulkRowResultDto'];
+
+/** `POST …/import`: every row's outcome, with how many were created, updated, left as they were and skipped. */
+export type ImportReport = Schemas['BulkImportResultDto'];
+
+/** A downloaded file: its contents, and the name the server gave it when the browser may read it. */
+export interface DownloadedFile {
+  blob: Blob;
+  filename: string | null;
 }
 
-/** `PUT …/resources/{resourceId}/booking-rules`: the whole rule. A limit longer than the organisation's is refused (`VALIDATION_ERROR`). */
-export type BookingRulesBody = Omit<ResourceBooking, 'externalBookers'>;
-
-/** `POST …/external-bookers`: what was added, and the entries the server could not read as an address or a domain. */
-export interface ExternalBookersAdded {
-  added: ExternalBooker[];
-  invalid: string[];
-}
-
-/** One resource row of an upload, as the client reads it from the CSV. Building by name or ID, floor and features by name. */
-export interface ResourceImportRow {
-  name: string;
-  category: ResourceCategory;
-  building: string;
-  floor: string;
-  capacity?: number | null;
-  features?: string[];
-}
-
-/** One building row of an upload. Country by ISO code or name, state by code or name; rows whose `code` is in use update that building. */
-export interface BuildingImportRow {
-  name: string;
-  code?: string;
-  country: string;
-  state?: string;
-  city: string;
-  street?: string;
-  postalCode?: string;
-  floors: string[];
-}
-
-/** What an upload would do (a dry run) or did, row by row. `row` counts from 1 among the rows sent. `reason` is the server's sentence for a skipped row. */
-export interface ImportReportRow {
-  row: number;
-  name: string;
-  status: 'new' | 'update' | 'skipped';
-  changes?: { field: string; from: string | number | null; to: string | number | null }[];
-  reason?: string;
-}
-
-export interface ImportReport {
-  rows: ImportReportRow[];
-  summary: { new: number; update: number; skipped: number };
-}
+/** A room that never releases, named. */
+export type NeverReleaseRoom = Schemas['NeverReleaseRoomResponseDto'];
 
 /** The organisation's room settings: stored now, enforced by Calendar once it exists. */
-export interface RoomSettings {
-  release: {
-    enabled: boolean;
-    noCheckInAfterMinutes: 5 | 10 | 15;
-    releaseDeclinedRecurring: boolean;
-    emailOrganiser: boolean;
-    /** Rooms that never release, by resource id. */
-    neverRelease: string[];
-  };
-  limits: { maxDuration: BookingMaxDuration; horizon: BookingHorizon };
-  newResourceAccess: NewResourceAccess;
-}
+export type RoomSettings = Schemas['RoomSettingsResponseDto'];
 
-/** `PATCH /admin/room-settings`: each part sent replaces that part. */
-export type UpdateRoomSettingsBody = Partial<RoomSettings>;
+/** `PATCH /admin/room-settings`: each part sent replaces that part whole; `release.neverRelease` is sent as ids. */
+export type UpdateRoomSettingsBody = Schemas['UpdateRoomSettingsDto'];
+
+/** `GET /v1/reference/platform-config`: Yahel's own mail domains. Resources' booking addresses are at `resourceEmailDomain`. */
+export type PlatformConfig = Schemas['PlatformConfigResponseDto'];
 // --- end buildings and resources ---
