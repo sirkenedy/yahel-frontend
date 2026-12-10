@@ -12,7 +12,7 @@ import { saveFile } from './resource-file';
 
 const m = resourcesMessages.upload;
 
-const isReason = (reason: string | undefined): reason is ImportSkipReason => Boolean(reason && reason in m.reasons);
+const isReason = (reason: string | undefined): reason is ImportSkipReason => Boolean(reason && Object.hasOwn(m.reasons, reason));
 const fieldOf = (field: string) => m.fields[field] ?? field;
 const shown = (value: unknown) => (value === null || value === undefined || value === '' ? '—' : Array.isArray(value) ? value.join(', ') : String(value));
 

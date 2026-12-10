@@ -225,6 +225,7 @@ export const resourcesMessages = {
     capacityMissing: 'Add how many people it seats.',
     buildingMissing: 'Choose a building.',
     noBuilding: 'No building',
+    removeBuilding: 'Remove building',
     noBuildingNote: 'Equipment doesn’t need a building. People see it without one.',
     nameTakenOthers: (name: string) => `There’s already a resource called ${name} with no building. Pick another name.`,
     floorMissing: 'Choose a floor.',
@@ -620,7 +621,8 @@ export const resourcesMessages = {
       duplicate_in_file: () => 'The same row is earlier in the file, so this one is left out.',
       missing_field: (c) => `No ${fieldWord(c.field)}. Add it and upload again.`,
       invalid_value: (c) => `“${c.value ?? ''}” isn’t a valid ${fieldWord(c.field)}.${valueHints[c.field ?? ''] ?? ''}`,
-      name_taken: (c, kind) => (kind === 'buildings' ? `You already have a building called ${c.name ?? ''}.` : `${c.building || 'Others'} already has a resource called ${c.name ?? ''}.`),
+      name_taken: (c, kind) =>
+        kind === 'buildings' ? `You already have a building called ${c.name ?? ''}.` : c.building ? `${c.building} already has a resource called ${c.name ?? ''}.` : `There’s already a resource called ${c.name ?? ''} with no building.`,
       unknown_country: (c) => `There’s no country called ${c.country ?? ''}.`,
       unknown_state: (c) => `${c.country ?? 'That country'} has no state or region called ${c.state ?? ''}.`,
       state_required: (c) => `${c.country ?? 'That country'} needs a state, region or province.`,

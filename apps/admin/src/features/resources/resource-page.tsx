@@ -274,8 +274,7 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
   const rules = useMutation({
     mutationFn: (change: BookingChange) =>
       session.admin.tenants.resources.update(resource._id, { booking: 'bookers' in change ? { bookers: inputsOf(change.bookers) } : { maxDuration: change.maxDuration } }),
-    onMutate: async (change) => {
-      await queryClient.cancelQueries({ queryKey: key });
+    onMutate: (change) => {
       const before = queryClient.getQueryData<ResourceDetails>(key);
       if (before) queryClient.setQueryData<ResourceDetails>(key, { ...before, booking: { ...before.booking, ...('bookers' in change ? { bookers: change.bookers } : { maxDuration: change.maxDuration }) } });
       return { before };

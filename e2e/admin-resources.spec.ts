@@ -540,6 +540,9 @@ test.describe('Admin console: Buildings and resources', () => {
     const blank = await downloaded(Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Blank template' }).click()]).then(([one]) => one));
     expect(blank.name).toBe('resources-template.csv');
     expect(blank.text.startsWith('\uFEFFResource ID,Name [Required],Building ID,Kind [Required]')).toBe(true);
+    const current = await downloaded(Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Your current list' }).click()]).then(([one]) => one));
+    expect(current.name).toMatch(/^resources(-\d{4}-\d{2}-\d{2})?\.csv$/);
+    expect(current.text).toContain(`${boardIds.lagoon},Lagoon,LOS-HQ,meeting_space`);
   });
 
   test('editing a resource can move it to another building and floor', async ({ page }) => {
@@ -658,13 +661,29 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(others.getByRole('link', { name: 'Survey drone' })).toBeVisible();
     await page.getByRole('searchbox', { name: 'Search resources' }).fill('');
 
-    await page.goto(page.url().replace(/\/resources.*$/, '/resources?others=true'));
-    await expect(resources(page).getByRole('listitem')).toHaveCount(2);
-    await expect(page.getByText('2 results not in a building')).toBeVisible();
+    await page.getByRole('button', { name: 'Show 12 more buildings' }).click();
+    await expect(page.getByRole('heading', { level: 3 })).toHaveCount(18);
+    await page.getByRole('button', { name: 'Show 12 more buildings' }).click();
+    await expect(page.getByRole('heading', { level: 3 })).toHaveCount(30);
+    await page.getByRole('button', { name: 'Show 1 more building' }).click();
+    await expect(page.getByRole('heading', { level: 3 }).last()).toHaveText('Others');
+    await page.getByRole('button', { name: 'Show all 4 in Others' }).click();
+    await expect.poll(() => page.url()).toContain('others=true');
+    await expect(resources(page).getByRole('listitem')).toHaveCount(4);
+    await expect(page.getByText('4 results not in a building')).toBeVisible();
     await expect(row(page, 'Delivery van')).toBeVisible();
     await page.getByRole('button', { name: 'Show resources in every building' }).click();
-    await expect(page.getByRole('heading', { level: 3 })).toHaveCount(6);
+    await expect(page.getByRole('heading', { level: 3, name: 'Marina HQ' })).toBeVisible();
+    await expect(resources(page)).toHaveCount(0);
     await expect(page.getByText('251 resources across 30 buildings in 3 countries')).toBeVisible();
+  });
+
+  test('a resource no one inside can book yet reads “No one yet”, with every choice offered', async ({ page }) => {
+    await open(page, `/resources/${bankIds.drone}`, { resources: 'bank' });
+    const who = page.getByRole('region', { name: 'Who can book it' });
+    await expect(who.getByRole('radio', { name: /^No one yet/ })).toBeChecked();
+    await expect(who.getByRole('radiogroup', { name: 'Who can book it' }).getByRole('radio')).toHaveCount(3);
+    await expect(who.getByRole('radio', { name: /^Everyone in Northwind Studio/ })).not.toBeChecked();
   });
 
   test('equipment in no building has a page without a place, and can be put in a building', async ({ page }) => {

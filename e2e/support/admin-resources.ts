@@ -197,8 +197,9 @@ function bankData() {
     }
   });
   // Equipment kept in no building: the grouped list's Others.
-  for (const [n, name, type] of [[1, 'Delivery van', 'Car'], [2, 'Survey drone', 'Camera']] as const) {
-    resources.push({ _id: id('6533', n), category: 'equipment', name, type, building: null, floor: null, section: null, capacity: null, features: [], description: null, adminNote: null, email: '', booking: booking(), createdAt: at });
+  for (const [n, name, type] of [[1, 'Delivery van', 'Car'], [2, 'Survey drone', 'Camera'], [3, 'Pool bike', 'Bike'], [4, 'Spare laptop', 'Laptop']] as const) {
+    // The drone is bookable by no one yet: an empty bookers list.
+    resources.push({ _id: id('6533', n), category: 'equipment', name, type, building: null, floor: null, section: null, capacity: null, features: [], description: null, adminNote: null, email: '', booking: booking(n === 2 ? { bookers: [] } : {}), createdAt: at });
   }
   return { buildings, resources };
 }

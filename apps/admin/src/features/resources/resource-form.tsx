@@ -171,7 +171,7 @@ export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabl
           <BuildingChoice tree={tree} value={draft.building} onChange={pick} label={m.building} error={errors.building} />
           {isEquipment && draft.building ? (
             <button type="button" className="res-linkbutton" onClick={() => pick(NO_BUILDING)} disabled={isDisabled}>
-              {m.noBuilding}
+              {m.removeBuilding}
             </button>
           ) : null}
         </>

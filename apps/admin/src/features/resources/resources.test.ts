@@ -211,7 +211,8 @@ describe('upload report', () => {
     expect(skipped('unknown_feature', { feature: 'Hologram' })).toBe('There’s no feature called Hologram. Add it on the Features tab first.');
     expect(skipped('missing_field', { field: 'kind' })).toBe('No kind. Add it and upload again.');
     expect(skipped('invalid_value', { field: 'capacity', value: 'six' })).toBe('“six” isn’t a valid capacity. Use a whole number from 1 to 9999.');
-    expect(skipped('name_taken', { building: '', name: 'Van' })).toBe('Others already has a resource called Van.');
+    expect(skipped('name_taken', { building: '', name: 'Van' })).toBe('There’s already a resource called Van with no building.');
+    expect(skipped('constructor')).toBe('This row can’t be added. Check it and upload again.');
     expect(skipped('name_taken', { name: 'Lagos HQ' }, 'buildings')).toBe('You already have a building called Lagos HQ.');
     expect(skipped('state_required', { country: 'Ghana' }, 'buildings')).toBe('Ghana needs a state, region or province.');
     expect(skipped('location_required')).toBe('A meeting space needs a building and a floor.');
