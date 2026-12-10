@@ -139,11 +139,10 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
           <ConsoleMenu
             look="row"
             label={m.actions(resource.name)}
-            heading={resource.name}
             items={[
               { id: 'open', label: m.menu.open, icon: 'external' },
               { id: 'edit', label: m.menu.edit, icon: 'pencil' },
-              { id: 'delete', label: m.menu.delete, icon: 'trash' },
+              { id: 'delete', label: m.menu.delete, icon: 'trash', tone: 'danger' },
             ]}
             onAction={(id) => {
               if (id === 'delete') setDeleting(resource);
@@ -303,7 +302,7 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
                   {group.total > group.resources.length ? (
                     <button type="button" className="res-group__all" onClick={() => (group.building ? showBuilding(group.building._id) : showOthers())}>
                       {m.showAllIn(group.total, name)}
-                      <FlowIcon name="chevron-forward" />
+                      <FlowIcon name="forward" />
                     </button>
                   ) : null}
                 </section>

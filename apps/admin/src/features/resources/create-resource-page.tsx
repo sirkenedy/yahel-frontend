@@ -37,7 +37,7 @@ export function CreateResourcePage({ session, tenantId, slot, crumbs, crumbsLabe
   const listHref = `/u/${slot}/resources`;
   const back = { href: listHref, label: resourcesMessages.back };
   const page = (children: ReactNode) => (
-    <ConsolePage wide back={back} crumbs={[...crumbs, { label: m.title }]} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede} ledeLook="prose">
+    <ConsolePage wide back={back} crumbs={[...crumbs, { label: m.title }]} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede}>
       {children}
     </ConsolePage>
   );

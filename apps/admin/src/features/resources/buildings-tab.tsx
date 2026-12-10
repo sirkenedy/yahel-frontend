@@ -87,12 +87,11 @@ export function BuildingsTab({ session, tenantId, tree, onAdd, onEdit, onUpload,
           <ConsoleMenu
             look="row"
             label={m.actions(building.name)}
-            heading={building.name}
             items={[
               { id: 'show', label: m.menu.show, icon: 'door' },
               { id: 'edit', label: m.menu.edit, icon: 'pencil' },
               { id: 'address', label: m.menu.address, icon: 'pin' },
-              { id: 'delete', label: m.menu.delete, icon: 'trash' },
+              { id: 'delete', label: m.menu.delete, icon: 'trash', tone: 'danger' },
             ]}
             onAction={(id) => {
               if (id === 'show') onShowResources(building._id);

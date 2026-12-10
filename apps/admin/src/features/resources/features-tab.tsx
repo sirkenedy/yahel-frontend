@@ -63,10 +63,9 @@ export function FeaturesTab({ session, tenantId, onAdd, onEdit }: FeaturesTabPro
                   <ConsoleMenu
                     look="row"
                     label={m.actions(feature.name)}
-                    heading={feature.name}
                     items={[
                       { id: 'edit', label: m.menu.edit, icon: 'pencil' },
-                      { id: 'delete', label: m.menu.delete, icon: 'trash' },
+                      { id: 'delete', label: m.menu.delete, icon: 'trash', tone: 'danger' },
                     ]}
                     onAction={(id) => (id === 'edit' ? onEdit(feature) : setDeleting(feature))}
                   />

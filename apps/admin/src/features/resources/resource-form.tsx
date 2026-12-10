@@ -1,5 +1,5 @@
 import type { Building, BuildingLocations, CreateResourceBody, ResourceCategory, ResourceDetails, ResourceFeature, UpdateResourceBody } from '@yahel/api-client';
-import { Choice, ChoiceGroup, FlowChip, FlowChips, FlowTextArea, FlowTextField, ToggleChip } from '@yahel/ui';
+import { Choice, ChoiceGroup, FlowChip, FlowChips, FlowIcon, FlowTextArea, FlowTextField, ToggleChip } from '@yahel/ui';
 import { BuildingChoice } from './building-picker';
 import { codeOf } from './failures';
 import { resourcesMessages } from './messages';
@@ -229,6 +229,7 @@ export function TextFields({ draft, onChange, isDisabled, noteAlways, descriptio
         <FlowTextArea label={m.note} labelNote={resourcesMessages.optional} rows={3} value={draft.note} onChange={(note) => onChange({ note: note.slice(0, LIMITS.note) })} maxLength={LIMITS.note} isDisabled={isDisabled} />
       ) : (
         <button type="button" className="res-linkbutton" onClick={() => onChange({ showNote: true })} disabled={isDisabled}>
+          <FlowIcon name="plus" />
           {m.addNote}
         </button>
       )}

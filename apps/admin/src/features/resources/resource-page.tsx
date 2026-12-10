@@ -400,8 +400,8 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
       {entries.length ? (
         <div className="res-outside">
           {picked.size ? (
-            <BulkBar label={m.outsideTable} count={m.selected(picked.size)} clearLabel={m.clearSelection} onClear={() => setPicked(new Set())}>
-              <BulkButton icon="trash" tone="danger" onPress={() => setConfirming([...picked])} isDisabled={remove.isPending}>
+            <BulkBar look="inline" label={m.outsideTable} count={m.selected(picked.size)} clearLabel={m.clearSelection} onClear={() => setPicked(new Set())}>
+              <BulkButton icon="close" tone="danger" onPress={() => setConfirming([...picked])} isDisabled={remove.isPending}>
                 {m.remove}
               </BulkButton>
             </BulkBar>

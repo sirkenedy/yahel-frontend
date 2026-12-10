@@ -77,7 +77,7 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
   const never = release.neverRelease;
   const changes = settingsChanges(saved, draft);
   return (
-    <div className="res-tab">
+    <div className="res-tab res-settings">
       <p className="res-tabbar__intro">{m.intro}</p>
       <ConsoleCard title={m.release}>
         <p className="res-quiet">{m.releaseAbout}</p>
@@ -99,7 +99,7 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
             </FlowCheckbox>
             <div className="res-wait">
               <span className="res-quiet">{m.wait}</span>
-              <FlowChips label={m.waitLabel} isLabelHidden value={String(release.noCheckInAfterMinutes)} onChange={(value) => setRelease({ noCheckInAfterMinutes: Number(value) as Release['noCheckInAfterMinutes'] })} layout="compact">
+              <FlowChips label={m.waitLabel} isLabelHidden value={String(release.noCheckInAfterMinutes)} onChange={(value) => setRelease({ noCheckInAfterMinutes: Number(value) as Release['noCheckInAfterMinutes'] })} layout="segmented">
                 {minutes.map((one) => (
                   <FlowChip key={one} value={String(one)}>
                     {m.minutes(one)}
@@ -158,14 +158,14 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
       </ConsoleCard>
       <ConsoleCard title={m.limits}>
         <p className="res-quiet">{m.limitsAbout}</p>
-        <FlowChips label={m.longest} value={draft.limits.maxDuration} onChange={(maxDuration) => setDraft((now) => ({ ...now, limits: { ...now.limits, maxDuration } }))} layout="compact">
+        <FlowChips label={m.longest} value={draft.limits.maxDuration} onChange={(maxDuration) => setDraft((now) => ({ ...now, limits: { ...now.limits, maxDuration } }))} layout="segmented">
           {durations.map((one) => (
             <FlowChip key={one} value={one}>
               {resourcesMessages.maxDuration[one]}
             </FlowChip>
           ))}
         </FlowChips>
-        <FlowChips label={m.ahead} value={draft.limits.horizon} onChange={(horizon) => setDraft((now) => ({ ...now, limits: { ...now.limits, horizon } }))} layout="compact">
+        <FlowChips label={m.ahead} value={draft.limits.horizon} onChange={(horizon) => setDraft((now) => ({ ...now, limits: { ...now.limits, horizon } }))} layout="segmented">
           {horizons.map((one) => (
             <FlowChip key={one} value={one}>
               {resourcesMessages.horizon[one]}
@@ -186,7 +186,6 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
       </ConsoleCard>
       {save.isError ? <FlowNotice tone="danger">{failureOf(save.error)}</FlowNotice> : null}
       <div className="res-foot">
-        <span className="res-quiet">{m.later}</span>
         <FlowButton
           variant="primary"
           isPending={save.isPending}
@@ -198,6 +197,7 @@ function SettingsForm({ session, tenantId, organisation, saved }: { session: Adm
         >
           {m.save}
         </FlowButton>
+        <span className="res-quiet">{m.later}</span>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import type { ImportReport, ImportReportRow, ImportSkipReason } from '@yahel/api-client';
-import { ConsoleDialog, FlowButton, FlowIcon, FlowNotice, StatusTag } from '@yahel/ui';
+import { ConsoleDialog, FlowButton, FlowIcon, FlowNotice } from '@yahel/ui';
 import { useRef, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
@@ -32,7 +32,6 @@ export function whatOf(kind: 'resources' | 'buildings', report: ImportReportRow)
     .join(', ');
 }
 
-const tone = { created: 'success', updated: 'info', unchanged: 'neutral', skipped: 'warning' } as const;
 
 interface UploadDialogProps {
   session: AdminSession;
@@ -130,12 +129,25 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
           {report ? (
             <ul className="res-upload__rows" aria-label={m.rows}>
               {report.rows.map((row) => (
-                <li key={row.row} className="res-upload__row" data-tone={row.status}>
+                <li key={row.row} className="res-upload__row" data-tone={row.status} data-kind={kind}>
                   <span className="res-upload__n">{m.row(row.row)}</span>
-                  <span className="res-upload__what">
-                    <strong>{row.key}</strong> · {whatOf(kind, row)}
-                  </span>
-                  <StatusTag tone={tone[row.status]}>{m.status[row.status]}</StatusTag>
+                  {isResources ? (
+                    <>
+                      <span className="res-upload__what">
+                        <strong>{row.key}</strong> · {whatOf(kind, row)}
+                      </span>
+                      <span className="res-tag" data-tone={row.status}>
+                        {m.status[row.status]}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="res-upload__what">
+                      <strong>{row.key}</strong>
+                      <span className="res-upload__status">
+                        {row.status === 'created' ? m.status.created : m.statusWhat(m.status[row.status], whatOf(kind, row))}
+                      </span>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

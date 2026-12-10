@@ -465,7 +465,8 @@ test.describe('Admin console: Buildings and resources', () => {
       csvFile('buildings.csv', 'Building ID,Name,Floors,City,State,Country\nABV-WS2,Wuse 2,"Ground floor,Floor 1,Floor 2",Abuja,FC,Nigeria\nLOS-HQ,Lagos HQ,"Ground floor,Floor 1,Floor 2,Floor 3",Lekki,LA,NG\n,Kumasi office,Ground floor,Kumasi,,Ghana\n'),
     );
     await expect(dialog).toContainText('1 new building, 1 update, 1 row to fix');
-    await expect(dialog.getByRole('list', { name: 'Rows in the file' })).toContainText('LOS-HQ · adds 1 floor');
+    await expect(dialog.getByRole('list', { name: 'Rows in the file' })).toContainText('LOS-HQUpdate · adds 1 floor');
+    await expect(dialog.getByRole('list', { name: 'Rows in the file' }).getByRole('listitem').first()).toHaveText('Row 2ABV-WS2New');
     await expect(dialog.getByRole('list', { name: 'Rows in the file' })).toContainText('Ghana needs a state, region or province.');
     await dialog.getByRole('button', { name: 'Add 1 and update 1' }).click();
     await expect(dialog).toHaveCount(0);
@@ -629,6 +630,19 @@ test.describe('Admin console: Buildings and resources', () => {
   test('room settings: booking limits and rooms that never release', async ({ page, isMobile }) => {
     const mock = await open(page);
     await goTo(page, 'Room settings', isMobile);
+    // Board 22: the release switch is a track wider than tall with its thumb, and each short choice is one segmented row.
+    const track = await page.getByRole('switch', { name: 'Release unused rooms' }).evaluate((el) => {
+      const before = getComputedStyle(el, '::before');
+      return { width: parseFloat(before.width), height: parseFloat(before.height), thumb: el.querySelectorAll('span').length };
+    });
+    expect(track.width).toBeGreaterThan(track.height * 1.5);
+    expect(track.thumb).toBe(1);
+    // On a phone, four choices wrap into two rows of two, as the phone board draws them.
+    for (const [name, phoneRows] of [['Minutes to wait', 1], ['Longest booking', 2], ['How far ahead people can book', 2]] as const) {
+      const rows = new Set<number>();
+      for (const radio of await page.getByRole('radiogroup', { name }).getByRole('radio').all()) rows.add(Math.round((await radio.locator('..').boundingBox())!.y / 8));
+      expect(rows.size).toBe(isMobile ? phoneRows : 1);
+    }
     await page.getByRole('radiogroup', { name: 'Longest booking' }).getByRole('radio', { name: '1 hour' }).check();
     await page.getByRole('radiogroup', { name: 'How far ahead people can book' }).getByRole('radio', { name: '1 year' }).check();
     await page.getByRole('button', { name: 'Choose rooms' }).click();

@@ -578,11 +578,12 @@ export const resourcesMessages = {
     currentResources: 'Your current list',
     currentBuildings: 'Your buildings',
     step2: 'Upload it',
-    resourcesStep2Detail: 'Every row is checked before anything changes.',
+    resourcesStep2Detail: 'We check every row before anything changes.',
     buildingsStep2Detail: 'Rows with an ID you already use update that building, and only add floors.',
     choose: 'Choose a CSV file',
     fileLabel: 'CSV file',
     chooseAnother: 'Choose another',
+    statusWhat: (status: string, what: string) => `${status} · ${what}`,
     warning: 'Changing building, floor or capacity changes a resource’s name in Calendar. Meetings keep their bookings.',
     checking: 'Checking the rows…',
     summary: (kind: 'resources' | 'buildings', created: number, updated: number, unchanged: number, skipped: number) =>
