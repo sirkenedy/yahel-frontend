@@ -797,6 +797,9 @@
 .ws-console-mpk__search .ws-flow-icon { flex: none; width: var(--ws-icon-sm); height: var(--ws-icon-sm); color: var(--ws-color-daylight-mute); }
 .ws-console-mpk__search input { flex: 1 1 auto; min-width: 0; height: var(--ws-space-40); padding: 0; border: 0; outline: 0; background: transparent; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-console-domain-size); }
 .ws-console-mpk__search input::placeholder { color: var(--ws-color-daylight-mute); opacity: 1; }
+/* The pill draws the one ring: the field inside never draws its own, whatever wrapper the panel renders in. */
+.ws-console-mpk__search input:is(:focus, :focus-visible) { outline: 0; }
+.ws-console-mpk__search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .ws-console-mpk__list { display: flex; flex-direction: column; gap: var(--ws-space-2); max-height: calc(var(--ws-space-64) * 5.3125); overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--ws-space-2) var(--ws-space-4); }
 .ws-console-mpk__section { display: block; padding: var(--ws-space-12) calc(var(--ws-space-8) + var(--ws-space-2)) var(--ws-space-4); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-label-size); font-weight: var(--ws-weight-bold); letter-spacing: var(--ws-type-console-country-tracking); text-transform: uppercase; }
 .ws-console-mpk__group { display: flex; flex-direction: column; gap: var(--ws-space-2); }

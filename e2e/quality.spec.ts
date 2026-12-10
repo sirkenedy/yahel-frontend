@@ -193,6 +193,16 @@ test.describe('focus: one ring on a field inside a box', () => {
     expect(await focusRings(input, page.locator('.ws-flow-search-select__search'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
   });
 
+  // The long-list picker's panel renders outside the console page, where the field once kept the browser's own ring inside the pill.
+  test('the long-list picker’s search', async ({ page }) => {
+    await openAdminConsole(page, '/resources/create', { resources: 'bank' });
+    await page.getByRole('button', { name: 'Add features' }).click();
+    const input = page.getByRole('dialog', { name: 'Choose features' }).getByRole('searchbox', { name: 'Find a feature' });
+    await tabBackTo(page, input);
+    await input.pressSequentially('scr');
+    expect(await focusRings(input, page.locator('.ws-console-mpk__search'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+  });
+
   // The console's dialogs sit outside the sign-in flows' wrapper, where the dropdown's search once kept the browser's own box and ring.
   test('a searchable dropdown in a console dialog', async ({ page }) => {
     await openAdminConsole(page, '/resources?tab=buildings&open=building');
