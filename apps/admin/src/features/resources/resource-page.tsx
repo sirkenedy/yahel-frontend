@@ -123,7 +123,7 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
                   { label: m.facts.type, ...none(resource.type) },
                   { label: m.facts.building, ...none(resource.location.building?.name) },
                   { label: m.facts.floor, ...none([resource.location.floor?.name, resource.location.section].filter(Boolean).join(' · ')) },
-                  { label: m.facts.capacity, ...none(resource.capacity ? m.people(resource.capacity) : null) },
+                  { label: m.facts.capacity, ...none(resource.capacity ? (resource.category === 'equipment' ? m.count(resource.capacity) : m.people(resource.capacity)) : null) },
                   { label: m.facts.description, ...none(resource.description) },
                   { label: m.facts.note, ...none(resource.adminNote) },
                 ].map((fact) => (

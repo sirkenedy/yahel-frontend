@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Building, BuildingLocations, CreateResourceBody, ResourceCategory, ResourceDetails, ResourceFeature, UpdateResourceBody } from '@yahel/api-client';
 import { Choice, ChoiceGroup, FlowChip, FlowChips, FlowIcon, FlowTextArea, FlowTextField, ToggleChip } from '@yahel/ui';
 import { BuildingChoice } from './building-picker';
@@ -94,6 +95,28 @@ export function fieldErrorsOf(error: unknown, buildingName: string | null, name:
 
 const trimmed = (text: string) => text.trim() || undefined;
 
+/** Marks a field's one-row list `data-more` while some of it is scrolled out of view to the end, so a fade shows there are more. */
+function useScrollHint(key: unknown) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = ref.current?.querySelector<HTMLElement>('.ws-flow-chips__list');
+    if (!list) return;
+    const mark = () => {
+      const left = Math.abs(list.scrollLeft);
+      list.toggleAttribute('data-more', list.scrollWidth - list.clientWidth - left > 1);
+    };
+    mark();
+    const observer = new ResizeObserver(mark);
+    observer.observe(list);
+    list.addEventListener('scroll', mark, { passive: true });
+    return () => {
+      observer.disconnect();
+      list.removeEventListener('scroll', mark);
+    };
+  }, [key]);
+  return ref;
+}
+
 /** `POST /admin/resources` from a draft. A capacity is sent whenever it is set, and a place whenever there is a building. */
 export function createBodyOf(draft: ResourceDraft): CreateResourceBody {
   const capacity = capacityOf(draft);
@@ -140,6 +163,7 @@ interface FieldsProps {
 /** Where a resource sits: its building (chips for up to six, the picker above), its floor and the floor section. */
 export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabled }: FieldsProps) {
   const building = buildings.find((one) => one._id === draft.building) ?? null;
+  const floorsRef = useScrollHint(building?._id);
   const pick = (id: string) => {
     const next = buildings.find((one) => one._id === id);
     onChange({ building: id, floor: next?.floors.some((floor) => floor._id === draft.floor) ? draft.floor : (next?.floors[0]?._id ?? null) });
@@ -162,7 +186,7 @@ export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabl
         <BuildingChoice tree={tree} value={draft.building} onChange={pick} label={m.building} error={errors.building} />
       )}
       {building ? (
-        <div className="res-chipfield">
+        <div className="res-chipfield" ref={floorsRef}>
           <FlowChips label={m.floor} value={draft.floor ?? ''} onChange={(floor) => onChange({ floor })} layout="segmented">
             {building.floors.map((floor) => (
               <FlowChip key={floor._id} value={floor._id} isDisabled={isDisabled}>

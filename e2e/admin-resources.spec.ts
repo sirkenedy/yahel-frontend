@@ -244,7 +244,14 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Laptops' })).toBeVisible();
     expect(callsTo(mock.calls, 'POST', '/v1/admin/resources').at(-1)?.body).toMatchObject({ category: 'equipment', name: 'Laptops', capacity: 12 });
     await expect(page.getByText('Capacity 12', { exact: true })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Details', exact: true })).toContainText('12 people');
+    await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('definition').nth(4)).toHaveText('12');
+
+    // The list row shows the count: the Capacity column on a wide screen, the row's line on a phone.
+    await page.getByRole('link', { name: 'Buildings and resources' }).first().click();
+    const laptops = row(page, 'Laptops');
+    if (isMobile) await expect(laptops).toContainText('Lagos HQ · Floor 2 · Equipment · Capacity 12');
+    else await expect(laptops.getByText('12', { exact: true })).toBeVisible();
+    await laptops.getByRole('link', { name: 'Laptops', exact: true }).click();
 
     await page.getByRole('button', { name: 'Edit details' }).click();
     const edit = page.getByRole('dialog', { name: 'Edit Laptops' });
@@ -258,10 +265,15 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('definition').nth(4)).toHaveText('—');
 
     await page.getByRole('link', { name: 'Buildings and resources' }).first().click();
-    const laptops = row(page, 'Laptops');
     await expect(laptops).toBeVisible();
-    if (isMobile) await expect(laptops).toContainText('Lagos HQ · Floor 2 · Equipment');
-    else await expect(laptops).toContainText('—');
+    if (isMobile) {
+      await expect(laptops).toContainText('Lagos HQ · Floor 2 · Equipment');
+      await expect(laptops).not.toContainText('Capacity');
+    } else {
+      // Capacity and Features both read "—" with no count and no features.
+      await expect(laptops.getByText('—', { exact: true })).toHaveCount(2);
+      await expect(laptops.getByText('12', { exact: true })).toHaveCount(0);
+    }
   });
 
   test('a resource’s page: details, edit, features, who can book and the longest booking', async ({ page }) => {
@@ -595,9 +607,9 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(edit).toContainText('New name in CalendarLagos HQ-2-East wing-Lagoon (8)');
     const floors = edit.getByRole('radiogroup', { name: 'Floor' }).getByRole('radio');
     await expect(floors).toHaveCount(3);
-    const tops: number[] = [];
-    for (const floor of await floors.all()) tops.push((await floor.locator('..').boundingBox())!.y);
-    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(4);
+    // Every box is read in one go, so the dialog's entrance can't move some floors between reads.
+    const tops = await floors.evaluateAll((radios) => radios.map((radio) => radio.parentElement!.getBoundingClientRect().y));
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
     await edit.getByRole('button', { name: 'Cancel' }).click();
     await expect(edit).toHaveCount(0);
   });
@@ -609,9 +621,12 @@ test.describe('Admin console: Buildings and resources', () => {
     await page.getByRole('button', { name: 'Edit details' }).click();
     const floors = page.getByRole('dialog', { name: /^Edit / }).getByRole('radiogroup', { name: 'Floor' }).getByRole('radio');
     await expect(floors).toHaveCount(7);
-    const tops: number[] = [];
-    for (const floor of await floors.all()) tops.push((await floor.locator('..').boundingBox())!.y);
-    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(4);
+    // Every box is read in one go, so the dialog's entrance can't move some floors between reads.
+    const tops = await floors.evaluateAll((radios) => radios.map((radio) => radio.parentElement!.getBoundingClientRect().y));
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
+    // A floor scrolled out of view can still be chosen.
+    await floors.last().check();
+    await expect(floors.last()).toBeChecked();
   });
 
   test('editing a resource can move it to another building and floor', async ({ page }) => {

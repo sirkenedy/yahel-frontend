@@ -22,6 +22,8 @@
 /* A building's floors are one row, as the boards draw them; a building with many floors scrolls sideways rather than squeezing their names. */
 .res-chipfield .ws-flow-chips__list.ws-flow-chips__list[data-layout='segmented'] { display: flex; border-radius: var(--ws-radius-full); flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; }
 .res-chipfield .ws-flow-chips__list.ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill { flex: 1 0 auto; }
+.res-chipfield .ws-flow-chips__list[data-layout='segmented'][data-more] { mask-image: linear-gradient(to right, var(--ws-color-daylight-ink) calc(100% - var(--ws-space-40)), transparent); }
+[dir='rtl'] .res-chipfield .ws-flow-chips__list[data-layout='segmented'][data-more] { mask-image: linear-gradient(to left, var(--ws-color-daylight-ink) calc(100% - var(--ws-space-40)), transparent); }
 .res-toggles, .res-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-8); }
 .res-linkbutton { display: inline-flex; align-self: flex-start; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2)); min-height: calc(var(--ws-space-32) + var(--ws-space-4)); padding: 0; border: 0; background: transparent; color: var(--ws-color-daylight-link); font: inherit; font-size: var(--ws-type-console-nav-size); font-weight: var(--ws-weight-semibold); cursor: pointer; }
 .res-linkbutton .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
