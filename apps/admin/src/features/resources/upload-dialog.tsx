@@ -1,49 +1,38 @@
 import { useMutation } from '@tanstack/react-query';
-import type { BuildingImportRow, ImportReport, ImportReportRow, ResourceImportRow } from '@yahel/api-client';
+import type { ImportReport, ImportReportRow, ImportSkipReason } from '@yahel/api-client';
 import { ConsoleDialog, FlowButton, FlowIcon, FlowNotice, StatusTag } from '@yahel/ui';
 import { useRef, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
-import { failureOf, isBuildingListMissing } from './failures';
+import { failureOf, fileRefusalOf } from './failures';
 import { resourcesMessages } from './messages';
 import { closeUnless, KindTile } from './parts';
 import { useRefreshResources } from './queries';
-import { buildingsFile, readBuildingsFile, readResourcesFile, resourcesFile, saveFile } from './resource-file';
-import type { CsvFile } from './resource-file';
+import { saveFile } from './resource-file';
 
 const m = resourcesMessages.upload;
 
-type Row = ResourceImportRow | BuildingImportRow;
+const isReason = (reason: string | undefined): reason is ImportSkipReason => Boolean(reason && reason in m.reasons);
+const fieldOf = (field: string) => m.fields[field] ?? field;
+const shown = (value: unknown) => (value === null || value === undefined || value === '' ? '—' : Array.isArray(value) ? value.join(', ') : String(value));
 
-const floorsIn = (value: string | number | null) => (typeof value === 'string' ? value.split(/[,;|]/).map((one) => one.trim()).filter(Boolean) : []);
-
-/** What a checked row will do, in a few words: where a new one goes, what an update changes, or why a row is skipped (the server's sentence). */
-export function whatOf(kind: 'resources' | 'buildings', row: Row | undefined, report: ImportReportRow): string {
-  if (report.status === 'skipped') return report.reason ?? resourcesMessages.failed.invalid;
-  if (report.status === 'update') {
-    const changes = report.changes ?? [];
-    if (!changes.length) return m.what.noChange;
-    return changes
-      .map((change) => {
-        if (change.field === 'floors') {
-          const before = floorsIn(change.from).map((one) => one.toLowerCase());
-          return m.what.addsFloors(floorsIn(change.to).filter((one) => !before.includes(one.toLowerCase())));
-        }
-        return m.what.change(change.field, String(change.from ?? '—'), String(change.to ?? '—'));
-      })
-      .join(', ');
-  }
-  if (!row) return '';
-  if (kind === 'resources') {
-    const one = row as ResourceImportRow;
-    const place = [one.building, one.floor].filter(Boolean).join(', ');
-    return one.category === 'equipment' ? m.what.equipment(place) : m.what.newResource(place, one.capacity ?? null);
-  }
-  const one = row as BuildingImportRow;
-  return m.what.newBuilding([one.city, one.state].filter(Boolean).join(', '), one.floors.length);
+/** What a checked row will do, in a few words: what an update changes, or why the server skips the row. */
+export function whatOf(kind: 'resources' | 'buildings', report: ImportReportRow): string {
+  if (report.status === 'skipped') return isReason(report.reason) ? m.reasons[report.reason](report.context ?? {}, kind) : m.what.unknownReason;
+  if (report.status === 'unchanged') return m.what.unchanged;
+  if (report.status === 'created') return m.what.created;
+  const changes = report.changes ?? [];
+  if (!changes.length) return m.what.unchanged;
+  return changes
+    .map((change) => {
+      if (change.field === 'floors' && typeof change.from === 'number' && typeof change.to === 'number') return m.what.addsFloors(change.to - change.from);
+      if (change.field === 'buildingId' || change.field === 'floorId') return m.what.moved(fieldOf(change.field));
+      return m.what.change(fieldOf(change.field), shown(change.from), shown(change.to));
+    })
+    .join(', ');
 }
 
-const tone = { new: 'success', update: 'info', skipped: 'warning' } as const;
+const tone = { created: 'success', updated: 'info', unchanged: 'neutral', skipped: 'warning' } as const;
 
 interface UploadDialogProps {
   session: AdminSession;
@@ -56,53 +45,38 @@ interface UploadDialogProps {
 export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogProps) {
   const refresh = useRefreshResources(tenantId);
   const input = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<{ name: string; rows: Row[] } | null>(null);
-  const [problem, setProblem] = useState<{ text: string; tone: 'danger' | 'info' } | null>(null);
-  const said = (text: string) => setProblem({ text, tone: 'danger' });
-  const failed = (error: unknown) => setProblem(isBuildingListMissing(kind, error) ? { text: m.buildingsSoon, tone: 'info' } : { text: failureOf(error), tone: 'danger' });
+  const [file, setFile] = useState<File | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const failed = (error: unknown) => setProblem(fileRefusalOf(error) ?? failureOf(error));
   const [dragging, setDragging] = useState(false);
   const isResources = kind === 'resources';
-  const run = (rows: Row[], dryRun: boolean): Promise<ImportReport> =>
-    isResources ? session.admin.tenants.resources.import(rows as ResourceImportRow[], { dryRun }) : session.admin.tenants.buildings.import(rows as BuildingImportRow[], { dryRun });
-  const check = useMutation({ mutationFn: (rows: Row[]) => run(rows, true), onError: failed });
+  const lists = isResources ? session.admin.tenants.resources : session.admin.tenants.buildings;
+  const check = useMutation({ mutationFn: (chosen: File): Promise<ImportReport> => lists.import(chosen, { dryRun: true }), onError: failed });
   const apply = useMutation({
-    mutationFn: (rows: Row[]) => run(rows, false),
+    mutationFn: (chosen: File) => lists.import(chosen, { dryRun: false }),
     onSuccess: async (report) => {
-      const { new: added, update: updated, skipped } = report.summary;
-      notify((isResources ? m.resourcesDone : m.buildingsDone)(added, updated, skipped), skipped ? 'danger' : 'success');
+      const { created, updated, skipped } = report.summary;
+      notify((isResources ? m.resourcesDone : m.buildingsDone)(created, updated, skipped), skipped ? 'danger' : 'success');
       onClose();
       await refresh();
     },
     onError: failed,
   });
   const download = async (current: boolean) => {
-    const name = `${kind}${current ? '' : '-template'}.csv`;
-    let csv: CsvFile;
     try {
-      csv = isResources ? resourcesFile(current ? await session.admin.tenants.resources.export() : []) : buildingsFile(current ? await session.admin.tenants.buildings.export() : []);
+      const saved = current ? await lists.export() : await lists.template();
+      const name = saved.filename ?? `${kind}${current ? '' : '-template'}.csv`;
+      saveFile(name, saved.blob);
+      notify(m.downloaded(name), 'info');
     } catch (error) {
-      return isBuildingListMissing(kind, error) ? setProblem({ text: m.buildingsDownloadSoon, tone: 'info' }) : failed(error);
+      failed(error);
     }
-    saveFile(name, csv);
-    notify(m.downloaded(name), 'info');
   };
-  const read = async (chosen: File | undefined) => {
+  const read = (chosen: File | undefined) => {
     if (!chosen) return;
     setProblem(null);
-    check.reset();
-    let text: string;
-    try {
-      text = await chosen.text();
-    } catch {
-      return said(m.unreadable);
-    }
-    const answer = isResources ? readResourcesFile(text) : readBuildingsFile(text);
-    if (!answer.ok) {
-      setFile(null);
-      return said(answer.problem);
-    }
-    setFile({ name: chosen.name, rows: answer.rows });
-    check.mutate(answer.rows);
+    setFile(chosen);
+    check.mutate(chosen);
   };
   const reset = () => {
     setFile(null);
@@ -112,7 +86,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
   };
   const report = check.data;
   const summary = report?.summary;
-  const ready = summary ? summary.new + summary.update : 0;
+  const ready = summary ? summary.created + summary.updated : 0;
 
   return (
     <ConsoleDialog
@@ -131,14 +105,14 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
             {resourcesMessages.cancel}
           </FlowButton>
           {summary ? (
-            <FlowButton variant="primary" isDisabled={!ready} isPending={apply.isPending} pendingLabel={m.pending} onPress={() => file && apply.mutate(file.rows)}>
-              {ready ? m.confirm(summary.new, summary.update) : m.nothingToDo}
+            <FlowButton variant="primary" isDisabled={!ready} isPending={apply.isPending} pendingLabel={m.pending} onPress={() => file && apply.mutate(file)}>
+              {ready ? m.confirm(summary.created, summary.updated) : m.nothingToDo}
             </FlowButton>
           ) : null}
         </>
       }
     >
-      <input ref={input} type="file" accept=".csv,text/csv" className="ws-console-hidden" aria-label={m.fileLabel} tabIndex={-1} onChange={(event) => void read(event.target.files?.[0])} />
+      <input ref={input} type="file" accept=".csv,text/csv" className="ws-console-hidden" aria-label={m.fileLabel} tabIndex={-1} onChange={(event) => read(event.target.files?.[0])} />
       {file ? (
         <div className="res-upload">
           <div className="res-upload__file">
@@ -146,7 +120,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
             <span className="res-upload__filetext">
               <span className="res-upload__filename">{file.name}</span>
               <span className="res-quiet" role="status">
-                {check.isPending ? m.checking : summary ? (isResources ? m.checked(report.rows.length) : m.buildingSummary(summary.new, summary.update, summary.skipped)) : null}
+                {check.isPending ? m.checking : summary ? m.summary(kind, summary.created, summary.updated, summary.unchanged, summary.skipped) : null}
               </span>
             </span>
             <FlowButton variant="link" onPress={reset} isDisabled={apply.isPending}>
@@ -159,7 +133,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
                 <li key={row.row} className="res-upload__row" data-tone={row.status}>
                   <span className="res-upload__n">{m.row(row.row)}</span>
                   <span className="res-upload__what">
-                    <strong>{row.name}</strong> · {whatOf(kind, file.rows[row.row - 1], row)}
+                    <strong>{row.key}</strong> · {whatOf(kind, row)}
                   </span>
                   <StatusTag tone={tone[row.status]}>{m.status[row.status]}</StatusTag>
                 </li>
@@ -209,7 +183,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
                   onDrop={(event) => {
                     event.preventDefault();
                     setDragging(false);
-                    void read(event.dataTransfer.files[0]);
+                    read(event.dataTransfer.files[0]);
                   }}
                 >
                   <FlowIcon name="upload" />
@@ -226,7 +200,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
           ) : null}
         </>
       )}
-      {problem ? <FlowNotice tone={problem.tone}>{problem.text}</FlowNotice> : null}
+      {problem ? <FlowNotice tone="danger">{problem}</FlowNotice> : null}
     </ConsoleDialog>
   );
 }
