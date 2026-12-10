@@ -502,8 +502,11 @@ export function csvUpload(name: string, text: string) {
   return { name, mimeType: 'text/csv', buffer: Buffer.from(text) };
 }
 
-/** The uploaded file's text from a multipart body: the part named `file`, or the chosen file of that name when the part came without its bytes. */
-function uploadedText(body: Buffer | null, contentType: string): string | null {
+/**
+ * The uploaded file's text from a multipart body: the part named `file`. On WebKit only, a part that came without its
+ * bytes is read from the chosen file of that name; every other browser must send the bytes, or the upload tests fail.
+ */
+function uploadedText(body: Buffer | null, contentType: string, webkit: boolean): string | null {
   const boundary = /boundary=(?:"([^"]+)"|([^;]+))/.exec(contentType);
   if (!body || !boundary) return null;
   const text = body.toString('utf8');
@@ -513,7 +516,7 @@ function uploadedText(body: Buffer | null, contentType: string): string | null {
   const at = part.indexOf('\r\n\r\n');
   const content = part.slice(at + 4).replace(/\r\n$/, '');
   const filename = /filename="([^"]*)"/.exec(part)?.[1];
-  return content.length || !filename || !chosenFiles.has(filename) ? content : chosenFiles.get(filename)!;
+  return content.length || !webkit || !filename || !chosenFiles.has(filename) ? content : chosenFiles.get(filename)!;
 }
 
 /** Reads an upload as the backend does, or refuses the whole file: too big, a required column missing, too many rows. */
@@ -706,6 +709,7 @@ async function referenceStates(route: Route) {
 export async function mockResources(page: Page, options: ResourcesOptions, record: (call: { method: string; path: string; body: unknown }) => void) {
   await page.route('**/api/v1/countries/public/*/states', referenceStates);
   await page.route('**/api/v1/reference/platform-config', (route) => (route.request().headers()['x-yahel-client'] === 'web' ? ok(route, platformConfig) : route.fallback()));
+  const webkit = page.context().browser()?.browserType().name() === 'webkit';
   await page.route(/\/api\/v1\/admin\/(buildings|resources|resource-features|room-settings)(\/|$|\?)/, async (route) => {
     const request = route.request();
     if (request.headers()['x-yahel-client'] !== 'web') return route.fallback();
@@ -714,7 +718,7 @@ export async function mockResources(page: Page, options: ResourcesOptions, recor
     const path = url.pathname.replace(/^\/api\/v1\/admin/, '');
     const method = request.method();
     const contentType = request.headers()['content-type'] ?? '';
-    const upload = contentType.startsWith('multipart/form-data') ? uploadedText(request.postDataBuffer(), contentType) : null;
+    const upload = contentType.startsWith('multipart/form-data') ? uploadedText(request.postDataBuffer(), contentType, webkit) : null;
     const body = (method === 'GET' ? null : upload !== null ? { file: upload, dryRun: url.searchParams.get('dryRun') === 'true' } : (request.postDataJSON() ?? null)) as Record<string, unknown> | null;
     record({ method, path: `/v1/admin${path}`, body });
     const state = resourcesStateOf(page, options);
