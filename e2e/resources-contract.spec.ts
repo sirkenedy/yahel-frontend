@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { openAdminConsole } from './support/admin-console';
-import { bankIds, boardIds, featureIds } from './support/admin-resources';
+import { bankIds, boardIds, csvUpload, featureIds } from './support/admin-resources';
 import { groups } from './support/admin-console-fixtures';
 
 interface Schema {
@@ -68,6 +68,8 @@ async function ask(page: Page, method: string, path: string, body?: unknown, roo
 
 /** Uploads a CSV as the app does, as the multipart field `file`, and answers with the envelope's `data`. */
 async function upload(page: Page, path: string, text: string): Promise<unknown> {
+  // Remembered for the mock, which gets this part without its bytes on WebKit.
+  csvUpload('list.csv', text);
   const answer = await page.evaluate(
     async ({ path, text }) => {
       const body = new FormData();
