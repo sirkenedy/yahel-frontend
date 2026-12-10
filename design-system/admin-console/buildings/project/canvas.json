@@ -1142,7 +1142,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 2674,
+   "h": 2728,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 01 Rooms and equipment, 30 buildings / Web, light"
   },
@@ -1150,7 +1150,7 @@
    "x": 1520,
    "y": 0,
    "w": 1440,
-   "h": 2674,
+   "h": 2728,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 02 Building picker, collapsed by country / Web, light"
   },
@@ -1158,7 +1158,7 @@
    "x": 4560,
    "y": 0,
    "w": 1440,
-   "h": 1636,
+   "h": 1663,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 03 Search and pick a whole city / Web, light"
   },
@@ -1166,7 +1166,7 @@
    "x": 6080,
    "y": 0,
    "w": 1440,
-   "h": 1636,
+   "h": 1663,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 04 Filtered to one city / Web, light"
   },
@@ -1174,7 +1174,7 @@
    "x": 7600,
    "y": 0,
    "w": 1440,
-   "h": 3524,
+   "h": 3604,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 05 One building, floors appear / Web, light"
   },
@@ -1182,7 +1182,7 @@
    "x": 9120,
    "y": 0,
    "w": 1440,
-   "h": 3101,
+   "h": 3173,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 06 Search across all buildings / Web, light"
   },
@@ -1206,7 +1206,7 @@
    "x": 0,
    "y": 7619,
    "w": 1440,
-   "h": 2674,
+   "h": 2728,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 01 Rooms and equipment, 30 buildings / Web, dark"
   },
@@ -1214,7 +1214,7 @@
    "x": 1520,
    "y": 7619,
    "w": 1440,
-   "h": 2674,
+   "h": 2728,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 02 Building picker, collapsed by country / Web, dark"
   },
@@ -1222,7 +1222,7 @@
    "x": 4560,
    "y": 7619,
    "w": 1440,
-   "h": 1636,
+   "h": 1663,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 03 Search and pick a whole city / Web, dark"
   },
@@ -1230,7 +1230,7 @@
    "x": 6080,
    "y": 7619,
    "w": 1440,
-   "h": 1636,
+   "h": 1663,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 04 Filtered to one city / Web, dark"
   },
@@ -1238,7 +1238,7 @@
    "x": 7600,
    "y": 7619,
    "w": 1440,
-   "h": 3524,
+   "h": 3604,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 05 One building, floors appear / Web, dark"
   },
@@ -1246,7 +1246,7 @@
    "x": 9120,
    "y": 7619,
    "w": 1440,
-   "h": 3101,
+   "h": 3173,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 06 Search across all buildings / Web, dark"
   },
@@ -1862,7 +1862,7 @@
    "x": 13680,
    "y": 0,
    "w": 1440,
-   "h": 1648,
+   "h": 1627,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Web, light"
   },
@@ -1894,7 +1894,7 @@
    "x": 13680,
    "y": 7619,
    "w": 1440,
-   "h": 1648,
+   "h": 1627,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Web, dark"
   },
@@ -1926,7 +1926,7 @@
    "x": 17064,
    "y": 15758,
    "w": 768,
-   "h": 1980,
+   "h": 1959,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Tablet, light"
   },
@@ -1958,7 +1958,7 @@
    "x": 17952,
    "y": 15758,
    "w": 768,
-   "h": 1980,
+   "h": 1959,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Tablet, dark"
   },
@@ -1990,7 +1990,7 @@
    "x": 9180,
    "y": 24480,
    "w": 390,
-   "h": 2026,
+   "h": 1957,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Phone, light"
   },
@@ -2022,7 +2022,7 @@
    "x": 9650,
    "y": 24480,
    "w": 390,
-   "h": 2026,
+   "h": 1957,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 09 Add a resource, pick a building / Phone, dark"
   },
@@ -2054,7 +2054,7 @@
    "x": 3040,
    "y": 0,
    "w": 1440,
-   "h": 1636,
+   "h": 1663,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 02b Open a country and a state / Web, light"
   },
@@ -2062,7 +2062,7 @@
    "x": 3040,
    "y": 7619,
    "w": 1440,
-   "h": 1636,
+   "h": 1663,
    "page": "big",
    "title": "Admin / 09 Thirty buildings / 02b Open a country and a state / Web, dark"
   },
@@ -2165,6 +2165,390 @@
    "page": "prototype",
    "is_interactive": true,
    "title": "30 buildings / Phone prototype \u00b7 dark"
+  },
+  "console/Big30FeaturesWeb.dc.html": {
+   "x": 0,
+   "y": 38400,
+   "w": 1440,
+   "h": 1644,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 13 26 features: only the chosen ones show / Web, light"
+  },
+  "console/Big30FeaturesOpenWeb.dc.html": {
+   "x": 1520,
+   "y": 38400,
+   "w": 1440,
+   "h": 1644,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 14 Feature picker: most used, then by type / Web, light"
+  },
+  "console/Big30FeaturesSearchWeb.dc.html": {
+   "x": 3040,
+   "y": 38400,
+   "w": 1440,
+   "h": 1644,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 15 Find a feature / Web, light"
+  },
+  "console/Big30FeatureEditWeb.dc.html": {
+   "x": 4560,
+   "y": 38400,
+   "w": 1440,
+   "h": 1615,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 16 Edit a resource\u2019s features / Web, light"
+  },
+  "console/Big30ExemptRoomsWeb.dc.html": {
+   "x": 6080,
+   "y": 38400,
+   "w": 1440,
+   "h": 1410,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 17 Rooms that never release, by building / Web, light"
+  },
+  "console/Big30FeaturesWebDark.dc.html": {
+   "x": 7600,
+   "y": 38400,
+   "w": 1440,
+   "h": 1644,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 13 26 features: only the chosen ones show / Web, dark"
+  },
+  "console/Big30FeaturesOpenWebDark.dc.html": {
+   "x": 9120,
+   "y": 38400,
+   "w": 1440,
+   "h": 1644,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 14 Feature picker: most used, then by type / Web, dark"
+  },
+  "console/Big30FeaturesSearchWebDark.dc.html": {
+   "x": 10640,
+   "y": 38400,
+   "w": 1440,
+   "h": 1644,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 15 Find a feature / Web, dark"
+  },
+  "console/Big30FeatureEditWebDark.dc.html": {
+   "x": 12160,
+   "y": 38400,
+   "w": 1440,
+   "h": 1615,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 16 Edit a resource\u2019s features / Web, dark"
+  },
+  "console/Big30ExemptRoomsWebDark.dc.html": {
+   "x": 13680,
+   "y": 38400,
+   "w": 1440,
+   "h": 1410,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 17 Rooms that never release, by building / Web, dark"
+  },
+  "console/Big30FeaturesTablet.dc.html": {
+   "x": 0,
+   "y": 40200,
+   "w": 768,
+   "h": 1976,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 13 26 features: only the chosen ones show / Tablet, light"
+  },
+  "console/Big30FeaturesOpenTablet.dc.html": {
+   "x": 1696,
+   "y": 40200,
+   "w": 768,
+   "h": 1976,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 14 Feature picker: most used, then by type / Tablet, light"
+  },
+  "console/Big30FeaturesSearchTablet.dc.html": {
+   "x": 3392,
+   "y": 40200,
+   "w": 768,
+   "h": 1976,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 15 Find a feature / Tablet, light"
+  },
+  "console/Big30FeatureEditTablet.dc.html": {
+   "x": 5088,
+   "y": 40200,
+   "w": 768,
+   "h": 2050,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 16 Edit a resource\u2019s features / Tablet, light"
+  },
+  "console/Big30ExemptRoomsTablet.dc.html": {
+   "x": 6784,
+   "y": 40200,
+   "w": 768,
+   "h": 1408,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 17 Rooms that never release, by building / Tablet, light"
+  },
+  "console/Big30FeaturesTabletDark.dc.html": {
+   "x": 848,
+   "y": 40200,
+   "w": 768,
+   "h": 1976,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 13 26 features: only the chosen ones show / Tablet, dark"
+  },
+  "console/Big30FeaturesOpenTabletDark.dc.html": {
+   "x": 2544,
+   "y": 40200,
+   "w": 768,
+   "h": 1976,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 14 Feature picker: most used, then by type / Tablet, dark"
+  },
+  "console/Big30FeaturesSearchTabletDark.dc.html": {
+   "x": 4240,
+   "y": 40200,
+   "w": 768,
+   "h": 1976,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 15 Find a feature / Tablet, dark"
+  },
+  "console/Big30FeatureEditTabletDark.dc.html": {
+   "x": 5936,
+   "y": 40200,
+   "w": 768,
+   "h": 2050,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 16 Edit a resource\u2019s features / Tablet, dark"
+  },
+  "console/Big30ExemptRoomsTabletDark.dc.html": {
+   "x": 7632,
+   "y": 40200,
+   "w": 768,
+   "h": 1408,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 17 Rooms that never release, by building / Tablet, dark"
+  },
+  "console/Big30FeaturesMobile.dc.html": {
+   "x": 0,
+   "y": 42400,
+   "w": 390,
+   "h": 2046,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 13 26 features: only the chosen ones show / Phone, light"
+  },
+  "console/Big30FeaturesOpenMobile.dc.html": {
+   "x": 940,
+   "y": 42400,
+   "w": 390,
+   "h": 2046,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 14 Feature picker: most used, then by type / Phone, light"
+  },
+  "console/Big30FeaturesSearchMobile.dc.html": {
+   "x": 1880,
+   "y": 42400,
+   "w": 390,
+   "h": 2046,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 15 Find a feature / Phone, light"
+  },
+  "console/Big30FeatureEditMobile.dc.html": {
+   "x": 2820,
+   "y": 42400,
+   "w": 390,
+   "h": 2528,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 16 Edit a resource\u2019s features / Phone, light"
+  },
+  "console/Big30ExemptRoomsMobile.dc.html": {
+   "x": 3760,
+   "y": 42400,
+   "w": 390,
+   "h": 1793,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 17 Rooms that never release, by building / Phone, light"
+  },
+  "console/Big30FeaturesMobileDark.dc.html": {
+   "x": 470,
+   "y": 42400,
+   "w": 390,
+   "h": 2046,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 13 26 features: only the chosen ones show / Phone, dark"
+  },
+  "console/Big30FeaturesOpenMobileDark.dc.html": {
+   "x": 1410,
+   "y": 42400,
+   "w": 390,
+   "h": 2046,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 14 Feature picker: most used, then by type / Phone, dark"
+  },
+  "console/Big30FeaturesSearchMobileDark.dc.html": {
+   "x": 2350,
+   "y": 42400,
+   "w": 390,
+   "h": 2046,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 15 Find a feature / Phone, dark"
+  },
+  "console/Big30FeatureEditMobileDark.dc.html": {
+   "x": 3290,
+   "y": 42400,
+   "w": 390,
+   "h": 2528,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 16 Edit a resource\u2019s features / Phone, dark"
+  },
+  "console/Big30ExemptRoomsMobileDark.dc.html": {
+   "x": 4230,
+   "y": 42400,
+   "w": 390,
+   "h": 1793,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 17 Rooms that never release, by building / Phone, dark"
+  },
+  "console/Big30FeatureListWeb.dc.html": {
+   "x": 0,
+   "y": 45400,
+   "w": 1440,
+   "h": 1262,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 18 Features tab: search, filter, pages / Web, light"
+  },
+  "console/Big30FeatureListSearchWeb.dc.html": {
+   "x": 1520,
+   "y": 45400,
+   "w": 1440,
+   "h": 900,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 19 Find a feature / Web, light"
+  },
+  "console/Big30FeatureListUnusedWeb.dc.html": {
+   "x": 3040,
+   "y": 45400,
+   "w": 1440,
+   "h": 1262,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 20 Not used: features to clean up / Web, light"
+  },
+  "console/Big30FeatureListWebDark.dc.html": {
+   "x": 4560,
+   "y": 45400,
+   "w": 1440,
+   "h": 1262,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 18 Features tab: search, filter, pages / Web, dark"
+  },
+  "console/Big30FeatureListSearchWebDark.dc.html": {
+   "x": 6080,
+   "y": 45400,
+   "w": 1440,
+   "h": 900,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 19 Find a feature / Web, dark"
+  },
+  "console/Big30FeatureListUnusedWebDark.dc.html": {
+   "x": 7600,
+   "y": 45400,
+   "w": 1440,
+   "h": 1262,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 20 Not used: features to clean up / Web, dark"
+  },
+  "console/Big30FeatureListTablet.dc.html": {
+   "x": 0,
+   "y": 46800,
+   "w": 768,
+   "h": 1228,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 18 Features tab: search, filter, pages / Tablet, light"
+  },
+  "console/Big30FeatureListSearchTablet.dc.html": {
+   "x": 1696,
+   "y": 46800,
+   "w": 768,
+   "h": 1024,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 19 Find a feature / Tablet, light"
+  },
+  "console/Big30FeatureListUnusedTablet.dc.html": {
+   "x": 3392,
+   "y": 46800,
+   "w": 768,
+   "h": 1228,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 20 Not used: features to clean up / Tablet, light"
+  },
+  "console/Big30FeatureListTabletDark.dc.html": {
+   "x": 848,
+   "y": 46800,
+   "w": 768,
+   "h": 1228,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 18 Features tab: search, filter, pages / Tablet, dark"
+  },
+  "console/Big30FeatureListSearchTabletDark.dc.html": {
+   "x": 2544,
+   "y": 46800,
+   "w": 768,
+   "h": 1024,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 19 Find a feature / Tablet, dark"
+  },
+  "console/Big30FeatureListUnusedTabletDark.dc.html": {
+   "x": 4240,
+   "y": 46800,
+   "w": 768,
+   "h": 1228,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 20 Not used: features to clean up / Tablet, dark"
+  },
+  "console/Big30FeatureListMobile.dc.html": {
+   "x": 0,
+   "y": 48160,
+   "w": 390,
+   "h": 1368,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 18 Features tab: search, filter, pages / Phone, light"
+  },
+  "console/Big30FeatureListSearchMobile.dc.html": {
+   "x": 940,
+   "y": 48160,
+   "w": 390,
+   "h": 844,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 19 Find a feature / Phone, light"
+  },
+  "console/Big30FeatureListUnusedMobile.dc.html": {
+   "x": 1880,
+   "y": 48160,
+   "w": 390,
+   "h": 1368,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 20 Not used: features to clean up / Phone, light"
+  },
+  "console/Big30FeatureListMobileDark.dc.html": {
+   "x": 470,
+   "y": 48160,
+   "w": 390,
+   "h": 1368,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 18 Features tab: search, filter, pages / Phone, dark"
+  },
+  "console/Big30FeatureListSearchMobileDark.dc.html": {
+   "x": 1410,
+   "y": 48160,
+   "w": 390,
+   "h": 844,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 19 Find a feature / Phone, dark"
+  },
+  "console/Big30FeatureListUnusedMobileDark.dc.html": {
+   "x": 2350,
+   "y": 48160,
+   "w": 390,
+   "h": 1368,
+   "page": "big",
+   "title": "Admin / 09 Thirty buildings / 20 Not used: features to clean up / Phone, dark"
   }
  },
  "order": [
@@ -2432,7 +2816,55 @@
   "flow/ResourcesPrototypePhone.dc.html",
   "flow/ResourcesPrototypePhoneDark.dc.html",
   "flow/ResourcesPrototypeBigPhone.dc.html",
-  "flow/ResourcesPrototypeBigPhoneDark.dc.html"
+  "flow/ResourcesPrototypeBigPhoneDark.dc.html",
+  "console/Big30FeaturesWeb.dc.html",
+  "console/Big30FeaturesOpenWeb.dc.html",
+  "console/Big30FeaturesSearchWeb.dc.html",
+  "console/Big30FeatureEditWeb.dc.html",
+  "console/Big30ExemptRoomsWeb.dc.html",
+  "console/Big30FeaturesWebDark.dc.html",
+  "console/Big30FeaturesOpenWebDark.dc.html",
+  "console/Big30FeaturesSearchWebDark.dc.html",
+  "console/Big30FeatureEditWebDark.dc.html",
+  "console/Big30ExemptRoomsWebDark.dc.html",
+  "console/Big30FeaturesTablet.dc.html",
+  "console/Big30FeaturesOpenTablet.dc.html",
+  "console/Big30FeaturesSearchTablet.dc.html",
+  "console/Big30FeatureEditTablet.dc.html",
+  "console/Big30ExemptRoomsTablet.dc.html",
+  "console/Big30FeaturesTabletDark.dc.html",
+  "console/Big30FeaturesOpenTabletDark.dc.html",
+  "console/Big30FeaturesSearchTabletDark.dc.html",
+  "console/Big30FeatureEditTabletDark.dc.html",
+  "console/Big30ExemptRoomsTabletDark.dc.html",
+  "console/Big30FeaturesMobile.dc.html",
+  "console/Big30FeaturesOpenMobile.dc.html",
+  "console/Big30FeaturesSearchMobile.dc.html",
+  "console/Big30FeatureEditMobile.dc.html",
+  "console/Big30ExemptRoomsMobile.dc.html",
+  "console/Big30FeaturesMobileDark.dc.html",
+  "console/Big30FeaturesOpenMobileDark.dc.html",
+  "console/Big30FeaturesSearchMobileDark.dc.html",
+  "console/Big30FeatureEditMobileDark.dc.html",
+  "console/Big30ExemptRoomsMobileDark.dc.html",
+  "console/Big30FeatureListWeb.dc.html",
+  "console/Big30FeatureListSearchWeb.dc.html",
+  "console/Big30FeatureListUnusedWeb.dc.html",
+  "console/Big30FeatureListWebDark.dc.html",
+  "console/Big30FeatureListSearchWebDark.dc.html",
+  "console/Big30FeatureListUnusedWebDark.dc.html",
+  "console/Big30FeatureListTablet.dc.html",
+  "console/Big30FeatureListSearchTablet.dc.html",
+  "console/Big30FeatureListUnusedTablet.dc.html",
+  "console/Big30FeatureListTabletDark.dc.html",
+  "console/Big30FeatureListSearchTabletDark.dc.html",
+  "console/Big30FeatureListUnusedTabletDark.dc.html",
+  "console/Big30FeatureListMobile.dc.html",
+  "console/Big30FeatureListSearchMobile.dc.html",
+  "console/Big30FeatureListUnusedMobile.dc.html",
+  "console/Big30FeatureListMobileDark.dc.html",
+  "console/Big30FeatureListSearchMobileDark.dc.html",
+  "console/Big30FeatureListUnusedMobileDark.dc.html"
  ],
  "notes": {
   "proto-title": {
@@ -2621,6 +3053,40 @@
    "size": "l",
    "fill": "blue",
    "text": "Design rules from here on\n\n1. One primary action per screen: one filled button, for the current tab.\n2. Actions sit with what they act on, in the same place on every tab. The page header has no buttons.\n3. Occasional tasks (upload, download) go in the \u22ef menu.\n4. On phones, content comes first: one + button opens what you can add, and one switcher lists every section, so nothing hides off-screen."
+  },
+  "big-feat": {
+   "x": 0,
+   "y": 38080,
+   "text": "Long lists \u00b7 features and rooms (web light, then dark; tablet; phone)",
+   "kind": "title1",
+   "page": "big",
+   "maxW": 15120
+  },
+  "big-feat-guide": {
+   "x": 15360,
+   "y": 38400,
+   "w": 820,
+   "page": "big",
+   "size": "l",
+   "fill": "blue",
+   "text": "When a list gets long, the form stays short\n\nUp to 8 features, admins tick chips as before. Above 8, the field shows only the features already chosen, as removable chips, plus one Add features button.\n\nThe button opens a picker: the 5 features most rooms have come first, then every feature grouped by its type (Video conferencing, Telephony, Other). Groups start collapsed and say how many are chosen. Search looks across all of them. On a phone the picker is a bottom sheet.\n\nThe same picker is used when editing a resource\u2019s features, and for Rooms that never release in Room settings, where rooms are grouped by building."
+  },
+  "big-flist": {
+   "x": 0,
+   "y": 45100,
+   "text": "Features tab \u00b7 search, filter by type, Not used, pages",
+   "kind": "title1",
+   "page": "big",
+   "maxW": 8960
+  },
+  "big-flist-guide": {
+   "x": 9200,
+   "y": 45400,
+   "w": 820,
+   "page": "big",
+   "size": "l",
+   "fill": "blue",
+   "text": "Features tab with a long list\n\nAbove 8 features the tab gains a search, a sort (A to Z, Most used, Least used) and type filters with counts. Not used shows features no resource has, the usual clean-up job, since unused features clutter the picker for everyone.\n\n10 features per page; changing the search or a filter goes back to page 1. Up to 8 features the tab stays a plain table."
   }
  },
  "designSystems": []
