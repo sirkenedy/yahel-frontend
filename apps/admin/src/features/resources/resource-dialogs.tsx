@@ -1,15 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ExternalBooker, Resource, ResourceDetails } from '@yahel/api-client';
+import type { Resource, ResourceDetails } from '@yahel/api-client';
 import { ConsoleDialog, ConsolePanel, FlowButton, FlowIcon, FlowNotice, FlowTextArea } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
-import { codeOf, failureOf } from './failures';
+import { withOutside, inputsOf, outsideOf } from './bookers';
+import type { OutsideBooker } from './bookers';
+import { failureOf, refusedEntries } from './failures';
+import type { RefusedReason } from './failures';
 import { resourcesMessages } from './messages';
 import { LIMITS } from './naming';
 import { closeUnless } from './parts';
 import { allBuildingsQuery, locationsQuery, resourceQuery, useRefreshResources } from './queries';
-import { CapacityField, draftCalendarName, draftErrors, draftOf, NameFields, PlaceFields, TextFields, updateBodyOf } from './resource-form';
+import { CapacityField, draftCalendarName, draftErrors, draftOf, fieldErrorsOf, NameFields, PlaceFields, TextFields, updateBodyOf } from './resource-form';
 import type { DraftErrors, ResourceDraft } from './resource-form';
 
 interface DialogBase {
@@ -77,12 +80,7 @@ export function EditResourcePanel({ session, tenantId, resource, onClose }: Dial
       onClose();
       await refresh();
     },
-    onError: (error) => {
-      const code = codeOf(error);
-      if (code === 'RESOURCE_NAME_TAKEN' || code === 'DUPLICATE_RECORD') setErrors({ name: resourcesMessages.create.nameTaken(building?.name ?? resource.location.building.name, draft.name.trim()) });
-      else if (code === 'RESOURCE_CAPACITY_REQUIRED') setErrors({ capacity: resourcesMessages.create.capacityMissing });
-      else if (code === 'FLOOR_NOT_FOUND') setErrors({ floor: resourcesMessages.create.floorGone });
-    },
+    onError: (error) => setErrors(fieldErrorsOf(error, building?.name ?? null, draft.name.trim())),
   });
   const change = (patch: Partial<ResourceDraft>) => {
     setDraft((now) => ({ ...now, ...patch }));
@@ -99,7 +97,7 @@ export function EditResourcePanel({ session, tenantId, resource, onClose }: Dial
     }
     save.mutate();
   };
-  const fieldError = ['RESOURCE_NAME_TAKEN', 'DUPLICATE_RECORD', 'RESOURCE_CAPACITY_REQUIRED', 'FLOOR_NOT_FOUND'].includes(codeOf(save.error) ?? '');
+  const fieldError = Object.keys(fieldErrorsOf(save.error, null, '')).length > 0;
   return (
     <ConsolePanel
       isOpen
@@ -150,7 +148,7 @@ const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
 export interface OutsideEntry {
   value: string;
-  kind: ExternalBooker['kind'] | 'bad';
+  kind: OutsideBooker['kind'] | 'bad';
   why: 'domain' | 'person' | 'bad' | 'inside' | 'already';
 }
 
@@ -158,7 +156,7 @@ export interface OutsideEntry {
  * The entries typed into "Add people or domains", each read as a person, a whole domain, or neither. An entry at one of
  * the organisation's own domains, or one already on the list, is not added.
  */
-export function readOutside(text: string, existing: readonly ExternalBooker[], ownDomains: readonly string[]): OutsideEntry[] {
+export function readOutside(text: string, existing: readonly OutsideBooker[], ownDomains: readonly string[]): OutsideEntry[] {
   const seen = new Set<string>();
   return text
     .split(/[\s,;]+/)
@@ -174,26 +172,37 @@ export function readOutside(text: string, existing: readonly ExternalBooker[], o
     });
 }
 
-/** Letting people or whole domains outside the organisation book a resource. Each entry is read as it is typed; the server reads them again. */
+/**
+ * Letting people or whole domains outside the organisation book a resource. Each entry is read as it is typed; the server
+ * reads them again, and if it refuses any it adds none and names them, so they are marked here and the rest can be added.
+ */
 export function OutsideDialog({ session, tenantId, resource, organisation, ownDomains, onClose }: DialogBase & { resource: ResourceDetails; organisation: string; ownDomains: readonly string[] }) {
   const m = resourcesMessages.outsideDialog;
   const queryClient = useQueryClient();
   const refresh = useRefreshResources(tenantId);
   const [text, setText] = useState('');
-  const entries = readOutside(text, resource.booking.externalBookers, ownDomains);
-  const ready = entries.filter((entry) => entry.why === 'person' || entry.why === 'domain');
+  const [refused, setRefused] = useState<ReadonlyMap<string, RefusedReason>>(new Map());
+  const entries = readOutside(text, outsideOf(resource.booking.bookers), ownDomains);
+  const ready = entries.filter((entry) => (entry.why === 'person' || entry.why === 'domain') && !refused.has(entry.value));
   const add = useMutation({
-    mutationFn: () => session.admin.tenants.resources.addExternalBookers(resource._id, ready.map((entry) => entry.value)),
-    onSuccess: async (result) => {
-      queryClient.setQueryData(resourceQuery(session, tenantId, resource._id).queryKey, (now: ResourceDetails | undefined) =>
-        now ? { ...now, booking: { ...now.booking, externalBookers: [...now.booking.externalBookers, ...result.added] } } : now,
-      );
-      notify(result.invalid.length ? m.refused(result.invalid) : m.done(result.added.length, resource.name, entries.length - ready.length), result.invalid.length ? 'danger' : 'success');
+    mutationFn: () => session.admin.tenants.resources.update(resource._id, { booking: { bookers: inputsOf(withOutside(resource.booking.bookers, ready.map((entry) => ({ kind: entry.why as OutsideBooker['kind'], value: entry.value })))) } }),
+    onSuccess: async (saved) => {
+      queryClient.setQueryData(resourceQuery(session, tenantId, resource._id).queryKey, saved);
+      notify(m.done(ready.length, resource.name, entries.length - ready.length));
       onClose();
       await refresh();
     },
+    onError: (error) => {
+      const named = refusedEntries(error);
+      if (named.length) setRefused(new Map([...refused, ...named.map((one) => [one.value, one.reason] as const)]));
+    },
   });
-  const why = (entry: OutsideEntry) => (entry.why === 'domain' ? m.domain(entry.value) : entry.why === 'person' ? m.person : entry.why === 'inside' ? m.inside(organisation) : entry.why === 'already' ? m.already : m.bad);
+  const why = (entry: OutsideEntry) => {
+    const reason = refused.get(entry.value);
+    if (reason) return m.refusedWhy[reason](organisation);
+    return entry.why === 'domain' ? m.domain(entry.value) : entry.why === 'person' ? m.person : entry.why === 'inside' ? m.inside(organisation) : entry.why === 'already' ? m.already : m.bad;
+  };
+  const refusedNow = refusedEntries(add.error).length > 0;
   return (
     <ConsoleDialog
       actionSize="console"
@@ -217,11 +226,14 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
       }
     >
       <div className="res-form">
-        <FlowTextArea label={m.label} placeholder={m.placeholder} help={m.help} rows={3} value={text} onChange={(next) => setText(next.slice(0, LIMITS.outsideText))} maxLength={LIMITS.outsideText} isDisabled={add.isPending} />
+        <FlowTextArea label={m.label} placeholder={m.placeholder} help={m.help} rows={3} value={text} onChange={(next) => {
+            setText(next.slice(0, LIMITS.outsideText));
+            add.reset();
+          }} maxLength={LIMITS.outsideText} isDisabled={add.isPending} />
         {entries.length ? (
           <ul className="res-outside-preview" aria-label={m.preview}>
             {entries.map((entry) => {
-              const ok = entry.why === 'person' || entry.why === 'domain';
+              const ok = (entry.why === 'person' || entry.why === 'domain') && !refused.has(entry.value);
               return (
                 <li key={entry.value} data-bad={!ok || undefined}>
                   <FlowIcon name={ok ? 'check' : 'alert'} />
@@ -232,7 +244,7 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
             })}
           </ul>
         ) : null}
-        {add.isError ? <FlowNotice tone="danger">{failureOf(add.error)}</FlowNotice> : null}
+        {add.isError ? <FlowNotice tone="danger">{refusedNow ? m.refusedNotice : failureOf(add.error)}</FlowNotice> : null}
       </div>
     </ConsoleDialog>
   );
