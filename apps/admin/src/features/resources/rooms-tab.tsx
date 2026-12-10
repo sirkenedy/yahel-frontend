@@ -116,11 +116,11 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
               {resource.name}
             </FlowLink>
             <span className="res-row__type">{resource.type || resourcesMessages.kindWord[resource.category]}</span>
-            <span className="res-row__phone">{[where, isRoom && resource.capacity ? m.capacityLine(resource.capacity) : m.equipment].filter(Boolean).join(' · ')}</span>
+            <span className="res-row__phone">{[where, isRoom ? null : m.equipment, resource.capacity ? m.capacityLine(resource.capacity) : null].filter(Boolean).join(' · ')}</span>
           </span>
         </span>
         <span className="res-row__where">{where}</span>
-        <span className="res-row__capacity">{isRoom && resource.capacity ? resource.capacity : '—'}</span>
+        <span className="res-row__capacity">{resource.capacity || '—'}</span>
         <span className="res-row__features">
           {names.length ? (
             <>

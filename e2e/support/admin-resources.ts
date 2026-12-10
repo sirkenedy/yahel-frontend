@@ -862,6 +862,7 @@ export async function mockResources(page: Page, options: ResourcesOptions, recor
       const nextFloor = input.location && 'floor' in input.location ? (input.location.floor ?? null) : moving ? null : found.floor;
       const place = placeOf(category, nextBuilding, nextFloor);
       if (typeof place === 'string') return fail(route, refusal[place], place);
+      if (category === 'meeting_space' && !(input.capacity === undefined ? found.capacity : input.capacity)) return fail(route, 422, 'RESOURCE_CAPACITY_REQUIRED');
       const name = input.name?.trim() ?? found.name;
       if (state.resources.some((one) => one !== found && one.building === place.building && one.name.toLowerCase() === name.toLowerCase())) return fail(route, 409, 'RESOURCE_NAME_TAKEN');
       if (input.booking?.bookers) {

@@ -12,7 +12,7 @@ import { failureOf, isGone } from './failures';
 import { resourcesMessages } from './messages';
 import { KindTile, Tag } from './parts';
 import { bookerGroupsQuery, domainsQuery, featuresQuery, resourceQuery, roomSettingsQuery, useRefreshResources } from './queries';
-import { DeleteResourceDialog, EditResourcePanel, OutsideDialog } from './resource-dialogs';
+import { DeleteResourceDialog, EditResourceDialog, OutsideDialog } from './resource-dialogs';
 import { FeatureToggles } from './resource-form';
 import './resources.css';
 
@@ -74,7 +74,6 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
     if (open === 'edit' && search.edit) onSearch({ ...search, edit: undefined });
     setOpen(null);
   };
-  const isRoom = resource.category === 'meeting_space';
   const where = [resource.location.building?.name, resource.location.floor?.name, resource.location.section].filter(Boolean).join(' · ') || m.noPlace;
   const none = (value: string | null | undefined) => ({ value: value || m.none, empty: !value });
 
@@ -92,7 +91,7 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
           <span className="res-head__where">{[resource.type || resourcesMessages.kindWord[resource.category], where].join(' · ')}</span>
           <span className="res-head__pills">
             <span className="res-pill" data-tone="info">
-              {isRoom && resource.capacity ? m.capacity(resource.capacity) : m.equipment}
+              {resource.capacity ? m.capacity(resource.capacity) : m.equipment}
             </span>
             <Tag>{typeof resource.upcomingBookings === 'number' ? m.upcoming(resource.upcomingBookings) : m.upcomingLater}</Tag>
           </span>
@@ -124,7 +123,7 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
                   { label: m.facts.type, ...none(resource.type) },
                   { label: m.facts.building, ...none(resource.location.building?.name) },
                   { label: m.facts.floor, ...none([resource.location.floor?.name, resource.location.section].filter(Boolean).join(' · ')) },
-                  { label: m.facts.capacity, ...none(isRoom && resource.capacity ? m.people(resource.capacity) : null) },
+                  { label: m.facts.capacity, ...none(resource.capacity ? m.people(resource.capacity) : null) },
                   { label: m.facts.description, ...none(resource.description) },
                   { label: m.facts.note, ...none(resource.adminNote) },
                 ].map((fact) => (
@@ -168,7 +167,7 @@ function ResourceLoaded({ session, tenantId, organisation, slot, resource, crumb
           {m.deleteButton}
         </FlowButton>
       </section>
-      {open === 'edit' ? <EditResourcePanel session={session} tenantId={tenantId} resource={resource} onClose={close} /> : null}
+      {open === 'edit' ? <EditResourceDialog session={session} tenantId={tenantId} resource={resource} onClose={close} /> : null}
       {open === 'outside' ? (
         <OutsideDialog session={session} tenantId={tenantId} resource={resource} organisation={organisation} ownDomains={(domains.data ?? []).map((one) => one.domain)} onClose={close} />
       ) : null}

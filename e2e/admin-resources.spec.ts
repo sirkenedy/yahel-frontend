@@ -217,7 +217,7 @@ test.describe('Admin console: Buildings and resources', () => {
   test('adds equipment without a capacity, choosing its building in the picker', async ({ page }) => {
     const mock = await open(page, '/resources/create', { resources: 'bank' });
     await page.getByRole('radio', { name: /^Something people borrow/ }).check();
-    await expect(page.getByRole('textbox', { name: 'Capacity' })).toHaveCount(0);
+    await expect(page.getByText('Capacity · optional')).toBeVisible();
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Delivery van');
     await page.getByRole('button', { name: /^Building:/ }).click();
     const picker = page.getByRole('dialog', { name: 'Choose a building' });
@@ -227,6 +227,41 @@ test.describe('Admin console: Buildings and resources', () => {
     await page.getByRole('button', { name: 'Add resource' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Delivery van' })).toBeVisible();
     expect(callsTo(mock.calls, 'POST', '/v1/admin/resources').at(-1)?.body).not.toHaveProperty('capacity');
+    await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('definition').nth(4)).toHaveText('—');
+  });
+
+  test('equipment can have a capacity: it is sent, shown, changed and cleared', async ({ page, isMobile }) => {
+    const mock = await open(page, '/resources/create');
+    await page.getByRole('radio', { name: /^Something people borrow/ }).check();
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Laptops');
+    await page.getByRole('radiogroup', { name: 'Building' }).getByRole('radio', { name: 'Lagos HQ' }).check();
+    await page.getByRole('radiogroup', { name: 'Floor' }).getByRole('radio', { name: 'Floor 2' }).check();
+    await page.getByRole('textbox', { name: 'Capacity' }).fill('12');
+    const preview = page.getByRole('complementary', { name: 'Preview' });
+    await expect(preview).toContainText('Capacity 12');
+    await expect(preview).toContainText('Lagos HQ-2-Laptops (12)');
+    await page.getByRole('button', { name: 'Add resource' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Laptops' })).toBeVisible();
+    expect(callsTo(mock.calls, 'POST', '/v1/admin/resources').at(-1)?.body).toMatchObject({ category: 'equipment', name: 'Laptops', capacity: 12 });
+    await expect(page.getByText('Capacity 12', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Details', exact: true })).toContainText('12 people');
+
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit Laptops' });
+    await expect(edit.getByText('Capacity · optional')).toBeVisible();
+    await edit.getByRole('textbox', { name: 'Capacity' }).fill('');
+    await expect(edit).toContainText('Lagos HQ-2-Laptops');
+    await expect(edit).not.toContainText('(12)');
+    await edit.getByRole('button', { name: 'Save' }).click();
+    await expect(edit).toHaveCount(0);
+    expect(callsTo(mock.calls, 'PATCH', /\/v1\/admin\/resources\//).at(-1)?.body).toEqual({ capacity: null });
+    await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('definition').nth(4)).toHaveText('—');
+
+    await page.getByRole('link', { name: 'Buildings and resources' }).first().click();
+    const laptops = row(page, 'Laptops');
+    await expect(laptops).toBeVisible();
+    if (isMobile) await expect(laptops).toContainText('Lagos HQ · Floor 2 · Equipment');
+    else await expect(laptops).toContainText('—');
   });
 
   test('a resource’s page: details, edit, features, who can book and the longest booking', async ({ page }) => {
@@ -545,6 +580,39 @@ test.describe('Admin console: Buildings and resources', () => {
     expect(current.text).toContain(`${boardIds.lagoon},Lagoon,LOS-HQ,meeting_space`);
   });
 
+  test('edit details is a dialog with board 11’s fields, in order, and the floors in one row', async ({ page }) => {
+    await open(page, `/resources/${boardIds.lagoon}`);
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit Lagoon' });
+    await expect(edit).toContainText('Changes show in Calendar within a few minutes. Bookings stay.');
+    const fields = [edit.getByRole('textbox', { name: 'Name', exact: true }), edit.getByRole('textbox', { name: 'Type' }), edit.getByRole('radiogroup', { name: 'Building' }), edit.getByRole('radiogroup', { name: 'Floor' }), edit.getByRole('textbox', { name: 'Floor section' }), edit.getByRole('textbox', { name: 'Capacity' }), edit.getByRole('textbox', { name: 'Description' }), edit.getByRole('textbox', { name: 'Note for admins' })];
+    const order: number[] = [];
+    for (const field of fields) order.push((await field.boundingBox())!.y);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    await expect(edit.getByRole('textbox', { name: 'Description' })).not.toHaveAttribute('placeholder');
+    await expect(edit.getByText('Shown to people when they book it.')).toBeVisible();
+    await expect(edit).toContainText('New name in CalendarLagos HQ-2-East wing-Lagoon (8)');
+    const floors = edit.getByRole('radiogroup', { name: 'Floor' }).getByRole('radio');
+    await expect(floors).toHaveCount(3);
+    const tops: number[] = [];
+    for (const floor of await floors.all()) tops.push((await floor.locator('..').boundingBox())!.y);
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(4);
+    await edit.getByRole('button', { name: 'Cancel' }).click();
+    await expect(edit).toHaveCount(0);
+  });
+
+  test('a building with many floors keeps them in one row in Edit details', async ({ page }) => {
+    await open(page, '/resources', { resources: 'bank' });
+    await page.getByRole('button', { name: 'Show all 40 in Marina HQ' }).click();
+    await resources(page).getByRole('link').first().click();
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    const floors = page.getByRole('dialog', { name: /^Edit / }).getByRole('radiogroup', { name: 'Floor' }).getByRole('radio');
+    await expect(floors).toHaveCount(7);
+    const tops: number[] = [];
+    for (const floor of await floors.all()) tops.push((await floor.locator('..').boundingBox())!.y);
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(4);
+  });
+
   test('editing a resource can move it to another building and floor', async ({ page }) => {
     const mock = await open(page, `/resources/${boardIds.lagoon}`);
     await page.getByRole('button', { name: 'Edit details' }).click();
@@ -625,32 +693,26 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(page.getByRole('list', { name: 'People and domains outside the organisation' })).toContainText('ada@outside.example');
   });
 
-  test('equipment can be added in no building, and its page says so', async ({ page }) => {
-    const mock = await open(page, '/resources/create');
+  test('equipment always sits in a building in the forms: there is no “No building”', async ({ page }) => {
+    await open(page, '/resources/create');
     await page.getByRole('radio', { name: /^Something people borrow/ }).check();
-    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Delivery van');
-    await page.getByRole('radiogroup', { name: 'Building' }).getByRole('radio', { name: 'No building' }).check();
-    await expect(page.getByRole('radiogroup', { name: 'Floor' })).toHaveCount(0);
-    const preview = page.getByRole('complementary', { name: 'Preview' });
-    await expect(preview).toContainText('delivery-van.northwind-studio@resource.yahel.example');
-    await page.getByRole('button', { name: 'Add resource' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Delivery van' })).toBeVisible();
-    expect(callsTo(mock.calls, 'POST', '/v1/admin/resources').at(-1)?.body).not.toHaveProperty('location');
-    await expect(page.getByText('Not in a building').first()).toBeVisible();
-    await expect(page.getByText('delivery-van.northwind-studio@resource.yahel.example')).toBeVisible();
+    const buildings = page.getByRole('radiogroup', { name: 'Building' }).getByRole('radio');
+    await expect(buildings).toHaveCount(2);
+    await expect(page.getByRole('radiogroup', { name: 'Building' }).getByRole('radio', { name: 'No building' })).toHaveCount(0);
+    await expect(page.getByRole('radiogroup', { name: 'Building' }).getByRole('radio', { checked: true })).toHaveCount(1);
+    await expect(page.getByText('Equipment doesn’t need a building')).toHaveCount(0);
   });
 
-  test('a meeting space still needs a building and a floor', async ({ page }) => {
-    const mock = await open(page, '/resources/create');
-    await expect(page.getByRole('radiogroup', { name: 'Building' }).getByRole('radio', { name: 'No building' })).toHaveCount(0);
-    await page.getByRole('radio', { name: /^Something people borrow/ }).check();
-    await page.getByRole('radiogroup', { name: 'Building' }).getByRole('radio', { name: 'No building' }).check();
-    await page.getByRole('radio', { name: /^Meeting space/ }).check();
-    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Creek');
-    await page.getByRole('textbox', { name: 'Capacity' }).fill('6');
-    await page.getByRole('button', { name: 'Add resource' }).click();
-    await expect(page.getByText('Choose a building.')).toBeVisible();
-    expect(callsTo(mock.calls, 'POST', '/v1/admin/resources')).toHaveLength(0);
+  test('equipment the server keeps in no building can be given one, and there is no “Remove building”', async ({ page }) => {
+    await open(page, `/resources/${bankIds.van}`, { resources: 'bank' });
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit Delivery van' });
+    await edit.getByRole('button', { name: /^Building:/ }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose a building' });
+    await picker.getByRole('searchbox', { name: 'Find a building' }).fill('trans');
+    await picker.getByRole('radio', { name: /Trans Amadi/ }).click();
+    await expect(edit.getByRole('button', { name: /^Building: Trans Amadi/ })).toBeVisible();
+    await expect(edit.getByRole('button', { name: 'Remove building' })).toHaveCount(0);
   });
 
   test('with thirty buildings, resources in no building are the Others group, and shown with hasBuilding=false', async ({ page }) => {

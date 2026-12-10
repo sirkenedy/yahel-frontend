@@ -53,7 +53,8 @@ export const draftOf = (resource: ResourceDetails): ResourceDraft => ({
   showNote: Boolean(resource.adminNote),
 });
 
-const capacityOf = (draft: ResourceDraft) => (draft.category === 'meeting_space' ? Number.parseInt(draft.capacity, 10) || null : null);
+/** A meeting space needs a capacity; equipment may have one (how many there are), or none. */
+export const capacityOf = (draft: ResourceDraft) => Number.parseInt(draft.capacity, 10) || null;
 
 /**
  * What is wrong with a draft before it is sent, field by field. A meeting space needs a building and a floor; equipment
@@ -68,7 +69,7 @@ export function draftErrors(draft: ResourceDraft, building: Building | null): Dr
   } else if (!draft.floor) {
     if (isRoom) errors.floor = m.floorMissing;
   } else if (building && !building.floors.some((floor) => floor._id === draft.floor)) errors.floor = m.floorGone;
-  if (draft.category === 'meeting_space' && !capacityOf(draft)) errors.capacity = m.capacityMissing;
+  if (isRoom && !capacityOf(draft)) errors.capacity = m.capacityMissing;
   return errors;
 }
 
@@ -93,7 +94,7 @@ export function fieldErrorsOf(error: unknown, buildingName: string | null, name:
 
 const trimmed = (text: string) => text.trim() || undefined;
 
-/** `POST /admin/resources` from a draft. Equipment is sent without a capacity, and without a place when it has no building. */
+/** `POST /admin/resources` from a draft. A capacity is sent whenever it is set, and a place whenever there is a building. */
 export function createBodyOf(draft: ResourceDraft): CreateResourceBody {
   const capacity = capacityOf(draft);
   return {
@@ -108,14 +109,14 @@ export function createBodyOf(draft: ResourceDraft): CreateResourceBody {
   };
 }
 
-/** `PATCH` from an edited draft: only what changed. An emptied text field is sent empty, which clears it; a place taken away is sent as `null`. */
+/** `PATCH` from an edited draft: only what changed. An emptied text field is sent empty, which clears it; an emptied capacity is sent as `null`. */
 export function updateBodyOf(before: ResourceDraft, after: ResourceDraft): UpdateResourceBody {
   const body: UpdateResourceBody = {};
   if (after.name.trim() !== before.name) body.name = after.name.trim();
   if (after.type.trim() !== before.type) body.type = after.type.trim();
   if (after.building !== before.building || after.floor !== before.floor || after.section.trim() !== before.section) body.location = { building: after.building, floor: after.floor, section: after.section.trim() };
   const capacity = capacityOf(after);
-  if (after.category === 'meeting_space' && capacity && String(capacity) !== before.capacity) body.capacity = capacity;
+  if (String(capacity ?? '') !== before.capacity) body.capacity = capacity;
   if (after.description.trim() !== before.description) body.description = after.description.trim();
   if (after.note.trim() !== before.note) body.adminNote = after.note.trim();
   return body;
@@ -136,14 +137,10 @@ interface FieldsProps {
   isDisabled?: boolean;
 }
 
-const NO_BUILDING = 'none';
-
-/** Where a resource sits: its building (chips for up to six, the picker above), its floor and the floor section. Equipment may be in no building. */
+/** Where a resource sits: its building (chips for up to six, the picker above), its floor and the floor section. */
 export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabled }: FieldsProps) {
   const building = buildings.find((one) => one._id === draft.building) ?? null;
-  const isEquipment = draft.category === 'equipment';
   const pick = (id: string) => {
-    if (id === NO_BUILDING) return onChange({ building: null, floor: null });
     const next = buildings.find((one) => one._id === id);
     onChange({ building: id, floor: next?.floors.some((floor) => floor._id === draft.floor) ? draft.floor : (next?.floors[0]?._id ?? null) });
   };
@@ -152,12 +149,7 @@ export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabl
     <>
       {few ? (
         <div className="res-chipfield">
-          <FlowChips label={m.building} value={draft.building ?? (isEquipment ? NO_BUILDING : '')} onChange={pick} layout="filter">
-            {isEquipment ? (
-              <FlowChip value={NO_BUILDING} isDisabled={isDisabled}>
-                {m.noBuilding}
-              </FlowChip>
-            ) : null}
+          <FlowChips label={m.building} value={draft.building ?? ''} onChange={pick} layout="filter">
             {buildings.map((one) => (
               <FlowChip key={one._id} value={one._id} isDisabled={isDisabled}>
                 {one.name}
@@ -167,19 +159,11 @@ export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabl
           {errors.building ? <span className="res-field-error" role="alert">{errors.building}</span> : null}
         </div>
       ) : (
-        <>
-          <BuildingChoice tree={tree} value={draft.building} onChange={pick} label={m.building} error={errors.building} />
-          {isEquipment && draft.building ? (
-            <button type="button" className="res-linkbutton" onClick={() => pick(NO_BUILDING)} disabled={isDisabled}>
-              {m.removeBuilding}
-            </button>
-          ) : null}
-        </>
+        <BuildingChoice tree={tree} value={draft.building} onChange={pick} label={m.building} error={errors.building} />
       )}
-      {isEquipment && !draft.building ? <p className="res-quiet">{m.noBuildingNote}</p> : null}
       {building ? (
         <div className="res-chipfield">
-          <FlowChips label={m.floor} value={draft.floor ?? ''} onChange={(floor) => onChange({ floor })} layout={building.floors.length <= 4 ? 'segmented' : 'compact'}>
+          <FlowChips label={m.floor} value={draft.floor ?? ''} onChange={(floor) => onChange({ floor })} layout="segmented">
             {building.floors.map((floor) => (
               <FlowChip key={floor._id} value={floor._id} isDisabled={isDisabled}>
                 {floor.name}
@@ -213,12 +197,11 @@ export function NameFields({ draft, onChange, errors, isDisabled, suggestions = 
   );
 }
 
-/** Capacity, for a meeting space only. */
+/** Capacity: required for a meeting space, optional for equipment. */
 export function CapacityField({ draft, onChange, errors, isDisabled }: Pick<FieldsProps, 'draft' | 'onChange' | 'errors' | 'isDisabled'>) {
-  if (draft.category !== 'meeting_space') return null;
   return (
     <span className="res-capacity">
-      <FlowTextField label={m.capacity} placeholder={m.capacityPlaceholder} inputMode="numeric" value={draft.capacity} onChange={(capacity) => onChange({ capacity: capacity.replace(/\D/g, '').slice(0, 4) })} maxLength={4} error={errors.capacity} autoComplete="off" isDisabled={isDisabled} />
+      <FlowTextField label={m.capacity} labelNote={draft.category === 'equipment' ? resourcesMessages.optional : undefined} placeholder={m.capacityPlaceholder} inputMode="numeric" value={draft.capacity} onChange={(capacity) => onChange({ capacity: capacity.replace(/\D/g, '').slice(0, 4) })} maxLength={4} error={errors.capacity} autoComplete="off" isDisabled={isDisabled} />
     </span>
   );
 }
@@ -238,10 +221,10 @@ export function FeatureToggles({ features, chosen, onChange, isDisabled, label =
 }
 
 /** What people read when they book it, and the note only admins see. */
-export function TextFields({ draft, onChange, isDisabled, noteAlways }: Pick<FieldsProps, 'draft' | 'onChange' | 'isDisabled'> & { noteAlways?: boolean }) {
+export function TextFields({ draft, onChange, isDisabled, noteAlways, descriptionPlaceholder = true }: Pick<FieldsProps, 'draft' | 'onChange' | 'isDisabled'> & { noteAlways?: boolean; descriptionPlaceholder?: boolean }) {
   return (
     <>
-      <FlowTextArea label={m.description} labelNote={resourcesMessages.optional} placeholder={m.descriptionPlaceholder} help={m.descriptionHelp} rows={3} value={draft.description} onChange={(description) => onChange({ description: description.slice(0, LIMITS.description) })} maxLength={LIMITS.description} isDisabled={isDisabled} />
+      <FlowTextArea label={m.description} labelNote={resourcesMessages.optional} placeholder={descriptionPlaceholder ? m.descriptionPlaceholder : undefined} help={m.descriptionHelp} rows={3} value={draft.description} onChange={(description) => onChange({ description: description.slice(0, LIMITS.description) })} maxLength={LIMITS.description} isDisabled={isDisabled} />
       {draft.showNote || noteAlways ? (
         <FlowTextArea label={m.note} labelNote={resourcesMessages.optional} rows={3} value={draft.note} onChange={(note) => onChange({ note: note.slice(0, LIMITS.note) })} maxLength={LIMITS.note} isDisabled={isDisabled} />
       ) : (

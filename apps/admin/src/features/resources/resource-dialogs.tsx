@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Resource, ResourceDetails } from '@yahel/api-client';
-import { ConsoleDialog, ConsolePanel, FlowButton, FlowIcon, FlowNotice, FlowTextArea } from '@yahel/ui';
+import { ConsoleDialog, FlowButton, FlowIcon, FlowNotice, FlowTextArea } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
@@ -61,8 +61,8 @@ export function DeleteResourceDialog({ session, tenantId, resource, upcoming, on
   );
 }
 
-/** Editing a resource's details from its page. Only what changed is sent; the booking address never changes. */
-export function EditResourcePanel({ session, tenantId, resource, onClose }: DialogBase & { resource: ResourceDetails }) {
+/** Editing a resource's details from its page, as a dialog (board 11). Only what changed is sent; the booking address never changes. */
+export function EditResourceDialog({ session, tenantId, resource, onClose }: DialogBase & { resource: ResourceDetails }) {
   const m = resourcesMessages.edit;
   const queryClient = useQueryClient();
   const refresh = useRefreshResources(tenantId);
@@ -99,8 +99,11 @@ export function EditResourcePanel({ session, tenantId, resource, onClose }: Dial
   };
   const fieldError = Object.keys(fieldErrorsOf(save.error, null, '')).length > 0;
   return (
-    <ConsolePanel
+    <ConsoleDialog
       isOpen
+      role="dialog"
+      size="lg"
+      icon="pencil"
       onOpenChange={closeUnless(save.isPending, onClose)}
       title={m.title(resource.name)}
       lede={m.lede}
@@ -131,15 +134,14 @@ export function EditResourcePanel({ session, tenantId, resource, onClose }: Dial
           <NameFields draft={draft} onChange={change} errors={errors} isDisabled={save.isPending} suggestions={false} />
           <PlaceFields draft={draft} onChange={change} errors={errors} tree={tree.data} buildings={buildings.data.items} isDisabled={save.isPending} />
           <CapacityField draft={draft} onChange={change} errors={errors} isDisabled={save.isPending} />
-          <TextFields draft={draft} onChange={change} isDisabled={save.isPending} noteAlways />
-          <div className="res-booking-line">
+          <TextFields draft={draft} onChange={change} isDisabled={save.isPending} noteAlways descriptionPlaceholder={false} />
+          <div className="res-booking-line res-booking-line--box">
             <span className="res-booking-line__label">{m.newName}</span>
             <span className="res-booking-line__value">{draftCalendarName(draft, building)}</span>
-            <span className="res-quiet">{m.addressStays}</span>
           </div>
         </div>
       )}
-    </ConsolePanel>
+    </ConsoleDialog>
   );
 }
 

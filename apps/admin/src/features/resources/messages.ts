@@ -224,9 +224,6 @@ export const resourcesMessages = {
     nameTaken: (building: string, name: string) => `${building} already has a resource called ${name}. Pick another name.`,
     capacityMissing: 'Add how many people it seats.',
     buildingMissing: 'Choose a building.',
-    noBuilding: 'No building',
-    removeBuilding: 'Remove building',
-    noBuildingNote: 'Equipment doesn’t need a building. People see it without one.',
     nameTakenOthers: (name: string) => `There’s already a resource called ${name} with no building. Pick another name.`,
     floorMissing: 'Choose a floor.',
     floorGone: 'That floor isn’t in the building any more. Choose another.',
@@ -332,7 +329,6 @@ export const resourcesMessages = {
     newName: 'New name in Calendar',
     done: 'Saved. Calendar shows the new details within a few minutes.',
     nothing: 'Nothing changed.',
-    addressStays: 'The booking address stays the same.',
   },
 
   outsideDialog: {

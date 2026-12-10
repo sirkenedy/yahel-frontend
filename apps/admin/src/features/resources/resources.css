@@ -17,6 +17,11 @@
 .res-field-error .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
 .res-chipfield { display: flex; flex-direction: column; gap: var(--ws-space-8); min-width: 0; }
 .res-capacity { max-width: calc(var(--ws-space-64) * 3); }
+/* In a dialog the console labels chip fields as small capitals; the resource forms label them like every other field, as board 11 draws them. */
+.ws-console-modal .res-form .ws-flow-chips .ws-flow-field__label { color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-cell-size); line-height: inherit; font-weight: var(--ws-weight-semibold); letter-spacing: normal; text-transform: none; }
+/* A building's floors are one row, as the boards draw them; a building with many floors scrolls sideways rather than squeezing their names. */
+.res-chipfield .ws-flow-chips__list.ws-flow-chips__list[data-layout='segmented'] { display: flex; border-radius: var(--ws-radius-full); flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; }
+.res-chipfield .ws-flow-chips__list.ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill { flex: 1 0 auto; }
 .res-toggles, .res-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-8); }
 .res-linkbutton { display: inline-flex; align-self: flex-start; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2)); min-height: calc(var(--ws-space-32) + var(--ws-space-4)); padding: 0; border: 0; background: transparent; color: var(--ws-color-daylight-link); font: inherit; font-size: var(--ws-type-console-nav-size); font-weight: var(--ws-weight-semibold); cursor: pointer; }
 .res-linkbutton .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
@@ -185,6 +190,7 @@
 .res-booking-line { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ws-space-4); font-size: var(--ws-type-console-nav-size); }
 .res-booking-line__label { color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-pill-size); font-weight: var(--ws-type-console-pill-weight); }
 .res-booking-line__value { color: var(--ws-color-daylight-ink); overflow-wrap: anywhere; }
+.res-booking-line--box { padding: var(--ws-space-12) calc(var(--ws-space-12) + var(--ws-space-2)); border-radius: var(--ws-radius-field); background: var(--ws-color-daylight-canvas); }
 
 /* A resource's page. */
 .res-head__actions { display: flex; flex-wrap: wrap; gap: var(--ws-space-8); padding-block-start: var(--ws-space-16); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }

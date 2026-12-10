@@ -12,7 +12,7 @@ import { resourcesMessages } from './messages';
 import { bookingAddressOf } from './naming';
 import { KindTile, Tag } from './parts';
 import { allBuildingsQuery, featuresQuery, locationsQuery, platformConfigQuery, useRefreshResources, workspaceSlugQuery } from './queries';
-import { CapacityField, CategoryChoice, createBodyOf, draftCalendarName, draftErrors, emptyDraft, FeatureToggles, fieldErrorsOf, NameFields, PlaceFields, TextFields } from './resource-form';
+import { capacityOf, CapacityField, CategoryChoice, createBodyOf, draftCalendarName, draftErrors, emptyDraft, FeatureToggles, fieldErrorsOf, NameFields, PlaceFields, TextFields } from './resource-form';
 import type { DraftErrors, ResourceDraft } from './resource-form';
 import './resources.css';
 
@@ -106,6 +106,7 @@ function CreateForm({ session, tenantId, slot, tree, buildings, features, start 
   const floor = building?.floors.find((one) => one._id === draft.floor) ?? null;
   const chosen = features.filter((one) => draft.features.includes(one._id));
   const address = bookingAddressOf(draft.name, building?.code ?? null, orgSlug.data ?? null, platform.data?.resourceEmailDomain ?? null);
+  const capacity = capacityOf(draft);
   const busy = create.isPending;
   const sections = [
     {
@@ -163,11 +164,12 @@ function CreateForm({ session, tenantId, slot, tree, buildings, features, start 
               <KindTile kind={draft.category} />
               <span className="res-preview__names">
                 <span className="res-preview__name">{draft.name.trim() || p.placeholderName}</span>
-                <span className="res-preview__where">{building ? [building.name, floor?.name, draft.section.trim()].filter(Boolean).join(' · ') : draft.category === 'equipment' ? m.noBuilding : p.pickBuilding}</span>
+                <span className="res-preview__where">{building ? [building.name, floor?.name, draft.section.trim()].filter(Boolean).join(' · ') : p.pickBuilding}</span>
               </span>
             </div>
             <div className="res-preview__tags">
-              <Tag>{draft.category === 'meeting_space' ? p.capacity(Number.parseInt(draft.capacity, 10) || null) : draft.type.trim() || resourcesMessages.kindWord.equipment}</Tag>
+              {draft.category === 'equipment' ? <Tag>{draft.type.trim() || resourcesMessages.kindWord.equipment}</Tag> : null}
+              {draft.category === 'meeting_space' || capacity ? <Tag>{p.capacity(capacity)}</Tag> : null}
               {chosen.map((one) => (
                 <Tag key={one._id}>{one.name}</Tag>
               ))}

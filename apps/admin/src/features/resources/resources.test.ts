@@ -250,7 +250,7 @@ describe('the resource form', () => {
     expect(draftErrors({ ...draft, name: 'Creek', capacity: '6', floor: null }, building)).toEqual({ floor: 'Choose a floor.' });
   });
 
-  it('lets equipment be in no building, or in a building on no floor, and sends no place for it', () => {
+  it('accepts equipment the server keeps in no building, or in a building on no floor, and sends no place for it', () => {
     const van = { ...emptyDraft(building), category: 'equipment' as const, name: 'Van', building: null, floor: null };
     expect(draftErrors(van, null)).toEqual({});
     expect(draftErrors({ ...van, building: 'b-1' }, building)).toEqual({});
@@ -258,20 +258,38 @@ describe('the resource form', () => {
     expect(createBodyOf({ ...van, building: 'b-1' })).toMatchObject({ location: { building: 'b-1', floor: undefined } });
   });
 
-  it('reads a resource with no building or floor, and clears its place with nulls', () => {
+  it('reads a resource with no building or floor, and gives it one', () => {
     const van = details({ category: 'equipment', capacity: null, location: { building: null, floor: null, section: null } });
     const before = draftOf(van);
-    expect(before).toMatchObject({ building: null, floor: null, section: '' });
+    expect(before).toMatchObject({ building: null, floor: null, section: '', capacity: '' });
     expect(updateBodyOf(before, { ...before, building: 'b-1', floor: 'f-g' })).toEqual({ location: { building: 'b-1', floor: 'f-g', section: '' } });
-    const room = draftOf(details());
-    expect(updateBodyOf(room, { ...room, category: 'equipment', building: null, floor: null })).toEqual({ location: { building: null, floor: null, section: 'East wing' } });
   });
 
-  it('sends a new resource trimmed, without a capacity for equipment and without a hidden note', () => {
+  it('sends a new resource trimmed, with a capacity whenever it is set and without a hidden note', () => {
     const draft = { ...emptyDraft(building), name: ' Creek ', type: ' ', section: 'West wing', capacity: '6', features: ['ft-1'], note: 'secret' };
     expect(createBodyOf(draft)).toEqual({ category: 'meeting_space', name: 'Creek', type: undefined, location: { building: 'b-1', floor: 'f-2', section: 'West wing' }, capacity: 6, features: ['ft-1'], description: undefined, adminNote: undefined });
-    expect(createBodyOf({ ...draft, category: 'equipment' })).not.toHaveProperty('capacity');
+    expect(createBodyOf({ ...draft, category: 'equipment' })).toMatchObject({ category: 'equipment', capacity: 6 });
+    expect(createBodyOf({ ...draft, category: 'equipment', capacity: '' })).not.toHaveProperty('capacity');
     expect(draftCalendarName(draft, building)).toBe('Lagos HQ-2-West wing-Creek (6)');
+    expect(draftCalendarName({ ...draft, category: 'equipment', name: 'Laptops', section: '', capacity: '12' }, building)).toBe('Lagos HQ-2-Laptops (12)');
+  });
+
+  it('needs a capacity for a meeting space only: equipment may have one or none', () => {
+    const draft = { ...emptyDraft(building), name: 'Laptops', category: 'equipment' as const };
+    expect(draftErrors(draft, building)).toEqual({});
+    expect(draftErrors({ ...draft, capacity: '12' }, building)).toEqual({});
+    expect(draftErrors({ ...draft, category: 'meeting_space' }, building)).toEqual({ capacity: 'Add how many people it seats.' });
+  });
+
+  it('sets, changes and clears an equipment count on edit, clearing it with null', () => {
+    const laptops = draftOf(details({ category: 'equipment', name: 'Laptops', capacity: 12 }));
+    expect(laptops.capacity).toBe('12');
+    expect(updateBodyOf(laptops, { ...laptops, capacity: '12' })).toEqual({});
+    expect(updateBodyOf(laptops, { ...laptops, capacity: '15' })).toEqual({ capacity: 15 });
+    expect(updateBodyOf(laptops, { ...laptops, capacity: '' })).toEqual({ capacity: null });
+    const projector = draftOf(details({ category: 'equipment', name: 'Projector', capacity: null }));
+    expect(updateBodyOf(projector, { ...projector, capacity: '2' })).toEqual({ capacity: 2 });
+    expect(updateBodyOf(projector, projector)).toEqual({});
   });
 
   it('sends only what an edit changed', () => {
