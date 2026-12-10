@@ -1,4 +1,3 @@
-import type { ResourceCategory } from '@yahel/api-client';
 import { resourcesMessages as m } from './messages';
 
 /** The most characters each field takes, as the backend plan sets them. */
@@ -37,11 +36,11 @@ export function floorCode(name: string) {
 
 /**
  * The client's guess at the name Calendar shows: building, floor code, section and name joined by hyphens, then the
- * capacity for a meeting space (`Trans Amadi-1-Bonny (6)`). The server makes the real one and it wins.
+ * capacity whenever it is set (`Trans Amadi-1-Bonny (6)`), as the server makes it. The server's name wins.
  */
-export function calendarNameOf(parts: { building: string | null; floor: string | null; section: string; name: string; category: ResourceCategory; capacity: number | null }) {
+export function calendarNameOf(parts: { building: string | null; floor: string | null; section: string; name: string; capacity: number | null }) {
   const base = [parts.building, parts.floor ? floorCode(parts.floor) : null, parts.section.trim(), parts.name.trim() || m.preview.nameWord].filter(Boolean).join('-');
-  return parts.category === 'meeting_space' && parts.capacity ? `${base} (${parts.capacity})` : base;
+  return parts.capacity ? `${base} (${parts.capacity})` : base;
 }
 
 /** Lower-case letters and digits joined by hyphens, accents dropped: "Bonny Island" is `bonny-island`. */
@@ -53,13 +52,26 @@ export const slugOf = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
+/** The longest part before the @ a mail address may have. */
+const ADDRESS_LOCAL_MAX = 64;
+
 /**
- * The client's guess at a new resource's booking address (`bonny.phc-tra@resource.northwind.example`). The server makes
- * the real one, adding `-2` if that is taken; `null` until there is a building and a domain to build it from.
+ * The client's guess at a new resource's booking address, as the server makes it: the room's slug (`room` when the name
+ * has none), the building ID and the organisation's slug, at Yahel's resource domain
+ * (`bonny.phc-tra.northwind@resource.yahel.example`; no building ID without a building). The room part is cut so the part
+ * before the @ is at most 64 characters. The server adds `-2` if the address is taken, and its address wins. Without the
+ * domain yet, only the part before the @; `null` without the organisation's slug, or with no room left for the name.
  */
-export function bookingAddressOf(name: string, buildingCode: string | null, domain: string | null) {
-  if (!buildingCode || !domain) return null;
-  return `${slugOf(name) || 'resource'}.${buildingCode.toLowerCase()}@resource.${domain}`;
+export function bookingAddressOf(name: string, buildingCode: string | null, orgSlug: string | null, domain: string | null) {
+  if (!orgSlug) return null;
+  const tail = [buildingCode, orgSlug]
+    .filter(Boolean)
+    .map((part) => `.${part!.toLowerCase()}`)
+    .join('');
+  const budget = ADDRESS_LOCAL_MAX - tail.length;
+  const room = budget > 0 ? (slugOf(name) || 'room').slice(0, budget).replace(/-+$/, '') : '';
+  if (!room) return null;
+  return domain ? `${room}${tail}@${domain.toLowerCase()}` : `${room}${tail}`;
 }
 
 /**

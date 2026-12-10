@@ -1,6 +1,7 @@
 import type { Building, BuildingLocations, CreateResourceBody, ResourceCategory, ResourceDetails, ResourceFeature, UpdateResourceBody } from '@yahel/api-client';
 import { Choice, ChoiceGroup, FlowChip, FlowChips, FlowTextArea, FlowTextField, ToggleChip } from '@yahel/ui';
 import { BuildingChoice } from './building-picker';
+import { codeOf } from './failures';
 import { resourcesMessages } from './messages';
 import { calendarNameOf, LIMITS } from './naming';
 import { buildingsOf } from './places';
@@ -42,8 +43,8 @@ export const draftOf = (resource: ResourceDetails): ResourceDraft => ({
   category: resource.category,
   name: resource.name,
   type: resource.type ?? '',
-  building: resource.location.building._id,
-  floor: resource.location.floor._id,
+  building: resource.location.building?._id ?? null,
+  floor: resource.location.floor?._id ?? null,
   section: resource.location.section ?? '',
   capacity: resource.capacity ? String(resource.capacity) : '',
   features: resource.features.map((one) => one._id),
@@ -54,27 +55,52 @@ export const draftOf = (resource: ResourceDetails): ResourceDraft => ({
 
 const capacityOf = (draft: ResourceDraft) => (draft.category === 'meeting_space' ? Number.parseInt(draft.capacity, 10) || null : null);
 
-/** What is wrong with a draft before it is sent, field by field. Whether the name is free in its building is the server's to say. */
+/**
+ * What is wrong with a draft before it is sent, field by field. A meeting space needs a building and a floor; equipment
+ * may have neither, or a building alone. Whether the name is free in its building is the server's to say.
+ */
 export function draftErrors(draft: ResourceDraft, building: Building | null): DraftErrors {
   const errors: DraftErrors = {};
+  const isRoom = draft.category === 'meeting_space';
   if (!draft.name.trim()) errors.name = m.nameMissing;
-  if (!draft.building) errors.building = m.buildingMissing;
-  else if (!draft.floor) errors.floor = m.floorMissing;
-  else if (building && !building.floors.some((floor) => floor._id === draft.floor)) errors.floor = m.floorGone;
+  if (!draft.building) {
+    if (isRoom) errors.building = m.buildingMissing;
+  } else if (!draft.floor) {
+    if (isRoom) errors.floor = m.floorMissing;
+  } else if (building && !building.floors.some((floor) => floor._id === draft.floor)) errors.floor = m.floorGone;
   if (draft.category === 'meeting_space' && !capacityOf(draft)) errors.capacity = m.capacityMissing;
   return errors;
 }
 
+/** The refusals that belong beside a field, for the add and edit forms; anything else is said above the buttons. */
+export function fieldErrorsOf(error: unknown, buildingName: string | null, name: string): DraftErrors {
+  switch (codeOf(error)) {
+    case 'RESOURCE_NAME_TAKEN':
+    case 'DUPLICATE_RECORD':
+      return { name: buildingName ? m.nameTaken(buildingName, name) : m.nameTakenOthers(name) };
+    case 'ADDRESS_UNAVAILABLE':
+      return { name: resourcesMessages.failed.addressUnavailable };
+    case 'RESOURCE_CAPACITY_REQUIRED':
+      return { capacity: m.capacityMissing };
+    case 'RESOURCE_LOCATION_REQUIRED':
+      return { building: m.buildingMissing, floor: m.floorMissing };
+    case 'FLOOR_NOT_FOUND':
+      return { floor: m.floorGone };
+    default:
+      return {};
+  }
+}
+
 const trimmed = (text: string) => text.trim() || undefined;
 
-/** `POST /admin/resources` from a draft. Equipment is sent without a capacity. */
+/** `POST /admin/resources` from a draft. Equipment is sent without a capacity, and without a place when it has no building. */
 export function createBodyOf(draft: ResourceDraft): CreateResourceBody {
   const capacity = capacityOf(draft);
   return {
     category: draft.category,
     name: draft.name.trim(),
     type: trimmed(draft.type),
-    location: { building: draft.building!, floor: draft.floor!, section: trimmed(draft.section) },
+    ...(draft.building ? { location: { building: draft.building, floor: draft.floor ?? undefined, section: trimmed(draft.section) } } : {}),
     ...(capacity ? { capacity } : {}),
     features: draft.features,
     description: trimmed(draft.description),
@@ -82,12 +108,12 @@ export function createBodyOf(draft: ResourceDraft): CreateResourceBody {
   };
 }
 
-/** `PATCH` from an edited draft: only what changed. An emptied text field is sent empty, which clears it. */
+/** `PATCH` from an edited draft: only what changed. An emptied text field is sent empty, which clears it; a place taken away is sent as `null`. */
 export function updateBodyOf(before: ResourceDraft, after: ResourceDraft): UpdateResourceBody {
   const body: UpdateResourceBody = {};
   if (after.name.trim() !== before.name) body.name = after.name.trim();
   if (after.type.trim() !== before.type) body.type = after.type.trim();
-  if (after.building !== before.building || after.floor !== before.floor || after.section.trim() !== before.section) body.location = { building: after.building!, floor: after.floor!, section: after.section.trim() };
+  if (after.building !== before.building || after.floor !== before.floor || after.section.trim() !== before.section) body.location = { building: after.building, floor: after.floor, section: after.section.trim() };
   const capacity = capacityOf(after);
   if (after.category === 'meeting_space' && capacity && String(capacity) !== before.capacity) body.capacity = capacity;
   if (after.description.trim() !== before.description) body.description = after.description.trim();
@@ -98,7 +124,7 @@ export function updateBodyOf(before: ResourceDraft, after: ResourceDraft): Updat
 /** The name Calendar will show for a draft, as the client guesses it. */
 export function draftCalendarName(draft: ResourceDraft, building: Building | null) {
   const floor = building?.floors.find((one) => one._id === draft.floor) ?? null;
-  return calendarNameOf({ building: building?.name ?? null, floor: floor?.name ?? null, section: draft.section, name: draft.name, category: draft.category, capacity: capacityOf(draft) });
+  return calendarNameOf({ building: building?.name ?? null, floor: floor?.name ?? null, section: draft.section, name: draft.name, capacity: capacityOf(draft) });
 }
 
 interface FieldsProps {
@@ -110,10 +136,14 @@ interface FieldsProps {
   isDisabled?: boolean;
 }
 
-/** Where a resource sits: its building (chips for up to six, the picker above), its floor and the floor section. */
+const NO_BUILDING = 'none';
+
+/** Where a resource sits: its building (chips for up to six, the picker above), its floor and the floor section. Equipment may be in no building. */
 export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabled }: FieldsProps) {
   const building = buildings.find((one) => one._id === draft.building) ?? null;
+  const isEquipment = draft.category === 'equipment';
   const pick = (id: string) => {
+    if (id === NO_BUILDING) return onChange({ building: null, floor: null });
     const next = buildings.find((one) => one._id === id);
     onChange({ building: id, floor: next?.floors.some((floor) => floor._id === draft.floor) ? draft.floor : (next?.floors[0]?._id ?? null) });
   };
@@ -122,7 +152,12 @@ export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabl
     <>
       {few ? (
         <div className="res-chipfield">
-          <FlowChips label={m.building} value={draft.building ?? ''} onChange={pick} layout="filter">
+          <FlowChips label={m.building} value={draft.building ?? (isEquipment ? NO_BUILDING : '')} onChange={pick} layout="filter">
+            {isEquipment ? (
+              <FlowChip value={NO_BUILDING} isDisabled={isDisabled}>
+                {m.noBuilding}
+              </FlowChip>
+            ) : null}
             {buildings.map((one) => (
               <FlowChip key={one._id} value={one._id} isDisabled={isDisabled}>
                 {one.name}
@@ -132,8 +167,16 @@ export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabl
           {errors.building ? <span className="res-field-error" role="alert">{errors.building}</span> : null}
         </div>
       ) : (
-        <BuildingChoice tree={tree} value={draft.building} onChange={pick} label={m.building} error={errors.building} />
+        <>
+          <BuildingChoice tree={tree} value={draft.building} onChange={pick} label={m.building} error={errors.building} />
+          {isEquipment && draft.building ? (
+            <button type="button" className="res-linkbutton" onClick={() => pick(NO_BUILDING)} disabled={isDisabled}>
+              {m.noBuilding}
+            </button>
+          ) : null}
+        </>
       )}
+      {isEquipment && !draft.building ? <p className="res-quiet">{m.noBuildingNote}</p> : null}
       {building ? (
         <div className="res-chipfield">
           <FlowChips label={m.floor} value={draft.floor ?? ''} onChange={(floor) => onChange({ floor })} layout={building.floors.length <= 4 ? 'segmented' : 'compact'}>

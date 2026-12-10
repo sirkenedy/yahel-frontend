@@ -1,15 +1,15 @@
 import { ApiError } from '@yahel/api-client';
-import type { Building, BuildingLocations, Page, ResourceDetails, ResourceGroup, RoomSettings } from '@yahel/api-client';
+import type { Building, BuildingLocations, ImportReportRow, Page, ResourceDetails, ResourceFeature, ResourceGroup, RoomSettings } from '@yahel/api-client';
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import type { AdminSession } from '../../shared/admin-session';
-import { failureOf, isBuildingListMissing, isGone, resourcesLeft } from './failures';
+import { accessOf, groupBooker, groupIdsOf, inputsOf, outsideOf, withInside, withOutside, withoutOutside } from './bookers';
+import { failureOf, fileRefusalOf, isGone, isLongerThanOrganisation, refusedEntries, resourcesLeft } from './failures';
 import { filterOf, isFiltered, listQueryOf, oneBuildingOf, searchOf, validateRoomsSearch } from './filters';
 import { bookingAddressOf, buildingCodeOf, calendarNameOf, cleanCode, floorCode, isCodeValid, nextFloorName, slugOf } from './naming';
 import { idsOf, noPlaces, pickerRows, placeLine, placesLabel, placesOf, postalWordOf, stateWordOf, tickOf, timeZoneLabel } from './places';
-import { allBuildingsQuery, resourceGroupsQuery } from './queries';
+import { allBuildingsQuery, featuresQuery, resourceGroupsQuery } from './queries';
 import { readOutside } from './resource-dialogs';
-import { buildingsFile, csvRows, readBuildingsFile, readResourcesFile, resourcesFile } from './resource-file';
 import { createBodyOf, draftCalendarName, draftErrors, draftOf, emptyDraft, updateBodyOf } from './resource-form';
 import { settingsChanges } from './room-settings-tab';
 import { whatOf } from './upload-dialog';
@@ -59,20 +59,33 @@ describe('naming', () => {
     expect(['Floor 2', '2', 'Ground floor', 'G', 'ground', 'Mezzanine', 'Level 10'].map(floorCode)).toEqual(['2', '2', 'G', 'G', 'G', 'Mezzanine', '10']);
   });
 
-  it('guesses the Calendar name from building, floor, section, name and, for a room, capacity', () => {
-    expect(calendarNameOf({ building: 'Trans Amadi', floor: 'Floor 1', section: '', name: 'Bonny', category: 'meeting_space', capacity: 6 })).toBe('Trans Amadi-1-Bonny (6)');
-    expect(calendarNameOf({ building: 'Lagos HQ', floor: 'Floor 2', section: 'East wing', name: ' Lagoon ', category: 'meeting_space', capacity: 8 })).toBe('Lagos HQ-2-East wing-Lagoon (8)');
-    expect(calendarNameOf({ building: 'Lagos HQ', floor: 'Ground floor', section: '', name: 'Van', category: 'equipment', capacity: 4 })).toBe('Lagos HQ-G-Van');
-    expect(calendarNameOf({ building: null, floor: null, section: '', name: '', category: 'meeting_space', capacity: null })).toBe('Name');
+  it('guesses the Calendar name from building, floor, section and name, then the capacity whenever it is set, as the server does', () => {
+    expect(calendarNameOf({ building: 'Trans Amadi', floor: 'Floor 1', section: '', name: 'Bonny', capacity: 6 })).toBe('Trans Amadi-1-Bonny (6)');
+    expect(calendarNameOf({ building: 'Lagos HQ', floor: 'Floor 2', section: 'East wing', name: ' Lagoon ', capacity: 8 })).toBe('Lagos HQ-2-East wing-Lagoon (8)');
+    expect(calendarNameOf({ building: 'Lagos HQ', floor: 'Ground floor', section: '', name: 'Van', capacity: null })).toBe('Lagos HQ-G-Van');
+    expect(calendarNameOf({ building: null, floor: null, section: '', name: 'Van', capacity: 4 })).toBe('Van (4)');
+    expect(calendarNameOf({ building: null, floor: null, section: '', name: '', capacity: null })).toBe('Name');
   });
 
-  it('guesses the booking address only with a building and a domain, accents dropped', () => {
-    expect(bookingAddressOf('Bonny Island', 'PHC-TRA', 'northwind.example')).toBe('bonny-island.phc-tra@resource.northwind.example');
-    expect(bookingAddressOf('Ẹ̀kọ́', 'LOS-HQ', 'northwind.example')).toBe('eko.los-hq@resource.northwind.example');
-    expect(bookingAddressOf('', 'LOS-HQ', 'northwind.example')).toBe('resource.los-hq@resource.northwind.example');
-    expect(bookingAddressOf('Lagoon', null, 'northwind.example')).toBeNull();
-    expect(bookingAddressOf('Lagoon', 'LOS-HQ', null)).toBeNull();
+  it('guesses the booking address as the server makes it: room, building ID and organisation, at the platform’s resource domain', () => {
+    expect(bookingAddressOf('Bonny Island', 'PHC-TRA', 'northwind', 'resource.yahel.example')).toBe('bonny-island.phc-tra.northwind@resource.yahel.example');
+    expect(bookingAddressOf('Ẹ̀kọ́', 'LOS-HQ', 'northwind', 'Resource.Yahel.example')).toBe('eko.los-hq.northwind@resource.yahel.example');
+    expect(bookingAddressOf('', 'LOS-HQ', 'northwind', 'resource.yahel.example')).toBe('room.los-hq.northwind@resource.yahel.example');
+    expect(bookingAddressOf('Delivery van', null, 'northwind', 'resource.yahel.example')).toBe('delivery-van.northwind@resource.yahel.example');
+    expect(bookingAddressOf('Lagoon', 'LOS-HQ', 'northwind', null)).toBe('lagoon.los-hq.northwind');
+    expect(bookingAddressOf('Lagoon', 'LOS-HQ', null, 'resource.yahel.example')).toBeNull();
     expect(slugOf('  Café -- Room  ')).toBe('cafe-room');
+  });
+
+  it('cuts the room part so the part before the @ is at most 64 characters, without a trailing hyphen', () => {
+    const address = bookingAddressOf(`${'a'.repeat(40)} ${'b'.repeat(40)}`, 'LOS-HQ', 'northwind-studio', 'resource.yahel.example')!;
+    const local = address.split('@')[0]!;
+    expect(local).toHaveLength(64);
+    expect(local.endsWith('.los-hq.northwind-studio')).toBe(true);
+    expect(bookingAddressOf('x'.repeat(10), null, 'n'.repeat(70), 'resource.yahel.example')).toBeNull();
+    const edge = bookingAddressOf(`${'a'.repeat(39)}-b`, 'LOS-HQ', 'northwind-studio', null)!;
+    expect(edge.startsWith('a'.repeat(39))).toBe(true);
+    expect(edge).not.toContain('-.');
   });
 
   it('makes a building ID from initials or the first letters, and keeps a typed one to the allowed characters', () => {
@@ -153,16 +166,25 @@ describe('places', () => {
 describe('filters', () => {
   it('reads a filter from the address and writes it back', () => {
     const filter = filterOf({ q: 'board', kind: 'rooms', s: 'NG-LA,GH-AA', b: 'osu', fl: 'f-1' });
-    expect(filter).toEqual({ q: 'board', kind: 'rooms', places: { countries: [], states: ['NG-LA', 'GH-AA'], buildings: ['osu'] }, floor: 'f-1' });
-    expect(searchOf(filter)).toEqual({ q: 'board', kind: 'rooms', c: undefined, s: 'NG-LA,GH-AA', b: 'osu', fl: 'f-1' });
+    expect(filter).toEqual({ q: 'board', kind: 'rooms', places: { countries: [], states: ['NG-LA', 'GH-AA'], buildings: ['osu'] }, floor: 'f-1', others: false });
+    expect(searchOf(filter)).toEqual({ q: 'board', kind: 'rooms', c: undefined, s: 'NG-LA,GH-AA', b: 'osu', fl: 'f-1', others: undefined });
     expect(isFiltered(filterOf({}))).toBe(false);
-    expect(validateRoomsSearch({ kind: 'cars', b: 'a,b', s: 'NG-LA;drop', fl: 7 })).toEqual({ q: undefined, kind: undefined, c: undefined, s: undefined, b: 'a,b', fl: '7' });
+    expect(validateRoomsSearch({ kind: 'cars', b: 'a,b', s: 'NG-LA;drop', fl: 7, others: 'yes' })).toEqual({ q: undefined, kind: undefined, c: undefined, s: undefined, b: 'a,b', fl: '7', others: undefined });
+  });
+
+  it('asks for the resources in no building with hasBuilding=false, and counts that as a filter', () => {
+    const others = filterOf(validateRoomsSearch({ others: true }));
+    expect(others.others).toBe(true);
+    expect(isFiltered(others)).toBe(true);
+    expect(searchOf(others)).toMatchObject({ others: true });
+    expect(listQueryOf(others, '', null)).toMatchObject({ hasBuilding: false, buildingIds: [] });
+    expect(listQueryOf(filterOf({}), '', null).hasBuilding).toBeUndefined();
   });
 
   it('asks the server with the places as they are chosen, and for a floor only within one building', () => {
     const one = filterOf({ b: 'tra', fl: 'f-1', kind: 'equipment' });
     expect(oneBuildingOf(tree, one.places)).toBe('tra');
-    expect(listQueryOf(one, ' van ', 'tra')).toEqual({ search: 'van', category: 'equipment', countries: [], states: [], buildingIds: ['tra'], floorIds: ['f-1'] });
+    expect(listQueryOf(one, ' van ', 'tra')).toEqual({ search: 'van', category: 'equipment', countries: [], states: [], buildingIds: ['tra'], floorIds: ['f-1'], hasBuilding: undefined });
     const lagos = filterOf({ s: 'NG-LA', fl: 'f-1' });
     expect(oneBuildingOf(tree, lagos.places)).toBeNull();
     expect(listQueryOf(lagos, '', null)).toMatchObject({ states: ['NG-LA'], floorIds: undefined, search: undefined, category: undefined });
@@ -170,65 +192,30 @@ describe('filters', () => {
   });
 });
 
-describe('files', () => {
-  it('reads quoted cells, a heading row and a byte-order mark, with commas or semicolons', () => {
-    expect(csvRows('﻿name,features\r\n"Creek, west","TV screen; Whiteboard"\n\n').rows).toEqual([
-      ['name', 'features'],
-      ['Creek, west', 'TV screen; Whiteboard'],
-    ]);
-    expect(csvRows('name;features\nCreek;"TV screen, Whiteboard"').separator).toBe(';');
+const reportRow = (patch: Partial<ImportReportRow>): ImportReportRow => ({ row: 1, status: 'created', key: 'LOS-HQ / Lagoon', id: null, ...patch });
+
+describe('upload report', () => {
+  it('says what an update changes, in words, with moves and lists named plainly', () => {
+    expect(whatOf('resources', reportRow({ status: 'updated', changes: [{ field: 'capacity', from: 8, to: 10 }] }))).toBe('capacity 8 → 10');
+    expect(whatOf('resources', reportRow({ status: 'updated', changes: [{ field: 'floorId', from: 'f-1', to: 'f-2' }, { field: 'description', from: null, to: 'Glass room' }] }))).toBe('new floor, description — → Glass room');
+    expect(whatOf('buildings', reportRow({ status: 'updated', changes: [{ field: 'floors', from: 3, to: 4 }] }))).toBe('adds 1 floor');
+    expect(whatOf('resources', reportRow({ status: 'updated', changes: [{ field: 'features', from: 2, to: 3 }] }))).toBe('features 2 → 3');
+    expect(whatOf('resources', reportRow({ status: 'unchanged' }))).toBe('no changes');
+    expect(whatOf('resources', reportRow({ status: 'created' }))).toBe('new');
   });
 
-  it('builds the resources template and current list, guarding against formulas', () => {
-    expect(resourcesFile().text).toBe('name,kind,building,floor,capacity,features\r\n');
-    expect(resourcesFile([{ name: '=Lagoon', category: 'meeting_space', building: 'Lagos HQ', floor: 'Floor 2', capacity: 8, features: ['TV screen', 'Whiteboard'] }]).text).toBe(
-      "name,kind,building,floor,capacity,features\r\n'=Lagoon,room,Lagos HQ,Floor 2,8,\"TV screen; Whiteboard\"\r\n",
-    );
-    expect(buildingsFile([{ name: 'Wuse 2', code: 'ABV-WS2', country: 'NG', state: 'FC', city: 'Abuja', floors: ['G', '1'] }]).text).toBe('name,ID,country,state,city,street,postal code,floors\r\nWuse 2,ABV-WS2,NG,FC,Abuja,,,"G; 1"\r\n');
-  });
-
-  it('reads a resources file into rows, in any column order, and names the first row it can’t read', () => {
-    const text = 'Kind,Name,Building,Floor,Capacity,Features\nroom,Creek,Lagos HQ,Floor 2,6,TV screen; Whiteboard\nEquipment,Van,LOS-HQ,G,,';
-    expect(readResourcesFile(text)).toEqual({
-      ok: true,
-      rows: [
-        { name: 'Creek', category: 'meeting_space', building: 'Lagos HQ', floor: 'Floor 2', capacity: 6, features: ['TV screen', 'Whiteboard'] },
-        { name: 'Van', category: 'equipment', building: 'LOS-HQ', floor: 'G', features: [] },
-      ],
-    });
-    expect(readResourcesFile('name,kind,building,floor\nCreek,car,Lagos HQ,2')).toEqual({ ok: false, problem: 'Row 1: “car” isn’t a kind. Use room or equipment.' });
-    expect(readResourcesFile('name,kind,building,floor,capacity\nCreek,room,Lagos HQ,2,six')).toEqual({ ok: false, problem: 'Row 1: capacity must be a whole number from 1 to 9999.' });
-    expect(readResourcesFile('name,kind,building,floor\nCreek,room,,2')).toEqual({ ok: false, problem: 'Row 1 has no building.' });
-    expect(readResourcesFile('name,kind,building\nCreek,room,HQ')).toEqual({ ok: false, problem: 'The file has no “floor” column. Start from the template.' });
-    expect(readResourcesFile('name,kind,building,floor\n')).toEqual({ ok: false, problem: 'The file has no rows. Add one row per line under the headings.' });
-    expect(readResourcesFile(`name,kind,building,floor\n${'A,room,HQ,1\n'.repeat(501)}`)).toEqual({ ok: false, problem: 'A file can have up to 500 rows. Split it and upload each part.' });
-  });
-
-  it('reads back a file it saved: cells guarded against formulas lose their guard', () => {
-    const saved = buildingsFile([{ name: 'Annex', code: 'ANX-01', country: 'NG', state: 'LA', city: 'Ikeja', floors: ['-1', 'G'] }]).text;
-    expect(saved).toContain("\"'-1; G\"");
-    const back = resourcesFile([{ name: '+Lab', category: 'meeting_space', building: 'Annex', floor: '-1', capacity: 4 }]).text;
-    expect(readResourcesFile(back)).toEqual({ ok: true, rows: [{ name: '+Lab', category: 'meeting_space', building: 'Annex', floor: '-1', capacity: 4, features: [] }] });
-  });
-
-  it('reads a buildings file, leaving the places for the server to check', () => {
-    expect(readBuildingsFile('name,ID,country,state,city,street,postal code,floors\nWuse 2,abv-ws2,NG,FCT,Abuja,,,G; 1; 2\nKumasi office,,GH,,Kumasi,,,G')).toEqual({
-      ok: true,
-      rows: [
-        { name: 'Wuse 2', code: 'ABV-WS2', state: 'FCT', country: 'NG', city: 'Abuja', floors: ['G', '1', '2'] },
-        { name: 'Kumasi office', country: 'GH', city: 'Kumasi', floors: ['G'] },
-      ],
-    });
-    expect(readBuildingsFile('name,country,city\nX,NG,Lagos')).toEqual({ ok: false, problem: 'The file has no “floors” column. Start from the template.' });
-  });
-
-  it('says what each checked row does', () => {
-    expect(whatOf('resources', undefined, { row: 1, name: 'Lagoon', status: 'update', changes: [{ field: 'capacity', from: 8, to: 10 }] })).toBe('capacity 8 → 10');
-    expect(whatOf('resources', { name: 'Creek', category: 'meeting_space', building: 'Lagos HQ', floor: 'Floor 2', capacity: 6 }, { row: 2, name: 'Creek', status: 'new' })).toBe('Lagos HQ, Floor 2 · capacity 6');
-    expect(whatOf('resources', { name: 'Van', category: 'equipment', building: 'Lagos HQ', floor: 'G' }, { row: 3, name: 'Van', status: 'new' })).toBe('equipment · Lagos HQ, G');
-    expect(whatOf('resources', undefined, { row: 4, name: 'Mezz', status: 'skipped', reason: 'Lagos HQ has no floor called 4.' })).toBe('Lagos HQ has no floor called 4.');
-    expect(whatOf('buildings', { name: 'Wuse 2', country: 'NG', state: 'FCT', city: 'Abuja', floors: ['G', '1', '2'] }, { row: 1, name: 'Wuse 2', status: 'new' })).toBe('Abuja, FCT · 3 floors');
-    expect(whatOf('buildings', undefined, { row: 2, name: 'Lagos HQ', status: 'update', changes: [{ field: 'floors', from: 'G, 1, 2', to: 'G, 1, 2, Floor 3' }] })).toBe('adds Floor 3');
+  it('says why a row is skipped from the server’s reason code and the details it names, never its words', () => {
+    const skipped = (reason: string, context: Record<string, string> = {}, kind: 'resources' | 'buildings' = 'resources') => whatOf(kind, reportRow({ status: 'skipped', reason, context }));
+    expect(skipped('unknown_floor', { building: 'Lagos HQ', floor: '4' })).toBe('Lagos HQ has no floor called 4.');
+    expect(skipped('unknown_building', { building: 'LOS-XX' })).toBe('There’s no building with the ID LOS-XX. Add it first, or fix the row.');
+    expect(skipped('unknown_feature', { feature: 'Hologram' })).toBe('There’s no feature called Hologram. Add it on the Features tab first.');
+    expect(skipped('missing_field', { field: 'kind' })).toBe('No kind. Add it and upload again.');
+    expect(skipped('invalid_value', { field: 'capacity', value: 'six' })).toBe('“six” isn’t a valid capacity. Use a whole number from 1 to 9999.');
+    expect(skipped('name_taken', { building: '', name: 'Van' })).toBe('Others already has a resource called Van.');
+    expect(skipped('name_taken', { name: 'Lagos HQ' }, 'buildings')).toBe('You already have a building called Lagos HQ.');
+    expect(skipped('state_required', { country: 'Ghana' }, 'buildings')).toBe('Ghana needs a state, region or province.');
+    expect(skipped('location_required')).toBe('A meeting space needs a building and a floor.');
+    expect(skipped('something_new')).toBe('This row can’t be added. Check it and upload again.');
   });
 });
 
@@ -237,18 +224,17 @@ const details = (patch: Partial<ResourceDetails> = {}): ResourceDetails => ({
   category: 'meeting_space',
   name: 'Lagoon',
   type: 'Meeting room',
-  location: { building: { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ' }, floor: { _id: 'f-2', name: 'Floor 2' }, section: 'East wing' },
+  tenant: 't-1',
+  location: { building: { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ', location: null }, floor: { _id: 'f-2', name: 'Floor 2' }, section: 'East wing' },
   capacity: 8,
   features: [{ _id: 'ft-1', name: 'TV screen', type: 'other' }],
   description: null,
   adminNote: 'Remote in the drawer',
   calendarName: 'Lagos HQ-2-East wing-Lagoon (8)',
-  email: 'lagoon.los-hq@resource.northwind.example',
+  email: 'lagoon.los-hq.northwind@resource.yahel.example',
   createdAt: '2026-12-07T09:00:00.000Z',
-  booking: { access: 'everyone', groups: [], units: [], maxDuration: null, horizon: null, externalBookers: [] },
-  createdBy: null,
-  upcomingBookings: null,
-  usage: null,
+  updatedAt: '2026-12-07T09:00:00.000Z',
+  booking: { bookers: [{ type: 'organisation' }], maxDuration: null },
   ...patch,
 });
 
@@ -260,6 +246,24 @@ describe('the resource form', () => {
     expect(draftErrors({ ...draft, name: 'Creek', category: 'equipment' }, building)).toEqual({});
     expect(draftErrors({ ...draft, name: 'Creek', capacity: '6', floor: 'gone' }, building)).toEqual({ floor: 'That floor isn’t in the building any more. Choose another.' });
     expect(draftErrors({ ...draft, name: 'Creek', capacity: '6', building: null }, null)).toEqual({ building: 'Choose a building.' });
+    expect(draftErrors({ ...draft, name: 'Creek', capacity: '6', floor: null }, building)).toEqual({ floor: 'Choose a floor.' });
+  });
+
+  it('lets equipment be in no building, or in a building on no floor, and sends no place for it', () => {
+    const van = { ...emptyDraft(building), category: 'equipment' as const, name: 'Van', building: null, floor: null };
+    expect(draftErrors(van, null)).toEqual({});
+    expect(draftErrors({ ...van, building: 'b-1' }, building)).toEqual({});
+    expect(createBodyOf(van)).not.toHaveProperty('location');
+    expect(createBodyOf({ ...van, building: 'b-1' })).toMatchObject({ location: { building: 'b-1', floor: undefined } });
+  });
+
+  it('reads a resource with no building or floor, and clears its place with nulls', () => {
+    const van = details({ category: 'equipment', capacity: null, location: { building: null, floor: null, section: null } });
+    const before = draftOf(van);
+    expect(before).toMatchObject({ building: null, floor: null, section: '' });
+    expect(updateBodyOf(before, { ...before, building: 'b-1', floor: 'f-g' })).toEqual({ location: { building: 'b-1', floor: 'f-g', section: '' } });
+    const room = draftOf(details());
+    expect(updateBodyOf(room, { ...room, category: 'equipment', building: null, floor: null })).toEqual({ location: { building: null, floor: null, section: 'East wing' } });
   });
 
   it('sends a new resource trimmed, without a capacity for equipment and without a hidden note', () => {
@@ -277,7 +281,7 @@ describe('the resource form', () => {
   });
 
   it('reads outside bookers as people or domains, and leaves out its own, repeats and nonsense', () => {
-    const entries = readOutside('partner.example, Ada@Outside.example; bob@northwind.example lagos.northwind.example mabi.example not-an-address partner.example', [{ kind: 'domain', value: 'mabi.example' }], ['northwind.example']);
+    const entries = readOutside('partner.example, Ada@Outside.example; bob@northwind.example lagos.northwind.example mabi.example not-an-address partner.example', outsideOf([{ type: 'domain', domain: 'mabi.example' }]), ['northwind.example']);
     expect(entries.map((entry) => [entry.value, entry.why])).toEqual([
       ['partner.example', 'domain'],
       ['ada@outside.example', 'person'],
@@ -289,11 +293,49 @@ describe('the resource form', () => {
   });
 });
 
+describe('who can book', () => {
+  const design = { _id: 'g-1', name: 'Design', email: 'design@northwind.example' };
+  const outside = [{ type: 'person' as const, email: 'ada@outside.example' }, { type: 'domain' as const, domain: 'partner.example' }];
+
+  it('reads everyone, certain groups or no one from the bookers list, with the outside ones apart', () => {
+    expect(accessOf([{ type: 'organisation' }, ...outside])).toBe('everyone');
+    expect(accessOf([groupBooker(design), ...outside])).toBe('selected');
+    expect(accessOf(outside)).toBe('no_one');
+    expect(accessOf([])).toBe('no_one');
+    expect(groupIdsOf([groupBooker(design), ...outside])).toEqual(['g-1']);
+    expect(outsideOf([{ type: 'organisation' }, ...outside])).toEqual([
+      { kind: 'person', value: 'ada@outside.example' },
+      { kind: 'domain', value: 'partner.example' },
+    ]);
+  });
+
+  it('builds the whole list to send: who inside replaced, outside ones kept, added or taken away, a group by its id', () => {
+    const now = [{ type: 'organisation' as const }, ...outside];
+    expect(inputsOf(withInside(now, [groupBooker(design)]))).toEqual([{ type: 'group', group: 'g-1' }, { type: 'person', email: 'ada@outside.example' }, { type: 'domain', domain: 'partner.example' }]);
+    expect(inputsOf(withInside(now, []))).toEqual([{ type: 'person', email: 'ada@outside.example' }, { type: 'domain', domain: 'partner.example' }]);
+    expect(inputsOf(withOutside([{ type: 'organisation' }], [{ kind: 'domain', value: 'mabi.example' }]))).toEqual([{ type: 'organisation' }, { type: 'domain', domain: 'mabi.example' }]);
+    expect(inputsOf(withoutOutside(now, ['partner.example']))).toEqual([{ type: 'organisation' }, { type: 'person', email: 'ada@outside.example' }]);
+  });
+});
+
 describe('room settings', () => {
-  it('sends only the parts that changed, each whole', () => {
-    const saved: RoomSettings = { release: { enabled: true, noCheckInAfterMinutes: 10, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: [] }, limits: { maxDuration: '4h', horizon: '6m' }, newResourceAccess: 'everyone' };
+  const saved: RoomSettings = {
+    _id: 's-1',
+    tenant: 't-1',
+    release: { enabled: true, noCheckInAfterMinutes: 10, noCheckIn: true, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: [{ _id: 'r-2', name: 'Harmattan', building: { _id: 'b-1', name: 'Lagos HQ' } }] },
+    limits: { maxDuration: '4h', horizon: '6m' },
+    newResourceAccess: 'everyone',
+    createdAt: '2026-12-07T09:00:00.000Z',
+    updatedAt: '2026-12-07T09:00:00.000Z',
+  };
+
+  it('sends only the parts that changed, each whole, with the rooms that never release as ids', () => {
     expect(settingsChanges(saved, structuredClone(saved))).toEqual({});
-    expect(settingsChanges(saved, { ...saved, release: { ...saved.release, noCheckInAfterMinutes: 5 }, newResourceAccess: 'no_one' })).toEqual({ release: { ...saved.release, noCheckInAfterMinutes: 5 }, newResourceAccess: 'no_one' });
+    expect(settingsChanges(saved, { ...saved, release: { ...saved.release, noCheckIn: false }, newResourceAccess: 'no_one' })).toEqual({
+      release: { enabled: true, noCheckInAfterMinutes: 10, noCheckIn: false, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: ['r-2'] },
+      newResourceAccess: 'no_one',
+    });
+    expect(settingsChanges(saved, { ...saved, limits: { maxDuration: '1h', horizon: '6m' } })).toEqual({ limits: { maxDuration: '1h', horizon: '6m' } });
   });
 });
 
@@ -302,6 +344,13 @@ describe('refusals', () => {
 
   it('says each refusal in plain words and never shows the server’s', () => {
     expect(failureOf(refused('FLOOR_IN_USE'))).toBe('A floor you removed still has resources on it. Move them first, or keep the floor.');
+    expect(failureOf(refused('FLOOR_IN_USE', 409, { floors: [{ floorId: 'f-1', name: 'Floor 1', resourceCount: 3 }] }))).toBe('Floor 1 (3 resources) still has resources on it. Move them first, or keep the floor.');
+    expect(failureOf(refused('FLOOR_IN_USE', 409, { floors: [{ name: 'G', resourceCount: 1 }, { name: 'Floor 1', resourceCount: 2 }] }))).toBe('G (1 resource) and Floor 1 (2 resources) still have resources on them. Move them first, or keep those floors.');
+    expect(failureOf(refused('RESOURCE_LOCATION_REQUIRED', 422))).toBe('A meeting space needs a building and a floor. Choose them and try again.');
+    expect(failureOf(refused('ADDRESS_UNAVAILABLE'))).toBe('A booking address for this name is already in use. Try another name.');
+    expect(failureOf(refused('VALIDATION_ERROR', 422, { organisationMaxDuration: '4h' }))).toBe('A room can only set a shorter limit than the organisation’s.');
+    expect(failureOf(refused('VALIDATION_ERROR', 422, { unknownGroups: ['g-9'] }))).toBe('A group you chose isn’t in the organisation any more. Choose again.');
+    expect(failureOf(refused('VALIDATION_ERROR', 422))).toBe('Some details aren’t right. Check them and try again.');
     expect(failureOf(refused('BUILDING_LOCATION_INVALID', 422))).toBe('That place doesn’t match the country. Check the country, state and time zone.');
     expect(failureOf(refused('RESOURCE_NAME_TAKEN'))).toBe('That building already has a resource with that name.');
     expect(failureOf(refused('DUPLICATE_RECORD'))).toBe('That building already has a resource with that name.');
@@ -318,13 +367,26 @@ describe('refusals', () => {
     expect(isGone(refused('FORBIDDEN', 403))).toBe(false);
   });
 
-  it('reads a 404 from the building upload or download as not shipped yet, and nothing else', () => {
-    expect(isBuildingListMissing('buildings', refused('RESOURCE_NOT_FOUND', 404))).toBe(true);
-    expect(isBuildingListMissing('buildings', refused('BAD_REQUEST', 404))).toBe(true);
-    expect(isBuildingListMissing('resources', refused('RESOURCE_NOT_FOUND', 404))).toBe(false);
-    expect(isBuildingListMissing('buildings', refused('VALIDATION_ERROR', 400))).toBe(false);
-    expect(isBuildingListMissing('buildings', refused('SOMETHING_ELSE', 404))).toBe(false);
-    expect(isBuildingListMissing('buildings', new Error('boom'))).toBe(false);
+  it('reads the outside entries the server refused, and a longest booking over the organisation’s', () => {
+    const invalid = refused('VALIDATION_ERROR', 422, { invalidEntries: [{ value: 'Ada@Northwind.example', reason: 'own_domain' }, { value: 'nope', reason: 'not_email' }, { value: 'x', reason: 'mystery' }] });
+    expect(refusedEntries(invalid)).toEqual([
+      { value: 'ada@northwind.example', reason: 'own_domain' },
+      { value: 'nope', reason: 'not_email' },
+    ]);
+    expect(refusedEntries(refused('VALIDATION_ERROR', 422))).toEqual([]);
+    expect(isLongerThanOrganisation(refused('VALIDATION_ERROR', 422, { organisationMaxDuration: '1h' }))).toBe(true);
+    expect(isLongerThanOrganisation(refused('VALIDATION_ERROR', 422))).toBe(false);
+  });
+
+  it('says why a whole file was refused, and nothing for another refusal', () => {
+    expect(fileRefusalOf(refused('BAD_REQUEST', 413))).toBe('The file is bigger than 1 MB. Split it and upload each part.');
+    expect(fileRefusalOf(refused('VALIDATION_ERROR', 422, { maxBytes: 1048576 }))).toBe('The file is bigger than 1 MB. Split it and upload each part.');
+    expect(fileRefusalOf(refused('VALIDATION_ERROR', 422, { missingHeaders: ['Name', 'Kind'] }))).toBe('The file has no “Name” and “Kind” columns. Start from the template.');
+    expect(fileRefusalOf(refused('VALIDATION_ERROR', 422, { csvErrors: [{ line: 3, message: 'x' }] }))).toBe('The file isn’t readable as CSV: check line 3. Save it as CSV from your spreadsheet and choose it again.');
+    expect(fileRefusalOf(refused('VALIDATION_ERROR', 422, { maxRows: 500, rows: 612 }))).toBe('A file can have up to 500 rows. Split it and upload each part.');
+    expect(fileRefusalOf(refused('VALIDATION_ERROR', 422))).toBe('That file can’t be uploaded. Save it as CSV and choose it again.');
+    expect(fileRefusalOf(refused('FORBIDDEN', 403))).toBeNull();
+    expect(fileRefusalOf(new Error('boom'))).toBeNull();
   });
 });
 
@@ -349,5 +411,14 @@ describe('queries', () => {
     expect((await fn({ pageParam: 2 })).meta.nextPage).toBe(4);
     expect(byBuilding.mock.calls.map(([query]) => query)).toEqual([1, 2, 3].map((page) => ({ states: ['NG-LA'], perBuilding: 3, page, limit: 6 })));
     expect(options.queryKey).toEqual(['resources', 't-1', 'groups', { states: ['NG-LA'] }, 3]);
+  });
+
+  it('loads every page of features A to Z, keeping the server’s total', async () => {
+    const feature = (n: number): ResourceFeature => ({ _id: `ft-${n}`, tenant: 't-1', name: `Feature ${n}`, type: 'other', usedBy: 0, createdAt: '2026-12-07T09:00:00.000Z', updatedAt: '2026-12-07T09:00:00.000Z' });
+    const list = vi.fn((query: { page: number }) => Promise.resolve({ items: [feature(query.page)], meta: { page: query.page, limit: 100, total: 2, totalPages: 2, nextPage: query.page < 2 ? query.page + 1 : null, previousPage: null } }));
+    const session = { admin: { tenants: { resourceFeatures: { list } } } } as unknown as AdminSession;
+    const answer = await new QueryClient().fetchQuery(featuresQuery(session, 't-1'));
+    expect(answer).toEqual({ items: [feature(1), feature(2)], total: 2 });
+    expect(list.mock.calls.map(([query]) => query)).toEqual([1, 2].map((page) => ({ sort: 'name', order: 'ASC', page, limit: 100 })));
   });
 });

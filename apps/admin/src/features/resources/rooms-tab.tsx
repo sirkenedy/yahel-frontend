@@ -42,7 +42,7 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
   const search = useDebouncedValue(filter.q.trim(), 300);
   const many = tree.buildingCount > 6;
   const oneBuilding = oneBuildingOf(tree, filter.places);
-  const grouped = many && !oneBuilding;
+  const grouped = many && !oneBuilding && !filter.others;
   const query = listQueryOf(filter, search, oneBuilding);
   const perBuilding = search ? PER_BUILDING_SEARCHING : PER_BUILDING;
   const counts = useQuery({ ...countsQuery(session, tenantId, query), placeholderData: keepPreviousData, enabled: tree.buildingCount > 0 });
@@ -51,7 +51,8 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
   const building = useQuery({ ...buildingQuery(session, tenantId, oneBuilding ?? ''), enabled: Boolean(oneBuilding) });
   const multi = isMultiCountry(tree);
   const set = (patch: Partial<RoomsFilter>) => onFilter({ ...filter, ...patch });
-  const showBuilding = (id: string) => onFilter({ ...filter, places: { countries: [], states: [], buildings: [id] }, floor: null });
+  const showBuilding = (id: string) => onFilter({ ...filter, places: { countries: [], states: [], buildings: [id] }, floor: null, others: false });
+  const showOthers = () => onFilter({ ...filter, places: noPlaces, floor: null, others: true });
 
   if (!tree.buildingCount) {
     const s = m.start;
@@ -104,7 +105,7 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
   const inBuilding = grouped || Boolean(oneBuilding);
   const row = (resource: Resource, firstInGroup = false) => {
     const isRoom = resource.category === 'meeting_space';
-    const where = [...(inBuilding ? [] : [resource.location.building.name]), resource.location.floor.name, resource.location.section].filter(Boolean).join(' · ');
+    const where = [...(inBuilding ? [] : [resource.location.building?.name]), resource.location.floor?.name, resource.location.section].filter(Boolean).join(' · ');
     const names = resource.features.map((one) => one.name);
     return (
       <li key={resource._id} className="res-row" data-first={firstInGroup || undefined}>
@@ -115,7 +116,7 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
               {resource.name}
             </FlowLink>
             <span className="res-row__type">{resource.type || resourcesMessages.kindWord[resource.category]}</span>
-            <span className="res-row__phone">{`${where} · ${isRoom && resource.capacity ? m.capacityLine(resource.capacity) : m.equipment}`}</span>
+            <span className="res-row__phone">{[where, isRoom && resource.capacity ? m.capacityLine(resource.capacity) : m.equipment].filter(Boolean).join(' · ')}</span>
           </span>
         </span>
         <span className="res-row__where">{where}</span>
@@ -159,9 +160,10 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
   const flatItems = (flat.data?.pages ?? []).flatMap((page) => page.items);
   const shownBuildings = groupItems.length;
   const totalBuildings = grouped ? (groups.data?.pages.at(-1)?.meta.total ?? 0) : oneBuilding ? 1 : 0;
+  const floorCounts = (counts.data?.byFloor ?? []).filter((one) => one.floorId !== 'null');
   const isEmpty = grouped ? !groupItems.length : !flatItems.length;
   const filtered = isFiltered(filter);
-  const summary = !many ? null : filtered ? (counts.data ? m.summaryFiltered(counts.data.total, totalBuildings) : null) : m.summaryAll(tree.resourceCount, tree.buildingCount, multi ? m.countries(tree.countries.length) : m.states(tree.countries.reduce((sum, one) => sum + one.states.filter((state) => state.state).length, 0)));
+  const summary = !many ? null : filtered ? (counts.data ? (filter.others ? m.summaryOthers(counts.data.total) : m.summaryFiltered(counts.data.total, totalBuildings)) : null) : m.summaryAll(tree.resourceCount, tree.buildingCount, multi ? m.countries(tree.countries.length) : m.states(tree.countries.reduce((sum, one) => sum + one.states.filter((state) => state.state).length, 0)));
   const floors = building.data?.floors ?? [];
 
   return (
@@ -204,9 +206,9 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
           </FlowChips>
         </div>
         {many ? (
-          <BuildingFilter tree={tree} places={filter.places} onChange={(places) => onFilter({ ...filter, places, floor: null })} />
+          <BuildingFilter tree={tree} places={filter.places} onChange={(places) => onFilter({ ...filter, places, floor: null, others: false })} />
         ) : (
-          <FlowChips label={m.building} isLabelHidden value={filter.places.buildings[0] ?? 'all'} onChange={(id) => (id === 'all' ? onFilter({ ...filter, places: noPlaces, floor: null }) : showBuilding(id))} layout="filter">
+          <FlowChips label={m.building} isLabelHidden value={filter.places.buildings[0] ?? 'all'} onChange={(id) => (id === 'all' ? onFilter({ ...filter, places: noPlaces, floor: null, others: false }) : showBuilding(id))} layout="filter">
             <FlowChip value="all" badge={String(tree.resourceCount)}>
               {m.allBuildings}
             </FlowChip>
@@ -217,14 +219,24 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
             ))}
           </FlowChips>
         )}
+        {filter.others ? (
+          <span className="res-tags">
+            <span className="res-chip">
+              <span>{m.othersChip}</span>
+              <button type="button" aria-label={m.othersClear} onClick={() => onFilter({ ...filter, others: false })}>
+                <FlowIcon name="close" />
+              </button>
+            </span>
+          </span>
+        ) : null}
         {oneBuilding && floors.length ? (
           <div className="res-tools__floors">
             <FlowChips label={m.floor} isLabelHidden value={filter.floor ?? 'all'} onChange={(floor) => set({ floor: floor === 'all' ? null : floor })} layout="filter">
-              <FlowChip value="all" badge={counts.data?.byFloor ? String(counts.data.byFloor.reduce((sum, one) => sum + one.count, 0)) : undefined}>
+              <FlowChip value="all" badge={counts.data?.byFloor ? String(floorCounts.reduce((sum, one) => sum + one.count, 0)) : undefined}>
                 {m.allFloors}
               </FlowChip>
               {floors.map((floor) => {
-                const count = counts.data?.byFloor?.find((one) => one.floorId === floor._id)?.count;
+                const count = counts.data?.byFloor ? (floorCounts.find((one) => one.floorId === floor._id)?.count ?? 0) : undefined;
                 return (
                   <FlowChip key={floor._id} value={floor._id} badge={count === undefined ? undefined : String(count)}>
                     {floor.name}
@@ -269,26 +281,28 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
             </div>
           ) : grouped ? (
             groupItems.map((group) => {
-              const id = `res-rg-${group.building._id}`;
-              const where = [placeLine(group.building.location, multi), group.building.code].filter(Boolean).join(' · ');
+              const others = group.building === null;
+              const name = group.building?.name ?? m.others;
+              const id = `res-rg-${group.building?._id ?? 'others'}`;
+              const where = group.building ? [placeLine(group.building.location, multi), group.building.code].filter(Boolean).join(' · ') : m.othersWhere;
               return (
-                <section key={group.building._id} className="res-group" aria-labelledby={id}>
+                <section key={group.building?._id ?? 'others'} className="res-group" aria-labelledby={id}>
                   <div className="res-group__head">
-                    <KindTile kind="building" />
+                    <KindTile kind={others ? 'equipment' : 'building'} />
                     <span className="res-group__titles">
                       <h3 id={id} className="res-group__name">
-                        {group.building.name}
+                        {name}
                       </h3>
                       <span className="res-quiet">{where}</span>
                     </span>
                     <span className="res-quiet res-group__count">{m.groupResults(group.total)}</span>
                   </div>
-                  <ul className="res-table__rows" aria-label={group.building.name}>
+                  <ul className="res-table__rows" aria-label={name}>
                     {group.resources.map((resource, index) => row(resource, index === 0))}
                   </ul>
                   {group.total > group.resources.length ? (
-                    <button type="button" className="res-group__all" onClick={() => showBuilding(group.building._id)}>
-                      {m.showAllIn(group.total, group.building.name)}
+                    <button type="button" className="res-group__all" onClick={() => (group.building ? showBuilding(group.building._id) : showOthers())}>
+                      {m.showAllIn(group.total, name)}
                       <FlowIcon name="chevron-forward" />
                     </button>
                   ) : null}

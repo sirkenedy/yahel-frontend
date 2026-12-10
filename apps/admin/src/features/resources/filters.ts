@@ -7,17 +7,18 @@ export type Kind = (typeof kinds)[number];
 
 const categoryOf: Record<Kind, ResourceCategory | undefined> = { all: undefined, rooms: 'meeting_space', equipment: 'equipment' };
 
-/** What the Rooms and equipment list is narrowed to. The floor counts only while one building is chosen. */
+/** What the Rooms and equipment list is narrowed to. The floor counts only while one building is chosen; `others` is the resources in no building. */
 export interface RoomsFilter {
   q: string;
   kind: Kind;
   places: Places;
   floor: string | null;
+  others: boolean;
 }
 
-export const noFilter: RoomsFilter = { q: '', kind: 'all', places: noPlaces, floor: null };
+export const noFilter: RoomsFilter = { q: '', kind: 'all', places: noPlaces, floor: null, others: false };
 
-export const isFiltered = (filter: RoomsFilter) => Boolean(filter.q.trim()) || filter.kind !== 'all' || !isEverywhere(filter.places);
+export const isFiltered = (filter: RoomsFilter) => Boolean(filter.q.trim()) || filter.kind !== 'all' || !isEverywhere(filter.places) || filter.others;
 
 /** The one building a choice of places comes to, if it comes to exactly one. */
 export function oneBuildingOf(tree: BuildingLocations | undefined, places: Places): string | null {
@@ -35,13 +36,14 @@ export function listQueryOf(filter: RoomsFilter, search: string, oneBuilding: st
     states: filter.places.states,
     buildingIds: filter.places.buildings,
     floorIds: oneBuilding && filter.floor ? [filter.floor] : undefined,
+    hasBuilding: filter.others ? false : undefined,
   };
 }
 
 /** The counts' query: the same filters, as the chips count each group without its own. */
 export const countsQueryOf = (filter: RoomsFilter, search: string, oneBuilding: string | null): ResourceListQuery => listQueryOf(filter, search, oneBuilding);
 
-/** The filter an address carries (`?kind=rooms&b=…&fl=…`), each list comma-separated. */
+/** The filter an address carries (`?kind=rooms&b=…&fl=…`, `?others=true`), each list comma-separated. */
 export interface RoomsSearch {
   q?: string;
   kind?: Exclude<Kind, 'all'>;
@@ -49,6 +51,7 @@ export interface RoomsSearch {
   s?: string;
   b?: string;
   fl?: string;
+  others?: boolean;
 }
 
 const csv = (value: string | undefined) => (value ? value.split(',').filter(Boolean) : []);
@@ -59,6 +62,7 @@ export const filterOf = (search: RoomsSearch): RoomsFilter => ({
   kind: search.kind ?? 'all',
   places: { countries: csv(search.c), states: csv(search.s), buildings: csv(search.b) },
   floor: search.fl ?? null,
+  others: Boolean(search.others),
 });
 
 export const searchOf = (filter: RoomsFilter): RoomsSearch => ({
@@ -68,6 +72,7 @@ export const searchOf = (filter: RoomsFilter): RoomsSearch => ({
   s: joined(filter.places.states),
   b: joined(filter.places.buildings),
   fl: filter.floor ?? undefined,
+  others: filter.others || undefined,
 });
 
 const ID = /^[\w-]+$/;
@@ -84,5 +89,6 @@ export function validateRoomsSearch(search: Record<string, unknown>): RoomsSearc
     s: isList(search.s) ? search.s : undefined,
     b: isList(textOf(search.b)) ? (textOf(search.b) as string) : undefined,
     fl: isList(textOf(search.fl)) ? (textOf(search.fl) as string) : undefined,
+    others: search.others === true || search.others === 'true' ? true : undefined,
   };
 }
