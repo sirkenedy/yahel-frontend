@@ -1006,14 +1006,14 @@ test.describe('Admin console: Buildings and resources, long lists', () => {
     expect(callsTo(mock.calls, 'GET', /\/v1\/admin\/resources\?.*category=meeting_space/).length).toBeLessThanOrEqual(3);
   });
 
-  test('Room settings says when the rooms can’t be loaded, and Try again loads them', async ({ page }) => {
+  test('Room settings says when the rooms can’t be loaded, and Try again loads them', async ({ page, isMobile }) => {
     let failing = true;
-    await open(page, '/resources?tab=settings', { resources: 'bank' });
-    // Registered after the mock, so it answers first; the reload asks for the rooms again.
+    await open(page, '/resources?tab=features', { resources: 'bank' });
+    // Registered after the mock, so it answers first; the rooms are asked for once Room settings opens.
     await page.route(/\/api\/v1\/admin\/resources\?.*category=meeting_space/, (route) =>
       failing ? route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'x' } }) }) : route.fallback(),
     );
-    await page.reload();
+    await goTo(page, 'Room settings', isMobile);
     const card = page.getByRole('region', { name: 'Room release' });
     await expect(card.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(card.getByRole('button', { name: 'Choose rooms' })).toHaveCount(0);
