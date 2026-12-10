@@ -192,6 +192,16 @@ test.describe('focus: one ring on a field inside a box', () => {
     await expect(input).toBeFocused();
     expect(await focusRings(input, page.locator('.ws-flow-search-select__search'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
   });
+
+  // The console's dialogs sit outside the sign-in flows' wrapper, where the dropdown's search once kept the browser's own box and ring.
+  test('a searchable dropdown in a console dialog', async ({ page }) => {
+    await openAdminConsole(page, '/resources?tab=buildings&open=building');
+    await page.getByRole('combobox', { name: /^Country/ }).focus();
+    await page.keyboard.press('Enter');
+    const input = page.getByRole('textbox', { name: 'Search countries' });
+    await expect(input).toBeFocused();
+    expect(await focusRings(input, page.locator('.ws-flow-search-select__search'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+  });
 });
 
 /** Whether the focused element draws an outline. */

@@ -1,13 +1,14 @@
 import type { ResourceCategory } from '@yahel/api-client';
-import { ConsoleMenu, FlowButton, FlowIcon } from '@yahel/ui';
-import type { ConsoleMenuItem, FlowIconName } from '@yahel/ui';
+import { ConsoleIcon, ConsoleMenu, FlowButton } from '@yahel/ui';
+import type { ConsoleMenuItem, ConsoleIconName } from '@yahel/ui';
 import type { ReactNode } from 'react';
 import { resourcesMessages as m } from './messages';
 
-const icons: Record<ResourceCategory | 'building' | 'feature' | 'outside' | 'person' | 'file', FlowIconName> = {
+const icons: Record<ResourceCategory | 'building' | 'place' | 'feature' | 'outside' | 'person' | 'file', ConsoleIconName> = {
   meeting_space: 'door',
   equipment: 'package',
   building: 'building',
+  place: 'pin',
   feature: 'tag',
   outside: 'globe',
   person: 'person',
@@ -18,7 +19,7 @@ const icons: Record<ResourceCategory | 'building' | 'feature' | 'outside' | 'per
 export function KindTile({ kind, size = 'regular' }: { kind: keyof typeof icons; size?: 'regular' | 'large' }) {
   return (
     <span className="res-tile" data-kind={kind} data-size={size === 'large' ? 'large' : undefined} aria-hidden="true">
-      <FlowIcon name={icons[kind]} />
+      <ConsoleIcon name={icons[kind]} />
     </span>
   );
 }

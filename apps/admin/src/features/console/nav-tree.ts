@@ -1,4 +1,4 @@
-import type { ConsoleCrumb, ConsoleNavItem, FlowIconName } from '@yahel/ui';
+import type { ConsoleCrumb, ConsoleIconName, ConsoleNavItem } from '@yahel/ui';
 import { pathTo } from '@yahel/ui';
 import { navTitles, navWords } from './messages';
 
@@ -6,7 +6,7 @@ export type NavId = keyof typeof navWords;
 
 interface Node {
   id: NavId;
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   kids?: readonly Node[];
 }
 

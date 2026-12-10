@@ -5,6 +5,7 @@ import { MAX_RETRY_AFTER, createApiClient } from './client';
 import type { ApiClientOptions } from './client';
 import { ApiError, OU_NOT_EMPTY, SUBSCRIPTION_REQUIRED, isSubscriptionRequired, isUnitNotEmpty } from './errors';
 import { isPhoneRequired } from './types';
+import spec from '../spec/openapi.json';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from './types';
 
 /** The admin methods over the base client, as the Admin app builds them. */
@@ -765,7 +766,7 @@ describe('createApiClient groups', () => {
 });
 
 describe('admin client: buildings and resources', () => {
-  const building = { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ', description: null, location: { country: 'NG', countryName: 'Nigeria', state: 'LA', stateName: 'Lagos', city: 'Lekki', street: null, area: null, postalCode: null, pin: null }, timeZone: 'Africa/Lagos', floors: [{ _id: 'f-1', name: 'Ground floor' }], resourceCount: 4, createdAt: '2026-12-07T10:00:00.000Z', updatedAt: '2026-12-07T10:00:00.000Z' };
+  const building = { _id: 'b-1', tenant: 't-1', name: 'Lagos HQ', code: 'LOS-HQ', description: null, location: { country: 'NG', countryName: 'Nigeria', state: 'LA', stateName: 'Lagos', city: 'Lekki', street: null, area: null, postalCode: null, pin: null }, timeZone: 'Africa/Lagos', floors: [{ _id: 'f-1', name: 'Ground floor' }], resourceCount: 4, createdAt: '2026-12-07T10:00:00.000Z', updatedAt: '2026-12-07T10:00:00.000Z' };
   const resource = { _id: 'r-1', category: 'meeting_space', name: 'Lagoon', type: 'Meeting room', location: { building: { _id: 'b-1', name: 'Lagos HQ', code: 'LOS-HQ' }, floor: { _id: 'f-1', name: 'Floor 2' }, section: 'East wing' }, capacity: 8, features: [], description: null, calendarName: 'Lagos HQ-2-East wing-Lagoon (8)', email: 'lagoon.los-hq@resource.northwind.example', createdAt: '2026-12-07T10:00:00.000Z' };
   const page = { page: 1, limit: 20, total: 1, totalPages: 1, nextPage: null, previousPage: null };
   const report = { rows: [{ row: 1, name: 'Lagoon', status: 'update', changes: [{ field: 'capacity', from: 8, to: 10 }] }], summary: { new: 0, update: 1, skipped: 0 } };
@@ -778,6 +779,39 @@ describe('admin client: buildings and resources', () => {
     expect(request.answer).toEqual({ items: [building], meta });
     expect(request.answer.meta.missingAddressCount).toBe(2);
     expect(request).toMatchObject({ method: 'GET', path: '/api/v1/admin/buildings', query: { search: 'lag', countries: 'NG,GH', states: 'NG-LA', hasAddress: 'false', sort: 'name', order: 'ASC', limit: '20' }, authorization: 'Bearer token-1' });
+  });
+
+  it('the building routes the backend serves are in the API description; the upload, the download and everything else here are still planned', () => {
+    const served = (path: string, method: string) => Boolean((spec.paths as Record<string, Record<string, unknown> | undefined>)[path]?.[method]);
+
+    for (const [path, method] of [
+      ['/api/v1/admin/buildings', 'get'],
+      ['/api/v1/admin/buildings', 'post'],
+      ['/api/v1/admin/buildings/locations', 'get'],
+      ['/api/v1/admin/buildings/{buildingId}', 'get'],
+      ['/api/v1/admin/buildings/{buildingId}', 'patch'],
+      ['/api/v1/admin/buildings/{buildingId}', 'delete'],
+    ] as const)
+      expect(served(path, method), `${method} ${path}`).toBe(true);
+    for (const [path, method] of [
+      ['/api/v1/admin/buildings/import', 'post'],
+      ['/api/v1/admin/buildings/export', 'get'],
+      ['/api/v1/admin/resources', 'get'],
+      ['/api/v1/admin/resource-features', 'get'],
+      ['/api/v1/admin/room-settings', 'get'],
+    ] as const)
+      expect(served(path, method), `${method} ${path}`).toBe(false);
+  });
+
+  it('the building upload and download answer 404 as an ApiError while the backend has no such route', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(404, { success: false, error: { code: 'RESOURCE_NOT_FOUND', message: 'Building not found' }, meta: { requestId: 'r-8' } }))
+      .mockResolvedValueOnce(json(404, { success: false, error: { code: 'BAD_REQUEST', message: 'Cannot POST /api/v1/admin/buildings/import' }, meta: { requestId: 'r-9' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(api.tenants.buildings.export()).rejects.toMatchObject({ status: 404, code: 'RESOURCE_NOT_FOUND' });
+    await expect(api.tenants.buildings.import([], { dryRun: true })).rejects.toMatchObject({ status: 404, code: 'BAD_REQUEST' });
   });
 
   it('resources.list and resources.byBuilding send every filter as the backend reads them', async () => {

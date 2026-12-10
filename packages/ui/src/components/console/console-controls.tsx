@@ -1,9 +1,10 @@
 import { Button, Checkbox, Dialog, DialogTrigger, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
-import { useId, useState } from 'react';
-import type { ButtonProps } from 'react-aria-components';
+import { useCallback, useId, useLayoutEffect, useState } from 'react';
+import type { ButtonProps, PopoverRenderProps } from 'react-aria-components';
 import type { CSSProperties, ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
-import type { FlowIconName } from '../flow/flow-icon';
+import { ConsoleIcon } from './console-icon';
+import type { ConsoleIconName } from './console-icon';
 
 export interface SelectBoxProps {
   /** Names what ticking it selects: "Select Kofi Mensah". */
@@ -189,7 +190,7 @@ function useReason(reason: string | null | undefined, describedBy: string | unde
 
 export interface BulkButtonProps extends Omit<ButtonProps, 'className' | 'children'> {
   children: ReactNode;
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   tone?: 'danger';
   /** Why it is off, when it is. */
   reason?: string | null;
@@ -200,7 +201,7 @@ export const BulkButton = ({ children, icon, tone, reason, 'aria-describedby': d
   return (
     <>
       <Button {...props} {...why.props} className="ws-console-bulk__button" data-tone={tone}>
-        {icon ? <FlowIcon name={icon} /> : null}
+        {icon ? <ConsoleIcon name={icon} /> : null}
         {children}
       </Button>
       {why.text}
@@ -209,7 +210,7 @@ export const BulkButton = ({ children, icon, tone, reason, 'aria-describedby': d
 };
 
 export interface QuickActionProps extends Omit<ButtonProps, 'className' | 'children'> {
-  icon: FlowIconName;
+  icon: ConsoleIconName;
   children: ReactNode;
   /** Why it is off, when it is. The tile keeps its drawn look; the reason is its description. */
   reason?: string | null;
@@ -222,7 +223,7 @@ export const QuickAction = ({ icon, children, reason, 'aria-describedby': descri
     <>
       <Button {...props} {...why.props} className="ws-console-quick">
         <span className="ws-console-quick__icon" aria-hidden="true">
-          <FlowIcon name={icon} />
+          <ConsoleIcon name={icon} />
         </span>
         <span>{children}</span>
       </Button>
@@ -238,7 +239,7 @@ export interface ConsoleMenuItem {
   detail?: string;
   isDisabled?: boolean;
   /** An accent icon before the label. */
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   /** How far in it sits, for a tree such as units. */
   depth?: number;
 }
@@ -246,7 +247,7 @@ export interface ConsoleMenuItem {
 export interface ConsoleMenuProps {
   /** The button's text; for `row`, its accessible name: "Actions for Support". */
   label: string;
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   items: readonly ConsoleMenuItem[];
   onAction: (id: string) => void;
   /** `bulk`: a button in the selection bar. `quiet`: an outlined page action. `row`: a table row's round ⋯ button, named by `label`. */
@@ -273,11 +274,11 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
     <MenuTrigger isOpen={open} onOpenChange={setOpen}>
       {look === 'row' ? (
         <Button className="ws-console-iconbutton ws-console-rowmenu" aria-label={label} isDisabled={isDisabled}>
-          <FlowIcon name={icon ?? 'more'} />
+          <ConsoleIcon name={icon ?? 'more'} />
         </Button>
       ) : (
         <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled} isPending={isPending} aria-label={accessibleName}>
-          {icon ? <FlowIcon name={icon} /> : null}
+          {icon ? <ConsoleIcon name={icon} /> : null}
           {label}
           {look === 'bulk' ? null : (
             <span className="ws-console-menu__chevron">
@@ -311,7 +312,7 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
               )}
               {item.icon ? (
                 <span className="ws-console-menu__icon" aria-hidden="true">
-                  <FlowIcon name={item.icon} />
+                  <ConsoleIcon name={item.icon} />
                 </span>
               ) : null}
               <Text slot="label" className="ws-console-menu__text">
@@ -364,14 +365,32 @@ export const ToggleChip = ({ children, detail, isSelected, onChange, isDisabled 
   </button>
 );
 
+export interface FoldButtonProps {
+  /** Says what it shows or hides: "Show states in Nigeria". */
+  label: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+  /** The page's own look for it. */
+  className: string;
+}
+
+/** The chevron that opens or closes a branch of a tree the page draws itself. React Aria's button, so its ring follows the keyboard only. */
+export const FoldButton = ({ label, isExpanded, onToggle, className }: FoldButtonProps) => (
+  <Button className={className} aria-label={label} aria-expanded={isExpanded} onPress={onToggle}>
+    <FlowIcon name="chevron-forward" />
+  </Button>
+);
+
 export interface ConsolePopoverProps {
   /** What the button shows: the current choice, such as "All buildings · 30 buildings". */
   trigger: ReactNode;
   /** The button's accessible name when what it shows is a value: "Building: Marina HQ". */
   triggerLabel?: string;
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   /** Names the panel that opens: "Choose buildings". */
   title: string;
+  /** A short heading the phone's sheet shows above a `pill` panel, as the boards draw it: "Buildings". Wider screens don't show it. */
+  heading?: string;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   /** Drawn as chosen, as a filter in use is. */
@@ -382,21 +401,55 @@ export interface ConsolePopoverProps {
   children: ReactNode;
 }
 
-/** A button that opens a small panel of its own beside it, for a choice too rich for a menu: a tree with a search. Escape or pressing outside closes it. */
-export function ConsolePopover({ trigger, triggerLabel, icon, title, isOpen, onOpenChange, isActive, look = 'pill', isInvalid, children }: ConsolePopoverProps) {
+type PlacementAxis = NonNullable<PopoverRenderProps['placement']>;
+
+interface SideLockProps {
+  side: PlacementAxis | null;
+  onLock: (side: PlacementAxis | null) => void;
+}
+
+/** Records the side the panel opened on, and lets it go when the panel closes. */
+function SideLock({ side, onLock }: SideLockProps) {
+  useLayoutEffect(() => {
+    if (side) onLock(side);
+  }, [side, onLock]);
+  useLayoutEffect(() => () => onLock(null), [onLock]);
+  return null;
+}
+
+/**
+ * A button that opens a small panel of its own beside it, for a choice too rich for a menu: a tree with a search.
+ * Escape or pressing outside closes it. The panel opens below the button, or above it when there is no room below,
+ * and stays on that side while it is open: what grows inside it scrolls, so it never jumps or splits. On a phone it
+ * rises from the bottom of the screen as a sheet.
+ */
+export function ConsolePopover({ trigger, triggerLabel, icon, title, heading, isOpen, onOpenChange, isActive, look = 'pill', isInvalid, children }: ConsolePopoverProps) {
+  const [side, setSide] = useState<PlacementAxis | null>(null);
+  const lock = useCallback((next: PlacementAxis | null) => setSide((before) => (next === null ? null : (before ?? next))), []);
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
       <Button className="ws-console-popover-trigger" data-look={look} data-active={isActive || undefined} data-invalid={isInvalid || undefined} aria-label={triggerLabel}>
-        {icon ? <FlowIcon name={icon} /> : null}
+        {icon ? <ConsoleIcon name={icon} /> : null}
         <span className="ws-console-popover-trigger__text">{trigger}</span>
         <span className="ws-console-popover-trigger__chevron">
           <FlowIcon name="chevron-down" />
         </span>
       </Button>
-      <Popover className="ws-console-popover" placement="bottom start" data-look={look}>
-        <Dialog className="ws-console-popover__dialog" aria-label={title}>
-          {children}
-        </Dialog>
+      {isOpen && look === 'pill' ? <div className="ws-console-menu-scrim" aria-hidden="true" /> : null}
+      <Popover className="ws-console-popover" placement={side === 'top' ? 'top start' : 'bottom start'} shouldFlip={!side} offset={6} data-look={look}>
+        {({ placement }) => (
+          <>
+            <SideLock side={placement} onLock={lock} />
+            <Dialog className="ws-console-popover__dialog" aria-label={title}>
+              {heading ? (
+                <span className="ws-console-popover__heading" aria-hidden="true">
+                  {heading}
+                </span>
+              ) : null}
+              {children}
+            </Dialog>
+          </>
+        )}
       </Popover>
     </DialogTrigger>
   );

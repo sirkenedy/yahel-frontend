@@ -124,6 +124,59 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(resources(page).getByRole('listitem')).toHaveCount(40);
   });
 
+  test('with thirty buildings, opening a country scrolls the picker’s list: the panel stays put and keeps its buttons', async ({ page, isMobile }) => {
+    await open(page, '/resources', { resources: 'bank' });
+    const trigger = page.getByRole('button', { name: /^Building: All buildings/ });
+    await trigger.click();
+    const picker = page.getByRole('dialog', { name: 'Choose buildings' });
+    const panel = picker.locator('xpath=..');
+    const list = picker.getByRole('group', { name: 'Buildings' });
+    await expect(picker.getByRole('checkbox')).toHaveCount(3);
+    const before = (await panel.boundingBox())!;
+    const below = (await trigger.boundingBox())!;
+    // Clicking the trigger may scroll the page to reach it on a short phone; from here on nothing behind the sheet may move.
+    const scrolled = await page.evaluate(() => window.scrollY);
+    if (!isMobile) expect(before.y).toBeGreaterThanOrEqual(below.y + below.height);
+
+    await picker.getByRole('button', { name: 'Show states in Nigeria' }).click();
+    await picker.getByRole('button', { name: 'Show buildings in Lagos' }).click();
+    await expect(picker.getByRole('checkbox', { name: 'Marina HQ' })).toBeVisible();
+    await expect.poll(() => list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+
+    const after = (await panel.boundingBox())!;
+    const viewport = page.viewportSize()!;
+    if (isMobile) {
+      expect(after.y + after.height).toBeLessThanOrEqual(viewport.height);
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+    } else {
+      expect(after.y).toBe(before.y);
+      expect(after.y).toBeGreaterThanOrEqual(below.y + below.height);
+    }
+    for (const name of ['Clear', 'Show all 251 resources']) {
+      const button = (await picker.getByRole('button', { name, exact: true }).boundingBox())!;
+      expect(button.y).toBeGreaterThanOrEqual(after.y);
+      expect(button.y + button.height).toBeLessThanOrEqual(after.y + after.height);
+    }
+    await expect(picker.getByRole('button', { name: 'Show all 251 resources' })).toBeInViewport();
+    // Beside its button on a wide screen the panel never covers the page's header; on a phone the sheet covers the page by design.
+    if (!isMobile) await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  });
+
+  test('the picker’s chevrons ring for the keyboard only', async ({ page }) => {
+    await open(page, '/resources', { resources: 'bank' });
+    await page.getByRole('button', { name: /^Building: All buildings/ }).click();
+    const picker = page.getByRole('dialog', { name: 'Choose buildings' });
+    const nigeria = picker.getByRole('button', { name: /states in Nigeria$/ });
+    await nigeria.click();
+    await expect(nigeria).toBeFocused();
+    await expect(nigeria).toHaveCSS('outline-style', 'none');
+
+    await picker.getByRole('searchbox', { name: 'Find a building' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(nigeria).toBeFocused();
+    await expect(nigeria).not.toHaveCSS('outline-style', 'none');
+  });
+
   test('adds a resource, with the Calendar preview, and says what to fix', async ({ page, isMobile }) => {
     const mock = await open(page);
     await add(page, 'A resource', isMobile);
@@ -284,7 +337,7 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(dialog).toContainText('Time zone: Greenwich Mean Time (GMT+0), from Ghana.');
     await dialog.getByRole('textbox', { name: 'City or town' }).fill('Kumasi');
     await dialog.getByRole('button', { name: 'Add building' }).click();
-    await expect(dialog.getByText('Choose the region.')).toBeVisible();
+    await expect(dialog.getByText('Choose a region.')).toBeVisible();
     await choose(page, /^Region/, null, 'Ashanti');
 
     await dialog.getByRole('button', { name: 'Add next floor' }).click();
@@ -337,7 +390,8 @@ test.describe('Admin console: Buildings and resources', () => {
     await choose(page, /^Country/, 'Nigeria', /^Nigeria/);
     await choose(page, /^State/, null, /Federal Capital/);
     await dialog.getByRole('textbox', { name: 'City or town' }).fill('Abuja');
-    await dialog.getByRole('button', { name: 'Add street address and map pin' }).click();
+    // Editing the address alone shows the whole address at once (board 26).
+    await expect(dialog.getByRole('button', { name: 'Add street address and map pin' })).toHaveCount(0);
     await dialog.getByRole('textbox', { name: /^Street address/ }).fill('Plot 5, Aminu Kano Crescent');
     await dialog.getByRole('button', { name: 'Save' }).click();
     await expect(dialog).toHaveCount(0);
@@ -359,6 +413,31 @@ test.describe('Admin console: Buildings and resources', () => {
     await dialog.getByRole('button', { name: 'Add 1 and update 1' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('list', { name: 'Buildings' })).toContainText('Wuse 2');
+  });
+
+  test('until the backend serves them, uploading and downloading a list of buildings say they aren’t available yet', async ({ page, isMobile }) => {
+    const mock = await open(page, '/resources?tab=buildings', { buildingLists: 'missing' });
+    await expect(page.getByRole('list', { name: 'Buildings' })).toContainText('Lagos HQ');
+    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.getByRole('menuitem', { name: 'Download all' }).click();
+    await expect(page.getByText('Downloading your buildings isn’t available yet. It’s on its way.')).toBeVisible();
+    if (!isMobile) {
+      await page.getByRole('button', { name: 'More actions' }).click();
+      await page.getByRole('menuitem', { name: 'Upload a list' }).click();
+    } else {
+      await page.getByRole('button', { name: 'Add', exact: true }).click();
+      await page.getByRole('dialog', { name: 'What do you want to add?' }).getByRole('button', { name: 'Upload buildings' }).click();
+    }
+    const dialog = page.getByRole('dialog', { name: 'Upload a list of buildings' });
+    const blank = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Blank template' }).click();
+    expect((await blank).suggestedFilename()).toBe('buildings-template.csv');
+    await dialog.getByRole('button', { name: 'Your buildings' }).click();
+    await expect(dialog.getByText('Downloading your buildings isn’t available yet. The blank template is ready now.')).toBeVisible();
+    await dialog.getByLabel('CSV file').setInputFiles({ name: 'buildings.csv', mimeType: 'text/csv', buffer: Buffer.from('name,ID,country,state,city,street,postal code,floors\nWuse 2,ABV-WS2,NG,FC,Abuja,,,G; 1\n') });
+    await expect(dialog.getByText('Uploading a list of buildings isn’t available yet. Add buildings one at a time with Add a building for now.')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /^Add \d/ })).toHaveCount(0);
+    expect(callsTo(mock.calls, 'POST', '/v1/admin/buildings/import')).toHaveLength(1);
   });
 
   test('the Buildings tab groups many buildings by country and state, and searches them', async ({ page }) => {
@@ -494,5 +573,81 @@ test.describe('Admin console: Buildings and resources', () => {
     await who.getByRole('radio', { name: /^Only certain groups or units/ }).click();
     await expect(page.getByText('Something went wrong on our side. Try again.')).toBeVisible();
     await expect(who.getByRole('radio', { name: /^Everyone in Northwind Studio/ })).toBeChecked();
+  });
+
+  test('a list’s search is one field with one focus ring, and a state waits for its country', async ({ page }) => {
+    await open(page, '/resources?tab=buildings&open=building');
+    const dialog = page.getByRole('dialog', { name: 'Add a building' });
+    await expect(dialog.getByRole('combobox', { name: /^State/ })).toBeDisabled();
+    await dialog.getByRole('combobox', { name: /^Country/ }).click();
+    const search = page.getByRole('textbox', { name: /^Search/ });
+    await expect(search).toBeFocused();
+    const input = await search.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { border: style.borderTopWidth, background: style.backgroundColor, outline: style.outlineStyle, shadow: style.boxShadow };
+    });
+    expect(input).toEqual({ border: '0px', background: 'rgba(0, 0, 0, 0)', outline: 'none', shadow: 'none' });
+    // The one ring is the search field's own, round it.
+    const field = await search.evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).boxShadow);
+    expect(field).not.toBe('none');
+    await search.fill('nigeria');
+    await page.getByRole('option', { name: /^Nigeria/ }).click();
+    await expect(dialog.getByRole('combobox', { name: /^State/ })).toBeEnabled();
+  });
+
+  test('on a phone, the + and the section switcher open sheets only as tall as their choices', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The + button and the section switcher are for phones');
+    // Measured where it rests: under reduced motion it doesn't rise from below the screen.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    for (const [opener, name] of [
+      [page.getByRole('button', { name: 'Add', exact: true }), 'What do you want to add?'],
+      [page.getByRole('button', { name: /^Section/ }), 'Buildings and resources'],
+    ] as const) {
+      await opener.click();
+      const sheet = page.getByRole('dialog', { name });
+      await expect(sheet).toBeVisible();
+      const { top, bottom, viewport, gap, handle } = await sheet.evaluate((el) => {
+        const box = el.parentElement!.getBoundingClientRect();
+        const last = el.lastElementChild!.getBoundingClientRect();
+        const grab = el.querySelector('.ws-console-sheet__grab')!.getBoundingClientRect();
+        return { top: box.top, bottom: box.bottom, viewport: window.innerHeight, gap: box.bottom - last.bottom, handle: grab.width > 0 && grab.height > 0 };
+      });
+      expect(handle).toBe(true);
+      expect(Math.round(bottom)).toBe(viewport);
+      expect(top).toBeGreaterThan(viewport * 0.2);
+      // Only its own bottom padding (and the safe area) under the last choice: no empty space.
+      expect(gap).toBeLessThan(40);
+      // One closes with Escape, the other with its ✕.
+      if (name === 'What do you want to add?') await page.keyboard.press('Escape');
+      else await sheet.getByRole('button', { name: 'Close' }).click();
+      await expect(sheet).toHaveCount(0);
+    }
+  });
+
+  test('on a phone, a list rises from the bottom named by its field, and a tap beside it only closes it', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The list opens apart from its field on phones only');
+    // With motion on, as most people have it: an animated panel must still catch the tap.
+    await open(page, '/resources?tab=buildings&open=building');
+    const dialog = page.getByRole('dialog', { name: 'Add a building' });
+    await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Kumasi office');
+    const close = await dialog.getByRole('button', { name: 'Close' }).boundingBox();
+    await dialog.getByRole('combobox', { name: /^Country/ }).click();
+    const list = page.locator('.ws-flow-search-select__panel');
+    await expect(list).toBeVisible();
+    const { bottom, viewport, label } = await list.evaluate((el) => ({ bottom: el.getBoundingClientRect().bottom, viewport: window.innerHeight, label: getComputedStyle(el, '::before').content }));
+    expect(viewport - bottom).toBeLessThan(16);
+    expect(label).toContain('Country');
+    // A tap on the dimmed area over the dialog's ✕ closes the list and nothing else.
+    await page.touchscreen.tap(close!.x + close!.width / 2, close!.y + close!.height / 2);
+    await expect(list).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Kumasi office');
+    // And a tap above the dialog, on its own backdrop, doesn't close the dialog either.
+    await dialog.getByRole('combobox', { name: /^Country/ }).click();
+    await expect(list).toBeVisible();
+    await page.touchscreen.tap(20, 30);
+    await expect(list).toHaveCount(0);
+    await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Kumasi office');
   });
 });

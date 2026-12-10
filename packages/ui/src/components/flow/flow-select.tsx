@@ -15,6 +15,7 @@ export interface FlowSelectProps {
   isSensitive?: boolean;
   /** The select element, for moving focus to the field when it needs attention. */
   inputRef?: Ref<HTMLSelectElement>;
+  isDisabled?: boolean;
   /** `<option>` and `<optgroup>` elements. */
   children: ReactNode;
 }
@@ -23,7 +24,7 @@ export interface FlowSelectProps {
  * A choice from a list, the size and shape of a flow field. It is the platform's own select: the list,
  * type-ahead and the phone's picker all come from the browser, and work with every assistive technology.
  */
-export function FlowSelect({ label, value, onChange, error, name, autoComplete, isSensitive, inputRef, children }: FlowSelectProps) {
+export function FlowSelect({ label, value, onChange, error, name, autoComplete, isSensitive, inputRef, isDisabled, children }: FlowSelectProps) {
   const id = useId();
   return (
     <div className="ws-flow-field">
@@ -31,7 +32,7 @@ export function FlowSelect({ label, value, onChange, error, name, autoComplete, 
         {label}
       </label>
       <div className="ws-flow-field__control ws-flow-select" data-sensitive={isSensitive || undefined}>
-        <select ref={inputRef} id={id} className="ws-flow-field__input" name={name} autoComplete={autoComplete} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}e` : undefined}>
+        <select ref={inputRef} id={id} className="ws-flow-field__input" name={name} autoComplete={autoComplete} value={value} disabled={isDisabled} onChange={(event) => onChange(event.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}e` : undefined}>
           {children}
         </select>
         <FlowIcon name="chevron-down" />

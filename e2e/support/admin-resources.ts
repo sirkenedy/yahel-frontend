@@ -1,12 +1,14 @@
 import type { Page, Route } from '@playwright/test';
-import type { Building, BuildingImportRow, BuildingLocations, BuildingTreeBuilding, ExternalBooker, ImportReport, ImportReportRow, ResourceDetails, ResourceFeature, ResourceImportRow, RoomSettings } from '../../packages/api-client/src/types';
+import type { Building, BuildingImportRow, BuildingLocations, BuildingTreeBuilding, CreateBuildingBody, ExternalBooker, ImportReport, ImportReportRow, ResourceDetails, ResourceFeature, ResourceImportRow, RoomSettings } from '../../packages/api-client/src/types';
 import { northwind, units } from './admin-console-fixtures';
 import { requestId } from './api';
 
 /**
  * Stands in for the backend's Buildings and resources routes (`/v1/admin/buildings`, `resources`, `resource-features`,
- * `room-settings`), built from the backend plan's contract (`directory/plans/buildings-and-resources-plan.md` §3–§4)
- * while the real routes are being built. Two organisations: the board's two buildings, and the thirty-building bank.
+ * `room-settings`). The buildings answer as the shipped backend does (its answers are checked against the API description
+ * in `e2e/resources-contract.spec.ts`); the building upload and download, and everything else, follow the backend plan's
+ * contract (`directory/plans/buildings-and-resources-plan.md` §3–§4) until those routes ship. `buildingLists: 'missing'`
+ * answers those two as the backend does today. Two organisations: the board's two buildings, and the thirty-building bank.
  */
 export type ResourcesDataset = 'board' | 'bank' | 'empty';
 
@@ -15,6 +17,8 @@ export interface ResourcesOptions {
   resources?: ResourcesDataset;
   /** Abuja hub has no address, as board 27 draws it. */
   resourcesMissingAddress?: boolean;
+  /** `missing`: the building upload and download answer 404, as the backend does until they ship. */
+  buildingLists?: 'planned' | 'missing';
 }
 
 interface Place {
@@ -53,6 +57,7 @@ function building(n: number, name: string, code: string, key: string, city: stri
   const place = places[key]!;
   return {
     _id: id('6500', n),
+    tenant: northwind.tenantId,
     name,
     code,
     description: null,
@@ -381,6 +386,9 @@ export async function mockResources(page: Page, options: ResourcesOptions, recor
       return ok(route, items, { ...meta, missingAddressCount: state.buildings.filter((one) => !one.location).length });
     }
     if (path === '/buildings/locations') return ok(route, tree(state));
+    // The backend answers its own way today: no import route at all, and `export` read as a building ID.
+    if (path === '/buildings/import' && options.buildingLists === 'missing') return fail(route, 404, 'BAD_REQUEST');
+    if (path === '/buildings/export' && options.buildingLists === 'missing') return fail(route, 404, 'RESOURCE_NOT_FOUND');
     if (path === '/buildings/export') return ok(route, state.buildings.map((one): BuildingImportRow => ({ name: one.name, code: one.code, country: one.location?.country ?? '', state: one.location?.state ?? undefined, city: one.location?.city ?? '', street: one.location?.street ?? undefined, floors: one.floors.map((floor) => floor.name) })));
     if (path === '/buildings/import' && method === 'POST') {
       const { rows, dryRun } = body as { rows: BuildingImportRow[]; dryRun: boolean };
@@ -406,7 +414,7 @@ export async function mockResources(page: Page, options: ResourcesOptions, recor
       return ok(route, { rows: report, summary } satisfies ImportReport);
     }
     if (path === '/buildings' && method === 'POST') {
-      const input = body as { name: string; code?: string; description?: string; location: Parameters<typeof locationOf>[0]; timeZone: string; floors: { name: string }[] };
+      const input = body as unknown as CreateBuildingBody;
       if (state.buildings.some((one) => one.name.toLowerCase() === input.name.trim().toLowerCase())) return fail(route, 409, 'BUILDING_NAME_TAKEN');
       if (input.code && state.buildings.some((one) => one.code === input.code)) return fail(route, 409, 'BUILDING_CODE_TAKEN');
       const location = locationOf(input.location, input.timeZone);
@@ -414,6 +422,7 @@ export async function mockResources(page: Page, options: ResourcesOptions, recor
       state.made += 1;
       const made: Building = {
         _id: id('6501', state.made),
+        tenant: northwind.tenantId,
         name: input.name.trim(),
         code: input.code ?? `${(input.name.match(/\b[a-z0-9]/gi) ?? ['B']).slice(0, 3).join('').toUpperCase()}-01`,
         description: input.description ?? null,

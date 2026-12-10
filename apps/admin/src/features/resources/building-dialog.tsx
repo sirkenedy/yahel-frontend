@@ -112,7 +112,8 @@ export function BuildingDialog({ session, tenantId, mode, building, isFirst = fa
   const queryClient = useQueryClient();
   const refresh = useRefreshResources(tenantId);
   const countries = useQuery(countriesQuery(session, tenantId));
-  const [draft, setDraft] = useState<Draft>(() => draftOf(building));
+  // Editing the address alone shows the whole address, as board 26 does; elsewhere the optional part waits behind its link.
+  const [draft, setDraft] = useState<Draft>(() => ({ ...draftOf(building), ...(mode === 'address' ? { moreOpen: true } : {}) }));
   const [errors, setErrors] = useState<Errors>({});
   const [tried, setTried] = useState(false);
   const states = useQuery(statesQuery(session, tenantId, draft.country));
@@ -199,6 +200,7 @@ export function BuildingDialog({ session, tenantId, mode, building, isFirst = fa
 
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       role="dialog"
       size="lg"
@@ -272,6 +274,7 @@ export function BuildingDialog({ session, tenantId, mode, building, isFirst = fa
             searchPlaceholder={m.countrySearchPlaceholder}
             emptyText={m.countryNone}
             error={errors.country}
+            isDisabled={busy}
           />
           <div className="res-two">
             <FlowTextField label={m.city} value={draft.city} onChange={(city) => change({ city: city.slice(0, LIMITS.city) })} maxLength={LIMITS.city} error={errors.city} autoComplete="off" isDisabled={busy} />
@@ -286,13 +289,14 @@ export function BuildingDialog({ session, tenantId, mode, building, isFirst = fa
                 placeholder={draft.country ? m.chooseState(stateWord) : m.stateFirst}
                 searchLabel={m.stateSearch(stateWord)}
                 searchPlaceholder={m.countrySearchPlaceholder}
-                emptyText={draft.country ? m.countryNone : m.stateFirst}
+                emptyText={m.countryNone}
                 error={errors.state}
+                isDisabled={busy || !draft.country}
               />
             )}
           </div>
           {country && zones.length > 1 ? (
-            <FlowSelect label={m.timeZone} value={draft.timeZone} onChange={(timeZone) => change({ timeZone })} error={errors.timeZone}>
+            <FlowSelect label={m.timeZone} value={draft.timeZone} onChange={(timeZone) => change({ timeZone })} error={errors.timeZone} isDisabled={busy}>
               {zones.map((zone) => (
                 <option key={zone} value={zone}>
                   {timeZoneLabel(zone)} · {zone}
@@ -357,7 +361,7 @@ export function BuildingDialog({ session, tenantId, mode, building, isFirst = fa
             <h3 id="res-building-floors" className="res-building__heading">
               {m.floors}
             </h3>
-            <p className="res-quiet">{m.floorsAbout}</p>
+            <p className="res-quiet res-building__floorsabout">{m.floorsAbout}</p>
             <ul className="res-floors" aria-label={m.floorList}>
               {draft.floors.map((floor, index) => {
                 const count = usedOn(floor._id);

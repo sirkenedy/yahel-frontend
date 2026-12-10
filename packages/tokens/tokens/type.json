@@ -23,7 +23,7 @@
     "console-section": { "weight": 650, "tracking": "-0.015em", "touch": [19,22.8], "pointer": [19,22.8], "emphasized": 700 },
     "console-body": { "weight": 400, "tracking": "0", "touch": [15,"normal"], "pointer": [14.5,"normal"], "emphasized": 600 },
     "console-caption": { "weight": 600, "tracking": "0", "touch": [12.5,"normal"], "pointer": [12.5,"normal"], "emphasized": 700 },
-    "console-label": { "weight": 700, "tracking": "0.05em", "touch": [12,"normal"], "pointer": [12,"normal"], "emphasized": 700 },
+    "console-label": { "weight": 700, "tracking": "0.06em", "touch": [12,"normal"], "pointer": [12,"normal"], "emphasized": 700 },
     "console-lede": { "weight": 400, "tracking": "0", "touch": [15,"normal"], "pointer": [15,"normal"], "emphasized": 700 },
     "console-nav": { "weight": 600, "tracking": "0", "touch": [14,"normal"], "pointer": [14,"normal"], "emphasized": 700 },
     "console-nav-sub": { "weight": 500, "tracking": "0", "touch": [13.5,"normal"], "pointer": [13.5,"normal"], "emphasized": 700 },
@@ -59,6 +59,9 @@
     "console-menu-item": { "weight": 650, "tracking": "0", "touch": [14.5,"normal"], "pointer": [14.5,"normal"], "emphasized": 700 },
     "console-empty-note": { "weight": 400, "tracking": "0", "touch": [15,23], "pointer": [14.5,22], "emphasized": 600 },
     "console-empty-lede": { "weight": 400, "tracking": "0", "touch": [15,23], "pointer": [15,23], "emphasized": 600 },
-    "console-section-label": { "weight": 700, "tracking": "0.06em", "touch": [12.5,"normal"], "pointer": [12.5,"normal"], "emphasized": 700 }
+    "console-section-label": { "weight": 700, "tracking": "0.06em", "touch": [12.5,"normal"], "pointer": [12.5,"normal"], "emphasized": 700 },
+    "console-place": { "weight": 700, "tracking": "0.07em", "touch": [12.5,"normal"], "pointer": [12.5,"normal"], "emphasized": 700 },
+    "console-form-section": { "weight": 700, "tracking": "-0.01em", "touch": [16,"normal"], "pointer": [16,"normal"], "emphasized": 700 },
+    "console-country": { "weight": 800, "tracking": "0.08em", "touch": [12,"normal"], "pointer": [12,"normal"], "emphasized": 800 }
   }
 }

@@ -33,6 +33,7 @@ export function DeleteResourceDialog({ session, tenantId, resource, upcoming, on
   });
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       onOpenChange={closeUnless(remove.isPending, onClose)}
       icon="trash"
@@ -195,6 +196,7 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
   const why = (entry: OutsideEntry) => (entry.why === 'domain' ? m.domain(entry.value) : entry.why === 'person' ? m.person : entry.why === 'inside' ? m.inside(organisation) : entry.why === 'already' ? m.already : m.bad);
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       role="dialog"
       size="md"

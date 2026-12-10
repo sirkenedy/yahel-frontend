@@ -4,7 +4,7 @@ import { ConsoleDialog, FlowButton, FlowIcon, FlowNotice, StatusTag } from '@yah
 import { useRef, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
-import { failureOf } from './failures';
+import { failureOf, isBuildingListMissing } from './failures';
 import { resourcesMessages } from './messages';
 import { closeUnless, KindTile } from './parts';
 import { useRefreshResources } from './queries';
@@ -57,12 +57,14 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
   const refresh = useRefreshResources(tenantId);
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<{ name: string; rows: Row[] } | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ text: string; tone: 'danger' | 'info' } | null>(null);
+  const said = (text: string) => setProblem({ text, tone: 'danger' });
+  const failed = (error: unknown) => setProblem(isBuildingListMissing(kind, error) ? { text: m.buildingsSoon, tone: 'info' } : { text: failureOf(error), tone: 'danger' });
   const [dragging, setDragging] = useState(false);
   const isResources = kind === 'resources';
   const run = (rows: Row[], dryRun: boolean): Promise<ImportReport> =>
     isResources ? session.admin.tenants.resources.import(rows as ResourceImportRow[], { dryRun }) : session.admin.tenants.buildings.import(rows as BuildingImportRow[], { dryRun });
-  const check = useMutation({ mutationFn: (rows: Row[]) => run(rows, true), onError: (error) => setProblem(failureOf(error)) });
+  const check = useMutation({ mutationFn: (rows: Row[]) => run(rows, true), onError: failed });
   const apply = useMutation({
     mutationFn: (rows: Row[]) => run(rows, false),
     onSuccess: async (report) => {
@@ -71,7 +73,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
       onClose();
       await refresh();
     },
-    onError: (error) => setProblem(failureOf(error)),
+    onError: failed,
   });
   const download = async (current: boolean) => {
     const name = `${kind}${current ? '' : '-template'}.csv`;
@@ -79,7 +81,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
     try {
       csv = isResources ? resourcesFile(current ? await session.admin.tenants.resources.export() : []) : buildingsFile(current ? await session.admin.tenants.buildings.export() : []);
     } catch (error) {
-      return setProblem(failureOf(error));
+      return isBuildingListMissing(kind, error) ? setProblem({ text: m.buildingsDownloadSoon, tone: 'info' }) : failed(error);
     }
     saveFile(name, csv);
     notify(m.downloaded(name), 'info');
@@ -92,12 +94,12 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
     try {
       text = await chosen.text();
     } catch {
-      return setProblem(m.unreadable);
+      return said(m.unreadable);
     }
     const answer = isResources ? readResourcesFile(text) : readBuildingsFile(text);
     if (!answer.ok) {
       setFile(null);
-      return setProblem(answer.problem);
+      return said(answer.problem);
     }
     setFile({ name: chosen.name, rows: answer.rows });
     check.mutate(answer.rows);
@@ -114,6 +116,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
 
   return (
     <ConsoleDialog
+      actionSize="console"
       isOpen
       role="dialog"
       size="lg"
@@ -168,7 +171,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
         </div>
       ) : (
         <>
-          <ol className="res-steps">
+          <ol className="res-steps" data-layout={isResources ? undefined : 'list'}>
             <li className="res-steps__step">
               <span className="res-steps__n" aria-hidden="true">
                 1
@@ -223,7 +226,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
           ) : null}
         </>
       )}
-      {problem ? <FlowNotice tone="danger">{problem}</FlowNotice> : null}
+      {problem ? <FlowNotice tone={problem.tone}>{problem.text}</FlowNotice> : null}
     </ConsoleDialog>
   );
 }

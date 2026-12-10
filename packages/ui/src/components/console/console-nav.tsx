@@ -2,13 +2,14 @@ import { Button, Link } from 'react-aria-components';
 import { useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
-import type { FlowIconName } from '../flow/flow-icon';
+import { ConsoleIcon } from './console-icon';
+import type { ConsoleIconName } from './console-icon';
 
 /** One entry of the menu: a page (with `href`) or a group of entries (with `children`). Top-level entries carry an icon. */
 export interface ConsoleNavItem {
   id: string;
   label: string;
-  icon?: FlowIconName;
+  icon?: ConsoleIconName;
   href?: string;
   children?: readonly ConsoleNavItem[];
 }
@@ -68,7 +69,7 @@ export function ConsoleNav({ id, label, heading, items, currentId, collapsed = f
 
   const render = (item: ConsoleNavItem, depth: number): ReactNode => {
     const style = depth ? ({ '--depth': depth } as CSSProperties) : undefined;
-    const icon = depth === 0 && item.icon ? <FlowIcon name={item.icon} /> : null;
+    const icon = depth === 0 && item.icon ? <ConsoleIcon name={item.icon} /> : null;
     if (item.children) {
       const isOpen = open.has(item.id);
       const groupId = `${id ?? 'nav'}-${item.id}`;

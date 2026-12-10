@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { Building, ResourceFeature } from '@yahel/api-client';
-import { ConsolePage, ConsolePanel, ConsoleTabs, FlowButton, FlowIcon, FlowNotice } from '@yahel/ui';
+import { ConsolePage, ConsoleSheet, ConsoleTabs, FlowButton, FlowIcon, FlowNotice } from '@yahel/ui';
 import type { ConsoleCrumb, FlowIconName } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
@@ -10,7 +10,7 @@ import { BuildingDialog } from './building-dialog';
 import type { BuildingDialogMode } from './building-dialog';
 import { BuildingsTab } from './buildings-tab';
 import { FeatureDialog, FeaturesTab } from './features-tab';
-import { failureOf } from './failures';
+import { failureOf, isBuildingListMissing } from './failures';
 import { filterOf, searchOf } from './filters';
 import type { RoomsFilter, RoomsSearch } from './filters';
 import { InsightsTab } from './insights-tab';
@@ -89,7 +89,8 @@ export function ResourcesPage({ session, tenantId, organisation, slot, crumbs, c
         notify(m.buildings.downloaded(name, rows.length), 'info');
       }
     } catch (error) {
-      notify(failureOf(error), 'danger');
+      if (isBuildingListMissing(what, error)) notify(m.buildings.downloadSoon, 'info');
+      else notify(failureOf(error), 'danger');
     }
   };
   const counts: Partial<Record<SectionId, number>> = tree.data ? { rooms: tree.data.resourceCount, buildings: tree.data.buildingCount, ...(features.data ? { features: features.data.length } : {}) } : {};
@@ -192,8 +193,8 @@ export function ResourcesPage({ session, tenantId, organisation, slot, crumbs, c
         ) : null}
       </div>
 
-      <ConsolePanel isOpen={open?.kind === 'sections'} onOpenChange={(isOpen) => (isOpen ? undefined : setOpen(null))} title={m.title} closeLabel={m.close}>
-        <nav aria-label={m.sections.open} className="res-sheet">
+      <ConsoleSheet isOpen={open?.kind === 'sections'} onOpenChange={(isOpen) => (isOpen ? undefined : setOpen(null))} title={m.title} closeLabel={m.close}>
+        <nav aria-label={m.sections.open} className="res-sheet" data-kind="sections">
           {sectionIds.map((id) => (
             <button
               key={id}
@@ -216,8 +217,8 @@ export function ResourcesPage({ session, tenantId, organisation, slot, crumbs, c
             </button>
           ))}
         </nav>
-      </ConsolePanel>
-      <ConsolePanel isOpen={open?.kind === 'add'} onOpenChange={(isOpen) => (isOpen ? undefined : setOpen(null))} title={m.add.title} closeLabel={m.close}>
+      </ConsoleSheet>
+      <ConsoleSheet isOpen={open?.kind === 'add'} onOpenChange={(isOpen) => (isOpen ? undefined : setOpen(null))} title={m.add.title} closeLabel={m.close}>
         <div className="res-sheet">
           {addOptions.map((option) => (
             <button
@@ -265,7 +266,7 @@ export function ResourcesPage({ session, tenantId, organisation, slot, crumbs, c
             </FlowButton>
           </span>
         </div>
-      </ConsolePanel>
+      </ConsoleSheet>
 
       {open?.kind === 'building' ? (
         <BuildingDialog

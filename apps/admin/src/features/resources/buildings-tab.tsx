@@ -63,7 +63,7 @@ export function BuildingsTab({ session, tenantId, tree, onAdd, onEdit, onUpload,
             </>
           ) : (
             <button type="button" className="res-noaddress" onClick={() => onEdit(building, 'address')}>
-              <FlowIcon name="pin" />
+              <FlowIcon name="warning" />
               {m.addAddress}
               <span className="ws-console-hidden">, {building.name}</span>
             </button>
@@ -178,7 +178,7 @@ export function BuildingsTab({ session, tenantId, tree, onAdd, onEdit, onUpload,
                 <section key={region.key} className="res-group" aria-labelledby={id}>
                   {countryHead ? <div className="res-group__country">{countryHead}</div> : null}
                   <div className="res-group__head">
-                    <KindTile kind="building" />
+                    <KindTile kind="place" />
                     <span className="res-group__titles">
                       <h3 id={id} className="res-group__name">
                         {region.stateName ?? region.countryName ?? m.noAddress}

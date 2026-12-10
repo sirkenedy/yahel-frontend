@@ -179,7 +179,7 @@ export function RoomsTab({ session, tenantId, slot, tree, filter, onFilter, onAd
       />
       {tip ? (
         <ConsoleBanner
-          icon="info"
+          icon="calendar"
           title={m.tipTitle}
           action={
             <FlowButton variant="round" aria-label={m.hideTip} onPress={() => setTip(false)}>

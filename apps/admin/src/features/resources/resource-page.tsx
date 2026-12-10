@@ -428,6 +428,7 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
       )}
       {confirming ? (
         <ConsoleDialog
+          actionSize="console"
           isOpen
           onOpenChange={(isOpen) => (isOpen || remove.isPending ? undefined : setConfirming(null))}
           icon="trash"
