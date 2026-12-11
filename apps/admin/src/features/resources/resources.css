@@ -34,6 +34,7 @@
 .res-note .ws-flow-icon { flex: none; width: var(--ws-icon-sm); height: var(--ws-icon-sm); margin-block-start: var(--ws-space-2); }
 .res-note[data-tone='warning'] { background: var(--ws-color-daylight-warning-tint); color: var(--ws-color-daylight-ink); }
 .res-note[data-tone='warning'] .ws-flow-icon { color: var(--ws-color-daylight-warning); }
+.res-refused { display: block; overflow-wrap: anywhere; }
 /* The rooms tip keeps its icon beside the text on a phone, as board 01 draws it. */
 .res-page .ws-console-banner__text { flex-basis: 0; }
 .res-page .ws-console-banner__icon { align-self: flex-start; }

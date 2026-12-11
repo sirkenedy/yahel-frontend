@@ -80,6 +80,21 @@ export function refusedEntries(error: unknown): { value: string; reason: Refused
   });
 }
 
+export interface BookersRefusal {
+  entries: { value: string; reason: RefusedReason }[];
+  /** Group ids. */
+  groups: string[];
+}
+
+/** What a refused save of who can book names: the outside entries (`meta.invalidEntries`) and the groups (`meta.unknownGroups`) to take out, or `null` when it names nothing. */
+export function bookersRefusalOf(error: unknown): BookersRefusal | null {
+  if (!isApiError(error) || error.code !== 'VALIDATION_ERROR') return null;
+  const unknown = error.details.unknownGroups;
+  const groups = Array.isArray(unknown) ? unknown.filter((one): one is string => typeof one === 'string') : [];
+  const entries = refusedEntries(error);
+  return entries.length || groups.length ? { entries, groups } : null;
+}
+
 /**
  * Why the server refused a whole uploaded file, in plain words, or `null` for an error that isn't about the file: too
  * big (413, or `meta.maxBytes`), not readable as CSV (`csvErrors`), a required column missing (`missingHeaders`) or too

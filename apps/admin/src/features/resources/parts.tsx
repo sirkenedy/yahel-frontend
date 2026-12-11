@@ -1,7 +1,8 @@
-import type { ResourceCategory } from '@yahel/api-client';
-import { ConsoleIcon, ConsoleMenu, FlowButton } from '@yahel/ui';
+import type { ResourceBooker, ResourceCategory } from '@yahel/api-client';
+import { ConsoleIcon, ConsoleMenu, FlowButton, FlowNotice } from '@yahel/ui';
 import type { ConsoleMenuItem, ConsoleIconName } from '@yahel/ui';
 import type { ReactNode } from 'react';
+import type { BookersRefusal } from './failures';
 import { resourcesMessages as m } from './messages';
 
 const icons: Record<ResourceCategory | 'building' | 'place' | 'feature' | 'outside' | 'person' | 'file', ConsoleIconName> = {
@@ -61,3 +62,38 @@ export const Tag = ({ children, tone }: { children: ReactNode; tone?: 'new' | 'f
 
 /** Closes a dialog unless it is busy saving. */
 export const closeUnless = (busy: boolean, onClose: () => void) => (open: boolean) => (open || busy ? undefined : onClose());
+
+interface RefusedNoticeProps {
+  refusal: BookersRefusal;
+  /** The list that was refused: it names the groups. */
+  bookers: readonly ResourceBooker[];
+  organisation: string;
+  title?: string;
+  actionLabel?: (count: number) => string;
+  isPending: boolean;
+  onRemove: () => void;
+}
+
+/** A save of who can book that the server refused: each entry it named, in words, and one action that takes them out and saves again. */
+export function RefusedNotice({ refusal, bookers, organisation, title = m.page.refused.title, actionLabel = m.page.refused.remove, isPending, onRemove }: RefusedNoticeProps) {
+  const r = m.page.refused;
+  const groupName = (id: string) => bookers.find((one) => one.type === 'group' && one.group?._id === id)?.group?.name ?? null;
+  const lines = [...refusal.groups.map((id) => ({ key: id, text: r.group(groupName(id)) })), ...refusal.entries.map((entry) => ({ key: entry.value, text: r.entry[entry.reason](entry.value, organisation) }))];
+  return (
+    <FlowNotice
+      tone="danger"
+      title={title}
+      actions={
+        <FlowButton size="small" onPress={onRemove} isPending={isPending} pendingLabel={m.saving}>
+          {actionLabel(lines.length)}
+        </FlowButton>
+      }
+    >
+      {lines.map((line) => (
+        <span key={line.key} className="res-refused" data-sensitive>
+          {line.text}
+        </span>
+      ))}
+    </FlowNotice>
+  );
+}

@@ -226,6 +226,10 @@ interface State {
   features: StoredFeature[];
   settings: StoredSettings;
   made: number;
+  /** The organisation's verified domains: a test adds one to verify a partner's domain while the page is open. */
+  ownDomains: string[];
+  /** Groups deleted while the page is open: a test adds one. */
+  goneGroups: string[];
 }
 
 const states = new WeakMap<object, State>();
@@ -243,6 +247,8 @@ export function resourcesStateOf(page: object, options: ResourcesOptions): State
       features: options.resources === 'bank' ? bankFeatures() : starterFeatures(),
       settings: { release: { enabled: true, noCheckInAfterMinutes: 10, noCheckIn: true, releaseDeclinedRecurring: true, emailOrganiser: true, neverRelease: [] }, limits: { maxDuration: '4h', horizon: '6m' }, newResourceAccess: 'everyone' },
       made: 0,
+      ownDomains: [northwind.domain],
+      goneGroups: [],
     };
     for (const one of state.resources) one.email = addressFor(state, one.name, one.building);
     states.set(page, state);
@@ -279,14 +285,16 @@ function counted(state: State) {
 /** A building as a resource names it. */
 const buildingRef = (b: Building) => ({ _id: b._id, name: b.name, code: b.code, location: b.location });
 
-/** The bookers as the server answers: a group named. */
-const bookersShown = (bookers: readonly ResourceBookerInput[]): ResourceBooker[] =>
-  bookers.map((one): ResourceBooker => {
-    if (one.type === 'person') return { type: 'person', email: one.email };
-    if (one.type === 'domain') return { type: 'domain', domain: one.domain };
-    if (one.type === 'organisation') return { type: 'organisation' };
-    const group = groups.find((known) => known._id === one.group)!;
-    return { type: 'group', group: { _id: group._id, name: group.name, email: group.email } };
+const knownGroup = (state: State, groupId: string | undefined) => (state.goneGroups.includes(groupId ?? '') ? undefined : groups.find((known) => known._id === groupId));
+
+/** The bookers as the server answers: a group named, and a group that no longer exists left out. */
+const bookersShown = (state: State, bookers: readonly ResourceBookerInput[]): ResourceBooker[] =>
+  bookers.flatMap((one): ResourceBooker[] => {
+    if (one.type === 'person') return [{ type: 'person', email: one.email }];
+    if (one.type === 'domain') return [{ type: 'domain', domain: one.domain }];
+    if (one.type === 'organisation') return [{ type: 'organisation' }];
+    const group = knownGroup(state, one.group);
+    return group ? [{ type: 'group', group: { _id: group._id, name: group.name, email: group.email } }] : [];
   });
 
 function shown(state: State, stored: Stored): ResourceDetails {
@@ -306,7 +314,7 @@ function shown(state: State, stored: Stored): ResourceDetails {
     adminNote: stored.adminNote,
     calendarName,
     email: stored.email,
-    booking: { bookers: bookersShown(stored.booking.bookers), maxDuration: stored.booking.maxDuration },
+    booking: { bookers: bookersShown(state, stored.booking.bookers), maxDuration: stored.booking.maxDuration },
     createdAt: stored.createdAt,
     updatedAt: stored.createdAt,
   };
@@ -671,13 +679,13 @@ function resourceRow(state: State, one: Stored): string[] {
 const buildingRow = (b: Building): string[] => [b.code, b.name, b.floors.map((floor) => floor.name).join(','), b.description ?? '', b.location?.street ?? '', b.location?.area ?? '', b.location?.city ?? '', b.location?.stateName ?? '', b.location?.countryName ?? '', b.location?.postalCode ?? '', b.location?.pin ? `${b.location.pin.lat},${b.location.pin.lng}` : '', b.timeZone ?? ''];
 
 /** Who can book, checked as the backend's `resolveBookers`: the organisation or groups (not both), known groups, real outside addresses and domains not the organisation's own. */
-function bookersProblem(input: ResourceBookerInput[]): Record<string, unknown> | null {
+function bookersProblem(state: State, input: ResourceBookerInput[]): Record<string, unknown> | null {
   const hasOrganisation = input.some((one) => one.type === 'organisation');
   const groupIds = input.flatMap((one) => (one.type === 'group' && one.group ? [one.group] : []));
   if (hasOrganisation && groupIds.length) return {};
-  const unknownGroups = groupIds.filter((gid) => !groups.some((known) => known._id === gid));
+  const unknownGroups = groupIds.filter((gid) => !knownGroup(state, gid));
   if (unknownGroups.length) return { unknownGroups };
-  const own: string[] = [northwind.domain];
+  const own = state.ownDomains;
   const invalidEntries = input.flatMap((one) => {
     if (one.type === 'person') {
       const email = (one.email ?? '').trim().toLowerCase();
@@ -893,7 +901,7 @@ export async function mockResources(page: Page, options: ResourcesOptions, recor
       const name = input.name?.trim() ?? found.name;
       if (state.resources.some((one) => one !== found && one.building === place.building && one.name.toLowerCase() === name.toLowerCase())) return fail(route, 409, 'RESOURCE_NAME_TAKEN');
       if (input.booking?.bookers) {
-        const problem = bookersProblem(input.booking.bookers);
+        const problem = bookersProblem(state, input.booking.bookers);
         if (problem) return fail(route, 422, 'VALIDATION_ERROR', problem);
       }
       const limit = input.booking?.maxDuration;

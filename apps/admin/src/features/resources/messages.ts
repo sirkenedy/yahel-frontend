@@ -1,5 +1,6 @@
 import type { BookingHorizon, BookingMaxDuration, ImportSkipReason, NewResourceAccess, ResourceCategory, ResourceFeatureType } from '@yahel/api-client';
 import type { BookingAccess } from './bookers';
+import type { RefusedReason } from './failures';
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 const list = (names: readonly string[]) => (names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
@@ -301,8 +302,27 @@ export const resourcesMessages = {
     group: 'Group',
     whoNone: 'Pick at least one group, or no one can book it.',
     whoNoChoices: 'There are no groups to choose yet.',
-    whoSaved: (access: BookingAccess, name: string, organisation: string) =>
-      access === 'everyone' ? `Everyone in ${organisation} can book ${name}.` : access === 'no_one' ? `No one can book ${name} yet.` : `Who can book ${name} is saved.`,
+    whoSaved: (access: BookingAccess, name: string, organisation: string, groups: number) =>
+      access === 'everyone'
+        ? `Everyone in ${organisation} can book ${name}.`
+        : access === 'no_one'
+          ? `No one can book ${name} yet.`
+          : groups
+            ? `Who can book ${name} is saved.`
+            : `No one can book ${name} until you pick a group.`,
+    refused: {
+      title: 'Not saved',
+      list: 'What can’t be saved',
+      entry: {
+        own_domain: (value: string, organisation: string) => `${value} is now inside ${organisation}, so it can’t be an outside booker.`,
+        not_email: (value: string) => `${value} isn’t an email address, so it can’t be an outside booker.`,
+        not_domain: (value: string) => `${value} isn’t a domain, so it can’t be an outside booker.`,
+      } satisfies Record<RefusedReason, (value: string, organisation: string) => string>,
+      group: (name: string | null) => (name ? `The group ${name} isn’t in the organisation any more.` : 'A group you chose isn’t in the organisation any more.'),
+      remove: (count: number) => (count === 1 ? 'Remove it and save' : 'Remove them and save'),
+      addTitle: 'Nothing was added',
+      removeAndAdd: (count: number) => (count === 1 ? 'Remove it and add' : 'Remove them and add'),
+    },
     longest: 'Longest booking',
     longestSaved: (name: string, limit: string) => `Bookings of ${name} can now last up to ${limit.toLowerCase()}.`,
     longestDefault: (name: string) => `Bookings of ${name} follow the organisation’s limit again.`,

@@ -1,4 +1,5 @@
 import type { ResourceBooker, ResourceBookerInput } from '@yahel/api-client';
+import type { BookersRefusal } from './failures';
 
 /** Who inside the organisation can book a resource, as the card shows it: everyone, the chosen groups, or no one yet. */
 export type BookingAccess = 'everyone' | 'selected' | 'no_one';
@@ -50,3 +51,9 @@ export const withOutside = (bookers: readonly ResourceBooker[], added: readonly 
 /** The whole list without the given outside addresses and domains. */
 export const withoutOutside = (bookers: readonly ResourceBooker[], values: readonly string[]): ResourceBooker[] =>
   bookers.filter((one) => !isOutside(one) || !values.includes((one.type === 'person' ? one.email : one.domain) ?? ''));
+
+/** The whole list without what the server refused: the named outside entries and the groups it no longer has. */
+export const withoutRefused = (bookers: readonly ResourceBooker[], refusal: BookersRefusal): ResourceBooker[] =>
+  bookers.filter((one) =>
+    one.type === 'group' ? !refusal.groups.includes(one.group?._id ?? '') : !isOutside(one) || !refusal.entries.some((entry) => entry.value === ((one.type === 'person' ? one.email : one.domain) ?? '').toLowerCase()),
+  );

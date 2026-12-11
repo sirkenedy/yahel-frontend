@@ -3,9 +3,9 @@ import type { Building, BuildingLocations, ImportReportRow, Page, ResourceDetail
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import type { AdminSession } from '../../shared/admin-session';
-import { accessOf, groupBooker, groupIdsOf, inputsOf, outsideOf, withInside, withOutside, withoutOutside } from './bookers';
+import { accessOf, groupBooker, groupIdsOf, inputsOf, outsideOf, withInside, withOutside, withoutOutside, withoutRefused } from './bookers';
 import { featuresShown, filterCounts } from './features-tab';
-import { failureOf, fileRefusalOf, isGone, isLongerThanOrganisation, refusedEntries, resourcesLeft } from './failures';
+import { bookersRefusalOf, failureOf, fileRefusalOf, isGone, isLongerThanOrganisation, refusedEntries, resourcesLeft } from './failures';
 import { filterOf, isFiltered, listQueryOf, oneBuildingOf, searchOf, validateRoomsSearch } from './filters';
 import { resourcesMessages } from './messages';
 import { bookingAddressOf, buildingCodeOf, calendarNameOf, cleanCode, floorCode, isCodeValid, nextFloorName, slugOf } from './naming';
@@ -379,6 +379,30 @@ describe('refusals', () => {
     expect(failureOf(refused('NETWORK_ERROR', 0))).toBe('You’re offline. Check your connection and try again.');
     expect(failureOf(refused('SOMETHING_NEW', 500))).toBe('Something went wrong on our side. Try again.');
     expect(failureOf(new Error('boom'))).toBe('Something went wrong on our side. Try again.');
+  });
+
+  it('reads what a refused who-can-book save names, and takes exactly that out of the list', () => {
+    const error = refused('VALIDATION_ERROR', 422, { invalidEntries: [{ value: 'Mabi.example', reason: 'own_domain' }], unknownGroups: ['g-2', 7] });
+    const refusal = bookersRefusalOf(error)!;
+    expect(refusal).toEqual({ entries: [{ value: 'mabi.example', reason: 'own_domain' }], groups: ['g-2'] });
+    expect(bookersRefusalOf(refused('VALIDATION_ERROR', 422, { organisationMaxDuration: '4h' }))).toBeNull();
+    expect(bookersRefusalOf(refused('RESOURCE_NOT_FOUND', 404, { unknownGroups: ['g-2'] }))).toBeNull();
+    const list = [
+      groupBooker({ _id: 'g-1', name: 'Design', email: 'design@northwind.example' }),
+      groupBooker({ _id: 'g-2', name: 'Support', email: 'support@northwind.example' }),
+      { type: 'domain' as const, domain: 'MABI.example' },
+      { type: 'person' as const, email: 'ada@mabi.example' },
+    ];
+    expect(inputsOf(withoutRefused(list, refusal))).toEqual([{ type: 'group', group: 'g-1' }, { type: 'person', email: 'ada@mabi.example' }]);
+  });
+
+  it('says a refused booker by name, and a toast for certain groups with none ticked says no one can book it', () => {
+    const r = resourcesMessages.page.refused;
+    expect(r.entry.own_domain('partner@acme.example', 'Northwind Studio')).toBe('partner@acme.example is now inside Northwind Studio, so it can’t be an outside booker.');
+    expect(r.group(null)).toBe('A group you chose isn’t in the organisation any more.');
+    expect(r.remove(2)).toBe('Remove them and save');
+    expect(resourcesMessages.page.whoSaved('selected', 'Lagoon', 'Northwind Studio', 0)).toBe('No one can book Lagoon until you pick a group.');
+    expect(resourcesMessages.page.whoSaved('selected', 'Lagoon', 'Northwind Studio', 2)).toBe('Who can book Lagoon is saved.');
   });
 
   it('reads how many resources keep a building from being deleted, and when something is gone', () => {
