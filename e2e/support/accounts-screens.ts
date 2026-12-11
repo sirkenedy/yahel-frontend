@@ -14,16 +14,22 @@ const openPasskeyStep = async (page: Page, outcome: 'success' | 'cancelled') => 
 // Steps rise into place over half a second. A scan taken mid-rise would measure half-transparent text,
 // so each screen is handed over only once its entrance has finished. Endless animations (spinners) are left running.
 export const settled = async (page: Page) => {
-  await page.evaluate(() =>
-    Promise.all(
-      document
+  await page.evaluate(async () => {
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    // React Aria hides an overlay about to enter (opacity 0 and a mask, set inline) for a frame or more before its
+    // entrance starts, so an entrance can begin after the element is already on the page: wait until none is pending.
+    const pending = () => document.querySelector('[data-entering], [style*="opacity: 0"][style*="mask-image"]') !== null;
+    for (;;) {
+      await frame();
+      const running = document
         .getAnimations()
         // A paused animation (a toast held under focus) never finishes, so it is not waited for either.
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity && animation.playState === 'running')
-        // A cancelled animation (WebKit restarts entrances when the direction flips) rejects instead of finishing: it is settled too.
-        .map((animation) => animation.finished.catch(() => undefined)),
-    ),
-  );
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity && animation.playState === 'running');
+      if (!running.length && !pending()) return;
+      // A cancelled animation (WebKit restarts entrances when the direction flips) rejects instead of finishing: it is settled too.
+      await Promise.all(running.map((animation) => animation.finished.catch(() => undefined)));
+    }
+  });
 };
 
 export interface Screen {

@@ -68,16 +68,16 @@ async function ask(page: Page, method: string, path: string, body?: unknown, roo
 
 /** Uploads a CSV as the app does, as the multipart field `file`, and answers with the envelope's `data`. */
 async function upload(page: Page, path: string, text: string): Promise<unknown> {
-  // Remembered for the mock, which gets this part without its bytes on WebKit.
-  csvUpload('list.csv', text);
+  // Remembered for the mock, which gets this part without its bytes on WebKit; the name must match the part's.
+  const { name } = csvUpload('list.csv', text);
   const answer = await page.evaluate(
-    async ({ path, text }) => {
+    async ({ path, text, name }) => {
       const body = new FormData();
-      body.append('file', new Blob([text], { type: 'text/csv' }), 'list.csv');
+      body.append('file', new Blob([text], { type: 'text/csv' }), name);
       const response = await fetch(`${location.origin}/api/v1/admin${path}`, { method: 'POST', headers: { 'X-Yahel-Client': 'web', Authorization: 'Bearer contract' }, body });
       return (await response.json()) as { data: unknown };
     },
-    { path, text },
+    { path, text, name },
   );
   return answer.data;
 }
