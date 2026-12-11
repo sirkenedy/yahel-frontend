@@ -72,7 +72,7 @@ Still wrong: board 14 (`ResourceDelete…`) still shows the user delete dialog i
 |---|---|---|
 | Buildings and resources / Prototype · light | `ResourcesPrototype.dc.html` | Directory › Buildings and resources, 1440 wide |
 | Buildings and resources / Prototype · dark | `ResourcesPrototypeDark.dc.html` | Same, dark |
-| Whole console / Prototype, from setup · light | `Console.dc.html` | Setup. The same file as `../project/flow/Console.dc.html` (identical bytes) |
+| Whole console / Prototype, from setup · light | `Console.dc.html` | Setup. The 2026-12-10 version (2442 lines), the same as the Buildings and resources file's copy. Since 2026-12-11 `../project/flow/Console.dc.html` is a newer version from the main file, with Directory settings but without the 2026-12-10 Buildings and resources changes (see `../README.md`) |
 | 30 buildings / Prototype · light | `ResourcesPrototypeBig.dc.html` | Buildings and resources with the 30-building bank (`start="resourcesbig"`), 1440 wide |
 | 30 buildings / Prototype · dark | `ResourcesPrototypeBigDark.dc.html` | Same, dark |
 | Buildings and resources / Phone prototype · light | `ResourcesPrototypePhone.dc.html` | Buildings and resources, 390 wide |

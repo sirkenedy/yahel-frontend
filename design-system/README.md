@@ -11,6 +11,7 @@ The written design system for Yahel. This copy is canonical (decision F-8 in `..
 | `admin-console/target-audiences/` | Admin's Target audiences module, a file of its own: list, create, the audience page, members, where it's suggested, delete. Index in `admin-console/target-audiences/README.md` |
 | `admin-console/units/` | Admin's Organisational units module, a file of its own: the unit tree, create, edit, move, delete, and moving people between units with a confirmation. Index in `admin-console/units/README.md` |
 | `admin-console/buildings/` | Admin's Buildings and resources module, a file of its own: rooms and equipment people book in Calendar, buildings with their address and floors, features, room insights and room settings, and the same page for an organisation with 30 buildings and 26 features. Index in `admin-console/buildings/README.md` |
+| `admin-console/directory-settings/` | Admin's Directory settings module, a file of its own: Sharing, Profile editing, Visibility with custom directories, and Directory contents, set for the whole organisation, a unit or a security group. Its prototype is the main console prototype. Index in `admin-console/directory-settings/README.md` |
 | `../packages/tokens/` | Token source (`tokens/*.json`), build and contrast checks, generated `dist/tokens.css` and `dist/tokens.json` |
 | `../packages/ui/` | Component CSS, React components, icons, app icons, logo and fonts with their licences |
 

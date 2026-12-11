@@ -28,19 +28,19 @@
   },
   {
    "id": "setupPhone",
-   "name": "4 Setup flow \u00b7 phone"
+   "name": "4 Setup flow · phone"
   },
   {
    "id": "consolePhone",
-   "name": "5 Console \u00b7 phone"
+   "name": "5 Console · phone"
   },
   {
    "id": "setupTablet",
-   "name": "6 Setup flow \u00b7 tablet"
+   "name": "6 Setup flow · tablet"
   },
   {
    "id": "consoleTablet",
-   "name": "7 Console \u00b7 tablet"
+   "name": "7 Console · tablet"
   }
  ],
  "boards": {
@@ -60,7 +60,7 @@
    "page": "prototype",
    "expand": "fill",
    "is_interactive": true,
-   "title": "Admin / Prototype / Own domain \u00b7 light"
+   "title": "Admin / Prototype / Own domain · light"
   },
   "flow/ConsoleDark.dc.html": {
    "x": 1520,
@@ -70,7 +70,7 @@
    "page": "prototype",
    "expand": "fill",
    "is_interactive": true,
-   "title": "Admin / Prototype / Own domain \u00b7 dark"
+   "title": "Admin / Prototype / Own domain · dark"
   },
   "flow/ConsoleBought.dc.html": {
    "x": 3040,
@@ -80,7 +80,7 @@
    "page": "prototype",
    "expand": "fill",
    "is_interactive": true,
-   "title": "Admin / Prototype / Bought domain \u00b7 light"
+   "title": "Admin / Prototype / Bought domain · light"
   },
   "flow/ConsoleHome.dc.html": {
    "x": 4560,
@@ -90,7 +90,7 @@
    "page": "prototype",
    "expand": "fill",
    "is_interactive": true,
-   "title": "Admin / Prototype / Console \u00b7 light"
+   "title": "Admin / Prototype / Console · light"
   },
   "setup/SetupIntroWeb.dc.html": {
    "x": 0,
@@ -1715,7 +1715,7 @@
    "h": 844,
    "page": "prototype",
    "is_interactive": true,
-   "title": "Admin / Prototype / Own domain \u00b7 phone"
+   "title": "Admin / Prototype / Own domain · phone"
   },
   "console/UserInvitedWeb.dc.html": {
    "x": 15200,
@@ -4024,12 +4024,12 @@
    "page": "overview",
    "size": "l",
    "fill": "blue",
-   "text": "How this file is organised\n\n1 Clickable prototype: press Play. The dark bar switches between Own domain, Bought domain and Console. Fail next check makes the next DNS check find nothing.\n\n2 Setup flow: four rows, one per part of setup. Light boards on top, dark underneath.\n\n4 and 5: phone versions of every screen, light and dark side by side.\n\n3 Console: the shared app sections as rows. 03 Sharing and people and 06 Empty, loading and error states have nothing in v1; setup\u2019s waiting and error screens are on page 2.\n\nBoard title: Admin / Section / Screen / Web, theme\nFiles: setup/<Screen>Web[Dark].dc.html and console/<Screen>Web[Dark].dc.html\n\nThe design system and onboarding live in the Yahel Design System file."
+   "text": "How this file is organised\n\n1 Clickable prototype: press Play. The dark bar switches between Own domain, Bought domain and Console. Fail next check makes the next DNS check find nothing.\n\n2 Setup flow: four rows, one per part of setup. Light boards on top, dark underneath.\n\n4 and 5: phone versions of every screen, light and dark side by side.\n\n3 Console: the shared app sections as rows. 03 Sharing and people and 06 Empty, loading and error states have nothing in v1; setup’s waiting and error screens are on page 2.\n\nBoard title: Admin / Section / Screen / Web, theme\nFiles: setup/<Screen>Web[Dark].dc.html and console/<Screen>Web[Dark].dc.html\n\nThe design system and onboarding live in the Yahel Design System file."
   },
   "proto-title": {
    "x": 0,
    "y": -320,
-   "text": "Admin console \u00b7 Clickable prototype",
+   "text": "Admin console · Clickable prototype",
    "kind": "title1",
    "maxW": 6470,
    "page": "prototype"
@@ -4037,7 +4037,7 @@
   "setup-s1": {
    "x": 0,
    "y": -320,
-   "text": "Setup \u00b7 1 Verify your domain",
+   "text": "Setup · 1 Verify your domain",
    "kind": "title1",
    "maxW": 16640,
    "page": "setup"
@@ -4045,7 +4045,7 @@
   "setup-s2": {
    "x": 0,
    "y": 2240,
-   "text": "Setup \u00b7 2 Switch on mail",
+   "text": "Setup · 2 Switch on mail",
    "kind": "title1",
    "maxW": 9040,
    "page": "setup"
@@ -4053,7 +4053,7 @@
   "setup-s3": {
    "x": 0,
    "y": 5056,
-   "text": "Setup \u00b7 3 Protect your mail",
+   "text": "Setup · 3 Protect your mail",
    "kind": "title1",
    "maxW": 4480,
    "page": "setup"
@@ -4061,7 +4061,7 @@
   "setup-s4": {
    "x": 0,
    "y": 8430,
-   "text": "Setup \u00b7 4 Domain bought with Yahel",
+   "text": "Setup · 4 Domain bought with Yahel",
    "kind": "title1",
    "maxW": 2960,
    "page": "setup"
@@ -4105,7 +4105,7 @@
   "console-t1": {
    "x": 0,
    "y": -320,
-   "text": "Admin \u00b7 01 Core views",
+   "text": "Admin · 01 Core views",
    "kind": "title1",
    "maxW": 27280,
    "page": "console"
@@ -4113,7 +4113,7 @@
   "console-t2": {
    "x": 0,
    "y": 5240,
-   "text": "Admin \u00b7 02 Create and edit",
+   "text": "Admin · 02 Create and edit",
    "kind": "title1",
    "maxW": 31840,
    "page": "console"
@@ -4121,7 +4121,7 @@
   "console-t3": {
    "x": 0,
    "y": 8808,
-   "text": "Admin \u00b7 04 Search and filters",
+   "text": "Admin · 04 Search and filters",
    "kind": "title1",
    "maxW": 9040,
    "page": "console"
@@ -4129,7 +4129,7 @@
   "console-t4": {
    "x": 0,
    "y": 11464,
-   "text": "Admin \u00b7 05 Settings",
+   "text": "Admin · 05 Settings",
    "kind": "title1",
    "maxW": 10560,
    "page": "console"
@@ -4137,7 +4137,7 @@
   "consolePhone-t1": {
    "x": 0,
    "y": -320,
-   "text": "Admin \u00b7 01 Core views \u00b7 phone",
+   "text": "Admin · 01 Core views · phone",
    "kind": "title1",
    "maxW": 16160,
    "page": "consolePhone"
@@ -4145,7 +4145,7 @@
   "consolePhone-t2": {
    "x": 0,
    "y": 2758,
-   "text": "Admin \u00b7 02 Create and edit \u00b7 phone",
+   "text": "Admin · 02 Create and edit · phone",
    "kind": "title1",
    "maxW": 21260,
    "page": "consolePhone"
@@ -4153,7 +4153,7 @@
   "consolePhone-t3": {
    "x": 0,
    "y": 5836,
-   "text": "Admin \u00b7 04 Search and filters \u00b7 phone",
+   "text": "Admin · 04 Search and filters · phone",
    "kind": "title1",
    "maxW": 6980,
    "page": "consolePhone"
@@ -4161,7 +4161,7 @@
   "consolePhone-t4": {
    "x": 0,
    "y": 7832,
-   "text": "Admin \u00b7 05 Settings \u00b7 phone",
+   "text": "Admin · 05 Settings · phone",
    "kind": "title1",
    "maxW": 6980,
    "page": "consolePhone"
@@ -4169,7 +4169,7 @@
   "setupPhone-t1": {
    "x": 0,
    "y": -320,
-   "text": "Setup \u00b7 1 Verify your domain \u00b7 phone",
+   "text": "Setup · 1 Verify your domain · phone",
    "kind": "title1",
    "maxW": 11060,
    "page": "setupPhone"
@@ -4177,7 +4177,7 @@
   "setupPhone-t2": {
    "x": 0,
    "y": 1774,
-   "text": "Setup \u00b7 2 Switch on mail \u00b7 phone",
+   "text": "Setup · 2 Switch on mail · phone",
    "kind": "title1",
    "maxW": 5960,
    "page": "setupPhone"
@@ -4185,7 +4185,7 @@
   "setupPhone-t3": {
    "x": 0,
    "y": 3722,
-   "text": "Setup \u00b7 3 Protect your mail \u00b7 phone",
+   "text": "Setup · 3 Protect your mail · phone",
    "kind": "title1",
    "maxW": 2960,
    "page": "setupPhone"
@@ -4193,7 +4193,7 @@
   "setupPhone-t4": {
    "x": 0,
    "y": 6142,
-   "text": "Setup \u00b7 4 Domain bought with Yahel \u00b7 phone",
+   "text": "Setup · 4 Domain bought with Yahel · phone",
    "kind": "title1",
    "maxW": 2960,
    "page": "setupPhone"
@@ -4201,7 +4201,7 @@
   "consoleTablet-t1": {
    "x": 0,
    "y": -320,
-   "text": "Admin \u00b7 01 Core views \u00b7 tablet",
+   "text": "Admin · 01 Core views · tablet",
    "kind": "title1",
    "maxW": 30096,
    "page": "consoleTablet"
@@ -4209,7 +4209,7 @@
   "consoleTablet-t2": {
    "x": 0,
    "y": 1821,
-   "text": "Admin \u00b7 02 Create and edit \u00b7 tablet",
+   "text": "Admin · 02 Create and edit · tablet",
    "kind": "title1",
    "maxW": 39576,
    "page": "consoleTablet"
@@ -4217,7 +4217,7 @@
   "consoleTablet-t3": {
    "x": 0,
    "y": 3962,
-   "text": "Admin \u00b7 04 Search and filters \u00b7 tablet",
+   "text": "Admin · 04 Search and filters · tablet",
    "kind": "title1",
    "maxW": 13032,
    "page": "consoleTablet"
@@ -4225,7 +4225,7 @@
   "consoleTablet-t4": {
    "x": 0,
    "y": 5838,
-   "text": "Admin \u00b7 05 Settings \u00b7 tablet",
+   "text": "Admin · 05 Settings · tablet",
    "kind": "title1",
    "maxW": 13032,
    "page": "consoleTablet"
@@ -4233,7 +4233,7 @@
   "setupTablet-t1": {
    "x": 0,
    "y": -320,
-   "text": "Setup \u00b7 1 Verify your domain \u00b7 tablet",
+   "text": "Setup · 1 Verify your domain · tablet",
    "kind": "title1",
    "maxW": 20616,
    "page": "setupTablet"
@@ -4241,7 +4241,7 @@
   "setupTablet-t2": {
    "x": 0,
    "y": 1619,
-   "text": "Setup \u00b7 2 Switch on mail \u00b7 tablet",
+   "text": "Setup · 2 Switch on mail · tablet",
    "kind": "title1",
    "maxW": 11136,
    "page": "setupTablet"
@@ -4249,7 +4249,7 @@
   "setupTablet-t3": {
    "x": 0,
    "y": 3284,
-   "text": "Setup \u00b7 3 Protect your mail \u00b7 tablet",
+   "text": "Setup · 3 Protect your mail · tablet",
    "kind": "title1",
    "maxW": 5448,
    "page": "setupTablet"
@@ -4257,7 +4257,7 @@
   "setupTablet-t4": {
    "x": 0,
    "y": 5227,
-   "text": "Setup \u00b7 4 Domain bought with Yahel \u00b7 tablet",
+   "text": "Setup · 4 Domain bought with Yahel · tablet",
    "kind": "title1",
    "maxW": 2960,
    "page": "setupTablet"
@@ -4269,7 +4269,7 @@
    "page": "overview",
    "size": "l",
    "fill": "green",
-   "text": "Groups has its own canvas\n\nThis canvas reached its 512-file limit, so the Groups module (list, Create group, the group page and Inspect groups, in web, tablet and phone) lives in a second canvas:\n\nhttps://claude.ai/artifact/NTVHA1LCc3DaGVjGYNWko3\n\nThe clickable prototype here includes Groups too: open Directory \u203a Groups."
+   "text": "Groups has its own canvas\n\nThis canvas reached its 512-file limit, so the Groups module (list, Create group, the group page and Inspect groups, in web, tablet and phone) lives in a second canvas:\n\nhttps://claude.ai/artifact/NTVHA1LCc3DaGVjGYNWko3\n\nThe clickable prototype here includes Groups too: open Directory › Groups."
   },
   "overview-more": {
    "x": 3280,
@@ -4278,7 +4278,7 @@
    "page": "overview",
    "size": "l",
    "fill": "green",
-   "text": "More modules on their own canvases\n\nTarget audiences (list, create, the audience page, members, delete):\nhttps://claude.ai/artifact/BjcYNLKDRPQGKwBTNcFmpn\n\nOrganisational units (the unit tree, create with a parent picker, edit, move with a review step, delete):\nhttps://claude.ai/artifact/KK2rQ47KhnKURMsLFE4GFu\n\nThe clickable prototype here includes both: open Directory \u203a Target audiences or Organisational units."
+   "text": "More modules on their own canvases\n\nTarget audiences (list, create, the audience page, members, delete):\nhttps://claude.ai/artifact/BjcYNLKDRPQGKwBTNcFmpn\n\nOrganisational units (the unit tree, create with a parent picker, edit, move with a review step, delete):\nhttps://claude.ai/artifact/KK2rQ47KhnKURMsLFE4GFu\n\nDirectory settings (Sharing, Profile editing; Visibility and Directory contents next):\nhttps://claude.ai/artifact/4pMQ83MfYn9NKRsmKd6bqV\n\nThe clickable prototype here includes all three: open Directory › Target audiences, Organisational units or Directory settings."
   }
  },
  "designSystems": []
