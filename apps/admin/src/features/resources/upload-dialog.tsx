@@ -32,7 +32,6 @@ export function whatOf(kind: 'resources' | 'buildings', report: ImportReportRow)
     .join(', ');
 }
 
-
 interface UploadDialogProps {
   session: AdminSession;
   tenantId: string;
@@ -71,11 +70,17 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
       failed(error);
     }
   };
-  const read = (chosen: File | undefined) => {
+  // A copy of the bytes the server checked, so confirming applies those rows even if the file changes on disk.
+  const read = async (chosen: File | undefined) => {
     if (!chosen) return;
     setProblem(null);
-    setFile(chosen);
-    check.mutate(chosen);
+    const copy = await chosen.arrayBuffer().then(
+      (bytes) => new File([bytes], chosen.name, { type: chosen.type }),
+      () => null,
+    );
+    if (!copy) return setProblem(m.refused.notAFile);
+    setFile(copy);
+    check.mutate(copy);
   };
   const reset = () => {
     setFile(null);
@@ -111,7 +116,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
         </>
       }
     >
-      <input ref={input} type="file" accept=".csv,text/csv" className="ws-console-hidden" aria-label={m.fileLabel} tabIndex={-1} onChange={(event) => read(event.target.files?.[0])} />
+      <input ref={input} type="file" accept=".csv,text/csv" className="ws-console-hidden" aria-label={m.fileLabel} tabIndex={-1} onChange={(event) => void read(event.target.files?.[0])} />
       {file ? (
         <div className="res-upload">
           <div className="res-upload__file">
@@ -195,7 +200,7 @@ export function UploadDialog({ session, tenantId, kind, onClose }: UploadDialogP
                   onDrop={(event) => {
                     event.preventDefault();
                     setDragging(false);
-                    read(event.dataTransfer.files[0]);
+                    void read(event.dataTransfer.files[0]);
                   }}
                 >
                   <FlowIcon name="upload" />

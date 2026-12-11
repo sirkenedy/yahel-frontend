@@ -616,7 +616,7 @@
 .ws-console-menu[data-wide] .ws-console-menu__icon .ws-flow-icon { width: calc(var(--ws-icon-sm) + var(--ws-space-2)); height: calc(var(--ws-icon-sm) + var(--ws-space-2)); }
 /* The track is drawn by ::before over the padding box, so the tap area added around it (below) never shows as part of the switch. */
 .ws-console-switch { position: relative; flex-shrink: 0; box-sizing: border-box; width: var(--ws-target-touch); height: calc(var(--ws-space-24) + var(--ws-space-2)); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: none; cursor: pointer; }
-.ws-console-switch::before { content: ''; position: absolute; inset: 0; border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-line); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line-strong); transition: background-color var(--ws-duration-quick) var(--ws-easing-standard); }
+.ws-console-switch::before { content: ''; position: absolute; inset: 0; border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-line); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-mute); transition: background-color var(--ws-duration-quick) var(--ws-easing-standard); }
 .ws-console-switch::after { content: ''; position: absolute; inset: calc(var(--ws-space-8) * -1.25) calc(var(--ws-space-4) * -1.5); }
 .ws-console-switch__knob { position: absolute; inset-block-start: calc(var(--ws-space-2) + var(--ws-border-hairline)); inset-inline-start: calc(var(--ws-space-2) + var(--ws-border-hairline)); width: var(--ws-space-20); height: var(--ws-space-20); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: var(--ws-elevation-1); transition: transform var(--ws-duration-quick) var(--ws-easing-standard); }
 .ws-console-switch[aria-checked='true']::before { background: var(--ws-color-daylight-accent); box-shadow: none; }
@@ -689,7 +689,7 @@
 /* A table row's ⋯ menu: the round icon button, 44 px to tap. */
 /* Upright, as every console board draws a row's menu. */
 .ws-console-rowmenu .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); transform: rotate(90deg); }
-.ws-console-rowmenu .ws-flow-icon { stroke-width: 2.6; }
+.ws-console-rowmenu .ws-flow-icon { stroke-width: calc(var(--ws-border-focus) * 1.3); }
 .ws-console-rowmenu[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
 
 /* Moving people between units: who, from and to, and what changes. */
@@ -793,7 +793,14 @@
 .ws-console-mpk__count { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-small-size); font-weight: var(--ws-weight-semibold); }
 .ws-console-mpk__panel { display: flex; flex-direction: column; min-height: 0; }
 .ws-console-mpk__search { display: flex; align-items: center; gap: var(--ws-space-8); margin: calc(var(--ws-space-4) + var(--ws-space-2)) calc(var(--ws-space-4) + var(--ws-space-2)) var(--ws-space-8); padding: 0 var(--ws-space-16); min-height: var(--ws-target-touch); box-sizing: border-box; border: var(--ws-border-hairline) solid var(--ws-color-daylight-line-strong); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); }
-.ws-console-mpk__search:focus-within { border-color: var(--ws-color-daylight-accent); box-shadow: 0 0 0 var(--ws-border-focus-strong) var(--ws-color-daylight-ring); }
+/* The pill rings while its field has focus; its ✕ rings on its own, so there is one ring at a time. */
+.ws-console-mpk__search:has(input:focus) { border-color: var(--ws-color-daylight-accent); box-shadow: 0 0 0 var(--ws-border-focus-strong) var(--ws-color-daylight-ring); }
+.ws-console-mpk__clear { flex: none; display: inline-grid; place-items: center; width: var(--ws-target-pointer); height: var(--ws-target-pointer); margin-inline-end: calc(var(--ws-space-8) * -1); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: none; color: var(--ws-color-daylight-mute); cursor: pointer; }
+.ws-console-mpk__clear:hover { background: var(--ws-color-daylight-canvas); color: var(--ws-color-daylight-ink); }
+.ws-console-mpk__clear:focus { outline: none; }
+.ws-console-mpk__clear:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
+/* Forced colours drop the shadow ring, so the focused search draws an outline instead. */
+@media (forced-colors: active) { .ws-console-mpk__search:has(input:focus), .ws-flow-search-select__search:focus-within { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); } }
 .ws-console-mpk__search .ws-flow-icon { flex: none; width: var(--ws-icon-sm); height: var(--ws-icon-sm); color: var(--ws-color-daylight-mute); }
 .ws-console-mpk__search input { flex: 1 1 auto; min-width: 0; height: var(--ws-space-40); padding: 0; border: 0; outline: 0; background: transparent; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-console-domain-size); }
 .ws-console-mpk__search input::placeholder { color: var(--ws-color-daylight-mute); opacity: 1; }
@@ -826,7 +833,7 @@
 .ws-console-sheet .ws-console-mpk__list { flex: 1 1 auto; min-height: 0; max-height: none; }
 .ws-console-sheet .ws-console-mpk__search { margin-inline: var(--ws-space-2); }
 @media (prefers-reduced-motion: reduce) { .ws-console-mpk__chevron .ws-flow-icon { transition: none; } }
-@media (pointer: coarse) { .ws-console-mpk__search input { height: var(--ws-target-touch); } .ws-console-mpk__chip button { min-width: var(--ws-target-touch); min-height: var(--ws-target-touch); margin-block: calc((var(--ws-target-touch) - var(--ws-target-pointer)) / -2); } }
+@media (pointer: coarse) { .ws-console-mpk__search input { height: var(--ws-target-touch); } .ws-console-mpk__clear { width: var(--ws-target-touch); height: var(--ws-target-touch); margin-inline-end: calc(var(--ws-space-16) * -1); } .ws-console-mpk__chip button { min-width: var(--ws-target-touch); min-height: var(--ws-target-touch); margin-block: calc((var(--ws-target-touch) - var(--ws-target-pointer)) / -2); } }
 
 /* A list's pages: where it is, then Previous and Next. */
 .ws-console-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ws-space-12); padding: var(--ws-space-12) var(--ws-space-16); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-cell-size); font-variant-numeric: tabular-nums; }

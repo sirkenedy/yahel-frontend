@@ -11,7 +11,7 @@ Chooses several items from a list too long for tickable chips: a resource's feat
 - **Chosen chips.** The chosen items, each with a remove control named "Remove {item}" (or the screen's wording, such as "Let Niger release again"). At most 8, then a "+N more" chip.
 - **Empty line.** With nothing chosen, an optional line such as "No features yet".
 - **Button.** Opens the picker: "Add features" with nothing chosen, "Add or remove" once some are, or one fixed label ("Choose rooms").
-- **Panel.** A heading and a live count ("3 chosen", "None chosen"); a search field; an optional top section ("Most used"), shown only when not searching; a heading before the groups ("All features, by type"); groups, collapsed at first, each with its name and "N of M chosen" or "M features"; the rows, each with a checkbox, a name and an optional line ("On 161 resources", "Floor 1 · 18 seats"); a footer with Clear and Done.
+- **Panel.** A heading and a live count ("3 chosen", "None chosen"); a search field, with a ✕ named "Clear search" once something is typed; an optional top section ("Most used"), shown only when not searching; a heading before the groups ("All features, by type"); groups, collapsed at first, each with its name and "N of M chosen" or "M features"; the rows, each with a checkbox, a name and an optional line ("On 161 resources", "Floor 1 · 18 seats"); a footer with Clear and Done.
 
 ## Variants and sizes
 
@@ -28,7 +28,7 @@ The panel is a popover 440 wide whose list scrolls at 340 px on screens wider th
 |---|---|
 | Default | Rows plain; a ticked row's box filled with the accent |
 | Hover | Row on `color.selected` |
-| Keyboard focus | Ring inside the row |
+| Keyboard focus | Ring inside the row; on the search, one ring round the pill while the field has focus, and the ✕'s own ring when it has. In forced colours the pill draws an outline |
 | Searching | Top section hidden; every group with a match open; groups without one hidden |
 | Nothing matches | "Nothing matches “…”." in place of the list |
 | Disabled | The chips' remove controls and the button off while the form saves |
@@ -39,7 +39,7 @@ Colour: `daylight.surface`, `daylight.selected`, `daylight.accent`, `daylight.on
 
 ## Behaviour
 
-- Search matches an item's name, its group's name or its line, ignoring case.
+- Search matches an item's name, its group's name or its line, ignoring case. The ✕ empties the search and puts focus back in the field.
 - A group header opens and closes its group; while searching, matching groups stay open.
 - Clear empties the choice and keeps the panel open; Done closes it and clears the search; Escape and pressing outside close it.
 - Changes apply as they are ticked; the screen saves them with its own Save, or with the form.

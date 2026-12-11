@@ -35,6 +35,8 @@ export interface MultiPickerProps {
   /** The button that opens the panel: "Add features", "Add or remove", "Choose rooms". */
   buttonLabel: string;
   searchLabel: string;
+  /** The ✕ in the search that empties it: "Clear search". */
+  clearSearchLabel: string;
   /** "Find a feature". */
   searchPlaceholder: string;
   /** A first section shown only when not searching, such as the five most used, in this order. */
@@ -138,9 +140,10 @@ interface PanelProps extends MultiPickerProps {
   onDone: () => void;
 }
 
-function PickerPanel({ items, groups, selected, onChange, searchLabel, searchPlaceholder, top, allLabel, groupDetail, noMatch, clearLabel, doneLabel, query, onQuery, onToggle, onDone, title }: PanelProps) {
+function PickerPanel({ items, groups, selected, onChange, searchLabel, clearSearchLabel, searchPlaceholder, top, allLabel, groupDetail, noMatch, clearLabel, doneLabel, query, onQuery, onToggle, onDone, title }: PanelProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const searchId = useId();
+  const searchRef = useRef<HTMLInputElement>(null);
   const q = query.trim().toLowerCase();
   const row = (item: MultiPickerItem, nested: boolean): ReactNode => (
     <button key={`${nested ? 'g' : 't'}-${item.id}`} type="button" role="checkbox" aria-checked={selected.includes(item.id)} className="ws-console-mpk__row" data-nested={nested || undefined} onClick={() => onToggle(item.id)}>
@@ -164,7 +167,20 @@ function PickerPanel({ items, groups, selected, onChange, searchLabel, searchPla
       </label>
       <div className="ws-console-mpk__search">
         <FlowIcon name="search" />
-        <input id={searchId} type="search" autoComplete="off" placeholder={searchPlaceholder} value={query} onChange={(event) => onQuery(event.target.value)} />
+        <input ref={searchRef} id={searchId} type="search" autoComplete="off" placeholder={searchPlaceholder} value={query} onChange={(event) => onQuery(event.target.value)} />
+        {query ? (
+          <button
+            type="button"
+            className="ws-console-mpk__clear"
+            aria-label={clearSearchLabel}
+            onClick={() => {
+              onQuery('');
+              searchRef.current?.focus();
+            }}
+          >
+            <FlowIcon name="close" />
+          </button>
+        ) : null}
       </div>
       <div className="ws-console-mpk__list" role="group" aria-label={title}>
         {topItems.length && top ? (

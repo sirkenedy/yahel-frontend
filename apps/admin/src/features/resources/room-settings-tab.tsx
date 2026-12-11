@@ -65,6 +65,7 @@ function NeverReleasePicker({ rooms, never, onChange }: { rooms: Resource[]; nev
       countLabel={pm.chosen(selected.length)}
       buttonLabel={m.chooseRooms}
       searchLabel={m.roomsSearch}
+      clearSearchLabel={pm.clearSearch}
       searchPlaceholder={m.roomsSearch}
       groupDetail={m.roomsGroupDetail}
       noMatch={pm.noMatch}

@@ -2,7 +2,7 @@ import type { Download, Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { adminConsoleUrl, mockAdminConsole, openAdminConsole } from './support/admin-console';
 import type { AdminConsoleOptions } from './support/admin-console';
-import { bankIds, boardIds, csvUpload } from './support/admin-resources';
+import { bankIds, boardIds, csvUpload, resourcesStateOf } from './support/admin-resources';
 import { groups } from './support/admin-console-fixtures';
 
 type Section = 'Rooms and equipment' | 'Buildings' | 'Features' | 'Insights' | 'Room settings';
@@ -218,6 +218,7 @@ test.describe('Admin console: Buildings and resources', () => {
     const mock = await open(page, '/resources/create', { resources: 'bank' });
     await page.getByRole('radio', { name: /^Something people borrow/ }).check();
     await expect(page.getByText('Capacity · optional')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /^Capacity/ })).toHaveAccessibleDescription('How many there are.');
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Delivery van');
     await page.getByRole('button', { name: /^Building:/ }).click();
     const picker = page.getByRole('dialog', { name: 'Choose a building' });
@@ -391,6 +392,15 @@ test.describe('Admin console: Buildings and resources', () => {
     await dialog.getByRole('button', { name: 'Choose another' }).click();
     await dialog.getByLabel('CSV file').setInputFiles(csvFile('huge.csv', `Name,Kind\n${'Van,equipment\n'.repeat(501)}`));
     await expect(dialog).toContainText('A file can have up to 500 rows. Split it and upload each part.');
+
+    await dialog.getByRole('button', { name: 'Choose another' }).click();
+    await dialog.getByLabel('CSV file').setInputFiles(csvFile('broken.csv', 'Name,Kind\nVan,equipment\n"Drone,equipment\n'));
+    await expect(dialog).toContainText('The file isn’t readable as CSV: check line 3. Save it as CSV from your spreadsheet and choose it again.');
+
+    await dialog.getByRole('button', { name: 'Choose another' }).click();
+    await dialog.getByLabel('CSV file').setInputFiles(csvFile('too-big.csv', `Name,Kind\n${'Van,equipment\n'.repeat(80_000)}`));
+    await expect(dialog).toContainText('The file is too big. Split it and upload each part.');
+    await expect(dialog.getByRole('list', { name: 'Rows in the file' })).toHaveCount(0);
   });
 
   test('adds a building with its location and floors; the state is named by its country', async ({ page, isMobile }) => {
@@ -624,9 +634,20 @@ test.describe('Admin console: Buildings and resources', () => {
     // Every box is read in one go, so the dialog's entrance can't move some floors between reads.
     const tops = await floors.evaluateAll((radios) => radios.map((radio) => radio.parentElement!.getBoundingClientRect().y));
     expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
-    // A floor scrolled out of view can still be chosen.
+    // The row fades at its end while floors are out of view there, and at its start once scrolled.
+    const row = page.getByRole('dialog', { name: /^Edit / }).getByRole('radiogroup', { name: 'Floor' });
+    const fades = () => row.evaluate((list) => {
+      const mask = getComputedStyle(list).maskImage;
+      return { start: /^linear-gradient\([^,]+, (transparent|rgba\(0, 0, 0, 0\))/.test(mask), end: /(transparent|rgba\(0, 0, 0, 0\))\)$/.test(mask) };
+    });
+    // On a wide screen all seven may fit, and then nothing fades.
+    const overflows = await row.evaluate((list) => list.scrollWidth > list.clientWidth + 1);
+    await floors.first().check();
+    await expect.poll(fades).toEqual({ start: false, end: overflows });
+    // A floor scrolled out of view can still be chosen, and is then clear of the fade.
     await floors.last().check();
     await expect(floors.last()).toBeChecked();
+    await expect.poll(fades).toEqual({ start: overflows, end: false });
   });
 
   test('editing a resource can move it to another building and floor', async ({ page }) => {
@@ -720,6 +741,67 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(dialog).toHaveCount(0);
     expect(callsTo(mock.calls, 'PATCH', `/v1/admin/resources/${boardIds.lagoon}`).at(-1)?.body).toMatchObject({ booking: { bookers: expect.not.arrayContaining([{ type: 'domain', domain: 'studio.example' }]) } });
     await expect(page.getByRole('list', { name: 'People and domains outside the organisation' })).toContainText('ada@outside.example');
+  });
+
+  test('a stored outside booker the organisation now holds is named on each card, and one action takes it out and saves', async ({ page }) => {
+    const mock = await open(page, `/resources/${boardIds.lagoon}`);
+    const patches = () => callsTo(mock.calls, 'PATCH', `/v1/admin/resources/${boardIds.lagoon}`);
+    const named = 'mabi.example is now inside Northwind Studio, so it can’t be an outside booker.';
+    const who = page.getByRole('region', { name: 'Who can book it' });
+    const outside = page.getByRole('list', { name: 'People and domains outside the organisation' });
+    await expect(outside.getByRole('listitem')).toHaveCount(2);
+    // The organisation verifies the partner's domain while the page is open.
+    resourcesStateOf(page, {}).ownDomains.push('mabi.example');
+
+    await page.getByRole('button', { name: 'Add people or domains' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add people or domains' });
+    await dialog.getByRole('textbox', { name: 'Email addresses or domains' }).fill('ada@outside.example');
+    await dialog.getByRole('button', { name: 'Add 1' }).click();
+    await expect(dialog.getByRole('alert').filter({ hasText: 'Nothing was added' })).toContainText(named);
+    await expect(dialog).not.toContainText('Server said');
+    await dialog.getByRole('button', { name: 'Remove it and add' }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(patches().at(-1)?.body).toEqual({ booking: { bookers: [{ type: 'organisation' }, { type: 'person', email: 'tolu.ade@mail.example' }, { type: 'person', email: 'ada@outside.example' }] } });
+    await expect(outside).not.toContainText('mabi.example');
+
+    resourcesStateOf(page, {}).resources.find((one) => one._id === boardIds.lagoon)!.booking.bookers.push({ type: 'domain', domain: 'mabi.example' });
+    await page.reload();
+    await expect(outside.getByRole('listitem')).toHaveCount(3);
+    await who.getByRole('radio', { name: /^Only certain groups/ }).click();
+    await expect(who.getByRole('alert')).toContainText(named);
+    await expect(who.getByRole('radio', { name: /^Everyone in Northwind Studio/ })).toBeChecked();
+    await expect(page.getByText('Some details aren’t right')).toHaveCount(0);
+    await who.getByRole('button', { name: 'Remove it and save' }).click();
+    await expect(who.getByRole('alert')).toHaveCount(0);
+    await expect(who.getByRole('radio', { name: /^Only certain groups/ })).toBeChecked();
+    expect(patches().at(-1)?.body).toEqual({ booking: { bookers: [{ type: 'person', email: 'tolu.ade@mail.example' }, { type: 'person', email: 'ada@outside.example' }] } });
+    await expect(page.getByText('No one can book Lagoon until you pick a group.')).toBeVisible();
+    await expect(outside.getByRole('listitem')).toHaveCount(2);
+
+    resourcesStateOf(page, {}).resources.find((one) => one._id === boardIds.lagoon)!.booking.bookers.push({ type: 'domain', domain: 'mabi.example' });
+    await page.reload();
+    const card = page.getByRole('region', { name: 'People outside Northwind Studio' });
+    await page.getByRole('button', { name: 'Remove tolu.ade@mail.example' }).click();
+    await page.getByRole('alertdialog', { name: 'Stop tolu.ade@mail.example booking Lagoon?' }).getByRole('button', { name: 'Remove' }).click();
+    await expect(card.getByRole('alert')).toContainText(named);
+    await card.getByRole('button', { name: 'Remove it and save' }).click();
+    await expect(page.getByText('2 entries removed. They can’t book Lagoon any more.')).toBeVisible();
+    expect(patches().at(-1)?.body).toEqual({ booking: { bookers: [{ type: 'person', email: 'ada@outside.example' }] } });
+    await expect(outside.getByRole('listitem')).toHaveCount(1);
+  });
+
+  test('a group deleted while the page is open is named when ticked, and one action saves without it', async ({ page }) => {
+    const mock = await open(page, `/resources/${boardIds.boardroom}`);
+    const who = page.getByRole('region', { name: 'Who can book it' });
+    await expect(who.getByRole('button', { name: 'Lagos office Group' })).toHaveAttribute('aria-pressed', 'true');
+    resourcesStateOf(page, {}).goneGroups.push(groups[3]!._id);
+    await who.getByRole('button', { name: 'Support Group' }).click();
+    await expect(who.getByRole('alert')).toContainText('The group Support isn’t in the organisation any more.');
+    await expect(who.getByRole('button', { name: 'Support Group' })).toHaveAttribute('aria-pressed', 'false');
+    await who.getByRole('button', { name: 'Remove it and save' }).click();
+    await expect(who.getByRole('alert')).toHaveCount(0);
+    expect(callsTo(mock.calls, 'PATCH', `/v1/admin/resources/${boardIds.boardroom}`).at(-1)?.body).toEqual({ booking: { bookers: [{ type: 'group', group: groups[1]!._id }] } });
+    await expect(page.getByText('Who can book Boardroom is saved.')).toBeVisible();
   });
 
   test('equipment always sits in a building in the forms: there is no “No building”', async ({ page }) => {

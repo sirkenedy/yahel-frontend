@@ -57,11 +57,12 @@ export interface RoomsSearch {
 const csv = (value: string | undefined) => (value ? value.split(',').filter(Boolean) : []);
 const joined = (values: readonly string[]) => (values.length ? values.join(',') : undefined);
 
+/** Resources in no building can't also be in a place, so `others` drops any places an address names with it. */
 export const filterOf = (search: RoomsSearch): RoomsFilter => ({
   q: search.q ?? '',
   kind: search.kind ?? 'all',
-  places: { countries: csv(search.c), states: csv(search.s), buildings: csv(search.b) },
-  floor: search.fl ?? null,
+  places: search.others ? noPlaces : { countries: csv(search.c), states: csv(search.s), buildings: csv(search.b) },
+  floor: search.others ? null : (search.fl ?? null),
   others: Boolean(search.others),
 });
 

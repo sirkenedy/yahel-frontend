@@ -4,13 +4,13 @@ import { ConsoleDialog, FlowButton, FlowIcon, FlowNotice, FlowTextArea } from '@
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
-import { withOutside, inputsOf, outsideOf } from './bookers';
+import { withOutside, withoutRefused, inputsOf, outsideOf } from './bookers';
 import type { OutsideBooker } from './bookers';
-import { failureOf, refusedEntries } from './failures';
-import type { RefusedReason } from './failures';
+import { bookersRefusalOf, failureOf, refusedEntries } from './failures';
+import type { BookersRefusal, RefusedReason } from './failures';
 import { resourcesMessages } from './messages';
 import { LIMITS } from './naming';
-import { closeUnless } from './parts';
+import { closeUnless, RefusedNotice } from './parts';
 import { allBuildingsQuery, locationsQuery, resourceQuery, useRefreshResources } from './queries';
 import { CapacityField, draftCalendarName, draftErrors, draftOf, fieldErrorsOf, NameFields, PlaceFields, TextFields, updateBodyOf } from './resource-form';
 import type { DraftErrors, ResourceDraft } from './resource-form';
@@ -184,10 +184,17 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
   const refresh = useRefreshResources(tenantId);
   const [text, setText] = useState('');
   const [refused, setRefused] = useState<ReadonlyMap<string, RefusedReason>>(new Map());
-  const entries = readOutside(text, outsideOf(resource.booking.bookers), ownDomains);
+  const [stale, setStale] = useState<BookersRefusal | null>(null);
+  const stored = outsideOf(resource.booking.bookers);
+  const isStored = (value: string) => stored.some((one) => one.value.toLowerCase() === value);
+  const entries = readOutside(text, stored, ownDomains);
   const ready = entries.filter((entry) => (entry.why === 'person' || entry.why === 'domain') && !refused.has(entry.value));
   const add = useMutation({
-    mutationFn: () => session.admin.tenants.resources.update(resource._id, { booking: { bookers: inputsOf(withOutside(resource.booking.bookers, ready.map((entry) => ({ kind: entry.why as OutsideBooker['kind'], value: entry.value })))) } }),
+    mutationFn: (drop: BookersRefusal | null) => {
+      const kept = drop ? withoutRefused(resource.booking.bookers, drop) : resource.booking.bookers;
+      return session.admin.tenants.resources.update(resource._id, { booking: { bookers: inputsOf(withOutside(kept, ready.map((entry) => ({ kind: entry.why as OutsideBooker['kind'], value: entry.value })))) } });
+    },
+    onMutate: () => setStale(null),
     onSuccess: async (saved) => {
       queryClient.setQueryData(resourceQuery(session, tenantId, resource._id).queryKey, saved);
       notify(m.done(ready.length, resource.name, entries.length - ready.length));
@@ -195,8 +202,11 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
       await refresh();
     },
     onError: (error) => {
-      const named = refusedEntries(error);
+      const named = refusedEntries(error).filter((one) => !isStored(one.value));
       if (named.length) setRefused(new Map([...refused, ...named.map((one) => [one.value, one.reason] as const)]));
+      const refusal = bookersRefusalOf(error);
+      const old = refusal ? { entries: refusal.entries.filter((one) => isStored(one.value)), groups: refusal.groups } : null;
+      setStale(old && (old.entries.length || old.groups.length) ? old : null);
     },
   });
   const why = (entry: OutsideEntry) => {
@@ -204,7 +214,7 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
     if (reason) return m.refusedWhy[reason](organisation);
     return entry.why === 'domain' ? m.domain(entry.value) : entry.why === 'person' ? m.person : entry.why === 'inside' ? m.inside(organisation) : entry.why === 'already' ? m.already : m.bad;
   };
-  const refusedNow = refusedEntries(add.error).length > 0;
+  const refusedNow = refusedEntries(add.error).some((one) => !isStored(one.value));
   return (
     <ConsoleDialog
       actionSize="console"
@@ -221,7 +231,7 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
           <FlowButton variant="quiet" onPress={onClose} isDisabled={add.isPending}>
             {resourcesMessages.cancel}
           </FlowButton>
-          <FlowButton variant="primary" onPress={() => add.mutate()} isDisabled={!ready.length} isPending={add.isPending} pendingLabel={m.pending}>
+          <FlowButton variant="primary" onPress={() => add.mutate(null)} isDisabled={!ready.length} isPending={add.isPending} pendingLabel={m.pending}>
             {m.submit(ready.length)}
           </FlowButton>
         </>
@@ -246,7 +256,18 @@ export function OutsideDialog({ session, tenantId, resource, organisation, ownDo
             })}
           </ul>
         ) : null}
-        {add.isError ? <FlowNotice tone="danger">{refusedNow ? m.refusedNotice : failureOf(add.error)}</FlowNotice> : null}
+        {stale ? (
+          <RefusedNotice
+            refusal={stale}
+            bookers={resource.booking.bookers}
+            organisation={organisation}
+            title={resourcesMessages.page.refused.addTitle}
+            actionLabel={resourcesMessages.page.refused.removeAndAdd}
+            isPending={add.isPending}
+            onRemove={() => add.mutate(stale)}
+          />
+        ) : null}
+        {add.isError && (refusedNow || !stale) ? <FlowNotice tone="danger">{refusedNow ? m.refusedNotice : failureOf(add.error)}</FlowNotice> : null}
       </div>
     </ConsoleDialog>
   );

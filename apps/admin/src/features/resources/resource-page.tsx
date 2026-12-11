@@ -6,11 +6,12 @@ import type { ConsoleCrumb } from '@yahel/ui';
 import { useId, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
-import { accessOf, everyoneInside, groupBooker, groupIdsOf, inputsOf, outsideOf, withInside, withoutOutside } from './bookers';
+import { accessOf, everyoneInside, groupBooker, groupIdsOf, inputsOf, outsideOf, withInside, withoutOutside, withoutRefused } from './bookers';
 import type { BookingAccess } from './bookers';
-import { failureOf, isGone } from './failures';
+import { bookersRefusalOf, failureOf, isGone } from './failures';
+import type { BookersRefusal } from './failures';
 import { resourcesMessages } from './messages';
-import { KindTile, Tag } from './parts';
+import { KindTile, RefusedNotice, Tag } from './parts';
 import { bookerGroupsQuery, domainsQuery, featuresQuery, resourceQuery, roomSettingsQuery, useRefreshResources } from './queries';
 import { DeleteResourceDialog, EditResourceDialog, OutsideDialog } from './resource-dialogs';
 import { FeaturesField } from './resource-form';
@@ -257,7 +258,8 @@ function FeaturesCard({ session, tenantId, slot, resource }: CardProps & { slot:
 const durations: readonly BookingMaxDuration[] = ['30m', '1h', '4h', 'all_day'];
 
 /** What one save on the Who card changes: who can book (the whole list), or the longest booking. */
-type BookingChange = { bookers: ResourceBooker[]; access: BookingAccess } | { maxDuration: BookingMaxDuration | null };
+type BookersChange = { bookers: ResourceBooker[]; access: BookingAccess };
+type BookingChange = BookersChange | { maxDuration: BookingMaxDuration | null };
 
 /**
  * Who can book it and for how long. Each change is saved at once and shown before the server answers; a refusal puts it
@@ -269,22 +271,29 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
   const settings = useQuery(roomSettingsQuery(session, tenantId));
   const longerWhy = useId();
   const [picking, setPicking] = useState(false);
+  const [refused, setRefused] = useState<(BookersChange & { refusal: BookersRefusal }) | null>(null);
   const { key, queryClient, saved } = useSaved(session, tenantId, resource._id);
   const rules = useMutation({
     mutationFn: (change: BookingChange) =>
       session.admin.tenants.resources.update(resource._id, { booking: 'bookers' in change ? { bookers: inputsOf(change.bookers) } : { maxDuration: change.maxDuration } }),
-    onMutate: (change) => {
+    onMutate: async (change) => {
+      setRefused(null);
+      await queryClient.cancelQueries({ queryKey: key });
       const before = queryClient.getQueryData<ResourceDetails>(key);
       if (before) queryClient.setQueryData<ResourceDetails>(key, { ...before, booking: { ...before.booking, ...('bookers' in change ? { bookers: change.bookers } : { maxDuration: change.maxDuration }) } });
       return { before };
     },
-    onError: (error, _, context) => {
+    onError: (error, change, context) => {
       if (context?.before) queryClient.setQueryData(key, context.before);
       setPicking(false);
-      notify(failureOf(error), 'danger');
+      const refusal = 'bookers' in change ? bookersRefusalOf(error) : null;
+      if (refusal && 'bookers' in change) {
+        setRefused({ ...change, refusal });
+        if (refusal.groups.length) void groups.refetch();
+      } else notify(failureOf(error), 'danger');
     },
     onSuccess: async (next, change) => {
-      notify('bookers' in change ? m.whoSaved(change.access, resource.name, organisation) : change.maxDuration ? m.longestSaved(resource.name, resourcesMessages.maxDuration[change.maxDuration]) : m.longestDefault(resource.name));
+      notify('bookers' in change ? m.whoSaved(change.access, resource.name, organisation, groupIdsOf(change.bookers).length) : change.maxDuration ? m.longestSaved(resource.name, resourcesMessages.maxDuration[change.maxDuration]) : m.longestDefault(resource.name));
       await saved(next);
     },
   });
@@ -310,9 +319,14 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
   const limit = booking.maxDuration ?? orgLimit;
   const tooLong = (duration: BookingMaxDuration) => orgLimit !== null && durations.indexOf(duration) > durations.indexOf(orgLimit);
   const options: BookingAccess[] = access === 'no_one' ? ['everyone', 'selected', 'no_one'] : ['everyone', 'selected'];
+  const removeRefused = (one: NonNullable<typeof refused>) => {
+    setPicking(one.access === 'selected');
+    rules.mutate({ bookers: withoutRefused(one.bookers, one.refusal), access: one.access });
+  };
   return (
     <ConsoleCard title={m.who}>
       <div className="res-form">
+        {refused ? <RefusedNotice refusal={refused.refusal} bookers={refused.bookers} organisation={organisation} isPending={rules.isPending} onRemove={() => removeRefused(refused)} /> : null}
         <ChoiceGroup label={m.who} value={access} onChange={choose} isDisabled={rules.isPending}>
           {options.map((one) => {
             const words = m.whoOptions[one](organisation);
@@ -371,21 +385,29 @@ function WhoCard({ session, tenantId, organisation, resource }: CardProps & { or
 function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardProps & { organisation: string; onAdd: () => void }) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [confirming, setConfirming] = useState<string[] | null>(null);
+  const [refused, setRefused] = useState<{ bookers: ResourceBooker[]; values: string[]; refusal: BookersRefusal } | null>(null);
   const { saved, key, queryClient } = useSaved(session, tenantId, resource._id);
   const entries = outsideOf(resource.booking.bookers);
   const remove = useMutation({
-    mutationFn: (values: string[]) => {
-      const now = queryClient.getQueryData<ResourceDetails>(key) ?? resource;
-      return session.admin.tenants.resources.update(resource._id, { booking: { bookers: inputsOf(withoutOutside(now.booking.bookers, values)) } });
-    },
-    onSuccess: async (next, values) => {
+    mutationFn: ({ bookers }: { bookers: ResourceBooker[]; values: string[] }) => session.admin.tenants.resources.update(resource._id, { booking: { bookers: inputsOf(bookers) } }),
+    onMutate: () => setRefused(null),
+    onSuccess: async (next, { values }) => {
       notify(values.length === 1 ? m.removedOne(values[0]!, resource.name) : m.removedMany(values.length, resource.name));
       setPicked(new Set());
       setConfirming(null);
       await saved(next);
     },
-    onError: (error) => notify(failureOf(error), 'danger'),
+    onError: (error, { bookers, values }) => {
+      const refusal = bookersRefusalOf(error);
+      if (!refusal) return notify(failureOf(error), 'danger');
+      setConfirming(null);
+      setRefused({ bookers, values, refusal });
+    },
   });
+  const removeNow = (values: string[]) => {
+    const now = queryClient.getQueryData<ResourceDetails>(key) ?? resource;
+    remove.mutate({ bookers: withoutOutside(now.booking.bookers, values), values });
+  };
   const all = entries.length > 0 && picked.size === entries.length;
   return (
     <ConsoleCard
@@ -397,6 +419,15 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
       }
     >
       <p className="res-quiet">{m.outsideAbout(resource.name)}</p>
+      {refused ? (
+        <RefusedNotice
+          refusal={refused.refusal}
+          bookers={refused.bookers}
+          organisation={organisation}
+          isPending={remove.isPending}
+          onRemove={() => remove.mutate({ bookers: withoutRefused(refused.bookers, refused.refusal), values: [...refused.values, ...refused.refusal.entries.map((entry) => entry.value)] })}
+        />
+      ) : null}
       {entries.length ? (
         <div className="res-outside">
           {picked.size ? (
@@ -453,7 +484,7 @@ function OutsideCard({ session, tenantId, organisation, resource, onAdd }: CardP
               <FlowButton variant="quiet" onPress={() => setConfirming(null)} isDisabled={remove.isPending}>
                 {resourcesMessages.cancel}
               </FlowButton>
-              <FlowButton variant="danger" onPress={() => remove.mutate(confirming)} isPending={remove.isPending} pendingLabel={resourcesMessages.saving}>
+              <FlowButton variant="danger" onPress={() => removeNow(confirming)} isPending={remove.isPending} pendingLabel={resourcesMessages.saving}>
                 {m.remove}
               </FlowButton>
             </>
