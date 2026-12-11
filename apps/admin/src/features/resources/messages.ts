@@ -195,6 +195,7 @@ export const resourcesMessages = {
 
   /** The picker for long lists: features in the forms, rooms in Room settings. */
   longList: {
+    clearSearch: 'Clear search',
     featuresTitle: 'Choose features',
     features: 'Features',
     addFeatures: 'Add features',
@@ -233,6 +234,8 @@ export const resourcesMessages = {
     sectionPlaceholder: 'e.g. East wing',
     capacity: 'Capacity',
     capacityPlaceholder: 'e.g. 8',
+    capacityEquipmentHelp: 'How many there are.',
+    capacitySpaceHelp: 'How many people it seats.',
     features: 'Features',
     noFeatures: 'No features yet. Add them on the Features tab.',
     description: 'Description',
@@ -696,7 +699,8 @@ export const resourcesMessages = {
       capacity_required: () => 'A meeting space needs a capacity: how many people it seats.',
     } satisfies Record<ImportSkipReason, (context: Record<string, string | undefined>, kind: 'resources' | 'buildings') => string>,
     refused: {
-      tooBig: 'The file is bigger than 1 MB. Split it and upload each part.',
+      tooBig: (maxBytes: number | null) =>
+        maxBytes ? `The file is bigger than ${maxBytes >= 1024 * 1024 ? `${+(maxBytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.ceil(maxBytes / 1024)} KB`}. Split it and upload each part.` : 'The file is too big. Split it and upload each part.',
       notCsv: (line: number | null) => `The file isn’t readable as CSV${line ? `: check line ${line}` : ''}. Save it as CSV from your spreadsheet and choose it again.`,
       missingColumns: (columns: readonly string[]) => `The file has no ${list(columns.map((one) => `“${one}”`))} ${columns.length === 1 ? 'column' : 'columns'}. Start from the template.`,
       tooMany: (max: number) => `A file can have up to ${max} rows. Split it and upload each part.`,

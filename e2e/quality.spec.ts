@@ -203,6 +203,27 @@ test.describe('focus: one ring on a field inside a box', () => {
     expect(await focusRings(input, page.locator('.ws-console-mpk__search'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
   });
 
+  // The same picker in Room settings; its ✕ rings on its own, and the pill's ring goes while it does.
+  test('the rooms picker’s search and its clear button', async ({ page }) => {
+    await openAdminConsole(page, '/resources?tab=settings', { resources: 'bank' });
+    await page.getByRole('button', { name: 'Choose rooms' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Choose rooms that never release' });
+    const input = dialog.getByRole('searchbox', { name: 'Find a room or building' });
+    const pill = page.locator('.ws-console-mpk__search');
+    await tabBackTo(page, input);
+    await input.pressSequentially('mar');
+    expect(await focusRings(input, pill)).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+
+    await page.keyboard.press('Tab');
+    const clear = dialog.getByRole('button', { name: 'Clear search' });
+    await expect(clear).toBeFocused();
+    expect(await focusRings(clear, pill)).toEqual({ focusVisible: true, inputOutline: true, boxRing: false });
+    await page.keyboard.press('Enter');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('');
+    await expect(clear).toHaveCount(0);
+  });
+
   // The console's dialogs sit outside the sign-in flows' wrapper, where the dropdown's search once kept the browser's own box and ring.
   test('a searchable dropdown in a console dialog', async ({ page }) => {
     await openAdminConsole(page, '/resources?tab=buildings&open=building');

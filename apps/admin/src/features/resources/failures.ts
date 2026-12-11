@@ -103,10 +103,10 @@ export function bookersRefusalOf(error: unknown): BookersRefusal | null {
 export function fileRefusalOf(error: unknown): string | null {
   if (!isApiError(error)) return null;
   const u = resourcesMessages.upload.refused;
-  if (error.status === 413) return u.tooBig;
+  if (error.status === 413) return u.tooBig(typeof error.details.maxBytes === 'number' ? error.details.maxBytes : null);
   if (error.code !== 'VALIDATION_ERROR') return null;
   const { details } = error;
-  if (typeof details.maxBytes === 'number') return u.tooBig;
+  if (typeof details.maxBytes === 'number') return u.tooBig(details.maxBytes);
   if (Array.isArray(details.missingHeaders) && details.missingHeaders.length) return u.missingColumns(details.missingHeaders.filter((one): one is string => typeof one === 'string'));
   if (Array.isArray(details.csvErrors)) {
     const line = (details.csvErrors[0] as { line?: unknown } | undefined)?.line;

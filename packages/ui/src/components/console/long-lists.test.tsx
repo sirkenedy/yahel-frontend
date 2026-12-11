@@ -27,6 +27,7 @@ function Picker({ selected: initial, ...props }: Partial<MultiPickerProps>) {
       countLabel={selected.length ? `${selected.length} chosen` : 'None chosen'}
       buttonLabel={selected.length ? 'Add or remove' : 'Add features'}
       searchLabel="Find a feature"
+      clearSearchLabel="Clear search"
       searchPlaceholder="Find a feature"
       top={{ label: 'Most used', ids: ['ac', 'tv'] }}
       allLabel="All features, by type"
@@ -78,6 +79,12 @@ describe('MultiPicker', () => {
     await userEvent.clear(within(dialog).getByRole('searchbox', { name: 'Find a feature' }));
     await userEvent.type(within(dialog).getByRole('searchbox', { name: 'Find a feature' }), 'zzz');
     expect(within(dialog).getByText('Nothing matches “zzz”.')).toBeTruthy();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Clear search' }));
+    expect((within(dialog).getByRole('searchbox', { name: 'Find a feature' }) as HTMLInputElement).value).toBe('');
+    expect(document.activeElement).toBe(within(dialog).getByRole('searchbox', { name: 'Find a feature' }));
+    expect(within(dialog).queryByRole('button', { name: 'Clear search' })).toBeNull();
+    expect(within(dialog).getByText('Most used')).toBeTruthy();
+    await userEvent.type(within(dialog).getByRole('searchbox', { name: 'Find a feature' }), 'zzz');
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Clear' }));
     expect(within(dialog).getByText('None chosen')).toBeTruthy();

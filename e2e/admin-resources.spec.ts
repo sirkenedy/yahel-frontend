@@ -218,6 +218,7 @@ test.describe('Admin console: Buildings and resources', () => {
     const mock = await open(page, '/resources/create', { resources: 'bank' });
     await page.getByRole('radio', { name: /^Something people borrow/ }).check();
     await expect(page.getByText('Capacity · optional')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: /^Capacity/ })).toHaveAccessibleDescription('How many there are.');
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Delivery van');
     await page.getByRole('button', { name: /^Building:/ }).click();
     const picker = page.getByRole('dialog', { name: 'Choose a building' });
@@ -391,6 +392,15 @@ test.describe('Admin console: Buildings and resources', () => {
     await dialog.getByRole('button', { name: 'Choose another' }).click();
     await dialog.getByLabel('CSV file').setInputFiles(csvFile('huge.csv', `Name,Kind\n${'Van,equipment\n'.repeat(501)}`));
     await expect(dialog).toContainText('A file can have up to 500 rows. Split it and upload each part.');
+
+    await dialog.getByRole('button', { name: 'Choose another' }).click();
+    await dialog.getByLabel('CSV file').setInputFiles(csvFile('broken.csv', 'Name,Kind\nVan,equipment\n"Drone,equipment\n'));
+    await expect(dialog).toContainText('The file isn’t readable as CSV: check line 3. Save it as CSV from your spreadsheet and choose it again.');
+
+    await dialog.getByRole('button', { name: 'Choose another' }).click();
+    await dialog.getByLabel('CSV file').setInputFiles(csvFile('too-big.csv', `Name,Kind\n${'Van,equipment\n'.repeat(80_000)}`));
+    await expect(dialog).toContainText('The file is too big. Split it and upload each part.');
+    await expect(dialog.getByRole('list', { name: 'Rows in the file' })).toHaveCount(0);
   });
 
   test('adds a building with its location and floors; the state is named by its country', async ({ page, isMobile }) => {
@@ -624,9 +634,20 @@ test.describe('Admin console: Buildings and resources', () => {
     // Every box is read in one go, so the dialog's entrance can't move some floors between reads.
     const tops = await floors.evaluateAll((radios) => radios.map((radio) => radio.parentElement!.getBoundingClientRect().y));
     expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(2);
-    // A floor scrolled out of view can still be chosen.
+    // The row fades at its end while floors are out of view there, and at its start once scrolled.
+    const row = page.getByRole('dialog', { name: /^Edit / }).getByRole('radiogroup', { name: 'Floor' });
+    const fades = () => row.evaluate((list) => {
+      const mask = getComputedStyle(list).maskImage;
+      return { start: /^linear-gradient\([^,]+, (transparent|rgba\(0, 0, 0, 0\))/.test(mask), end: /(transparent|rgba\(0, 0, 0, 0\))\)$/.test(mask) };
+    });
+    // On a wide screen all seven may fit, and then nothing fades.
+    const overflows = await row.evaluate((list) => list.scrollWidth > list.clientWidth + 1);
+    await floors.first().check();
+    await expect.poll(fades).toEqual({ start: false, end: overflows });
+    // A floor scrolled out of view can still be chosen, and is then clear of the fade.
     await floors.last().check();
     await expect(floors.last()).toBeChecked();
+    await expect.poll(fades).toEqual({ start: overflows, end: false });
   });
 
   test('editing a resource can move it to another building and floor', async ({ page }) => {

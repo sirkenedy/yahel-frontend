@@ -417,7 +417,8 @@ const cellOut = (value: string) => (/[",\r\n]/.test(value) ? `"${value.replace(/
 const csvText = (rows: readonly (readonly string[])[]) => BOM + rows.map((row) => `${row.map(cellOut).join(',')}\r\n`).join('');
 
 /** Rows of cells, with quoted cells; each record keeps the line it starts on (the heading is line 1). */
-function parseCsv(input: string): { line: number; cells: string[] }[] {
+/** The records, and the line of a quote that never closes (the backend's `csvErrors`). */
+function parseCsv(input: string): { records: { line: number; cells: string[] }[]; brokenAt: number | null } {
   const text = input.startsWith(BOM) ? input.slice(1) : input;
   const records: { line: number; cells: string[] }[] = [];
   let cells: string[] = [];
@@ -453,8 +454,9 @@ function parseCsv(input: string): { line: number; cells: string[] }[] {
       start = line;
     } else cell += char;
   }
+  if (quoted) return { records, brokenAt: start };
   if (cell || cells.length) end();
-  return records;
+  return { records, brokenAt: null };
 }
 
 interface Column {
@@ -527,11 +529,13 @@ function uploadedText(body: Buffer | null, contentType: string, webkit: boolean)
   return content.length || !webkit || !filename || !chosenFiles.has(filename) ? content : chosenFiles.get(filename)!;
 }
 
-/** Reads an upload as the backend does, or refuses the whole file: too big, a required column missing, too many rows. */
+/** Reads an upload as the backend does, or refuses the whole file: too big, not readable as CSV, a required column missing, too many rows. */
 function readUpload(text: string | null, columns: readonly Column[]): Read {
   if (text === null) return { ok: false, status: 422, meta: {} };
   if (Buffer.byteLength(text) > 1024 * 1024) return { ok: false, status: 413, meta: {} };
-  const [heading, ...records] = parseCsv(text);
+  const parsed = parseCsv(text);
+  if (parsed.brokenAt !== null) return { ok: false, status: 422, meta: { csvErrors: [{ line: parsed.brokenAt, message: 'Unclosed quote' }] } };
+  const [heading, ...records] = parsed.records;
   const at = (heading?.cells ?? []).map((cell) => columns.find((one) => headerKey(one.header) === headerKey(cell)) ?? null);
   const missing = columns.filter((one) => one.required && !at.some((found) => found === one)).map((one) => one.header);
   if (missing.length) return { ok: false, status: 422, meta: { missingHeaders: missing } };

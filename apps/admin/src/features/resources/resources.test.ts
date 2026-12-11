@@ -181,6 +181,10 @@ describe('filters', () => {
     expect(searchOf(others)).toMatchObject({ others: true });
     expect(listQueryOf(others, '', null)).toMatchObject({ hasBuilding: false, buildingIds: [] });
     expect(listQueryOf(filterOf({}), '', null).hasBuilding).toBeUndefined();
+    const typed = filterOf(validateRoomsSearch({ others: 'true', b: 'osu', s: 'NG-LA', fl: 'f-1' }));
+    expect(typed.places).toEqual({ countries: [], states: [], buildings: [] });
+    expect(typed.floor).toBeNull();
+    expect(listQueryOf(typed, '', null)).toMatchObject({ hasBuilding: false, buildingIds: [] });
   });
 
   it('asks the server with the places as they are chosen, and for a floor only within one building', () => {
@@ -424,7 +428,8 @@ describe('refusals', () => {
   });
 
   it('says why a whole file was refused, and nothing for another refusal', () => {
-    expect(fileRefusalOf(refused('BAD_REQUEST', 413))).toBe('The file is bigger than 1 MB. Split it and upload each part.');
+    expect(fileRefusalOf(refused('BAD_REQUEST', 413))).toBe('The file is too big. Split it and upload each part.');
+    expect(fileRefusalOf(refused('VALIDATION_ERROR', 422, { maxBytes: 512 * 1024 }))).toBe('The file is bigger than 512 KB. Split it and upload each part.');
     expect(fileRefusalOf(refused('VALIDATION_ERROR', 422, { maxBytes: 1048576 }))).toBe('The file is bigger than 1 MB. Split it and upload each part.');
     expect(fileRefusalOf(refused('VALIDATION_ERROR', 422, { missingHeaders: ['Name', 'Kind'] }))).toBe('The file has no “Name” and “Kind” columns. Start from the template.');
     expect(fileRefusalOf(refused('VALIDATION_ERROR', 422, { csvErrors: [{ line: 3, message: 'x' }] }))).toBe('The file isn’t readable as CSV: check line 3. Save it as CSV from your spreadsheet and choose it again.');

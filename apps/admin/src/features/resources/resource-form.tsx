@@ -95,15 +95,27 @@ export function fieldErrorsOf(error: unknown, buildingName: string | null, name:
 
 const trimmed = (text: string) => text.trim() || undefined;
 
-/** Marks a field's one-row list `data-more` while some of it is scrolled out of view to the end, so a fade shows there are more. */
-function useScrollHint(key: unknown) {
+/** Marks a field's one-row list `data-more` (`data-more-before`) while some of it is scrolled out of view at the end (the start), so a fade shows there are more, and keeps the chosen chip clear of the fades. */
+function useScrollHint(key: unknown, chosen: unknown) {
   const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = ref.current?.querySelector<HTMLElement>('.ws-flow-chips__list');
+    const pill = list?.querySelector('input:checked')?.closest('label');
+    if (!list || !pill) return;
+    // The chosen floor is scrolled clear of the fades, which are as wide as --ws-space-40.
+    const fade = parseFloat(getComputedStyle(list).getPropertyValue('--ws-space-40')) || 0;
+    const box = list.getBoundingClientRect();
+    const at = pill.getBoundingClientRect();
+    if (at.right > box.right - fade) list.scrollLeft += at.right - box.right + fade;
+    else if (at.left < box.left + fade) list.scrollLeft -= box.left + fade - at.left;
+  }, [key, chosen]);
   useEffect(() => {
     const list = ref.current?.querySelector<HTMLElement>('.ws-flow-chips__list');
     if (!list) return;
     const mark = () => {
-      const left = Math.abs(list.scrollLeft);
-      list.toggleAttribute('data-more', list.scrollWidth - list.clientWidth - left > 1);
+      const before = Math.abs(list.scrollLeft);
+      list.toggleAttribute('data-more', list.scrollWidth - list.clientWidth - before > 1);
+      list.toggleAttribute('data-more-before', before > 1);
     };
     mark();
     const observer = new ResizeObserver(mark);
@@ -163,7 +175,7 @@ interface FieldsProps {
 /** Where a resource sits: its building (chips for up to six, the picker above), its floor and the floor section. */
 export function PlaceFields({ draft, onChange, errors, tree, buildings, isDisabled }: FieldsProps) {
   const building = buildings.find((one) => one._id === draft.building) ?? null;
-  const floorsRef = useScrollHint(building?._id);
+  const floorsRef = useScrollHint(building?._id, draft.floor);
   const pick = (id: string) => {
     const next = buildings.find((one) => one._id === id);
     onChange({ building: id, floor: next?.floors.some((floor) => floor._id === draft.floor) ? draft.floor : (next?.floors[0]?._id ?? null) });
@@ -225,7 +237,7 @@ export function NameFields({ draft, onChange, errors, isDisabled, suggestions = 
 export function CapacityField({ draft, onChange, errors, isDisabled }: Pick<FieldsProps, 'draft' | 'onChange' | 'errors' | 'isDisabled'>) {
   return (
     <span className="res-capacity">
-      <FlowTextField label={m.capacity} labelNote={draft.category === 'equipment' ? resourcesMessages.optional : undefined} placeholder={m.capacityPlaceholder} inputMode="numeric" value={draft.capacity} onChange={(capacity) => onChange({ capacity: capacity.replace(/\D/g, '').slice(0, 4) })} maxLength={4} error={errors.capacity} autoComplete="off" isDisabled={isDisabled} />
+      <FlowTextField label={m.capacity} labelNote={draft.category === 'equipment' ? resourcesMessages.optional : undefined} help={draft.category === 'equipment' ? m.capacityEquipmentHelp : m.capacitySpaceHelp} placeholder={m.capacityPlaceholder} inputMode="numeric" value={draft.capacity} onChange={(capacity) => onChange({ capacity: capacity.replace(/\D/g, '').slice(0, 4) })} maxLength={4} error={errors.capacity} autoComplete="off" isDisabled={isDisabled} />
     </span>
   );
 }
@@ -271,6 +283,7 @@ export function FeaturesField({ features, chosen, onChange, isDisabled }: { feat
       countLabel={pm.chosen(chosen.length)}
       buttonLabel={chosen.length ? pm.change : pm.addFeatures}
       searchLabel={pm.findFeature}
+      clearSearchLabel={pm.clearSearch}
       searchPlaceholder={pm.findFeature}
       top={{ label: pm.mostUsed, ids: mostUsedOf(features) }}
       allLabel={pm.byType}
