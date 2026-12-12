@@ -14,7 +14,7 @@ import { InheritDialog, MakeSecurityDialog, RemoveGroupDialog } from './scope-di
 import { ScopeLayout } from './scope-layout';
 import { CardAction, CardHead, CardNote, EmptyCard, SwitchSections, WhyTrace } from './setting-card';
 import type { CardTag } from './setting-card';
-import { changedFields, saveStatus, sectionsOf, sourceName, switchChangeRows, toggled, traceRows, unitIntro, unitTag } from './settings';
+import { canUseParent, changedFields, saveStatus, sectionsOf, sourceName, switchChangeRows, toggled, traceRows, unitIntro, unitTag, willGetOwn } from './settings';
 import type { ScopeSearch, SwitchKey, SwitchValue } from './settings';
 import { useLeaveGuard } from './use-leave-guard';
 import './directory-settings.css';
@@ -182,7 +182,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
     if (currentUnit && saved) {
       const tag = unitTag(currentUnit, organisation);
       const parent = currentUnit.parent;
-      willOwn = parent && !currentUnit.hasOwnSetting ? currentUnit.name : null;
+      willOwn = willGetOwn(currentUnit) ? currentUnit.name : null;
       if (willOwn) saveLabel = m.save.saveFor(willOwn);
       card = (
         <>
@@ -190,7 +190,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
             title={currentUnit.name}
             tags={[tag]}
             intro={unitIntro(settingKey, currentUnit, organisation)}
-            action={parent && currentUnit.hasOwnSetting ? <CardAction icon="undo" onPress={() => guarded(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
+            action={parent && canUseParent(currentUnit) ? <CardAction icon="undo" onPress={() => guarded(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
           />
           {contents && currentUnit.isRoot && guestsId ? <CardNote tone="info" icon="info" action={{ label: m.card.openGuests, onPress: () => go({ ...search, tab: 'units', unit: guestsId }) }}>{m.card.guestsNote}</CardNote> : null}
           {sections(draft ?? saved, false)}

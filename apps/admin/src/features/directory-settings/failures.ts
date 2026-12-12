@@ -20,6 +20,8 @@ export function failureOf(error: unknown): string {
       return m.failed.forbidden;
     case 'MFA_REQUIRED':
       return m.failed.secondStep;
+    case 'POLICY_GUEST_UNIT_FIXED':
+      return m.failed.guestsFixed;
     case 'POLICY_ORDER_MISMATCH':
       return m.failed.orderChanged;
     case 'RESOURCE_NOT_FOUND':

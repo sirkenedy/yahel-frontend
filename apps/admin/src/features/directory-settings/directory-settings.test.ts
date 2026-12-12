@@ -5,7 +5,7 @@ import { failureOf, loadFailureOf } from './failures';
 import { isLeaving, resolvePending } from './guard';
 import { directorySettingsMessages as m } from './messages';
 import { overviewQuery, unitQuery } from './queries';
-import { changedFields, directoryProblem, elsewhereText, findDirectories, findUnits, sameVisibility, saveStatus, switchChangeRows, toggled, traceRows, unitIntro, unitTag, visibilityIntro, visibilityWord } from './settings';
+import { canUseParent, changedFields, directoryProblem, hasOwn, willGetOwn, elsewhereText, findDirectories, findUnits, sameVisibility, saveStatus, switchChangeRows, toggled, traceRows, unitIntro, unitTag, visibilityIntro, visibilityWord } from './settings';
 import { changedSharing, sharingChanges } from './sharing-page';
 
 const root = { _id: 'u-root', name: 'Northwind Studio' };
@@ -205,5 +205,30 @@ describe('failures, in plain words', () => {
   it('saves only the Sharing answers that changed', () => {
     const saved = { contactSharing: false, addresses: 'all', contactsDirectory: 'people', externalApps: 'directory_and_basic_profile' } as const;
     expect(changedSharing(saved, { ...saved, contactSharing: true })).toEqual({ contactSharing: true });
+  });
+});
+
+describe('the Guests unit always has its own setting', () => {
+  const guests = node({ _id: 'u-guests', name: 'Guests', path: '/guests', isGuest: true, hasOwnSetting: false });
+
+  it('never offers Use the parent’s setting on Guests or the top level, only on a unit with its own setting', () => {
+    expect(canUseParent({ ...guests, hasOwnSetting: true })).toBe(false);
+    expect(canUseParent(guests)).toBe(false);
+    expect(canUseParent(rootNode)).toBe(false);
+    expect(canUseParent({ ...lagos, hasOwnSetting: true })).toBe(true);
+    expect(canUseParent(lagos)).toBe(false);
+  });
+
+  it('shows Guests as having its own setting, never "Same as", and never says saving gives it one', () => {
+    expect(hasOwn(guests)).toBe(true);
+    expect(unitTag(guests, 'Northwind Studio')).toEqual({ text: 'Different from Northwind Studio', tone: 'warning' });
+    expect(willGetOwn(guests)).toBe(false);
+    expect(willGetOwn(lagos)).toBe(true);
+    expect(unitIntro('profile-editing', guests, 'Northwind Studio')).toBe('Guests always have their own setting. Nothing you set for Northwind Studio reaches them.');
+    expect(visibilityIntro(guests, 'Northwind Studio')).toBe('Guests start with their own setting: they can’t find anyone until you choose otherwise.');
+  });
+
+  it('words the backend’s refusal to make Guests follow another unit', () => {
+    expect(failureOf(new ApiError({ status: 422, code: 'POLICY_GUEST_UNIT_FIXED', message: 'x' }))).toBe('Guests always have their own setting, so they can’t follow another unit’s.');
   });
 });

@@ -15,7 +15,7 @@ import { directoriesQuery, directorySettingsKey, overviewQuery, settingMethods, 
 import { InheritDialog } from './scope-dialogs';
 import { ScopeLayout } from './scope-layout';
 import { CardAction, CardHead, CardNote } from './setting-card';
-import { DIRECTORY_NAME_LIMIT, DIRECTORY_SEARCH_FROM, findDirectories, groupNames, sameVisibility, unitTag, usedByText, visibilityIntro, visibilityWord } from './settings';
+import { canUseParent, DIRECTORY_NAME_LIMIT, DIRECTORY_SEARCH_FROM, findDirectories, groupNames, sameVisibility, unitTag, usedByText, visibilityIntro, visibilityWord, willGetOwn } from './settings';
 import { useLeaveGuard } from './use-leave-guard';
 import './directory-settings.css';
 
@@ -147,7 +147,7 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
           title={current.name}
           tags={[tag]}
           intro={visibilityIntro(current, organisation)}
-          action={parent && current.hasOwnSetting ? <CardAction icon="undo" onPress={() => leave.guard(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
+          action={parent && canUseParent(current) ? <CardAction icon="undo" onPress={() => leave.guard(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
         />
         {overview.data && !overview.data.sharing.contactSharing ? (
           <CardNote tone="warning" icon="warning" title={v.sharingOffTitle} action={{ label: v.turnOn, onPress: () => setDialog({ kind: 'turn-on' }) }}>
@@ -269,11 +269,11 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
           {dirty && !invalid && shown && current ? (
             <SaveBar
               label={m.save.label}
-              status={[m.save.count(1), ...(current.parent && !current.hasOwnSetting ? [m.save.willOwn(current.name)] : [])].join(' · ')}
+              status={[m.save.count(1), ...(willGetOwn(current) ? [m.save.willOwn(current.name)] : [])].join(' · ')}
               isSaving={save.isPending}
               savingLabel={m.save.saving}
               discardLabel={m.save.discard}
-              saveLabel={current.parent && !current.hasOwnSetting ? m.save.saveFor(current.name) : m.save.save}
+              saveLabel={willGetOwn(current) ? m.save.saveFor(current.name) : m.save.save}
               onDiscard={reset}
               onSave={() => (save.isPending ? undefined : save.mutate(shown))}
             />

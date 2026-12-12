@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { directorySettingsMessages } from './messages';
 import { groupSearchQuery, userSearchQuery } from './queries';
-import { findUnits } from './settings';
+import { findUnits, hasOwn } from './settings';
 import type { ScopeSearch } from './settings';
 import { useDebouncedValue } from './use-debounced-value';
 
@@ -40,7 +40,7 @@ function OwnMark({ unit, organisation }: { unit: PolicyUnitNode; organisation: s
 export function UnitsPanel({ units, selected, onPick, organisation }: { units: readonly PolicyUnitNode[]; selected: string | null; onPick: (unitId: string) => void; organisation: string }) {
   const [query, setQuery] = useState('');
   const found = findUnits(units, query);
-  const own = new Set(units.filter((unit) => unit.hasOwnSetting && !unit.isRoot).map((unit) => unit._id));
+  const own = new Set(units.filter(hasOwn).map((unit) => unit._id));
   return (
     <div className="ds-panel">
       <SearchField label={m.searchUnits} placeholder={m.searchUnits} value={query} onChange={setQuery} />

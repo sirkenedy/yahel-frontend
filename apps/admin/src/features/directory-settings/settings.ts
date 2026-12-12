@@ -38,16 +38,26 @@ type UnitShape = Pick<PolicyUnitNode, 'parent' | 'hasOwnSetting' | 'source' | 'n
 /** The name of whose setting applies: a unit, a group, or the organisation (its root unit). */
 export const sourceName = (source: PolicySource, organisation: string) => source.unit?.name ?? source.group?.name ?? organisation;
 
+/** The Guests unit always has its own setting: it never follows the organisation, and can't be made to. */
+export const hasOwn = (unit: Pick<PolicyUnitNode, 'hasOwnSetting' | 'isGuest' | 'isRoot'>) => !unit.isRoot && (unit.hasOwnSetting || unit.isGuest);
+
+/** Whether "Use <parent>'s setting" is offered: a unit with its own setting, but never the organisation or Guests. */
+export const canUseParent = (unit: Pick<PolicyUnitNode, 'hasOwnSetting' | 'isGuest' | 'isRoot' | 'parent'>) => Boolean(unit.parent) && !unit.isRoot && !unit.isGuest && unit.hasOwnSetting;
+
+/** Whether saving gives the unit its own setting for the first time: a unit that follows another, never Guests. */
+export const willGetOwn = (unit: Pick<PolicyUnitNode, 'hasOwnSetting' | 'isGuest' | 'isRoot' | 'parent'>) => Boolean(unit.parent) && !hasOwn(unit);
+
 /** The tag beside a unit's name, as the UI words it: the top level, its own setting ("Different from" its direct parent, whatever the values), or whose it follows. */
 export function unitTag(unit: UnitShape, organisation: string): { text: string; tone: 'info' | 'warning' | 'neutral' } {
   if (unit.isRoot || !unit.parent) return { text: m.card.topLevel, tone: 'info' };
-  if (unit.hasOwnSetting) return { text: m.card.differentFrom(unit.parent.name), tone: 'warning' };
+  if (hasOwn(unit)) return { text: m.card.differentFrom(unit.parent.name), tone: 'warning' };
   return { text: m.card.sameAs(sourceName(unit.source, organisation)), tone: 'neutral' };
 }
 
 /** The sentence under a unit's name on a switches page. */
 export function unitIntro(key: SwitchKey, unit: UnitShape, organisation: string) {
   if (key === 'contents' && unit.isGuest) return m.card.introGuestsContents(organisation);
+  if (unit.isGuest) return m.card.introGuests(organisation);
   if (unit.isRoot || !unit.parent) return m.card.introTop(organisation);
   if (unit.hasOwnSetting) return m.card.introOwn(unit.name);
   return m.card.introFollows(sourceName(unit.source, organisation), unit.name);
@@ -55,7 +65,7 @@ export function unitIntro(key: SwitchKey, unit: UnitShape, organisation: string)
 
 /** The sentence under a unit's name on Visibility. */
 export function visibilityIntro(unit: UnitShape, organisation: string) {
-  if (unit.isGuest && unit.hasOwnSetting) return m.visibility.introGuests;
+  if (unit.isGuest) return m.visibility.introGuests;
   if (unit.isRoot || !unit.parent) return m.visibility.introTop(organisation);
   if (unit.hasOwnSetting) return m.card.introOwn(unit.name);
   return m.visibility.introFollows(sourceName(unit.source, organisation), unit.name);
