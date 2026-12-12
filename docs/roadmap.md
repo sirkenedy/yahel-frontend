@@ -194,3 +194,9 @@ These are requirements on the backend, written down so the stand-ins are not mis
 - [x] Directory › Buildings and resources (`/u/<slot>/resources`): Rooms and equipment (chips for up to six buildings, the Building picker and the grouped list above six, kind and floor filters with the server's counts, search, row actions), Buildings (location, floors, time zone, the missing-address warning, grouped by country and state above six), Features, Room settings, Insights to come, Add a resource with its Calendar preview, a resource's page, both uploads with a dry run, and the phone's section switcher and + button (`decisions.md`, Buildings and resources)
 - [x] Run against the backend once its routes ship: synced from the backend at `229ad86`, the hand-written types and the `planned` path cast are gone, who can book is the bookers list (no units), the uploads and downloads are the server's CSV, and room settings are real (`decisions.md`, Buildings and resources, 2026-12-10)
 - [ ] Upcoming bookings, usage, Open its calendar and Room insights, when Calendar exists
+
+
+## Admin: Directory settings
+
+- [x] Directory › Directory settings (`/u/<slot>/directory-settings`): the overview, Sharing, Profile editing and Directory contents (by unit, security group in priority order, and a person's "Why this applies"), Visibility (No one, Everyone, or a custom directory made in place), the floating save bar, the use-parent and remove-group previews, and the unsaved-changes question; built against the backend's contract with a mock (`decisions.md`, Directory settings)
+- [ ] Run against the backend once its routes merge: `api:sync`, real calls, and the accounts profile page reading `GET /v1/me/profile-editing`
