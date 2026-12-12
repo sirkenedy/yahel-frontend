@@ -1059,8 +1059,9 @@ export type PlatformConfig = Schemas['PlatformConfigResponseDto'];
 // --- end buildings and resources ---
 
 // --- directory settings ---
-// Hand-written from the backend plan's admin API (Directory settings on the policies engine) while the backend builds
-// it: replaced by generated types once `pnpm api:sync` brings the routes in. See docs/decisions.md, Directory settings.
+// Hand-written from the backend's Directory settings admin API (policies engine, backend branch
+// feat/policies-engine-directory-settings, not merged yet): replaced by generated types once `pnpm api:sync` brings the
+// routes in. See docs/decisions.md, Directory settings.
 
 /** The three settings set by unit (and two by group) in the URL: `/v1/admin/directory-settings/{setting}/…`. Sharing is the organisation's only. */
 export type DirectorySettingKey = 'profile-editing' | 'visibility' | 'contents';
@@ -1077,13 +1078,13 @@ export interface ContentsValue {
   contacts: boolean;
 }
 
-/** `directory.visibility`: who people in a unit can find. `custom` names one of the organisation's custom directories. */
+/** `directory.visibility`: who people in a unit can find. `custom` names an existing custom directory; the others send `null`. */
 export interface VisibilityValue {
   mode: 'none' | 'all' | 'custom';
-  directory?: string | null;
+  directory: string | null;
 }
 
-/** Each setting's value, by its key. */
+/** Each setting's value, by its key. Every value is sent whole. */
 export interface DirectorySettingValues {
   'profile-editing': ProfileEditingValue;
   visibility: VisibilityValue;
@@ -1098,101 +1099,110 @@ export interface DirectorySharing {
   externalApps: 'basic_profile' | 'directory_and_basic_profile';
 }
 
-/** A unit as a setting names it. */
-export interface PolicyUnitRef {
-  unitId: string;
-  name: string;
-}
-
-/** A group as a setting or a directory names it. */
-export interface PolicyGroupRef {
+/** A unit or group as a setting names it. */
+export interface PolicyRef {
   _id: string;
   name: string;
-  email: string;
 }
 
-/** One unit of `GET …/{setting}/units`, top-down: what draws the tree's dot and the card's tags. */
-export interface PolicyUnitMark {
-  unitId: string;
-  parentId: string | null;
-  name: string;
+/**
+ * Where a value comes from. `organisation`: the top level (`unit` is the root unit); `unit`: a unit's own setting;
+ * `group`: a group's; `default`: nothing stored applies.
+ */
+export interface PolicySource {
+  type: 'organisation' | 'unit' | 'group' | 'default';
+  unit: PolicyRef | null;
+  group: PolicyRef | null;
+}
+
+/** One unit of `GET …/{setting}/units` (a plain array, top-down): what draws the tree's dot and the card's tags. */
+export interface PolicyUnitNode extends PolicyRef {
+  path: string;
+  isRoot: boolean;
   isGuest: boolean;
-  /** The unit has its own setting: the dot, and "Different from" its direct parent, even when the values are the same. */
-  ownSetting: boolean;
-  /** The unit whose setting applies here: itself when it has its own, otherwise the nearest one above with a setting. */
-  source: PolicyUnitRef;
   /** The unit directly above; `null` for the organisation. */
-  parent: PolicyUnitRef | null;
+  parent: PolicyRef | null;
+  /** The unit has its own setting: the dot, and "Different from" its direct parent, even when the values are the same. */
+  hasOwnSetting: boolean;
+  /** Whose setting applies here: its own, the nearest unit above with one, or the organisation. */
+  source: PolicySource;
 }
 
-/** `GET …/{setting}/units/{unitId}`: the unit's value and where it comes from. Answered too by `PUT` and `DELETE`. */
-export interface PolicyUnitSetting<Key extends DirectorySettingKey> extends PolicyUnitMark {
+/** `GET`/`PUT`/`DELETE …/{setting}/units/{unitId}`: the unit, whether units sit inside it, and its value. */
+export interface PolicyUnitView<Key extends DirectorySettingKey> {
+  unit: PolicyUnitNode;
+  hasChildren: boolean;
   value: DirectorySettingValues[Key];
 }
 
 /** One field that would change: `from` what people there have now, `to` what they would get. */
 export interface PolicyFieldChange<Key extends DirectorySettingKey> {
   field: keyof DirectorySettingValues[Key] & string;
-  from: DirectorySettingValues[Key][keyof DirectorySettingValues[Key]] | null;
-  to: DirectorySettingValues[Key][keyof DirectorySettingValues[Key]] | null;
+  from: unknown;
+  to: unknown;
 }
 
-/** `GET …/{setting}/units/{unitId}/inherit-preview`: what following the parent again would change for people in the unit. */
+/** `GET …/{setting}/units/{unitId}/inherit-preview`: what following the direct parent again would change for people in the unit. */
 export interface PolicyInheritPreview<Key extends DirectorySettingKey> {
-  /** The direct parent the unit would follow. */
-  parent: PolicyUnitRef;
-  /** What the unit would get: the parent's own value or what it follows. */
+  unit: PolicyRef;
+  parent: PolicyRef;
+  hasOwnSetting: boolean;
+  /** Units sit inside it; those that follow it would follow the parent too. */
+  hasChildren: boolean;
   value: DirectorySettingValues[Key];
+  /** What the unit would get. */
+  parentValue: DirectorySettingValues[Key];
   /** Only the fields that differ; none when the values are the same. */
   changes: PolicyFieldChange<Key>[];
-  /** How many units inside it follow it, and so follow the parent too. */
-  subUnitCount: number;
 }
 
-/** One group of `GET …/{setting}/groups`, highest priority first. A group added but not saved yet is `isSet: false`, with no value, and is skipped when working out anyone's setting. */
+/** A group on a setting's priority list. */
+export interface PolicyGroupRef extends PolicyRef {
+  email: string;
+  isSecurity: boolean;
+  memberCount: number;
+}
+
+/** One entry of `GET …/{setting}/groups` (paged, highest priority first). A group added but not saved yet has no setting and no value, and is skipped when working out anyone's setting. */
 export interface PolicyGroup<Key extends DirectorySettingKey> {
   group: PolicyGroupRef;
   /** 1 is the highest. */
   priority: number;
-  isSet: boolean;
+  hasSetting: boolean;
   value: DirectorySettingValues[Key] | null;
+}
+
+export interface PolicyGroupListQuery extends ListQuery {
+  /** Part of a group's name or address. */
+  search?: string;
 }
 
 /** `GET …/{setting}/groups/{groupId}/remove-preview`: how many people are in the group (nested groups counted), and per field how many would get something else. */
 export interface PolicyRemovePreview<Key extends DirectorySettingKey> {
   memberCount: number;
-  changes: (PolicyFieldChange<Key> & { people: number })[];
+  changes: (PolicyFieldChange<Key> & { count: number })[];
 }
 
-/** One step of "Why this applies": the person's groups on the list, in priority order, then their unit and the units above it. */
-export interface PolicyTraceStep {
-  type: 'group' | 'unit';
-  id: string;
-  name: string;
-  /** It has a setting of its own (a group's saved setting, a unit's own setting). */
-  isSet: boolean;
-  /** This step's setting is the one the person gets. */
-  applies: boolean;
+/** One step of "Why this applies": the person's groups with a setting by priority, then their unit up to the organisation. */
+export interface PolicyTraceStep extends PolicySource {
   /** A group's place on the list. */
   priority: number | null;
-  /** The unit the person is in. */
-  isOwnUnit: boolean;
-  /** The organisation itself. */
-  isTop: boolean;
+  hasSetting: boolean;
+  /** This step's setting is the one the person gets. */
+  applies: boolean;
 }
 
-/** `GET …/{setting}/users/{memberId}`: what one person gets, read only, and why. */
+/** `GET …/{setting}/users/{memberId}` (the membership id): what one person gets, read only, and why. */
 export interface PolicyUserSetting<Key extends DirectorySettingKey> {
-  member: { memberId: string; displayName: string; firstName: string | null; email: string; unit: PolicyUnitRef };
+  member: { memberId: string; displayName: string | null; email: string | null; isGuest: boolean; unit: PolicyRef | null };
   value: DirectorySettingValues[Key];
-  /** The step that applies. */
-  source: { type: 'group' | 'unit'; id: string; name: string };
+  source: PolicySource;
   trace: PolicyTraceStep[];
 }
 
 /** Where a setting is set apart from the top level: units by name, and how many groups have a saved setting. */
 export interface PolicyElsewhere {
-  units: PolicyUnitRef[];
+  units: PolicyRef[];
   groupCount: number;
 }
 
@@ -1205,13 +1215,16 @@ export interface DirectorySettingsOverview {
   customDirectoryCount: number;
 }
 
+/** A custom directory's group. */
+export interface CustomDirectoryGroup extends PolicyRef {
+  email: string;
+}
+
 /** A custom directory: a named list of security groups whose members people in a unit can find. At most 100 per organisation. */
-export interface CustomDirectory {
-  _id: string;
-  name: string;
-  groups: PolicyGroupRef[];
+export interface CustomDirectory extends PolicyRef {
+  groups: CustomDirectoryGroup[];
   /** The units whose saved Visibility uses it. A directory in use can't be deleted (`DIRECTORY_IN_USE`). */
-  usedBy: PolicyUnitRef[];
+  usedBy: PolicyRef[];
   createdAt: string;
   updatedAt: string;
 }
@@ -1219,11 +1232,11 @@ export interface CustomDirectory {
 /** `POST`/`PATCH …/custom-directories`: a name of at most 30 characters, new in the organisation (case ignored), and one or more security groups by id. */
 export interface CustomDirectoryBody {
   name: string;
-  groups: string[];
+  groupIds: string[];
 }
 
 export interface CustomDirectoryListQuery extends ListQuery {
-  /** Part of a directory's name or of one of its groups' names. */
+  /** Part of a directory's name. */
   search?: string;
 }
 // --- end directory settings ---

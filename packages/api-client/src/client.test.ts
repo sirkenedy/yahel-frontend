@@ -920,55 +920,57 @@ describe('admin client: buildings and resources', () => {
 });
 
 describe('admin client: directory settings', () => {
-  const root = { unitId: 'u-root', name: 'Northwind Studio' };
-  const mark = { unitId: 'u-lagos', parentId: 'u-root', name: 'Lagos office', isGuest: false, ownSetting: false, source: root, parent: root };
+  const root = { _id: 'u-root', name: 'Northwind Studio' };
+  const node = { _id: 'u-lagos', name: 'Lagos office', path: '/lagos', isRoot: false, isGuest: false, parent: root, hasOwnSetting: false, source: { type: 'organisation', unit: root, group: null } };
   const fields = { name: false, pron: true, photo: false, gender: false, pronouns: false, bday: true, intro: false, other: false, loc: true, disc: false };
-  const unit = { ...mark, value: fields };
-  const finance = { _id: 'g-fin', name: 'Finance', email: 'finance@northwind.example' };
-  const group = { group: finance, priority: 1, isSet: true, value: { groups: true, contacts: false } };
+  const unit = { unit: node, hasChildren: true, value: fields };
+  const finance = { _id: 'g-fin', name: 'Finance', email: 'finance@northwind.example', isSecurity: true, memberCount: 1 };
+  const entry = { group: finance, priority: 1, hasSetting: true, value: { groups: true, contacts: false } };
   const sharing = { contactSharing: false, addresses: 'all', contactsDirectory: 'people', externalApps: 'directory_and_basic_profile' };
-  const directory = { _id: 'd-1', name: 'Leadership', groups: [finance], usedBy: [], createdAt: '2026-12-12T09:00:00.000Z', updatedAt: '2026-12-12T09:00:00.000Z' };
+  const directory = { _id: 'd-1', name: 'Leadership', groups: [{ _id: 'g-fin', name: 'Finance', email: 'finance@northwind.example' }], usedBy: [], createdAt: '2026-12-12T09:00:00.000Z', updatedAt: '2026-12-12T09:00:00.000Z' };
+  const page = { page: 1, limit: 100, total: 1, totalPages: 1, nextPage: null, previousPage: null };
 
   it.each([
     ['overview', (api: AdminClient) => api.tenants.directorySettings.overview(), 'GET', '/api/v1/admin/directory-settings', undefined, { sharing, customDirectoryCount: 7 }],
     ['updateSharing', (api: AdminClient) => api.tenants.directorySettings.updateSharing({ contactSharing: true }), 'PATCH', '/api/v1/admin/directory-settings/sharing', { contactSharing: true }, { ...sharing, contactSharing: true }],
-    ['setting(profile-editing).units', (api: AdminClient) => api.tenants.directorySettings.setting('profile-editing').units(), 'GET', '/api/v1/admin/directory-settings/profile-editing/units', undefined, [mark]],
+    ['setting(profile-editing).units', (api: AdminClient) => api.tenants.directorySettings.setting('profile-editing').units(), 'GET', '/api/v1/admin/directory-settings/profile-editing/units', undefined, [node]],
     ['setting(profile-editing).unit', (api: AdminClient) => api.tenants.directorySettings.setting('profile-editing').unit('u-lagos'), 'GET', '/api/v1/admin/directory-settings/profile-editing/units/u-lagos', undefined, unit],
-    ['setting(profile-editing).setUnit', (api: AdminClient) => api.tenants.directorySettings.setting('profile-editing').setUnit('u-lagos', fields), 'PUT', '/api/v1/admin/directory-settings/profile-editing/units/u-lagos', { value: fields }, { ...unit, ownSetting: true }],
-    ['setting(profile-editing).inheritPreview', (api: AdminClient) => api.tenants.directorySettings.setting('profile-editing').inheritPreview('u-lagos'), 'GET', '/api/v1/admin/directory-settings/profile-editing/units/u-lagos/inherit-preview', undefined, { parent: root, value: fields, changes: [{ field: 'other', from: true, to: false }], subUnitCount: 1 }],
+    ['setting(profile-editing).setUnit', (api: AdminClient) => api.tenants.directorySettings.setting('profile-editing').setUnit('u-lagos', fields), 'PUT', '/api/v1/admin/directory-settings/profile-editing/units/u-lagos', { value: fields }, { ...unit, unit: { ...node, hasOwnSetting: true } }],
+    ['setting(profile-editing).inheritPreview', (api: AdminClient) => api.tenants.directorySettings.setting('profile-editing').inheritPreview('u-lagos'), 'GET', '/api/v1/admin/directory-settings/profile-editing/units/u-lagos/inherit-preview', undefined, { unit: { _id: 'u-lagos', name: 'Lagos office' }, parent: root, hasOwnSetting: true, hasChildren: true, value: fields, parentValue: fields, changes: [{ field: 'other', from: true, to: false }] }],
     ['setting(profile-editing).inherit', (api: AdminClient) => api.tenants.directorySettings.setting('profile-editing').inherit('u-lagos'), 'DELETE', '/api/v1/admin/directory-settings/profile-editing/units/u-lagos', undefined, unit],
-    ['setting(visibility).setUnit', (api: AdminClient) => api.tenants.directorySettings.setting('visibility').setUnit('u-design', { mode: 'custom', directory: 'd-1' }), 'PUT', '/api/v1/admin/directory-settings/visibility/units/u-design', { value: { mode: 'custom', directory: 'd-1' } }, { ...mark, value: { mode: 'custom', directory: 'd-1' } }],
-    ['setting(contents).groups', (api: AdminClient) => api.tenants.directorySettings.setting('contents').groups(), 'GET', '/api/v1/admin/directory-settings/contents/groups', undefined, [group]],
-    ['setting(contents).addGroup', (api: AdminClient) => api.tenants.directorySettings.setting('contents').addGroup('g-fin'), 'POST', '/api/v1/admin/directory-settings/contents/groups', { group: 'g-fin' }, { ...group, isSet: false, value: null }],
-    ['setting(contents).reorderGroups', (api: AdminClient) => api.tenants.directorySettings.setting('contents').reorderGroups(['g-sup', 'g-fin']), 'PUT', '/api/v1/admin/directory-settings/contents/groups/order', { groups: ['g-sup', 'g-fin'] }, [group]],
-    ['setting(contents).setGroup', (api: AdminClient) => api.tenants.directorySettings.setting('contents').setGroup('g-fin', { groups: true, contacts: true }), 'PUT', '/api/v1/admin/directory-settings/contents/groups/g-fin', { value: { groups: true, contacts: true } }, group],
-    ['setting(contents).removePreview', (api: AdminClient) => api.tenants.directorySettings.setting('contents').removePreview('g-fin'), 'GET', '/api/v1/admin/directory-settings/contents/groups/g-fin/remove-preview', undefined, { memberCount: 1, changes: [{ field: 'contacts', from: false, to: true, people: 1 }] }],
+    ['setting(visibility).setUnit', (api: AdminClient) => api.tenants.directorySettings.setting('visibility').setUnit('u-design', { mode: 'custom', directory: 'd-1' }), 'PUT', '/api/v1/admin/directory-settings/visibility/units/u-design', { value: { mode: 'custom', directory: 'd-1' } }, { ...unit, value: { mode: 'custom', directory: 'd-1' } }],
+    ['setting(contents).addGroup', (api: AdminClient) => api.tenants.directorySettings.setting('contents').addGroup('g-fin'), 'POST', '/api/v1/admin/directory-settings/contents/groups', { groupId: 'g-fin' }, { ...entry, hasSetting: false, value: null }],
+    ['setting(contents).reorderGroups', (api: AdminClient) => api.tenants.directorySettings.setting('contents').reorderGroups(['g-sup', 'g-fin']), 'PUT', '/api/v1/admin/directory-settings/contents/groups/order', { groupIds: ['g-sup', 'g-fin'] }, [entry]],
+    ['setting(contents).setGroup', (api: AdminClient) => api.tenants.directorySettings.setting('contents').setGroup('g-fin', { groups: true, contacts: true }), 'PUT', '/api/v1/admin/directory-settings/contents/groups/g-fin', { value: { groups: true, contacts: true } }, entry],
+    ['setting(contents).removePreview', (api: AdminClient) => api.tenants.directorySettings.setting('contents').removePreview('g-fin'), 'GET', '/api/v1/admin/directory-settings/contents/groups/g-fin/remove-preview', undefined, { memberCount: 1, changes: [{ field: 'contacts', from: false, to: true, count: 1 }] }],
     ['setting(contents).removeGroup', (api: AdminClient) => api.tenants.directorySettings.setting('contents').removeGroup('g-fin'), 'DELETE', '/api/v1/admin/directory-settings/contents/groups/g-fin', undefined, null],
-    ['setting(contents).user', (api: AdminClient) => api.tenants.directorySettings.setting('contents').user('m-amara'), 'GET', '/api/v1/admin/directory-settings/contents/users/m-amara', undefined, { member: { memberId: 'm-amara', displayName: 'Amara Okafor', firstName: 'Amara', email: 'amara@northwind.example', unit: root }, value: group.value, source: { type: 'group', id: 'g-fin', name: 'Finance' }, trace: [] }],
-    ['customDirectories.create', (api: AdminClient) => api.tenants.customDirectories.create({ name: 'Leadership', groups: ['g-fin'] }), 'POST', '/api/v1/admin/directory-settings/custom-directories', { name: 'Leadership', groups: ['g-fin'] }, directory],
-    ['customDirectories.update', (api: AdminClient) => api.tenants.customDirectories.update('d-1', { groups: ['g-fin', 'g-sup'] }), 'PATCH', '/api/v1/admin/directory-settings/custom-directories/d-1', { groups: ['g-fin', 'g-sup'] }, directory],
+    ['setting(contents).user', (api: AdminClient) => api.tenants.directorySettings.setting('contents').user('m-amara'), 'GET', '/api/v1/admin/directory-settings/contents/users/m-amara', undefined, { member: { memberId: 'm-amara', displayName: 'Amara Okafor', email: 'amara@northwind.example', isGuest: false, unit: root }, value: entry.value, source: { type: 'group', unit: null, group: finance }, trace: [] }],
+    ['customDirectories.create', (api: AdminClient) => api.tenants.customDirectories.create({ name: 'Leadership', groupIds: ['g-fin'] }), 'POST', '/api/v1/admin/directory-settings/custom-directories', { name: 'Leadership', groupIds: ['g-fin'] }, directory],
+    ['customDirectories.update', (api: AdminClient) => api.tenants.customDirectories.update('d-1', { groupIds: ['g-fin', 'g-sup'] }), 'PATCH', '/api/v1/admin/directory-settings/custom-directories/d-1', { groupIds: ['g-fin', 'g-sup'] }, directory],
     ['customDirectories.remove', (api: AdminClient) => api.tenants.customDirectories.remove('d-1'), 'DELETE', '/api/v1/admin/directory-settings/custom-directories/d-1', undefined, null],
-  ] as const)('tenants.%s sends %s to the planned route and answers with what the server says', async (_, call, method, path, body, data) => {
+  ] as const)('tenants.%s sends %s to the backend’s route and answers with what the server says', async (_, call, method, path, body, data) => {
     const request = await sent<unknown>((f) => call(adminWith(f)), { success: true, data });
 
     expect(request.answer).toEqual(data);
     expect(request).toMatchObject({ method, path, query: {}, body, authorization: 'Bearer token-1' });
   });
 
-  it('customDirectories.list asks for one page of 100, A to Z, and keeps the paging', async () => {
-    const meta = { page: 1, limit: 100, total: 1, totalPages: 1, nextPage: null, previousPage: null };
-    const request = await sent((f) => adminWith(f).tenants.customDirectories.list({ search: 'lead', limit: 100, order: 'ASC' }), { success: true, data: [directory], meta: { ...meta, requestId: 'r-1' } });
+  it('a setting’s groups and the custom directories are paged lists with a search', async () => {
+    const groups = await sent((f) => adminWith(f).tenants.directorySettings.setting('profile-editing').groups({ search: 'fin', limit: 100 }), { success: true, data: [entry], meta: { ...page, requestId: 'r-1' } });
+    expect(groups.answer).toEqual({ items: [entry], meta: page });
+    expect(groups).toMatchObject({ method: 'GET', path: '/api/v1/admin/directory-settings/profile-editing/groups', query: { search: 'fin', limit: '100' } });
 
-    expect(request.answer).toEqual({ items: [directory], meta });
-    expect(request).toMatchObject({ method: 'GET', path: '/api/v1/admin/directory-settings/custom-directories', query: { search: 'lead', limit: '100', order: 'ASC' } });
+    const directories = await sent((f) => adminWith(f).tenants.customDirectories.list({ search: 'lead', limit: 100 }), { success: true, data: [directory], meta: { ...page, requestId: 'r-1' } });
+    expect(directories.answer).toEqual({ items: [directory], meta: page });
+    expect(directories).toMatchObject({ method: 'GET', path: '/api/v1/admin/directory-settings/custom-directories', query: { search: 'lead', limit: '100' } });
   });
 
-  it('a directory in use is refused with the units that use it', async () => {
-    const refusal = await adminWith(vi.fn(async () => json(409, { success: false, error: { code: 'DIRECTORY_IN_USE', message: 'In use' }, meta: { units: [{ unitId: 'u-design', name: 'Design team' }], requestId: 'r-2' } })) as unknown as typeof fetch)
+  it('a directory in use is refused with the units that use it, read from the envelope’s meta', async () => {
+    const refusal = await adminWith(vi.fn(async () => json(409, { success: false, error: { code: 'DIRECTORY_IN_USE', message: 'In use' }, meta: { units: [{ _id: 'u-design', name: 'Design team' }], requestId: 'r-2' } })) as unknown as typeof fetch)
       .tenants.customDirectories.remove('d-2')
       .catch((error: unknown) => error);
 
     expect(isDirectoryInUse(refusal)).toBe(true);
-    expect((refusal as ApiError).details).toEqual({ units: [{ unitId: 'u-design', name: 'Design team' }] });
+    expect((refusal as ApiError).details).toEqual({ units: [{ _id: 'u-design', name: 'Design team' }] });
   });
 });

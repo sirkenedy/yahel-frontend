@@ -1,6 +1,6 @@
 import { queryOf } from './client';
 import type { ApiClient } from './client';
-import type { CustomDirectory, CustomDirectoryBody, CustomDirectoryListQuery, DirectorySettingKey, DirectorySettingValues, DirectorySettingsOverview, DirectorySharing, PolicyGroup, PolicyInheritPreview, PolicyRemovePreview, PolicyUnitMark, PolicyUnitSetting, PolicyUserSetting } from './types';
+import type { CustomDirectory, CustomDirectoryBody, CustomDirectoryListQuery, DirectorySettingKey, DirectorySettingValues, DirectorySettingsOverview, DirectorySharing, PolicyGroup, PolicyGroupListQuery, PolicyInheritPreview, PolicyRemovePreview, PolicyUnitNode, PolicyUnitView, PolicyUserSetting } from './types';
 import type { Building, BuildingList, BuildingListQuery, BuildingLocations, CreateBuildingBody, CreateResourceBody, DownloadedFile, ImportReport, ListOf, PlatformConfig, Resource, ResourceCounts, ResourceDetails, ResourceFeature, ResourceFeatureListQuery, ResourceFeatureType, ResourceGroup, ResourceGroupQuery, ResourceListQuery, RoomSettings, UpdateBuildingBody, UpdateResourceBody, UpdateRoomSettingsBody } from './types';
 import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup, CreateGroupBody, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembershipCheck, GroupMembershipScope, GroupMembersRemoved, GroupRole, PersonGroup, PersonGroupListQuery, TargetAudienceApp, UpdateGroupMemberBody } from './types';
 
@@ -17,24 +17,25 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
   const planned = (path: PlannedPath) => path as unknown as Path;
   const setting = <Key extends DirectorySettingKey>(key: Key) => ({
     /** Every unit, top-down, with whether it has its own setting and whose it follows: the tree's dots and the card's tags. */
-    units: (signal?: AbortSignal) => request<PolicyUnitMark[]>('GET', planned('/api/v1/admin/directory-settings/{setting}/units'), { auth: true, params: { setting: key }, signal }),
+    units: (signal?: AbortSignal) => request<PolicyUnitNode[]>('GET', planned('/api/v1/admin/directory-settings/{setting}/units'), { auth: true, params: { setting: key }, signal }),
     /** One unit's value and where it comes from. */
-    unit: (unitId: string, signal?: AbortSignal) => request<PolicyUnitSetting<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId }, signal }),
+    unit: (unitId: string, signal?: AbortSignal) => request<PolicyUnitView<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId }, signal }),
     /** Gives the unit its own setting, or changes it. The units inside it that follow it follow the new value. */
     setUnit: (unitId: string, value: DirectorySettingValues[Key]) =>
-      request<PolicyUnitSetting<Key>>('PUT', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId }, body: { value } }),
+      request<PolicyUnitView<Key>>('PUT', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId }, body: { value } }),
     /** What following the parent again would change for people in the unit. */
     inheritPreview: (unitId: string, signal?: AbortSignal) =>
       request<PolicyInheritPreview<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}/inherit-preview'), { auth: true, params: { setting: key, unitId }, signal }),
-    /** "Use <parent>'s setting": removes the unit's own setting, so it follows its parent again. The organisation has none to remove. */
-    inherit: (unitId: string) => request<PolicyUnitSetting<Key>>('DELETE', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId } }),
-    /** The groups with a setting, highest priority first. Visibility has none. */
-    groups: (signal?: AbortSignal) => request<PolicyGroup<Key>[]>('GET', planned('/api/v1/admin/directory-settings/{setting}/groups'), { auth: true, params: { setting: key }, signal }),
+    /** "Use <parent>'s setting": removes the unit's own setting, so it follows its parent again. The organisation's is refused (`POLICY_TOP_LEVEL_FIXED`). */
+    inherit: (unitId: string) => request<PolicyUnitView<Key>>('DELETE', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId } }),
+    /** The groups on the priority list, highest first, paged; Visibility has none (`POLICY_SCOPE_NOT_ALLOWED`). */
+    groups: <Query extends PolicyGroupListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) =>
+      requestList<PolicyGroup<Key>, Query>(planned('/api/v1/admin/directory-settings/{setting}/groups'), query, { auth: true, params: { setting: key }, signal }),
     /** Adds a security group at the bottom of the list, not set yet. Any other group is refused with `GROUP_NOT_SECURITY`. */
-    addGroup: (groupId: string) => request<PolicyGroup<Key>>('POST', planned('/api/v1/admin/directory-settings/{setting}/groups'), { auth: true, params: { setting: key }, body: { group: groupId } }),
-    /** The whole list in its new order, highest first; it applies at once. */
+    addGroup: (groupId: string) => request<PolicyGroup<Key>>('POST', planned('/api/v1/admin/directory-settings/{setting}/groups'), { auth: true, params: { setting: key }, body: { groupId } }),
+    /** The whole list in its new order, highest first; it applies at once. A list someone else changed meanwhile is refused with `POLICY_ORDER_MISMATCH`. */
     reorderGroups: (groupIds: readonly string[]) =>
-      request<PolicyGroup<Key>[]>('PUT', planned('/api/v1/admin/directory-settings/{setting}/groups/order'), { auth: true, params: { setting: key }, body: { groups: [...groupIds] } }),
+      request<PolicyGroup<Key>[]>('PUT', planned('/api/v1/admin/directory-settings/{setting}/groups/order'), { auth: true, params: { setting: key }, body: { groupIds: [...groupIds] } }),
     /** Saves the group's setting; its members get it, whatever their unit says. */
     setGroup: (groupId: string, value: DirectorySettingValues[Key]) =>
       request<PolicyGroup<Key>>('PUT', planned('/api/v1/admin/directory-settings/{setting}/groups/{groupId}'), { auth: true, params: { setting: key, groupId }, body: { value } }),
@@ -43,7 +44,7 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
       request<PolicyRemovePreview<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/groups/{groupId}/remove-preview'), { auth: true, params: { setting: key, groupId }, signal }),
     /** Takes the group off the list; its members get their unit's setting, or their next group's. */
     removeGroup: (groupId: string) => request<null>('DELETE', planned('/api/v1/admin/directory-settings/{setting}/groups/{groupId}'), { auth: true, params: { setting: key, groupId } }),
-    /** What one person gets and why, read only. */
+    /** What one person (by membership id) gets and why, read only. */
     user: (memberId: string, signal?: AbortSignal) => request<PolicyUserSetting<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/users/{memberId}'), { auth: true, params: { setting: key, memberId }, signal }),
   });
   /** Sends one CSV file as the multipart field `file`, as the backend's uploads read it. */
@@ -286,7 +287,7 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
       },
       /** Named lists of security groups a unit's Visibility can point at. Each lists the units that use it. */
       customDirectories: {
-        /** A–Z; there are at most 100, so one page of 100 holds them all. */
+        /** A–Z, paged; there are at most 100, so one page of 100 holds them all. */
         list: <Query extends CustomDirectoryListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) =>
           requestList<CustomDirectory, Query>(planned('/api/v1/admin/directory-settings/custom-directories'), query, { auth: true, signal }),
         /** Refused with `DIRECTORY_NAME_TAKEN`, `DIRECTORY_LIMIT_REACHED` (100) or `GROUP_NOT_SECURITY`. */
