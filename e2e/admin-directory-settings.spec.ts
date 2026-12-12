@@ -227,7 +227,7 @@ test.describe('Admin console: Directory settings', () => {
     await toast(page, 'Design is now priority 1.');
     await expect(list.getByRole('listitem')).toHaveText([/Design/, /Finance/]);
     await expect(list.getByRole('button', { name: /^Reorder Design, priority 1/ })).toBeFocused();
-    expect(callsTo(mock, 'PUT', '/v1/admin/directory-settings/profile-editing/groups/order').at(-1)?.body).toEqual({ groups: [groupId('Design'), groupId('Finance')] });
+    expect(callsTo(mock, 'PUT', '/v1/admin/directory-settings/profile-editing/groups/order').at(-1)?.body).toEqual({ groupIds: [groupId('Design'), groupId('Finance')] });
 
     await list.getByRole('button', { name: 'Remove Design' }).click();
     const remove = page.getByRole('dialog', { name: 'Remove Design’s setting?' });
@@ -252,7 +252,7 @@ test.describe('Admin console: Directory settings', () => {
     await page.mouse.move(box.x + box.width / 2, box.y - 52, { steps: 6 });
     await page.mouse.up();
     await toast(page, 'Lagos office is now priority 1.');
-    expect(callsTo(mock, 'PUT', '/v1/admin/directory-settings/contents/groups/order').at(-1)?.body).toEqual({ groups: [groupId('Lagos office'), groupId('Finance')] });
+    expect(callsTo(mock, 'PUT', '/v1/admin/directory-settings/contents/groups/order').at(-1)?.body).toEqual({ groupIds: [groupId('Lagos office'), groupId('Finance')] });
   });
 
   test('Directory contents: Guests are separate, and removing Finance’s setting says who it changes for', async ({ page, isMobile }) => {
@@ -338,7 +338,7 @@ test.describe('Admin console: Directory settings', () => {
     await expect(saveBar(page)).toContainText('1 unsaved change · Lagos office will get its own setting');
     await saveBar(page).getByRole('button', { name: 'Save for Lagos office' }).click();
     await toast(page, 'Saved for Lagos office. Takes effect within a few minutes.');
-    expect(callsTo(mock, 'PUT', `/v1/admin/directory-settings/visibility/units/${units.lagos._id}`).at(-1)?.body).toEqual({ value: { mode: 'none' } });
+    expect(callsTo(mock, 'PUT', `/v1/admin/directory-settings/visibility/units/${units.lagos._id}`).at(-1)?.body).toEqual({ value: { mode: 'none', directory: null } });
     await card(page).getByRole('button', { name: 'Use Northwind Studio’s setting' }).click();
     const inherit = page.getByRole('dialog', { name: 'Use Northwind Studio’s setting for Lagos office?' });
     await expect(inherit.getByRole('listitem')).toHaveText([/Who they can find.*No one.*Everyone in Northwind Studio/]);
@@ -368,15 +368,15 @@ test.describe('Admin console: Directory settings', () => {
     await groupsField.fill('every');
     await expect(card(page).getByText('No groups match.')).toBeVisible();
     await groupsField.fill('fin');
-    await card(page).getByRole('button', { name: 'Add Finance' }).click();
+    await card(page).getByRole('button', { name: /^Add Finance/ }).click();
     await card(page).getByRole('button', { name: 'Create directory' }).click();
     await expect(card(page).getByRole('alert')).toHaveText('A directory with that name already exists.');
     await name.fill('Design leads');
     await groupsField.fill('des');
-    await card(page).getByRole('button', { name: 'Add Design' }).click();
+    await card(page).getByRole('button', { name: /^Add Design/ }).click();
     await card(page).getByRole('button', { name: 'Create directory' }).click();
     await toast(page, 'Design leads created and chosen. Save to apply it.');
-    expect(callsTo(mock, 'POST', '/v1/admin/directory-settings/custom-directories').at(-1)?.body).toEqual({ name: 'Design leads', groups: [groupId('Finance'), groupId('Design')] });
+    expect(callsTo(mock, 'POST', '/v1/admin/directory-settings/custom-directories').at(-1)?.body).toEqual({ name: 'Design leads', groupIds: [groupId('Finance'), groupId('Design')] });
     await expect(card(page).getByRole('button', { name: /^Directory Design leads/ })).toBeVisible();
     await saveBar(page).getByRole('button', { name: 'Save for Design team' }).click();
     await toast(page, 'Saved for Design team. Takes effect within a few minutes.');
@@ -391,6 +391,8 @@ test.describe('Admin console: Directory settings', () => {
     await card(page).getByRole('option', { name: /^Back office/ }).click();
     await saveBar(page).getByRole('button', { name: 'Save for Lagos office' }).click();
     await toast(page, /Saved for Lagos office/);
+    // On a phone the message sits over the bottom of the screen, where Edit directory is: close it.
+    await page.getByRole('button', { name: 'Dismiss' }).click();
     await card(page).getByRole('button', { name: 'Edit directory' }).click();
     await expect(card(page).getByRole('note').filter({ hasText: 'Used by' })).toHaveText('Used by Lagos office; this changes it for them too.');
     await card(page).getByRole('textbox', { name: 'Name' }).fill('Back office team');
@@ -430,7 +432,7 @@ test.describe('Admin console: Directory settings', () => {
     await card(page).getByRole('button', { name: 'Create new directory' }).click();
     await card(page).getByRole('textbox', { name: 'Name' }).fill('One too many');
     await card(page).getByRole('searchbox', { name: 'Groups people can find' }).fill('legal');
-    await card(page).getByRole('button', { name: 'Add Legal' }).click();
+    await card(page).getByRole('button', { name: /^Add Legal/ }).click();
     await card(page).getByRole('button', { name: 'Create directory' }).click();
     await expect(card(page).getByRole('alert')).toHaveText('You have 100 directories, the most an organisation can have. Delete one you don’t use first.');
   });

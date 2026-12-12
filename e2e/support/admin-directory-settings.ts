@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import type { ContentsValue, CustomDirectory, DirectorySettingKey, DirectorySettingValues, DirectorySettingsOverview, DirectorySharing, PolicyGroup, PolicyTraceStep, PolicyUnitMark, PolicyUnitRef, PolicyUserSetting, ProfileEditingValue, Schemas, VisibilityValue, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
+import type { ContentsValue, CustomDirectory, DirectorySettingKey, DirectorySettingValues, DirectorySettingsOverview, DirectorySharing, PolicyGroup, PolicyRef, PolicySource, PolicyTraceStep, PolicyUnitNode, PolicyUserSetting, ProfileEditingValue, Schemas, VisibilityValue, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
 import { boardGroups, groups as groupFixtures, northwind, units as unitFixtures } from './admin-console-fixtures';
 import { requestId } from './api';
 
@@ -23,7 +23,7 @@ type Value = DirectorySettingValues[DirectorySettingKey];
 
 /** The organisation the engine reads: its units, its people and who is in each group (nested groups resolved). */
 export interface PolicyWorld {
-  units: readonly Pick<WorkspaceUnit, '_id' | 'name' | 'parentId' | 'isGuest'>[];
+  units: readonly Pick<WorkspaceUnit, '_id' | 'name' | 'parentId' | 'isGuest' | 'path'>[];
   members: readonly Pick<WorkspaceMemberDetails, '_id' | 'globalIdentityId' | 'status' | 'ouPath' | 'person'>[];
   groups: readonly Pick<Group, '_id' | 'name' | 'email' | 'labels'>[];
   /** The global ids of everyone in a group, directly or through the groups inside it. */
@@ -173,7 +173,8 @@ export function seedState(dataset: DirectorySettingsDataset, groups: readonly Gr
 
 // --- the engine ---
 const nameOf = (world: PolicyWorld, unitId: string) => world.units.find((one) => one._id === unitId)?.name ?? '';
-const ref = (world: PolicyWorld, unitId: string): PolicyUnitRef => ({ unitId, name: nameOf(world, unitId) });
+const ref = (world: PolicyWorld, unitId: string): PolicyRef => ({ _id: unitId, name: nameOf(world, unitId) });
+const groupRef = (world: PolicyWorld, groupId: string): PolicyRef => ({ _id: groupId, name: world.groups.find((one) => one._id === groupId)?.name ?? '' });
 const rootOf = (world: PolicyWorld) => world.units.find((one) => !one.parentId)!._id;
 
 /** A unit, then each unit above it up to the organisation: the order a unit's setting is looked for. */
@@ -190,53 +191,69 @@ export function sourceOf(state: PolicyState, world: PolicyWorld, key: DirectoryS
   return { source, value: rows[source] ?? (rows[rootOf(world)] as Value) };
 }
 
-/** Every unit, top-down: whether it has its own setting, whose it follows, and its direct parent. */
-export function unitMarks(state: PolicyState, world: PolicyWorld, key: DirectorySettingKey): PolicyUnitMark[] {
-  const out: PolicyUnitMark[] = [];
+/** Where a unit's value comes from, as the backend says it: the organisation (its root unit) or a unit's own setting. */
+const unitSource = (world: PolicyWorld, unitId: string): PolicySource => ({ type: unitId === rootOf(world) ? 'organisation' : 'unit', unit: ref(world, unitId), group: null });
+
+/** One unit as `GET …/units` lists it. */
+function nodeOf(state: PolicyState, world: PolicyWorld, key: DirectorySettingKey, unitId: string): PolicyUnitNode {
+  const unit = world.units.find((one) => one._id === unitId)!;
   const rows = state.units[key] as Record<string, Value>;
+  return { _id: unitId, name: unit.name, path: unit.path, isRoot: !unit.parentId, isGuest: unit.isGuest, parent: unit.parentId ? ref(world, unit.parentId) : null, hasOwnSetting: Boolean(rows[unitId]), source: unitSource(world, sourceOf(state, world, key, unitId).source) };
+}
+
+/** Every unit, top-down: whether it has its own setting, whose it follows, and its direct parent. */
+export function unitNodes(state: PolicyState, world: PolicyWorld, key: DirectorySettingKey): PolicyUnitNode[] {
+  const out: PolicyUnitNode[] = [];
   const walk = (unitId: string) => {
-    const unit = world.units.find((one) => one._id === unitId)!;
-    out.push({ unitId, parentId: unit.parentId, name: unit.name, isGuest: unit.isGuest, ownSetting: Boolean(rows[unitId]), source: ref(world, sourceOf(state, world, key, unitId).source), parent: unit.parentId ? ref(world, unit.parentId) : null });
+    out.push(nodeOf(state, world, key, unitId));
     for (const child of world.units.filter((one) => one.parentId === unitId)) walk(child._id);
   };
   walk(rootOf(world));
   return out;
 }
 
+/** `GET …/units/{unitId}`: the unit, whether units sit inside it, and its value. */
+export const unitView = (state: PolicyState, world: PolicyWorld, key: DirectorySettingKey, unitId: string) => ({
+  unit: nodeOf(state, world, key, unitId),
+  hasChildren: world.units.some((one) => one.parentId === unitId),
+  value: sourceOf(state, world, key, unitId).value,
+});
+
 interface Person {
   globalIdentityId: string;
   unitId: string;
 }
 
-/** What one person gets, and the steps that decide it: their set groups in priority order, then their unit chain. */
+/** What one person gets, and the steps that decide it: their groups with a setting in priority order, then their unit chain. */
 export function resolve(state: PolicyState, world: PolicyWorld, key: DirectorySettingKey, person: Person, groupList?: readonly { group: string; value: Value | null }[]) {
   const trace: PolicyTraceStep[] = [];
   let value: Value | null = null;
-  let source: { type: 'group' | 'unit'; id: string } | null = null;
+  let source: PolicySource | null = null;
   if (key !== 'visibility') {
     const list = (groupList ?? state.groups[key]) as { group: string; value: Value | null }[];
     list.forEach((row, index) => {
       if (!row.value || !world.peopleIn(row.group).has(person.globalIdentityId)) return;
       const applies = !value;
+      const step: PolicySource = { type: 'group', unit: null, group: groupRef(world, row.group) };
       if (applies) {
         value = row.value;
-        source = { type: 'group', id: row.group };
+        source = step;
       }
-      trace.push({ type: 'group', id: row.group, name: world.groups.find((one) => one._id === row.group)?.name ?? '', isSet: true, applies, priority: index + 1, isOwnUnit: false, isTop: false });
+      trace.push({ ...step, priority: index + 1, hasSetting: true, applies });
     });
   }
   const rows = state.units[key] as Record<string, Value>;
   for (const unitId of chainOf(world, person.unitId)) {
-    const isSet = Boolean(rows[unitId]);
-    const applies = !value && isSet;
+    const hasSetting = Boolean(rows[unitId]);
+    const applies = !value && hasSetting;
+    const step = unitSource(world, unitId);
     if (applies) {
       value = rows[unitId]!;
-      source = { type: 'unit', id: unitId };
+      source = step;
     }
-    trace.push({ type: 'unit', id: unitId, name: nameOf(world, unitId), isSet, applies, priority: null, isOwnUnit: unitId === person.unitId, isTop: !world.units.find((one) => one._id === unitId)?.parentId });
+    trace.push({ ...step, priority: null, hasSetting, applies });
   }
-  const found = source as { type: 'group' | 'unit'; id: string } | null;
-  return { value: value as Value | null, source: found, trace };
+  return { value: value as Value | null, source: source as PolicySource | null, trace };
 }
 
 const fieldsOf = (a: Value, b: Value) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((field) => !(field === 'directory' && (a as VisibilityValue).mode !== 'custom' && (b as VisibilityValue).mode !== 'custom'));
@@ -249,13 +266,10 @@ export const diff = (from: Value, to: Value) =>
 /** "Use the parent's setting": what the unit would get from its direct parent, and what that changes. */
 export function inheritPreview(state: PolicyState, world: PolicyWorld, key: DirectorySettingKey, unitId: string) {
   const unit = world.units.find((one) => one._id === unitId)!;
-  const own = (state.units[key] as Record<string, Value>)[unitId] ?? sourceOf(state, world, key, unitId).value;
-  const to = sourceOf(state, world, key, unit.parentId!).value;
   const rows = state.units[key] as Record<string, Value>;
-  let subUnitCount = 0;
-  const count = (at: string) => world.units.filter((one) => one.parentId === at && !rows[one._id]).forEach((one) => ((subUnitCount += 1), count(one._id)));
-  count(unitId);
-  return { parent: ref(world, unit.parentId!), value: to, changes: diff(own, to), subUnitCount };
+  const value = sourceOf(state, world, key, unitId).value;
+  const parentValue = sourceOf(state, world, key, unit.parentId!).value;
+  return { unit: ref(world, unitId), parent: ref(world, unit.parentId!), hasOwnSetting: Boolean(rows[unitId]), hasChildren: world.units.some((one) => one.parentId === unitId), value, parentValue, changes: diff(value, parentValue) };
 }
 
 const peopleOf = (world: PolicyWorld): Person[] =>
@@ -268,14 +282,14 @@ const peopleOf = (world: PolicyWorld): Person[] =>
 export function removePreview(state: PolicyState, world: PolicyWorld, key: SwitchKey, groupId: string) {
   const inGroup = peopleOf(world).filter((person) => world.peopleIn(groupId).has(person.globalIdentityId));
   const after = (state.groups[key] as { group: string; value: Value | null }[]).filter((row) => row.group !== groupId);
-  const counts = new Map<string, { field: string; from: unknown; to: unknown; people: number }>();
+  const counts = new Map<string, { field: string; from: unknown; to: unknown; count: number }>();
   for (const person of inGroup) {
     const before = resolve(state, world, key, person).value!;
     const then = resolve(state, world, key, person, after).value!;
     for (const change of diff(before, then)) {
       const k = `${change.field}:${String(change.from)}`;
-      const row = counts.get(k) ?? { ...change, people: 0 };
-      row.people += 1;
+      const row = counts.get(k) ?? { ...change, count: 0 };
+      row.count += 1;
       counts.set(k, row);
     }
   }
@@ -319,10 +333,10 @@ const isProfile = (value: unknown): value is ProfileEditingValue => typeof value
 const isContents = (value: unknown): value is ContentsValue => typeof value === 'object' && value !== null && typeof (value as ContentsValue).groups === 'boolean' && typeof (value as ContentsValue).contacts === 'boolean';
 const isVisibility = (value: unknown, state: PolicyState): value is VisibilityValue => {
   const v = value as VisibilityValue;
-  if (typeof v !== 'object' || v === null || !['none', 'all', 'custom'].includes(v.mode)) return false;
-  return v.mode !== 'custom' || state.directories.some((one) => one._id === v.directory);
+  if (typeof v !== 'object' || v === null || !['none', 'all', 'custom'].includes(v.mode) || !('directory' in v)) return false;
+  return v.mode === 'custom' ? state.directories.some((one) => one._id === v.directory) : v.directory === null;
 };
-/** The registry's check of a value against its setting's schema. */
+/** The registry's check of a whole value against its setting's schema. */
 export const validValue = (state: PolicyState, key: DirectorySettingKey, value: unknown) => (key === 'profile-editing' ? isProfile(value) : key === 'contents' ? isContents(value) : isVisibility(value, state));
 
 // --- the routes ---
@@ -356,30 +370,36 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       return ok(route, state.sharing);
     }
 
+    const paged = <T,>(items: T[]) => {
+      const limit = Math.min(100, Number(url.searchParams.get('limit') ?? 20));
+      const pageNo = Math.max(1, Number(url.searchParams.get('page') ?? 1));
+      const totalPages = Math.max(1, Math.ceil(items.length / limit));
+      return [items.slice((pageNo - 1) * limit, pageNo * limit), { page: pageNo, limit, total: items.length, totalPages, nextPage: pageNo < totalPages ? pageNo + 1 : null, previousPage: pageNo > 1 ? pageNo - 1 : null }] as const;
+    };
+    const search = url.searchParams.get('search')?.trim().toLowerCase();
+
     // --- custom directories ---
     if (parts[0] === 'custom-directories') {
       const directoryId = parts[1];
       if (!directoryId && method === 'GET') {
-        const search = url.searchParams.get('search')?.trim().toLowerCase();
-        const shown = state.directories.map((one) => directoryShown(state, w, one)).filter((one) => !search || [one.name, ...one.groups.map((group) => group.name)].join(' ').toLowerCase().includes(search));
-        shown.sort((a, b) => a.name.localeCompare(b.name) * (url.searchParams.get('order') === 'DESC' ? -1 : 1));
-        const limit = Math.min(100, Number(url.searchParams.get('limit') ?? 20));
-        const pageNo = Math.max(1, Number(url.searchParams.get('page') ?? 1));
-        const totalPages = Math.max(1, Math.ceil(shown.length / limit));
-        return ok(route, shown.slice((pageNo - 1) * limit, pageNo * limit), { page: pageNo, limit, total: shown.length, totalPages, nextPage: pageNo < totalPages ? pageNo + 1 : null, previousPage: pageNo > 1 ? pageNo - 1 : null });
+        const shown = state.directories.map((one) => directoryShown(state, w, one)).filter((one) => !search || one.name.toLowerCase().includes(search));
+        shown.sort((a, b) => a.name.localeCompare(b.name));
+        const [items, meta] = paged(shown);
+        return ok(route, items, meta);
       }
-      const checkBody = (input: Record<string, unknown> | null, existing: StoredDirectory | null): { refused: readonly [number, string] } | { refused: null; name: string; groups: string[] } => {
+      const checkBody = (input: Record<string, unknown> | null, existing: StoredDirectory | null): { refused: readonly [number, string, Record<string, unknown>?] } | { refused: null; name: string; groups: string[] } => {
         const name = typeof input?.name === 'string' ? input.name.trim() : existing?.name;
-        const groupList = Array.isArray(input?.groups) ? (input.groups as string[]) : existing?.groups;
-        if (!name || name.length > 30 || !groupList?.length) return { refused: [400, 'VALIDATION_ERROR'] as const };
-        if (state.directories.some((one) => one._id !== existing?._id && one.name.toLowerCase() === name.toLowerCase())) return { refused: [409, 'DIRECTORY_NAME_TAKEN'] as const };
-        if (groupList.some((groupId) => !isSecurity(w.groups.find((one) => one._id === groupId)))) return { refused: [422, 'GROUP_NOT_SECURITY'] as const };
+        const groupList = Array.isArray(input?.groupIds) ? (input.groupIds as string[]) : existing?.groups;
+        if (!name || name.length > 30 || !groupList?.length) return { refused: [400, 'VALIDATION_ERROR'] };
+        if (state.directories.some((one) => one._id !== existing?._id && one.name.toLowerCase() === name.toLowerCase())) return { refused: [409, 'DIRECTORY_NAME_TAKEN'] };
+        const others = groupList.filter((groupId) => !isSecurity(w.groups.find((one) => one._id === groupId)));
+        if (others.length) return { refused: [422, 'GROUP_NOT_SECURITY', { groups: others.map((groupId) => groupRef(w, groupId)) }] };
         return { refused: null, name, groups: [...new Set(groupList)] };
       };
       if (!directoryId && method === 'POST') {
         if (state.directories.length >= DIRECTORY_LIMIT) return fail(route, 409, 'DIRECTORY_LIMIT_REACHED', { limit: DIRECTORY_LIMIT });
         const checked = checkBody(body, null);
-        if (checked.refused) return fail(route, checked.refused[0], checked.refused[1]);
+        if (checked.refused) return fail(route, checked.refused[0], checked.refused[1], checked.refused[2]);
         const made: StoredDirectory = { _id: id('64f00000000000000000d', ++state.made), name: checked.name, groups: checked.groups, createdAt: at, updatedAt: at };
         state.directories.push(made);
         return ok(route, directoryShown(state, w, made), {}, 201);
@@ -388,7 +408,7 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       if (!stored) return fail(route, 404, 'DIRECTORY_NOT_FOUND');
       if (method === 'PATCH') {
         const checked = checkBody(body, stored);
-        if (checked.refused) return fail(route, checked.refused[0], checked.refused[1]);
+        if (checked.refused) return fail(route, checked.refused[0], checked.refused[1], checked.refused[2]);
         Object.assign(stored, { name: checked.name, groups: checked.groups, updatedAt: at });
         return ok(route, directoryShown(state, w, stored));
       }
@@ -407,24 +427,23 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
     const [, kind, target, extra] = parts;
     const rows = state.units[key] as Record<string, Value>;
     if (kind === 'units') {
-      if (!target && method === 'GET') return ok(route, unitMarks(state, w, key));
+      if (!target && method === 'GET') return ok(route, unitNodes(state, w, key));
       const unit = w.units.find((one) => one._id === target);
       if (!unit) return fail(route, 404, 'OU_NOT_FOUND');
-      const shown = () => ({ ...unitMarks(state, w, key).find((one) => one.unitId === unit._id)!, value: sourceOf(state, w, key, unit._id).value });
-      if (!extra && method === 'GET') return ok(route, shown());
+      if (!extra && method === 'GET') return ok(route, unitView(state, w, key, unit._id));
       if (extra === 'inherit-preview' && method === 'GET') {
-        if (!unit.parentId) return fail(route, 422, 'POLICY_SCOPE_INVALID');
+        if (!unit.parentId) return fail(route, 422, 'POLICY_TOP_LEVEL_FIXED');
         return ok(route, inheritPreview(state, w, key, unit._id));
       }
       if (!extra && method === 'PUT') {
         if (!validValue(state, key, body?.value)) return fail(route, 400, 'VALIDATION_ERROR');
         rows[unit._id] = body!.value as Value;
-        return ok(route, shown());
+        return ok(route, unitView(state, w, key, unit._id));
       }
       if (!extra && method === 'DELETE') {
-        if (!unit.parentId) return fail(route, 422, 'POLICY_SCOPE_INVALID');
+        if (!unit.parentId) return fail(route, 422, 'POLICY_TOP_LEVEL_FIXED');
         delete rows[unit._id];
-        return ok(route, shown());
+        return ok(route, unitView(state, w, key, unit._id));
       }
       return fail(route, 404, 'NOT_FOUND');
     }
@@ -433,42 +452,45 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       if (!member) return fail(route, 404, 'MEMBER_NOT_FOUND');
       const unitId = w.unitOfPath(member.ouPath ?? '/') ?? rootOf(w);
       const found = resolve(state, w, key, { globalIdentityId: member.globalIdentityId, unitId });
-      const sourceName = found.source?.type === 'group' ? (w.groups.find((one) => one._id === found.source!.id)?.name ?? '') : nameOf(w, found.source?.id ?? rootOf(w));
       const answer: PolicyUserSetting<DirectorySettingKey> = {
-        member: { memberId: member._id, displayName: member.person?.displayName ?? '', firstName: member.person?.firstName ?? null, email: member.person?.email ?? '', unit: ref(w, unitId) },
+        member: { memberId: member._id, displayName: member.person?.displayName ?? null, email: member.person?.email ?? null, isGuest: unitId === w.units.find((one) => one.isGuest)?._id, unit: ref(w, unitId) },
         value: found.value!,
-        source: { type: found.source?.type ?? 'unit', id: found.source?.id ?? rootOf(w), name: sourceName },
+        source: found.source ?? { type: 'default', unit: null, group: null },
         trace: found.trace,
       };
       return ok(route, answer);
     }
-    if (kind === 'groups' && key !== 'visibility') {
+    if (kind === 'groups') {
+      if (key === 'visibility') return fail(route, 422, 'POLICY_SCOPE_NOT_ALLOWED');
       const list = state.groups[key] as { group: string; value: Value | null }[];
-      const shownList = (): PolicyGroup<DirectorySettingKey>[] =>
+      const entries = (): PolicyGroup<DirectorySettingKey>[] =>
         list.flatMap((row, index) => {
           const group = w.groups.find((one) => one._id === row.group);
-          return group ? [{ group: { _id: group._id, name: group.name, email: group.email }, priority: index + 1, isSet: Boolean(row.value), value: row.value }] : [];
+          return group ? [{ group: { _id: group._id, name: group.name, email: group.email, isSecurity: isSecurity(group), memberCount: w.peopleIn(group._id).size }, priority: index + 1, hasSetting: Boolean(row.value), value: row.value }] : [];
         });
-      if (!target && method === 'GET') return ok(route, shownList());
+      if (!target && method === 'GET') {
+        const [items, meta] = paged(entries().filter((one) => !search || `${one.group.name} ${one.group.email}`.toLowerCase().includes(search)));
+        return ok(route, items, meta);
+      }
       if (!target && method === 'POST') {
-        const group = w.groups.find((one) => one._id === body?.group);
+        const group = w.groups.find((one) => one._id === body?.groupId);
         if (!group) return fail(route, 404, 'GROUP_NOT_FOUND');
         if (!isSecurity(group)) return fail(route, 422, 'GROUP_NOT_SECURITY');
         if (!list.some((row) => row.group === group._id)) list.push({ group: group._id, value: null });
-        return ok(route, shownList().find((one) => one.group._id === group._id), {}, 201);
+        return ok(route, entries().find((one) => one.group._id === group._id), {}, 201);
       }
       if (target === 'order' && method === 'PUT') {
-        const order = (body?.groups ?? []) as string[];
-        if (order.length !== list.length || !list.every((row) => order.includes(row.group))) return fail(route, 400, 'VALIDATION_ERROR');
+        const order = (body?.groupIds ?? []) as string[];
+        if (order.length !== list.length || !list.every((row) => order.includes(row.group))) return fail(route, 409, 'POLICY_ORDER_MISMATCH');
         list.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
-        return ok(route, shownList());
+        return ok(route, entries());
       }
       const row = list.find((one) => one.group === target);
-      if (!row) return fail(route, 404, 'GROUP_NOT_FOUND');
+      if (!row) return fail(route, 404, 'POLICY_GROUP_NOT_LISTED');
       if (!extra && method === 'PUT') {
         if (!validValue(state, key, body?.value)) return fail(route, 400, 'VALIDATION_ERROR');
         row.value = body!.value as Value;
-        return ok(route, shownList().find((one) => one.group._id === row.group));
+        return ok(route, entries().find((one) => one.group._id === row.group));
       }
       if (extra === 'remove-preview' && method === 'GET') return ok(route, removePreview(state, w, key, row.group));
       if (!extra && method === 'DELETE') {

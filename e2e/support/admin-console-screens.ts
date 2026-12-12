@@ -456,6 +456,160 @@ const memberGroupsScreens: Screen[] = [
 ];
 // --- end member groups ---
 
+// --- directory settings ---
+const ds: AdminConsoleOptions = { directorySettings: 'board' };
+/** "Applies to": the panel on a wide screen, the sheet its button opens on a narrow one. */
+const appliesTo = async (page: Page) => {
+  const button = page.getByRole('button', { name: /^Applies to:/ });
+  if (await button.isVisible()) {
+    await button.click();
+    return page.getByRole('dialog', { name: 'Applies to' });
+  }
+  return page.getByRole('complementary', { name: 'Applies to' });
+};
+const closeSheet = async (page: Page) => {
+  const sheet = page.getByRole('dialog', { name: 'Applies to' });
+  if (await sheet.isVisible()) await sheet.getByRole('button', { name: 'Close' }).click();
+};
+const dsCard = (page: Page) => page.locator('.ds-setting-card');
+const flip = (page: Page, name: string) => page.getByRole('switch', { name, exact: true }).click();
+const choose = (page: Page, name: string) => dsCard(page).getByRole('radio', { name: new RegExp(`^${name}`) }).click();
+const dirs = (title: string, path: string, then?: (page: Page) => Promise<void>, options: AdminConsoleOptions = ds) => consolePage(`directory settings: ${title}`, `/directory-settings${path}`, /./, options, then);
+
+/** Directory settings: the overview, Sharing, and each per-unit page in the states the boards draw. */
+const directorySettingsScreens: Screen[] = [
+  dirs('overview', ''),
+  dirs('sharing', '/sharing'),
+  dirs('sharing, unsaved', '/sharing', async (page) => {
+    await flip(page, 'Share contacts inside Northwind Studio');
+    await page.getByRole('radio', { name: /^Main address only/ }).click();
+  }),
+  dirs('profile editing, top level', '/profile-editing'),
+  dirs('profile editing, applies to', '/profile-editing', async (page) => {
+    await appliesTo(page);
+  }),
+  dirs('profile editing, unit unsaved', `/profile-editing?unit=${units.lagos._id}`, async (page) => {
+    await flip(page, 'Let people change Other personal details');
+  }),
+  dirs('profile editing, use the parent’s setting', `/profile-editing?unit=${units.lagos._id}`, async (page) => {
+    await flip(page, 'Let people change Other personal details');
+    await page.getByRole('button', { name: 'Save for Lagos office' }).click();
+    await dsCard(page).getByRole('button', { name: 'Use Northwind Studio’s setting' }).click();
+    await page.getByRole('dialog', { name: /^Use Northwind Studio’s setting/ }).getByRole('listitem').first().waitFor();
+  }),
+  dirs('profile editing, unit search', '/profile-editing', async (page) => {
+    await (await appliesTo(page)).getByRole('searchbox', { name: 'Search units' }).fill('des');
+  }),
+  dirs('profile editing, add a group', '/profile-editing?tab=groups', async (page) => {
+    const panel = await appliesTo(page);
+    await panel.getByRole('searchbox', { name: 'Add a security group' }).fill('n');
+    await panel.getByRole('list', { name: 'Matching groups' }).getByRole('listitem').first().waitFor();
+  }),
+  dirs('profile editing, a group', `/profile-editing?tab=groups&group=${groups[4]!._id}`),
+  dirs('profile editing, users', '/profile-editing?tab=users'),
+  dirs('profile editing, one user', `/profile-editing?tab=users&user=${people.kofi._id}`, async (page) => {
+    await page.getByRole('region', { name: 'Why this applies' }).waitFor();
+  }),
+  dirs('profile editing, discard question', `/profile-editing?unit=${units.lagos._id}`, async (page) => {
+    await flip(page, 'Let people change Birthday');
+    await (await appliesTo(page)).getByRole('radio', { name: /^Design team/ }).click();
+    await page.getByRole('dialog', { name: 'Discard unsaved changes?' }).waitFor();
+  }),
+  dirs('profile editing, make it one', '/profile-editing?tab=groups', async (page) => {
+    const panel = await appliesTo(page);
+    await panel.getByRole('searchbox', { name: 'Add a security group' }).fill('every');
+    await panel.getByRole('button', { name: 'Make it one' }).click();
+    await page.getByRole('dialog', { name: 'Make Everyone a security group?' }).waitFor();
+  }),
+  dirs('visibility, top level', '/visibility'),
+  dirs('visibility, guests', `/visibility?unit=${units.guests._id}`),
+  dirs('visibility, turn it on', '/visibility', async (page) => {
+    await dsCard(page).getByRole('button', { name: 'Turn it on' }).click();
+    await page.getByRole('dialog', { name: /^Turn on contact sharing/ }).waitFor();
+  }),
+  dirs('visibility, directory list', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('listbox', { name: 'Directories' }).waitFor();
+  }),
+  dirs('visibility, no matching directory', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('searchbox', { name: 'Search directories' }).fill('Design leads');
+  }),
+  dirs('visibility, new directory with a problem', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('button', { name: 'Create new directory' }).click();
+    await dsCard(page).getByRole('button', { name: 'Create directory' }).click();
+    await dsCard(page).getByRole('alert').waitFor();
+  }),
+  dirs('visibility, new directory filled in', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('button', { name: 'Create new directory' }).click();
+    await dsCard(page).getByRole('textbox', { name: 'Name' }).fill('Design leads');
+    await dsCard(page).getByRole('searchbox', { name: 'Groups people can find' }).fill('fin');
+    await dsCard(page).getByRole('button', { name: /^Add Finance/ }).click();
+    await dsCard(page).getByRole('searchbox', { name: 'Groups people can find' }).fill('des');
+    await dsCard(page).getByRole('list', { name: 'Matching groups' }).waitFor();
+  }),
+  dirs('visibility, directory chosen', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('option', { name: /^Client-facing teams/ }).click();
+  }),
+  dirs('visibility, edit a directory in use', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('option', { name: /^Client-facing teams/ }).click();
+    await page.getByRole('button', { name: 'Save for Design team' }).click();
+    await dsCard(page).getByText('Different from Lagos office').waitFor();
+    await page.getByRole('button', { name: 'Dismiss' }).click();
+    await dsCard(page).getByRole('button', { name: 'Edit directory' }).click();
+    await dsCard(page).getByRole('note').filter({ hasText: 'Used by' }).waitFor();
+  }),
+  dirs('visibility, directory in use', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('option', { name: /^Client-facing teams/ }).click();
+    await page.getByRole('button', { name: 'Save for Design team' }).click();
+    await dsCard(page).getByText('Different from Lagos office').waitFor();
+    await page.getByRole('button', { name: 'Dismiss' }).click();
+    await dsCard(page).getByRole('button', { name: 'Delete Client-facing teams' }).click();
+    await page.getByRole('dialog', { name: 'Can’t delete Client-facing teams yet' }).waitFor();
+  }),
+  dirs('visibility, no directories yet', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('heading', { name: 'New directory' }).waitFor();
+  }, { directorySettings: 'empty' }),
+  dirs('visibility, a hundred directories', `/visibility?unit=${units.design._id}`, async (page) => {
+    await choose(page, 'Only people in a custom directory');
+    await dsCard(page).getByRole('listbox', { name: 'Directories' }).waitFor();
+  }, { directorySettings: 'bank' }),
+  dirs('directory contents, top level', '/contents'),
+  dirs('directory contents, guests', `/contents?unit=${units.guests._id}`),
+  dirs('directory contents, nested unit unsaved', `/contents?unit=${units.design._id}`, async (page) => {
+    await flip(page, 'Show Shared contacts');
+  }),
+  dirs('directory contents, one user', `/contents?tab=users&user=${people.amara._id}`, async (page) => {
+    await page.getByRole('region', { name: 'Why this applies' }).waitFor();
+  }),
+  dirs('directory contents, a group unsaved', `/contents?tab=groups&group=${groups[4]!._id}`, async (page) => {
+    await flip(page, 'Show Shared contacts');
+  }),
+  dirs('directory contents, remove a group’s setting', `/contents?tab=groups&group=${groups[4]!._id}`, async (page) => {
+    await dsCard(page).getByRole('button', { name: 'Remove setting' }).click();
+    await page.getByRole('dialog', { name: 'Remove Finance’s setting?' }).getByRole('listitem').first().waitFor();
+  }),
+  dirs('directory contents, no groups', `/contents?tab=groups&group=${groups[4]!._id}`, async (page) => {
+    await dsCard(page).getByRole('button', { name: 'Remove setting' }).click();
+    await page.getByRole('dialog', { name: 'Remove Finance’s setting?' }).getByRole('button', { name: 'Remove setting' }).click();
+    await page.getByText('No groups yet').waitFor();
+    await closeSheet(page);
+  }),
+  dirs('profile editing, thirty units', '/profile-editing', async (page) => {
+    await appliesTo(page);
+  }, { directorySettings: 'bank' }),
+];
+
+/** The Directory settings screens also checked at 200% text and right to left. */
+export const directorySettingsLayoutScreens = directorySettingsScreens;
+// --- end directory settings ---
+
 /**
  * The Admin console's screens in the accessibility and layout checks (`quality.spec.ts`), signed in as Amara with
  * Northwind Studio's six people (`admin-console-fixtures.ts`). A screen joins once it passes on every project.
@@ -513,6 +667,7 @@ export const adminConsoleScreens: Screen[] = [
   ...unitMoveScreens,
   ...memberGroupsScreens,
   ...resourcesScreens,
+  ...directorySettingsScreens,
 ];
 
 /**
