@@ -78,13 +78,30 @@ test.describe('the Directory settings mock’s engine', () => {
     expect(overview.customDirectoryCount).toBe(7);
   });
 
-  test('a guest never gets the organisation’s value, even with no Guests row, and Guests always shows its own setting', () => {
+  test('a guest’s chain is the Guests unit alone, then the guest default, as the backend resolves it', () => {
     const state = seedState('board', world.groups);
+    const withRow = resolve(state, world, 'visibility', person(people.chidi));
+    expect(withRow.trace.map((step) => [step.type, step.unit?.name ?? null, step.hasSetting, step.applies])).toEqual([['unit', 'Guests', true, true]]);
+    expect(withRow.source).toEqual({ type: 'unit', unit: { _id: units.guests._id, name: 'Guests' }, group: null });
+
     delete state.units.visibility[units.guests._id];
-    delete state.units['profile-editing'][units.guests._id];
-    expect(resolve(state, world, 'visibility', person(people.chidi)).value).toEqual({ mode: 'none', directory: null });
-    expect(resolve(state, world, 'profile-editing', person(people.chidi)).source?.unit?.name).toBe('Guests');
+    const noRow = resolve(state, world, 'visibility', person(people.chidi));
+    expect(noRow.value).toEqual({ mode: 'none', directory: null });
+    expect(noRow.source).toEqual({ type: 'default', unit: null, group: null });
+    expect(noRow.trace.map((step) => [step.type, step.unit?.name ?? null, step.hasSetting, step.applies])).toEqual([
+      ['unit', 'Guests', false, false],
+      ['default', null, true, true],
+    ]);
     const guests = unitNodes(state, world, 'visibility').find((one) => one.isGuest)!;
-    expect([guests.hasOwnSetting, guests.source.unit?.name]).toEqual([true, 'Guests']);
+    expect(guests.hasOwnSetting).toBe(true);
   });
+
+  test('a member’s default step shows only when it decides; the organisation’s row decides first', () => {
+    const state = seedState('board', world.groups);
+    expect(resolve(state, world, 'profile-editing', person(people.kofi)).trace.map((step) => step.type)).toEqual(['unit', 'organisation']);
+    delete state.units['profile-editing'][units.root._id];
+    const bare = resolve(state, world, 'profile-editing', person(people.kofi));
+    expect(bare.trace.map((step) => [step.type, step.applies])).toEqual([['unit', false], ['organisation', false], ['default', true]]);
+  });
+
 });

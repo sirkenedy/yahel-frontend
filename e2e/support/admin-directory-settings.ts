@@ -145,6 +145,9 @@ export function withDirectorySettings<Options extends { units?: WorkspaceUnit[];
   return { ...options, units: options.units ?? (dataset === 'bank' ? directoryBankUnits() : undefined), groups: options.groups ?? directoryGroups(dataset) };
 }
 
+/** The registry's default for everyone else, which applies only if nothing is stored at all. */
+export const registryDefault = (key: DirectorySettingKey): Value => (key === 'profile-editing' ? { ...defaults.profile } : key === 'contents' ? { ...defaults.contents } : { ...defaults.visibility });
+
 /** What a guest gets when the Guests unit has no row: never the organisation's value. */
 export const guestDefault = (key: DirectorySettingKey): Value => (key === 'profile-editing' ? { ...defaults.guestsProfile } : key === 'contents' ? { ...defaults.guestsContents } : { ...defaults.guestsVisibility });
 
@@ -238,36 +241,34 @@ interface Person {
 }
 
 /** What one person gets, and the steps that decide it: their groups with a setting in priority order, then their unit chain. */
+/**
+ * What one person gets, and the steps that decide it, as the backend's `resolvePolicy` does: their groups with a
+ * setting in priority order; then their unit, each unit above it and the organisation (a guest's chain is the Guests
+ * unit alone); then the default, which is in the trace only when it decides (the guest default for a guest).
+ */
 export function resolve(state: PolicyState, world: PolicyWorld, key: DirectorySettingKey, person: Person, groupList?: readonly { group: string; value: Value | null }[]) {
-  const trace: PolicyTraceStep[] = [];
-  let value: Value | null = null;
-  let source: PolicySource | null = null;
+  const steps: { step: PolicyTraceStep; value: Value | null }[] = [];
   if (key !== 'visibility') {
     const list = (groupList ?? state.groups[key]) as { group: string; value: Value | null }[];
     list.forEach((row, index) => {
       if (!row.value || !world.peopleIn(row.group).has(person.globalIdentityId)) return;
-      const applies = !value;
-      const step: PolicySource = { type: 'group', unit: null, group: groupRef(world, row.group) };
-      if (applies) {
-        value = row.value;
-        source = step;
-      }
-      trace.push({ ...step, priority: index + 1, hasSetting: true, applies });
+      steps.push({ step: { type: 'group', unit: null, group: groupRef(world, row.group), priority: index + 1, hasSetting: true, applies: false }, value: row.value });
     });
   }
   const rows = state.units[key] as Record<string, Value>;
   const guests = world.units.find((one) => one.isGuest)?._id;
-  for (const unitId of chainOf(world, person.unitId)) {
-    const hasSetting = Boolean(rows[unitId]) || unitId === guests;
-    const applies = !value && hasSetting;
-    const step = unitSource(world, unitId);
-    if (applies) {
-      value = rows[unitId] ?? guestDefault(key);
-      source = step;
-    }
-    trace.push({ ...step, priority: null, hasSetting, applies });
+  const isGuest = person.unitId === guests;
+  const chain = isGuest ? [guests!] : chainOf(world, person.unitId);
+  for (const unitId of chain) {
+    const row = rows[unitId] ?? null;
+    steps.push({ step: { ...unitSource(world, unitId), priority: null, hasSetting: Boolean(row), applies: false }, value: row });
   }
-  return { value: value as Value | null, source: source as PolicySource | null, trace };
+  const fallback = isGuest ? guestDefault(key) : registryDefault(key);
+  steps.push({ step: { type: 'default', unit: null, group: null, priority: null, hasSetting: true, applies: false }, value: fallback });
+  const winner = steps.find((one) => one.step.hasSetting)!;
+  const trace = steps.filter((one) => one.step.type !== 'default' || one === winner).map((one) => ({ ...one.step, applies: one === winner }));
+  const source: PolicySource = { type: winner.step.type, unit: winner.step.unit, group: winner.step.group };
+  return { value: winner.value, source, trace };
 }
 
 const fieldsOf = (a: Value, b: Value) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((field) => !(field === 'directory' && (a as VisibilityValue).mode !== 'custom' && (b as VisibilityValue).mode !== 'custom'));

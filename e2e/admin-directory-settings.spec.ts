@@ -456,4 +456,14 @@ test.describe('Admin console: Directory settings', () => {
     }
     await expect(card(page)).toContainText('What guests can find in the directory. Nothing you set for Northwind Studio reaches them.');
   });
+
+  test('a guest’s lookup stops at the Guests unit and never reaches the organisation', async ({ page }) => {
+    await open(page, `/profile-editing?tab=users&user=${people.chidi._id}`);
+    await expect(heading(page)).toHaveText('Chidi Eze');
+    await expect(card(page)).toContainText('From Guests');
+    const why = page.getByRole('region', { name: 'Why this applies' });
+    await expect(why.getByRole('listitem')).toHaveText([/1\s*Unit: Guests\s*Applies\s*Their own unit has its own setting\./]);
+    await expect(why).not.toContainText('Northwind Studio');
+  });
 });
+
