@@ -21,7 +21,7 @@ export const sharingChanges = (saved: DirectorySharing, draft: DirectorySharing 
 export function SharingPage({ session, tenantId, organisation, crumbs, crumbsLabel, slot }: DirectorySettingsPageProps) {
   const overview = useQuery(overviewQuery(session, tenantId));
   return (
-    <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} back={{ href: `/u/${slot}/directory-settings`, label: m.back }} title={s.title} lede={s.lede(organisation)} ledeLook="page">
+    <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} back={{ href: `/u/${slot}/directory-settings`, label: m.back }} title={s.title} lede={s.lede(organisation)}>
       {overview.data ? (
         <SharingForm key={JSON.stringify(overview.data.sharing)} session={session} tenantId={tenantId} organisation={organisation} saved={overview.data.sharing} />
       ) : overview.isError ? (

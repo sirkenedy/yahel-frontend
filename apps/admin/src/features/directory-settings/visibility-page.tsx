@@ -246,7 +246,7 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
   }
 
   return (
-    <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} back={{ href: `/u/${slot}/directory-settings`, label: m.back }} title={words.title} lede={words.lede} ledeLook="page">
+    <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} back={{ href: `/u/${slot}/directory-settings`, label: m.back }} title={words.title} lede={words.lede}>
       {failed ? (
         <FlowNotice tone="danger" actions={<FlowButton onPress={() => void queryClient.refetchQueries({ queryKey: directorySettingsKey(tenantId), type: 'active' })}>{m.tryAgain}</FlowButton>}>
           {m.failedLoad}

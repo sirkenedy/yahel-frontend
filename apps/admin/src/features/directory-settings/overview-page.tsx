@@ -57,7 +57,7 @@ export function DirectorySettingsPage({ session, tenantId, organisation, slot, c
       ]
     : [];
   return (
-    <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede(organisation)} ledeLook="page">
+    <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} title={m.title} lede={m.lede(organisation)}>
       {data ? (
         <>
           <nav className="ds-rows" aria-label={o.label}>

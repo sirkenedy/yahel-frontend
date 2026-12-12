@@ -247,7 +247,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
   const showBar = tab !== 'users' && Boolean(saved) && (changes.length > 0 || notSetGroup);
 
   return (
-    <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} back={{ href: `/u/${slot}/directory-settings`, label: m.back }} title={words.title} lede={words.lede} ledeLook="page">
+    <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} back={{ href: `/u/${slot}/directory-settings`, label: m.back }} title={words.title} lede={words.lede}>
       {failed ? (
         <FlowNotice
           tone="danger"

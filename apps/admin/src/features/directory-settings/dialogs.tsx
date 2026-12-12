@@ -21,7 +21,9 @@ export function LeaveDialog({ isOpen, text, onKeep, onDiscard }: { isOpen: boole
           <FlowButton variant="quiet" onPress={onKeep}>
             {m.leave.keep}
           </FlowButton>
-          <FlowButton onPress={onDiscard}>{m.leave.discard}</FlowButton>
+          <FlowButton variant="primary" onPress={onDiscard}>
+            {m.leave.discard}
+          </FlowButton>
         </>
       }
     >
@@ -77,7 +79,11 @@ export function ConfirmDialog({ title, children, confirmLabel, tone, isPending, 
 /** A dialog with only Close, for something that can't be done yet. */
 export function BlockedDialog({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
   return (
-    <ConsoleDialog isOpen onOpenChange={(open) => (open ? undefined : onClose())} role="dialog" titleSize="md" title={title} closeLabel={m.close} actionSize="console" actions={<FlowButton onPress={onClose}>{m.close}</FlowButton>}>
+    <ConsoleDialog isOpen onOpenChange={(open) => (open ? undefined : onClose())} role="dialog" titleSize="md" title={title} closeLabel={m.close} actionSize="console" actions={
+        <FlowButton variant="primary" onPress={onClose}>
+          {m.close}
+        </FlowButton>
+      }>
       <p className="ds-dialog-text">{text}</p>
     </ConsoleDialog>
   );

@@ -51,7 +51,11 @@ export function UnitsPanel({ units, selected, onPick, organisation }: { units: r
               <li key={unit._id}>
                 <button type="button" className="ds-result" aria-current={unit._id === selected || undefined} onClick={() => onPick(unit._id)}>
                   <span className="ds-result__text">
-                    <span className="ds-result__name">{unit.name}</span> {path ? <span className="ds-result__detail">{path}</span> : null}
+                    <span className="ds-result__name">{unit.name}</span> {path ? (
+                      <span className="ds-result__detail" data-kind="path">
+                        {path}
+                      </span>
+                    ) : null}
                   </span>
                   {own.has(unit._id) ? <OwnMark unit={unit} organisation={organisation} /> : null}
                 </button>

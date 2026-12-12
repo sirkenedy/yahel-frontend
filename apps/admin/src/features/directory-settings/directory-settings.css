@@ -250,3 +250,23 @@
 @media (prefers-reduced-motion: reduce) { .ds-setting-card, .ds-add { transition: none; } }
 /* The name and the groups field ring on their box (above), not with the console's outline as well. */
 .ds-form .ds-input:focus-visible, .ds-chipfield input:focus-visible { outline: 0; }
+
+/* Measured against the boards. */
+.ws-console-page:has(.ds-rows, .ds-stack, .ds-grid, .ds-skeleton) .ws-console-lede { max-width: var(--ws-size-console-lede); line-height: calc(var(--ws-type-console-row-line) + var(--ws-border-hairline)); }
+:is(.ds-item__about, .ds-row__about, .ds-step__detail) { line-height: calc(var(--ws-type-console-small-line) + var(--ws-border-hairline)); }
+:is(.ds-radios, .ds-cards, .ds-modes) .ws-flow-choice__detail { line-height: calc(var(--ws-type-console-small-line) + var(--ws-border-hairline)); }
+:is(.ds-panel, .ds-sheet) .ws-console-searchfield input { font-size: var(--ws-type-console-cell-size); }
+.ds-tree .ws-console-tree__unit { line-height: normal; }
+.ds-dirmeta__actions { font-size: var(--ws-type-console-domain-size); }
+.ds-note .ws-flow-button { padding-inline: calc(var(--ws-space-16) + var(--ws-space-2)); }
+/* Units, Groups and Users: a track with the chosen tab raised, on the page and in the sheet alike. */
+.ds-panel-stack .ws-flow-chips__list[data-layout='segmented'] { display: flex; flex-wrap: nowrap; gap: var(--ws-space-2); padding: calc(var(--ws-space-2) + var(--ws-border-hairline)); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.ds-panel-stack .ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill { flex: 1 1 0; min-width: 0; min-height: calc(var(--ws-space-32) + var(--ws-space-2)); padding: 0 var(--ws-space-8); border-radius: var(--ws-radius-full); background: transparent; box-shadow: none; color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-chip-size); font-weight: var(--ws-weight-semibold); white-space: nowrap; }
+.ds-panel-stack .ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill:has(:checked) { background: var(--ws-color-daylight-surface); box-shadow: var(--ws-elevation-1), inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); color: var(--ws-color-daylight-ink); }
+@media (pointer: coarse) { .ds-panel-stack .ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill { min-height: var(--ws-target-touch); } }
+/* In the sheet, "Applies to" is the panel's small label, as on the page. */
+.ws-console-sheet:has(.ds-sheet) .ws-console-sheet__title { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-label-size); line-height: normal; font-weight: var(--ws-weight-bold); letter-spacing: 0.08em; text-transform: uppercase; }
+.ds-step .ds-textbutton { flex: none; white-space: nowrap; }
+.ds-changes[data-look='boxes'] .ds-changes__values { font-size: var(--ws-type-console-row-size); }
+.ds-changes[data-look='boxes'] .ds-changes__to { font-weight: 650; }
+.ds-result__detail[data-kind='path'] { font-size: var(--ws-type-console-label-size); font-weight: var(--ws-weight-medium); }
