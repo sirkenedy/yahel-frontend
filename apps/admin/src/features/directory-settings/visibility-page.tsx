@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CustomDirectory, PolicyUnitMark, VisibilityValue } from '@yahel/api-client';
+import type { CustomDirectory, PolicyUnitNode, VisibilityValue } from '@yahel/api-client';
 import { isDirectoryInUse } from '@yahel/api-client';
 import { Choice, ChoiceGroup, ConsolePage, FlowButton, FlowIcon, FlowNotice, PickList, SaveBar } from '@yahel/ui';
 import { useEffect, useRef, useState } from 'react';
@@ -38,10 +38,10 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
   const units = useQuery(unitsQuery(session, tenantId, 'visibility'));
   const overview = useQuery(overviewQuery(session, tenantId));
   const directories = useQuery(directoriesQuery(session, tenantId));
-  const root = units.data?.find((unit) => !unit.parentId) ?? null;
-  const unitId = search.unit && units.data?.some((unit) => unit.unitId === search.unit) ? search.unit : (root?.unitId ?? null);
+  const root = units.data?.find((unit) => unit.isRoot) ?? null;
+  const unitId = search.unit && units.data?.some((unit) => unit._id === search.unit) ? search.unit : (root?._id ?? null);
   const unit = useQuery({ ...unitQuery(session, tenantId, 'visibility', unitId ?? ''), enabled: Boolean(unitId) });
-  const unitData = unit.data && unit.data.unitId === unitId ? unit.data : null;
+  const unitData = unit.data && unit.data.unit._id === unitId ? unit.data : null;
   const saved = unitData?.value ?? null;
 
   const [draftState, setDraftState] = useState<{ unitId: string; value: VisibilityValue } | null>(null);
@@ -83,8 +83,8 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
   const save = useMutation({
     mutationFn: (value: VisibilityValue) => settingMethods(session, 'visibility').setUnit(unitId ?? '', value),
     onSuccess: async (answer) => {
-      notify(m.savedFor(answer.name));
-      queryClient.setQueryData(unitQuery(session, tenantId, 'visibility', answer.unitId).queryKey, answer);
+      notify(m.savedFor(answer.unit.name));
+      queryClient.setQueryData(unitQuery(session, tenantId, 'visibility', answer.unit._id).queryKey, answer);
       reset();
       await refresh();
     },
@@ -113,13 +113,13 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
     },
   });
 
-  const current: PolicyUnitMark | null = unitData ?? (units.data ?? []).find((one) => one.unitId === unitId) ?? null;
+  const current: PolicyUnitNode | null = unitData?.unit ?? (units.data ?? []).find((one) => one._id === unitId) ?? null;
   const selected = shown?.mode === 'custom' && shown.directory ? (all.find((one) => one._id === shown.directory) ?? null) : null;
   const options = findDirectories(all, listQuery);
   const pickMode = (mode: VisibilityValue['mode']) => {
     if (!saved || !shown) return;
     if (mode !== 'custom') {
-      setDraft({ mode });
+      setDraft({ mode, directory: null });
       setListOpen(false);
       setForm(null);
       return;
@@ -139,14 +139,14 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
   let card = null;
   if (current && shown && saved) {
     const parent = current.parent;
-    const tag = unitTag(current);
+    const tag = unitTag(current, organisation);
     card = (
       <div className="ds-card ds-setting-card" data-busy={save.isPending || undefined}>
         <CardHead
           title={current.name}
           tags={[tag]}
           intro={visibilityIntro(current, organisation)}
-          action={parent && current.ownSetting ? <CardAction icon="undo" onPress={() => leave.guard(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
+          action={parent && current.hasOwnSetting ? <CardAction icon="undo" onPress={() => leave.guard(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
         />
         {overview.data && !overview.data.sharing.contactSharing ? (
           <CardNote tone="warning" icon="warning" title={v.sharingOffTitle} action={{ label: v.turnOn, onPress: () => setDialog({ kind: 'turn-on' }) }}>
@@ -268,11 +268,11 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
           {dirty && !invalid && shown && current ? (
             <SaveBar
               label={m.save.label}
-              status={[m.save.count(1), ...(current.parent && !current.ownSetting ? [m.save.willOwn(current.name)] : [])].join(' · ')}
+              status={[m.save.count(1), ...(current.parent && !current.hasOwnSetting ? [m.save.willOwn(current.name)] : [])].join(' · ')}
               isSaving={save.isPending}
               savingLabel={m.save.saving}
               discardLabel={m.save.discard}
-              saveLabel={current.parent && !current.ownSetting ? m.save.saveFor(current.name) : m.save.save}
+              saveLabel={current.parent && !current.hasOwnSetting ? m.save.saveFor(current.name) : m.save.save}
               onDiscard={reset}
               onSave={() => (save.isPending ? undefined : save.mutate(shown))}
             />
@@ -286,7 +286,7 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
           tenantId={tenantId}
           settingKey="visibility"
           unit={{ ...current, parent: current.parent }}
-          rowsOf={(preview) => (sameVisibility(preview.value, saved ?? preview.value) ? [] : [{ label: m.inherit.whoTheyFind, from: visibilityWord(saved ?? preview.value, all, organisation), to: visibilityWord(preview.value, all, organisation) }])}
+          rowsOf={(preview) => (sameVisibility(preview.value, preview.parentValue) ? [] : [{ label: m.inherit.whoTheyFind, from: visibilityWord(preview.value, all, organisation), to: visibilityWord(preview.parentValue, all, organisation) }])}
           onClose={() => setDialog(null)}
           onDone={reset}
         />

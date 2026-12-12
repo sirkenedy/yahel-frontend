@@ -1,4 +1,4 @@
-import type { ContentsValue, CustomDirectory, DirectorySettingKey, PolicyFieldChange, PolicyTraceStep, PolicyUnitMark, ProfileEditingValue, VisibilityValue } from '@yahel/api-client';
+import type { ContentsValue, CustomDirectory, DirectorySettingKey, PolicySource, PolicyTraceStep, PolicyUnitNode, ProfileEditingValue, VisibilityValue } from '@yahel/api-client';
 import { contentsSections, directorySettingsMessages, fieldLabelOf, fieldValueWord, joinNames, profileSections } from './messages';
 
 const m = directorySettingsMessages;
@@ -31,29 +31,34 @@ export function toggled<V extends SwitchValue>(saved: V, draft: V | null, field:
   return changedFields(saved, base as unknown as V).length ? (base as unknown as V) : null;
 }
 
-export const sameVisibility = (a: VisibilityValue, b: VisibilityValue) => a.mode === b.mode && (a.mode !== 'custom' || (a.directory ?? null) === (b.directory ?? null));
+export const sameVisibility = (a: VisibilityValue, b: VisibilityValue) => a.mode === b.mode && (a.mode !== 'custom' || a.directory === b.directory);
+
+type UnitShape = Pick<PolicyUnitNode, 'parent' | 'hasOwnSetting' | 'source' | 'name' | 'isGuest' | 'isRoot'>;
+
+/** The name of whose setting applies: a unit, a group, or the organisation (its root unit). */
+export const sourceName = (source: PolicySource, organisation: string) => source.unit?.name ?? source.group?.name ?? organisation;
 
 /** The tag beside a unit's name, as the UI words it: the top level, its own setting ("Different from" its direct parent, whatever the values), or whose it follows. */
-export function unitTag(unit: Pick<PolicyUnitMark, 'parent' | 'ownSetting' | 'source'>): { text: string; tone: 'info' | 'warning' | 'neutral' } {
-  if (!unit.parent) return { text: m.card.topLevel, tone: 'info' };
-  if (unit.ownSetting) return { text: m.card.differentFrom(unit.parent.name), tone: 'warning' };
-  return { text: m.card.sameAs(unit.source.name), tone: 'neutral' };
+export function unitTag(unit: UnitShape, organisation: string): { text: string; tone: 'info' | 'warning' | 'neutral' } {
+  if (unit.isRoot || !unit.parent) return { text: m.card.topLevel, tone: 'info' };
+  if (unit.hasOwnSetting) return { text: m.card.differentFrom(unit.parent.name), tone: 'warning' };
+  return { text: m.card.sameAs(sourceName(unit.source, organisation)), tone: 'neutral' };
 }
 
 /** The sentence under a unit's name on a switches page. */
-export function unitIntro(key: SwitchKey, unit: Pick<PolicyUnitMark, 'parent' | 'ownSetting' | 'source' | 'name' | 'isGuest'>, organisation: string) {
+export function unitIntro(key: SwitchKey, unit: UnitShape, organisation: string) {
   if (key === 'contents' && unit.isGuest) return m.card.introGuestsContents(organisation);
-  if (!unit.parent) return m.card.introTop(organisation);
-  if (unit.ownSetting) return m.card.introOwn(unit.name);
-  return m.card.introFollows(unit.source.name, unit.name);
+  if (unit.isRoot || !unit.parent) return m.card.introTop(organisation);
+  if (unit.hasOwnSetting) return m.card.introOwn(unit.name);
+  return m.card.introFollows(sourceName(unit.source, organisation), unit.name);
 }
 
 /** The sentence under a unit's name on Visibility. */
-export function visibilityIntro(unit: Pick<PolicyUnitMark, 'parent' | 'ownSetting' | 'source' | 'name' | 'isGuest'>, organisation: string) {
-  if (unit.isGuest && unit.ownSetting) return m.visibility.introGuests;
-  if (!unit.parent) return m.visibility.introTop(organisation);
-  if (unit.ownSetting) return m.card.introOwn(unit.name);
-  return m.visibility.introFollows(unit.source.name, unit.name);
+export function visibilityIntro(unit: UnitShape, organisation: string) {
+  if (unit.isGuest && unit.hasOwnSetting) return m.visibility.introGuests;
+  if (unit.isRoot || !unit.parent) return m.visibility.introTop(organisation);
+  if (unit.hasOwnSetting) return m.card.introOwn(unit.name);
+  return m.visibility.introFollows(sourceName(unit.source, organisation), unit.name);
 }
 
 /** What the save bar says: how many switches changed, and that a following unit will get its own setting. */
@@ -64,7 +69,7 @@ export function saveStatus(changes: number, willOwn: string | null, notSetGroup:
 
 export interface TraceRow {
   n: number;
-  type: PolicyTraceStep['type'];
+  type: 'group' | 'unit';
   id: string;
   title: string;
   detail: string;
@@ -72,17 +77,21 @@ export interface TraceRow {
 }
 
 /** "Why this applies", worded: the person's groups in priority order, then their unit and the units above it, the winning step marked. */
-export function traceRows(trace: readonly PolicyTraceStep[]): TraceRow[] {
+export function traceRows(trace: readonly PolicyTraceStep[], ownUnitId: string | null): TraceRow[] {
   const winner = trace.find((step) => step.applies) ?? null;
-  const firstSetGroup = trace.find((step) => step.type === 'group' && step.isSet) ?? null;
+  const firstSetGroup = trace.find((step) => step.type === 'group' && step.hasSetting) ?? null;
   return trace.map((step, index) => {
-    const title = step.type === 'group' ? m.why.group(step.name) : step.isTop ? step.name : m.why.unit(step.name);
+    const ref = step.type === 'group' ? step.group : step.unit;
+    const name = ref?.name ?? '';
+    const isGroup = step.type === 'group';
+    const isTop = step.type === 'organisation';
+    const title = isGroup ? m.why.group(name) : isTop ? name : m.why.unit(name);
     let detail: string;
-    if (step.type === 'group') detail = !step.isSet ? m.why.groupNotSet : step.applies ? m.why.groupWins(step.priority ?? 1) : m.why.groupLoses(firstSetGroup?.name ?? '');
-    else if (!step.isSet) detail = m.why.unitNone;
-    else if (step.applies) detail = step.isOwnUnit ? m.why.unitOwn : m.why.unitNearest;
+    if (isGroup) detail = !step.hasSetting ? m.why.groupNotSet : step.applies ? m.why.groupWins(step.priority ?? 1) : m.why.groupLoses(firstSetGroup?.group?.name ?? '');
+    else if (!step.hasSetting) detail = m.why.unitNone;
+    else if (step.applies) detail = ref?._id === ownUnitId ? m.why.unitOwn : m.why.unitNearest;
     else detail = winner?.type === 'group' ? m.why.unitLosesToGroup : m.why.unitLosesToUnit;
-    return { n: index + 1, type: step.type, id: step.id, title, detail, applies: step.applies };
+    return { n: index + 1, type: isGroup ? 'group' : 'unit', id: ref?._id ?? '', title, detail, applies: step.applies };
   });
 }
 
@@ -94,7 +103,7 @@ export interface ChangeRow {
 }
 
 /** A switch setting's changes, worded. */
-export const switchChangeRows = (key: SwitchKey, changes: readonly PolicyFieldChange<SwitchKey>[]): ChangeRow[] =>
+export const switchChangeRows = (key: SwitchKey, changes: readonly { field: string; from: unknown; to: unknown }[]): ChangeRow[] =>
   changes.map((change) => ({ label: fieldLabelOf(change.field), from: fieldValueWord(key === 'contents', Boolean(change.from)), to: fieldValueWord(key === 'contents', Boolean(change.to)) }));
 
 /** How a Visibility value reads in a "what changes" list: "Everyone in Northwind Studio", "Directory: Client-facing teams". */
@@ -105,13 +114,13 @@ export function visibilityWord(value: VisibilityValue, directories: readonly Pic
 }
 
 /** The units a search finds, by name, each with the path of units above it: "Northwind Studio › Lagos office". */
-export function findUnits(units: readonly PolicyUnitMark[], query: string) {
+export function findUnits(units: readonly PolicyUnitNode[], query: string) {
   const wanted = query.trim().toLowerCase();
   if (!wanted) return [];
-  const byId = new Map(units.map((unit) => [unit.unitId, unit]));
-  const pathOf = (unit: PolicyUnitMark) => {
+  const byId = new Map(units.map((unit) => [unit._id, unit]));
+  const pathOf = (unit: PolicyUnitNode) => {
     const names: string[] = [];
-    for (let up = unit.parentId ? byId.get(unit.parentId) : undefined; up; up = up.parentId ? byId.get(up.parentId) : undefined) names.unshift(up.name);
+    for (let up = unit.parent ? byId.get(unit.parent._id) : undefined; up; up = up.parent ? byId.get(up.parent._id) : undefined) names.unshift(up.name);
     return names.join(' › ');
   };
   return units.filter((unit) => unit.name.toLowerCase().includes(wanted)).map((unit) => ({ unit, path: pathOf(unit) }));

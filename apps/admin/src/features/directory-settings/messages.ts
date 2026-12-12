@@ -310,7 +310,7 @@ export const directorySettingsMessages = {
     groupsPlaceholder: 'Search groups',
     groupsFound: 'Matching groups',
     removeGroup: (name: string) => `Remove ${name}`,
-    addGroup: (name: string) => `Add ${name}`,
+    addPrefix: 'Add',
     noGroups: 'No groups match.',
     onlySecurity: 'Only security groups can be in a directory.',
     notSecurity: 'Not a security group',
@@ -345,6 +345,7 @@ export const directorySettingsMessages = {
     notSecurity: 'Only security groups can have a setting. Make it a security group first.',
     securityBlocked: 'This group has outside members or lets them join, so it can’t be a security group. Remove them in Groups first.',
     busy: 'Too many changes at once. Wait a moment and try again.',
+    orderChanged: 'Someone else changed the order meanwhile. This is the order now; move the group again.',
     invalid: 'That didn’t work. Check what you chose and try again.',
   },
 };

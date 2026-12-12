@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import type { CustomDirectory, PolicyGroupRef } from '@yahel/api-client';
+import type { CustomDirectory, CustomDirectoryGroup } from '@yahel/api-client';
 import { isApiError } from '@yahel/api-client';
 import { FlowButton, FlowIcon } from '@yahel/ui';
 import { useId, useState } from 'react';
@@ -16,7 +16,7 @@ export interface DirectoryDraft {
   /** The directory being edited; `null` for a new one. */
   id: string | null;
   name: string;
-  groups: PolicyGroupRef[];
+  groups: CustomDirectoryGroup[];
 }
 
 /**
@@ -34,7 +34,7 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
   const editing = form.id ? (directories.find((one) => one._id === form.id) ?? null) : null;
   const save = useMutation({
     mutationFn: (draft: DirectoryDraft) => {
-      const body = { name: draft.name.trim(), groups: draft.groups.map((group) => group._id) };
+      const body = { name: draft.name.trim(), groupIds: draft.groups.map((group) => group._id) };
       return draft.id ? session.admin.tenants.customDirectories.update(draft.id, body) : session.admin.tenants.customDirectories.create(body);
     },
     onSuccess: onSaved,
@@ -108,7 +108,6 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
                   <button
                     type="button"
                     className="ds-result"
-                    aria-label={m.addGroup(group.name)}
                     onClick={() => {
                       setForm({ ...form, groups: [...form.groups, { _id: group._id, name: group.name, email: group.email }] });
                       setQuery('');
@@ -116,7 +115,11 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
                     }}
                   >
                     <span className="ds-result__text">
-                      <span className="ds-result__name">{group.name}</span> <span className="ds-result__detail">{group.email}</span>
+                      <span className="ds-result__name">
+                        <span className="ws-console-hidden">{m.addPrefix} </span>
+                        {group.name}
+                      </span>{' '}
+                      <span className="ds-result__detail">{group.email}</span>
                     </span>
                     <span className="ds-add ds-add--small" aria-hidden="true">
                       <FlowIcon name="plus" />

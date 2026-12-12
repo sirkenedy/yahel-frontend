@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import type { CustomDirectory, DirectorySettingKey } from '@yahel/api-client';
+import type { CustomDirectory, DirectorySettingKey, PolicyGroup } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 
 type Admin = Pick<AdminSession, 'admin'>;
@@ -24,8 +24,22 @@ export const unitsQuery = <Key extends DirectorySettingKey>(session: Admin, tena
 export const unitQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key, unitId: string) =>
   queryOptions({ queryKey: [...settingKey(tenantId, key), 'unit', unitId], queryFn: ({ signal }) => methods(session, key).unit(unitId, signal), placeholderData: keepPreviousData });
 
+/** The most groups one page of a priority list asks for; a list longer than that is read page after page. */
+export const GROUPS_PAGE = 100;
+
+/** A setting's whole priority list, highest first, page after page. */
 export const groupsQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key) =>
-  queryOptions({ queryKey: [...settingKey(tenantId, key), 'groups'], queryFn: ({ signal }) => methods(session, key).groups(signal) });
+  queryOptions({
+    queryKey: [...settingKey(tenantId, key), 'groups'],
+    queryFn: async ({ signal }) => {
+      const items: PolicyGroup<Key>[] = [];
+      for (let page = 1; ; page += 1) {
+        const answer = await methods(session, key).groups({ page, limit: GROUPS_PAGE }, signal);
+        items.push(...answer.items);
+        if (!answer.meta.nextPage) return items;
+      }
+    },
+  });
 
 export const userQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key, memberId: string) =>
   queryOptions({ queryKey: [...settingKey(tenantId, key), 'user', memberId], queryFn: ({ signal }) => methods(session, key).user(memberId, signal) });

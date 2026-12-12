@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { PolicyGroup, PolicyUnitMark, WorkspaceGroup } from '@yahel/api-client';
+import type { PolicyGroup, PolicyUnitNode, WorkspaceGroup } from '@yahel/api-client';
 import { ConsolePage, FlowButton, FlowNotice, SaveBar } from '@yahel/ui';
 import { useState } from 'react';
 import { notify } from '../../toast';
@@ -14,7 +14,7 @@ import { InheritDialog, MakeSecurityDialog, RemoveGroupDialog } from './scope-di
 import { ScopeLayout } from './scope-layout';
 import { CardAction, CardHead, CardNote, EmptyCard, SwitchSections, WhyTrace } from './setting-card';
 import type { CardTag } from './setting-card';
-import { changedFields, saveStatus, sectionsOf, switchChangeRows, toggled, traceRows, unitIntro, unitTag } from './settings';
+import { changedFields, saveStatus, sectionsOf, sourceName, switchChangeRows, toggled, traceRows, unitIntro, unitTag } from './settings';
 import type { ScopeSearch, SwitchKey, SwitchValue } from './settings';
 import { useLeaveGuard } from './use-leave-guard';
 import './directory-settings.css';
@@ -40,8 +40,8 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
   const overview = useQuery(overviewQuery(session, tenantId));
   const groups = useQuery(groupsQuery(session, tenantId, settingKey));
   const tab: ScopeTab = search.tab ?? 'units';
-  const root = units.data?.find((unit) => !unit.parentId) ?? null;
-  const unitId = search.unit && units.data?.some((unit) => unit.unitId === search.unit) ? search.unit : (root?.unitId ?? null);
+  const root = units.data?.find((unit) => unit.isRoot) ?? null;
+  const unitId = search.unit && units.data?.some((unit) => unit._id === search.unit) ? search.unit : (root?._id ?? null);
   const unit = useQuery({ ...unitQuery(session, tenantId, settingKey, unitId ?? ''), enabled: tab === 'units' && Boolean(unitId) });
   const user = useQuery({ ...userQuery(session, tenantId, settingKey, search.user ?? ''), enabled: tab === 'users' && Boolean(search.user) });
   const list = groups.data ?? [];
@@ -51,7 +51,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
   const scope = tab === 'units' ? `units:${unitId}` : tab === 'groups' ? `groups:${group?.group._id}` : `users:${search.user}`;
   const [draftState, setDraftState] = useState<{ scope: string; value: SwitchValue } | null>(null);
   const draft = draftState?.scope === scope ? draftState.value : null;
-  const unitData = unit.data && unit.data.unitId === unitId ? unit.data : null;
+  const unitData = unit.data && unit.data.unit._id === unitId ? unit.data : null;
   const saved: SwitchValue | null = tab === 'units' ? (unitData?.value ?? null) : tab === 'groups' ? (group ? (group.value ?? top) : null) : (user.data?.value ?? null);
   const changes = saved ? changedFields(saved, draft) : [];
   const leave = useLeaveGuard(changes.length > 0, () => setDraftState(null));
@@ -78,7 +78,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
     },
     onSuccess: async (answer, { name }) => {
       notify(m.savedFor(name));
-      if (answer.unit) queryClient.setQueryData(unitQuery(session, tenantId, settingKey, answer.unit.unitId).queryKey, answer.unit);
+      if (answer.unit) queryClient.setQueryData(unitQuery(session, tenantId, settingKey, answer.unit.unit._id).queryKey, answer.unit);
       if (answer.group) queryClient.setQueryData(groupsQuery(session, tenantId, settingKey).queryKey, (old) => old?.map((one) => (one.group._id === answer.group.group._id ? answer.group : one)));
       setDraftState(null);
       await refresh();
@@ -119,9 +119,9 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
     reorder.mutate(order);
   };
 
-  const unitById = new Map((units.data ?? []).map((one) => [one.unitId, one]));
-  const currentUnit: PolicyUnitMark | null = unitData ?? (unitId ? (unitById.get(unitId) ?? null) : null);
-  const guestsId = (units.data ?? []).find((one) => one.isGuest)?.unitId;
+  const unitById = new Map((units.data ?? []).map((one) => [one._id, one]));
+  const currentUnit: PolicyUnitNode | null = unitData?.unit ?? (unitId ? (unitById.get(unitId) ?? null) : null);
+  const guestsId = (units.data ?? []).find((one) => one.isGuest)?._id;
   const contents = settingKey === 'contents';
 
   const panel = (
@@ -133,7 +133,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
         <GroupsPanel
           session={session}
           tenantId={tenantId}
-          items={list.map((one) => ({ id: one.group._id, name: one.group.name, detail: one.isSet ? m.appliesTo.set : m.appliesTo.notSet }))}
+          items={list.map((one) => ({ id: one.group._id, name: one.group.name, detail: one.hasSetting ? m.appliesTo.set : m.appliesTo.notSet }))}
           currentId={group?.group._id ?? null}
           inList={new Set(list.map((one) => one.group._id))}
           onPick={(id) => go({ ...search, tab: 'groups', group: id })}
@@ -149,7 +149,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
         <UsersPanel
           session={session}
           tenantId={tenantId}
-          picked={search.user && user.data ? { name: user.data.member.displayName, unit: user.data.member.unit.name } : null}
+          picked={search.user && user.data ? { name: user.data.member.displayName ?? user.data.member.email ?? '', unit: user.data.member.unit?.name ?? '' } : null}
           onPick={(memberId) => go({ ...search, tab: 'users', user: memberId })}
           onClear={() => go({ ...search, tab: 'users', user: undefined })}
         />
@@ -180,9 +180,9 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
     current = currentUnit?.name ?? '';
     savedName = current;
     if (currentUnit && saved) {
-      const tag = unitTag(currentUnit);
+      const tag = unitTag(currentUnit, organisation);
       const parent = currentUnit.parent;
-      willOwn = parent && !currentUnit.ownSetting ? currentUnit.name : null;
+      willOwn = parent && !currentUnit.hasOwnSetting ? currentUnit.name : null;
       if (willOwn) saveLabel = m.save.saveFor(willOwn);
       card = (
         <>
@@ -190,9 +190,9 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
             title={currentUnit.name}
             tags={[tag]}
             intro={unitIntro(settingKey, currentUnit, organisation)}
-            action={parent && currentUnit.ownSetting ? <CardAction icon="undo" onPress={() => guarded(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
+            action={parent && currentUnit.hasOwnSetting ? <CardAction icon="undo" onPress={() => guarded(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
           />
-          {contents && !parent && guestsId ? <CardNote tone="info" icon="info" action={{ label: m.card.openGuests, onPress: () => go({ ...search, tab: 'units', unit: guestsId }) }}>{m.card.guestsNote}</CardNote> : null}
+          {contents && currentUnit.isRoot && guestsId ? <CardNote tone="info" icon="info" action={{ label: m.card.openGuests, onPress: () => go({ ...search, tab: 'units', unit: guestsId }) }}>{m.card.guestsNote}</CardNote> : null}
           {sections(draft ?? saved, false)}
         </>
       );
@@ -205,14 +205,14 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
     else if (!group && groups.data) card = <EmptyCard title={m.card.pickGroup} text={m.card.pickGroupText} />;
     else if (group && saved) {
       savedName = group.group.name;
-      notSetGroup = !group.isSet;
-      const tags: CardTag[] = [{ text: m.card.priorityOf(group.priority, list.length), tone: 'info' }, ...(group.isSet ? [] : [{ text: m.card.notSet, tone: 'warning' as const }])];
+      notSetGroup = !group.hasSetting;
+      const tags: CardTag[] = [{ text: m.card.priorityOf(group.priority, list.length), tone: 'info' }, ...(group.hasSetting ? [] : [{ text: m.card.notSet, tone: 'warning' as const }])];
       card = (
         <>
           <CardHead
             title={group.group.name}
             tags={tags}
-            intro={group.isSet ? m.card.introGroup(list.length > 1) : m.card.introGroupNotSet(organisation)}
+            intro={group.hasSetting ? m.card.introGroup(list.length > 1) : m.card.introGroupNotSet(organisation)}
             action={<CardAction onPress={() => guarded(() => setDialog({ kind: 'remove', group: group.group }))}>{m.card.removeSetting}</CardAction>}
           />
           {sections(draft ?? saved, false)}
@@ -221,22 +221,23 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
     }
   } else {
     kind = m.appliesTo.kindUser;
-    current = user.data && search.user ? user.data.member.displayName : m.appliesTo.findUser;
+    current = user.data && search.user ? (user.data.member.displayName ?? user.data.member.email ?? '') : m.appliesTo.findUser;
     emptyCard = !search.user;
     if (!search.user) card = <EmptyCard title={m.card.lookUp} text={contents ? m.card.lookUpContents : m.card.lookUpProfile} />;
     else if (user.data) {
-      const first = user.data.member.firstName ?? user.data.member.displayName;
+      const name = user.data.member.displayName ?? user.data.member.email ?? '';
+      const first = name.split(' ')[0] ?? name;
       card = (
         <>
           <CardHead
-            title={user.data.member.displayName}
+            title={name}
             tags={[
               { text: m.card.viewOnly, tone: 'neutral' },
-              { text: m.card.from(user.data.source.name), tone: 'info' },
+              { text: m.card.from(sourceName(user.data.source, organisation)), tone: 'info' },
             ]}
             intro={contents ? m.card.introUserContents(first) : m.card.introUserProfile(first)}
           />
-          <WhyTrace rows={traceRows(user.data.trace)} onOpen={(row) => go(row.type === 'group' ? { ...search, tab: 'groups', group: row.id } : { ...search, tab: 'units', unit: row.id })} />
+          <WhyTrace rows={traceRows(user.data.trace, user.data.member.unit?._id ?? null)} onOpen={(row) => go(row.type === 'group' ? { ...search, tab: 'groups', group: row.id } : { ...search, tab: 'units', unit: row.id })} />
           {sections(user.data.value, true)}
         </>
       );

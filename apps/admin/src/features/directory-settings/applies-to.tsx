@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { PolicyUnitMark, WorkspaceGroup, WorkspaceMember } from '@yahel/api-client';
+import type { PolicyUnitNode, WorkspaceGroup, WorkspaceMember } from '@yahel/api-client';
 import { FlowChip, FlowChips, FlowIcon, PriorityList, SearchField, UnitTree } from '@yahel/ui';
 import type { PriorityListItem } from '@yahel/ui';
 import { useState } from 'react';
@@ -27,7 +27,7 @@ export function ScopeTabs({ tab, onTab }: { tab: ScopeTab; onTab: (tab: ScopeTab
 }
 
 /** The dot of a unit with its own setting, named for assistive technology. */
-function OwnMark({ unit, organisation }: { unit: PolicyUnitMark; organisation: string }) {
+function OwnMark({ unit, organisation }: { unit: PolicyUnitNode; organisation: string }) {
   const label = unit.isGuest ? m.ownMarkGuests(organisation) : m.ownMark;
   return (
     <span className="ds-own" title={label}>
@@ -37,10 +37,10 @@ function OwnMark({ unit, organisation }: { unit: PolicyUnitMark; organisation: s
 }
 
 /** The units as a tree, or a search's matches with their paths. A dot marks a unit with its own setting. */
-export function UnitsPanel({ units, selected, onPick, organisation }: { units: readonly PolicyUnitMark[]; selected: string | null; onPick: (unitId: string) => void; organisation: string }) {
+export function UnitsPanel({ units, selected, onPick, organisation }: { units: readonly PolicyUnitNode[]; selected: string | null; onPick: (unitId: string) => void; organisation: string }) {
   const [query, setQuery] = useState('');
   const found = findUnits(units, query);
-  const own = new Set(units.filter((unit) => unit.ownSetting && unit.parentId).map((unit) => unit.unitId));
+  const own = new Set(units.filter((unit) => unit.hasOwnSetting && !unit.isRoot).map((unit) => unit._id));
   return (
     <div className="ds-panel">
       <SearchField label={m.searchUnits} placeholder={m.searchUnits} value={query} onChange={setQuery} />
@@ -48,12 +48,12 @@ export function UnitsPanel({ units, selected, onPick, organisation }: { units: r
         found.length ? (
           <ul className="ds-results" aria-label={m.unitsFound}>
             {found.map(({ unit, path }) => (
-              <li key={unit.unitId}>
-                <button type="button" className="ds-result" aria-current={unit.unitId === selected || undefined} onClick={() => onPick(unit.unitId)}>
+              <li key={unit._id}>
+                <button type="button" className="ds-result" aria-current={unit._id === selected || undefined} onClick={() => onPick(unit._id)}>
                   <span className="ds-result__text">
                     <span className="ds-result__name">{unit.name}</span> {path ? <span className="ds-result__detail">{path}</span> : null}
                   </span>
-                  {own.has(unit.unitId) ? <OwnMark unit={unit} organisation={organisation} /> : null}
+                  {own.has(unit._id) ? <OwnMark unit={unit} organisation={organisation} /> : null}
                 </button>
               </li>
             ))}
@@ -65,14 +65,14 @@ export function UnitsPanel({ units, selected, onPick, organisation }: { units: r
         <div className="ds-tree">
           <UnitTree
             label={m.unitsTree}
-            units={units.map((unit) => ({ id: unit.unitId, name: unit.name, parentId: unit.parentId }))}
+            units={units.map((unit) => ({ id: unit._id, name: unit.name, parentId: unit.parent?._id ?? null }))}
             mode="one"
             selected={selected ? [selected] : []}
             onChange={([unitId]) => (unitId ? onPick(unitId) : undefined)}
             toggleLabel={m.toggleUnit}
             note={(row) => {
-              const unit = units.find((one) => one.unitId === row.id);
-              return unit && own.has(unit.unitId) ? <OwnMark unit={unit} organisation={organisation} /> : null;
+              const unit = units.find((one) => one._id === row.id);
+              return unit && own.has(unit._id) ? <OwnMark unit={unit} organisation={organisation} /> : null;
             }}
           />
         </div>

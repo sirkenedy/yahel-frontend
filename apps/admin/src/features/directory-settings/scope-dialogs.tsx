@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { DirectorySettingKey, PolicyInheritPreview, PolicyUnitMark, WorkspaceGroup } from '@yahel/api-client';
+import type { DirectorySettingKey, PolicyInheritPreview, PolicyRef, WorkspaceGroup } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
 import { ChangeList, ConfirmDialog } from './dialogs';
@@ -18,11 +18,11 @@ interface Base {
 }
 
 /** "Use <parent>'s setting for <unit>?": what following the direct parent again changes, then it applies at once. */
-export function InheritDialog<Key extends DirectorySettingKey>({ session, tenantId, settingKey, unit, rowsOf, onClose, onDone }: Base & { settingKey: Key; unit: PolicyUnitMark & { parent: NonNullable<PolicyUnitMark['parent']> }; rowsOf: (preview: PolicyInheritPreview<Key>) => ChangeRow[]; onDone: () => void }) {
+export function InheritDialog<Key extends DirectorySettingKey>({ session, tenantId, settingKey, unit, rowsOf, onClose, onDone }: Base & { settingKey: Key; unit: PolicyRef & { parent: PolicyRef }; rowsOf: (preview: PolicyInheritPreview<Key>) => ChangeRow[]; onDone: () => void }) {
   const queryClient = useQueryClient();
-  const preview = useQuery(inheritPreviewQuery(session, tenantId, settingKey, unit.unitId));
+  const preview = useQuery(inheritPreviewQuery(session, tenantId, settingKey, unit._id));
   const inherit = useMutation({
-    mutationFn: () => settingMethods(session, settingKey).inherit(unit.unitId),
+    mutationFn: () => settingMethods(session, settingKey).inherit(unit._id),
     onSuccess: async () => {
       notify(m.inherit.done(unit.name, unit.parent.name));
       onDone();
@@ -43,7 +43,7 @@ export function InheritDialog<Key extends DirectorySettingKey>({ session, tenant
     >
       {preview.data ? (
         <>
-          <p className="ds-dialog-text">{m.inherit.text(unit.name, unit.parent.name, preview.data.subUnitCount > 0, rows.length > 0)}</p>
+          <p className="ds-dialog-text">{m.inherit.text(unit.name, unit.parent.name, preview.data.hasChildren, rows.length > 0)}</p>
           <ChangeList rows={rows} />
           {rows.length ? null : <p className="ds-dialog-text">{m.inherit.same}</p>}
         </>
@@ -67,7 +67,7 @@ export function RemoveGroupDialog({ session, tenantId, settingKey, group, onClos
       await queryClient.invalidateQueries({ queryKey: directorySettingsKey(tenantId) });
     },
   });
-  const rows = preview.data ? switchChangeRows(settingKey, preview.data.changes).map((row, index) => ({ ...row, label: m.unset.change(row.label, preview.data.changes[index]?.people ?? 0) })) : [];
+  const rows = preview.data ? switchChangeRows(settingKey, preview.data.changes).map((row, index) => ({ ...row, label: m.unset.change(row.label, preview.data.changes[index]?.count ?? 0) })) : [];
   return (
     <ConfirmDialog
       title={m.unset.title(group.name)}

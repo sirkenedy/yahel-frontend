@@ -20,7 +20,10 @@ export function failureOf(error: unknown): string {
       return m.failed.forbidden;
     case 'MFA_REQUIRED':
       return m.failed.secondStep;
+    case 'POLICY_ORDER_MISMATCH':
+      return m.failed.orderChanged;
     case 'NOT_FOUND':
+    case 'POLICY_GROUP_NOT_LISTED':
     case 'OU_NOT_FOUND':
     case 'GROUP_NOT_FOUND':
     case 'DIRECTORY_NOT_FOUND':
