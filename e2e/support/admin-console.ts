@@ -3,6 +3,8 @@ import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Sche
 import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
 import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
+import { directoryBankUnits, directoryGroups, mockDirectorySettings } from './admin-directory-settings';
+import type { DirectorySettingsDataset } from './admin-directory-settings';
 import { mockResources } from './admin-resources';
 import type { ResourcesDataset } from './admin-resources';
 import type { MockApi } from './api';
@@ -59,6 +61,10 @@ export interface AdminConsoleOptions {
   /** `missing`: the building upload and download answer 404, as the backend does until they ship. */
   buildingLists?: 'planned' | 'missing';
   // --- end resources ---
+  // --- directory settings ---
+  /** Directory settings: the boards' organisation, the bank (30 units, 25 groups, 100 directories) or one with no directories. Set it to open Directory settings: Design and Lagos office are then security groups. */
+  directorySettings?: DirectorySettingsDataset;
+  // --- end directory settings ---
 }
 
 /** The backup codes the mock's `POST …/backup-codes` hands out: examples in the backend's shape, never real secrets. */
@@ -174,10 +180,10 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   };
   let made = 0;
   const domainList = options.domains ?? domains;
-  const unitList = (options.units ?? Object.values(units)).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
+  const unitList = (options.units ?? (options.directorySettings === 'bank' ? directoryBankUnits() : Object.values(units))).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
 
   // --- groups ---
-  const groupState: Schemas['GroupResponseDto'][] = structuredClone(options.groups ?? boardGroups);
+  const groupState: Schemas['GroupResponseDto'][] = structuredClone(options.groups ?? (options.directorySettings ? directoryGroups(options.directorySettings) : boardGroups));
   const seats = new Map<string, GroupSeat[]>(Object.entries(structuredClone(options.groupSeats ?? boardSeats)));
   let madeGroups = 50;
   /** A seat as the members routes answer it, with the person or group it names. */
@@ -835,6 +841,16 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   // Registered last, so asked first: the Buildings and resources routes answer from their own module.
   await mockResources(page, options, (call) => api.calls.push({ ...call, authorization: 'Bearer', client: 'web' }));
   // --- end resources ---
+  // --- directory settings ---
+  const policyWorld = () => ({
+    units: unitList,
+    members,
+    groups: groupState,
+    peopleIn: (groupId: string) => new Set(everyoneIn(groupId).flatMap(({ seat }) => (seat.subject.startsWith('user:') ? [seat.subject.slice(5)] : []))),
+    unitOfPath: (path: string) => unitList.find((one) => one.path === path)?._id ?? null,
+  });
+  await mockDirectorySettings(page, options, policyWorld, () => groupState, (call) => api.calls.push({ ...call, authorization: 'Bearer', client: 'web' }));
+  // --- end directory settings ---
 
   return { calls: api.calls, slot, failNext: api.failNext };
 }
