@@ -36,7 +36,8 @@ export const sameVisibility = (a: VisibilityValue, b: VisibilityValue) => a.mode
 type UnitShape = Pick<PolicyUnitNode, 'parent' | 'hasOwnSetting' | 'source' | 'name' | 'isGuest' | 'isRoot'>;
 
 /** The name of whose setting applies: a unit, a group, or the organisation (its root unit). */
-export const sourceName = (source: PolicySource, organisation: string) => source.unit?.name ?? source.group?.name ?? organisation;
+export const sourceName = (source: PolicySource, organisation: string, isGuest = false) =>
+  source.type === 'default' ? (isGuest ? m.card.guestDefault : m.card.builtInDefault) : (source.unit?.name ?? source.group?.name ?? organisation);
 
 /** The Guests unit always has its own setting: it never follows the organisation, and can't be made to. */
 export const hasOwn = (unit: Pick<PolicyUnitNode, 'hasOwnSetting' | 'isGuest' | 'isRoot'>) => !unit.isRoot && (unit.hasOwnSetting || unit.isGuest);
@@ -64,8 +65,8 @@ export function unitIntro(key: SwitchKey, unit: UnitShape, organisation: string)
 }
 
 /** The sentence under a unit's name on Visibility. */
-export function visibilityIntro(unit: UnitShape, organisation: string) {
-  if (unit.isGuest) return m.visibility.introGuests;
+export function visibilityIntro(unit: UnitShape, organisation: string, mode?: VisibilityValue['mode']) {
+  if (unit.isGuest) return mode === undefined || mode === 'none' ? m.visibility.introGuests : m.card.introGuests(organisation);
   if (unit.isRoot || !unit.parent) return m.visibility.introTop(organisation);
   if (unit.hasOwnSetting) return m.card.introOwn(unit.name);
   return m.visibility.introFollows(sourceName(unit.source, organisation), unit.name);
@@ -84,13 +85,16 @@ export interface TraceRow {
   title: string;
   detail: string;
   applies: boolean;
+  /** The built-in default: nothing to open. */
+  isDefault?: boolean;
 }
 
 /** "Why this applies", worded: the person's groups in priority order, then their unit and the units above it, the winning step marked. */
-export function traceRows(trace: readonly PolicyTraceStep[], ownUnitId: string | null): TraceRow[] {
+export function traceRows(trace: readonly PolicyTraceStep[], ownUnitId: string | null, isGuest = false): TraceRow[] {
   const winner = trace.find((step) => step.applies) ?? null;
   const firstSetGroup = trace.find((step) => step.type === 'group' && step.hasSetting) ?? null;
   return trace.map((step, index) => {
+    if (step.type === 'default') return { n: index + 1, type: 'unit' as const, id: '', title: isGuest ? m.why.defaultGuest : m.why.defaultAll, detail: isGuest ? m.why.defaultGuestDetail : m.why.defaultAllDetail, applies: step.applies, isDefault: true };
     const ref = step.type === 'group' ? step.group : step.unit;
     const name = ref?.name ?? '';
     const isGroup = step.type === 'group';
@@ -98,7 +102,7 @@ export function traceRows(trace: readonly PolicyTraceStep[], ownUnitId: string |
     const title = isGroup ? m.why.group(name) : isTop ? name : m.why.unit(name);
     let detail: string;
     if (isGroup) detail = !step.hasSetting ? m.why.groupNotSet : step.applies ? m.why.groupWins(step.priority ?? 1) : m.why.groupLoses(firstSetGroup?.group?.name ?? '');
-    else if (!step.hasSetting) detail = m.why.unitNone;
+    else if (!step.hasSetting) detail = isGuest ? m.why.guestsNone : m.why.unitNone;
     else if (step.applies) detail = ref?._id === ownUnitId ? m.why.unitOwn : m.why.unitNearest;
     else detail = winner?.type === 'group' ? m.why.unitLosesToGroup : m.why.unitLosesToUnit;
     return { n: index + 1, type: isGroup ? 'group' : 'unit', id: ref?._id ?? '', title, detail, applies: step.applies };

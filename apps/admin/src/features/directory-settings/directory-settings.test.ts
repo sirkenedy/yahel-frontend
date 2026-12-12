@@ -5,7 +5,7 @@ import { failureOf, loadFailureOf } from './failures';
 import { isLeaving, resolvePending } from './guard';
 import { directorySettingsMessages as m } from './messages';
 import { overviewQuery, unitQuery } from './queries';
-import { canUseParent, changedFields, directoryProblem, hasOwn, willGetOwn, elsewhereText, findDirectories, findUnits, sameVisibility, saveStatus, switchChangeRows, toggled, traceRows, unitIntro, unitTag, visibilityIntro, visibilityWord } from './settings';
+import { canUseParent, changedFields, directoryProblem, hasOwn, sourceName, willGetOwn, elsewhereText, findDirectories, findUnits, sameVisibility, saveStatus, switchChangeRows, toggled, traceRows, unitIntro, unitTag, visibilityIntro, visibilityWord } from './settings';
 import { changedSharing, sharingChanges } from './sharing-page';
 
 const root = { _id: 'u-root', name: 'Northwind Studio' };
@@ -232,3 +232,25 @@ describe('the Guests unit always has its own setting', () => {
     expect(failureOf(new ApiError({ status: 422, code: 'POLICY_GUEST_UNIT_FIXED', message: 'x' }))).toBe('Guests always have their own setting, so they can’t follow another unit’s.');
   });
 });
+
+describe('a guest’s default, as the backend reports it', () => {
+  const step = (fields: Partial<PolicyTraceStep>): PolicyTraceStep => ({ type: 'unit', unit: null, group: null, priority: null, hasSetting: false, applies: false, ...fields });
+
+  it('words the guest default as the source and as the deciding step, with nothing to open', () => {
+    const rows = traceRows([step({ unit: { _id: 'u-guests', name: 'Guests' } }), step({ type: 'default', hasSetting: true, applies: true })], 'u-guests', true);
+    expect(rows.map((row) => [row.title, row.detail, row.applies, row.isDefault ?? false])).toEqual([
+      ['Unit: Guests', 'No setting stored yet. Guests never follow the organisation.', false, false],
+      ['Guest default', 'Guests get this until the Guests unit has its own setting.', true, true],
+    ]);
+    expect(sourceName({ type: 'default', unit: null, group: null }, 'Northwind Studio', true)).toBe('the guest default');
+    expect(sourceName({ type: 'default', unit: null, group: null }, 'Northwind Studio')).toBe('the default');
+    expect(sourceName({ type: 'organisation', unit: root, group: null }, 'Northwind Studio')).toBe('Northwind Studio');
+  });
+
+  it('says guests can’t find anyone only while their Visibility is No one', () => {
+    const guests = node({ _id: 'u-guests', name: 'Guests', path: '/guests', isGuest: true, hasOwnSetting: true });
+    expect(visibilityIntro(guests, 'Northwind Studio', 'none')).toBe('Guests start with their own setting: they can’t find anyone until you choose otherwise.');
+    expect(visibilityIntro(guests, 'Northwind Studio', 'all')).toBe('Guests always have their own setting. Nothing you set for Northwind Studio reaches them.');
+  });
+});
+

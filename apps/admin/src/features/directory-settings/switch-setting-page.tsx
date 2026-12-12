@@ -233,11 +233,11 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
             title={name}
             tags={[
               { text: m.card.viewOnly, tone: 'neutral' },
-              { text: m.card.from(sourceName(user.data.source, organisation)), tone: 'info' },
+              { text: m.card.from(sourceName(user.data.source, organisation, user.data.member.isGuest)), tone: 'info' },
             ]}
             intro={contents ? m.card.introUserContents(first) : m.card.introUserProfile(first)}
           />
-          <WhyTrace rows={traceRows(user.data.trace, user.data.member.unit?._id ?? null)} onOpen={(row) => go(row.type === 'group' ? { ...search, tab: 'groups', group: row.id } : { ...search, tab: 'units', unit: row.id })} />
+          <WhyTrace rows={traceRows(user.data.trace, user.data.member.unit?._id ?? null, user.data.member.isGuest)} onOpen={(row) => go(row.type === 'group' ? { ...search, tab: 'groups', group: row.id } : { ...search, tab: 'units', unit: row.id })} />
           {sections(user.data.value, true)}
         </>
       );

@@ -146,7 +146,7 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
         <CardHead
           title={current.name}
           tags={[tag]}
-          intro={visibilityIntro(current, organisation)}
+          intro={visibilityIntro(current, organisation, saved?.mode)}
           action={parent && canUseParent(current) ? <CardAction icon="undo" onPress={() => leave.guard(() => setDialog({ kind: 'inherit' }))}>{m.card.useParent(parent.name)}</CardAction> : undefined}
         />
         {overview.data && !overview.data.sharing.contactSharing ? (

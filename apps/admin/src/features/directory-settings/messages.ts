@@ -172,6 +172,8 @@ export const directorySettingsMessages = {
     notSet: 'Not set yet',
     viewOnly: 'View only',
     from: (name: string) => `From ${name}`,
+    guestDefault: 'the guest default',
+    builtInDefault: 'the default',
     introTop: (organisation: string) => `Everyone in ${organisation} gets this, unless their unit or a group sets something different.`,
     introOwn: (unit: string) => `${unit} has its own setting. Units inside it follow it.`,
     introFollows: (source: string, unit: string) => `Follows ${source}. Change anything and ${unit} gets its own setting.`,
@@ -216,6 +218,11 @@ export const directorySettingsMessages = {
     unitNearest: 'The nearest unit above them with a setting.',
     unitLosesToGroup: 'Has a setting, but a group wins.',
     unitLosesToUnit: 'Has a setting, but a unit nearer to them wins.',
+    guestsNone: 'No setting stored yet. Guests never follow the organisation.',
+    defaultGuest: 'Guest default',
+    defaultGuestDetail: 'Guests get this until the Guests unit has its own setting.',
+    defaultAll: 'Default',
+    defaultAllDetail: 'Nothing above sets it, so the built-in setting applies.',
   },
 
   save: {

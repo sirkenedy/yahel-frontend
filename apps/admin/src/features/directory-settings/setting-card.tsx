@@ -133,9 +133,11 @@ export function WhyTrace({ rows, onOpen }: { rows: readonly TraceRow[]; onOpen: 
               </span>{' '}
               <span className="ds-step__detail">{row.detail}</span>
             </span>
-            <button type="button" className="ds-textbutton" aria-label={m.why.openStep(row.title)} onClick={() => onOpen(row)}>
-              {m.why.open}
-            </button>
+            {row.isDefault ? null : (
+              <button type="button" className="ds-textbutton" aria-label={m.why.openStep(row.title)} onClick={() => onOpen(row)}>
+                {m.why.open}
+              </button>
+            )}
           </li>
         ))}
       </ol>
