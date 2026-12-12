@@ -562,6 +562,11 @@ const directorySettingsScreens: Screen[] = [
     await page.getByRole('button', { name: 'Dismiss' }).click();
     await dsCard(page).getByRole('button', { name: 'Edit directory' }).click();
     await dsCard(page).getByRole('note').filter({ hasText: 'Used by' }).waitFor();
+    // Opening the form scrolls it into view on the next frame; the check reads the page from its top, as the other screens do.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 3; i += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+      window.scrollTo(0, 0);
+    });
   }),
   dirs('visibility, directory in use', `/visibility?unit=${units.design._id}`, async (page) => {
     await choose(page, 'Only people in a custom directory');
