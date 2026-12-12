@@ -846,8 +846,8 @@
 .ws-console-savebar__status { display: flex; flex: 1 1 auto; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-space-2)); min-width: 0; font-size: var(--ws-type-console-button-size); line-height: var(--ws-type-console-button-line); font-weight: var(--ws-weight-semibold); }
 .ws-console-savebar__pulse { flex: none; width: var(--ws-space-8); height: var(--ws-space-8); border-radius: var(--ws-radius-full); background: var(--ws-palette-daylight-amber-night); }
 .ws-console-savebar__spin { flex: none; box-sizing: border-box; width: var(--ws-space-16); height: var(--ws-space-16); border: var(--ws-border-focus) solid color-mix(in srgb, currentColor 30%, transparent); border-block-start-color: currentColor; border-radius: var(--ws-radius-full); animation: ws-console-spin var(--ws-duration-spin) linear infinite; }
-.ws-console-savebar__actions { display: flex; flex: none; gap: var(--ws-space-8); }
-.ws-console-savebar__button { display: inline-flex; align-items: center; height: var(--ws-space-40); padding: 0 calc(var(--ws-space-16) + var(--ws-space-2)); border: 0; border-radius: var(--ws-radius-full); font: inherit; font-size: var(--ws-type-console-button-size); font-weight: var(--ws-weight-semibold); white-space: nowrap; cursor: pointer; }
+.ws-console-savebar__actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--ws-space-8); min-width: 0; }
+.ws-console-savebar__button { display: inline-flex; align-items: center; min-height: var(--ws-space-40); max-width: 100%; padding: 0 calc(var(--ws-space-16) + var(--ws-space-2)); border: 0; border-radius: var(--ws-radius-full); font: inherit; font-size: var(--ws-type-console-button-size); font-weight: var(--ws-weight-semibold); text-align: center; cursor: pointer; }
 .ws-console-savebar__button[data-look='ghost'] { background: transparent; color: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) color-mix(in srgb, var(--ws-color-daylight-canvas) 30%, transparent); }
 .ws-console-savebar__button[data-look='primary'] { background: var(--ws-color-daylight-canvas); color: var(--ws-color-daylight-ink); }
 .ws-console-savebar__button[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-canvas); outline-offset: var(--ws-border-focus-offset); }
@@ -918,3 +918,5 @@
 @media (prefers-reduced-motion: reduce) { .ws-console-picklist__button > .ws-flow-icon { transition: none; } }
 /* While a save bar floats at the bottom, messages rise above it so they never cover Save. */
 :root:has(.ws-console-savebar) .ws-flow__toasts { inset-block-end: max(calc(var(--ws-space-64) * 2 + var(--ws-space-12)), env(safe-area-inset-bottom)); }
+.ws-console-picklist__search input:focus-visible { outline: 0; }
+.ws-console-picklist__search:focus-within { box-shadow: inset 0 calc(var(--ws-border-focus) * -1) 0 var(--ws-color-daylight-accent); }

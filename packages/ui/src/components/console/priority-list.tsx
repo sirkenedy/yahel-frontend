@@ -63,7 +63,8 @@ export function PriorityList({ label, items, currentId, onPick, onMove, onRemove
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>, index: number) => {
     if (event.button !== 0) return;
     event.preventDefault();
-    event.currentTarget.focus();
+    // A pointer drag focuses the handle without its keyboard ring.
+    event.currentTarget.focus({ focusVisible: false } as FocusOptions);
     const row = event.currentTarget.closest('li');
     const height = (row?.getBoundingClientRect().height ?? 48) + 2;
     const y0 = event.clientY;
