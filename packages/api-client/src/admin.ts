@@ -281,9 +281,8 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         overview: (signal?: AbortSignal) => request<DirectorySettingsOverview>('GET', planned('/api/v1/admin/directory-settings'), { auth: true, signal }),
         /** Only what is sent changes; it applies at once ("Turn it on" sends `contactSharing: true`). */
         updateSharing: (body: Partial<DirectorySharing>) => request<DirectorySharing>('PATCH', planned('/api/v1/admin/directory-settings/sharing'), { auth: true, body }),
-        profileEditing: setting('profile-editing'),
-        visibility: setting('visibility'),
-        contents: setting('contents'),
+        /** One setting's units, groups and user lookup: `setting('profile-editing')`, `setting('visibility')` (units only) or `setting('contents')`. */
+        setting,
       },
       /** Named lists of security groups a unit's Visibility can point at. Each lists the units that use it. */
       customDirectories: {
