@@ -57,3 +57,30 @@ export const OU_GUEST_NO_CHILDREN = 'OU_GUEST_NO_CHILDREN';
 
 /** Guests always stay in the Guests unit and nobody else moves into it (422). A bulk move reports it per person under `failed[].code` instead. */
 export const MEMBER_GUEST_UNIT_LOCKED = 'MEMBER_GUEST_UNIT_LOCKED';
+
+/** A directory a unit's saved Visibility still uses can't be deleted (409). Its `details.units` name the units. */
+export const DIRECTORY_IN_USE = 'DIRECTORY_IN_USE';
+
+export interface DirectoryInUseDetails {
+  units: { _id: string; name: string }[];
+}
+
+export const isDirectoryInUse = (value: unknown): value is ApiError & { details: DirectoryInUseDetails } => isApiError(value) && value.code === DIRECTORY_IN_USE;
+
+/** Another directory has that name, case ignored (409). */
+export const DIRECTORY_NAME_TAKEN = 'DIRECTORY_NAME_TAKEN';
+
+/** The organisation has its 100 custom directories (409); `details.limit` says how many. */
+export const DIRECTORY_LIMIT_REACHED = 'DIRECTORY_LIMIT_REACHED';
+
+/** Only a security group can carry a setting or be in a custom directory (422); for a directory, `details.groups` names the others. */
+export const GROUP_NOT_SECURITY = 'GROUP_NOT_SECURITY';
+
+/** The organisation's own setting can't be removed: it has nothing to follow (422). */
+export const POLICY_TOP_LEVEL_FIXED = 'POLICY_TOP_LEVEL_FIXED';
+
+/** The priority order sent doesn't match the list as it is now, which someone else changed (409). */
+export const POLICY_ORDER_MISMATCH = 'POLICY_ORDER_MISMATCH';
+
+/** The group isn't on the setting's priority list any more (404). */
+export const POLICY_GROUP_NOT_LISTED = 'POLICY_GROUP_NOT_LISTED';

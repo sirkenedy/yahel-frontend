@@ -3,7 +3,7 @@ import { expect, test } from './support/test';
 import type { Locator, Page } from '@playwright/test';
 import { accountsScreens, settled } from './support/accounts-screens';
 import { openAdminConsole } from './support/admin-console';
-import { adminConsoleScreens } from './support/admin-console-screens';
+import { adminConsoleScreens, directorySettingsLayoutScreens } from './support/admin-console-screens';
 import { mockApi, signIn } from './support/api';
 import { createWorkspaceTo } from './support/business';
 import { smallTargets } from './support/touch-targets';
@@ -282,4 +282,83 @@ test('focus: a row’s checkbox rings for the keyboard, not for the pointer', as
   await page.keyboard.press('Tab');
   await expect(box).toBeFocused();
   expect(await ring()).toBe(true);
+});
+
+/** What on the page itself (not the console's bar) reaches past the right edge of the screen. */
+const pastTheEdge = (page: Page) =>
+  page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    return [...document.querySelectorAll('main *')]
+      .filter((el) => {
+        const box = el.getBoundingClientRect();
+        return box.width > 1 && box.right > width + 1;
+      })
+      .map((el) => `${el.tagName.toLowerCase()} ${(el.textContent ?? '').trim().slice(0, 40)}`);
+  });
+
+// Directory settings is checked screen by screen at 200% text and right to left too: its two columns, the floating
+// save bar and the in-place directory form each reflow differently. At 200% the console's own top bar is wider than a
+// phone on every page, which widens the phone's layout viewport and the dialogs with it (a follow-up), so the page's
+// content is measured rather than the whole document.
+for (const screen of directorySettingsLayoutScreens) {
+  test(`layout holds at 200% text size: ${screen.name}`, async ({ page }) => {
+    await mockApi(page);
+    await screen.open(page);
+    await page.addStyleTag({ content: '* { letter-spacing: 0.06em !important; }' });
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+
+    expect(await pastTheEdge(page)).toEqual([]);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test(`layout mirrors for right-to-left without overflow: ${screen.name}`, async ({ page }) => {
+    await mockApi(page);
+    await screen.open(page);
+    await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    const viewport = page.viewportSize()!;
+    const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect(heading!.x + heading!.width).toBeGreaterThan(viewport.width / 2);
+  });
+}
+
+test.describe('focus: Directory settings rings for the keyboard', () => {
+  const ds = { directorySettings: 'board' } as const;
+
+  test('the unit search, the directory search, the name and the groups field each ring once', async ({ page, isMobile }) => {
+    await openAdminConsole(page, '/directory-settings/visibility?unit=64f000000000000000000303', ds);
+    if (isMobile) await page.getByRole('button', { name: /^Applies to:/ }).click();
+    const units = page.getByRole('searchbox', { name: 'Search units' });
+    await tabBackTo(page, units);
+    expect(await focusRings(units, page.locator('.ws-console-searchfield').filter({ has: units }))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+    if (isMobile) await page.getByRole('dialog', { name: 'Applies to' }).getByRole('button', { name: 'Close' }).click();
+
+    await page.getByRole('radio', { name: /^Only people in a custom directory/ }).click();
+    const search = page.getByRole('searchbox', { name: 'Search directories' });
+    await tabBackTo(page, search);
+    expect(await focusRings(search, page.locator('.ws-console-picklist__search'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+
+    await page.getByRole('button', { name: 'Create new directory' }).click();
+    const name = page.getByRole('textbox', { name: 'Name' });
+    await tabBackTo(page, name);
+    expect(await focusRings(name, name)).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+    const groupsField = page.getByRole('searchbox', { name: 'Groups people can find' });
+    await tabBackTo(page, groupsField);
+    expect(await focusRings(groupsField, page.locator('.ds-chipfield'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+  });
+
+  test('a priority handle rings for the keyboard, not for the pointer', async ({ page, isMobile }) => {
+    await openAdminConsole(page, '/directory-settings/contents?tab=groups', ds);
+    if (isMobile) await page.getByRole('button', { name: /^Applies to:/ }).click();
+    const handle = page.getByRole('button', { name: /^Reorder Finance/ });
+    await handle.click();
+    await expect(handle).toBeFocused();
+    expect(await focusedOutline(page)).toBe(false);
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(handle).toBeFocused();
+    expect(await focusedOutline(page)).toBe(true);
+  });
 });

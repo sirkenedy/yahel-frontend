@@ -3,6 +3,8 @@ import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Sche
 import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
 import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
+import { mockDirectorySettings, withDirectorySettings } from './admin-directory-settings';
+import type { DirectorySettingsDataset } from './admin-directory-settings';
 import { mockResources } from './admin-resources';
 import type { ResourcesDataset } from './admin-resources';
 import type { MockApi } from './api';
@@ -59,6 +61,10 @@ export interface AdminConsoleOptions {
   /** `missing`: the building upload and download answer 404, as the backend does until they ship. */
   buildingLists?: 'planned' | 'missing';
   // --- end resources ---
+  // --- directory settings ---
+  /** Directory settings: the boards' organisation, the bank (30 units, 25 groups, 100 directories) or one with no directories. Set it to open Directory settings: Design and Lagos office are then security groups. */
+  directorySettings?: DirectorySettingsDataset;
+  // --- end directory settings ---
 }
 
 /** The backup codes the mock's `POST …/backup-codes` hands out: examples in the backend's shape, never real secrets. */
@@ -148,7 +154,10 @@ function listMembers(all: readonly WorkspaceMemberDetails[], unitList: readonly 
  * browser's slot 0. The sign-in endpoints are the accounts mock's (`mockApi`); the admin ones answer from
  * `admin-console-fixtures.ts`. A path the console calls that is not mocked here answers 404 `NOT_FOUND`.
  */
-export async function mockAdminConsole(page: Page, options: AdminConsoleOptions = {}): Promise<AdminConsoleMock> {
+export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = {}): Promise<AdminConsoleMock> {
+  // --- directory settings ---
+  const options = withDirectorySettings(given);
+  // --- end directory settings ---
   const membership = { organisation: northwind.name, role: 'OWNER' as const };
   const api = await mockApi(page, {
     remembered: [{ email: amara.email, displayName: amara.displayName, kind: 'business', ...membership }],
@@ -835,6 +844,16 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   // Registered last, so asked first: the Buildings and resources routes answer from their own module.
   await mockResources(page, options, (call) => api.calls.push({ ...call, authorization: 'Bearer', client: 'web' }));
   // --- end resources ---
+  // --- directory settings ---
+  const policyWorld = () => ({
+    units: unitList,
+    members,
+    groups: groupState,
+    peopleIn: (groupId: string) => new Set(everyoneIn(groupId).flatMap(({ seat }) => (seat.subject.startsWith('user:') ? [seat.subject.slice(5)] : []))),
+    unitOfPath: (path: string) => unitList.find((one) => one.path === path)?._id ?? null,
+  });
+  await mockDirectorySettings(page, options, policyWorld, () => groupState, (call) => api.calls.push({ ...call, authorization: 'Bearer', client: 'web' }));
+  // --- end directory settings ---
 
   return { calls: api.calls, slot, failNext: api.failNext };
 }

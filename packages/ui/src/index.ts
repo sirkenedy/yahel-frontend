@@ -74,6 +74,12 @@ export type { ConsoleTab, ConsoleTabsProps } from './components/console/console-
 export type { ConsolePanelProps } from './components/console/console-panel';
 export { BulkBar, BulkButton, ConsoleMenu, ConsolePopover, FoldButton, FilterChip, FlowSwitch, QuickAction, SearchField, SelectBox, ToggleChip, UnitTree } from './components/console/console-controls';
 export type { BulkBarProps, BulkButtonProps, ConsoleMenuItem, ConsoleMenuProps, ConsolePopoverProps, FilterChipProps, FoldButtonProps, FlowSwitchProps, QuickActionProps, SearchFieldProps, SelectBoxProps, ToggleChipProps, UnitTreeProps, UnitTreeUnit } from './components/console/console-controls';
+export { PickList } from './components/console/pick-list';
+export type { PickListOption, PickListProps } from './components/console/pick-list';
+export { PriorityList } from './components/console/priority-list';
+export type { PriorityListItem, PriorityListProps } from './components/console/priority-list';
+export { SaveBar } from './components/console/save-bar';
+export type { SaveBarProps } from './components/console/save-bar';
 export { MovePeopleDialog } from './components/console/move-people-dialog';
 export type { MovePeopleDialogPerson, MovePeopleDialogPoint, MovePeopleDialogProps } from './components/console/move-people-dialog';
 export { PeoplePicker } from './components/console/people-picker';

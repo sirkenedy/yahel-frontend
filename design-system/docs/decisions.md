@@ -283,3 +283,12 @@ Measured against the boards with the on-demand comparison in `e2e/admin-design.s
 - **`FlowTextArea`** and a `placeholder` on `FlowTextField` (`text-field.md`). `FieldFrame` is exported inside the package so the text area shares the frame; it is not in the package's public entry.
 - **Icons:** `door` (a meeting space), `package` (something people borrow), `pin` (a map pin) and `tag` (a feature), drawn on the same 24-unit grid and stroke as the rest.
 - **Not shared yet:** the phone's + button and section switcher are built in the Admin feature, over `ConsolePanel` sheets; moving them into `@yahel/ui` as the floating action button (`floating-action-button.md`) and a section switcher is a follow-up.
+
+### Directory settings: shared pieces (2026-12-12)
+
+- **`SaveBar`** (`save-bar.md`): the bar that floats over a settings page while changes are unsaved, with Discard and Save, "Saving…" while the server answers, and focus kept on the bar meanwhile. While one shows, messages (toasts) rise above it so they never cover Save.
+- **`PriorityList`** (`priority-list.md`): an ordered list moved by dragging a handle (mouse or touch) or with the arrow keys, focus staying on the moved row's handle.
+- **`PickList`** (`pick-list.md`): a field whose list opens in place, with an optional search and an action that always ends the list; a React Aria list box, focus back on the field when it closes.
+- **Icons:** `grip` (a drag handle), `share`, `person-edit`, `tiles` and `undo` (use the parent's setting), on the same grid and stroke as the rest.
+- Each is in its own file and styled in `console.css`, so apps that don't use them (accounts) don't load them.
+- **Departures in Directory settings:** "Discard unsaved changes?" is an alert dialog whose Discard is the danger button and Keep editing the safe one (`dialog.md`), where the board draws Discard filled in the accent; every confirm on these pages is an alert dialog, so pressing outside doesn't answer it. The board's 650 weight is the console's card weight token (`type.console.card.weight`).

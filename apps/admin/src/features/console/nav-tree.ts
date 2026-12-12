@@ -48,7 +48,7 @@ const tree: readonly Node[] = [
 ];
 
 /** The pages with screens of their own, by the path after `/u/<slot>/`. */
-const built = { home: '', users: 'users', groups: 'groups', audiences: 'audiences', ous: 'units', resources: 'resources', appsOverview: 'apps', secOverview: 'security', subs: 'billing', domManage: 'domains' } as const satisfies Partial<Record<NavId, string>>;
+const built = { home: '', users: 'users', groups: 'groups', audiences: 'audiences', ous: 'units', resources: 'resources', dirsettings: 'directory-settings', appsOverview: 'apps', secOverview: 'security', subs: 'billing', domManage: 'domains' } as const satisfies Partial<Record<NavId, string>>;
 type BuiltId = keyof typeof built;
 
 const isBuilt = (id: string): id is BuiltId => id in built;

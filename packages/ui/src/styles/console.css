@@ -840,3 +840,92 @@
 .ws-console-pager__buttons { display: flex; gap: var(--ws-space-8); }
 @media (max-width: 639.98px) { .ws-console-pager { padding: var(--ws-space-12); } }
 .ws-console-sheet__head .ws-console-mpk__count { margin-inline-start: auto; }
+
+/* The floating save bar: what is unsaved, Discard and Save, over the bottom of a settings page. */
+.ws-console-savebar { position: sticky; inset-block-end: var(--ws-space-16); z-index: var(--ws-z-sticky); display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-12); padding: calc(var(--ws-space-8) + var(--ws-space-2)) calc(var(--ws-space-8) + var(--ws-space-2)) calc(var(--ws-space-8) + var(--ws-space-2)) calc(var(--ws-space-16) + var(--ws-space-2)); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-ink); color: var(--ws-color-daylight-canvas); box-shadow: var(--ws-elevation-daylight-dialog); }
+.ws-console-savebar__status { display: flex; flex: 1 1 auto; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-space-2)); min-width: 0; font-size: var(--ws-type-console-button-size); line-height: var(--ws-type-console-button-line); font-weight: var(--ws-weight-semibold); }
+.ws-console-savebar__pulse { flex: none; width: var(--ws-space-8); height: var(--ws-space-8); border-radius: var(--ws-radius-full); background: var(--ws-palette-daylight-amber-night); }
+.ws-console-savebar__spin { flex: none; box-sizing: border-box; width: var(--ws-space-16); height: var(--ws-space-16); border: var(--ws-border-focus) solid color-mix(in srgb, currentColor 30%, transparent); border-block-start-color: currentColor; border-radius: var(--ws-radius-full); animation: ws-console-spin var(--ws-duration-spin) linear infinite; }
+.ws-console-savebar__actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--ws-space-8); min-width: 0; }
+.ws-console-savebar__button { display: inline-flex; align-items: center; min-height: var(--ws-space-40); max-width: 100%; padding: 0 calc(var(--ws-space-16) + var(--ws-space-2)); border: 0; border-radius: var(--ws-radius-full); font: inherit; font-size: var(--ws-type-console-button-size); font-weight: var(--ws-weight-semibold); text-align: center; cursor: pointer; }
+.ws-console-savebar__button[data-look='ghost'] { background: transparent; color: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) color-mix(in srgb, var(--ws-color-daylight-canvas) 30%, transparent); }
+.ws-console-savebar__button[data-look='primary'] { background: var(--ws-color-daylight-canvas); color: var(--ws-color-daylight-ink); }
+.ws-console-savebar__button[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-canvas); outline-offset: var(--ws-border-focus-offset); }
+@media (pointer: coarse) { .ws-console-savebar__button { min-height: var(--ws-target-touch); } }
+@media (max-width: 699.98px) { .ws-console-savebar { border-radius: var(--ws-radius-xl); } }
+@keyframes ws-console-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ws-console-savebar__spin { animation-duration: calc(var(--ws-duration-spin) * 3); } }
+
+/* An ordered list where the first wins: a handle to drag or move with the arrow keys, the place, the name and remove. */
+.ws-console-priority { display: flex; flex-direction: column; gap: var(--ws-space-2); margin: 0; padding: 0; list-style: none; }
+.ws-console-priority__row { position: relative; display: flex; align-items: center; gap: calc(var(--ws-space-4) + var(--ws-space-2)); padding: var(--ws-space-2) var(--ws-space-4) var(--ws-space-2) 0; border-radius: var(--ws-radius-md); background: var(--ws-color-daylight-surface); transition: box-shadow var(--ws-duration-instant) var(--ws-easing-standard); }
+.ws-console-priority__row[aria-current='true'] { background: var(--ws-color-daylight-tint); }
+.ws-console-priority__row[data-over='before'] { box-shadow: inset 0 var(--ws-border-focus) 0 var(--ws-color-daylight-accent); }
+.ws-console-priority__row[data-over='after'] { box-shadow: inset 0 calc(var(--ws-border-focus) * -1) 0 var(--ws-color-daylight-accent); }
+.ws-console-priority__row[data-dragging] { z-index: calc(var(--ws-z-base) + 1); background: var(--ws-color-daylight-surface); box-shadow: var(--ws-elevation-3), inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); transition: none; }
+.ws-console-priority__handle { flex: none; display: flex; align-items: center; justify-content: center; width: calc(var(--ws-space-24) + var(--ws-space-4)); height: calc(var(--ws-space-32) + var(--ws-space-4)); padding: 0; border: 0; border-radius: var(--ws-radius-sm); background: transparent; color: var(--ws-color-daylight-mute); cursor: grab; touch-action: none; }
+.ws-console-priority__handle:active { cursor: grabbing; }
+.ws-console-priority__handle .ws-flow-icon { width: calc(var(--ws-icon-sm) + var(--ws-space-2)); height: calc(var(--ws-icon-sm) + var(--ws-space-2)); stroke-width: calc(var(--ws-border-focus) * 1.5); }
+.ws-console-priority__num { flex: none; display: flex; align-items: center; justify-content: center; width: var(--ws-space-24); height: var(--ws-space-24); border-radius: calc(var(--ws-radius-xs) + var(--ws-border-hairline)); background: var(--ws-color-daylight-canvas); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-label-size); font-weight: var(--ws-weight-bold); font-variant-numeric: tabular-nums; }
+.ws-console-priority__pick { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--ws-border-hairline); min-height: var(--ws-space-40); justify-content: center; padding: var(--ws-space-4) calc(var(--ws-space-8) + var(--ws-space-2)) var(--ws-space-4) var(--ws-space-4); border: 0; border-radius: calc(var(--ws-radius-sm) + var(--ws-space-2)); background: transparent; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-console-nav-size); font-weight: var(--ws-weight-semibold); text-align: start; cursor: pointer; }
+.ws-console-priority__pick[aria-current='true'] { color: var(--ws-color-daylight-link); }
+.ws-console-priority__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-console-priority__detail { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-label-size); font-weight: var(--ws-weight-medium); }
+.ws-console-priority__remove { flex: none; display: flex; align-items: center; justify-content: center; width: var(--ws-target-pointer); height: var(--ws-target-pointer); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: transparent; color: var(--ws-color-daylight-soft); cursor: pointer; }
+.ws-console-priority__remove .ws-flow-icon { width: calc(var(--ws-icon-sm) - var(--ws-border-hairline)); height: calc(var(--ws-icon-sm) - var(--ws-border-hairline)); }
+:is(.ws-console-priority__handle, .ws-console-priority__remove):hover, .ws-console-priority__pick:hover { background: var(--ws-color-daylight-selected); }
+.ws-console-priority__row[aria-current='true'] .ws-console-priority__pick:hover { background: transparent; }
+:is(.ws-console-priority__handle, .ws-console-priority__pick, .ws-console-priority__remove):focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
+@media (pointer: coarse) { .ws-console-priority__handle, .ws-console-priority__remove { width: var(--ws-target-touch); height: var(--ws-target-touch); } .ws-console-priority__pick { min-height: var(--ws-target-touch); } }
+@media (prefers-reduced-motion: reduce) { .ws-console-priority__row { transition: none; } }
+
+/* A field whose list opens in place under it: an optional search, the options with a tick, and an action at the end. */
+.ws-console-picklist { position: relative; display: flex; flex-direction: column; gap: var(--ws-space-8); max-width: calc(var(--ws-space-64) * 8 + var(--ws-space-48)); }
+.ws-console-picklist__label { font-size: var(--ws-type-console-chip-size); font-weight: var(--ws-type-console-card-weight); }
+.ws-console-picklist__button { display: flex; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-space-2)); box-sizing: border-box; width: 100%; min-height: calc(var(--ws-space-48) + var(--ws-space-4)); padding: calc(var(--ws-space-4) + var(--ws-space-2)) calc(var(--ws-space-12) + var(--ws-space-2)) calc(var(--ws-space-4) + var(--ws-space-2)) var(--ws-space-16); border: var(--ws-border-hairline) solid var(--ws-color-daylight-line-strong); border-radius: var(--ws-radius-field); background: var(--ws-color-daylight-field); color: var(--ws-color-daylight-ink); font: inherit; text-align: start; cursor: pointer; }
+.ws-console-picklist__button > .ws-flow-icon { flex: none; width: calc(var(--ws-icon-sm) + var(--ws-space-2)); height: calc(var(--ws-icon-sm) + var(--ws-space-2)); color: var(--ws-color-daylight-mute); transition: transform var(--ws-duration-field) var(--ws-easing-standard); }
+.ws-console-picklist__button[aria-expanded='true'] { border-color: var(--ws-color-daylight-accent); box-shadow: 0 0 0 calc(var(--ws-border-focus) + var(--ws-border-hairline)) var(--ws-color-daylight-ring); }
+.ws-console-picklist__button[aria-expanded='true'] > .ws-flow-icon { transform: rotate(180deg); }
+.ws-console-picklist__button[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
+.ws-console-picklist__value { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--ws-border-hairline); min-width: 0; }
+.ws-console-picklist__value .ws-console-picklist__name { font-size: var(--ws-type-console-name-size); }
+.ws-console-picklist__placeholder { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-name-size); }
+.ws-console-picklist__name { overflow: hidden; font-size: var(--ws-type-console-cell-size); font-weight: var(--ws-type-console-card-weight); text-overflow: ellipsis; white-space: nowrap; }
+.ws-console-picklist__detail { overflow: hidden; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-pill-size); text-overflow: ellipsis; white-space: nowrap; }
+.ws-console-picklist__panel { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--ws-radius-lg); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line-strong), var(--ws-elevation-3); }
+.ws-console-picklist__search { display: flex; align-items: center; gap: var(--ws-space-8); padding: 0 calc(var(--ws-space-12) + var(--ws-space-2)); border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); color: var(--ws-color-daylight-mute); }
+.ws-console-picklist__search .ws-flow-icon { flex: none; width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+.ws-console-picklist__search input { flex: 1 1 auto; min-width: 0; height: calc(var(--ws-space-48) - var(--ws-space-2)); border: 0; outline: 0; background: transparent; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-console-domain-size); }
+.ws-console-picklist__list { max-height: calc(var(--ws-space-64) * 4 + var(--ws-space-32)); margin: 0; padding: calc(var(--ws-space-4) + var(--ws-space-2)); overflow-y: auto; overscroll-behavior: contain; outline: 0; }
+.ws-console-picklist__option { display: flex; align-items: center; gap: var(--ws-space-12); padding: calc(var(--ws-space-8) + var(--ws-space-2)) var(--ws-space-12); border-radius: var(--ws-radius-md); color: var(--ws-color-daylight-ink); cursor: pointer; outline: 0; }
+.ws-console-picklist__option[data-hovered] { background: var(--ws-color-daylight-selected); }
+.ws-console-picklist__option[data-selected] { background: var(--ws-color-daylight-tint); }
+.ws-console-picklist__option[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
+.ws-console-picklist__text { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--ws-space-2); min-width: 0; }
+.ws-console-picklist__option .ws-console-picklist__detail { color: var(--ws-color-daylight-soft); line-height: calc(var(--ws-type-console-small-line) - var(--ws-border-hairline)); white-space: normal; }
+.ws-console-picklist__note { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-label-size); }
+.ws-console-picklist__tick { display: flex; flex: none; justify-content: center; width: calc(var(--ws-space-24) - var(--ws-space-2)); color: var(--ws-color-daylight-link); opacity: 0; }
+.ws-console-picklist__tick .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+.ws-console-picklist__option[data-selected] .ws-console-picklist__tick { opacity: 1; }
+.ws-console-picklist__none { margin: var(--ws-space-4) calc(var(--ws-space-12) + var(--ws-space-2)) var(--ws-space-8); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-meta-size); line-height: var(--ws-type-console-small-line); }
+.ws-console-picklist__action { display: flex; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-space-2)); min-height: calc(var(--ws-space-48) + var(--ws-space-2)); padding: 0 calc(var(--ws-space-16) + var(--ws-space-2)); border: 0; border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); background: var(--ws-color-daylight-surface); color: var(--ws-color-daylight-link); font: inherit; font-size: var(--ws-type-console-cell-size); font-weight: var(--ws-type-console-card-weight); text-align: start; cursor: pointer; }
+.ws-console-picklist__action .ws-flow-icon { flex: none; width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+.ws-console-picklist__action-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-console-picklist__action[data-hovered] { background: var(--ws-color-daylight-selected); }
+.ws-console-picklist__action[data-focus-visible] { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
+@media (max-width: 699.98px) { .ws-console-picklist__list { max-height: calc(var(--ws-space-64) * 4 - var(--ws-space-8)); } .ws-console-picklist__option, .ws-console-picklist__action { min-height: calc(var(--ws-space-48) + var(--ws-space-4)); } }
+@media (pointer: coarse) { .ws-console-picklist__option { min-height: var(--ws-target-touch); } }
+@media (prefers-reduced-motion: reduce) { .ws-console-picklist__button > .ws-flow-icon { transition: none; } }
+/* While a save bar floats at the bottom, messages rise above it so they never cover Save. */
+:root:has(.ws-console-savebar) .ws-flow__toasts { inset-block-end: max(calc(var(--ws-space-64) * 2 + var(--ws-space-12)), env(safe-area-inset-bottom)); }
+.ws-console-picklist__search input:focus-visible { outline: 0; }
+.ws-console-picklist__search:focus-within { box-shadow: inset 0 calc(var(--ws-border-focus) * -1) 0 var(--ws-color-daylight-accent); }
+.ws-console-savebar:focus { outline: none; }
+.ws-console-savebar__button[data-look='ghost'][data-hovered] { background: color-mix(in srgb, var(--ws-color-daylight-canvas) 12%, transparent); }
+.ws-console-savebar__button[data-look='primary'][data-hovered] { background: color-mix(in srgb, var(--ws-color-daylight-canvas) 88%, var(--ws-color-daylight-ink)); }
+.ws-console-savebar__button[data-pressed] { transform: scale(0.98); }
+.ws-console-picklist__option[data-pressed], .ws-console-picklist__action[data-pressed] { background: var(--ws-color-daylight-tint); }
+:is(.ws-console-priority__handle, .ws-console-priority__pick, .ws-console-priority__remove):active { background: var(--ws-color-daylight-tint); }
+@media (prefers-reduced-motion: reduce) { .ws-console-savebar__button[data-pressed] { transform: none; } }
+/* Forced colours drop box-shadows: the search inside the pick list draws an outline instead. */
+@media (forced-colors: active) { .ws-console-picklist__search:focus-within { outline: var(--ws-border-focus) solid CanvasText; outline-offset: calc(var(--ws-border-focus) * -1); } }

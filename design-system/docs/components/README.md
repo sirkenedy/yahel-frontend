@@ -75,6 +75,8 @@ Status: **Specified** (spec written; file named after the component, for example
 | Select and combo box | Searchable when long | Specified |
 | Date and time pickers | Locale and time-zone aware | Specified |
 | People picker | Tokens, external marker | Specified |
+| Pick list | One choice from a list that opens in place, with a search and an action at its end (`pick-list.md`) | Specified |
+| Priority list | An order where the first wins; drag or arrow keys (`priority-list.md`) | Specified |
 | Slider and stepper | | Specified |
 | Colour picker | Labels, calendars | Specified |
 | File picker and drop zone | Same in every app | Specified |
@@ -92,6 +94,7 @@ Status: **Specified** (spec written; file named after the component, for example
 | Empty state | Sentence plus one action | Specified |
 | Presence indicator | Online, in a call, editing | Specified |
 | Save and sync indicator | Saving, saved, offline | Specified |
+| Save bar | Floats over a settings page while changes are unsaved (`save-bar.md`) | Specified |
 
 ## System experiences
 
