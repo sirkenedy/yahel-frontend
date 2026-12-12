@@ -916,3 +916,5 @@
 @media (max-width: 699.98px) { .ws-console-picklist__list { max-height: calc(var(--ws-space-64) * 4 - var(--ws-space-8)); } .ws-console-picklist__option, .ws-console-picklist__action { min-height: calc(var(--ws-space-48) + var(--ws-space-4)); } }
 @media (pointer: coarse) { .ws-console-picklist__option { min-height: var(--ws-target-touch); } }
 @media (prefers-reduced-motion: reduce) { .ws-console-picklist__button > .ws-flow-icon { transition: none; } }
+/* While a save bar floats at the bottom, messages rise above it so they never cover Save. */
+:root:has(.ws-console-savebar) .ws-flow__toasts { inset-block-end: max(calc(var(--ws-space-64) * 2 + var(--ws-space-12)), env(safe-area-inset-bottom)); }
