@@ -216,7 +216,7 @@ export function UsersPanel({ session, tenantId, picked, onPick, onClear }: { ses
                   {initials(member)}
                 </span>
                 <span className="ds-result__text">
-                  <span className="ds-result__name">{member.person?.displayName ?? member.person?.email}</span>{' '}
+                  <span className="ds-result__name">{member.person?.displayName ?? member.person?.email ?? m.formerMember}</span>{' '}
                   <span className="ds-result__detail">{[member.ou?.name, member.person?.email].filter(Boolean).join(' · ')}</span>
                 </span>
               </button>

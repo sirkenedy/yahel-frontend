@@ -6,7 +6,7 @@ import { notify } from '../../toast';
 import { GroupsPanel, ScopeTabs, UnitsPanel, UsersPanel } from './applies-to';
 import type { ScopeTab } from './applies-to';
 import { LeaveDialog } from './dialogs';
-import { failureOf } from './failures';
+import { failureOf, loadFailureOf } from './failures';
 import { directorySettingsMessages } from './messages';
 import type { DirectorySettingsPageProps } from './overview-page';
 import { directorySettingsKey, groupsQuery, overviewQuery, settingKey as keyOf, settingMethods, unitQuery, unitsQuery, userQuery } from './queries';
@@ -149,7 +149,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
         <UsersPanel
           session={session}
           tenantId={tenantId}
-          picked={search.user && user.data ? { name: user.data.member.displayName ?? user.data.member.email ?? '', unit: user.data.member.unit?.name ?? '' } : null}
+          picked={search.user && user.data ? { name: user.data.member.displayName ?? user.data.member.email ?? m.appliesTo.formerMember, unit: user.data.member.unit?.name ?? '' } : null}
           onPick={(memberId) => go({ ...search, tab: 'users', user: memberId })}
           onClear={() => go({ ...search, tab: 'users', user: undefined })}
         />
@@ -243,7 +243,9 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
       );
     }
   }
-  const failed = units.isError || overview.isError || groups.isError || unit.isError || user.isError;
+  const failed = units.isError || overview.isError || groups.isError;
+  // A unit or person that can't be read (removed meanwhile, say) fails only the card, not the page.
+  const cardFailure = (tab === 'units' && unit.isError) || (tab === 'users' && user.isError) ? <FlowNotice tone="danger">{loadFailureOf(unit.error, user.error)}</FlowNotice> : null;
   const showBar = tab !== 'users' && Boolean(saved) && (changes.length > 0 || notSetGroup);
 
   return (
@@ -261,13 +263,13 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
             </FlowButton>
           }
         >
-          {m.failedLoad}
+          {loadFailureOf(units.error, overview.error, groups.error)}
         </FlowNotice>
       ) : !units.data ? (
         <div role="status" aria-label={m.loading} className="ws-skeleton ds-skeleton" />
       ) : (
         <ScopeLayout panel={panel} current={current} kind={kind} isSheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen}>
-          {card ? emptyCard ? card : <div className="ds-card ds-setting-card" data-busy={save.isPending || undefined}>{card}</div> : <div role="status" aria-label={m.loading} className="ws-skeleton ds-skeleton" />}
+          {cardFailure ?? (card ? emptyCard ? card : <div className="ds-card ds-setting-card" data-busy={save.isPending || undefined}>{card}</div> : <div role="status" aria-label={m.loading} className="ws-skeleton ds-skeleton" />)}
           {showBar && saved ? (
             <SaveBar
               label={m.save.label}

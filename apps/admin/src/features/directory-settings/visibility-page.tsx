@@ -8,14 +8,14 @@ import { UnitsPanel } from './applies-to';
 import { BlockedDialog, ConfirmDialog, LeaveDialog } from './dialogs';
 import { DirectoryForm } from './directory-form';
 import type { DirectoryDraft } from './directory-form';
-import { failureOf } from './failures';
+import { failureOf, loadFailureOf } from './failures';
 import { directorySettingsMessages } from './messages';
 import type { DirectorySettingsPageProps } from './overview-page';
 import { directoriesQuery, directorySettingsKey, overviewQuery, settingMethods, unitQuery, unitsQuery } from './queries';
 import { InheritDialog } from './scope-dialogs';
 import { ScopeLayout } from './scope-layout';
 import { CardAction, CardHead, CardNote } from './setting-card';
-import { DIRECTORY_SEARCH_FROM, findDirectories, groupNames, sameVisibility, unitTag, usedByText, visibilityIntro, visibilityWord } from './settings';
+import { DIRECTORY_NAME_LIMIT, DIRECTORY_SEARCH_FROM, findDirectories, groupNames, sameVisibility, unitTag, usedByText, visibilityIntro, visibilityWord } from './settings';
 import { useLeaveGuard } from './use-leave-guard';
 import './directory-settings.css';
 
@@ -109,7 +109,7 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
       await refresh();
     },
     onError: (error, directory) => {
-      if (isDirectoryInUse(error)) setDialog({ kind: 'blocked', directory, units: error.details.units.map((one) => one.name) });
+      if (isDirectoryInUse(error)) setDialog({ kind: 'blocked', directory, units: Array.isArray(error.details.units) ? error.details.units.map((one) => one.name) : directory.usedBy.map((one) => one.name) });
     },
   });
 
@@ -135,6 +135,7 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
   };
   const words = m.scoped.visibility;
   const failed = units.isError || overview.isError || directories.isError || unit.isError;
+  const failure = loadFailureOf(units.error, overview.error, directories.error, unit.error);
 
   let card = null;
   if (current && shown && saved) {
@@ -209,9 +210,9 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
                     search={all.length > DIRECTORY_SEARCH_FROM ? { label: v.searchDirectories, placeholder: v.searchCount(all.length), value: listQuery, onChange: setListQuery } : undefined}
                     noMatch={listQuery.trim() && !options.length ? v.noMatch(listQuery.trim()) : null}
                     action={{
-                      label: listQuery.trim() && !options.length ? v.createNamed(listQuery.trim().slice(0, 30)) : v.createNew,
+                      label: listQuery.trim() && !options.length ? v.createNamed(listQuery.trim().slice(0, DIRECTORY_NAME_LIMIT)) : v.createNew,
                       onPress: () => {
-                        setForm({ id: null, name: listQuery.trim() && !options.length ? listQuery.trim().slice(0, 30) : '', groups: [] });
+                        setForm({ id: null, name: listQuery.trim() && !options.length ? listQuery.trim().slice(0, DIRECTORY_NAME_LIMIT) : '', groups: [] });
                         setListOpen(false);
                         setListQuery('');
                       },
@@ -249,7 +250,7 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
     <ConsolePage crumbs={crumbs} crumbsLabel={crumbsLabel} back={{ href: `/u/${slot}/directory-settings`, label: m.back }} title={words.title} lede={words.lede}>
       {failed ? (
         <FlowNotice tone="danger" actions={<FlowButton onPress={() => void queryClient.refetchQueries({ queryKey: directorySettingsKey(tenantId), type: 'active' })}>{m.tryAgain}</FlowButton>}>
-          {m.failedLoad}
+          {failure}
         </FlowNotice>
       ) : !units.data ? (
         <div role="status" aria-label={m.loading} className="ws-skeleton ds-skeleton" />

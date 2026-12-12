@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import type { CustomDirectory, CustomDirectoryGroup } from '@yahel/api-client';
 import { isApiError } from '@yahel/api-client';
 import { FlowButton, FlowIcon } from '@yahel/ui';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { failureOf } from './failures';
 import { directorySettingsMessages } from './messages';
@@ -31,6 +31,23 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
   const search = useDebouncedValue(query.trim(), 250);
   const found = useQuery(securityGroupSearchQuery(session, tenantId, search));
   const results = query.trim() && found.data ? found.data.filter((group) => !form.groups.some((one) => one._id === group._id)) : [];
+  const nameField = useRef<HTMLInputElement>(null);
+  const groupsField = useRef<HTMLInputElement>(null);
+  /** Which field a problem is about: the name, the groups, or neither (a refusal from the server). */
+  const at = problem === m.nameMissing || problem === m.nameTaken ? 'name' : problem === m.groupsMissing ? 'groups' : problem ? 'form' : null;
+  const [focusOn, setFocusOn] = useState(0);
+  useEffect(() => {
+    if (!focusOn) return;
+    if (at === 'name') nameField.current?.focus();
+    if (at === 'groups') groupsField.current?.focus();
+  }, [focusOn, at]);
+  const problemLine = (where: 'name' | 'groups' | 'form') =>
+    at === where && problem ? (
+      <p id={`${id}e`} className="ds-form__problem" role="alert">
+        <FlowIcon name="alert" />
+        {problem}
+      </p>
+    ) : null;
   const editing = form.id ? (directories.find((one) => one._id === form.id) ?? null) : null;
   const save = useMutation({
     mutationFn: (draft: DirectoryDraft) => {
@@ -38,13 +55,17 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
       return draft.id ? session.admin.tenants.customDirectories.update(draft.id, body) : session.admin.tenants.customDirectories.create(body);
     },
     onSuccess: onSaved,
-    onError: (error) => setProblem(isApiError(error) && error.code === 'DIRECTORY_NAME_TAKEN' ? m.nameTaken : failureOf(error)),
+    onError: (error) => {
+      setProblem(isApiError(error) && error.code === 'DIRECTORY_NAME_TAKEN' ? m.nameTaken : failureOf(error));
+      setFocusOn((n) => n + 1);
+    },
   });
   const submit = () => {
     if (save.isPending) return;
     const found = directoryProblem(form, directories);
     setProblem(found);
-    if (!found) save.mutate(form);
+    if (found) setFocusOn((n) => n + 1);
+    else save.mutate(form);
   };
   const busy = save.isPending;
   return (
@@ -66,6 +87,7 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
           </span>
         </span>
         <input
+          ref={nameField}
           id={`${id}n`}
           className="ds-input"
           type="text"
@@ -73,14 +95,15 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
           autoComplete="off"
           placeholder={m.namePlaceholder}
           value={form.name}
-          aria-invalid={problem === m.nameMissing || problem === m.nameTaken || undefined}
-          aria-describedby={problem ? `${id}e` : undefined}
+          aria-invalid={at === 'name' || undefined}
+          aria-describedby={at === 'name' ? `${id}e` : undefined}
           readOnly={busy}
           onChange={(event) => {
             setForm({ ...form, name: event.target.value.slice(0, DIRECTORY_NAME_LIMIT) });
             setProblem(null);
           }}
         />
+        {problemLine('name')}
       </div>
       <div className="ds-form__field">
         <label htmlFor={`${id}g`} className="ds-form__label">
@@ -95,7 +118,18 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
               </button>
             </span>
           ))}
-          <input id={`${id}g`} type="search" autoComplete="off" spellCheck={false} placeholder={m.groupsPlaceholder} value={query} readOnly={busy} aria-describedby={`${id}h`} onChange={(event) => setQuery(event.target.value)} />
+          <input
+            ref={groupsField}
+            id={`${id}g`}
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder={m.groupsPlaceholder}
+            value={query}
+            readOnly={busy}
+            aria-invalid={at === 'groups' || undefined}
+            aria-describedby={at === 'groups' ? `${id}h ${id}e` : `${id}h`}
+            onChange={(event) => setQuery(event.target.value)} />
         </div>
         <span id={`${id}h`} className="ds-form__hint">
           {m.onlySecurity}
@@ -132,13 +166,9 @@ export function DirectoryForm({ session, tenantId, start, directories, onCancel,
             <p className="ds-help">{m.noGroups}</p>
           )
         ) : null}
+        {problemLine('groups')}
       </div>
-      {problem ? (
-        <p id={`${id}e`} className="ds-form__problem" role="alert">
-          <FlowIcon name="alert" />
-          {problem}
-        </p>
-      ) : null}
+      {problemLine('form')}
       <div className="ds-form__actions">
         <FlowButton size="small" onPress={onCancel} isDisabled={busy}>
           {directorySettingsMessages.cancel}

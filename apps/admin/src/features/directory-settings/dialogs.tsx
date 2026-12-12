@@ -11,7 +11,6 @@ export function LeaveDialog({ isOpen, text, onKeep, onDiscard }: { isOpen: boole
     <ConsoleDialog
       isOpen={isOpen}
       onOpenChange={(open) => (open ? undefined : onKeep())}
-      role="dialog"
       titleSize="md"
       title={m.leave.title}
       closeLabel={m.close}
@@ -21,7 +20,7 @@ export function LeaveDialog({ isOpen, text, onKeep, onDiscard }: { isOpen: boole
           <FlowButton variant="quiet" onPress={onKeep}>
             {m.leave.keep}
           </FlowButton>
-          <FlowButton variant="primary" onPress={onDiscard}>
+          <FlowButton variant="danger" onPress={onDiscard}>
             {m.leave.discard}
           </FlowButton>
         </>
@@ -54,7 +53,6 @@ export function ConfirmDialog({ title, children, confirmLabel, tone, isPending, 
     <ConsoleDialog
       isOpen
       onOpenChange={(open) => (open || isPending ? undefined : onClose())}
-      role="dialog"
       titleSize="md"
       title={title}
       closeLabel={m.close}
@@ -79,7 +77,7 @@ export function ConfirmDialog({ title, children, confirmLabel, tone, isPending, 
 /** A dialog with only Close, for something that can't be done yet. */
 export function BlockedDialog({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
   return (
-    <ConsoleDialog isOpen onOpenChange={(open) => (open ? undefined : onClose())} role="dialog" titleSize="md" title={title} closeLabel={m.close} actionSize="console" actions={
+    <ConsoleDialog isOpen onOpenChange={(open) => (open ? undefined : onClose())} titleSize="md" title={title} closeLabel={m.close} actionSize="console" actions={
         <FlowButton variant="primary" onPress={onClose}>
           {m.close}
         </FlowButton>

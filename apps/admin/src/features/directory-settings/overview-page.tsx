@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import type { ConsoleCrumb, ConsoleIconName } from '@yahel/ui';
 import { ConsoleIcon, ConsolePage, FlowButton, FlowIcon, FlowNotice } from '@yahel/ui';
 import type { AdminSession } from '../../shared/admin-session';
+import { loadFailureOf } from './failures';
 import { directorySettingsMessages } from './messages';
 import { overviewQuery } from './queries';
 import { elsewhereText, fieldsOn } from './settings';
@@ -92,7 +93,7 @@ export function DirectorySettingsPage({ session, tenantId, organisation, slot, c
         </>
       ) : overview.isError ? (
         <FlowNotice tone="danger" actions={<FlowButton onPress={() => void overview.refetch()}>{m.tryAgain}</FlowButton>}>
-          {m.failedLoad}
+          {loadFailureOf(overview.error)}
         </FlowNotice>
       ) : (
         <div role="status" aria-label={m.loading} className="ws-skeleton ds-skeleton" />

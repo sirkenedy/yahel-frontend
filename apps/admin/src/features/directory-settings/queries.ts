@@ -16,45 +16,49 @@ export const settingKey = (tenantId: string, key: DirectorySettingKey) => [...di
 const methods = <Key extends DirectorySettingKey>({ admin }: Admin, key: Key) => admin.tenants.directorySettings.setting(key);
 
 export const overviewQuery = ({ admin }: Admin, tenantId: string) =>
-  queryOptions({ queryKey: [...directorySettingsKey(tenantId), 'overview'], queryFn: ({ signal }) => admin.tenants.directorySettings.overview(signal) });
+  queryOptions({ queryKey: [...directorySettingsKey(tenantId), 'overview'], queryFn: () => admin.tenants.directorySettings.overview() });
 
 export const unitsQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key) =>
-  queryOptions({ queryKey: [...settingKey(tenantId, key), 'units'], queryFn: ({ signal }) => methods(session, key).units(signal) });
+  queryOptions({ queryKey: [...settingKey(tenantId, key), 'units'], queryFn: () => methods(session, key).units() });
 
 export const unitQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key, unitId: string) =>
-  queryOptions({ queryKey: [...settingKey(tenantId, key), 'unit', unitId], queryFn: ({ signal }) => methods(session, key).unit(unitId, signal), placeholderData: keepPreviousData });
+  queryOptions({ queryKey: [...settingKey(tenantId, key), 'unit', unitId], queryFn: () => methods(session, key).unit(unitId), placeholderData: keepPreviousData });
 
 /** The most groups one page of a priority list asks for; a list longer than that is read page after page. */
 export const GROUPS_PAGE = 100;
+/** At most this many pages are read: 1,000 groups. */
+export const GROUPS_MAX_PAGES = 10;
 
 /** A setting's whole priority list, highest first, page after page. */
 export const groupsQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key) =>
   queryOptions({
     queryKey: [...settingKey(tenantId, key), 'groups'],
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       const items: PolicyGroup<Key>[] = [];
-      for (let page = 1; ; page += 1) {
-        const answer = await methods(session, key).groups({ page, limit: GROUPS_PAGE }, signal);
+      // A priority list is short; the cap only guards against a server that never stops paging.
+      for (let page = 1; page <= GROUPS_MAX_PAGES; page += 1) {
+        const answer = await methods(session, key).groups({ page, limit: GROUPS_PAGE });
         items.push(...answer.items);
-        if (!answer.meta.nextPage) return items;
+        if (!answer.meta.nextPage) break;
       }
+      return items;
     },
   });
 
 export const userQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key, memberId: string) =>
-  queryOptions({ queryKey: [...settingKey(tenantId, key), 'user', memberId], queryFn: ({ signal }) => methods(session, key).user(memberId, signal) });
+  queryOptions({ queryKey: [...settingKey(tenantId, key), 'user', memberId], queryFn: () => methods(session, key).user(memberId) });
 
 export const inheritPreviewQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key, unitId: string) =>
-  queryOptions({ queryKey: [...settingKey(tenantId, key), 'inherit-preview', unitId], queryFn: ({ signal }) => methods(session, key).inheritPreview(unitId, signal), staleTime: 0, gcTime: 0 });
+  queryOptions({ queryKey: [...settingKey(tenantId, key), 'inherit-preview', unitId], queryFn: () => methods(session, key).inheritPreview(unitId), staleTime: 0, gcTime: 0 });
 
 export const removePreviewQuery = <Key extends DirectorySettingKey>(session: Admin, tenantId: string, key: Key, groupId: string) =>
-  queryOptions({ queryKey: [...settingKey(tenantId, key), 'remove-preview', groupId], queryFn: ({ signal }) => methods(session, key).removePreview(groupId, signal), staleTime: 0, gcTime: 0 });
+  queryOptions({ queryKey: [...settingKey(tenantId, key), 'remove-preview', groupId], queryFn: () => methods(session, key).removePreview(groupId), staleTime: 0, gcTime: 0 });
 
 /** Every custom directory, A to Z. */
 export const directoriesQuery = ({ admin }: Admin, tenantId: string) =>
   queryOptions({
     queryKey: [...directorySettingsKey(tenantId), 'custom-directories'],
-    queryFn: async ({ signal }): Promise<CustomDirectory[]> => (await admin.tenants.customDirectories.list({ order: 'ASC', limit: DIRECTORIES_LIMIT }, signal)).items,
+    queryFn: async (): Promise<CustomDirectory[]> => (await admin.tenants.customDirectories.list({ order: 'ASC', limit: DIRECTORIES_LIMIT })).items,
   });
 
 /** Groups whose name or address has the words, up to six; their labels say which are security groups. */

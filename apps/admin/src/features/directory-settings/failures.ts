@@ -22,17 +22,21 @@ export function failureOf(error: unknown): string {
       return m.failed.secondStep;
     case 'POLICY_ORDER_MISMATCH':
       return m.failed.orderChanged;
-    case 'NOT_FOUND':
+    case 'RESOURCE_NOT_FOUND':
     case 'POLICY_GROUP_NOT_LISTED':
-    case 'OU_NOT_FOUND':
-    case 'GROUP_NOT_FOUND':
-    case 'DIRECTORY_NOT_FOUND':
       return m.failed.gone;
     case 'TOO_MANY_REQUESTS':
       return m.failed.busy;
     case 'VALIDATION_ERROR':
+    case 'POLICY_VALUE_INVALID':
       return m.failed.invalid;
     default:
       return m.failed.server;
   }
 }
+
+/** Why a page's data didn't load: connection advice only when it was the connection, otherwise what the server refused. */
+export const loadFailureOf = (...errors: unknown[]) => {
+  const error = errors.find(Boolean);
+  return !isApiError(error) || error.status === 0 || failureOf(error) === m.failed.server ? m.failedLoad : failureOf(error);
+};

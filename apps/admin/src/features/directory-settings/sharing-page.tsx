@@ -4,7 +4,7 @@ import { Choice, ChoiceGroup, ConsolePage, FlowButton, FlowNotice, FlowSwitch, S
 import { useId, useState } from 'react';
 import { notify } from '../../toast';
 import { LeaveDialog } from './dialogs';
-import { failureOf } from './failures';
+import { failureOf, loadFailureOf } from './failures';
 import { directorySettingsMessages } from './messages';
 import type { DirectorySettingsPageProps } from './overview-page';
 import { directorySettingsKey, overviewQuery } from './queries';
@@ -17,6 +17,10 @@ const s = m.sharing;
 /** How many of Sharing's four answers differ from what is saved. */
 export const sharingChanges = (saved: DirectorySharing, draft: DirectorySharing | null) => (draft ? (['contactSharing', 'addresses', 'contactsDirectory', 'externalApps'] as const).filter((key) => saved[key] !== draft[key]).length : 0);
 
+/** Only the answers that changed, so two admins saving at once don't undo each other's other answers. */
+export const changedSharing = (saved: DirectorySharing, draft: DirectorySharing): Partial<DirectorySharing> =>
+  Object.fromEntries((['contactSharing', 'addresses', 'contactsDirectory', 'externalApps'] as const).filter((key) => saved[key] !== draft[key]).map((key) => [key, draft[key]]));
+
 /** Sharing: contact sharing, and while it is on which addresses show and what the Contacts directory lists; and what outside apps can see. One Save for all of it. */
 export function SharingPage({ session, tenantId, organisation, crumbs, crumbsLabel, slot }: DirectorySettingsPageProps) {
   const overview = useQuery(overviewQuery(session, tenantId));
@@ -26,7 +30,7 @@ export function SharingPage({ session, tenantId, organisation, crumbs, crumbsLab
         <SharingForm key={JSON.stringify(overview.data.sharing)} session={session} tenantId={tenantId} organisation={organisation} saved={overview.data.sharing} />
       ) : overview.isError ? (
         <FlowNotice tone="danger" actions={<FlowButton onPress={() => void overview.refetch()}>{m.tryAgain}</FlowButton>}>
-          {m.failedLoad}
+          {loadFailureOf(overview.error)}
         </FlowNotice>
       ) : (
         <div role="status" aria-label={m.loading} className="ws-skeleton ds-skeleton" />
@@ -46,7 +50,7 @@ function SharingForm({ session, tenantId, organisation, saved }: Pick<DirectoryS
   };
   const leave = useLeaveGuard(changes > 0, () => setDraft(null));
   const save = useMutation({
-    mutationFn: (body: DirectorySharing) => session.admin.tenants.directorySettings.updateSharing(body),
+    mutationFn: (body: Partial<DirectorySharing>) => session.admin.tenants.directorySettings.updateSharing(body),
     onSuccess: async (sharing) => {
       notify(s.saved);
       queryClient.setQueryData(overviewQuery(session, tenantId).queryKey, (old) => (old ? { ...old, sharing } : old));
@@ -121,7 +125,7 @@ function SharingForm({ session, tenantId, organisation, saved }: Pick<DirectoryS
         </div>
       </section>
       {changes ? (
-        <SaveBar label={m.save.label} status={m.save.count(changes)} isSaving={save.isPending} savingLabel={m.save.saving} discardLabel={m.save.discard} saveLabel={m.save.save} onDiscard={() => setDraft(null)} onSave={() => (save.isPending ? undefined : save.mutate(shown))} />
+        <SaveBar label={m.save.label} status={m.save.count(changes)} isSaving={save.isPending} savingLabel={m.save.saving} discardLabel={m.save.discard} saveLabel={m.save.save} onDiscard={() => setDraft(null)} onSave={() => (save.isPending ? undefined : save.mutate(changedSharing(saved, shown)))} />
       ) : null}
       <LeaveDialog isOpen={leave.isAsking} text={m.leave.sharing} onKeep={leave.keep} onDiscard={leave.discard} />
     </div>

@@ -56,7 +56,7 @@ export const directorySettingsMessages = {
   title: 'Directory settings',
   lede: (organisation: string) => `Choose what people in ${organisation} can see about each other, and what they can change about themselves.`,
   back: 'Directory settings',
-  loading: 'Loading',
+  loading: 'Loading…',
   failedLoad: 'Directory settings didn’t load. Check your connection and try again.',
   tryAgain: 'Try again',
   close: 'Close',
@@ -161,6 +161,7 @@ export const directorySettingsMessages = {
     clearUser: (name: string) => `Clear ${name}`,
     usersHelp: 'You can see what applies to one user. To change it, change their unit or a group.',
     searching: 'Searching',
+    formerMember: 'Former member',
   },
 
   card: {
@@ -190,7 +191,7 @@ export const directorySettingsMessages = {
     switchProfile: (label: string) => `Let people change ${label}`,
     switchContents: (label: string) => `Show ${label}`,
     changed: 'Changed',
-    pickGroup: 'Pick a group',
+    pickGroup: 'Choose a group',
     pickGroupText: 'Choose a group to see or change its setting.',
     noGroups: 'No groups yet',
     noGroupsText: 'Add a security group to give its members a different setting from their unit.',
@@ -338,7 +339,7 @@ export const directorySettingsMessages = {
 
   failed: {
     offline: 'You’re offline. Check your connection and try again.',
-    server: 'Something went wrong on our side. Try again.',
+    server: 'Something went wrong. Try again.',
     forbidden: 'You can’t change this. Only admins can.',
     secondStep: 'This change needs your second step. Sign in again with your second step, then try again.',
     gone: 'That isn’t there any more. It may have been removed. Reload and try again.',

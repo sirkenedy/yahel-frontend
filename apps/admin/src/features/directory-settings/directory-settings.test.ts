@@ -1,10 +1,12 @@
 import type { CustomDirectory, PolicyTraceStep, PolicyUnitNode, ProfileEditingValue } from '@yahel/api-client';
+import { ApiError } from '@yahel/api-client';
 import { describe, expect, it, vi } from 'vitest';
+import { failureOf, loadFailureOf } from './failures';
 import { isLeaving, resolvePending } from './guard';
 import { directorySettingsMessages as m } from './messages';
 import { overviewQuery, unitQuery } from './queries';
 import { changedFields, directoryProblem, elsewhereText, findDirectories, findUnits, sameVisibility, saveStatus, switchChangeRows, toggled, traceRows, unitIntro, unitTag, visibilityIntro, visibilityWord } from './settings';
-import { sharingChanges } from './sharing-page';
+import { changedSharing, sharingChanges } from './sharing-page';
 
 const root = { _id: 'u-root', name: 'Northwind Studio' };
 const lagosRef = { _id: 'u-lagos', name: 'Lagos office' };
@@ -172,8 +174,36 @@ describe('queries', () => {
     const { groupsQuery } = await import('./queries');
     const groups = vi.fn().mockResolvedValueOnce({ items: [{ priority: 1 }], meta: { nextPage: 2 } }).mockResolvedValueOnce({ items: [{ priority: 2 }], meta: { nextPage: null } });
     const session = { admin: { tenants: { directorySettings: { setting: () => ({ groups }) } } } } as unknown as Parameters<typeof groupsQuery>[0];
-    const read = groupsQuery(session, 't-1', 'contents').queryFn as (context: { signal: AbortSignal }) => Promise<unknown[]>;
-    expect(await read({ signal: new AbortController().signal })).toEqual([{ priority: 1 }, { priority: 2 }]);
+    const read = groupsQuery(session, 't-1', 'contents').queryFn as () => Promise<unknown[]>;
+    expect(await read()).toEqual([{ priority: 1 }, { priority: 2 }]);
     expect(groups.mock.calls.map(([query]) => query)).toEqual([{ page: 1, limit: 100 }, { page: 2, limit: 100 }]);
+  });
+});
+
+describe('failures, in plain words', () => {
+  const refusal = (status: number, code: string, details: Record<string, unknown> = {}) => new ApiError({ status, code, message: `Server said: ${code}`, details });
+
+  it('words each refusal the backend sends, and never shows the server’s own words', () => {
+    expect(failureOf(refusal(404, 'RESOURCE_NOT_FOUND'))).toBe('That isn’t there any more. It may have been removed. Reload and try again.');
+    expect(failureOf(refusal(409, 'DIRECTORY_NAME_TAKEN'))).toBe('A directory with that name already exists.');
+    expect(failureOf(refusal(409, 'DIRECTORY_LIMIT_REACHED', { limit: 100 }))).toBe('You have 100 directories, the most an organisation can have. Delete one you don’t use first.');
+    expect(failureOf(refusal(422, 'GROUP_NOT_SECURITY'))).toBe('Only security groups can have a setting. Make it a security group first.');
+    expect(failureOf(refusal(409, 'POLICY_ORDER_MISMATCH'))).toBe('Someone else changed the order meanwhile. This is the order now; move the group again.');
+    expect(failureOf(refusal(422, 'POLICY_VALUE_INVALID'))).toBe('That didn’t work. Check what you chose and try again.');
+    expect(failureOf(refusal(403, 'MFA_REQUIRED'))).toBe('This change needs your second step. Sign in again with your second step, then try again.');
+    expect(failureOf(refusal(0, 'NETWORK_ERROR'))).toBe('You’re offline. Check your connection and try again.');
+    expect(failureOf(refusal(500, 'SOMETHING_ODD'))).toBe('Something went wrong. Try again.');
+    expect(failureOf(new Error('boom'))).toBe('Something went wrong. Try again.');
+  });
+
+  it('gives connection advice for a page that didn’t load only when it was the connection', () => {
+    expect(loadFailureOf(refusal(0, 'NETWORK_ERROR'))).toBe(m.failedLoad);
+    expect(loadFailureOf(undefined, refusal(403, 'FORBIDDEN'))).toBe('You can’t change this. Only admins can.');
+    expect(loadFailureOf(refusal(500, 'SOMETHING_ODD'))).toBe(m.failedLoad);
+  });
+
+  it('saves only the Sharing answers that changed', () => {
+    const saved = { contactSharing: false, addresses: 'all', contactsDirectory: 'people', externalApps: 'directory_and_basic_profile' } as const;
+    expect(changedSharing(saved, { ...saved, contactSharing: true })).toEqual({ contactSharing: true });
   });
 });
