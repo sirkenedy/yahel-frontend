@@ -1,0 +1,2460 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-11T10:52:12Z"
+ },
+ "title": "Yahel Admin console: Directory settings",
+ "launch": {
+  "view": "canvas",
+  "page": "web"
+ },
+ "pages": [
+  {
+   "id": "web",
+   "name": "1 Web"
+  },
+  {
+   "id": "tablet",
+   "name": "2 Tablet"
+  },
+  {
+   "id": "phone",
+   "name": "3 Phone"
+  }
+ ],
+ "designSystems": [],
+ "boards": {
+  "dir/DirSettingsWeb.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 01 Directory settings / Web, light",
+   "expand": "fill"
+  },
+  "dir/SharingWeb.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 02 Sharing / Web, light",
+   "expand": "fill"
+  },
+  "dir/SharingEditingWeb.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 993,
+   "page": "web",
+   "title": "Admin / Directory settings / 03 Sharing \u00b7 Unsaved changes / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingWeb.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "page": "web",
+   "title": "Admin / Directory settings / 04 Profile editing \u00b7 Top level / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUnitDirtyWeb.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1274,
+   "page": "web",
+   "title": "Admin / Directory settings / 05 Profile editing \u00b7 Unit gets its own setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUnitOwnWeb.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 1214,
+   "page": "web",
+   "title": "Admin / Directory settings / 06 Profile editing \u00b7 Unit with its own setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingInheritWeb.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 07 Profile editing \u00b7 Use the parent\u2019s setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUnitSearchWeb.dc.html": {
+   "x": 10640,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "page": "web",
+   "title": "Admin / Directory settings / 08 Profile editing \u00b7 Search units / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingGroupAddWeb.dc.html": {
+   "x": 12160,
+   "y": 0,
+   "w": 1440,
+   "h": 1214,
+   "page": "web",
+   "title": "Admin / Directory settings / 09 Profile editing \u00b7 Add a group / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingGroupsWeb.dc.html": {
+   "x": 13680,
+   "y": 0,
+   "w": 1440,
+   "h": 1235,
+   "page": "web",
+   "title": "Admin / Directory settings / 10 Profile editing \u00b7 Groups in priority order / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUserEmptyWeb.dc.html": {
+   "x": 15200,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 11 Profile editing \u00b7 Users, nothing picked / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUserWeb.dc.html": {
+   "x": 16720,
+   "y": 0,
+   "w": 1440,
+   "h": 1382,
+   "page": "web",
+   "title": "Admin / Directory settings / 12 Profile editing \u00b7 One user and why / Web, light",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingLeaveWeb.dc.html": {
+   "x": 18240,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 13 Profile editing \u00b7 Discard unsaved changes / Web, light",
+   "expand": "fill"
+  },
+  "dir/DirSettingsWebDark.dc.html": {
+   "x": 0,
+   "y": 1542,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 01 Directory settings / Web, dark",
+   "expand": "fill"
+  },
+  "dir/SharingWebDark.dc.html": {
+   "x": 1520,
+   "y": 1542,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 02 Sharing / Web, dark",
+   "expand": "fill"
+  },
+  "dir/SharingEditingWebDark.dc.html": {
+   "x": 3040,
+   "y": 1542,
+   "w": 1440,
+   "h": 993,
+   "page": "web",
+   "title": "Admin / Directory settings / 03 Sharing \u00b7 Unsaved changes / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingWebDark.dc.html": {
+   "x": 4560,
+   "y": 1542,
+   "w": 1440,
+   "h": 1200,
+   "page": "web",
+   "title": "Admin / Directory settings / 04 Profile editing \u00b7 Top level / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUnitDirtyWebDark.dc.html": {
+   "x": 6080,
+   "y": 1542,
+   "w": 1440,
+   "h": 1274,
+   "page": "web",
+   "title": "Admin / Directory settings / 05 Profile editing \u00b7 Unit gets its own setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUnitOwnWebDark.dc.html": {
+   "x": 7600,
+   "y": 1542,
+   "w": 1440,
+   "h": 1214,
+   "page": "web",
+   "title": "Admin / Directory settings / 06 Profile editing \u00b7 Unit with its own setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingInheritWebDark.dc.html": {
+   "x": 9120,
+   "y": 1542,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 07 Profile editing \u00b7 Use the parent\u2019s setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUnitSearchWebDark.dc.html": {
+   "x": 10640,
+   "y": 1542,
+   "w": 1440,
+   "h": 1200,
+   "page": "web",
+   "title": "Admin / Directory settings / 08 Profile editing \u00b7 Search units / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingGroupAddWebDark.dc.html": {
+   "x": 12160,
+   "y": 1542,
+   "w": 1440,
+   "h": 1214,
+   "page": "web",
+   "title": "Admin / Directory settings / 09 Profile editing \u00b7 Add a group / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingGroupsWebDark.dc.html": {
+   "x": 13680,
+   "y": 1542,
+   "w": 1440,
+   "h": 1235,
+   "page": "web",
+   "title": "Admin / Directory settings / 10 Profile editing \u00b7 Groups in priority order / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUserEmptyWebDark.dc.html": {
+   "x": 15200,
+   "y": 1542,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 11 Profile editing \u00b7 Users, nothing picked / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingUserWebDark.dc.html": {
+   "x": 16720,
+   "y": 1542,
+   "w": 1440,
+   "h": 1382,
+   "page": "web",
+   "title": "Admin / Directory settings / 12 Profile editing \u00b7 One user and why / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ProfileEditingLeaveWebDark.dc.html": {
+   "x": 18240,
+   "y": 1542,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 13 Profile editing \u00b7 Discard unsaved changes / Web, dark",
+   "expand": "fill"
+  },
+  "dir/DirSettingsTablet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 01 Directory settings / Tablet, light"
+  },
+  "dir/SharingTablet.dc.html": {
+   "x": 848,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 02 Sharing / Tablet, light"
+  },
+  "dir/SharingEditingTablet.dc.html": {
+   "x": 1696,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 03 Sharing \u00b7 Unsaved changes / Tablet, light"
+  },
+  "dir/ProfileEditingTablet.dc.html": {
+   "x": 2544,
+   "y": 0,
+   "w": 768,
+   "h": 1242,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 04 Profile editing \u00b7 Top level / Tablet, light"
+  },
+  "dir/ProfileEditingPickerTablet.dc.html": {
+   "x": 11024,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 04b Profile editing \u00b7 Applies to picker / Tablet, light"
+  },
+  "dir/ProfileEditingUnitDirtyTablet.dc.html": {
+   "x": 3392,
+   "y": 0,
+   "w": 768,
+   "h": 1316,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 05 Profile editing \u00b7 Unit gets its own setting / Tablet, light"
+  },
+  "dir/ProfileEditingUnitOwnTablet.dc.html": {
+   "x": 4240,
+   "y": 0,
+   "w": 768,
+   "h": 1256,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 06 Profile editing \u00b7 Unit with its own setting / Tablet, light"
+  },
+  "dir/ProfileEditingInheritTablet.dc.html": {
+   "x": 5088,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 07 Profile editing \u00b7 Use the parent\u2019s setting / Tablet, light"
+  },
+  "dir/ProfileEditingUnitSearchTablet.dc.html": {
+   "x": 5936,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 08 Profile editing \u00b7 Search units / Tablet, light"
+  },
+  "dir/ProfileEditingGroupAddTablet.dc.html": {
+   "x": 6784,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 09 Profile editing \u00b7 Add a group / Tablet, light"
+  },
+  "dir/ProfileEditingGroupsTablet.dc.html": {
+   "x": 7632,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 10 Profile editing \u00b7 Groups in priority order / Tablet, light"
+  },
+  "dir/ProfileEditingUserEmptyTablet.dc.html": {
+   "x": 8480,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 11 Profile editing \u00b7 Users, nothing picked / Tablet, light"
+  },
+  "dir/ProfileEditingUserTablet.dc.html": {
+   "x": 9328,
+   "y": 0,
+   "w": 768,
+   "h": 1424,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 12 Profile editing \u00b7 One user and why / Tablet, light"
+  },
+  "dir/ProfileEditingLeaveTablet.dc.html": {
+   "x": 10176,
+   "y": 0,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 13 Profile editing \u00b7 Discard unsaved changes / Tablet, light"
+  },
+  "dir/DirSettingsTabletDark.dc.html": {
+   "x": 0,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 01 Directory settings / Tablet, dark"
+  },
+  "dir/SharingTabletDark.dc.html": {
+   "x": 848,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 02 Sharing / Tablet, dark"
+  },
+  "dir/SharingEditingTabletDark.dc.html": {
+   "x": 1696,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 03 Sharing \u00b7 Unsaved changes / Tablet, dark"
+  },
+  "dir/ProfileEditingTabletDark.dc.html": {
+   "x": 2544,
+   "y": 1584,
+   "w": 768,
+   "h": 1242,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 04 Profile editing \u00b7 Top level / Tablet, dark"
+  },
+  "dir/ProfileEditingPickerTabletDark.dc.html": {
+   "x": 11024,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 04b Profile editing \u00b7 Applies to picker / Tablet, dark"
+  },
+  "dir/ProfileEditingUnitDirtyTabletDark.dc.html": {
+   "x": 3392,
+   "y": 1584,
+   "w": 768,
+   "h": 1316,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 05 Profile editing \u00b7 Unit gets its own setting / Tablet, dark"
+  },
+  "dir/ProfileEditingUnitOwnTabletDark.dc.html": {
+   "x": 4240,
+   "y": 1584,
+   "w": 768,
+   "h": 1256,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 06 Profile editing \u00b7 Unit with its own setting / Tablet, dark"
+  },
+  "dir/ProfileEditingInheritTabletDark.dc.html": {
+   "x": 5088,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 07 Profile editing \u00b7 Use the parent\u2019s setting / Tablet, dark"
+  },
+  "dir/ProfileEditingUnitSearchTabletDark.dc.html": {
+   "x": 5936,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 08 Profile editing \u00b7 Search units / Tablet, dark"
+  },
+  "dir/ProfileEditingGroupAddTabletDark.dc.html": {
+   "x": 6784,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 09 Profile editing \u00b7 Add a group / Tablet, dark"
+  },
+  "dir/ProfileEditingGroupsTabletDark.dc.html": {
+   "x": 7632,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 10 Profile editing \u00b7 Groups in priority order / Tablet, dark"
+  },
+  "dir/ProfileEditingUserEmptyTabletDark.dc.html": {
+   "x": 8480,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 11 Profile editing \u00b7 Users, nothing picked / Tablet, dark"
+  },
+  "dir/ProfileEditingUserTabletDark.dc.html": {
+   "x": 9328,
+   "y": 1584,
+   "w": 768,
+   "h": 1424,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 12 Profile editing \u00b7 One user and why / Tablet, dark"
+  },
+  "dir/ProfileEditingLeaveTabletDark.dc.html": {
+   "x": 10176,
+   "y": 1584,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 13 Profile editing \u00b7 Discard unsaved changes / Tablet, dark"
+  },
+  "dir/DirSettingsMobile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1186,
+   "page": "phone",
+   "title": "Admin / Directory settings / 01 Directory settings / Phone, light"
+  },
+  "dir/SharingMobile.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 02 Sharing / Phone, light"
+  },
+  "dir/SharingEditingMobile.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1508,
+   "page": "phone",
+   "title": "Admin / Directory settings / 03 Sharing \u00b7 Unsaved changes / Phone, light"
+  },
+  "dir/ProfileEditingMobile.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1311,
+   "page": "phone",
+   "title": "Admin / Directory settings / 04 Profile editing \u00b7 Top level / Phone, light"
+  },
+  "dir/ProfileEditingPickerMobile.dc.html": {
+   "x": 6110,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 04b Profile editing \u00b7 Applies to picker / Phone, light"
+  },
+  "dir/ProfileEditingUnitDirtyMobile.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1431,
+   "page": "phone",
+   "title": "Admin / Directory settings / 05 Profile editing \u00b7 Unit gets its own setting / Phone, light"
+  },
+  "dir/ProfileEditingUnitOwnMobile.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 1393,
+   "page": "phone",
+   "title": "Admin / Directory settings / 06 Profile editing \u00b7 Unit with its own setting / Phone, light"
+  },
+  "dir/ProfileEditingInheritMobile.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 07 Profile editing \u00b7 Use the parent\u2019s setting / Phone, light"
+  },
+  "dir/ProfileEditingUnitSearchMobile.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 08 Profile editing \u00b7 Search units / Phone, light"
+  },
+  "dir/ProfileEditingGroupAddMobile.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 09 Profile editing \u00b7 Add a group / Phone, light"
+  },
+  "dir/ProfileEditingGroupsMobile.dc.html": {
+   "x": 4230,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 10 Profile editing \u00b7 Groups in priority order / Phone, light"
+  },
+  "dir/ProfileEditingUserEmptyMobile.dc.html": {
+   "x": 4700,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 11 Profile editing \u00b7 Users, nothing picked / Phone, light"
+  },
+  "dir/ProfileEditingUserMobile.dc.html": {
+   "x": 5170,
+   "y": 0,
+   "w": 390,
+   "h": 1686,
+   "page": "phone",
+   "title": "Admin / Directory settings / 12 Profile editing \u00b7 One user and why / Phone, light"
+  },
+  "dir/ProfileEditingLeaveMobile.dc.html": {
+   "x": 5640,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 13 Profile editing \u00b7 Discard unsaved changes / Phone, light"
+  },
+  "dir/DirSettingsMobileDark.dc.html": {
+   "x": 0,
+   "y": 1846,
+   "w": 390,
+   "h": 1186,
+   "page": "phone",
+   "title": "Admin / Directory settings / 01 Directory settings / Phone, dark"
+  },
+  "dir/SharingMobileDark.dc.html": {
+   "x": 470,
+   "y": 1846,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 02 Sharing / Phone, dark"
+  },
+  "dir/SharingEditingMobileDark.dc.html": {
+   "x": 940,
+   "y": 1846,
+   "w": 390,
+   "h": 1508,
+   "page": "phone",
+   "title": "Admin / Directory settings / 03 Sharing \u00b7 Unsaved changes / Phone, dark"
+  },
+  "dir/ProfileEditingMobileDark.dc.html": {
+   "x": 1410,
+   "y": 1846,
+   "w": 390,
+   "h": 1311,
+   "page": "phone",
+   "title": "Admin / Directory settings / 04 Profile editing \u00b7 Top level / Phone, dark"
+  },
+  "dir/ProfileEditingPickerMobileDark.dc.html": {
+   "x": 6110,
+   "y": 1846,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 04b Profile editing \u00b7 Applies to picker / Phone, dark"
+  },
+  "dir/ProfileEditingUnitDirtyMobileDark.dc.html": {
+   "x": 1880,
+   "y": 1846,
+   "w": 390,
+   "h": 1431,
+   "page": "phone",
+   "title": "Admin / Directory settings / 05 Profile editing \u00b7 Unit gets its own setting / Phone, dark"
+  },
+  "dir/ProfileEditingUnitOwnMobileDark.dc.html": {
+   "x": 2350,
+   "y": 1846,
+   "w": 390,
+   "h": 1393,
+   "page": "phone",
+   "title": "Admin / Directory settings / 06 Profile editing \u00b7 Unit with its own setting / Phone, dark"
+  },
+  "dir/ProfileEditingInheritMobileDark.dc.html": {
+   "x": 2820,
+   "y": 1846,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 07 Profile editing \u00b7 Use the parent\u2019s setting / Phone, dark"
+  },
+  "dir/ProfileEditingUnitSearchMobileDark.dc.html": {
+   "x": 3290,
+   "y": 1846,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 08 Profile editing \u00b7 Search units / Phone, dark"
+  },
+  "dir/ProfileEditingGroupAddMobileDark.dc.html": {
+   "x": 3760,
+   "y": 1846,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 09 Profile editing \u00b7 Add a group / Phone, dark"
+  },
+  "dir/ProfileEditingGroupsMobileDark.dc.html": {
+   "x": 4230,
+   "y": 1846,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 10 Profile editing \u00b7 Groups in priority order / Phone, dark"
+  },
+  "dir/ProfileEditingUserEmptyMobileDark.dc.html": {
+   "x": 4700,
+   "y": 1846,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 11 Profile editing \u00b7 Users, nothing picked / Phone, dark"
+  },
+  "dir/ProfileEditingUserMobileDark.dc.html": {
+   "x": 5170,
+   "y": 1846,
+   "w": 390,
+   "h": 1686,
+   "page": "phone",
+   "title": "Admin / Directory settings / 12 Profile editing \u00b7 One user and why / Phone, dark"
+  },
+  "dir/ProfileEditingLeaveMobileDark.dc.html": {
+   "x": 5640,
+   "y": 1846,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 13 Profile editing \u00b7 Discard unsaved changes / Phone, dark"
+  },
+  "dir/VisibilityWeb.dc.html": {
+   "x": 0,
+   "y": 3824,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 20 Visibility \u00b7 Top level / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityGuestsWeb.dc.html": {
+   "x": 1520,
+   "y": 3824,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 21 Visibility \u00b7 Unit with its own setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityNeedDirWeb.dc.html": {
+   "x": 3040,
+   "y": 3824,
+   "w": 1440,
+   "h": 1300,
+   "page": "web",
+   "title": "Admin / Directory settings / 22 Visibility \u00b7 Custom chosen, directory list opens / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityDirSearchWeb.dc.html": {
+   "x": 4560,
+   "y": 3824,
+   "w": 1440,
+   "h": 1180,
+   "page": "web",
+   "title": "Admin / Directory settings / 23 Visibility \u00b7 Search directories / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityDirNoMatchWeb.dc.html": {
+   "x": 6080,
+   "y": 3824,
+   "w": 1440,
+   "h": 1031,
+   "page": "web",
+   "title": "Admin / Directory settings / 24 Visibility \u00b7 No match, create it / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityNewDirErrorWeb.dc.html": {
+   "x": 7600,
+   "y": 3824,
+   "w": 1440,
+   "h": 1116,
+   "page": "web",
+   "title": "Admin / Directory settings / 25 Visibility \u00b7 New directory, missing name / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityNewDirFilledWeb.dc.html": {
+   "x": 9120,
+   "y": 3824,
+   "w": 1440,
+   "h": 1151,
+   "page": "web",
+   "title": "Admin / Directory settings / 26 Visibility \u00b7 New directory, groups chosen / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityCreatingWeb.dc.html": {
+   "x": 10640,
+   "y": 3824,
+   "w": 1440,
+   "h": 1086,
+   "page": "web",
+   "title": "Admin / Directory settings / 27 Visibility \u00b7 Creating the directory / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityDirChosenWeb.dc.html": {
+   "x": 12160,
+   "y": 3824,
+   "w": 1440,
+   "h": 999,
+   "page": "web",
+   "title": "Admin / Directory settings / 28 Visibility \u00b7 Directory chosen, unsaved / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilitySavingWeb.dc.html": {
+   "x": 13680,
+   "y": 3824,
+   "w": 1440,
+   "h": 976,
+   "page": "web",
+   "title": "Admin / Directory settings / 29 Visibility \u00b7 Saving / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityOwnWeb.dc.html": {
+   "x": 15200,
+   "y": 3824,
+   "w": 1440,
+   "h": 939,
+   "page": "web",
+   "title": "Admin / Directory settings / 30 Visibility \u00b7 Saved, unit has its own setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityInheritWeb.dc.html": {
+   "x": 16720,
+   "y": 3824,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 31 Visibility \u00b7 Use the parent\u2019s setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityDeleteBlockedWeb.dc.html": {
+   "x": 18240,
+   "y": 3824,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 32 Visibility \u00b7 Directory in use / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityLeaveWeb.dc.html": {
+   "x": 19760,
+   "y": 3824,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 33 Visibility \u00b7 Switching unit with unsaved change / Web, light",
+   "expand": "fill"
+  },
+  "dir/VisibilityWebDark.dc.html": {
+   "x": 0,
+   "y": 5324,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 20 Visibility \u00b7 Top level / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityGuestsWebDark.dc.html": {
+   "x": 1520,
+   "y": 5324,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 21 Visibility \u00b7 Unit with its own setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityNeedDirWebDark.dc.html": {
+   "x": 3040,
+   "y": 5324,
+   "w": 1440,
+   "h": 1300,
+   "page": "web",
+   "title": "Admin / Directory settings / 22 Visibility \u00b7 Custom chosen, directory list opens / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityDirSearchWebDark.dc.html": {
+   "x": 4560,
+   "y": 5324,
+   "w": 1440,
+   "h": 1180,
+   "page": "web",
+   "title": "Admin / Directory settings / 23 Visibility \u00b7 Search directories / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityDirNoMatchWebDark.dc.html": {
+   "x": 6080,
+   "y": 5324,
+   "w": 1440,
+   "h": 1031,
+   "page": "web",
+   "title": "Admin / Directory settings / 24 Visibility \u00b7 No match, create it / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityNewDirErrorWebDark.dc.html": {
+   "x": 7600,
+   "y": 5324,
+   "w": 1440,
+   "h": 1116,
+   "page": "web",
+   "title": "Admin / Directory settings / 25 Visibility \u00b7 New directory, missing name / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityNewDirFilledWebDark.dc.html": {
+   "x": 9120,
+   "y": 5324,
+   "w": 1440,
+   "h": 1151,
+   "page": "web",
+   "title": "Admin / Directory settings / 26 Visibility \u00b7 New directory, groups chosen / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityCreatingWebDark.dc.html": {
+   "x": 10640,
+   "y": 5324,
+   "w": 1440,
+   "h": 1086,
+   "page": "web",
+   "title": "Admin / Directory settings / 27 Visibility \u00b7 Creating the directory / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityDirChosenWebDark.dc.html": {
+   "x": 12160,
+   "y": 5324,
+   "w": 1440,
+   "h": 999,
+   "page": "web",
+   "title": "Admin / Directory settings / 28 Visibility \u00b7 Directory chosen, unsaved / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilitySavingWebDark.dc.html": {
+   "x": 13680,
+   "y": 5324,
+   "w": 1440,
+   "h": 976,
+   "page": "web",
+   "title": "Admin / Directory settings / 29 Visibility \u00b7 Saving / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityOwnWebDark.dc.html": {
+   "x": 15200,
+   "y": 5324,
+   "w": 1440,
+   "h": 939,
+   "page": "web",
+   "title": "Admin / Directory settings / 30 Visibility \u00b7 Saved, unit has its own setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityInheritWebDark.dc.html": {
+   "x": 16720,
+   "y": 5324,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 31 Visibility \u00b7 Use the parent\u2019s setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityDeleteBlockedWebDark.dc.html": {
+   "x": 18240,
+   "y": 5324,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 32 Visibility \u00b7 Directory in use / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityLeaveWebDark.dc.html": {
+   "x": 19760,
+   "y": 5324,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 33 Visibility \u00b7 Switching unit with unsaved change / Web, dark",
+   "expand": "fill"
+  },
+  "dir/VisibilityTablet.dc.html": {
+   "x": 0,
+   "y": 3908,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 20 Visibility \u00b7 Top level / Tablet, light"
+  },
+  "dir/VisibilityPickerTablet.dc.html": {
+   "x": 848,
+   "y": 3908,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 20b Visibility \u00b7 Pick a unit / Tablet, light"
+  },
+  "dir/VisibilityGuestsTablet.dc.html": {
+   "x": 1696,
+   "y": 3908,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 21 Visibility \u00b7 Unit with its own setting / Tablet, light"
+  },
+  "dir/VisibilityNeedDirTablet.dc.html": {
+   "x": 2544,
+   "y": 3908,
+   "w": 768,
+   "h": 1342,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 22 Visibility \u00b7 Custom chosen, directory list opens / Tablet, light"
+  },
+  "dir/VisibilityDirSearchTablet.dc.html": {
+   "x": 3392,
+   "y": 3908,
+   "w": 768,
+   "h": 1222,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 23 Visibility \u00b7 Search directories / Tablet, light"
+  },
+  "dir/VisibilityDirNoMatchTablet.dc.html": {
+   "x": 4240,
+   "y": 3908,
+   "w": 768,
+   "h": 1073,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 24 Visibility \u00b7 No match, create it / Tablet, light"
+  },
+  "dir/VisibilityNewDirErrorTablet.dc.html": {
+   "x": 5088,
+   "y": 3908,
+   "w": 768,
+   "h": 1158,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 25 Visibility \u00b7 New directory, missing name / Tablet, light"
+  },
+  "dir/VisibilityNewDirFilledTablet.dc.html": {
+   "x": 5936,
+   "y": 3908,
+   "w": 768,
+   "h": 1193,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 26 Visibility \u00b7 New directory, groups chosen / Tablet, light"
+  },
+  "dir/VisibilityCreatingTablet.dc.html": {
+   "x": 6784,
+   "y": 3908,
+   "w": 768,
+   "h": 1128,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 27 Visibility \u00b7 Creating the directory / Tablet, light"
+  },
+  "dir/VisibilityDirChosenTablet.dc.html": {
+   "x": 7632,
+   "y": 3908,
+   "w": 768,
+   "h": 1041,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 28 Visibility \u00b7 Directory chosen, unsaved / Tablet, light"
+  },
+  "dir/VisibilitySavingTablet.dc.html": {
+   "x": 8480,
+   "y": 3908,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 29 Visibility \u00b7 Saving / Tablet, light"
+  },
+  "dir/VisibilityOwnTablet.dc.html": {
+   "x": 9328,
+   "y": 3908,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 30 Visibility \u00b7 Saved, unit has its own setting / Tablet, light"
+  },
+  "dir/VisibilityInheritTablet.dc.html": {
+   "x": 10176,
+   "y": 3908,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 31 Visibility \u00b7 Use the parent\u2019s setting / Tablet, light"
+  },
+  "dir/VisibilityDeleteBlockedTablet.dc.html": {
+   "x": 11024,
+   "y": 3908,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 32 Visibility \u00b7 Directory in use / Tablet, light"
+  },
+  "dir/VisibilityLeaveTablet.dc.html": {
+   "x": 11872,
+   "y": 3908,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 33 Visibility \u00b7 Switching unit with unsaved change / Tablet, light"
+  },
+  "dir/VisibilityTabletDark.dc.html": {
+   "x": 0,
+   "y": 5450,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 20 Visibility \u00b7 Top level / Tablet, dark"
+  },
+  "dir/VisibilityPickerTabletDark.dc.html": {
+   "x": 848,
+   "y": 5450,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 20b Visibility \u00b7 Pick a unit / Tablet, dark"
+  },
+  "dir/VisibilityGuestsTabletDark.dc.html": {
+   "x": 1696,
+   "y": 5450,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 21 Visibility \u00b7 Unit with its own setting / Tablet, dark"
+  },
+  "dir/VisibilityNeedDirTabletDark.dc.html": {
+   "x": 2544,
+   "y": 5450,
+   "w": 768,
+   "h": 1342,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 22 Visibility \u00b7 Custom chosen, directory list opens / Tablet, dark"
+  },
+  "dir/VisibilityDirSearchTabletDark.dc.html": {
+   "x": 3392,
+   "y": 5450,
+   "w": 768,
+   "h": 1222,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 23 Visibility \u00b7 Search directories / Tablet, dark"
+  },
+  "dir/VisibilityDirNoMatchTabletDark.dc.html": {
+   "x": 4240,
+   "y": 5450,
+   "w": 768,
+   "h": 1073,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 24 Visibility \u00b7 No match, create it / Tablet, dark"
+  },
+  "dir/VisibilityNewDirErrorTabletDark.dc.html": {
+   "x": 5088,
+   "y": 5450,
+   "w": 768,
+   "h": 1158,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 25 Visibility \u00b7 New directory, missing name / Tablet, dark"
+  },
+  "dir/VisibilityNewDirFilledTabletDark.dc.html": {
+   "x": 5936,
+   "y": 5450,
+   "w": 768,
+   "h": 1193,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 26 Visibility \u00b7 New directory, groups chosen / Tablet, dark"
+  },
+  "dir/VisibilityCreatingTabletDark.dc.html": {
+   "x": 6784,
+   "y": 5450,
+   "w": 768,
+   "h": 1128,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 27 Visibility \u00b7 Creating the directory / Tablet, dark"
+  },
+  "dir/VisibilityDirChosenTabletDark.dc.html": {
+   "x": 7632,
+   "y": 5450,
+   "w": 768,
+   "h": 1041,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 28 Visibility \u00b7 Directory chosen, unsaved / Tablet, dark"
+  },
+  "dir/VisibilitySavingTabletDark.dc.html": {
+   "x": 8480,
+   "y": 5450,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 29 Visibility \u00b7 Saving / Tablet, dark"
+  },
+  "dir/VisibilityOwnTabletDark.dc.html": {
+   "x": 9328,
+   "y": 5450,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 30 Visibility \u00b7 Saved, unit has its own setting / Tablet, dark"
+  },
+  "dir/VisibilityInheritTabletDark.dc.html": {
+   "x": 10176,
+   "y": 5450,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 31 Visibility \u00b7 Use the parent\u2019s setting / Tablet, dark"
+  },
+  "dir/VisibilityDeleteBlockedTabletDark.dc.html": {
+   "x": 11024,
+   "y": 5450,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 32 Visibility \u00b7 Directory in use / Tablet, dark"
+  },
+  "dir/VisibilityLeaveTabletDark.dc.html": {
+   "x": 11872,
+   "y": 5450,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 33 Visibility \u00b7 Switching unit with unsaved change / Tablet, dark"
+  },
+  "dir/VisibilityMobile.dc.html": {
+   "x": 0,
+   "y": 4432,
+   "w": 390,
+   "h": 1034,
+   "page": "phone",
+   "title": "Admin / Directory settings / 20 Visibility \u00b7 Top level / Phone, light"
+  },
+  "dir/VisibilityPickerMobile.dc.html": {
+   "x": 470,
+   "y": 4432,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 20b Visibility \u00b7 Pick a unit / Phone, light"
+  },
+  "dir/VisibilityGuestsMobile.dc.html": {
+   "x": 940,
+   "y": 4432,
+   "w": 390,
+   "h": 1061,
+   "page": "phone",
+   "title": "Admin / Directory settings / 21 Visibility \u00b7 Unit with its own setting / Phone, light"
+  },
+  "dir/VisibilityNeedDirMobile.dc.html": {
+   "x": 1410,
+   "y": 4432,
+   "w": 390,
+   "h": 1516,
+   "page": "phone",
+   "title": "Admin / Directory settings / 22 Visibility \u00b7 Custom chosen, directory list opens / Phone, light"
+  },
+  "dir/VisibilityDirSearchMobile.dc.html": {
+   "x": 1880,
+   "y": 4432,
+   "w": 390,
+   "h": 1436,
+   "page": "phone",
+   "title": "Admin / Directory settings / 23 Visibility \u00b7 Search directories / Phone, light"
+  },
+  "dir/VisibilityDirNoMatchMobile.dc.html": {
+   "x": 2350,
+   "y": 4432,
+   "w": 390,
+   "h": 1287,
+   "page": "phone",
+   "title": "Admin / Directory settings / 24 Visibility \u00b7 No match, create it / Phone, light"
+  },
+  "dir/VisibilityNewDirErrorMobile.dc.html": {
+   "x": 2820,
+   "y": 4432,
+   "w": 390,
+   "h": 1370,
+   "page": "phone",
+   "title": "Admin / Directory settings / 25 Visibility \u00b7 New directory, missing name / Phone, light"
+  },
+  "dir/VisibilityNewDirFilledMobile.dc.html": {
+   "x": 3290,
+   "y": 4432,
+   "w": 390,
+   "h": 1441,
+   "page": "phone",
+   "title": "Admin / Directory settings / 26 Visibility \u00b7 New directory, groups chosen / Phone, light"
+  },
+  "dir/VisibilityCreatingMobile.dc.html": {
+   "x": 3760,
+   "y": 4432,
+   "w": 390,
+   "h": 1376,
+   "page": "phone",
+   "title": "Admin / Directory settings / 27 Visibility \u00b7 Creating the directory / Phone, light"
+  },
+  "dir/VisibilityDirChosenMobile.dc.html": {
+   "x": 4230,
+   "y": 4432,
+   "w": 390,
+   "h": 1299,
+   "page": "phone",
+   "title": "Admin / Directory settings / 28 Visibility \u00b7 Directory chosen, unsaved / Phone, light"
+  },
+  "dir/VisibilitySavingMobile.dc.html": {
+   "x": 4700,
+   "y": 4432,
+   "w": 390,
+   "h": 1230,
+   "page": "phone",
+   "title": "Admin / Directory settings / 29 Visibility \u00b7 Saving / Phone, light"
+  },
+  "dir/VisibilityOwnMobile.dc.html": {
+   "x": 5170,
+   "y": 4432,
+   "w": 390,
+   "h": 1253,
+   "page": "phone",
+   "title": "Admin / Directory settings / 30 Visibility \u00b7 Saved, unit has its own setting / Phone, light"
+  },
+  "dir/VisibilityInheritMobile.dc.html": {
+   "x": 5640,
+   "y": 4432,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 31 Visibility \u00b7 Use the parent\u2019s setting / Phone, light"
+  },
+  "dir/VisibilityDeleteBlockedMobile.dc.html": {
+   "x": 6110,
+   "y": 4432,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 32 Visibility \u00b7 Directory in use / Phone, light"
+  },
+  "dir/VisibilityLeaveMobile.dc.html": {
+   "x": 6580,
+   "y": 4432,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 33 Visibility \u00b7 Switching unit with unsaved change / Phone, light"
+  },
+  "dir/VisibilityMobileDark.dc.html": {
+   "x": 0,
+   "y": 6148,
+   "w": 390,
+   "h": 1034,
+   "page": "phone",
+   "title": "Admin / Directory settings / 20 Visibility \u00b7 Top level / Phone, dark"
+  },
+  "dir/VisibilityPickerMobileDark.dc.html": {
+   "x": 470,
+   "y": 6148,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 20b Visibility \u00b7 Pick a unit / Phone, dark"
+  },
+  "dir/VisibilityGuestsMobileDark.dc.html": {
+   "x": 940,
+   "y": 6148,
+   "w": 390,
+   "h": 1061,
+   "page": "phone",
+   "title": "Admin / Directory settings / 21 Visibility \u00b7 Unit with its own setting / Phone, dark"
+  },
+  "dir/VisibilityNeedDirMobileDark.dc.html": {
+   "x": 1410,
+   "y": 6148,
+   "w": 390,
+   "h": 1516,
+   "page": "phone",
+   "title": "Admin / Directory settings / 22 Visibility \u00b7 Custom chosen, directory list opens / Phone, dark"
+  },
+  "dir/VisibilityDirSearchMobileDark.dc.html": {
+   "x": 1880,
+   "y": 6148,
+   "w": 390,
+   "h": 1436,
+   "page": "phone",
+   "title": "Admin / Directory settings / 23 Visibility \u00b7 Search directories / Phone, dark"
+  },
+  "dir/VisibilityDirNoMatchMobileDark.dc.html": {
+   "x": 2350,
+   "y": 6148,
+   "w": 390,
+   "h": 1287,
+   "page": "phone",
+   "title": "Admin / Directory settings / 24 Visibility \u00b7 No match, create it / Phone, dark"
+  },
+  "dir/VisibilityNewDirErrorMobileDark.dc.html": {
+   "x": 2820,
+   "y": 6148,
+   "w": 390,
+   "h": 1370,
+   "page": "phone",
+   "title": "Admin / Directory settings / 25 Visibility \u00b7 New directory, missing name / Phone, dark"
+  },
+  "dir/VisibilityNewDirFilledMobileDark.dc.html": {
+   "x": 3290,
+   "y": 6148,
+   "w": 390,
+   "h": 1441,
+   "page": "phone",
+   "title": "Admin / Directory settings / 26 Visibility \u00b7 New directory, groups chosen / Phone, dark"
+  },
+  "dir/VisibilityCreatingMobileDark.dc.html": {
+   "x": 3760,
+   "y": 6148,
+   "w": 390,
+   "h": 1376,
+   "page": "phone",
+   "title": "Admin / Directory settings / 27 Visibility \u00b7 Creating the directory / Phone, dark"
+  },
+  "dir/VisibilityDirChosenMobileDark.dc.html": {
+   "x": 4230,
+   "y": 6148,
+   "w": 390,
+   "h": 1299,
+   "page": "phone",
+   "title": "Admin / Directory settings / 28 Visibility \u00b7 Directory chosen, unsaved / Phone, dark"
+  },
+  "dir/VisibilitySavingMobileDark.dc.html": {
+   "x": 4700,
+   "y": 6148,
+   "w": 390,
+   "h": 1230,
+   "page": "phone",
+   "title": "Admin / Directory settings / 29 Visibility \u00b7 Saving / Phone, dark"
+  },
+  "dir/VisibilityOwnMobileDark.dc.html": {
+   "x": 5170,
+   "y": 6148,
+   "w": 390,
+   "h": 1253,
+   "page": "phone",
+   "title": "Admin / Directory settings / 30 Visibility \u00b7 Saved, unit has its own setting / Phone, dark"
+  },
+  "dir/VisibilityInheritMobileDark.dc.html": {
+   "x": 5640,
+   "y": 6148,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 31 Visibility \u00b7 Use the parent\u2019s setting / Phone, dark"
+  },
+  "dir/VisibilityDeleteBlockedMobileDark.dc.html": {
+   "x": 6110,
+   "y": 6148,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 32 Visibility \u00b7 Directory in use / Phone, dark"
+  },
+  "dir/VisibilityLeaveMobileDark.dc.html": {
+   "x": 6580,
+   "y": 6148,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 33 Visibility \u00b7 Switching unit with unsaved change / Phone, dark"
+  },
+  "dir/ContentsWeb.dc.html": {
+   "x": 0,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 40 Directory contents \u00b7 Top level / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsGuestsWeb.dc.html": {
+   "x": 1520,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 41 Directory contents \u00b7 Guests have their own setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsUserEmptyWeb.dc.html": {
+   "x": 3040,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 42 Directory contents \u00b7 Users, nothing picked / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsUserWeb.dc.html": {
+   "x": 4560,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 43 Directory contents \u00b7 One user and why / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsGroupWeb.dc.html": {
+   "x": 6080,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 44 Directory contents \u00b7 A group / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsGroupDirtyWeb.dc.html": {
+   "x": 7600,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 45 Directory contents \u00b7 Group, unsaved change / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsGroupSavingWeb.dc.html": {
+   "x": 9120,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 46 Directory contents \u00b7 Group, saving / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsUnsetWeb.dc.html": {
+   "x": 10640,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 47 Directory contents \u00b7 Remove a group\u2019s setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsNestedDirtyWeb.dc.html": {
+   "x": 12160,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 48 Directory contents \u00b7 Nested unit, unsaved change / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsNestedOwnWeb.dc.html": {
+   "x": 13680,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 49 Directory contents \u00b7 Nested unit with its own setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsInheritWeb.dc.html": {
+   "x": 15200,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 50 Directory contents \u00b7 Use the parent\u2019s setting / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsInheritedWeb.dc.html": {
+   "x": 16720,
+   "y": 7524,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 51 Directory contents \u00b7 Following its parent again / Web, light",
+   "expand": "fill"
+  },
+  "dir/ContentsWebDark.dc.html": {
+   "x": 0,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 40 Directory contents \u00b7 Top level / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsGuestsWebDark.dc.html": {
+   "x": 1520,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 41 Directory contents \u00b7 Guests have their own setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsUserEmptyWebDark.dc.html": {
+   "x": 3040,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 42 Directory contents \u00b7 Users, nothing picked / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsUserWebDark.dc.html": {
+   "x": 4560,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 43 Directory contents \u00b7 One user and why / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsGroupWebDark.dc.html": {
+   "x": 6080,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 44 Directory contents \u00b7 A group / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsGroupDirtyWebDark.dc.html": {
+   "x": 7600,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 45 Directory contents \u00b7 Group, unsaved change / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsGroupSavingWebDark.dc.html": {
+   "x": 9120,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 46 Directory contents \u00b7 Group, saving / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsUnsetWebDark.dc.html": {
+   "x": 10640,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 47 Directory contents \u00b7 Remove a group\u2019s setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsNestedDirtyWebDark.dc.html": {
+   "x": 12160,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 48 Directory contents \u00b7 Nested unit, unsaved change / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsNestedOwnWebDark.dc.html": {
+   "x": 13680,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 49 Directory contents \u00b7 Nested unit with its own setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsInheritWebDark.dc.html": {
+   "x": 15200,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 50 Directory contents \u00b7 Use the parent\u2019s setting / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsInheritedWebDark.dc.html": {
+   "x": 16720,
+   "y": 8624,
+   "w": 1440,
+   "h": 900,
+   "page": "web",
+   "title": "Admin / Directory settings / 51 Directory contents \u00b7 Following its parent again / Web, dark",
+   "expand": "fill"
+  },
+  "dir/ContentsTablet.dc.html": {
+   "x": 0,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 40 Directory contents \u00b7 Top level / Tablet, light"
+  },
+  "dir/ContentsPickerTablet.dc.html": {
+   "x": 848,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 40b Directory contents \u00b7 Pick a unit / Tablet, light"
+  },
+  "dir/ContentsGuestsTablet.dc.html": {
+   "x": 1696,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 41 Directory contents \u00b7 Guests have their own setting / Tablet, light"
+  },
+  "dir/ContentsUserEmptyTablet.dc.html": {
+   "x": 2544,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 42 Directory contents \u00b7 Users, nothing picked / Tablet, light"
+  },
+  "dir/ContentsUserTablet.dc.html": {
+   "x": 3392,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 43 Directory contents \u00b7 One user and why / Tablet, light"
+  },
+  "dir/ContentsGroupTablet.dc.html": {
+   "x": 4240,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 44 Directory contents \u00b7 A group / Tablet, light"
+  },
+  "dir/ContentsGroupDirtyTablet.dc.html": {
+   "x": 5088,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 45 Directory contents \u00b7 Group, unsaved change / Tablet, light"
+  },
+  "dir/ContentsGroupSavingTablet.dc.html": {
+   "x": 5936,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 46 Directory contents \u00b7 Group, saving / Tablet, light"
+  },
+  "dir/ContentsUnsetTablet.dc.html": {
+   "x": 6784,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 47 Directory contents \u00b7 Remove a group\u2019s setting / Tablet, light"
+  },
+  "dir/ContentsNestedDirtyTablet.dc.html": {
+   "x": 7632,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 48 Directory contents \u00b7 Nested unit, unsaved change / Tablet, light"
+  },
+  "dir/ContentsNestedOwnTablet.dc.html": {
+   "x": 8480,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 49 Directory contents \u00b7 Nested unit with its own setting / Tablet, light"
+  },
+  "dir/ContentsInheritTablet.dc.html": {
+   "x": 9328,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 50 Directory contents \u00b7 Use the parent\u2019s setting / Tablet, light"
+  },
+  "dir/ContentsInheritedTablet.dc.html": {
+   "x": 10176,
+   "y": 7692,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 51 Directory contents \u00b7 Following its parent again / Tablet, light"
+  },
+  "dir/ContentsTabletDark.dc.html": {
+   "x": 0,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 40 Directory contents \u00b7 Top level / Tablet, dark"
+  },
+  "dir/ContentsPickerTabletDark.dc.html": {
+   "x": 848,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 40b Directory contents \u00b7 Pick a unit / Tablet, dark"
+  },
+  "dir/ContentsGuestsTabletDark.dc.html": {
+   "x": 1696,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 41 Directory contents \u00b7 Guests have their own setting / Tablet, dark"
+  },
+  "dir/ContentsUserEmptyTabletDark.dc.html": {
+   "x": 2544,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 42 Directory contents \u00b7 Users, nothing picked / Tablet, dark"
+  },
+  "dir/ContentsUserTabletDark.dc.html": {
+   "x": 3392,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 43 Directory contents \u00b7 One user and why / Tablet, dark"
+  },
+  "dir/ContentsGroupTabletDark.dc.html": {
+   "x": 4240,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 44 Directory contents \u00b7 A group / Tablet, dark"
+  },
+  "dir/ContentsGroupDirtyTabletDark.dc.html": {
+   "x": 5088,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 45 Directory contents \u00b7 Group, unsaved change / Tablet, dark"
+  },
+  "dir/ContentsGroupSavingTabletDark.dc.html": {
+   "x": 5936,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 46 Directory contents \u00b7 Group, saving / Tablet, dark"
+  },
+  "dir/ContentsUnsetTabletDark.dc.html": {
+   "x": 6784,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 47 Directory contents \u00b7 Remove a group\u2019s setting / Tablet, dark"
+  },
+  "dir/ContentsNestedDirtyTabletDark.dc.html": {
+   "x": 7632,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 48 Directory contents \u00b7 Nested unit, unsaved change / Tablet, dark"
+  },
+  "dir/ContentsNestedOwnTabletDark.dc.html": {
+   "x": 8480,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 49 Directory contents \u00b7 Nested unit with its own setting / Tablet, dark"
+  },
+  "dir/ContentsInheritTabletDark.dc.html": {
+   "x": 9328,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 50 Directory contents \u00b7 Use the parent\u2019s setting / Tablet, dark"
+  },
+  "dir/ContentsInheritedTabletDark.dc.html": {
+   "x": 10176,
+   "y": 8916,
+   "w": 768,
+   "h": 1024,
+   "page": "tablet",
+   "title": "Admin / Directory settings / 51 Directory contents \u00b7 Following its parent again / Tablet, dark"
+  },
+  "dir/ContentsMobile.dc.html": {
+   "x": 0,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 40 Directory contents \u00b7 Top level / Phone, light"
+  },
+  "dir/ContentsPickerMobile.dc.html": {
+   "x": 470,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 40b Directory contents \u00b7 Pick a unit / Phone, light"
+  },
+  "dir/ContentsGuestsMobile.dc.html": {
+   "x": 940,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 41 Directory contents \u00b7 Guests have their own setting / Phone, light"
+  },
+  "dir/ContentsUserEmptyMobile.dc.html": {
+   "x": 1410,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 42 Directory contents \u00b7 Users, nothing picked / Phone, light"
+  },
+  "dir/ContentsUserMobile.dc.html": {
+   "x": 1880,
+   "y": 8564,
+   "w": 390,
+   "h": 987,
+   "page": "phone",
+   "title": "Admin / Directory settings / 43 Directory contents \u00b7 One user and why / Phone, light"
+  },
+  "dir/ContentsGroupMobile.dc.html": {
+   "x": 2350,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 44 Directory contents \u00b7 A group / Phone, light"
+  },
+  "dir/ContentsGroupDirtyMobile.dc.html": {
+   "x": 2820,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 45 Directory contents \u00b7 Group, unsaved change / Phone, light"
+  },
+  "dir/ContentsGroupSavingMobile.dc.html": {
+   "x": 3290,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 46 Directory contents \u00b7 Group, saving / Phone, light"
+  },
+  "dir/ContentsUnsetMobile.dc.html": {
+   "x": 3760,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 47 Directory contents \u00b7 Remove a group\u2019s setting / Phone, light"
+  },
+  "dir/ContentsNestedDirtyMobile.dc.html": {
+   "x": 4230,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 48 Directory contents \u00b7 Nested unit, unsaved change / Phone, light"
+  },
+  "dir/ContentsNestedOwnMobile.dc.html": {
+   "x": 4700,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 49 Directory contents \u00b7 Nested unit with its own setting / Phone, light"
+  },
+  "dir/ContentsInheritMobile.dc.html": {
+   "x": 5170,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 50 Directory contents \u00b7 Use the parent\u2019s setting / Phone, light"
+  },
+  "dir/ContentsInheritedMobile.dc.html": {
+   "x": 5640,
+   "y": 8564,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 51 Directory contents \u00b7 Following its parent again / Phone, light"
+  },
+  "dir/ContentsMobileDark.dc.html": {
+   "x": 0,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 40 Directory contents \u00b7 Top level / Phone, dark"
+  },
+  "dir/ContentsPickerMobileDark.dc.html": {
+   "x": 470,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 40b Directory contents \u00b7 Pick a unit / Phone, dark"
+  },
+  "dir/ContentsGuestsMobileDark.dc.html": {
+   "x": 940,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 41 Directory contents \u00b7 Guests have their own setting / Phone, dark"
+  },
+  "dir/ContentsUserEmptyMobileDark.dc.html": {
+   "x": 1410,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 42 Directory contents \u00b7 Users, nothing picked / Phone, dark"
+  },
+  "dir/ContentsUserMobileDark.dc.html": {
+   "x": 1880,
+   "y": 9751,
+   "w": 390,
+   "h": 987,
+   "page": "phone",
+   "title": "Admin / Directory settings / 43 Directory contents \u00b7 One user and why / Phone, dark"
+  },
+  "dir/ContentsGroupMobileDark.dc.html": {
+   "x": 2350,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 44 Directory contents \u00b7 A group / Phone, dark"
+  },
+  "dir/ContentsGroupDirtyMobileDark.dc.html": {
+   "x": 2820,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 45 Directory contents \u00b7 Group, unsaved change / Phone, dark"
+  },
+  "dir/ContentsGroupSavingMobileDark.dc.html": {
+   "x": 3290,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 46 Directory contents \u00b7 Group, saving / Phone, dark"
+  },
+  "dir/ContentsUnsetMobileDark.dc.html": {
+   "x": 3760,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 47 Directory contents \u00b7 Remove a group\u2019s setting / Phone, dark"
+  },
+  "dir/ContentsNestedDirtyMobileDark.dc.html": {
+   "x": 4230,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 48 Directory contents \u00b7 Nested unit, unsaved change / Phone, dark"
+  },
+  "dir/ContentsNestedOwnMobileDark.dc.html": {
+   "x": 4700,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 49 Directory contents \u00b7 Nested unit with its own setting / Phone, dark"
+  },
+  "dir/ContentsInheritMobileDark.dc.html": {
+   "x": 5170,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 50 Directory contents \u00b7 Use the parent\u2019s setting / Phone, dark"
+  },
+  "dir/ContentsInheritedMobileDark.dc.html": {
+   "x": 5640,
+   "y": 9751,
+   "w": 390,
+   "h": 844,
+   "page": "phone",
+   "title": "Admin / Directory settings / 51 Directory contents \u00b7 Following its parent again / Phone, dark"
+  }
+ },
+ "order": [
+  "dir/DirSettingsWeb.dc.html",
+  "dir/SharingWeb.dc.html",
+  "dir/SharingEditingWeb.dc.html",
+  "dir/ProfileEditingWeb.dc.html",
+  "dir/ProfileEditingUnitDirtyWeb.dc.html",
+  "dir/ProfileEditingUnitOwnWeb.dc.html",
+  "dir/ProfileEditingInheritWeb.dc.html",
+  "dir/ProfileEditingUnitSearchWeb.dc.html",
+  "dir/ProfileEditingGroupAddWeb.dc.html",
+  "dir/ProfileEditingGroupsWeb.dc.html",
+  "dir/ProfileEditingUserEmptyWeb.dc.html",
+  "dir/ProfileEditingUserWeb.dc.html",
+  "dir/ProfileEditingLeaveWeb.dc.html",
+  "dir/DirSettingsWebDark.dc.html",
+  "dir/SharingWebDark.dc.html",
+  "dir/SharingEditingWebDark.dc.html",
+  "dir/ProfileEditingWebDark.dc.html",
+  "dir/ProfileEditingUnitDirtyWebDark.dc.html",
+  "dir/ProfileEditingUnitOwnWebDark.dc.html",
+  "dir/ProfileEditingInheritWebDark.dc.html",
+  "dir/ProfileEditingUnitSearchWebDark.dc.html",
+  "dir/ProfileEditingGroupAddWebDark.dc.html",
+  "dir/ProfileEditingGroupsWebDark.dc.html",
+  "dir/ProfileEditingUserEmptyWebDark.dc.html",
+  "dir/ProfileEditingUserWebDark.dc.html",
+  "dir/ProfileEditingLeaveWebDark.dc.html",
+  "dir/DirSettingsTablet.dc.html",
+  "dir/SharingTablet.dc.html",
+  "dir/SharingEditingTablet.dc.html",
+  "dir/ProfileEditingTablet.dc.html",
+  "dir/ProfileEditingPickerTablet.dc.html",
+  "dir/ProfileEditingUnitDirtyTablet.dc.html",
+  "dir/ProfileEditingUnitOwnTablet.dc.html",
+  "dir/ProfileEditingInheritTablet.dc.html",
+  "dir/ProfileEditingUnitSearchTablet.dc.html",
+  "dir/ProfileEditingGroupAddTablet.dc.html",
+  "dir/ProfileEditingGroupsTablet.dc.html",
+  "dir/ProfileEditingUserEmptyTablet.dc.html",
+  "dir/ProfileEditingUserTablet.dc.html",
+  "dir/ProfileEditingLeaveTablet.dc.html",
+  "dir/DirSettingsTabletDark.dc.html",
+  "dir/SharingTabletDark.dc.html",
+  "dir/SharingEditingTabletDark.dc.html",
+  "dir/ProfileEditingTabletDark.dc.html",
+  "dir/ProfileEditingPickerTabletDark.dc.html",
+  "dir/ProfileEditingUnitDirtyTabletDark.dc.html",
+  "dir/ProfileEditingUnitOwnTabletDark.dc.html",
+  "dir/ProfileEditingInheritTabletDark.dc.html",
+  "dir/ProfileEditingUnitSearchTabletDark.dc.html",
+  "dir/ProfileEditingGroupAddTabletDark.dc.html",
+  "dir/ProfileEditingGroupsTabletDark.dc.html",
+  "dir/ProfileEditingUserEmptyTabletDark.dc.html",
+  "dir/ProfileEditingUserTabletDark.dc.html",
+  "dir/ProfileEditingLeaveTabletDark.dc.html",
+  "dir/DirSettingsMobile.dc.html",
+  "dir/SharingMobile.dc.html",
+  "dir/SharingEditingMobile.dc.html",
+  "dir/ProfileEditingMobile.dc.html",
+  "dir/ProfileEditingPickerMobile.dc.html",
+  "dir/ProfileEditingUnitDirtyMobile.dc.html",
+  "dir/ProfileEditingUnitOwnMobile.dc.html",
+  "dir/ProfileEditingInheritMobile.dc.html",
+  "dir/ProfileEditingUnitSearchMobile.dc.html",
+  "dir/ProfileEditingGroupAddMobile.dc.html",
+  "dir/ProfileEditingGroupsMobile.dc.html",
+  "dir/ProfileEditingUserEmptyMobile.dc.html",
+  "dir/ProfileEditingUserMobile.dc.html",
+  "dir/ProfileEditingLeaveMobile.dc.html",
+  "dir/DirSettingsMobileDark.dc.html",
+  "dir/SharingMobileDark.dc.html",
+  "dir/SharingEditingMobileDark.dc.html",
+  "dir/ProfileEditingMobileDark.dc.html",
+  "dir/ProfileEditingPickerMobileDark.dc.html",
+  "dir/ProfileEditingUnitDirtyMobileDark.dc.html",
+  "dir/ProfileEditingUnitOwnMobileDark.dc.html",
+  "dir/ProfileEditingInheritMobileDark.dc.html",
+  "dir/ProfileEditingUnitSearchMobileDark.dc.html",
+  "dir/ProfileEditingGroupAddMobileDark.dc.html",
+  "dir/ProfileEditingGroupsMobileDark.dc.html",
+  "dir/ProfileEditingUserEmptyMobileDark.dc.html",
+  "dir/ProfileEditingUserMobileDark.dc.html",
+  "dir/ProfileEditingLeaveMobileDark.dc.html",
+  "dir/VisibilityWeb.dc.html",
+  "dir/VisibilityGuestsWeb.dc.html",
+  "dir/VisibilityNeedDirWeb.dc.html",
+  "dir/VisibilityDirSearchWeb.dc.html",
+  "dir/VisibilityDirNoMatchWeb.dc.html",
+  "dir/VisibilityNewDirErrorWeb.dc.html",
+  "dir/VisibilityNewDirFilledWeb.dc.html",
+  "dir/VisibilityCreatingWeb.dc.html",
+  "dir/VisibilityDirChosenWeb.dc.html",
+  "dir/VisibilitySavingWeb.dc.html",
+  "dir/VisibilityOwnWeb.dc.html",
+  "dir/VisibilityInheritWeb.dc.html",
+  "dir/VisibilityDeleteBlockedWeb.dc.html",
+  "dir/VisibilityLeaveWeb.dc.html",
+  "dir/VisibilityWebDark.dc.html",
+  "dir/VisibilityGuestsWebDark.dc.html",
+  "dir/VisibilityNeedDirWebDark.dc.html",
+  "dir/VisibilityDirSearchWebDark.dc.html",
+  "dir/VisibilityDirNoMatchWebDark.dc.html",
+  "dir/VisibilityNewDirErrorWebDark.dc.html",
+  "dir/VisibilityNewDirFilledWebDark.dc.html",
+  "dir/VisibilityCreatingWebDark.dc.html",
+  "dir/VisibilityDirChosenWebDark.dc.html",
+  "dir/VisibilitySavingWebDark.dc.html",
+  "dir/VisibilityOwnWebDark.dc.html",
+  "dir/VisibilityInheritWebDark.dc.html",
+  "dir/VisibilityDeleteBlockedWebDark.dc.html",
+  "dir/VisibilityLeaveWebDark.dc.html",
+  "dir/VisibilityTablet.dc.html",
+  "dir/VisibilityPickerTablet.dc.html",
+  "dir/VisibilityGuestsTablet.dc.html",
+  "dir/VisibilityNeedDirTablet.dc.html",
+  "dir/VisibilityDirSearchTablet.dc.html",
+  "dir/VisibilityDirNoMatchTablet.dc.html",
+  "dir/VisibilityNewDirErrorTablet.dc.html",
+  "dir/VisibilityNewDirFilledTablet.dc.html",
+  "dir/VisibilityCreatingTablet.dc.html",
+  "dir/VisibilityDirChosenTablet.dc.html",
+  "dir/VisibilitySavingTablet.dc.html",
+  "dir/VisibilityOwnTablet.dc.html",
+  "dir/VisibilityInheritTablet.dc.html",
+  "dir/VisibilityDeleteBlockedTablet.dc.html",
+  "dir/VisibilityLeaveTablet.dc.html",
+  "dir/VisibilityTabletDark.dc.html",
+  "dir/VisibilityPickerTabletDark.dc.html",
+  "dir/VisibilityGuestsTabletDark.dc.html",
+  "dir/VisibilityNeedDirTabletDark.dc.html",
+  "dir/VisibilityDirSearchTabletDark.dc.html",
+  "dir/VisibilityDirNoMatchTabletDark.dc.html",
+  "dir/VisibilityNewDirErrorTabletDark.dc.html",
+  "dir/VisibilityNewDirFilledTabletDark.dc.html",
+  "dir/VisibilityCreatingTabletDark.dc.html",
+  "dir/VisibilityDirChosenTabletDark.dc.html",
+  "dir/VisibilitySavingTabletDark.dc.html",
+  "dir/VisibilityOwnTabletDark.dc.html",
+  "dir/VisibilityInheritTabletDark.dc.html",
+  "dir/VisibilityDeleteBlockedTabletDark.dc.html",
+  "dir/VisibilityLeaveTabletDark.dc.html",
+  "dir/VisibilityMobile.dc.html",
+  "dir/VisibilityPickerMobile.dc.html",
+  "dir/VisibilityGuestsMobile.dc.html",
+  "dir/VisibilityNeedDirMobile.dc.html",
+  "dir/VisibilityDirSearchMobile.dc.html",
+  "dir/VisibilityDirNoMatchMobile.dc.html",
+  "dir/VisibilityNewDirErrorMobile.dc.html",
+  "dir/VisibilityNewDirFilledMobile.dc.html",
+  "dir/VisibilityCreatingMobile.dc.html",
+  "dir/VisibilityDirChosenMobile.dc.html",
+  "dir/VisibilitySavingMobile.dc.html",
+  "dir/VisibilityOwnMobile.dc.html",
+  "dir/VisibilityInheritMobile.dc.html",
+  "dir/VisibilityDeleteBlockedMobile.dc.html",
+  "dir/VisibilityLeaveMobile.dc.html",
+  "dir/VisibilityMobileDark.dc.html",
+  "dir/VisibilityPickerMobileDark.dc.html",
+  "dir/VisibilityGuestsMobileDark.dc.html",
+  "dir/VisibilityNeedDirMobileDark.dc.html",
+  "dir/VisibilityDirSearchMobileDark.dc.html",
+  "dir/VisibilityDirNoMatchMobileDark.dc.html",
+  "dir/VisibilityNewDirErrorMobileDark.dc.html",
+  "dir/VisibilityNewDirFilledMobileDark.dc.html",
+  "dir/VisibilityCreatingMobileDark.dc.html",
+  "dir/VisibilityDirChosenMobileDark.dc.html",
+  "dir/VisibilitySavingMobileDark.dc.html",
+  "dir/VisibilityOwnMobileDark.dc.html",
+  "dir/VisibilityInheritMobileDark.dc.html",
+  "dir/VisibilityDeleteBlockedMobileDark.dc.html",
+  "dir/VisibilityLeaveMobileDark.dc.html",
+  "dir/ContentsWeb.dc.html",
+  "dir/ContentsGuestsWeb.dc.html",
+  "dir/ContentsUserEmptyWeb.dc.html",
+  "dir/ContentsUserWeb.dc.html",
+  "dir/ContentsGroupWeb.dc.html",
+  "dir/ContentsGroupDirtyWeb.dc.html",
+  "dir/ContentsGroupSavingWeb.dc.html",
+  "dir/ContentsUnsetWeb.dc.html",
+  "dir/ContentsNestedDirtyWeb.dc.html",
+  "dir/ContentsNestedOwnWeb.dc.html",
+  "dir/ContentsInheritWeb.dc.html",
+  "dir/ContentsInheritedWeb.dc.html",
+  "dir/ContentsWebDark.dc.html",
+  "dir/ContentsGuestsWebDark.dc.html",
+  "dir/ContentsUserEmptyWebDark.dc.html",
+  "dir/ContentsUserWebDark.dc.html",
+  "dir/ContentsGroupWebDark.dc.html",
+  "dir/ContentsGroupDirtyWebDark.dc.html",
+  "dir/ContentsGroupSavingWebDark.dc.html",
+  "dir/ContentsUnsetWebDark.dc.html",
+  "dir/ContentsNestedDirtyWebDark.dc.html",
+  "dir/ContentsNestedOwnWebDark.dc.html",
+  "dir/ContentsInheritWebDark.dc.html",
+  "dir/ContentsInheritedWebDark.dc.html",
+  "dir/ContentsTablet.dc.html",
+  "dir/ContentsPickerTablet.dc.html",
+  "dir/ContentsGuestsTablet.dc.html",
+  "dir/ContentsUserEmptyTablet.dc.html",
+  "dir/ContentsUserTablet.dc.html",
+  "dir/ContentsGroupTablet.dc.html",
+  "dir/ContentsGroupDirtyTablet.dc.html",
+  "dir/ContentsGroupSavingTablet.dc.html",
+  "dir/ContentsUnsetTablet.dc.html",
+  "dir/ContentsNestedDirtyTablet.dc.html",
+  "dir/ContentsNestedOwnTablet.dc.html",
+  "dir/ContentsInheritTablet.dc.html",
+  "dir/ContentsInheritedTablet.dc.html",
+  "dir/ContentsTabletDark.dc.html",
+  "dir/ContentsPickerTabletDark.dc.html",
+  "dir/ContentsGuestsTabletDark.dc.html",
+  "dir/ContentsUserEmptyTabletDark.dc.html",
+  "dir/ContentsUserTabletDark.dc.html",
+  "dir/ContentsGroupTabletDark.dc.html",
+  "dir/ContentsGroupDirtyTabletDark.dc.html",
+  "dir/ContentsGroupSavingTabletDark.dc.html",
+  "dir/ContentsUnsetTabletDark.dc.html",
+  "dir/ContentsNestedDirtyTabletDark.dc.html",
+  "dir/ContentsNestedOwnTabletDark.dc.html",
+  "dir/ContentsInheritTabletDark.dc.html",
+  "dir/ContentsInheritedTabletDark.dc.html",
+  "dir/ContentsMobile.dc.html",
+  "dir/ContentsPickerMobile.dc.html",
+  "dir/ContentsGuestsMobile.dc.html",
+  "dir/ContentsUserEmptyMobile.dc.html",
+  "dir/ContentsUserMobile.dc.html",
+  "dir/ContentsGroupMobile.dc.html",
+  "dir/ContentsGroupDirtyMobile.dc.html",
+  "dir/ContentsGroupSavingMobile.dc.html",
+  "dir/ContentsUnsetMobile.dc.html",
+  "dir/ContentsNestedDirtyMobile.dc.html",
+  "dir/ContentsNestedOwnMobile.dc.html",
+  "dir/ContentsInheritMobile.dc.html",
+  "dir/ContentsInheritedMobile.dc.html",
+  "dir/ContentsMobileDark.dc.html",
+  "dir/ContentsPickerMobileDark.dc.html",
+  "dir/ContentsGuestsMobileDark.dc.html",
+  "dir/ContentsUserEmptyMobileDark.dc.html",
+  "dir/ContentsUserMobileDark.dc.html",
+  "dir/ContentsGroupMobileDark.dc.html",
+  "dir/ContentsGroupDirtyMobileDark.dc.html",
+  "dir/ContentsGroupSavingMobileDark.dc.html",
+  "dir/ContentsUnsetMobileDark.dc.html",
+  "dir/ContentsNestedDirtyMobileDark.dc.html",
+  "dir/ContentsNestedOwnMobileDark.dc.html",
+  "dir/ContentsInheritMobileDark.dc.html",
+  "dir/ContentsInheritedMobileDark.dc.html"
+ ],
+ "notes": {
+  "web-title": {
+   "x": 0,
+   "y": -320,
+   "text": "Directory settings \u00b7 Sharing, profile editing, visibility and contents",
+   "kind": "title1",
+   "maxW": 19680,
+   "page": "web"
+  },
+  "tablet-title": {
+   "x": 0,
+   "y": -320,
+   "text": "Directory settings \u00b7 Sharing, profile editing, visibility and contents \u00b7 tablet",
+   "kind": "title1",
+   "maxW": 11792,
+   "page": "tablet"
+  },
+  "phone-title": {
+   "x": 0,
+   "y": -320,
+   "text": "Directory settings \u00b7 Sharing, profile editing, visibility and contents \u00b7 phone",
+   "kind": "title1",
+   "maxW": 6500,
+   "page": "phone"
+  },
+  "web-how": {
+   "x": -1000,
+   "y": 0,
+   "w": 860,
+   "text": "How Yahel decides which setting someone gets (same as Google Workspace)\n\n1 Groups first. A setting on a security group beats the person's unit, always.\n\n2 Highest group wins. Someone in several groups that set it gets the group highest in the list. Admins drag to reorder.\n\n3 Then their unit. No group sets it: their own unit, if it sets its own.\n\n4 Then the nearest parent unit that sets it, up to Northwind Studio.\n\nOnly security groups can carry settings. A new unit follows its parent. Guests have their own setting by default.\n\nSharing and Directory contents are whole-organisation only. Profile editing and Visibility can be set per unit or group. A person's page is view only: it shows the result and where it came from.",
+   "size": "l",
+   "fill": "blue",
+   "page": "web"
+  },
+  "web-proto": {
+   "x": -1000,
+   "y": -1200,
+   "w": 860,
+   "size": "l",
+   "fill": "green",
+   "page": "web",
+   "text": "Clickable prototype\n\nDirectory settings is part of the Admin console prototype, so you reach it the same way as Users, Groups or Organisational units: open Directory \u203a Directory settings.\n\nhttps://claude.ai/artifact/21LwGWDoiKJqaBwidA9QHh#play-flow-Console\n\nStart from Console in the dark bar to skip setup."
+  },
+  "web-next": {
+   "x": -1000,
+   "y": 1500,
+   "w": 860,
+   "size": "m",
+   "fill": "blue",
+   "page": "web",
+   "text": "Directory settings is complete: Sharing, Profile editing, Visibility and Directory contents all have pages, phone and tablet layouts, and a clickable prototype in the Admin console."
+  },
+  "phone-proto": {
+   "x": -1000,
+   "y": 0,
+   "w": 860,
+   "size": "l",
+   "fill": "green",
+   "page": "phone",
+   "text": "Clickable on a phone\n\nPlay the phone prototype in the Admin console file and open the menu \u203a Directory \u203a Directory settings:\nhttps://claude.ai/artifact/21LwGWDoiKJqaBwidA9QHh#play-flow-ConsolePhone\n\nOn a phone, 'Applies to' is a bottom sheet: tap Change, pick a unit, group or user and it closes. Groups reorder by dragging the handle (touch or mouse) or with the arrow keys. The save bar floats above the content."
+  },
+  "tablet-proto": {
+   "x": -1000,
+   "y": 0,
+   "w": 860,
+   "size": "l",
+   "fill": "green",
+   "page": "tablet",
+   "text": "Clickable on a phone\n\nPlay the phone prototype in the Admin console file and open the menu \u203a Directory \u203a Directory settings:\nhttps://claude.ai/artifact/21LwGWDoiKJqaBwidA9QHh#play-flow-ConsolePhone\n\nOn a tablet and phone, 'Applies to' is a bottom sheet: tap Change, pick a unit, group or user and it closes. Groups reorder by dragging the handle (touch or mouse) or with the arrow keys. The save bar floats above the content."
+  },
+  "web-vis-title": {
+   "x": 0,
+   "y": 3504,
+   "text": "Visibility",
+   "kind": "title1",
+   "maxW": 12000,
+   "page": "web"
+  },
+  "web-vis-how": {
+   "x": -1000,
+   "y": 3824,
+   "w": 860,
+   "size": "l",
+   "fill": "blue",
+   "page": "web",
+   "text": "Visibility \u00b7 how it works\n\nSet per unit only, so Applies to shows units without the Groups and Users tabs. A unit follows its parent until you change it; the dot marks units with their own setting.\n\nThree choices: No one, Everyone in the organisation, or Only people in a custom directory.\n\nChoosing a custom directory opens the directory dropdown right under that option and scrolls it into view, so the next step is never off screen. The list searches by name or group, scrolls when long, and always ends with Create new directory. Searching for a name that doesn't exist offers to create it with that name.\n\nCreating a directory happens in place (no modal) and picks it for the unit; you still Save to apply. Under a chosen directory: Edit directory and Delete. A directory a unit still uses can't be deleted.\n\nThe save bar only appears once there is something to save. Switching unit with an unsaved change asks first; on phone the unit sheet closes so the question is visible.\n\nIf contact sharing is off, nothing here takes effect, so the page says so and offers Turn it on."
+  },
+  "tablet-vis-title": {
+   "x": 0,
+   "y": 3588,
+   "text": "Visibility",
+   "kind": "title1",
+   "maxW": 12000,
+   "page": "tablet"
+  },
+  "phone-vis-title": {
+   "x": 0,
+   "y": 4112,
+   "text": "Visibility",
+   "kind": "title1",
+   "maxW": 12000,
+   "page": "phone"
+  },
+  "web-cont-title": {
+   "x": 0,
+   "y": 7204,
+   "text": "Directory contents",
+   "kind": "title1",
+   "maxW": 12000,
+   "page": "web"
+  },
+  "web-cont-how": {
+   "x": -1000,
+   "y": 7524,
+   "w": 860,
+   "size": "l",
+   "fill": "blue",
+   "page": "web",
+   "text": "Directory contents \u00b7 how it works\n\nTwo switches: whether Groups and Shared contacts show up when people search the directory. Works like Profile editing: set it by unit or by security group, and look up a user to see what applies to them and why.\n\nGuests are separate. At the top level a note says so and opens Guests in one click; Guests start with nothing shown.\n\nGroups beat units, the highest group wins, then the nearest unit with its own setting.\n\nRemove setting (Google's Unset) asks first and shows what changes for the group's members, and how many people.\n\nUse <parent>'s setting (Google's Inherit) shows the exact switches that change before you confirm.\n\nSame save bar, saving state and 'switch unit with unsaved changes' guard as the other pages."
+  },
+  "tablet-cont-title": {
+   "x": 0,
+   "y": 7372,
+   "text": "Directory contents",
+   "kind": "title1",
+   "maxW": 12000,
+   "page": "tablet"
+  },
+  "phone-cont-title": {
+   "x": 0,
+   "y": 8244,
+   "text": "Directory contents",
+   "kind": "title1",
+   "maxW": 12000,
+   "page": "phone"
+  }
+ }
+}
