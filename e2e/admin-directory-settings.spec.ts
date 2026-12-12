@@ -444,4 +444,16 @@ test.describe('Admin console: Directory settings', () => {
     await panel.getByRole('searchbox', { name: 'Search units' }).fill('front');
     await expect(panel.getByRole('list', { name: 'Matching units' }).getByRole('button')).toHaveText(['Frontend Northwind Studio › Lagos office › Engineering']);
   });
+
+  test('the Guests unit always keeps its own setting: no Use the parent’s setting on any page', async ({ page }) => {
+    for (const path of ['/profile-editing', '/visibility', '/contents']) {
+      const mock = await open(page, `${path}?unit=${units.guests._id}`);
+      await expect(heading(page)).toHaveText('Guests');
+      await expect(card(page)).toContainText('Different from Northwind Studio');
+      await expect(card(page).getByRole('button', { name: /^Use .* setting$/ })).toHaveCount(0);
+      expect(callsTo(mock, 'GET', /inherit-preview/)).toHaveLength(0);
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
+    await expect(card(page)).toContainText('What guests can find in the directory. Nothing you set for Northwind Studio reaches them.');
+  });
 });

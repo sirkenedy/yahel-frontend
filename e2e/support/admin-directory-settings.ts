@@ -145,6 +145,9 @@ export function withDirectorySettings<Options extends { units?: WorkspaceUnit[];
   return { ...options, units: options.units ?? (dataset === 'bank' ? directoryBankUnits() : undefined), groups: options.groups ?? directoryGroups(dataset) };
 }
 
+/** What a guest gets when the Guests unit has no row: never the organisation's value. */
+export const guestDefault = (key: DirectorySettingKey): Value => (key === 'profile-editing' ? { ...defaults.guestsProfile } : key === 'contents' ? { ...defaults.guestsContents } : { ...defaults.guestsVisibility });
+
 const states = new WeakMap<object, PolicyState>();
 
 /** The mock's state for a page, made on first use. Exported so a test can read what the server holds. */
@@ -194,6 +197,9 @@ export function chainOf(world: PolicyWorld, unitId: string) {
 /** The nearest unit, from this one up, that has its own setting; the organisation always has one. */
 export function sourceOf(state: PolicyState, world: PolicyWorld, key: DirectorySettingKey, unitId: string) {
   const rows = state.units[key] as Record<string, Value>;
+  // The Guests unit never inherits: with no row of its own it gets the guest default, never the organisation's value.
+  const guests = world.units.find((one) => one.isGuest)?._id;
+  if (guests && chainOf(world, unitId).includes(guests)) return { source: guests, value: rows[guests] ?? guestDefault(key) };
   const source = chainOf(world, unitId).find((one) => rows[one]) ?? rootOf(world);
   return { source, value: rows[source] ?? (rows[rootOf(world)] as Value) };
 }
@@ -205,7 +211,7 @@ const unitSource = (world: PolicyWorld, unitId: string): PolicySource => ({ type
 function nodeOf(state: PolicyState, world: PolicyWorld, key: DirectorySettingKey, unitId: string): PolicyUnitNode {
   const unit = world.units.find((one) => one._id === unitId)!;
   const rows = state.units[key] as Record<string, Value>;
-  return { _id: unitId, name: unit.name, path: unit.path, isRoot: !unit.parentId, isGuest: unit.isGuest, parent: unit.parentId ? ref(world, unit.parentId) : null, hasOwnSetting: Boolean(rows[unitId]), source: unitSource(world, sourceOf(state, world, key, unitId).source) };
+  return { _id: unitId, name: unit.name, path: unit.path, isRoot: !unit.parentId, isGuest: unit.isGuest, parent: unit.parentId ? ref(world, unit.parentId) : null, hasOwnSetting: Boolean(rows[unitId]) || unit.isGuest, source: unitSource(world, sourceOf(state, world, key, unitId).source) };
 }
 
 /** Every unit, top-down: whether it has its own setting, whose it follows, and its direct parent. */
@@ -250,12 +256,13 @@ export function resolve(state: PolicyState, world: PolicyWorld, key: DirectorySe
     });
   }
   const rows = state.units[key] as Record<string, Value>;
+  const guests = world.units.find((one) => one.isGuest)?._id;
   for (const unitId of chainOf(world, person.unitId)) {
-    const hasSetting = Boolean(rows[unitId]);
+    const hasSetting = Boolean(rows[unitId]) || unitId === guests;
     const applies = !value && hasSetting;
     const step = unitSource(world, unitId);
     if (applies) {
-      value = rows[unitId]!;
+      value = rows[unitId] ?? guestDefault(key);
       source = step;
     }
     trace.push({ ...step, priority: null, hasSetting, applies });
@@ -440,6 +447,7 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       if (!extra && method === 'GET') return ok(route, unitView(state, w, key, unit._id));
       if (extra === 'inherit-preview' && method === 'GET') {
         if (!unit.parentId) return fail(route, 422, 'POLICY_TOP_LEVEL_FIXED');
+        if (unit.isGuest) return fail(route, 422, 'POLICY_GUEST_UNIT_FIXED');
         return ok(route, inheritPreview(state, w, key, unit._id));
       }
       if (!extra && method === 'PUT') {
@@ -449,6 +457,7 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       }
       if (!extra && method === 'DELETE') {
         if (!unit.parentId) return fail(route, 422, 'POLICY_TOP_LEVEL_FIXED');
+        if (unit.isGuest) return fail(route, 422, 'POLICY_GUEST_UNIT_FIXED');
         delete rows[unit._id];
         return ok(route, unitView(state, w, key, unit._id));
       }

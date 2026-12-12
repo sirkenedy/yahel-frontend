@@ -77,4 +77,14 @@ test.describe('the Directory settings mock’s engine', () => {
     expect(overview.contents.setDifferentlyIn).toEqual({ units: [{ _id: units.guests._id, name: 'Guests' }], groupCount: 1 });
     expect(overview.customDirectoryCount).toBe(7);
   });
+
+  test('a guest never gets the organisation’s value, even with no Guests row, and Guests always shows its own setting', () => {
+    const state = seedState('board', world.groups);
+    delete state.units.visibility[units.guests._id];
+    delete state.units['profile-editing'][units.guests._id];
+    expect(resolve(state, world, 'visibility', person(people.chidi)).value).toEqual({ mode: 'none', directory: null });
+    expect(resolve(state, world, 'profile-editing', person(people.chidi)).source?.unit?.name).toBe('Guests');
+    const guests = unitNodes(state, world, 'visibility').find((one) => one.isGuest)!;
+    expect([guests.hasOwnSetting, guests.source.unit?.name]).toEqual([true, 'Guests']);
+  });
 });
