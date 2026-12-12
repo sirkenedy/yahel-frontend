@@ -1,5 +1,6 @@
 import { queryOf } from './client';
 import type { ApiClient } from './client';
+import type { CustomDirectory, CustomDirectoryBody, CustomDirectoryListQuery, DirectorySettingKey, DirectorySettingValues, DirectorySettingsOverview, DirectorySharing, PolicyGroup, PolicyInheritPreview, PolicyRemovePreview, PolicyUnitMark, PolicyUnitSetting, PolicyUserSetting } from './types';
 import type { Building, BuildingList, BuildingListQuery, BuildingLocations, CreateBuildingBody, CreateResourceBody, DownloadedFile, ImportReport, ListOf, PlatformConfig, Resource, ResourceCounts, ResourceDetails, ResourceFeature, ResourceFeatureListQuery, ResourceFeatureType, ResourceGroup, ResourceGroupQuery, ResourceListQuery, RoomSettings, UpdateBuildingBody, UpdateResourceBody, UpdateRoomSettingsBody } from './types';
 import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup, CreateGroupBody, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembershipCheck, GroupMembershipScope, GroupMembersRemoved, GroupRole, PersonGroup, PersonGroupListQuery, TargetAudienceApp, UpdateGroupMemberBody } from './types';
 
@@ -9,6 +10,42 @@ import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerifi
  */
 export function createAdminClient({ request, requestList }: Pick<ApiClient, 'request' | 'requestList'>) {
   type Path = Parameters<ApiClient['request']>[1];
+  /**
+   * A route the backend plan names that the committed API description does not have yet (Directory settings). The
+   * plan is the contract until the backend ships; then `pnpm api:sync` adds the routes to `paths` and this cast goes.
+   */
+  const planned = (path: PlannedPath) => path as unknown as Path;
+  const setting = <Key extends DirectorySettingKey>(key: Key) => ({
+    /** Every unit, top-down, with whether it has its own setting and whose it follows: the tree's dots and the card's tags. */
+    units: (signal?: AbortSignal) => request<PolicyUnitMark[]>('GET', planned('/api/v1/admin/directory-settings/{setting}/units'), { auth: true, params: { setting: key }, signal }),
+    /** One unit's value and where it comes from. */
+    unit: (unitId: string, signal?: AbortSignal) => request<PolicyUnitSetting<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId }, signal }),
+    /** Gives the unit its own setting, or changes it. The units inside it that follow it follow the new value. */
+    setUnit: (unitId: string, value: DirectorySettingValues[Key]) =>
+      request<PolicyUnitSetting<Key>>('PUT', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId }, body: { value } }),
+    /** What following the parent again would change for people in the unit. */
+    inheritPreview: (unitId: string, signal?: AbortSignal) =>
+      request<PolicyInheritPreview<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}/inherit-preview'), { auth: true, params: { setting: key, unitId }, signal }),
+    /** "Use <parent>'s setting": removes the unit's own setting, so it follows its parent again. The organisation has none to remove. */
+    inherit: (unitId: string) => request<PolicyUnitSetting<Key>>('DELETE', planned('/api/v1/admin/directory-settings/{setting}/units/{unitId}'), { auth: true, params: { setting: key, unitId } }),
+    /** The groups with a setting, highest priority first. Visibility has none. */
+    groups: (signal?: AbortSignal) => request<PolicyGroup<Key>[]>('GET', planned('/api/v1/admin/directory-settings/{setting}/groups'), { auth: true, params: { setting: key }, signal }),
+    /** Adds a security group at the bottom of the list, not set yet. Any other group is refused with `GROUP_NOT_SECURITY`. */
+    addGroup: (groupId: string) => request<PolicyGroup<Key>>('POST', planned('/api/v1/admin/directory-settings/{setting}/groups'), { auth: true, params: { setting: key }, body: { group: groupId } }),
+    /** The whole list in its new order, highest first; it applies at once. */
+    reorderGroups: (groupIds: readonly string[]) =>
+      request<PolicyGroup<Key>[]>('PUT', planned('/api/v1/admin/directory-settings/{setting}/groups/order'), { auth: true, params: { setting: key }, body: { groups: [...groupIds] } }),
+    /** Saves the group's setting; its members get it, whatever their unit says. */
+    setGroup: (groupId: string, value: DirectorySettingValues[Key]) =>
+      request<PolicyGroup<Key>>('PUT', planned('/api/v1/admin/directory-settings/{setting}/groups/{groupId}'), { auth: true, params: { setting: key, groupId }, body: { value } }),
+    /** How many people are in the group, and what removing its setting would change for them. */
+    removePreview: (groupId: string, signal?: AbortSignal) =>
+      request<PolicyRemovePreview<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/groups/{groupId}/remove-preview'), { auth: true, params: { setting: key, groupId }, signal }),
+    /** Takes the group off the list; its members get their unit's setting, or their next group's. */
+    removeGroup: (groupId: string) => request<null>('DELETE', planned('/api/v1/admin/directory-settings/{setting}/groups/{groupId}'), { auth: true, params: { setting: key, groupId } }),
+    /** What one person gets and why, read only. */
+    user: (memberId: string, signal?: AbortSignal) => request<PolicyUserSetting<Key>>('GET', planned('/api/v1/admin/directory-settings/{setting}/users/{memberId}'), { auth: true, params: { setting: key, memberId }, signal }),
+  });
   /** Sends one CSV file as the multipart field `file`, as the backend's uploads read it. */
   const upload = (path: Path, file: Blob, dryRun: boolean) => {
     const body = new FormData();
@@ -235,6 +272,32 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         /** Answers with how many resources it came off. */
         remove: (featureId: string) => request<Schemas['DeleteResourceFeatureResponseDto']>('DELETE', '/api/v1/admin/resource-features/{featureId}', { auth: true, params: { featureId } }),
       },
+      /**
+       * Directory settings: what people can see about each other and change about themselves. Sharing is the
+       * organisation's; the others are set by unit, and Profile editing and Directory contents by security group too.
+       */
+      directorySettings: {
+        /** The overview: Sharing, each setting's top-level value and where else it is set, and how many custom directories there are. */
+        overview: (signal?: AbortSignal) => request<DirectorySettingsOverview>('GET', planned('/api/v1/admin/directory-settings'), { auth: true, signal }),
+        /** Only what is sent changes; it applies at once ("Turn it on" sends `contactSharing: true`). */
+        updateSharing: (body: Partial<DirectorySharing>) => request<DirectorySharing>('PATCH', planned('/api/v1/admin/directory-settings/sharing'), { auth: true, body }),
+        profileEditing: setting('profile-editing'),
+        visibility: setting('visibility'),
+        contents: setting('contents'),
+      },
+      /** Named lists of security groups a unit's Visibility can point at. Each lists the units that use it. */
+      customDirectories: {
+        /** A–Z; there are at most 100, so one page of 100 holds them all. */
+        list: <Query extends CustomDirectoryListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) =>
+          requestList<CustomDirectory, Query>(planned('/api/v1/admin/directory-settings/custom-directories'), query, { auth: true, signal }),
+        /** Refused with `DIRECTORY_NAME_TAKEN`, `DIRECTORY_LIMIT_REACHED` (100) or `GROUP_NOT_SECURITY`. */
+        create: (body: CustomDirectoryBody) => request<CustomDirectory>('POST', planned('/api/v1/admin/directory-settings/custom-directories'), { auth: true, body }),
+        /** Changes it for every unit that uses it, at once. */
+        update: (directoryId: string, body: Partial<CustomDirectoryBody>) =>
+          request<CustomDirectory>('PATCH', planned('/api/v1/admin/directory-settings/custom-directories/{directoryId}'), { auth: true, params: { directoryId }, body }),
+        /** A directory a unit uses is refused with `DIRECTORY_IN_USE`, naming the units. */
+        remove: (directoryId: string) => request<null>('DELETE', planned('/api/v1/admin/directory-settings/custom-directories/{directoryId}'), { auth: true, params: { directoryId } }),
+      },
       /** Room release, booking limits and who can book new resources, for the whole organisation. */
       roomSettings: {
         get: (signal?: AbortSignal) => request<RoomSettings>('GET', '/api/v1/admin/room-settings', { auth: true, signal }),
@@ -250,3 +313,18 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
 }
 
 export type AdminClient = ReturnType<typeof createAdminClient>;
+
+/** The Directory settings routes of the backend plan, until the API description has them. */
+type PlannedPath =
+  | '/api/v1/admin/directory-settings'
+  | '/api/v1/admin/directory-settings/sharing'
+  | '/api/v1/admin/directory-settings/{setting}/units'
+  | '/api/v1/admin/directory-settings/{setting}/units/{unitId}'
+  | '/api/v1/admin/directory-settings/{setting}/units/{unitId}/inherit-preview'
+  | '/api/v1/admin/directory-settings/{setting}/groups'
+  | '/api/v1/admin/directory-settings/{setting}/groups/order'
+  | '/api/v1/admin/directory-settings/{setting}/groups/{groupId}'
+  | '/api/v1/admin/directory-settings/{setting}/groups/{groupId}/remove-preview'
+  | '/api/v1/admin/directory-settings/{setting}/users/{memberId}'
+  | '/api/v1/admin/directory-settings/custom-directories'
+  | '/api/v1/admin/directory-settings/custom-directories/{directoryId}';
