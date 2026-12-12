@@ -3,7 +3,7 @@ import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Sche
 import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
 import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
-import { directoryBankUnits, directoryGroups, mockDirectorySettings } from './admin-directory-settings';
+import { mockDirectorySettings, withDirectorySettings } from './admin-directory-settings';
 import type { DirectorySettingsDataset } from './admin-directory-settings';
 import { mockResources } from './admin-resources';
 import type { ResourcesDataset } from './admin-resources';
@@ -154,7 +154,10 @@ function listMembers(all: readonly WorkspaceMemberDetails[], unitList: readonly 
  * browser's slot 0. The sign-in endpoints are the accounts mock's (`mockApi`); the admin ones answer from
  * `admin-console-fixtures.ts`. A path the console calls that is not mocked here answers 404 `NOT_FOUND`.
  */
-export async function mockAdminConsole(page: Page, options: AdminConsoleOptions = {}): Promise<AdminConsoleMock> {
+export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = {}): Promise<AdminConsoleMock> {
+  // --- directory settings ---
+  const options = withDirectorySettings(given);
+  // --- end directory settings ---
   const membership = { organisation: northwind.name, role: 'OWNER' as const };
   const api = await mockApi(page, {
     remembered: [{ email: amara.email, displayName: amara.displayName, kind: 'business', ...membership }],
@@ -180,10 +183,10 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   };
   let made = 0;
   const domainList = options.domains ?? domains;
-  const unitList = (options.units ?? (options.directorySettings === 'bank' ? directoryBankUnits() : Object.values(units))).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
+  const unitList = (options.units ?? Object.values(units)).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
 
   // --- groups ---
-  const groupState: Schemas['GroupResponseDto'][] = structuredClone(options.groups ?? (options.directorySettings ? directoryGroups(options.directorySettings) : boardGroups));
+  const groupState: Schemas['GroupResponseDto'][] = structuredClone(options.groups ?? boardGroups);
   const seats = new Map<string, GroupSeat[]>(Object.entries(structuredClone(options.groupSeats ?? boardSeats)));
   let madeGroups = 50;
   /** A seat as the members routes answer it, with the person or group it names. */

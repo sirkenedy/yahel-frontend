@@ -77,20 +77,20 @@ test.describe('Admin console: Directory settings', () => {
     await saveBar(page).getByRole('button', { name: 'Save' }).click();
     await toast(page, 'Sharing saved. It takes effect within a few minutes.');
     await expect(saveBar(page)).toHaveCount(0);
-    expect(callsTo(mock, 'PATCH', '/v1/admin/directory-settings/sharing').at(-1)?.body).toEqual({ contactSharing: true, addresses: 'all', contactsDirectory: 'people_and_shared_contacts', externalApps: 'basic_profile' });
+    expect(callsTo(mock, 'PATCH', '/v1/admin/directory-settings/sharing').at(-1)?.body).toEqual({ contactSharing: true, contactsDirectory: 'people_and_shared_contacts', externalApps: 'basic_profile' });
   });
 
   test('Sharing: leaving with unsaved changes asks first', async ({ page }) => {
     await open(page, '/sharing');
     await toggle(page, 'Share contacts inside Northwind Studio').click();
     await page.getByRole('link', { name: 'Directory settings' }).first().click();
-    const ask = page.getByRole('dialog', { name: 'Discard unsaved changes?' });
+    const ask = page.getByRole('alertdialog', { name: 'Discard unsaved changes?' });
     await expect(ask).toContainText('You changed how contacts are shared but didn’t save it.');
     await ask.getByRole('button', { name: 'Keep editing' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Sharing' })).toBeVisible();
     await expect(saveBar(page)).toContainText('1 unsaved change');
     await page.getByRole('link', { name: 'Directory settings' }).first().click();
-    await page.getByRole('dialog', { name: 'Discard unsaved changes?' }).getByRole('button', { name: 'Discard' }).click();
+    await page.getByRole('alertdialog', { name: 'Discard unsaved changes?' }).getByRole('button', { name: 'Discard' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Directory settings' })).toBeVisible();
   });
 
@@ -123,7 +123,7 @@ test.describe('Admin console: Directory settings', () => {
     // Different from its direct parent, and the button names the direct parent.
     await expect(card(page)).toContainText('Different from Lagos office');
     await card(page).getByRole('button', { name: 'Use Lagos office’s setting' }).click();
-    const inherit = page.getByRole('dialog', { name: 'Use Lagos office’s setting for Design team?' });
+    const inherit = page.getByRole('alertdialog', { name: 'Use Lagos office’s setting for Design team?' });
     await expect(inherit).toContainText('Design team will follow Lagos office again. For people there, this changes:');
     await expect(inherit.getByRole('listitem')).toHaveText([/^Gender.*Can change.*Can’t change/]);
     await inherit.getByRole('button', { name: 'Use Lagos office’s setting' }).click();
@@ -149,7 +149,7 @@ test.describe('Admin console: Directory settings', () => {
     await expect(panel.getByRole('radio', { name: 'Lagos office Different from the unit above' })).toBeVisible();
     if (isMobile) await panel.getByRole('button', { name: 'Close' }).click();
     await card(page).getByRole('button', { name: 'Use Northwind Studio’s setting' }).click();
-    const inherit = page.getByRole('dialog', { name: 'Use Northwind Studio’s setting for Lagos office?' });
+    const inherit = page.getByRole('alertdialog', { name: 'Use Northwind Studio’s setting for Lagos office?' });
     await expect(inherit).toContainText('Lagos office will follow Northwind Studio again, and so will the units inside it.');
     await expect(inherit).toContainText('The settings are the same, so nothing changes for anyone.');
   });
@@ -171,7 +171,7 @@ test.describe('Admin console: Directory settings', () => {
     await open(page, `/profile-editing?unit=${units.lagos._id}`);
     await toggle(page, 'Let people change Birthday').click();
     await pickUnit(page, isMobile, 'Design team');
-    const ask = page.getByRole('dialog', { name: 'Discard unsaved changes?' });
+    const ask = page.getByRole('alertdialog', { name: 'Discard unsaved changes?' });
     await expect(ask).toContainText('You changed some switches but didn’t save them.');
     await ask.getByRole('button', { name: 'Keep editing' }).click();
     await expect(heading(page)).toHaveText('Lagos office');
@@ -200,7 +200,7 @@ test.describe('Admin console: Directory settings', () => {
     await expect(found).toContainText('Not a security group. Make it one');
     await expect(found.getByRole('img', { name: 'Finance is already added' })).toBeVisible();
     await found.getByRole('listitem').filter({ hasText: 'Everyone' }).getByRole('button', { name: 'Make it one' }).click();
-    const make = page.getByRole('dialog', { name: 'Make Everyone a security group?' });
+    const make = page.getByRole('alertdialog', { name: 'Make Everyone a security group?' });
     await expect(make).toContainText('Its members stay; outside members aren’t allowed in security groups. You can’t undo this.');
     await make.getByRole('button', { name: 'Make it a security group' }).click();
     await toast(page, 'Everyone is now a security group. You can add it.');
@@ -230,7 +230,7 @@ test.describe('Admin console: Directory settings', () => {
     expect(callsTo(mock, 'PUT', '/v1/admin/directory-settings/profile-editing/groups/order').at(-1)?.body).toEqual({ groupIds: [groupId('Design'), groupId('Finance')] });
 
     await list.getByRole('button', { name: 'Remove Design' }).click();
-    const remove = page.getByRole('dialog', { name: 'Remove Design’s setting?' });
+    const remove = page.getByRole('alertdialog', { name: 'Remove Design’s setting?' });
     await expect(remove).toContainText('Design comes off the priority list. Its 2 members get their unit’s setting again, or the next group they’re in. This changes:');
     await remove.getByRole('button', { name: 'Remove setting' }).click();
     await toast(page, 'Design removed. Its members get their unit’s setting, or their next group’s.');
@@ -268,7 +268,7 @@ test.describe('Admin console: Directory settings', () => {
     await expect(card(page)).toContainText('Priority 1 of 1');
     await expect(card(page)).toContainText('Members get this, whatever their unit says.');
     await card(page).getByRole('button', { name: 'Remove setting' }).click();
-    const remove = page.getByRole('dialog', { name: 'Remove Finance’s setting?' });
+    const remove = page.getByRole('alertdialog', { name: 'Remove Finance’s setting?' });
     await expect(remove).toContainText('Finance comes off the priority list. Its 1 member gets their unit’s setting again, or the next group they’re in. This changes:');
     await expect(remove.getByRole('listitem')).toHaveText([/Shared contacts · 1 person.*Hidden.*Shown/]);
     await remove.getByRole('button', { name: 'Remove setting' }).click();
@@ -324,7 +324,7 @@ test.describe('Admin console: Directory settings', () => {
     const mock = await open(page, '/visibility');
     await expect(card(page)).toContainText('Contact sharing is off');
     await card(page).getByRole('button', { name: 'Turn it on' }).click();
-    const turnOn = page.getByRole('dialog', { name: 'Turn on contact sharing for Northwind Studio?' });
+    const turnOn = page.getByRole('alertdialog', { name: 'Turn on contact sharing for Northwind Studio?' });
     await expect(turnOn).toContainText('People will be able to find each other in the directory.');
     await turnOn.getByRole('button', { name: 'Turn it on' }).click();
     await toast(page, 'Contact sharing is on for Northwind Studio.');
@@ -340,7 +340,7 @@ test.describe('Admin console: Directory settings', () => {
     await toast(page, 'Saved for Lagos office. Takes effect within a few minutes.');
     expect(callsTo(mock, 'PUT', `/v1/admin/directory-settings/visibility/units/${units.lagos._id}`).at(-1)?.body).toEqual({ value: { mode: 'none', directory: null } });
     await card(page).getByRole('button', { name: 'Use Northwind Studio’s setting' }).click();
-    const inherit = page.getByRole('dialog', { name: 'Use Northwind Studio’s setting for Lagos office?' });
+    const inherit = page.getByRole('alertdialog', { name: 'Use Northwind Studio’s setting for Lagos office?' });
     await expect(inherit.getByRole('listitem')).toHaveText([/Who they can find.*No one.*Everyone in Northwind Studio/]);
   });
 
@@ -401,7 +401,7 @@ test.describe('Admin console: Directory settings', () => {
     expect(callsTo(mock, 'PATCH', /\/custom-directories\//).at(-1)?.body).toMatchObject({ name: 'Back office team' });
 
     await card(page).getByRole('button', { name: 'Delete Back office team' }).click();
-    const blocked = page.getByRole('dialog', { name: 'Can’t delete Back office team yet' });
+    const blocked = page.getByRole('alertdialog', { name: 'Can’t delete Back office team yet' });
     await expect(blocked).toContainText('Lagos office uses it. Choose another setting for it first, then delete it.');
     await blocked.getByRole('button', { name: 'Close' }).last().click();
 
@@ -409,7 +409,7 @@ test.describe('Admin console: Directory settings', () => {
     await card(page).getByRole('button', { name: /^Directory Back office team/ }).click();
     await card(page).getByRole('option', { name: /^Leadership/ }).click();
     await card(page).getByRole('button', { name: 'Delete Leadership' }).click();
-    const remove = page.getByRole('dialog', { name: 'Delete Leadership?' });
+    const remove = page.getByRole('alertdialog', { name: 'Delete Leadership?' });
     await expect(remove).toContainText('No unit uses it, so nobody’s directory changes.');
     await remove.getByRole('button', { name: 'Delete' }).click();
     await toast(page, 'Leadership deleted.');

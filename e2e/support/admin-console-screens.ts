@@ -28,7 +28,7 @@ const tickTwo = async (page: Page) => {
 // --- resources ---
 const resourceUpload = (path: string, title: string) =>
   consolePage(`${title}, checked`, path, 'Buildings and resources', {}, async (page) => {
-    const dialog = page.getByRole('dialog', { name: title });
+    const dialog = page.getByRole('alertdialog', { name: title });
     const file = title.endsWith('resources')
       ? `Resource ID,Name,Building ID,Kind,Floor,Capacity\n${boardIds.lagoon},Lagoon,LOS-HQ,meeting_space,Floor 2,10\n,Creek,LOS-HQ,meeting_space,Floor 2,6\n,Mezz,LOS-HQ,meeting_space,4,4\n`
       : 'Building ID,Name,Floors,City,State,Country\nABV-WS2,Wuse 2,"Ground floor,Floor 1",Abuja,FC,Nigeria\n,Kumasi office,Ground floor,Kumasi,,Ghana\n';
@@ -50,7 +50,7 @@ const resourcesScreens: Screen[] = [
   consolePage('resource, equipment in no building', `/resources/${bankIds.van}`, 'Delivery van', { resources: 'bank' }),
   consolePage('resources, building picker', '/resources', 'Buildings and resources', { resources: 'bank' }, async (page) => {
     await page.getByRole('button', { name: /^Building:/ }).click();
-    const picker = page.getByRole('dialog', { name: 'Choose buildings' });
+    const picker = page.getByRole('alertdialog', { name: 'Choose buildings' });
     await picker.getByRole('button', { name: 'Show states in Nigeria' }).click();
     await picker.getByRole('checkbox', { name: 'All of Lagos' }).click();
   }),
@@ -58,7 +58,7 @@ const resourcesScreens: Screen[] = [
   consolePage('buildings, missing address', '/resources?tab=buildings', 'Buildings and resources', { resourcesMissingAddress: true }),
   consolePage('buildings, thirty', '/resources?tab=buildings', 'Buildings and resources', { resources: 'bank' }),
   consolePage('add a building', '/resources?tab=buildings&open=building', 'Buildings and resources', {}, async (page) => {
-    const dialog = page.getByRole('dialog', { name: 'Add a building' });
+    const dialog = page.getByRole('alertdialog', { name: 'Add a building' });
     await dialog.getByRole('button', { name: 'Add building' }).click();
     await dialog.getByRole('button', { name: 'Add street address and map pin' }).click();
   }),
@@ -75,7 +75,7 @@ const resourcesScreens: Screen[] = [
   }),
   consolePage('resource page', `/resources/${boardIds.lagoon}`, 'Lagoon'),
   consolePage('resource, edit details', `/resources/${boardIds.lagoon}?edit=true`, 'Lagoon', {}, async (page) => {
-    await page.getByRole('dialog', { name: 'Edit Lagoon' }).getByRole('textbox', { name: 'Capacity' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Edit Lagoon' }).getByRole('textbox', { name: 'Capacity' }).waitFor();
   }),
   consolePage('resource, add people or domains', `/resources/${boardIds.lagoon}`, 'Lagoon', {}, async (page) => {
     await page.getByRole('button', { name: 'Add people or domains' }).click();
@@ -87,17 +87,17 @@ const resourcesScreens: Screen[] = [
   }),
   consolePage('add a resource, features picker', '/resources/create', 'Add a resource', { resources: 'bank' }, async (page) => {
     await page.getByRole('button', { name: 'Add features' }).click();
-    const picker = page.getByRole('dialog', { name: 'Choose features' });
+    const picker = page.getByRole('alertdialog', { name: 'Choose features' });
     await picker.getByRole('button', { name: /^Video conferencing/ }).click();
     await picker.getByRole('checkbox', { name: /^Air conditioning/ }).click();
   }),
   consolePage('add a resource, features picker searched', '/resources/create', 'Add a resource', { resources: 'bank' }, async (page) => {
     await page.getByRole('button', { name: 'Add features' }).click();
-    await page.getByRole('dialog', { name: 'Choose features' }).getByRole('searchbox', { name: 'Find a feature' }).fill('screen');
+    await page.getByRole('alertdialog', { name: 'Choose features' }).getByRole('searchbox', { name: 'Find a feature' }).fill('screen');
   }),
   consolePage('room settings, rooms picker', '/resources?tab=settings', 'Buildings and resources', { resources: 'bank' }, async (page) => {
     await page.getByRole('button', { name: 'Choose rooms' }).click();
-    const picker = page.getByRole('dialog', { name: 'Choose rooms that never release' });
+    const picker = page.getByRole('alertdialog', { name: 'Choose rooms that never release' });
     await picker.getByRole('searchbox', { name: 'Find a room or building' }).fill('marina');
     await picker.getByRole('checkbox', { name: /^Niger/ }).click();
   }),
@@ -158,7 +158,7 @@ const overlayScreens: Screen[] = [
   consolePage('users, download', '/users', 'Users', {}, async (page) => {
     await tickTwo(page);
     await page.getByRole('button', { name: 'Download' }).click();
-    await page.getByRole('dialog', { name: 'Download people' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Download people' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('users, more', '/users', 'Users', {}, async (page) => {
@@ -168,30 +168,30 @@ const overlayScreens: Screen[] = [
   consolePage('users, recently deleted', '/users', 'Users', {}, async (page) => {
     await page.getByRole('button', { name: 'More' }).click();
     await page.getByRole('menuitem', { name: /Recently deleted/ }).click();
-    await page.getByRole('dialog', { name: 'Recently deleted' }).getByRole('button', { name: 'Restore' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Recently deleted' }).getByRole('button', { name: 'Restore' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('person, edit details', kofiPage, 'Kofi Mensah', {}, async (page) => {
     await page.getByRole('button', { name: 'Edit name and address' }).click();
-    await page.getByRole('dialog', { name: 'Edit Kofi’s details' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Edit Kofi’s details' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('person, addresses', kofiPage, 'Kofi Mensah', {}, async (page) => {
     await page.getByRole('region', { name: 'Addresses', exact: true }).getByRole('button', { name: 'Manage' }).click();
-    await page.getByRole('dialog', { name: 'Addresses for Kofi' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Addresses for Kofi' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('person, backup codes', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
     await securityLoaded(page);
     await page.getByRole('button', { name: 'Get backup codes' }).click();
     await page.getByRole('alertdialog', { name: 'Get new backup codes for Kofi?' }).getByRole('button', { name: 'Get new codes' }).click();
-    await page.getByRole('dialog', { name: 'Backup codes for Kofi' }).getByRole('list', { name: 'Backup codes' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Backup codes for Kofi' }).getByRole('list', { name: 'Backup codes' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('person, recovery details', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
     await securityLoaded(page);
     await page.getByRole('button', { name: 'Edit recovery details' }).click();
-    await page.getByRole('dialog', { name: 'Recovery details for Kofi' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Recovery details for Kofi' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('person, confirm new backup codes', kofiSecurityPage, 'Kofi Mensah', {}, async (page) => {
@@ -208,7 +208,7 @@ const overlayScreens: Screen[] = [
   }),
   consolePage('person, reset password', kofiPage, 'Kofi Mensah', {}, async (page) => {
     await page.getByRole('toolbar', { name: 'Quick actions' }).getByRole('button', { name: 'Reset password' }).click();
-    await page.getByRole('dialog', { name: 'Reset Kofi’s password' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Reset Kofi’s password' }).waitFor();
     await twoFrames(page);
   }),
 ];
@@ -270,16 +270,16 @@ const groupsScreens: Screen[] = [
   })),
   consolePage('group, rename', support, 'Support', {}, openGroupDialog('Rename group', 'Rename group')),
   consolePage('group, add members', `${support}?dialog=add`, 'Support', {}, groupLoaded(async (page) => {
-    await page.getByRole('dialog', { name: 'Add members to Support' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Add members to Support' }).waitFor();
     await twoFrames(page);
   })),
   consolePage('group, upload a list', `${support}?dialog=upload`, 'Support', {}, groupLoaded(async (page) => {
-    await page.getByRole('dialog', { name: 'Upload a list of members' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Upload a list of members' }).waitFor();
     await twoFrames(page);
   })),
   consolePage('group, email delivery', `${support}?tab=members`, 'Support', {}, groupLoaded(async (page) => {
     await page.getByRole('button', { name: 'Email delivery for Amara Okafor' }).click();
-    await page.getByRole('dialog', { name: 'Email delivery for Amara' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Email delivery for Amara' }).waitFor();
     await twoFrames(page);
   })),
   consolePage('group, make security', design, 'Design', {}, openGroupDialog('Make it a security group', 'Make Design a security group?')),
@@ -337,7 +337,7 @@ const unitAction = async (page: Page, unit: string, action: string) => {
 };
 const peopleOfDesign = async (page: Page) => {
   await unitAction(page, 'Design team', 'People in this unit');
-  await page.getByRole('dialog', { name: 'People in Design team' }).getByRole('list', { name: 'People in Design team' }).waitFor();
+  await page.getByRole('alertdialog', { name: 'People in Design team' }).getByRole('list', { name: 'People in Design team' }).waitFor();
 };
 const pickBothInDesign = async (page: Page) => {
   await peopleOfDesign(page);
@@ -346,7 +346,7 @@ const pickBothInDesign = async (page: Page) => {
 const chooseForBoth = async (page: Page) => {
   await pickBothInDesign(page);
   await page.getByRole('button', { name: 'Move to another unit' }).click();
-  await page.getByRole('dialog', { name: 'Move 2 people to…' }).getByRole('radio', { name: /^Lagos office/ }).click();
+  await page.getByRole('alertdialog', { name: 'Move 2 people to…' }).getByRole('radio', { name: /^Lagos office/ }).click();
 };
 const emptyUnit = { _id: '64f000000000000000000304', tenantId: northwind.tenantId, name: 'Media unit', path: '/lagos/design/media', parentId: units.design._id, isGuest: false, memberCount: 0 };
 const unitsScreens: Screen[] = [
@@ -361,34 +361,34 @@ const unitsScreens: Screen[] = [
   }),
   consolePage('create unit', '/units', 'Organisational units', {}, async (page) => {
     await page.getByRole('button', { name: 'Create unit' }).click();
-    await page.getByRole('dialog', { name: 'Create an organisational unit' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Create an organisational unit' }).waitFor();
   }),
   consolePage('create unit, choose where', '/units', 'Organisational units', {}, async (page) => {
     await page.getByRole('button', { name: 'Create unit' }).click();
     await page.getByRole('button', { name: 'Change where the unit goes' }).click();
-    await page.getByRole('dialog', { name: 'Choose where it goes' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Choose where it goes' }).waitFor();
   }),
   consolePage('create unit, name taken', '/units', 'Organisational units', {}, async (page) => {
     await page.getByRole('button', { name: 'Create unit' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Create an organisational unit' });
+    const dialog = page.getByRole('alertdialog', { name: 'Create an organisational unit' });
     await dialog.getByRole('textbox', { name: 'Name' }).fill('Lagos office');
     await dialog.getByRole('button', { name: 'Create unit' }).click();
     await dialog.getByText('Pick a different name.', { exact: false }).waitFor();
   }),
   consolePage('edit unit', '/units', 'Organisational units', {}, async (page) => {
     await unitAction(page, 'Design team', 'Edit details');
-    await page.getByRole('dialog', { name: 'Edit Design team' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Edit Design team' }).waitFor();
   }),
   consolePage('move unit, choose a place', '/units', 'Organisational units', { units: [...Object.values(units), emptyUnit] }, async (page) => {
     await unitAction(page, 'Media unit', 'Move');
-    await page.getByRole('dialog', { name: 'Move Media unit' }).getByRole('radio', { name: /^Northwind Studio/ }).click();
+    await page.getByRole('alertdialog', { name: 'Move Media unit' }).getByRole('radio', { name: /^Northwind Studio/ }).click();
   }),
   consolePage('move unit, check changes', '/units', 'Organisational units', { units: [...Object.values(units), emptyUnit] }, async (page) => {
     await unitAction(page, 'Media unit', 'Move');
-    const dialog = page.getByRole('dialog', { name: 'Move Media unit' });
+    const dialog = page.getByRole('alertdialog', { name: 'Move Media unit' });
     await dialog.getByRole('radio', { name: /^Northwind Studio/ }).click();
     await dialog.getByRole('button', { name: 'Continue' }).click();
-    await page.getByRole('dialog', { name: 'Move Media unit to Northwind Studio?' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Move Media unit to Northwind Studio?' }).waitFor();
   }),
   consolePage('delete unit', '/units', 'Organisational units', { units: [...Object.values(units), emptyUnit] }, async (page) => {
     await unitAction(page, 'Media unit', 'Delete');
@@ -404,7 +404,7 @@ const unitsScreens: Screen[] = [
   consolePage('people in a unit, confirm the move', '/units', 'Organisational units', {}, async (page) => {
     await chooseForBoth(page);
     await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByRole('dialog', { name: 'Move 2 people to Lagos office?' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Move 2 people to Lagos office?' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('people in a unit, unit empty', '/units', 'Organisational units', {}, async (page) => {
@@ -423,7 +423,7 @@ const unitsScreens: Screen[] = [
 // --- members unit move ---
 const pickDesignTeam = async (page: Page) => {
   await page.getByRole('button', { name: 'Unit: Lagos office. Change unit' }).click();
-  await page.getByRole('dialog', { name: 'Move Kofi to another unit' }).getByRole('radio', { name: /^Design team/ }).click();
+  await page.getByRole('alertdialog', { name: 'Move Kofi to another unit' }).getByRole('radio', { name: /^Design team/ }).click();
 };
 const unitMoveScreens: Screen[] = [
   consolePage('person, change unit', kofiPage, 'Kofi Mensah', {}, async (page) => {
@@ -433,7 +433,7 @@ const unitMoveScreens: Screen[] = [
   consolePage('person, confirm unit change', kofiPage, 'Kofi Mensah', {}, async (page) => {
     await pickDesignTeam(page);
     await page.getByRole('button', { name: 'Move to Design team' }).click();
-    await page.getByRole('dialog', { name: 'Move Kofi Mensah to Design team?' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Move Kofi Mensah to Design team?' }).waitFor();
     await twoFrames(page);
   }),
   consolePage('users, confirm bulk move', '/users', 'Users', {}, async (page) => {
@@ -441,7 +441,7 @@ const unitMoveScreens: Screen[] = [
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole('button', { name: 'Move to unit' }).click();
     await page.getByRole('menuitem', { name: 'Lagos office' }).click();
-    await page.getByRole('dialog', { name: 'Move 2 people to Lagos office?' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Move 2 people to Lagos office?' }).waitFor();
     await twoFrames(page);
   }),
 ];
@@ -450,7 +450,7 @@ const unitMoveScreens: Screen[] = [
 const memberGroupsScreens: Screen[] = [
   consolePage('person, groups', kofiPage, 'Kofi Mensah', {}, async (page) => {
     await page.getByRole('region', { name: 'Groups', exact: true }).getByRole('button', { name: 'Manage' }).click();
-    await page.getByRole('dialog', { name: 'Groups for Kofi' }).getByRole('checkbox', { name: /^Everyone/ }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Groups for Kofi' }).getByRole('checkbox', { name: /^Everyone/ }).waitFor();
     await twoFrames(page);
   }),
 ];
@@ -495,7 +495,7 @@ const directorySettingsScreens: Screen[] = [
     await flip(page, 'Let people change Other personal details');
     await page.getByRole('button', { name: 'Save for Lagos office' }).click();
     await dsCard(page).getByRole('button', { name: 'Use Northwind Studio’s setting' }).click();
-    await page.getByRole('dialog', { name: /^Use Northwind Studio’s setting/ }).getByRole('listitem').first().waitFor();
+    await page.getByRole('alertdialog', { name: /^Use Northwind Studio’s setting/ }).getByRole('listitem').first().waitFor();
   }),
   dirs('profile editing, unit search', '/profile-editing', async (page) => {
     await (await appliesTo(page)).getByRole('searchbox', { name: 'Search units' }).fill('des');
@@ -513,19 +513,19 @@ const directorySettingsScreens: Screen[] = [
   dirs('profile editing, discard question', `/profile-editing?unit=${units.lagos._id}`, async (page) => {
     await flip(page, 'Let people change Birthday');
     await (await appliesTo(page)).getByRole('radio', { name: /^Design team/ }).click();
-    await page.getByRole('dialog', { name: 'Discard unsaved changes?' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Discard unsaved changes?' }).waitFor();
   }),
   dirs('profile editing, make it one', '/profile-editing?tab=groups', async (page) => {
     const panel = await appliesTo(page);
     await panel.getByRole('searchbox', { name: 'Add a security group' }).fill('every');
     await panel.getByRole('button', { name: 'Make it one' }).click();
-    await page.getByRole('dialog', { name: 'Make Everyone a security group?' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Make Everyone a security group?' }).waitFor();
   }),
   dirs('visibility, top level', '/visibility'),
   dirs('visibility, guests', `/visibility?unit=${units.guests._id}`),
   dirs('visibility, turn it on', '/visibility', async (page) => {
     await dsCard(page).getByRole('button', { name: 'Turn it on' }).click();
-    await page.getByRole('dialog', { name: /^Turn on contact sharing/ }).waitFor();
+    await page.getByRole('alertdialog', { name: /^Turn on contact sharing/ }).waitFor();
   }),
   dirs('visibility, directory list', `/visibility?unit=${units.design._id}`, async (page) => {
     await choose(page, 'Only people in a custom directory');
@@ -575,7 +575,7 @@ const directorySettingsScreens: Screen[] = [
     await dsCard(page).getByText('Different from Lagos office').waitFor();
     await page.getByRole('button', { name: 'Dismiss' }).click();
     await dsCard(page).getByRole('button', { name: 'Delete Client-facing teams' }).click();
-    await page.getByRole('dialog', { name: 'Can’t delete Client-facing teams yet' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Can’t delete Client-facing teams yet' }).waitFor();
   }),
   dirs('visibility, no directories yet', `/visibility?unit=${units.design._id}`, async (page) => {
     await choose(page, 'Only people in a custom directory');
@@ -598,11 +598,11 @@ const directorySettingsScreens: Screen[] = [
   }),
   dirs('directory contents, remove a group’s setting', `/contents?tab=groups&group=${groups[4]!._id}`, async (page) => {
     await dsCard(page).getByRole('button', { name: 'Remove setting' }).click();
-    await page.getByRole('dialog', { name: 'Remove Finance’s setting?' }).getByRole('listitem').first().waitFor();
+    await page.getByRole('alertdialog', { name: 'Remove Finance’s setting?' }).getByRole('listitem').first().waitFor();
   }),
   dirs('directory contents, no groups', `/contents?tab=groups&group=${groups[4]!._id}`, async (page) => {
     await dsCard(page).getByRole('button', { name: 'Remove setting' }).click();
-    await page.getByRole('dialog', { name: 'Remove Finance’s setting?' }).getByRole('button', { name: 'Remove setting' }).click();
+    await page.getByRole('alertdialog', { name: 'Remove Finance’s setting?' }).getByRole('button', { name: 'Remove setting' }).click();
     await page.getByText('No groups yet').waitFor();
     await closeSheet(page);
   }),
@@ -626,7 +626,7 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('home, trial ended', '/', 'Welcome, Amara', { billing: { status: 'trial_ended', trial: { plan: 'business', startedAt: null, endsAt: null, daysLeft: 0, ended: true, convertedAt: null } } }),
   consolePage('home, account menu open', '/', 'Welcome, Amara', {}, async (page) => {
     await page.getByRole('button', { name: /^Account: / }).click();
-    await page.getByRole('dialog', { name: 'Accounts' }).waitFor();
+    await page.getByRole('alertdialog', { name: 'Accounts' }).waitFor();
   }),
   // On a desktop the menu folds to its icons; on a phone or tablet it opens as a drawer.
   consolePage('home, menu toggled', '/', 'Welcome, Amara', {}, async (page) => {

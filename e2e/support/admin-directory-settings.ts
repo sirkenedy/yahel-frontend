@@ -138,6 +138,13 @@ function bankDirectories(groups: readonly Group[]): StoredDirectory[] {
   return out;
 }
 
+/** The console mock's options with Directory settings' organisation filled in: the bank's units, and its groups (Design and Lagos office as security groups). */
+export function withDirectorySettings<Options extends { units?: WorkspaceUnit[]; groups?: Group[] } & DirectorySettingsOptions>(options: Options): Options {
+  const dataset = options.directorySettings;
+  if (!dataset) return options;
+  return { ...options, units: options.units ?? (dataset === 'bank' ? directoryBankUnits() : undefined), groups: options.groups ?? directoryGroups(dataset) };
+}
+
 const states = new WeakMap<object, PolicyState>();
 
 /** The mock's state for a page, made on first use. Exported so a test can read what the server holds. */
@@ -405,7 +412,7 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
         return ok(route, directoryShown(state, w, made), {}, 201);
       }
       const stored = state.directories.find((one) => one._id === directoryId);
-      if (!stored) return fail(route, 404, 'DIRECTORY_NOT_FOUND');
+      if (!stored) return fail(route, 404, 'RESOURCE_NOT_FOUND');
       if (method === 'PATCH') {
         const checked = checkBody(body, stored);
         if (checked.refused) return fail(route, checked.refused[0], checked.refused[1], checked.refused[2]);
@@ -418,25 +425,25 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
         state.directories.splice(state.directories.indexOf(stored), 1);
         return route.fulfill({ status: 204 });
       }
-      return fail(route, 404, 'NOT_FOUND');
+      return fail(route, 404, 'RESOURCE_NOT_FOUND');
     }
 
     // --- one setting ---
     const key = parts[0] as DirectorySettingKey;
-    if (!settingKeys.includes(key)) return fail(route, 404, 'NOT_FOUND');
+    if (!settingKeys.includes(key)) return fail(route, 404, 'RESOURCE_NOT_FOUND');
     const [, kind, target, extra] = parts;
     const rows = state.units[key] as Record<string, Value>;
     if (kind === 'units') {
       if (!target && method === 'GET') return ok(route, unitNodes(state, w, key));
       const unit = w.units.find((one) => one._id === target);
-      if (!unit) return fail(route, 404, 'OU_NOT_FOUND');
+      if (!unit) return fail(route, 404, 'RESOURCE_NOT_FOUND');
       if (!extra && method === 'GET') return ok(route, unitView(state, w, key, unit._id));
       if (extra === 'inherit-preview' && method === 'GET') {
         if (!unit.parentId) return fail(route, 422, 'POLICY_TOP_LEVEL_FIXED');
         return ok(route, inheritPreview(state, w, key, unit._id));
       }
       if (!extra && method === 'PUT') {
-        if (!validValue(state, key, body?.value)) return fail(route, 400, 'VALIDATION_ERROR');
+        if (!validValue(state, key, body?.value)) return fail(route, 422, 'POLICY_VALUE_INVALID');
         rows[unit._id] = body!.value as Value;
         return ok(route, unitView(state, w, key, unit._id));
       }
@@ -445,11 +452,11 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
         delete rows[unit._id];
         return ok(route, unitView(state, w, key, unit._id));
       }
-      return fail(route, 404, 'NOT_FOUND');
+      return fail(route, 404, 'RESOURCE_NOT_FOUND');
     }
     if (kind === 'users' && target && method === 'GET') {
       const member = w.members.find((one) => one._id === target && one.status !== 'removed');
-      if (!member) return fail(route, 404, 'MEMBER_NOT_FOUND');
+      if (!member) return fail(route, 404, 'RESOURCE_NOT_FOUND');
       const unitId = w.unitOfPath(member.ouPath ?? '/') ?? rootOf(w);
       const found = resolve(state, w, key, { globalIdentityId: member.globalIdentityId, unitId });
       const answer: PolicyUserSetting<DirectorySettingKey> = {
@@ -474,7 +481,7 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       }
       if (!target && method === 'POST') {
         const group = w.groups.find((one) => one._id === body?.groupId);
-        if (!group) return fail(route, 404, 'GROUP_NOT_FOUND');
+        if (!group) return fail(route, 404, 'RESOURCE_NOT_FOUND');
         if (!isSecurity(group)) return fail(route, 422, 'GROUP_NOT_SECURITY');
         if (!list.some((row) => row.group === group._id)) list.push({ group: group._id, value: null });
         return ok(route, entries().find((one) => one.group._id === group._id), {}, 201);
@@ -488,7 +495,7 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       const row = list.find((one) => one.group === target);
       if (!row) return fail(route, 404, 'POLICY_GROUP_NOT_LISTED');
       if (!extra && method === 'PUT') {
-        if (!validValue(state, key, body?.value)) return fail(route, 400, 'VALIDATION_ERROR');
+        if (!validValue(state, key, body?.value)) return fail(route, 422, 'POLICY_VALUE_INVALID');
         row.value = body!.value as Value;
         return ok(route, entries().find((one) => one.group._id === row.group));
       }
@@ -498,6 +505,6 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
         return route.fulfill({ status: 204 });
       }
     }
-    return fail(route, 404, 'NOT_FOUND');
+    return fail(route, 404, 'RESOURCE_NOT_FOUND');
   });
 }
