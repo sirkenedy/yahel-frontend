@@ -1,4 +1,5 @@
 import { Button } from 'react-aria-components';
+import { useEffect, useRef } from 'react';
 
 export interface SaveBarProps {
   /** Names the bar for assistive technology: "Unsaved changes". */
@@ -20,8 +21,13 @@ export interface SaveBarProps {
  * Save. While saving it shows a spinner and "Saving…" in place of the buttons, and pressing again does nothing.
  */
 export function SaveBar({ label, status, isSaving, savingLabel, discardLabel, saveLabel, onDiscard, onSave }: SaveBarProps) {
+  const bar = useRef<HTMLDivElement>(null);
+  // The buttons go while saving: keep focus on the bar rather than dropping it to the page.
+  useEffect(() => {
+    if (isSaving && bar.current?.contains(document.activeElement)) bar.current.focus();
+  }, [isSaving]);
   return (
-    <div className="ws-console-savebar" role="region" aria-label={label} aria-busy={isSaving}>
+    <div ref={bar} className="ws-console-savebar" role="region" aria-label={label} aria-busy={isSaving} tabIndex={-1}>
       <span className="ws-console-savebar__status">
         {isSaving ? (
           <>

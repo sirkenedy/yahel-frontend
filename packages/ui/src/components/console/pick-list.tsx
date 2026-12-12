@@ -39,12 +39,14 @@ export interface PickListProps {
 export function PickList({ label, placeholder, selected, isOpen, onOpenChange, options, onSelect, listLabel, search, noMatch, action }: PickListProps) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape' || !panel.current?.contains(event.target as Node)) return;
       event.stopPropagation();
       onOpenChange(false);
+      field.current?.focus();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -54,7 +56,7 @@ export function PickList({ label, placeholder, selected, isOpen, onOpenChange, o
       <span id={`${id}l`} className="ws-console-picklist__label">
         {label}
       </span>
-      <Button className="ws-console-picklist__button" aria-haspopup="listbox" aria-expanded={isOpen} aria-labelledby={`${id}l ${id}v`} onPress={() => onOpenChange(!isOpen)}>
+      <Button ref={field} className="ws-console-picklist__button" aria-haspopup="listbox" aria-expanded={isOpen} aria-labelledby={`${id}l ${id}v`} onPress={() => onOpenChange(!isOpen)}>
         <span id={`${id}v`} className="ws-console-picklist__value">
           {selected ? (
             <>
@@ -84,7 +86,9 @@ export function PickList({ label, placeholder, selected, isOpen, onOpenChange, o
               selectedKeys={selected ? [selected.id] : []}
               onSelectionChange={(keys) => {
                 const [key] = keys === 'all' ? [] : [...keys];
-                if (key !== undefined) onSelect(String(key));
+                if (key === undefined) return;
+                onSelect(String(key));
+                field.current?.focus();
               }}
               items={options}
             >
