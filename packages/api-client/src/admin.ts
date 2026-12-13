@@ -12,8 +12,8 @@ import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerifi
 export function createAdminClient({ request, requestList }: Pick<ApiClient, 'request' | 'requestList'>) {
   type Path = Parameters<ApiClient['request']>[1];
   /**
-   * A route the guest accounts plan names that the committed API description does not have yet. The plan is the
-   * contract until the backend ships; then `pnpm api:sync` adds the routes to `paths` and this cast goes.
+   * A guest route the backend serves that the committed API description does not have yet. `pnpm api:sync` adds the
+   * routes to `paths` once a backend serving them is synced; then this cast goes.
    */
   const planned = (path: PlannedPath) => path as unknown as Path;
   const setting = <Key extends DirectorySettingKey>(key: Key) => ({
@@ -154,19 +154,24 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
          * restoring, removing and the invitation's resend and cancel are the member routes above.
          */
         guests: {
-          /** Guests only, whatever `type` says, with the same filters, sorting and paging as `list`. */
-          list: <Query extends GuestListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) => requestList<GuestMember, Query>(planned('/api/v1/admin/members/guests'), query, { auth: true, signal }),
+          /** The members list kept to guests (`type=guest`), with its filters, sorting and paging. */
+          list: <Query extends GuestListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) =>
+            requestList<GuestMember, Query>('/api/v1/admin/members', { ...query, type: 'guest' }, { auth: true, signal }),
           /**
            * Invites 1 to 50 people; sending a guest's email again sends their invitation again (`already_guest`). Each email
            * is answered on its own: a guest made or invited again, external (nothing made), or refused with why. Refused whole
-           * with 402 `GUEST_LIMIT_REACHED` past the free guests, 422 `DOMAIN_NOT_VERIFIED` without a verified domain and 429
-           * `TOO_MANY_REQUESTS` past the hourly limit. The optional note (at most `GUEST_NOTE_LIMIT` characters) goes into every
+           * with 422 `DOMAIN_NOT_VERIFIED` without a verified domain, and with 402 `GUEST_LIMIT_REACHED` only when another
+           * invitation took the last free guests at the same moment (otherwise each address past them is refused on its
+           * own as `limit_reached`). The optional note (at most `GUEST_NOTE_LIMIT` characters) goes into every
            * invitation email. Needs the acting administrator's second step (`MFA_REQUIRED`).
            */
           invite: (guests: readonly GuestInvite[], note?: string) =>
             request<GuestsInvited>('POST', planned('/api/v1/admin/members/guests/invite'), { auth: true, body: { guests: [...guests], ...(note ? { note } : {}) } }),
-          /** The guests the filters match, as CSV: first and last name, guest ID, email, status, last signed in and added. */
-          export: (query: GuestListQuery = {}) => download(planned('/api/v1/admin/members/guests/export'), query),
+          /**
+           * The members export kept to guests (`type=guest`): the guests the filters match, as CSV with first and last
+           * name, guest ID, email, status, last signed in, added and invited by.
+           */
+          export: (query: GuestListQuery = {}) => download(planned('/api/v1/admin/members/export'), { ...query, type: 'guest' }),
         },
       },
       /**
@@ -334,5 +339,5 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
 
 export type AdminClient = ReturnType<typeof createAdminClient>;
 
-/** The guest routes of the backend plan, until the API description has them. */
-type PlannedPath = '/api/v1/admin/members/guests' | '/api/v1/admin/members/guests/invite' | '/api/v1/admin/members/guests/export';
+/** The guest routes the backend serves that the committed API description doesn't have yet. */
+type PlannedPath = '/api/v1/admin/members/guests/invite' | '/api/v1/admin/members/export';
