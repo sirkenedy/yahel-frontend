@@ -13,6 +13,16 @@ On a phone or tablet, stands in for a page's tabs or side panel: one button that
 - **Extra** (optional). A count or a kind tag after the name.
 - **More.** A link-coloured word ("Sections", "Change") and a chevron.
 
+## States
+
+| State | Appearance |
+|---|---|
+| Rest | White surface, a strong hairline, the name in ink and More in the link colour |
+| Hover | Filled with `daylight.selected` |
+| Pressed | Filled with `daylight.selected`, its border in ink |
+| Keyboard focus | The accent ring outside the button |
+| Open | `aria-expanded` is true while its sheet shows |
+
 ## Behaviour
 
 - It sticks to the top of the screen as the page scrolls, over the console's bar (the bar's layer, later in the page), so it takes the header's place.
@@ -21,4 +31,4 @@ On a phone or tablet, stands in for a page's tabs or side panel: one button that
 
 ## Tokens
 
-Colour: `daylight.surface`, `daylight.canvas`, `daylight.line-strong`, `daylight.ink`, `daylight.link`. Type: the console's domain size for the name, chip size for More. Space and radius: `space.*`, `radius.lg`. Layer: `z.bar`.
+Colour: `daylight.surface`, `daylight.canvas`, `daylight.selected`, `daylight.line-strong`, `daylight.ink`, `daylight.link`. Type: the console's domain size for the name, chip size for More. Space and radius: `space.*`, `radius.lg`. Layer: `z.bar`.
