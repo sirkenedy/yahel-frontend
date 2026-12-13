@@ -194,3 +194,10 @@ These are requirements on the backend, written down so the stand-ins are not mis
 - [x] Directory › Buildings and resources (`/u/<slot>/resources`): Rooms and equipment (chips for up to six buildings, the Building picker and the grouped list above six, kind and floor filters with the server's counts, search, row actions), Buildings (location, floors, time zone, the missing-address warning, grouped by country and state above six), Features, Room settings, Insights to come, Add a resource with its Calendar preview, a resource's page, both uploads with a dry run, and the phone's section switcher and + button (`decisions.md`, Buildings and resources)
 - [x] Run against the backend once its routes ship: synced from the backend at `229ad86`, the hand-written types and the `planned` path cast are gone, who can book is the bookers list (no units), the uploads and downloads are the server's CSV, and room settings are real (`decisions.md`, Buildings and resources, 2026-12-10)
 - [ ] Upcoming bookings, usage, Open its calendar and Room insights, when Calendar exists
+
+## Admin: Guests
+
+- [x] Directory › Guests (`/u/<slot>/guests`) against a mock of the guest accounts plan: the list with each guest's guest ID and real email, status chips with the server's counts, search, paging, bulk suspend and delete, Invite guests with each address's answer (invited, sent again, external, refused with why), and Download as the server's CSV (`decisions.md`, Guests)
+- [ ] Run against the backend once its routes ship: `pnpm api:sync`, drop the hand-written guest types and the `planned` cast, check the contract test against the description and live
+- [ ] Owner's call on the design gaps: Invited by, the invite's Note, Sheets and JSON downloads, and controls for the created and last-signed-in filters
+- [ ] The accounts app's guest setup and the sign-in hint, and "External" in group member lists (separate pull requests, after the backend)
