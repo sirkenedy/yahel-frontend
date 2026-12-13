@@ -833,3 +833,10 @@ export const guestsMessages = {
     notChanged: (count: number) => `${count === 1 ? 'This guest' : `These ${count} guests`} couldn’t be changed:`,
   },
 } as const;
+
+/** The Users list's row actions that Guests doesn't have; the rest are the Guests list's words (`guestsMessages.row`). */
+export const memberRowMessages = {
+  unit: 'Change unit',
+  remove: 'Remove user',
+  actions: 'Actions',
+} as const;
