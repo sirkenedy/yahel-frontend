@@ -1,6 +1,6 @@
 import { useMutation, useQueries } from '@tanstack/react-query';
 import type { GuestListQuery } from '@yahel/api-client';
-import { ConsoleDialog, FlowButton, FlowChip, FlowChips, FlowIcon } from '@yahel/ui';
+import { ConsoleDialog, FlowButton, FlowChip, FlowChips, FlowIcon, FlowNotice } from '@yahel/ui';
 import { useId, useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { saveFile } from '../../shared/save-file';
@@ -59,7 +59,7 @@ export function GuestDownloadDialog({ session, tenantId, search, status: start, 
           <FlowButton
             variant="primary"
             icon="download"
-            isDisabled={!count || format !== 'csv'}
+            isDisabled={count === 0 || format !== 'csv'}
             isPending={save.isPending}
             pendingLabel={m.preparing}
             aria-describedby={format === 'sheets' ? sheetsWhy : undefined}
@@ -81,6 +81,18 @@ export function GuestDownloadDialog({ session, tenantId, search, status: start, 
             </FlowChip>
           ))}
         </FlowChips>
+        {counts.some((one) => one.isError) ? (
+          <FlowNotice
+            tone="warning"
+            actions={
+              <FlowButton variant="quiet" size="small" onPress={() => counts.forEach((one) => void one.refetch())}>
+                {guestsMessages.tryAgain}
+              </FlowButton>
+            }
+          >
+            {m.countFailed}
+          </FlowNotice>
+        ) : null}
         {count === undefined ? null : (
           <p className="guests-download__count" data-none={count === 0 ? true : undefined} role="status">
             {count ? m.count(count, status, search) : m.none}

@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { GuestRefusal } from '@yahel/api-client';
-import { ConsoleDialog, FlowButton, FlowLink, FlowNotice, TokenField } from '@yahel/ui';
+import { ConsoleDialog, FlowButton, FlowLink, FlowNotice, TokenField, piecesOf } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
@@ -32,6 +32,7 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
   const [emails, setEmails] = useState<string[]>([]);
   const [refused, setRefused] = useState<ReadonlyMap<string, GuestRefusal>>(new Map());
   const [tried, setTried] = useState(false);
+  const [typed, setTyped] = useState('');
   const ownDomains = (domains.data ?? []).filter((one) => one.status === 'verified').map((one) => one.domain.toLowerCase());
   const problemOf = (email: string): AddressProblem | null => {
     const reason = refused.get(email);
@@ -52,11 +53,12 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
     }
   };
   const checked = emails.map((email) => ({ email, problem: problemOf(email) }));
-  const problems = checked.filter((one): one is { email: string; problem: AddressProblem } => one.problem !== null);
+  const problemsIn = (list: readonly { email: string; problem: AddressProblem | null }[]) => list.filter((one): one is { email: string; problem: AddressProblem } => one.problem !== null);
+  const problems = problemsIn(checked);
   const remove = (gone: readonly string[]) => setEmails((now) => now.filter((email) => !gone.includes(email)));
 
   const send = useMutation({
-    mutationFn: () => session.admin.tenants.members.guests.invite(emails.map((email) => ({ email }))),
+    mutationFn: (list: readonly string[]) => session.admin.tenants.members.guests.invite(list.map((email) => ({ email }))),
     onSuccess: async ({ items }) => {
       const outcome = outcomeOf(items);
       const said = [outcome.invited.length ? m.sent(outcome.invited.length) : null, outcome.resent.length ? m.resent(outcome.resent) : null, outcome.external.length ? m.external(outcome.external) : null].filter((line): line is string => !!line);
@@ -70,12 +72,16 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
   });
 
   const tooMany = emails.length > INVITE_LIMIT;
-  const hint = !tried || send.isPending ? null : !emails.length ? m.needOne : problems.length ? m.fixFirst : tooMany ? m.tooMany(INVITE_LIMIT) : null;
+  const hint = tooMany ? m.tooMany(INVITE_LIMIT) : !tried || send.isPending ? null : !emails.length ? m.needOne : null;
+  // What is typed but not yet a token goes with the rest: on a phone, Send can be pressed without leaving the field.
   const submit = () => {
     if (send.isPending) return;
+    const all = typed.trim() ? withAddresses(emails, piecesOf(typed)) : emails;
+    setEmails(all);
+    setTyped('');
     setTried(true);
-    if (!emails.length || problems.length || tooMany) return;
-    send.mutate();
+    if (!all.length || all.length > INVITE_LIMIT || problemsIn(all.map((email) => ({ email, problem: problemOf(email) }))).length) return;
+    send.mutate(all);
   };
 
   return (
@@ -92,7 +98,7 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
           <FlowButton variant="quiet" onPress={onClose} isDisabled={send.isPending}>
             {m.cancel}
           </FlowButton>
-          <FlowButton variant="primary" isPending={send.isPending} pendingLabel={m.sending} onPress={submit}>
+          <FlowButton variant="primary" isDisabled={problems.length > 0 || tooMany} isPending={send.isPending} pendingLabel={m.sending} onPress={submit}>
             {m.send(emails.length - problems.length)}
           </FlowButton>
         </>
@@ -111,9 +117,12 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
         onRemove={(email) => remove([email])}
         removeLabel={m.remove}
         listLabel={m.added}
+        countLabel={m.count}
         addLabel={m.add}
         error={hint}
         isDisabled={send.isPending}
+        text={typed}
+        onTextChange={setTyped}
       />
       {problems.length ? (
         <FlowNotice
@@ -140,11 +149,6 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
                   {problem.kind === 'own' || problem.kind === 'own_domain' ? (
                     <FlowLink variant="link" href={`/u/${slot}/users/add`}>
                       {m.addAsUser}
-                    </FlowLink>
-                  ) : null}
-                  {problem.kind === 'is_member' ? (
-                    <FlowLink variant="link" href={`/u/${slot}/users?q=${encodeURIComponent(email)}`}>
-                      {m.openUser}
                     </FlowLink>
                   ) : null}
                   <FlowButton variant="link" aria-label={m.remove(email)} onPress={() => remove([email])}>

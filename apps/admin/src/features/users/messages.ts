@@ -669,7 +669,7 @@ export const guestsMessages = {
   notAccepted: 'Hasn’t accepted',
   shown: (count: number) => guests(count),
   shownOf: (count: number, total: number) => `${guests(count)} shown of ${total}`,
-  clickHint: 'Click a guest to see details',
+  clickHint: 'Open a guest to see their details',
   showMore: 'Show more guests',
   loadingMore: 'Loading more guests',
   moreFailed: 'More guests could not be loaded. Check your connection, then try again.',
@@ -691,6 +691,7 @@ export const guestsMessages = {
     hint: 'Press Enter after each, or paste a list',
     placeholder: 'name@company.com',
     added: 'Addresses added',
+    count: (count: number) => `${count} ${count === 1 ? 'address' : 'addresses'}`,
     add: 'Add',
     remove: (email: string) => `Remove ${email}`,
     about: (organisation: string) =>
@@ -699,7 +700,6 @@ export const guestsMessages = {
     removeAll: 'Remove them all',
     removeOne: 'Remove',
     addAsUser: 'Add as a user',
-    openUser: 'Open',
     why: {
       format: 'This isn’t a complete email address.',
       own: (domain: string) => `${domain} is one of your domains. Add them as a user instead.`,
@@ -709,7 +709,6 @@ export const guestsMessages = {
       limit_reached: 'You’ve used all your free guests: 5 for each paid seat. Add seats in Billing, or remove guests you no longer need.',
     },
     needOne: 'Add at least one email address.',
-    fixFirst: 'Remove the addresses that can’t be invited to continue.',
     tooMany: (limit: number) => `You can invite up to ${limit} people at a time. Remove some, then send the rest later.`,
     cancel: 'Cancel',
     send: (count: number) => (count > 1 ? `Send ${count} invitations` : 'Send invitation'),
@@ -734,6 +733,7 @@ export const guestsMessages = {
     lede: 'Get a copy of the guest list to work with or keep.',
     close: 'Close',
     status: 'Status',
+    countFailed: 'How many guests have each status couldn’t be loaded. You can still download.',
     statusLabel: 'Guests to include by status',
     count: (count: number, status: 'all' | 'active' | 'invited' | 'suspended', search: string) => {
       const which = status === 'all' ? ', every status' : status === 'invited' ? ' who haven’t accepted yet' : status === 'active' ? ' who are active' : ' who are suspended';

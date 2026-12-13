@@ -31,8 +31,8 @@ const guest = (id: string, email: string, over: Partial<GuestMember> & { name?: 
   };
 };
 const chidi = guest('m-chidi', 'chidi.eze@partner.example', { name: 'Chidi Eze', lastSignInAt: new Date(Date.now() - 72 * 3_600_000).toISOString() });
-const kehinde = guest('m-kehinde', 'kehinde.owoputi@mabi.example', { status: 'invited' });
-const board = [chidi, kehinde];
+const ife = guest('m-ife', 'ife.balogun@studio.example', { status: 'invited' });
+const board = [chidi, ife];
 
 const ok = (email: string, status: 'invited' | 'already_guest' = 'invited'): GuestInviteResult => ({ email, result: 'guest', status, memberId: `m-${email}`, identityId: `g-${email}`, guestAddress: idOf(email) });
 
@@ -52,9 +52,9 @@ function Page({ env, start = {} }: { env: ReturnType<typeof setup>; start?: Part
 const bodyRows = () => within(screen.getByRole('table', { name: m.table })).getAllByRole('row').slice(1);
 const rowOf = (name: string) => bodyRows().find((row) => row.textContent?.includes(name));
 const chip = (name: RegExp) => screen.getByRole('radio', { name }).closest('label');
-const open = async (guests: GuestMember[] = board, over: Parameters<typeof setup>[1] = {}) => {
+const open = async (guests: GuestMember[] = board, over: Parameters<typeof setup>[1] = {}, start: Partial<GuestsSearch> = {}) => {
   const env = setup(guests, over);
-  render(<Page env={env} />, { wrapper: env.wrapper });
+  render(<Page env={env} start={start} />, { wrapper: env.wrapper });
   await screen.findByRole('table', { name: m.table });
   return env;
 };
@@ -72,8 +72,8 @@ describe('GuestsPage', () => {
     expect(rowOf('Chidi Eze')).toHaveTextContent('chidi.eze@partner.example');
     expect(rowOf('Chidi Eze')).toHaveTextContent(m.guestId(idOf('chidi.eze@partner.example')));
     expect(rowOf('Chidi Eze')).toHaveTextContent(w.daysAgo(3));
-    expect(rowOf('kehinde.owoputi@mabi.example')).toHaveTextContent(w.status.invited);
-    expect(rowOf('kehinde.owoputi@mabi.example')).toHaveTextContent(m.notAccepted);
+    expect(rowOf('ife.balogun@studio.example')).toHaveTextContent(w.status.invited);
+    expect(rowOf('ife.balogun@studio.example')).toHaveTextContent(m.notAccepted);
     expect(chip(/^Invited/)).toHaveTextContent('1');
     expect(list).toHaveBeenCalledWith(expect.objectContaining({ sort: 'name', order: 'ASC', page: 1, limit: 50 }));
     expect(list).toHaveBeenCalledWith({ status: 'invited', limit: 1 });
@@ -109,8 +109,7 @@ describe('GuestsPage', () => {
     expect(problems).toHaveTextContent(m.inviteDialog.why.format);
     expect(within(problems).getByRole('link', { name: m.inviteDialog.addAsUser })).toHaveAttribute('href', '/u/0/users/add');
 
-    await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
-    expect(within(dialog).getByText(m.inviteDialog.fixFirst)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) })).toBeDisabled();
     expect(invite).not.toHaveBeenCalled();
 
     await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.removeAll }));
@@ -135,7 +134,7 @@ describe('GuestsPage', () => {
     const problems = within(dialog).getAllByRole('alert')[0]!;
     expect(problems).toHaveTextContent(m.inviteDialog.why.limit_reached);
     expect(problems).toHaveTextContent(m.inviteDialog.why.is_member('Northwind Studio'));
-    expect(within(problems).getByRole('link', { name: m.inviteDialog.openUser })).toHaveAttribute('href', '/u/0/users?q=kofi%40northwind-old.example');
+    expect(within(problems).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('says how many guests are allowed when the server refuses the whole invitation', async () => {
@@ -179,5 +178,76 @@ describe('GuestsPage', () => {
     await userEvent.click(within(confirm).getByRole('button', { name: b.suspend }));
     await waitFor(() => expect(bulkSuspend).toHaveBeenCalledWith(['m-chidi']));
     expect(notify).toHaveBeenCalledWith(m.bulk.suspended(1));
+  });
+
+  it('lets the download go ahead when the counts can’t be loaded, and asks for them again', async () => {
+    const env = setup();
+    let failing = true;
+    const list = env.list.getMockImplementation()!;
+    env.list.mockImplementation(async (query: GuestListQuery = {}) => {
+      if (query.limit === 1 && failing) throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'offline' });
+      return list(query);
+    });
+    render(<Page env={env} />, { wrapper: env.wrapper });
+    await screen.findByRole('table', { name: m.table });
+    await userEvent.click(screen.getByRole('button', { name: m.download }));
+    const dialog = screen.getByRole('dialog', { name: m.downloadDialog.title });
+    expect(await within(dialog).findByText(m.downloadDialog.countFailed)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: m.downloadDialog.download(0) })).toBeEnabled();
+    failing = false;
+    await userEvent.click(within(dialog).getByRole('button', { name: m.tryAgain }));
+    expect(await within(dialog).findByText(m.downloadDialog.count(2, 'all', ''))).toBeInTheDocument();
+    expect(within(dialog).queryByText(m.downloadDialog.countFailed)).not.toBeInTheDocument();
+  });
+
+  it('downloads with the list’s search and status', async () => {
+    const { download } = await open(board, {}, { q: 'chidi', status: 'active' });
+    await userEvent.click(screen.getByRole('button', { name: m.download }));
+    const dialog = screen.getByRole('dialog', { name: m.downloadDialog.title });
+    expect(within(dialog).getByRole('radio', { name: /^Active/ })).toBeChecked();
+    expect(await within(dialog).findByText(m.downloadDialog.count(1, 'active', 'chidi'))).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: m.downloadDialog.download(1) }));
+    await waitFor(() => expect(download).toHaveBeenCalledWith({ search: 'chidi', status: 'active' }));
+  });
+
+  it('says when no guest has the status picked, and offers every guest again', async () => {
+    await open(board, {}, { status: 'suspended' });
+    expect(await screen.findByText(m.noneWithStatus(w.status.suspended))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: m.showAll }));
+    await waitFor(() => expect(bodyRows()).toHaveLength(2));
+  });
+
+  it('sends what is typed but not yet a token, and words the server’s own-domain and switched-off refusals', async () => {
+    const invite = vi.fn(async () => ({ items: [{ email: 'ada@corp.example', result: 'refused', reason: 'own_domain' }, { email: 'femi@acme.example', result: 'refused', reason: 'guests_disabled' }] satisfies GuestInviteResult[] }));
+    await open(board, { invite });
+    const dialog = await openInvite();
+    await typeAddresses(dialog, 'ada@corp.example femi@acme.example');
+    await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
+    await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ada@corp.example' }, { email: 'femi@acme.example' }]));
+    const problems = await within(dialog).findByRole('alert');
+    expect(problems).toHaveTextContent(m.inviteDialog.why.own_domain('corp.example'));
+    expect(problems).toHaveTextContent(m.inviteDialog.why.guests_disabled('Northwind Studio'));
+  });
+
+  it('takes at most 50 addresses at a time', async () => {
+    const { invite } = await open();
+    const dialog = await openInvite();
+    await userEvent.click(within(dialog).getByRole('textbox', { name: m.inviteDialog.field }));
+    await userEvent.paste(Array.from({ length: 51 }, (_, i) => `p${i}@client.example`).join(', '));
+    expect(within(dialog).getByText(m.inviteDialog.tooMany(50))).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: m.inviteDialog.send(51) })).toBeDisabled();
+    expect(invite).not.toHaveBeenCalled();
+  });
+
+  it('asks for the second step when the server wants it, and keeps the addresses', async () => {
+    const invite = vi.fn(async () => {
+      throw new ApiError({ status: 403, code: 'MFA_REQUIRED', message: 'second step' });
+    });
+    await open(board, { invite });
+    const dialog = await openInvite();
+    await typeAddresses(dialog, 'ada@client.example{Enter}');
+    await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
+    expect(await within(dialog).findByText(m.failed_.secondStep)).toBeInTheDocument();
+    expect(within(dialog).getByRole('list', { name: m.inviteDialog.added })).toHaveTextContent('ada@client.example');
   });
 });

@@ -10,11 +10,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const domainOf = (email: string) => email.slice(email.lastIndexOf('@') + 1);
 
-/** What the field can tell before asking: an incomplete address, or one on the organisation's own verified domains (or under one). */
+/** What the field can tell before asking: an incomplete address, or one on the organisation's own verified domains. The server decides anything else. */
 export function checkAddress(email: string, ownDomains: readonly string[]): AddressProblem | null {
   if (!EMAIL.test(email)) return { kind: 'format' };
   const domain = domainOf(email);
-  return ownDomains.some((own) => domain === own || domain.endsWith(`.${own}`)) ? { kind: 'own', domain } : null;
+  return ownDomains.includes(domain) ? { kind: 'own', domain } : null;
 }
 
 /** The addresses typed or pasted, lowercased, each once, after those already there. */

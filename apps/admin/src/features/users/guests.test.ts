@@ -5,12 +5,12 @@ import { checkAddress, outcomeOf, withAddresses } from './guests';
 import { guestsMessages as m } from './messages';
 
 describe('guests', () => {
-  it('checks an address before sending: incomplete, on the organisation’s domains or under one, or fine', () => {
+  it('checks an address before sending: incomplete, on the organisation’s own domains, or left to the server', () => {
     const own = ['northwind.example'];
     expect(checkAddress('ola', own)).toEqual({ kind: 'format' });
     expect(checkAddress('ola@client', own)).toEqual({ kind: 'format' });
     expect(checkAddress('tunde@northwind.example', own)).toEqual({ kind: 'own', domain: 'northwind.example' });
-    expect(checkAddress('zara@lagos.northwind.example', own)).toEqual({ kind: 'own', domain: 'lagos.northwind.example' });
+    expect(checkAddress('zara@lagos.northwind.example', own)).toBeNull();
     expect(checkAddress('ada@notnorthwind.example', own)).toBeNull();
     expect(checkAddress('ada@client.example', [])).toBeNull();
   });
