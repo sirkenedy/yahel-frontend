@@ -362,10 +362,32 @@ describe('UsersPage', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
     const bar = screen.getByRole('toolbar', { name: b.label });
     expect(within(bar).getByRole('link', { name: gm.bulk.email })).toHaveAttribute('href', 'mailto:?bcc=kofi%40northwind.example,tunde%40northwind.example');
-    // A guest account ticked here is emailed at their real email, not their guest ID.
-    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Chidi Eze') }));
-    expect(within(bar).getByRole('link', { name: gm.bulk.email }).getAttribute('href')).toContain('chidi.eze%40partner.example');
     expect(within(bar).getByRole('button', { name: gm.bulk.addToGroup })).toBeInTheDocument();
     expect(within(bar).getByRole('button', { name: b.move })).toBeInTheDocument();
+  });
+
+  it('emails a guest account ticked on the list at their real email, never their guest ID', async () => {
+    const guestId = 'ife.balogun_studio.example@northwind.example.guest.yahel.example';
+    const ife = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', ou: ou.guests, contactEmail: 'ife.balogun@studio.example', person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: guestId, photoUrl: null, accountType: 'guest' } });
+    await open([...northwind, ife]);
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('ife.balogun@studio.example') }));
+    const href = within(screen.getByRole('toolbar', { name: b.label })).getByRole('link', { name: gm.bulk.email }).getAttribute('href');
+    expect(href).toBe('mailto:?bcc=kofi%40northwind.example,ife.balogun%40studio.example');
+    expect(href).not.toContain(encodeURIComponent(guestId));
+  });
+
+  it('restores someone suspended and cancels an invitation from their rows, on the member routes, staying on the list', async () => {
+    const reactivate = vi.fn(async () => ({}));
+    const cancelInvite = vi.fn(async () => null);
+    const env = await open(northwind, { reactivate, cancelInvite });
+    await userEvent.click(within(rowOf('Ngozi Adeyemi')!).getByRole('button', { name: gm.row.menu('Ngozi Adeyemi') }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: gm.row.restore }));
+    await waitFor(() => expect(reactivate).toHaveBeenCalledWith('m-ngozi'));
+    await userEvent.click(within(rowOf('Tunde Bakare')!).getByRole('button', { name: gm.row.menu('Tunde Bakare') }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: gm.row.cancelInvite }));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: a.cancelInvite }));
+    await waitFor(() => expect(cancelInvite).toHaveBeenCalledWith('m-tunde'));
+    expect(env.navigate).not.toHaveBeenCalled();
   });
 });

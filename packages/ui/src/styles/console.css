@@ -881,6 +881,7 @@
 /* A list row's actions (Users, Guests): quick icons that show on hover or focus where the pointer hovers, then ⋮. */
 .ws-console-rowactions { position: relative; z-index: calc(var(--ws-z-base) + 1); display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--ws-space-2); }
 .ws-console-rowactions__quick { display: inline-flex; gap: var(--ws-space-2); visibility: hidden; }
+.ws-console-rowactions__slot { display: inline-flex; }
 .ws-console-table tr:hover .ws-console-rowactions__quick, .ws-console-rowactions:focus-within .ws-console-rowactions__quick { visibility: visible; }
 .ws-console-rowactions__icon { width: var(--ws-space-40); height: var(--ws-space-40); }
 .ws-console-rowactions__icon .ws-flow-icon, .ws-console-rowactions__icon svg { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }

@@ -29,14 +29,17 @@ const mailOf = (person: Person) => (isGuest(person) ? guestEmailOf(person.member
  */
 export interface MemberRowActionsProps {
   person: Person;
-  /** Everyone loaded on the list, so the last administrator is kept from being suspended or removed, as on their page. */
+  /**
+   * Everyone on the list, once all of it is loaded, so the last administrator is kept from being suspended or removed,
+   * as on their page. Left out while pages remain: yourself and the owner are still kept, and the server refuses the rest.
+   */
   everyone?: readonly Person[];
   /** Change unit waits for the units, as the person page's unit chip does. */
   unitsReady?: boolean;
   onAction: (action: MemberRowAction) => void;
 }
 
-export function MemberRowActions({ person, everyone = [], unitsReady = true, onAction }: MemberRowActionsProps) {
+export function MemberRowActions({ person, everyone, unitsReady = true, onAction }: MemberRowActionsProps) {
   const name = nameOf(person);
   const guest = isGuest(person);
   const { status } = person.member;
@@ -44,7 +47,8 @@ export function MemberRowActions({ person, everyone = [], unitsReady = true, onA
   const mailto = mailtoOf([mailOf(person)]);
   // Password and sign-in actions are guarded as on the person page (`guardOf`); suspend, restore and remove by `lockOf`.
   const guard = guardOf(person);
-  const lock = lockOf(person, everyone, name.split(' ')[0] ?? name);
+  const first = name.split(' ')[0] ?? name;
+  const lock = everyone ? lockOf(person, everyone, first) : person.isYou || person.member.role === 'OWNER' ? lockOf(person, [], first) : null;
   const off = (reason: string | null) => (reason ? { isDisabled: true, detail: reason } : {});
   const quick: (RowQuickAction & { menuLabel: string })[] = [
     invited ? { id: 'resend', label: g.resend(name), menuLabel: g.resendItem, icon: 'mail' } : { id: 'reset', label: g.reset(name), menuLabel: g.resetItem, icon: 'key', isDisabled: !!guard, reason: guard },
@@ -52,7 +56,7 @@ export function MemberRowActions({ person, everyone = [], unitsReady = true, onA
   ];
   const items: ConsoleMenuItem[] = [
     { id: 'groups', label: g.groups, icon: 'people-outline' },
-    ...(guest ? [] : [{ id: 'unit', label: u.unit, icon: 'folder-move' as const, isDisabled: !unitsReady }]),
+    ...(guest ? [] : [{ id: 'unit', label: u.unit, icon: 'folder-move' as const, ...(unitsReady ? {} : { isDisabled: true, detail: u.unitsLoading }) }]),
     ...(status === 'active' ? [{ id: 'signOut', label: g.signOut, icon: 'sign-out' as const, ...off(guard) }] : []),
     // Suspend is there for someone invited too, but off: only someone active can be suspended.
     ...(status === 'suspended'

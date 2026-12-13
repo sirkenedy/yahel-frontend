@@ -847,4 +847,5 @@ export const guestsMessages = {
 export const memberRowMessages = {
   unit: 'Change unit',
   remove: 'Remove user',
+  unitsLoading: 'Loading units…',
 } as const;

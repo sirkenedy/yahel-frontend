@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Button, Link } from 'react-aria-components';
 import { ConsoleMenu } from './console-controls';
 import type { ConsoleMenuItem } from './console-controls';
@@ -30,6 +31,7 @@ export interface RowActionsProps {
 
 /** A list row's actions, as Groups, Users and Guests draw them: a few quick icons on hover, and ⋮ with every action (a sheet on phones). */
 export function RowActions({ quick = [], menuLabel, items, onAction }: RowActionsProps) {
+  const id = useId();
   return (
     <span className="ws-console-rowactions">
       {quick.length ? (
@@ -40,9 +42,16 @@ export function RowActions({ quick = [], menuLabel, items, onAction }: RowAction
                 <ConsoleIcon name={one.icon} />
               </Link>
             ) : (
-              <Button key={one.id} className="ws-console-iconbutton ws-console-rowactions__icon" aria-label={one.label} aria-description={one.isDisabled && one.reason ? one.reason : undefined} isDisabled={one.isDisabled} onPress={() => onAction(one.id)}>
-                <ConsoleIcon name={one.icon} />
-              </Button>
+              <span key={one.id} className="ws-console-rowactions__slot">
+                <Button className="ws-console-iconbutton ws-console-rowactions__icon" aria-label={one.label} aria-describedby={one.isDisabled && one.reason ? `${id}-${one.id}` : undefined} isDisabled={one.isDisabled} onPress={() => onAction(one.id)}>
+                  <ConsoleIcon name={one.icon} />
+                </Button>
+                {one.isDisabled && one.reason ? (
+                  <span id={`${id}-${one.id}`} className="ws-console-hidden">
+                    {one.reason}
+                  </span>
+                ) : null}
+              </span>
             ),
           )}
         </span>
