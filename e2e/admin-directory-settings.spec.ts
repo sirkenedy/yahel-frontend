@@ -333,8 +333,11 @@ test.describe('Admin console: Directory settings', () => {
     await open(page, '/profile-editing');
     const change = page.getByRole('button', { name: /^Applies to:/ });
     await expect(change).toBeVisible();
+    await expect(toggle(page, 'Let people change Profile discovery')).toBeVisible();
+    // Scrolled past where the button starts, so only sticking can keep it at the top.
+    const start = await change.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(start + 100);
     // At the top, and what is drawn there: the console's bar doesn't cover it.
     const shown = await change.evaluate((el) => {
       const box = el.getBoundingClientRect();

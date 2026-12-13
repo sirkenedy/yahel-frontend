@@ -97,8 +97,11 @@ test.describe('Admin console: Buildings and resources', () => {
     await openAdminConsole(page, '/resources', { resources: 'bank' });
     const switcher = page.getByRole('button', { name: /^Section:/ });
     await expect(switcher).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, 1200));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
+    await expect(page.getByText('Apapa').first()).toBeVisible();
+    // Scrolled past where the switcher starts, so only sticking can keep it at the top.
+    const start = await switcher.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(start + 100);
     const shown = await switcher.evaluate((el) => {
       const box = el.getBoundingClientRect();
       return { top: box.top, onTop: el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) };

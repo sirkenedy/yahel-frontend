@@ -472,8 +472,8 @@
   :is(.ws-console-panel__actions, .ws-console-dialog__actions)[data-size='console'] { flex-wrap: wrap; }
   :is(.ws-console-panel__actions, .ws-console-dialog__actions)[data-size='console'] > * { flex: 1 1 auto; min-width: auto; }
   :is(.ws-console-panel__actions, .ws-console-dialog__actions)[data-size='console'] > .ws-flow-button--round { flex: none; }
-  /* Stacked, a dialog's action sits above Cancel (dialog.md); side by side, the order is unchanged. */
-  .ws-console-dialog__actions[data-size='console'] { flex-wrap: wrap-reverse; }
+  /* Stacked, a dialog's action sits above Cancel (dialog.md); side by side, the order is unchanged. A side panel's footer keeps its order: the count, then the action below it. */
+  .ws-console-dialog__actions:not(.ws-console-panel__actions)[data-size='console'] { flex-wrap: wrap-reverse; }
 }
 /* The boards' segmented controls: 40 px segments up to tablet width, and on a phone four or more choices wrap into two columns. */
 @media (max-width: 899.98px) { .ws-console .ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill { min-height: var(--ws-space-40); } }
