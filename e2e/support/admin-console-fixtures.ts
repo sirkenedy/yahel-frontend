@@ -370,7 +370,6 @@ export const guestAddressOf = (email: string, primaryDomain = northwind.domain) 
 export const ifeGuest: WorkspaceMemberDetails = {
   ...memberOf({ _id: '64f000000000000000000515', globalIdentityId: '64f000000000000000000607', firstName: '', lastName: '', email: 'ife.balogun@studio.example', role: 'GUEST', status: 'invited', unit: units.guests, guest: true, createdAt: daysAgo(0, '08:15') }),
   person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: guestAddressOf('ife.balogun@studio.example'), photoUrl: null, accountType: 'guest' },
-  contactEmail: 'ife.balogun@studio.example',
   inviteSentTo: 'ife.balogun@studio.example',
 };
 

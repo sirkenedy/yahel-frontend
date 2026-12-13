@@ -67,7 +67,7 @@ test.describe('Admin console: Guests', () => {
     await chip(page, 'All').click();
     await page.getByRole('searchbox', { name: 'Search guests' }).fill('zainab');
     await expect(page.getByText('No guests match “zainab”')).toBeVisible();
-    expect(asked.some((url) => new URL(url).pathname === '/api/v1/admin/members/guests' && new URL(url).searchParams.get('search') === 'zainab')).toBe(true);
+    expect(asked.some((url) => new URL(url).pathname === '/api/v1/admin/members' && new URL(url).searchParams.get('type') === 'guest' && new URL(url).searchParams.get('search') === 'zainab')).toBe(true);
     await page.getByRole('button', { name: 'Show all guests' }).click();
     await expect(rows(page)).toHaveCount(2);
   });
@@ -103,20 +103,26 @@ test.describe('Admin console: Guests', () => {
     await expect(page.getByText('4 guests · 3 haven’t accepted yet')).toBeVisible();
   });
 
-  test('refuses the whole invitation past the free guests, with the limit, then says which were already guests or external', async ({ page }) => {
+  test('keeps the addresses past the free guests with why, and says which were invited, already guests or external', async ({ page }) => {
     await open(page, { guestLimit: 3 });
-    await startInvite(page, 'chidi.eze@partner.example femi@personal.example ada@client.example ola@client.example');
+    await startInvite(page, 'ife.balogun@studio.example femi@personal.example ada@client.example ola@client.example');
     await inviteDialog(page).getByRole('button', { name: 'Send 4 invitations' }).click();
-    await expect(inviteDialog(page).getByText('No one was invited: you can have up to 3 guests, 5 for each paid seat, and you have 2.')).toBeVisible();
-    await expect(inviteDialog(page).getByRole('list', { name: 'Addresses added' }).getByRole('listitem')).toHaveCount(4);
-    await expect(rows(page)).toHaveCount(2);
-
-    await inviteDialog(page).getByRole('button', { name: 'Remove ola@client.example' }).click();
-    await inviteDialog(page).getByRole('button', { name: 'Send 3 invitations' }).click();
-    await expect(inviteDialog(page)).toBeHidden();
-    await expect(page.getByText('Invitation sent. They’ll show as Invited until they accept. chidi.eze@partner.example is already a guest, so the invitation was sent again. femi@personal.example already has a Yahel account, so they aren’t added as guests. They appear as External wherever you share with them.')).toBeVisible();
+    await expect(page.getByText('Invitation sent. They’ll show as Invited until they accept. ife.balogun@studio.example is already a guest, so the invitation was sent again. femi@personal.example already has a Yahel account, so they aren’t added as guests. They appear as External wherever you share with them.')).toBeVisible();
+    // Only Ola is left, with why: Ada took the last free guest.
+    await expect(inviteDialog(page).getByRole('list', { name: 'Addresses added' }).getByRole('listitem')).toHaveCount(1);
+    await expect(inviteDialog(page).getByRole('list', { name: 'Addresses added' })).toContainText('ola@client.example');
+    await expect(inviteDialog(page).getByRole('alert').filter({ hasText: '1 address can’t be invited' })).toContainText('You’ve used all your free guests: 5 for each paid seat.');
     await expect(rows(page)).toHaveCount(3);
     await expect(row(page, 'femi@personal.example')).toHaveCount(0);
+  });
+
+  test('says how many guests are allowed when another invitation took the last free ones at the same moment', async ({ page }) => {
+    await open(page, { guestLimit: 3, guestLimitRace: 1 });
+    await startInvite(page, 'ada@client.example');
+    await inviteDialog(page).getByRole('button', { name: 'Send invitation' }).click();
+    await expect(inviteDialog(page).getByText('No one was invited: you can have up to 3 guests, 5 for each paid seat, and you have 3.')).toBeVisible();
+    await expect(inviteDialog(page).getByRole('list', { name: 'Addresses added' })).toContainText('ada@client.example');
+    await expect(rows(page)).toHaveCount(2);
   });
 
   test('says an organisation without a verified domain can’t invite guests yet, and points to Domains', async ({ page }) => {
@@ -138,12 +144,13 @@ test.describe('Admin console: Guests', () => {
     await dialog.getByRole('radio', { name: /^Invited/ }).click();
 
     const file = await downloaded(Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download 1 guest' }).click()]).then(([one]) => one));
-    expect(file.name).toMatch(/^guests(-\d{4}-\d{2}-\d{2})?\.csv$/);
+    expect(file.name).toMatch(/^members-\d{4}-\d{2}-\d{2}\.csv$/);
     const lines = file.text.replace(/^\uFEFF/, '').trim().split('\r\n');
-    expect(lines[0]).toBe('First name,Last name,Guest ID,Email,Invited by,Status,Last signed in,Added');
+    expect(lines[0]).toBe('First name,Last name,Guest ID,Email,Status,Last signed in,Added,Invited by');
     expect(lines).toHaveLength(2);
-    expect(lines[1]).toContain(`${guestAddressOf('ife.balogun@studio.example')},ife.balogun@studio.example,Kofi Mensah,invited`);
-    expect(api.calls.find((call) => call.path === '/v1/admin/members/guests/export')).toBeDefined();
+    expect(lines[1]).toContain(`${guestAddressOf('ife.balogun@studio.example')},ife.balogun@studio.example,invited,`);
+    expect(lines[1]).toMatch(/,Kofi Mensah$/);
+    expect(api.calls.find((call) => call.path === '/v1/admin/members/export')).toBeDefined();
     await expect(page.getByText(`${file.name} is downloading.`)).toBeVisible();
   });
 
@@ -209,8 +216,9 @@ test.describe('Admin console: Guests', () => {
     await openAdminConsole(page, '/users', withGuests());
     let failures = 0;
     // Ahead of the console's mock: the list's first page fails as a server error, and so does the app's one retry.
-    await page.route(/\/api\/v1\/admin\/members\/guests\?/, (route) => {
-      if (failures >= 2 || !new URL(route.request().url()).searchParams.has('page')) return route.fallback();
+    await page.route(/\/api\/v1\/admin\/members\?/, (route) => {
+      const asked = new URL(route.request().url()).searchParams;
+      if (failures >= 2 || asked.get('type') !== 'guest' || !asked.has('page')) return route.fallback();
       failures += 1;
       return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'INTERNAL_ERROR', message: 'x' }, meta: { requestId: 'r' } }) });
     });
@@ -277,19 +285,13 @@ test.describe('Admin console: Guests', () => {
     await expect(page.getByRole('alertdialog', { name: /Suspend/ })).toBeVisible();
   });
 
-  test('sends a note with the invitation, and words another organisation’s domain and too many invites', async ({ page }) => {
+  test('sends a note with the invitation, and words another organisation’s domain', async ({ page }) => {
     const api = await open(page);
     await startInvite(page, 'bisi@brightlaw.example ada@client.example');
     await inviteDialog(page).getByRole('textbox', { name: /Note/ }).fill('Welcome to the Lagos project.');
     await inviteDialog(page).getByRole('button', { name: 'Send 2 invitations' }).click();
     await expect(inviteDialog(page).getByRole('alert').filter({ hasText: '1 address can’t be invited' })).toContainText('brightlaw.example belongs to another organisation on Yahel.');
     expect(inviteCalls(api.calls).map((call) => call.body)).toEqual([{ guests: [{ email: 'bisi@brightlaw.example' }, { email: 'ada@client.example' }], note: 'Welcome to the Lagos project.' }]);
-
-    await page.unrouteAll({ behavior: 'ignoreErrors' });
-    await openAdminConsole(page, '/guests', withGuests({ guestInviteRateLimit: 100 }));
-    await startInvite(page, 'ada@client.example');
-    await inviteDialog(page).getByRole('button', { name: 'Send invitation' }).click();
-    await expect(inviteDialog(page).getByText('Too many invites in a short time. Try again in an hour.')).toBeVisible();
   });
 
   test('adds selected guests to a group that takes outside members, emails them in Bcc and resends invitations', async ({ page }) => {

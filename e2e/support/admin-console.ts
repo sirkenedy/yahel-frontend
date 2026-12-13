@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
-import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, guestAddressOf, ifeGuest, kofiAlias, northwind, people, securityStateOf, units, workspaceOf, yahelAccounts } from './admin-console-fixtures';
+import type { AdminDashboard, BillingSummary, GuestInviteSource, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
+import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, guestAddressOf, ifeGuest, kofiAlias, northwind, people, platformDomain, securityStateOf, units, workspaceOf, yahelAccounts } from './admin-console-fixtures';
 import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import { mockDirectorySettings, withDirectorySettings } from './admin-directory-settings';
@@ -56,14 +56,14 @@ export interface AdminConsoleOptions {
   // --- guests ---
   /** Whether the organisation lets admins invite guests (`members.guests.allowed`); on by default. */
   guestsAllowed?: boolean;
-  /** How many guests the organisation may have, active and invited; 5 for each paid seat (`seatLimit`) by default. Inviting past it is refused whole. */
+  /** How many guests the organisation may have, active, invited and suspended; 5 for each paid seat (`seatLimit`) by default. Each address past it is refused as `limit_reached`. */
   guestLimit?: number;
+  /** Guests another invitation made at the same moment, seen only when the count is taken again under the seat lock: past the limit, the whole request is refused with 402 `GUEST_LIMIT_REACHED`. */
+  guestLimitRace?: number;
   /** The acting administrator hasn't confirmed their second step, so inviting is refused with `MFA_REQUIRED`. */
   guestInviteNeedsSecondStep?: boolean;
   /** Domains other organisations have verified: an address there is refused as `other_organisation`. brightlaw.example by default. */
   otherOrganisationDomains?: string[];
-  /** The invite route answers 429 `TOO_MANY_REQUESTS` with this hourly limit. */
-  guestInviteRateLimit?: number;
   // --- end guests ---
   // --- resources ---
   /** Buildings and resources: the board's two buildings by default, the thirty-building bank, or none yet. */
@@ -115,9 +115,18 @@ const flag = (value: string | null, fallback: boolean) => (value === null ? fall
 const within = (path: string, unitPath: string) => path === unitPath || unitPath === '/' || path.startsWith(`${unitPath}/`);
 const nameOf = (member: WorkspaceMember) => member.person?.displayName ?? member.person?.email ?? '';
 
-/** `GET /admin/members` as the backend filters, sorts and pages it. Without `status`, removed people are left out. */
+/** A date range as the backend's `buildDateRangeFilter`: whole days, and only when both ends are sent. */
+const inDays = (value: string | null | undefined, from: string | null, to: string | null) =>
+  !from || !to || (!!value && value >= `${from.slice(0, 10)}T00:00:00.000Z` && value <= `${to.slice(0, 10)}T23:59:59.999Z`);
+
+/**
+ * `GET /admin/members` as the backend filters, sorts and pages it. Without `status`, removed people are left out. The
+ * search is part of the name or the address; one with an `@` is also tried with it as `_`, which finds a guest's real
+ * email inside their guest ID.
+ */
 function listMembers(all: readonly WorkspaceMemberDetails[], unitList: readonly WorkspaceUnit[], query: URLSearchParams) {
-  const search = query.get('search')?.trim().toLowerCase();
+  const search = query.get('search')?.toLowerCase();
+  const terms = !search ? [] : search.includes('@') ? [search, search.replace('@', '_')] : [search];
   const status = query.get('status') as MemberListQuery['status'] | null;
   const unitPaths = csv(query.get('ouIds')).map((id) => unitList.find((unit) => unit._id === id)?.path);
   const subUnits = flag(query.get('includeSubUnits'), true);
@@ -130,7 +139,8 @@ function listMembers(all: readonly WorkspaceMemberDetails[], unitList: readonly 
 
   const matches = all
     .filter((member) => (status ? member.status === status : member.status !== 'removed'))
-    .filter((member) => !search || [member.person?.displayName, member.person?.firstName, member.person?.lastName, member.person?.email].some((field) => field?.toLowerCase().startsWith(search)))
+    .filter((member) => !terms.length || [member.person?.displayName, member.person?.email].some((field) => terms.some((term) => field?.toLowerCase().includes(term))))
+    .filter((member) => inDays(member.createdAt, query.get('createdFrom'), query.get('createdTo')) && inDays(member.lastSignInAt, query.get('lastSignInFrom'), query.get('lastSignInTo')))
     .filter((member) => !unitPaths.length || unitPaths.some((path) => path !== undefined && (subUnits ? within(member.ouPath ?? '/', path) : (member.ouPath ?? '/') === path)))
     .filter((member) => !role || member.role === role)
     .filter((member) => !type || member.type === type)
@@ -244,9 +254,9 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
   // --- end groups ---
 
   // --- guests ---
-  // The guest accounts plan's routes: `GET …/members/guests` (and its CSV export) is the members list with the type
-  // kept to guest, each row with the guest ID (`guestAddress`, which is also `person.email`) and the real email.
-  const guestIds = new Map<string, { guestAddress: string | null; contactEmail: string; invitedBy: string | null; inviteSource: string | null }>();
+  // The backend's `shapeMembers`: a guest's row carries their guest ID (`guestAddress`, which is also `person.email`), their
+  // real email worked out from it, who invited them (`MemberRef`) and the product they were invited from.
+  const guestIds = new Map<string, { guestAddress: string | null; realEmail: string | null; invitedBy: string | null; inviteSource: GuestInviteSource | null }>();
   /** A member as `MemberRef` names them, a former member too (CLAUDE.md §16 on the backend). */
   const memberRefOf = (memberId: string | null) => {
     if (!memberId) return null;
@@ -254,33 +264,32 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     return { memberId, isFormerMember: !one || one.status === 'removed', displayName: one?.person?.displayName ?? null, email: one?.person?.email ?? null };
   };
   let madeGuests = 0;
-  /** A guest's guest ID and real email; a guest made before these routes has their real email as `person.email`. */
+  /** The backend's `guestRealEmail`: a guest ID's last `_` before the `@` was the real email's `@`. */
+  const realEmailIn = (address: string) => {
+    const at = address.lastIndexOf('@');
+    const local = address.slice(0, at);
+    const split = local.lastIndexOf('_');
+    return at < 0 || split < 1 || !address.slice(at + 1).endsWith(`.guest.${platformDomain}`) ? null : `${local.slice(0, split)}@${local.slice(split + 1)}`.toLowerCase();
+  };
   /**
-   * A guest's guest ID and real email. A guest account (`accountType: guest`) signs in with its guest ID, its
-   * `person.email`; a guest from before guest IDs has none (`null`), and their `person.email` is their real email.
+   * A guest's guest ID, real email and invitation. A guest account (`accountType: guest`) signs in with its guest ID,
+   * its `person.email`; a guest from before guest IDs has none (`null`), and their `person.email` is their real email.
    */
   const guestIdOf = (member: WorkspaceMemberDetails) => {
     if (!guestIds.has(member._id)) {
-      const owned = member.person?.accountType === 'guest';
-      const contactEmail = (member.contactEmail ?? (owned ? member.inviteSentTo : member.person?.email) ?? '').toLowerCase();
+      const address = member.person?.email ?? null;
+      const realEmail = address ? realEmailIn(address) : null;
       // The Guests board: Ife was invited by Kofi from Chat; a guest from before guest IDs has no inviter on record.
-      const inviter = owned ? (member._id === ifeGuest._id ? { invitedBy: people.kofi._id, inviteSource: 'chat' } : { invitedBy: people.amara._id, inviteSource: 'admin' }) : { invitedBy: null, inviteSource: null };
-      guestIds.set(member._id, { guestAddress: owned ? (member.person?.email ?? null) : null, contactEmail, ...inviter });
+      const inviter = realEmail ? (member._id === ifeGuest._id ? { invitedBy: people.kofi._id, inviteSource: 'chat' as const } : { invitedBy: people.amara._id, inviteSource: 'platform' as const }) : { invitedBy: null, inviteSource: null };
+      guestIds.set(member._id, { guestAddress: realEmail ? address : null, realEmail: realEmail ?? address, ...inviter });
     }
     return guestIds.get(member._id)!;
   };
-  const guestRows = () =>
-    members
-      .filter((member) => member.type === 'guest')
-      .map((member) => {
-        const ids = guestIdOf(member);
-        return { ...member, ...ids, invitedBy: memberRefOf(ids.invitedBy), person: member.person ? { ...member.person, email: ids.guestAddress ?? member.person.email } : null };
-      });
-  const inRange = (value: string | null | undefined, from: string | null, to: string | null) => {
-    if (!from && !to) return true;
-    if (!value) return false;
-    const end = to && to.length === 10 ? `${to}T23:59:59.999Z` : to;
-    return (!from || value >= from) && (!end || value <= end);
+  /** A member as the members list, one member and the export answer them: a guest's row with its guest fields. */
+  const shaped = (member: WorkspaceMemberDetails): WorkspaceMemberDetails => {
+    if (member.type !== 'guest') return member;
+    const ids = guestIdOf(member);
+    return { ...member, ...ids, invitedBy: memberRefOf(ids.invitedBy) };
   };
   const guestCell = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
   // --- end guests ---
@@ -438,35 +447,27 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     // --- end members unit move ---
 
     // --- guests ---
-    if (path === '/v1/admin/members/guests' || path === '/v1/admin/members/guests/export') {
+    if (path === '/v1/admin/members/export') {
+      // The members list's filters, streamed in the backend's `MEMBER_EXPORT_COLUMNS`; a guest ID only on guest rows.
       const query = new URLSearchParams(url.searchParams);
-      query.set('type', 'guest');
-      // The search also finds a guest by their real email; the members list's own search covers the name and the guest ID.
-      const typed = query.get('search')?.trim().toLowerCase();
-      query.delete('search');
-      const pool = guestRows()
-        .filter((one) => !typed || one.contactEmail.startsWith(typed) || [one.person?.displayName, one.person?.firstName, one.person?.lastName, one.guestAddress].some((field) => field?.toLowerCase().startsWith(typed)))
-        .filter((one) => inRange(one.createdAt, query.get('createdFrom'), query.get('createdTo')) && inRange(one.lastSignInAt, query.get('lastSignInFrom'), query.get('lastSignInTo')));
-      if (path.endsWith('/export')) {
-        for (const paging of ['page', 'limit', 'cursor', 'paginationMode']) query.delete(paging);
-        query.set('limit', String(Math.max(1, pool.length)));
-        const rows = listMembers(pool, unitList, query).items as unknown as ReturnType<typeof guestRows>;
-        const lines = [
-          ['First name', 'Last name', 'Guest ID', 'Email', 'Invited by', 'Status', 'Last signed in', 'Added'],
-          ...rows.map((one) => [one.person?.firstName ?? '', one.person?.lastName ?? '', one.guestAddress ?? '', one.contactEmail, one.invitedBy?.displayName ?? one.invitedBy?.email ?? '', one.status, one.lastSignInAt ?? '', one.createdAt ?? '']),
-        ];
-        const name = `guests-${new Date().toISOString().slice(0, 10)}.csv`;
-        return route.fulfill({ status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store' }, body: `\uFEFF${lines.map((line) => `${line.map(guestCell).join(',')}\r\n`).join('')}` });
-      }
-      if (Number(query.get('limit') ?? DEFAULT_LIMIT) > MAX_LIMIT) return fail(route, 422, 'VALIDATION_ERROR');
-      const { items, meta } = listMembers(pool, unitList, query);
-      return ok(route, items, meta);
+      for (const paging of ['page', 'limit', 'cursor', 'paginationMode']) query.delete(paging);
+      query.set('limit', String(Math.max(1, members.length)));
+      const rows = listMembers(members.map(shaped), unitList, query).items;
+      const ref = (one: WorkspaceMember) => (typeof one.invitedBy === 'object' ? one.invitedBy : memberRefOf(one.invitedBy ?? null));
+      const lines = [
+        ['First name', 'Last name', 'Guest ID', 'Email', 'Status', 'Last signed in', 'Added', 'Invited by'],
+        ...rows.map((one) => [one.person?.firstName ?? '', one.person?.lastName ?? '', one.guestAddress ?? '', one.realEmail ?? one.person?.email ?? '', one.status, one.lastSignInAt ?? '', one.createdAt ?? '', ref(one)?.displayName ?? ref(one)?.email ?? '']),
+      ];
+      const name = `members-${new Date().toISOString().slice(0, 10)}.csv`;
+      // The backend's CORS lists Content-Disposition in its exposed headers, so the browser reads the file name.
+      const exposed = { 'Access-Control-Allow-Origin': route.request().headers()['origin'] ?? '*', 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Expose-Headers': 'X-Request-Id, Retry-After, Content-Disposition' };
+      return route.fulfill({ status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store', ...exposed }, body: `\uFEFF${lines.map((line) => `${line.map(guestCell).join(',')}\r\n`).join('')}` });
     }
     // --- end guests ---
 
     if (path === '/v1/admin/members') {
       if (Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT) > MAX_LIMIT) return fail(route, 422, 'VALIDATION_ERROR');
-      const { items, meta } = listMembers(members, unitList, url.searchParams);
+      const { items, meta } = listMembers(members.map(shaped), unitList, url.searchParams);
       return ok(route, items, meta);
     }
     const listed = /^\/v1\/admin\/members\/([^/]+)\/aliases$/.exec(path);
@@ -499,7 +500,7 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     const one = /^\/v1\/admin\/members\/([^/]+)$/.exec(path);
     if (one) {
       const member = members.find((known) => known._id === one[1] && known.status !== 'removed');
-      return member ? ok(route, member) : fail(route, 404, 'RESOURCE_NOT_FOUND');
+      return member ? ok(route, shaped(member)) : fail(route, 404, 'RESOURCE_NOT_FOUND');
     }
     return route.fallback();
   });
@@ -810,7 +811,6 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     if (method === 'POST' && path === '/v1/admin/members/guests/invite') {
       // As the backend's route: the acting administrator's second step (MfaRequiredGuard), then the body, then a verified domain.
       if (options.guestInviteNeedsSecondStep) return fail(route, 403, 'MFA_REQUIRED');
-      if (options.guestInviteRateLimit) return fail(route, 429, 'TOO_MANY_REQUESTS', { limit: options.guestInviteRateLimit });
       const asked = (body as { guests?: unknown } | null)?.guests;
       const note = (body as { note?: unknown } | null)?.note;
       if (note !== undefined && (typeof note !== 'string' || note.length > 500)) return fail(route, 400, 'VALIDATION_ERROR', { validationErrors: ['note must be at most 500 characters'] });
@@ -823,21 +823,29 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
         const email = one.email.trim().toLowerCase();
         if (!unique.has(email)) unique.set(email, { ...one, email });
       }
+      // In the backend's order: our domains, another organisation's, an account at the address (a member, else external),
+      // invitations off, already a guest, then the allowance, which counts active, invited and suspended guests.
+      const limit = options.guestLimit ?? (options.seatLimit ?? SEAT_LIMIT) * 5;
+      const holding = () => members.filter((member) => member.type === 'guest' && member.status !== 'removed').length;
+      let remaining = Math.max(0, limit - holding());
       const answers = [...unique.values()].map((one) => {
         const { email } = one;
         const domain = email.slice(email.lastIndexOf('@') + 1);
-        if (options.guestsAllowed === false) return { one, answer: { email, result: 'refused', reason: 'guests_disabled' } };
         if (domainList.some((known) => known.status === 'verified' && domain === known.domain)) return { one, answer: { email, result: 'refused', reason: 'own_domain' } };
         if ((options.otherOrganisationDomains ?? ['brightlaw.example']).includes(domain)) return { one, answer: { email, result: 'refused', reason: 'other_organisation' } };
-        if (members.some((member) => member.type === 'internal' && member.status !== 'removed' && member.person?.email?.toLowerCase() === email)) return { one, answer: { email, result: 'refused', reason: 'is_member' } };
-        const already = members.find((member) => member.type === 'guest' && member.status !== 'removed' && guestIdOf(member).contactEmail === email);
-        if (already) return { one, answer: { email, result: 'guest', status: 'already_guest', memberId: already._id, identityId: already.globalIdentityId, guestAddress: guestIdOf(already).guestAddress } };
-        if (yahelAccounts.includes(email)) return { one, answer: { email, result: 'external' } };
+        // An account's address is its `person.email`: a guest from before guest IDs has their real email there, so they answer as external.
+        const account = members.find((member) => member.person?.email?.toLowerCase() === email);
+        if (account && account.type === 'internal' && account.status !== 'removed') return { one, answer: { email, result: 'refused', reason: 'is_member' } };
+        if (account || yahelAccounts.includes(email)) return { one, answer: { email, result: 'external' } };
+        if (options.guestsAllowed === false) return { one, answer: { email, result: 'refused', reason: 'guests_disabled' } };
+        const already = members.find((member) => member.type === 'guest' && member.status !== 'removed' && member.person?.email === guestAddressOf(email));
+        if (already) return { one, answer: { email, result: 'guest', status: 'already_guest', memberId: already._id, identityId: already.globalIdentityId, guestAddress: guestAddressOf(email) } };
+        if (remaining <= 0) return { one, answer: { email, result: 'refused', reason: 'limit_reached' } };
+        remaining -= 1;
         return { one, answer: null };
       });
-      const limit = options.guestLimit ?? (options.seatLimit ?? SEAT_LIMIT) * 5;
-      const used = members.filter((member) => member.type === 'guest' && (member.status === 'active' || member.status === 'invited')).length;
       const requested = answers.filter(({ answer }) => !answer).length;
+      const used = holding() + (options.guestLimitRace ?? 0);
       if (requested && used + requested > limit) return fail(route, 402, 'GUEST_LIMIT_REACHED', { limit, used, requested });
       const guestsUnit = unitList.find((unit) => unit.isGuest) ?? units.guests;
       const items = answers.map(({ one, answer }) => {
@@ -855,12 +863,11 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
           ouPath: guestsUnit.path,
           ou: { _id: guestsUnit._id, name: guestsUnit.name, path: guestsUnit.path },
           person: { displayName: name || email, firstName: one.firstName ?? null, lastName: one.lastName ?? null, email: guestAddress, photoUrl: null, accountType: 'guest' },
-          contactEmail: email,
           inviteSentTo: email,
           createdAt: at,
           updatedAt: at,
         });
-        guestIds.set(memberId, { guestAddress, contactEmail: email, invitedBy: people.amara._id, inviteSource: 'admin' });
+        guestIds.set(memberId, { guestAddress, realEmail: email, invitedBy: people.amara._id, inviteSource: 'platform' });
         return { email, result: 'guest', status: 'invited', memberId, identityId, guestAddress };
       });
       return ok(route, { items }, {}, 201);
