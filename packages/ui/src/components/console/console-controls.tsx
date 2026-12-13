@@ -79,12 +79,20 @@ export interface UnitTreeProps {
 
 /** The organisation's units as a tree: each unit can be folded away, and picked alone or with others. */
 export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, note, startFolded, icon }: UnitTreeProps) {
-  // The units folded or opened by hand, against how each starts.
-  const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set());
+  // What was opened or folded by hand. A unit folded by hand stays folded until it is opened again, or until a unit
+  // inside it is picked, so the picked unit is never hidden.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const ids = new Set(units.map((unit) => unit.id));
   const parentOf = new Map(units.map((unit) => [unit.id, unit.parentId && ids.has(unit.parentId) ? unit.parentId : null]));
   const onTheWay = new Set<string>();
   for (const id of selected) for (let at = parentOf.get(id) ?? null; at && !onTheWay.has(at); at = parentOf.get(at) ?? null) onTheWay.add(at);
+  const picked = selected.join(' ');
+  const [pickedBefore, setPickedBefore] = useState(picked);
+  if (picked !== pickedBefore) {
+    setPickedBefore(picked);
+    if ([...onTheWay].some((id) => closed.has(id))) setClosed(new Set([...closed].filter((id) => !onTheWay.has(id))));
+  }
   const startsOpen = (unit: UnitTreeUnit, depth: number) => !startFolded || depth === 0 || onTheWay.has(unit.id);
   const childrenOf = (parentId: string | null) => units.filter((unit) => (unit.parentId && ids.has(unit.parentId) ? unit.parentId : null) === parentId);
   const pick = (id: string) => {
@@ -95,7 +103,7 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
   const rows = (parentId: string | null, depth: number): ReactNode[] =>
     childrenOf(parentId).flatMap((unit) => {
       const inside = childrenOf(unit.id);
-      const isOpen = startsOpen(unit, depth) !== flipped.has(unit.id);
+      const isOpen = !closed.has(unit.id) && (startsOpen(unit, depth) || opened.has(unit.id));
       const isPicked = selected.includes(unit.id);
       return [
         <div key={unit.id} className="ws-console-tree__row" style={{ paddingInlineStart: `calc((var(--ws-space-16) + var(--ws-space-2)) * ${depth})` }}>
@@ -105,10 +113,9 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
               aria-expanded={isOpen}
               aria-label={toggleLabel(unit.name, isOpen)}
               onPress={() => {
-                const next = new Set(flipped);
-                if (next.has(unit.id)) next.delete(unit.id);
-                else next.add(unit.id);
-                setFlipped(next);
+                const without = (set: ReadonlySet<string>) => new Set([...set].filter((id) => id !== unit.id));
+                setOpened(isOpen ? without(opened) : new Set([...opened, unit.id]));
+                setClosed(isOpen ? new Set([...closed, unit.id]) : without(closed));
               }}
             >
               <FlowIcon name="chevron-down" />

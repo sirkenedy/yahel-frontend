@@ -472,6 +472,8 @@
   :is(.ws-console-panel__actions, .ws-console-dialog__actions)[data-size='console'] { flex-wrap: wrap; }
   :is(.ws-console-panel__actions, .ws-console-dialog__actions)[data-size='console'] > * { flex: 1 1 auto; min-width: auto; }
   :is(.ws-console-panel__actions, .ws-console-dialog__actions)[data-size='console'] > .ws-flow-button--round { flex: none; }
+  /* Stacked, a dialog's action sits above Cancel (dialog.md); side by side, the order is unchanged. */
+  .ws-console-dialog__actions[data-size='console'] { flex-wrap: wrap-reverse; }
 }
 /* The boards' segmented controls: 40 px segments up to tablet width, and on a phone four or more choices wrap into two columns. */
 @media (max-width: 899.98px) { .ws-console .ws-flow-chips__list[data-layout='segmented'] .ws-flow-pill { min-height: var(--ws-space-40); } }
@@ -932,6 +934,8 @@
 /* A phone's switcher for a page's tabs or side panel: sticks at the top over the console's bar (same layer, later in the page). */
 .ws-console-switcher { position: sticky; inset-block-start: 0; z-index: var(--ws-z-bar); margin: 0 calc(var(--ws-space-16) * -1); padding: var(--ws-space-8) var(--ws-space-16); background: var(--ws-color-daylight-canvas); }
 .ws-console-switcher__button { display: flex; align-items: center; gap: var(--ws-space-8); width: 100%; min-height: calc(var(--ws-space-48) + var(--ws-space-4)); box-sizing: border-box; padding: 0 calc(var(--ws-space-12) + var(--ws-space-2)) 0 var(--ws-space-16); border: var(--ws-border-hairline) solid var(--ws-color-daylight-line-strong); border-radius: var(--ws-radius-lg); background: var(--ws-color-daylight-surface); color: var(--ws-color-daylight-ink); font: inherit; text-align: start; cursor: pointer; }
+.ws-console-switcher__button:hover { background: var(--ws-color-daylight-selected); }
+.ws-console-switcher__button:active { border-color: var(--ws-color-daylight-ink); background: var(--ws-color-daylight-selected); }
 .ws-console-switcher__button:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
 .ws-console-switcher__button > .ws-flow-icon { flex: none; width: var(--ws-icon-sm); height: var(--ws-icon-sm); color: var(--ws-color-daylight-link); }
 .ws-console-switcher__value { display: flex; flex: 1 1 auto; align-items: center; gap: var(--ws-space-8); min-width: 0; }

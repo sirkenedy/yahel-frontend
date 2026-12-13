@@ -120,6 +120,11 @@ test.describe('Admin console: Directory settings', () => {
     // Design team, inside Lagos office, follows Lagos office now.
     await pickUnit(page, isMobile, 'Design team', 'Lagos office');
     await expect(card(page)).toContainText('Same as Lagos office');
+    // Picked from inside a unit opened by hand, it stays in view: Lagos office stays open.
+    const tree = await appliesTo(page, isMobile);
+    await expect(radio(tree, 'Design team')).toHaveAttribute('aria-checked', 'true');
+    await expect(tree.getByRole('button', { name: 'Hide units inside Lagos office' })).toHaveAttribute('aria-expanded', 'true');
+    if (isMobile) await page.keyboard.press('Escape');
     await toggle(page, 'Let people change Gender').click();
     await saveBar(page).getByRole('button', { name: 'Save for Design team' }).click();
     await toast(page, 'Saved for Design team. Takes effect within a few minutes.');
