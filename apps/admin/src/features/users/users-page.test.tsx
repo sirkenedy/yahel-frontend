@@ -394,7 +394,7 @@ describe('UsersPage', () => {
 
   it('emails a guest account ticked on the list at their real email, never their guest ID', async () => {
     const guestId = 'ife.balogun_studio.example@northwind.example.guest.yahel.example';
-    const ife = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', ou: ou.guests, contactEmail: 'ife.balogun@studio.example', person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: guestId, photoUrl: null, accountType: 'guest' } });
+    const ife = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', ou: ou.guests, realEmail: 'ife.balogun@studio.example', person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: guestId, photoUrl: null, accountType: 'guest' } });
     await open([...northwind, ife]);
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('ife.balogun@studio.example') }));

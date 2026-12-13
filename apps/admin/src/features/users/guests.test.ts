@@ -41,5 +41,7 @@ describe('guests', () => {
     expect(inviteFailureOf(new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'x' }))).toBe(m.failed_.offline);
     expect(inviteFailureOf(new ApiError({ status: 402, code: 'SUBSCRIPTION_REQUIRED', message: 'x' }))).toBe(m.failed_.subscription);
     expect(inviteFailureOf(new Error('boom'))).toBe(m.failed_.server);
+    // Throttling is central, not the invite's own: its 429 reads as any other failure.
+    expect(inviteFailureOf(new ApiError({ status: 429, code: 'TOO_MANY_REQUESTS', message: 'x' }))).toBe(m.failed_.server);
   });
 });

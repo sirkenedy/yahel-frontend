@@ -44,7 +44,7 @@ type GuestRow = Omit<Person, 'member'> & { member: GuestMember };
 /** The guest as the shared people pieces (face, status, bulk actions) read a member. */
 const asPerson = (guest: GuestRow): Person => ({ ...guest, member: { ...guest.member, invitedBy: guest.member.invitedBy?.memberId ?? null } });
 
-/** Who invited a guest and from where, as board 16 writes it: "Ngozi Adeyemi · Chat space"; a former member is named so. */
+/** Who invited a guest and from which product, as board 16 lays it out: "Ngozi Adeyemi · Chat"; a former member is named so. */
 const inviterOf = (member: GuestMember) => {
   const ref = member.invitedBy;
   const name = ref ? (ref.displayName ?? ref.email ?? u.formerMember) : null;
@@ -53,7 +53,7 @@ const inviterOf = (member: GuestMember) => {
   return who && where ? `${who} · ${where}` : (who ?? where ?? null);
 };
 
-/** The phone's line under the name, as board 16 writes it: "Invited by Ngozi Adeyemi in a Chat space". */
+/** The phone's line under the name, as board 16 lays it out: "Invited by Ngozi Adeyemi in Chat". */
 const invitedLineOf = (member: GuestMember) => {
   const ref = member.invitedBy;
   const name = ref ? (ref.displayName ?? ref.email ?? u.formerMember) : null;
@@ -103,7 +103,7 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
           <PersonFace person={asPerson(guest)} />
           <span className="ws-console-person__text">
             <span>{nameOf(asPerson(guest))}</span>
-            <span className="ws-console-person__sub">{guest.member.contactEmail}</span>
+            <span className="ws-console-person__sub">{guest.member.realEmail}</span>
             {guest.member.guestAddress ? <span className="guests-id">{m.guestId(guest.member.guestAddress)}</span> : null}
             {guest.member.invitedBy || guest.member.inviteSource ? <span className="ws-console-person__meta">{invitedLineOf(guest.member)}</span> : null}
           </span>

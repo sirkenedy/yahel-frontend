@@ -312,10 +312,15 @@ export interface WorkspaceMember {
   lastSignInAt: string | null;
   /** Where the sign-in details of a created account went. */
   inviteSentTo: string | null;
-  /** A guest's real email, where their invitation goes (guest accounts plan). */
-  contactEmail?: string;
+  /** A guest's guest ID, which is also their `person.email`; `null` for a guest from before guest IDs. Guest rows only. */
+  guestAddress?: string | null;
+  /** A guest's real email, where their invitation, password resets and sign-in codes go, worked out from the guest ID. Guest rows only. */
+  realEmail?: string | null;
+  /** Where a guest was invited from. Guest rows only. */
+  inviteSource?: GuestInviteSource | null;
   inviteExpiresAt?: string | null;
-  invitedBy?: string | null;
+  /** Who invited them: a guest's row names them (`MemberRef`, or `null` when unknown); any other row carries the id. */
+  invitedBy?: string | MemberRef | null;
   joinedAt?: string | null;
   suspendedAt?: string | null;
   createdAt?: string;
@@ -377,36 +382,42 @@ export interface MemberListQuery extends ListQuery {
   type?: 'internal' | 'guest';
   isTwoStepEnrolled?: boolean;
   sort?: MemberSortKey;
+  /** Whole days, ISO 8601 (`2026-12-01`); the server uses a range only when both ends are sent. */
+  createdFrom?: string;
+  createdTo?: string;
+  lastSignInFrom?: string;
+  lastSignInTo?: string;
 }
 
 // --- guests ---
-// Hand-written from the guest accounts plan until the backend ships its routes; `pnpm api:sync` then brings them in.
+// Hand-written from the backend's guest accounts (`TenantsService.inviteGuests`, `shapeMembers`) until `pnpm api:sync`
+// brings the invite and export routes into the committed description.
 
 /** A guest's status: the invitation is pending, accepted, or their access is suspended. */
 export type GuestStatus = 'invited' | 'active' | 'suspended';
 
 /**
- * A guest as `GET /admin/members/guests` lists them: a member of type guest, owned by the organisation, with the guest
- * ID they sign in with and their real email. Until they set a name, their name is their real email.
+ * A guest as `GET /admin/members?type=guest` lists them: a member of type guest, owned by the organisation, with the
+ * guest ID they sign in with and their real email. Until they set a name, their name is their real email.
  */
-export interface GuestMember extends Omit<WorkspaceMember, 'invitedBy'> {
+export interface GuestMember extends Omit<WorkspaceMember, 'invitedBy' | 'guestAddress' | 'realEmail' | 'inviteSource'> {
   type: 'guest';
   /** The guest ID: the address they sign in with, built from their real email and the organisation's primary domain. `null` for a guest from before guest IDs. */
   guestAddress: string | null;
-  /** Their real email, where the invitation, password resets and sign-in codes go. */
-  contactEmail: string;
+  /** Their real email, where the invitation, password resets and sign-in codes go; `null` only when the account has no address. */
+  realEmail: string | null;
   /** Who invited them, as a former member is named (`MemberRef`); `null` for a guest from before this was kept. */
   invitedBy: MemberRef | null;
   /** Where they were invited from; `null` when not known. */
   inviteSource: GuestInviteSource | null;
 }
 
-/** Where a guest was invited from: the Admin console, or Chat, a space or Drive later. */
-export type GuestInviteSource = 'admin' | 'chat' | 'space' | 'drive';
+/** Where a guest was invited from: the product that asked (the backend's `NotificationProduct`); `platform` is the Admin console. */
+export type GuestInviteSource = 'platform' | 'drive' | 'chat' | 'calendar' | 'mail' | 'meet';
 
-/** What `GET /admin/members/guests` and its export can be asked for. The server keeps the type to guest, whatever is sent. */
+/** What the Guests page asks the members list and its export for; the client adds `type=guest`. */
 export interface GuestListQuery extends ListQuery {
-  /** A prefix of the name, the guest ID or the real email. */
+  /** Part of the name or the guest ID; a term with an `@` also finds a guest by their real email. */
   search?: string;
   status?: GuestStatus;
   createdFrom?: string;
