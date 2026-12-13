@@ -48,6 +48,7 @@ Status: **Specified** (spec written; file named after the component, for example
 | Tab bar | Glass, 3 to 5 single-word tabs, optional search tab | Specified |
 | Top bar and navigation bar | Large title that collapses | Specified |
 | Account switcher | Personal, organisations, add account | Specified |
+| Switcher | A phone's stand-in for a page's tabs or side panel, kept at the top | Specified |
 | App launcher | Suite grid | Specified |
 | Search field | With scope, tokens and suggestions | Specified |
 | Breadcrumb and path | Drive locations | Specified |

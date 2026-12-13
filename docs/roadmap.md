@@ -199,4 +199,5 @@ These are requirements on the backend, written down so the stand-ins are not mis
 ## Admin: Directory settings
 
 - [x] Directory › Directory settings (`/u/<slot>/directory-settings`): the overview, Sharing, Profile editing and Directory contents (by unit, security group in priority order, and a person's "Why this applies"), Visibility (No one, Everyone, or a custom directory made in place), the floating save bar, the use-parent and remove-group previews, and the unsaved-changes question; built against the backend's contract with a mock (`decisions.md`, Directory settings)
-- [ ] Run against the backend once its routes merge: `api:sync`, real calls, and the accounts profile page reading `GET /v1/me/profile-editing`
+- [x] Run against the backend once its routes merge: `api:sync`, real calls, a contract test of the mock and a live check (`decisions.md`, Directory settings, 2026-12-13)
+- [ ] The accounts profile page reading `GET /v1/me/profile-editing`

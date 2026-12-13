@@ -124,7 +124,7 @@ Stand-ins live in `packages/api-client/src/standins/`, each headed by the endpoi
 
 Admin's modules are built in parallel, so each owns its files and shares only through a few places (`decisions.md` F-132).
 
-- **Shared, changed only with a note in the pull request:** `routeTree.gen.ts` (every module's routes already exist), `features/console/nav-tree.ts`, `apps/admin/src/shared/**` (unit helpers, the move confirmation's words and binding `MovePeople`), and in `@yahel/ui` `MovePeopleDialog`, `PeoplePicker` and `ConsoleMenu`'s `row` look. `shared/units.ts` takes additions, not renames.
+- **Shared, changed only with a note in the pull request:** `routeTree.gen.ts` (every module's routes already exist), `features/console/nav-tree.ts`, `apps/admin/src/shared/**` (unit helpers with `kindOf`, the unit tile `UnitIcon`, the move confirmation's words and binding `MovePeople`), and in `@yahel/ui` `MovePeopleDialog`, `PeoplePicker`, `ConsoleSwitcher` and `ConsoleMenu`'s `row` look. `shared/units.ts` takes additions, not renames.
 - **Users and moving people:** `features/users/**` (the person page's unit panel and the Users list's bulk move go through `MovePeople`), `e2e/admin-person.spec.ts`, `e2e/admin-users.spec.ts`, and the `members unit move` sections.
 - **Groups:** `features/groups/**`, the bodies of the `groups.*` routes, `e2e/admin-groups.spec.ts`, and the `groups` sections.
 - **Target audiences:** `features/audiences/**`, the bodies of the `audiences.*` routes, `e2e/admin-audiences.spec.ts`, and the `target-audiences` sections.
