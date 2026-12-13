@@ -816,7 +816,7 @@
    "x": 4560,
    "y": 9128,
    "w": 1440,
-   "h": 948,
+   "h": 989,
    "page": "console",
    "title": "Admin / 04 Search and filters / 04 People selected / Web, light"
   },
@@ -824,7 +824,7 @@
    "x": 4560,
    "y": 10196,
    "w": 1440,
-   "h": 948,
+   "h": 989,
    "page": "console",
    "title": "Admin / 04 Search and filters / 04 People selected / Web, dark"
   },
@@ -832,7 +832,7 @@
    "x": 6080,
    "y": 9128,
    "w": 1440,
-   "h": 948,
+   "h": 989,
    "page": "console",
    "title": "Admin / 04 Search and filters / 05 Move to unit / Web, light"
   },
@@ -840,7 +840,7 @@
    "x": 6080,
    "y": 10196,
    "w": 1440,
-   "h": 948,
+   "h": 989,
    "page": "console",
    "title": "Admin / 04 Search and filters / 05 Move to unit / Web, dark"
   },
@@ -864,7 +864,7 @@
    "x": 6080,
    "y": 11784,
    "w": 1440,
-   "h": 948,
+   "h": 900,
    "page": "console",
    "title": "Admin / 05 Settings / 05 Download people / Web, light"
   },
@@ -872,7 +872,7 @@
    "x": 6080,
    "y": 12852,
    "w": 1440,
-   "h": 948,
+   "h": 900,
    "page": "console",
    "title": "Admin / 05 Settings / 05 Download people / Web, dark"
   },
@@ -1296,7 +1296,7 @@
    "x": 3060,
    "y": 0,
    "w": 390,
-   "h": 990,
+   "h": 1028,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 04 Users / Phone, light"
   },
@@ -1304,7 +1304,7 @@
    "x": 3530,
    "y": 0,
    "w": 390,
-   "h": 990,
+   "h": 1028,
    "page": "consolePhone",
    "title": "Admin / 01 Core views / 04 Users / Phone, dark"
   },
@@ -1504,7 +1504,7 @@
    "x": 1020,
    "y": 6156,
    "w": 390,
-   "h": 844,
+   "h": 852,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 02 One unit picked / Phone, light"
   },
@@ -1512,7 +1512,7 @@
    "x": 1490,
    "y": 6156,
    "w": 390,
-   "h": 844,
+   "h": 852,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 02 One unit picked / Phone, dark"
   },
@@ -1520,7 +1520,7 @@
    "x": 2040,
    "y": 6156,
    "w": 390,
-   "h": 844,
+   "h": 1005,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 03 Several units picked / Phone, light"
   },
@@ -1528,7 +1528,7 @@
    "x": 2510,
    "y": 6156,
    "w": 390,
-   "h": 844,
+   "h": 1005,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 03 Several units picked / Phone, dark"
   },
@@ -1536,7 +1536,7 @@
    "x": 3060,
    "y": 6156,
    "w": 390,
-   "h": 1134,
+   "h": 1214,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 04 People selected / Phone, light"
   },
@@ -1544,7 +1544,7 @@
    "x": 3530,
    "y": 6156,
    "w": 390,
-   "h": 1134,
+   "h": 1214,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 04 People selected / Phone, dark"
   },
@@ -1552,7 +1552,7 @@
    "x": 4080,
    "y": 6156,
    "w": 390,
-   "h": 1134,
+   "h": 1214,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 05 Move to unit / Phone, light"
   },
@@ -1560,7 +1560,7 @@
    "x": 4550,
    "y": 6156,
    "w": 390,
-   "h": 1134,
+   "h": 1214,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 05 Move to unit / Phone, dark"
   },
@@ -1568,7 +1568,7 @@
    "x": 5100,
    "y": 6156,
    "w": 390,
-   "h": 990,
+   "h": 1028,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 06 More options / Phone, light"
   },
@@ -1576,7 +1576,7 @@
    "x": 5570,
    "y": 6156,
    "w": 390,
-   "h": 990,
+   "h": 1028,
    "page": "consolePhone",
    "title": "Admin / 04 Search and filters / 06 More options / Phone, dark"
   },
@@ -1664,7 +1664,7 @@
    "x": 4080,
    "y": 8152,
    "w": 390,
-   "h": 1134,
+   "h": 844,
    "page": "consolePhone",
    "title": "Admin / 05 Settings / 05 Download people / Phone, light"
   },
@@ -1672,7 +1672,7 @@
    "x": 4550,
    "y": 8152,
    "w": 390,
-   "h": 1134,
+   "h": 844,
    "page": "consolePhone",
    "title": "Admin / 05 Settings / 05 Download people / Phone, dark"
   },
@@ -3898,6 +3898,198 @@
    "page": "prototype",
    "is_interactive": true,
    "title": "Admin / Prototype / Guests · phone"
+  },
+  "console/UsersRowMenuWeb.dc.html": {
+   "x": 10760,
+   "y": 14700,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 29 Users, row actions / Web, light"
+  },
+  "console/UsersRowMenuWebDark.dc.html": {
+   "x": 10760,
+   "y": 15996,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 29 Users, row actions / Web, dark"
+  },
+  "console/UsersBulkGroupWeb.dc.html": {
+   "x": 12280,
+   "y": 14700,
+   "w": 1440,
+   "h": 989,
+   "page": "console",
+   "title": "Admin / 03 Guests / 30 Users, add selected to a group / Web, light"
+  },
+  "console/UsersBulkGroupWebDark.dc.html": {
+   "x": 12280,
+   "y": 15996,
+   "w": 1440,
+   "h": 989,
+   "page": "console",
+   "title": "Admin / 03 Guests / 30 Users, add selected to a group / Web, dark"
+  },
+  "console/GuestsRowMenuWeb.dc.html": {
+   "x": 13800,
+   "y": 14700,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 31 Guests, row actions / Web, light"
+  },
+  "console/GuestsRowMenuWebDark.dc.html": {
+   "x": 13800,
+   "y": 15996,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 31 Guests, row actions / Web, dark"
+  },
+  "console/GuestsSelectedWeb.dc.html": {
+   "x": 15320,
+   "y": 14700,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 32 Guests selected / Web, light"
+  },
+  "console/GuestsSelectedWebDark.dc.html": {
+   "x": 15320,
+   "y": 15996,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 32 Guests selected / Web, dark"
+  },
+  "console/GuestsBulkGroupWeb.dc.html": {
+   "x": 16840,
+   "y": 14700,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 33 Guests, add selected to a group / Web, light"
+  },
+  "console/GuestsBulkGroupWebDark.dc.html": {
+   "x": 16840,
+   "y": 15996,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 33 Guests, add selected to a group / Web, dark"
+  },
+  "console/GuestsRemoveWeb.dc.html": {
+   "x": 18360,
+   "y": 14700,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 34 Remove guests / Web, light"
+  },
+  "console/GuestsRemoveWebDark.dc.html": {
+   "x": 18360,
+   "y": 15996,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 03 Guests / 34 Remove guests / Web, dark"
+  },
+  "console/UsersRowMenuMobile.dc.html": {
+   "x": 7130,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 29 Users, row actions / Phone, light"
+  },
+  "console/UsersRowMenuMobileDark.dc.html": {
+   "x": 7600,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 29 Users, row actions / Phone, dark"
+  },
+  "console/UsersBulkGroupMobile.dc.html": {
+   "x": 8150,
+   "y": 10186,
+   "w": 390,
+   "h": 1214,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 30 Users, add selected to a group / Phone, light"
+  },
+  "console/UsersBulkGroupMobileDark.dc.html": {
+   "x": 8620,
+   "y": 10186,
+   "w": 390,
+   "h": 1214,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 30 Users, add selected to a group / Phone, dark"
+  },
+  "console/GuestsRowMenuMobile.dc.html": {
+   "x": 9170,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 31 Guests, row actions / Phone, light"
+  },
+  "console/GuestsRowMenuMobileDark.dc.html": {
+   "x": 9640,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 31 Guests, row actions / Phone, dark"
+  },
+  "console/GuestsSelectedMobile.dc.html": {
+   "x": 10190,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 32 Guests selected / Phone, light"
+  },
+  "console/GuestsSelectedMobileDark.dc.html": {
+   "x": 10660,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 32 Guests selected / Phone, dark"
+  },
+  "console/GuestsBulkGroupMobile.dc.html": {
+   "x": 11210,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 33 Guests, add selected to a group / Phone, light"
+  },
+  "console/GuestsBulkGroupMobileDark.dc.html": {
+   "x": 11680,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 33 Guests, add selected to a group / Phone, dark"
+  },
+  "console/GuestsRemoveMobile.dc.html": {
+   "x": 12230,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 34 Remove guests / Phone, light"
+  },
+  "console/GuestsRemoveMobileDark.dc.html": {
+   "x": 12700,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 03 Guests / 34 Remove guests / Phone, dark"
   }
  },
  "order": [
@@ -4380,7 +4572,31 @@
   "console/GuestsDownloadMobileDark.dc.html",
   "console/GuestsDownloadNoneMobileDark.dc.html",
   "flow/ConsoleGuests.dc.html",
-  "flow/ConsoleGuestsPhone.dc.html"
+  "flow/ConsoleGuestsPhone.dc.html",
+  "console/UsersRowMenuWeb.dc.html",
+  "console/UsersRowMenuWebDark.dc.html",
+  "console/UsersBulkGroupWeb.dc.html",
+  "console/UsersBulkGroupWebDark.dc.html",
+  "console/GuestsRowMenuWeb.dc.html",
+  "console/GuestsRowMenuWebDark.dc.html",
+  "console/GuestsSelectedWeb.dc.html",
+  "console/GuestsSelectedWebDark.dc.html",
+  "console/GuestsBulkGroupWeb.dc.html",
+  "console/GuestsBulkGroupWebDark.dc.html",
+  "console/GuestsRemoveWeb.dc.html",
+  "console/GuestsRemoveWebDark.dc.html",
+  "console/UsersRowMenuMobile.dc.html",
+  "console/UsersRowMenuMobileDark.dc.html",
+  "console/UsersBulkGroupMobile.dc.html",
+  "console/UsersBulkGroupMobileDark.dc.html",
+  "console/GuestsRowMenuMobile.dc.html",
+  "console/GuestsRowMenuMobileDark.dc.html",
+  "console/GuestsSelectedMobile.dc.html",
+  "console/GuestsSelectedMobileDark.dc.html",
+  "console/GuestsBulkGroupMobile.dc.html",
+  "console/GuestsBulkGroupMobileDark.dc.html",
+  "console/GuestsRemoveMobile.dc.html",
+  "console/GuestsRemoveMobileDark.dc.html"
  ],
  "notes": {
   "overview-guide": {
@@ -4649,7 +4865,7 @@
   "console-guests-invite": {
    "x": 0,
    "y": 14380,
-   "text": "Guests · invite and download",
+   "text": "Guests and people lists · invite, download, row and bulk actions",
    "kind": "title1",
    "maxW": 12000,
    "page": "console"
@@ -4657,7 +4873,7 @@
   "consolePhone-guests-invite": {
    "x": 0,
    "y": 9866,
-   "text": "Guests · invite and download",
+   "text": "Guests and people lists · invite, download, row and bulk actions",
    "kind": "title1",
    "maxW": 12000,
    "page": "consolePhone"
@@ -4665,7 +4881,7 @@
   "consoleTablet-guests-invite": {
    "x": 0,
    "y": 7762,
-   "text": "Guests · invite and download",
+   "text": "Guests and people lists · invite, download, row and bulk actions",
    "kind": "title1",
    "maxW": 12000,
    "page": "consoleTablet"
@@ -4677,7 +4893,7 @@
    "size": "l",
    "fill": "blue",
    "page": "console",
-   "text": "Guests · how it works\n\nSame list as Users, without the unit tree: guests always live in the Guests unit. Search, filter by status, click a guest to open the same details page as a user (their unit can't be changed).\n\nInvite guests: type or paste addresses. Each one is checked as you add it. These can't be guests, and say why:\n• an address on one of your own verified domains (offer: Add as a user)\n• Yahel's own public domains (yahel.com)\n• a domain another Yahel organisation manages (we don't say which one)\n• someone who is already a guest or already invited (offer: Open)\n• anything that isn't a full email address\n\nSend stays off until every address can be invited. New guests show as Invited until they accept.\n\nDownload guests works like Download people, with one filter: status. It shows how many guests you'll get before you download."
+   "text": "Guests · how it works\n\nSame list as Users, without the unit tree: guests always live in the Guests unit. Search, filter by status, click a guest to open the same details page as a user (their unit can't be changed).\n\nInvite guests: type or paste addresses. Each one is checked as you add it. These can't be guests, and say why:\n• an address on one of your own verified domains (offer: Add as a user)\n• Yahel's own public domains (yahel.com)\n• a domain another Yahel organisation manages (we don't say which one)\n• someone who is already a guest or already invited (offer: Open)\n• anything that isn't a full email address\n\nSend stays off until every address can be invited. New guests show as Invited until they accept.\n\nDownload guests works like Download people, with one filter: status. It shows how many guests you'll get before you download.\n\nRow actions (Users and Guests, same as Groups): hover a row to see quick icons (Reset password or Resend invitation, Send email); ⋮ opens every action: Add to groups, Change unit (users only), Sign out everywhere, Suspend or Restore access, and Remove user / Remove guest / Cancel invitation. On touch screens only ⋮ shows, and the menu opens as a sheet.\n\nBulk actions: tick rows and the dark bar appears. Users: Move to unit, Add to group, Send email, Reset passwords, Suspend, Delete. Guests: Add to group, Send email, Resend invitations (when any are invited), Suspend, Remove."
   }
  },
  "designSystems": []
