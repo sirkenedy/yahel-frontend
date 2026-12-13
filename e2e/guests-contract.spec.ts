@@ -18,7 +18,7 @@ const nullableText: Schema = { type: 'string', nullable: true };
 
 /** A row of `GET /v1/admin/members/guests`: the members list's row, with the type kept to guest, the guest ID and the real email. */
 const guestRow: Schema = {
-  required: ['_id', 'globalIdentityId', 'tenantId', 'role', 'type', 'status', 'ou', 'person', 'twoStep', 'lastSignInAt', 'guestAddress', 'contactEmail'],
+  required: ['_id', 'globalIdentityId', 'tenantId', 'role', 'type', 'status', 'ou', 'person', 'twoStep', 'lastSignInAt', 'guestAddress', 'contactEmail', 'invitedBy', 'inviteSource'],
   properties: {
     _id: id,
     globalIdentityId: id,
@@ -31,6 +31,9 @@ const guestRow: Schema = {
     lastSignInAt: nullableText,
     guestAddress: nullableText,
     contactEmail: text,
+    // Who invited them, as `MemberRef` names a member who may have left; `null` before this was kept.
+    invitedBy: { nullable: true, required: ['memberId', 'isFormerMember', 'displayName', 'email'], properties: { memberId: id, isFormerMember: { type: 'boolean' }, displayName: nullableText, email: nullableText } },
+    inviteSource: { type: 'string', nullable: true, enum: ['admin', 'chat', 'space', 'drive'] },
     createdAt: text,
   },
 };
@@ -46,10 +49,10 @@ const results: Record<string, Schema> = {
   },
   // Nothing about the person beyond the email asked: the answer doesn't say whether or what kind of account they have.
   external: { required: ['email', 'result'], properties: { email: text, result: { type: 'string', enum: ['external'] } } },
-  refused: { required: ['email', 'result', 'reason'], properties: { email: text, result: { type: 'string', enum: ['refused'] }, reason: { type: 'string', enum: ['own_domain', 'guests_disabled', 'limit_reached', 'is_member'] } } },
+  refused: { required: ['email', 'result', 'reason'], properties: { email: text, result: { type: 'string', enum: ['refused'] }, reason: { type: 'string', enum: ['own_domain', 'other_organisation', 'guests_disabled', 'limit_reached', 'is_member'] } } },
 };
 
-const exportColumns = ['First name', 'Last name', 'Guest ID', 'Email', 'Status', 'Last signed in', 'Added'];
+const exportColumns = ['First name', 'Last name', 'Guest ID', 'Email', 'Invited by', 'Status', 'Last signed in', 'Added'];
 
 const metaKeys = (answer: Answer) => Object.keys(answer.body.meta ?? {}).filter((key) => key !== 'requestId').sort();
 const listOf = (answer: Answer) => answer.body.data as Record<string, unknown>[];
@@ -165,6 +168,28 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
     expect(noDomain.body.error?.code).toBe('DOMAIN_NOT_VERIFIED');
   });
 
+  test('another organisation’s domain is refused, a note goes with the invitation, and a long one is refused', async ({ page }) => {
+    await openAdminConsole(page, '/');
+    const answer = await askMock(page, 'POST', `${G}/invite`, { guests: [{ email: 'bisi@brightlaw.example' }, { email: 'ada@client.example' }], note: 'Welcome to the Lagos project.' });
+    expect(answer.status).toBe(201);
+    expect(resultsBreak(answer)).toEqual([]);
+    expect(resultsOf(answer).map((one) => (one.result === 'refused' ? one.reason : one.status))).toEqual(['other_organisation', 'invited']);
+    // The new guest names who invited them and from where.
+    expect(listOf(await askMock(page, 'GET', `${G}?search=ada`))[0]).toMatchObject({ invitedBy: { memberId: people.amara._id, isFormerMember: false, displayName: 'Amara Okafor' }, inviteSource: 'admin' });
+
+    const long = await askMock(page, 'POST', `${G}/invite`, { guests: [{ email: 'ola@client.example' }], note: 'x'.repeat(501) });
+    expect(long.status).toBe(400);
+    expect(long.body.error?.code).toBe('VALIDATION_ERROR');
+  });
+
+  test('too many invites in a short time are refused with the hourly limit', async ({ page }) => {
+    await openAdminConsole(page, '/', { guestInviteRateLimit: 100 });
+    const refused = await invite(page, ['ada@client.example']);
+    expect(refused.status).toBe(429);
+    expect(refused.body.error?.code).toBe('TOO_MANY_REQUESTS');
+    expect(refused.body.meta).toMatchObject({ limit: 100 });
+  });
+
   test('the invite route needs the acting administrator’s second step', async ({ page }) => {
     await openAdminConsole(page, '/', { guestInviteNeedsSecondStep: true });
     const refused = await invite(page, ['ada@client.example']);
@@ -191,7 +216,8 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
     const rows = csvRows(all.text);
     expect(rows[0]).toEqual(exportColumns);
     expect(rows.slice(1).map((row) => row[3]).sort()).toEqual(['ada@client.example', 'chidi.eze@partner.example']);
-    expect(rows.find((row) => row[3] === 'chidi.eze@partner.example')!.slice(0, 5)).toEqual(['Chidi', 'Eze', '', 'chidi.eze@partner.example', 'active']);
+    expect(rows.find((row) => row[3] === 'chidi.eze@partner.example')!.slice(0, 6)).toEqual(['Chidi', 'Eze', '', 'chidi.eze@partner.example', '', 'active']);
+    expect(rows.find((row) => row[3] === 'ada@client.example')![4]).toBe('Amara Okafor');
     expect(rows.find((row) => row[3] === 'ada@client.example')![2]).toBe(guestAddressOf('ada@client.example'));
 
     expect(csvRows((await exported(page, '?status=invited&type=internal')).text).slice(1).map((row) => row[3])).toEqual(['ada@client.example']);

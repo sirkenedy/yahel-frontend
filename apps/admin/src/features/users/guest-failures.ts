@@ -1,4 +1,4 @@
-import { DOMAIN_NOT_VERIFIED, isApiError, isGuestLimitReached } from '@yahel/api-client';
+import { DOMAIN_NOT_VERIFIED, TOO_MANY_REQUESTS, isApiError, isGuestLimitReached } from '@yahel/api-client';
 import { guestsMessages } from './messages';
 
 const m = guestsMessages.failed_;
@@ -12,6 +12,8 @@ export function inviteFailureOf(error: unknown) {
   switch (error.code) {
     case DOMAIN_NOT_VERIFIED:
       return m.noDomain;
+    case TOO_MANY_REQUESTS:
+      return m.tooMany;
     case 'MFA_REQUIRED':
       return m.secondStep;
     case 'FORBIDDEN':

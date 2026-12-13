@@ -116,7 +116,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
   const askId = useId();
   const signOutId = useId();
   const close = () => setOpen(null);
-  // A guest signs in with their own account, which is never the organisation's to manage.
+  // A guest's sign-in methods are theirs: the organisation doesn't read them.
   const managed = member.type !== 'guest';
   const security = useQuery({ ...securityQuery(session, tenantId, memberId), enabled: managed });
   const passkeys = useInfiniteQuery({ ...passkeysQuery(session, tenantId, memberId), enabled: managed });
@@ -140,7 +140,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
   const deviceList = devices.data?.pages.flatMap((page) => page.items) ?? [];
   const keyCount = data?.counts.passkeys ?? passkeys.data?.pages[0]?.meta.total ?? 0;
   const deviceCount = data?.counts.devices ?? devices.data?.pages[0]?.meta.total ?? 0;
-  const changeGuard = guard ?? (notManaged ? m.notManaged(Name) : loading ? m.loading : failed ? m.failed : null);
+  const changeGuard = guard ?? (notManaged ? m.notManaged(Name, member.type === 'guest') : loading ? m.loading : failed ? m.failed : null);
   const backupGuard = changeGuard ?? (hasApp ? null : m.backupNeedsApp(Name));
   const retry = () => {
     void security.refetch();
@@ -154,7 +154,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
 
   return (
     <div className="user-tab">
-      {notManaged ? <FlowNotice tone="info">{m.notManaged(Name)}</FlowNotice> : null}
+      {notManaged ? <FlowNotice tone="info">{m.notManaged(Name, member.type === 'guest')}</FlowNotice> : null}
       {failed ? (
         <FlowNotice tone="danger" actions={<FlowButton onPress={retry}>{m.tryAgain}</FlowButton>}>
           {m.failed}

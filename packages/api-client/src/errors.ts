@@ -69,5 +69,8 @@ export interface GuestLimitDetails {
 
 export const isGuestLimitReached = (value: unknown): value is ApiError & { details: GuestLimitDetails } => isApiError(value) && value.code === GUEST_LIMIT_REACHED;
 
+/** Too many requests in a short time (429). On the guest invite, `details.limit` is how many invitations an hour are allowed. */
+export const TOO_MANY_REQUESTS = 'TOO_MANY_REQUESTS';
+
 /** The organisation has no verified domain yet, so it can't invite guests (422). */
 export const DOMAIN_NOT_VERIFIED = 'DOMAIN_NOT_VERIFIED';

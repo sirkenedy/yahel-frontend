@@ -288,3 +288,7 @@ Measured against the boards with the on-demand comparison in `e2e/admin-design.s
 
 - **`TokenField`** (`token-field.md`, `console/token-field.tsx`) is the input-token variant, first used by Invite guests. Behaviour follows the spec: Enter, Tab, a comma, a space or leaving the field makes a token; a pasted list makes several; Backspace in an empty field selects the last token and a second press removes it; the new count is announced politely. It is a plain text input with the email keyboard (`inputMode`), because an email input trims the space that ends a token.
 - **Where it differs from the spec, on purpose:** an error token's text takes the danger colour as well as its outline, as the Invite guests boards draw it (5.6:1 light, 7.3:1 dark); a long token is cut at its end with the full value as its title, not in the middle. Arrow-key movement, undo, dragging, editing in place and the overflow count wait for a screen that needs them.
+
+### Guests and Users: row actions (2026-12-13)
+
+- **`RowActions`** (`console/row-actions.tsx`): a list row's quick icon buttons (shown on hover or focus where the pointer hovers; not on touch screens or below 900 px) and ⋮, a `ConsoleMenu` with the `row` look that opens as a sheet on phones. The quick actions also lead ⋮'s menu, as boards 29 and 31 draw it, so nothing is out of reach on touch. It sits above the row's link, so the row still opens the person. On a phone, a ticked list with row actions puts box, name, status and ⋮ on one line.

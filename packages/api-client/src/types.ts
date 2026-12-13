@@ -389,13 +389,20 @@ export type GuestStatus = 'invited' | 'active' | 'suspended';
  * A guest as `GET /admin/members/guests` lists them: a member of type guest, owned by the organisation, with the guest
  * ID they sign in with and their real email. Until they set a name, their name is their real email.
  */
-export interface GuestMember extends WorkspaceMember {
+export interface GuestMember extends Omit<WorkspaceMember, 'invitedBy'> {
   type: 'guest';
   /** The guest ID: the address they sign in with, built from their real email and the organisation's primary domain. `null` for a guest from before guest IDs. */
   guestAddress: string | null;
   /** Their real email, where the invitation, password resets and sign-in codes go. */
   contactEmail: string;
+  /** Who invited them, as a former member is named (`MemberRef`); `null` for a guest from before this was kept. */
+  invitedBy: MemberRef | null;
+  /** Where they were invited from; `null` when not known. */
+  inviteSource: GuestInviteSource | null;
 }
+
+/** Where a guest was invited from: the Admin console, or Chat, a space or Drive later. */
+export type GuestInviteSource = 'admin' | 'chat' | 'space' | 'drive';
 
 /** What `GET /admin/members/guests` and its export can be asked for. The server keeps the type to guest, whatever is sent. */
 export interface GuestListQuery extends ListQuery {
@@ -416,8 +423,14 @@ export interface GuestInvite {
   lastName?: string;
 }
 
-/** Why an email can't be a guest: an address on the organisation's own domains, invitations off, the free allowance used, or already a member. */
-export type GuestRefusal = 'own_domain' | 'guests_disabled' | 'limit_reached' | 'is_member';
+/**
+ * Why an email can't be a guest: an address on the organisation's own domains, or on a domain another organisation has
+ * verified (which one isn't said), invitations off, the free allowance used, or already a member.
+ */
+export type GuestRefusal = 'own_domain' | 'other_organisation' | 'guests_disabled' | 'limit_reached' | 'is_member';
+
+/** The most characters an invitation's note may have. */
+export const GUEST_NOTE_LIMIT = 500;
 
 /** What happened to one email of an invitation. */
 export type GuestInviteResult =

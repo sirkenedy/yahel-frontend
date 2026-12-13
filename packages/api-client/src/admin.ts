@@ -126,10 +126,12 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
           /**
            * Invites 1 to 50 people; sending a guest's email again sends their invitation again (`already_guest`). Each email
            * is answered on its own: a guest made or invited again, external (nothing made), or refused with why. Refused whole
-           * with 402 `GUEST_LIMIT_REACHED` past the free guests, and 422 `DOMAIN_NOT_VERIFIED` without a verified domain. Needs
-           * the acting administrator's second step (`MFA_REQUIRED`).
+           * with 402 `GUEST_LIMIT_REACHED` past the free guests, 422 `DOMAIN_NOT_VERIFIED` without a verified domain and 429
+           * `TOO_MANY_REQUESTS` past the hourly limit. The optional note (at most `GUEST_NOTE_LIMIT` characters) goes into every
+           * invitation email. Needs the acting administrator's second step (`MFA_REQUIRED`).
            */
-          invite: (guests: readonly GuestInvite[]) => request<GuestsInvited>('POST', planned('/api/v1/admin/members/guests/invite'), { auth: true, body: { guests: [...guests] } }),
+          invite: (guests: readonly GuestInvite[], note?: string) =>
+            request<GuestsInvited>('POST', planned('/api/v1/admin/members/guests/invite'), { auth: true, body: { guests: [...guests], ...(note ? { note } : {}) } }),
           /** The guests the filters match, as CSV: first and last name, guest ID, email, status, last signed in and added. */
           export: (query: GuestListQuery = {}) => download(planned('/api/v1/admin/members/guests/export'), query),
         },

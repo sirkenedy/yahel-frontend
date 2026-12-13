@@ -73,6 +73,8 @@ export interface MemberChangeContext {
   slot: string;
   memberId: string;
   name: string;
+  /** From a list: after a delete or a cancelled invitation, stay on it rather than going back to Users. */
+  stay?: boolean;
 }
 
 const said = (change: MemberChange, name: string) => {
@@ -106,7 +108,7 @@ export function useRefreshUsers(tenantId: string) {
 }
 
 /** One change to one person, on the endpoints that exist: a toast says what happened, and the people lists are fetched again. */
-export function useMemberChange({ session, tenantId, slot, memberId: id, name }: MemberChangeContext, onDone?: () => void) {
+export function useMemberChange({ session, tenantId, slot, memberId: id, name, stay = false }: MemberChangeContext, onDone?: () => void) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const api = session.admin.tenants.members;
@@ -145,7 +147,7 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name }:
       onDone?.();
       const text = said(change, name);
       notify(text.charAt(0).toUpperCase() + text.slice(1));
-      if (change.kind === 'delete' || change.kind === 'cancelInvite') {
+      if ((change.kind === 'delete' || change.kind === 'cancelInvite') && !stay) {
         queryClient.removeQueries({ queryKey: memberQuery(session, tenantId, id).queryKey });
         await navigate({ to: '/u/$slot/users', params: { slot } });
       }

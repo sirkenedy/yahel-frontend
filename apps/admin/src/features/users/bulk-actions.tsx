@@ -2,9 +2,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { BulkResult } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
-import { BulkBar, BulkButton, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
+import { BulkBar, BulkButton, ConsoleDialog, ConsoleIcon, ConsoleMenu, FlowButton } from '@yahel/ui';
 import { useState } from 'react';
 import { notify } from '../../toast';
+import { AddToGroupMenu } from './add-to-group';
+import { GuestRemoveDialog } from './guest-remove-dialog';
+import { guestEmailOf } from './guests';
 import { bulkMessages, guestsMessages } from './messages';
 import { isGuest, movingOf, nameOf } from './people';
 import type { Person } from './people';
@@ -31,7 +34,10 @@ export interface BulkActionsProps {
   onClear: () => void;
   /** Called after each action: who the server refused and why, or `null` when everyone was changed. */
   onReport: (report: BulkReport | null) => void;
-  /** On the Guests list: no move or password reset, as guests stay in Guests and set their own password, and the words name guests. */
+  /**
+   * On the Guests list, as designed: Add to group, Send email, Resend invitations (when any is invited), Suspend and
+   * Remove, worded for guests. No move or password reset: guests stay in Guests and set their own password.
+   */
   guests?: boolean;
 }
 
@@ -80,6 +86,17 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
   const moving = movers.map(movingOf);
   const from = [...new Set(movers.map(({ member }) => unitOf(member, units)).filter((unit): unit is Unit => !!unit))];
   const targets = movableUnits(units);
+  const g = guestsMessages.bulk;
+  const invitedGuests = forGuests ? selected.filter(({ member }) => member.status === 'invited') : [];
+  const mailto = `mailto:${selected.flatMap(({ member }) => (forGuests ? [guestEmailOf(member)] : [member.person?.email ?? null])).filter(Boolean).join(',')}`;
+  const resend = useMutation({
+    mutationFn: () => api.guests.invite(invitedGuests.flatMap(({ member }) => { const email = guestEmailOf(member); return email ? [{ email }] : []; })),
+    onSuccess: ({ items }) => {
+      notify(g.resent(items.filter((one) => one.result === 'guest').length));
+      onClear();
+    },
+    onError: () => notify(g.resendFailed, 'danger'),
+  });
 
   const run = useMutation({
     mutationFn: (change: Change) => {
@@ -108,7 +125,20 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
   return (
     <>
       <BulkBar label={w.label} count={w.count(selected.length)} clearLabel={m.clear} onClear={onClear}>
-        {forGuests ? null : (
+        {forGuests ? (
+          <>
+            <AddToGroupMenu session={session} tenantId={tenantId} people={selected} guestsOnly isDisabled={run.isPending} onDone={onClear} />
+            <a className="ws-console-bulk__button" href={mailto}>
+              <ConsoleIcon name="envelope" />
+              {g.email}
+            </a>
+            {invitedGuests.length ? (
+              <BulkButton icon="mail" isDisabled={resend.isPending || run.isPending} onPress={() => resend.mutate()}>
+                {g.resend}
+              </BulkButton>
+            ) : null}
+          </>
+        ) : (
           <>
             <ConsoleMenu
               look="bulk"
@@ -134,11 +164,21 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
           {m.suspend}
         </BulkButton>
         <BulkButton icon="trash" tone="danger" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('delete')}>
-          {m.delete}
+          {forGuests ? g.remove : m.delete}
         </BulkButton>
       </BulkBar>
+      {forGuests && confirming === 'delete' ? (
+        <GuestRemoveDialog
+          name={nameOf(selected[0]!)}
+          count={selected.length}
+          organisation={organisation}
+          isPending={run.isPending}
+          onConfirm={() => run.mutate({ kind: 'delete' })}
+          onCancel={() => setConfirming(null)}
+        />
+      ) : null}
       <ConsoleDialog
-        isOpen={!!confirming}
+        isOpen={!!confirming && !(forGuests && confirming === 'delete')}
         onOpenChange={(open) => (open || run.isPending ? undefined : setConfirming(null))}
         title={confirming === 'delete' ? w.deleteTitle(selected.length) : w.suspendTitle(selected.length)}
         icon={confirming === 'delete' ? 'trash' : 'pause-bars'}

@@ -476,6 +476,16 @@ const guestsScreens: Screen[] = [
   consolePage('guests, invite, addresses that can’t be invited', '/guests', 'Guests', withGuests, async (page) => {
     await inviting(page, `ada@client.example tunde@${northwind.domain} ola`);
   }),
+  consolePage('guests, row actions', '/guests', 'Guests', withGuests, async (page) => {
+    await page.getByRole('button', { name: 'More actions for ife.balogun@studio.example' }).click();
+    await page.getByRole('menu').waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('guests, selected', '/guests', 'Guests', withGuests, async (page) => {
+    for (const name of ['Chidi Eze', 'ife.balogun@studio.example']) await page.getByRole('checkbox', { name: `Select ${name}` }).check();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('toolbar', { name: 'Actions for the selected guests' }).waitFor();
+  }),
   consolePage('guests, download', '/guests', 'Guests', withGuests, async (page) => {
     await page.getByRole('button', { name: 'Download', exact: true }).click();
     await page.getByRole('dialog', { name: 'Download guests' }).getByText('2 guests, every status').waitFor();
@@ -516,7 +526,7 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('person, yourself', `/users/${people.amara._id}`, 'Amara Okafor'),
   consolePage('person, security', `/users/${people.kofi._id}?tab=security`, 'Kofi Mensah', {}, securityLoaded),
   consolePage('person, security, guest', `/users/${people.chidi._id}?tab=security`, 'Chidi Eze', {}, async (page) => {
-    await page.getByText('Chidi signs in with their own Yahel account', { exact: false }).first().waitFor();
+    await page.getByText('Chidi is a guest: they got a guest ID by email and sign in with it.', { exact: false }).first().waitFor();
   }),
   consolePage('person, activity', `/users/${people.kofi._id}?tab=activity`, 'Kofi Mensah'),
   consolePage('add people', '/users/add', 'Add people'),

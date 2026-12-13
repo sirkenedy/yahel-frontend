@@ -108,14 +108,14 @@ describe('the Security tab’s data', () => {
 
   it('says a personal account is its owner’s to manage, and asks nothing of the server for a guest', async () => {
     const { api } = show('m-9');
-    expect((await screen.findAllByText(sec.notManaged('Chidi')))[0]).toBeVisible();
+    expect((await screen.findAllByText(sec.notManaged('Chidi', true)))[0]).toBeVisible();
     expect(api.security).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: sec.getBackup })).toBeDisabled();
   });
 
   it('treats MEMBER_NOT_MANAGED from the server as an account its owner manages', async () => {
     show('m-6', { security: vi.fn(async () => Promise.reject(refused(403, 'MEMBER_NOT_MANAGED'))), passkeys: vi.fn(async () => Promise.reject(refused(403, 'MEMBER_NOT_MANAGED'))) });
-    expect((await screen.findAllByText(sec.notManaged('Kofi')))[0]).toBeVisible();
+    expect((await screen.findAllByText(sec.notManaged('Kofi', false)))[0]).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: sec.editRecovery })).toBeDisabled();
   });

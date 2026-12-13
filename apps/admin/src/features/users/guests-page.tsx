@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQueries } from '@tanstack/react-query';
-import type { GuestListQuery, GuestMember } from '@yahel/api-client';
+import type { GuestListQuery, GuestMember, WorkspaceMember } from '@yahel/api-client';
 import { ConsolePage, ConsolePlaceholder, DataTable, FlowButton, FlowChip, FlowChips, FlowNotice, SearchField } from '@yahel/ui';
 import type { ConsoleCrumb, DataTableColumn, DataTableSort } from '@yahel/ui';
 import { useState } from 'react';
@@ -9,8 +9,10 @@ import { BulkActions } from './bulk-actions';
 import type { BulkReport } from './bulk-actions';
 import { GuestDownloadDialog } from './guest-download-dialog';
 import { GuestInviteDialog } from './guest-invite-dialog';
-import { bulkMessages as b, guestsMessages as m, personWords as w } from './messages';
-import { nameOf, personOf, shortDayOf, statusFilters, whenOf } from './people';
+import { GuestRowActions, GuestRowDialogs } from './guest-row-actions';
+import type { GuestRowAction } from './guest-row-actions';
+import { bulkMessages as b, guestsMessages as m, personWords as w, userMessages as u } from './messages';
+import { nameOf, personOf, statusFilters, whenOf } from './people';
 import type { Person, StatusFilter } from './people';
 import { guestsCountQuery, guestsQuery } from './queries';
 import { useDebouncedValue } from './use-debounced-value';
@@ -36,9 +38,20 @@ export interface GuestsPageProps {
 
 const SEARCH_PAUSE = 300;
 
-interface GuestRow extends Person {
-  member: GuestMember;
-}
+/** A guest as the list shows them: a person, with the guest list's own fields (`invitedBy` is the inviter, not an id). */
+type GuestRow = Omit<Person, 'member'> & { member: GuestMember };
+
+/** The guest as the shared people pieces (face, status, bulk actions) read a member. */
+const asPerson = (guest: GuestRow): Person => ({ ...guest, member: { ...guest.member, invitedBy: guest.member.invitedBy?.memberId ?? null } });
+
+/** Who invited a guest and from where, as board 16 writes it: "Ngozi Adeyemi · Chat space"; a former member is named so. */
+const inviterOf = (member: GuestMember) => {
+  const ref = member.invitedBy;
+  const name = ref ? (ref.displayName ?? ref.email ?? u.formerMember) : null;
+  const who = name && ref?.isFormerMember && name !== u.formerMember ? u.managerFormer(name) : name;
+  const where = member.inviteSource ? m.source[member.inviteSource] : null;
+  return who && where ? `${who} · ${where}` : (who ?? where ?? m.unknownInviter);
+};
 
 /** People from outside the organisation: the Users list without units, each guest with their guest ID and real email, invited and downloaded from here. */
 export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crumbsLabel, search, onSearch }: GuestsPageProps) {
@@ -46,13 +59,14 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
   const [dialog, setDialog] = useState<'invite' | 'download' | null>(null);
   const [chosen, setChosen] = useState<ReadonlyMap<string, GuestRow>>(new Map());
   const [report, setReport] = useState<BulkReport | null>(null);
+  const [target, setTarget] = useState<{ guest: GuestRow; action: GuestRowAction } | null>(null);
   const q = useDebouncedValue(search.q.trim(), SEARCH_PAUSE);
   const listQuery: GuestListQuery = { search: q || undefined, status: search.status === 'all' ? undefined : search.status, sort: 'name', order: search.sort === 'ascending' ? 'ASC' : 'DESC' };
   const list = useInfiniteQuery({ ...guestsQuery(session, tenantId, listQuery), placeholderData: keepPreviousData });
   const chips = useQueries({ queries: statusFilters.map((status) => guestsCountQuery(session, tenantId, status === 'all' ? {} : { status })) });
   const [everyone, , invited] = chips;
 
-  const guests = (list.data?.pages ?? []).flatMap((page) => page.items).map((member) => personOf(member, me) as GuestRow);
+  const guests = (list.data?.pages ?? []).flatMap((page) => page.items).map((member): GuestRow => ({ ...personOf(member as unknown as WorkspaceMember, me), member }));
   const shownTotal = list.data?.pages[0]?.meta.total ?? 0;
   const total = everyone?.data;
   const selected = [...chosen.keys()].map((id) => guests.find(({ member }) => member._id === id) ?? chosen.get(id)!);
@@ -79,18 +93,20 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
       sortable: true,
       cell: (guest) => (
         <span className="ws-console-person">
-          <PersonFace person={guest} />
+          <PersonFace person={asPerson(guest)} />
           <span className="ws-console-person__text">
-            <span>{nameOf(guest)}</span>
+            <span>{nameOf(asPerson(guest))}</span>
             <span className="ws-console-person__sub">{guest.member.contactEmail}</span>
             {guest.member.guestAddress ? <span className="guests-id">{m.guestId(guest.member.guestAddress)}</span> : null}
+            {guest.member.invitedBy || guest.member.inviteSource ? <span className="ws-console-person__meta">{m.invitedVia(inviterOf(guest.member))}</span> : null}
           </span>
         </span>
       ),
     },
-    { id: 'status', header: m.columns.status, cell: (guest) => <PersonStatus person={guest} />, width: '14%' },
-    { id: 'last', header: m.columns.lastSignIn, cell: (guest) => whenOf(guest.member.lastSignInAt) ?? (guest.member.status === 'invited' ? m.notAccepted : w.notYet), secondary: true, width: '16%' },
-    { id: 'added', header: m.columns.added, cell: (guest) => shortDayOf(guest.member.createdAt) ?? '', secondary: true, wideOnly: true, width: '12%' },
+    { id: 'invitedBy', header: m.columns.invitedBy, cell: (guest) => inviterOf(guest.member), secondary: true, width: '22%' },
+    { id: 'status', header: m.columns.status, cell: (guest) => <PersonStatus person={asPerson(guest)} />, width: '12%' },
+    { id: 'last', header: m.columns.lastSignIn, cell: (guest) => whenOf(guest.member.lastSignInAt) ?? (guest.member.status === 'invited' ? m.notAccepted : w.notYet), secondary: true, wideOnly: true, width: '14%' },
+    { id: 'actions', header: m.columns.actions, cell: (guest) => <GuestRowActions guest={asPerson(guest)} onAction={(action) => setTarget({ guest, action })} />, width: '10%' },
   ];
 
   const reset = (
@@ -169,7 +185,7 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
               session={session}
               tenantId={tenantId}
               organisation={organisation}
-              selected={selected}
+              selected={selected.map(asPerson)}
               units={[]}
               onClear={() => setChosen(new Map())}
               onReport={setReport}
@@ -182,7 +198,7 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
             rowKey={(guest) => guest.member._id}
             rowHref={(guest) => `/u/${slot}/users/${guest.member._id}`}
             empty={empty}
-            selection={{ selected: new Set(chosen.keys()), onChange: choose, allLabel: m.selectAll, rowLabel: (guest) => m.select(nameOf(guest)) }}
+            selection={{ selected: new Set(chosen.keys()), onChange: choose, allLabel: m.selectAll, rowLabel: (guest) => m.select(nameOf(asPerson(guest))) }}
             sort={sort}
             footer={
               <>
@@ -206,6 +222,9 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
         </div>
       )}
       {dialog === 'invite' ? <GuestInviteDialog session={session} tenantId={tenantId} organisation={organisation} slot={slot} onClose={() => setDialog(null)} /> : null}
+      {target ? (
+        <GuestRowDialogs key={`${target.guest.member._id}-${target.action}`} session={session} tenantId={tenantId} slot={slot} organisation={organisation} guest={asPerson(target.guest)} action={target.action} onClose={() => setTarget(null)} />
+      ) : null}
       {dialog === 'download' ? <GuestDownloadDialog session={session} tenantId={tenantId} search={q} status={search.status} onClose={() => setDialog(null)} /> : null}
     </ConsolePage>
   );

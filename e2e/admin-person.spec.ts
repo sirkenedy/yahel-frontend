@@ -396,7 +396,7 @@ test.describe('Admin console: a person’s page', () => {
 
   test('a guest’s Security tab says the account is theirs to manage', async ({ page }) => {
     const api = await openAdminConsole(page, `/users/${people.chidi._id}?tab=security`);
-    await expect(page.getByRole('status').filter({ hasText: 'Chidi signs in with their own Yahel account' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Chidi is a guest: they got a guest ID by email and sign in with it.' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Get backup codes' })).toBeDisabled();
     expect(api.calls.filter((call) => call.path.endsWith('/security'))).toHaveLength(0);
   });

@@ -3,7 +3,7 @@ import { createAdminClient } from './admin';
 import type { AdminClient } from './admin';
 import { MAX_RETRY_AFTER, createApiClient } from './client';
 import type { ApiClientOptions } from './client';
-import { ApiError, DOMAIN_NOT_VERIFIED, GUEST_LIMIT_REACHED, OU_NOT_EMPTY, isGuestLimitReached, SUBSCRIPTION_REQUIRED, isSubscriptionRequired, isUnitNotEmpty } from './errors';
+import { ApiError, DOMAIN_NOT_VERIFIED, GUEST_LIMIT_REACHED, OU_NOT_EMPTY, TOO_MANY_REQUESTS, isGuestLimitReached, SUBSCRIPTION_REQUIRED, isSubscriptionRequired, isUnitNotEmpty } from './errors';
 import { isPhoneRequired } from './types';
 import spec from '../spec/openapi.json';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from './types';
@@ -330,21 +330,25 @@ describe('createApiClient', () => {
       .fn()
       .mockResolvedValueOnce(json(201, { success: true, data: { items } }))
       .mockResolvedValueOnce(json(402, { success: false, error: { code: 'GUEST_LIMIT_REACHED', message: 'x' }, meta: { limit: 50, used: 49, requested: 3, requestId: 'r-3' } }))
-      .mockResolvedValueOnce(json(422, { success: false, error: { code: 'DOMAIN_NOT_VERIFIED', message: 'x' }, meta: { requestId: 'r-4' } }));
+      .mockResolvedValueOnce(json(422, { success: false, error: { code: 'DOMAIN_NOT_VERIFIED', message: 'x' }, meta: { requestId: 'r-4' } }))
+      .mockResolvedValueOnce(json(429, { success: false, error: { code: 'TOO_MANY_REQUESTS', message: 'x' }, meta: { limit: 100, requestId: 'r-5' } }));
     const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
     const guests = [{ email: 'ada@client.example' }, { email: 'femi@yahel.example', firstName: 'Femi', lastName: 'Ade' }, { email: 'tunde@northwind.example' }];
 
-    await expect(api.tenants.members.guests.invite(guests)).resolves.toEqual({ items });
+    await expect(api.tenants.members.guests.invite(guests, 'Welcome to the Lagos project.')).resolves.toEqual({ items });
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe('http://api.test/api/v1/admin/members/guests/invite');
     expect(init.method).toBe('POST');
-    expect(JSON.parse(init.body)).toEqual({ guests });
+    expect(JSON.parse(init.body)).toEqual({ guests, note: 'Welcome to the Lagos project.' });
     expect(init.headers.Authorization).toBe('Bearer token-1');
 
     const limited = await api.tenants.members.guests.invite(guests).catch((error: unknown) => error);
     expect(isGuestLimitReached(limited)).toBe(true);
     expect(limited).toMatchObject({ status: 402, code: GUEST_LIMIT_REACHED, details: { limit: 50, used: 49, requested: 3 } });
     await expect(api.tenants.members.guests.invite(guests)).rejects.toMatchObject({ status: 422, code: DOMAIN_NOT_VERIFIED });
+    await expect(api.tenants.members.guests.invite(guests)).rejects.toMatchObject({ status: 429, code: TOO_MANY_REQUESTS, details: { limit: 100 } });
+    // Without a note, the body carries none.
+    expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual({ guests });
   });
 
   it('members.guests.export downloads the CSV with the list filters', async () => {

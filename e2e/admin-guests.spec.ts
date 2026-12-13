@@ -54,7 +54,7 @@ test.describe('Admin console: Guests', () => {
     await expect(chipWithCount(page, 'Invited')).toContainText('1');
     await expect(chipWithCount(page, 'Suspended')).toContainText('0');
     // Users stay off this list: it keeps to guests.
-    await expect(row(page, 'Kofi Mensah')).toHaveCount(0);
+    await expect(rows(page).filter({ hasText: 'kofi@northwind.example' })).toHaveCount(0);
   });
 
   test('filters by status and searches on the server, and offers every guest again', async ({ page }) => {
@@ -140,14 +140,14 @@ test.describe('Admin console: Guests', () => {
     const file = await downloaded(Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download 1 guest' }).click()]).then(([one]) => one));
     expect(file.name).toMatch(/^guests(-\d{4}-\d{2}-\d{2})?\.csv$/);
     const lines = file.text.replace(/^\uFEFF/, '').trim().split('\r\n');
-    expect(lines[0]).toBe('First name,Last name,Guest ID,Email,Status,Last signed in,Added');
+    expect(lines[0]).toBe('First name,Last name,Guest ID,Email,Invited by,Status,Last signed in,Added');
     expect(lines).toHaveLength(2);
-    expect(lines[1]).toContain(`${guestAddressOf('ife.balogun@studio.example')},ife.balogun@studio.example,invited`);
+    expect(lines[1]).toContain(`${guestAddressOf('ife.balogun@studio.example')},ife.balogun@studio.example,Kofi Mensah,invited`);
     expect(api.calls.find((call) => call.path === '/v1/admin/members/guests/export')).toBeDefined();
     await expect(page.getByText(`${file.name} is downloading.`)).toBeVisible();
   });
 
-  test('suspends and deletes selected guests, with no unit move or password reset', async ({ page }) => {
+  test('suspends and removes selected guests, with no unit move or password reset', async ({ page }) => {
     const api = await open(page);
     await page.getByRole('checkbox', { name: 'Select Chidi Eze' }).check();
     const bar = page.getByRole('toolbar', { name: 'Actions for the selected guests' });
@@ -157,15 +157,15 @@ test.describe('Admin console: Guests', () => {
 
     await bar.getByRole('button', { name: 'Suspend' }).click();
     await page.getByRole('alertdialog', { name: 'Suspend 1 guest?' }).getByRole('button', { name: 'Suspend' }).click();
-    await expect(page.getByText('1 guest suspended.')).toBeVisible();
+    await expect(page.getByText('1 guest is suspended and signed out everywhere.')).toBeVisible();
     expect(api.calls.filter((call) => call.path === '/v1/admin/members/bulk-suspend').map((call) => call.body)).toEqual([{ memberIds: [people.chidi._id] }]);
 
     await page.getByRole('checkbox', { name: 'Select ife.balogun@studio.example' }).check();
-    await page.getByRole('toolbar', { name: 'Actions for the selected guests' }).getByRole('button', { name: 'Delete' }).click();
-    const confirm = page.getByRole('alertdialog', { name: 'Delete 1 guest?' });
-    await expect(confirm).toContainText('Their own email isn’t affected.');
-    await confirm.getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByText('1 guest deleted.')).toBeVisible();
+    await page.getByRole('toolbar', { name: 'Actions for the selected guests' }).getByRole('button', { name: 'Remove' }).click();
+    const confirm = page.getByRole('alertdialog', { name: 'Remove ife.balogun@studio.example?' });
+    await expect(confirm).toContainText('Their own email account isn’t affected, and you can invite them again later.');
+    await confirm.getByRole('button', { name: 'Remove guest' }).click();
+    await expect(page.getByText('1 guest was removed.')).toBeVisible();
     expect(api.calls.filter((call) => call.path === '/v1/admin/members/bulk-remove').map((call) => call.body)).toEqual([{ memberIds: [ifeGuest._id] }]);
   });
 
@@ -233,5 +233,43 @@ test.describe('Admin console: Guests', () => {
       expect(await sideways()).toBeLessThanOrEqual(0);
       await page.unrouteAll({ behavior: 'ignoreErrors' });
     }
+  });
+
+  test('shows who invited each guest, with actions on each row: quick icons on a computer, ⋮ everywhere', async ({ page, isMobile }) => {
+    const api = await open(page);
+    const ife = row(page, 'ife.balogun@studio.example');
+    await expect(ife).toContainText('Kofi Mensah · Chat');
+    await expect(row(page, 'Chidi Eze')).toContainText('—');
+    const resend = ife.getByRole('button', { name: 'Resend invitation to ife.balogun@studio.example' });
+    if (isMobile) await expect(resend).toBeHidden();
+    else {
+      await ife.hover();
+      await expect(resend).toBeVisible();
+      await resend.click();
+      await expect(page.getByText('Invitation sent again to ife.balogun@studio.example.')).toBeVisible();
+      expect(inviteCalls(api.calls).map((call) => call.body)).toEqual([{ guests: [{ email: 'ife.balogun@studio.example' }] }]);
+    }
+    await row(page, 'Chidi Eze').getByRole('button', { name: 'More actions for Chidi Eze' }).click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Reset password', 'Send email', 'Add to groups', 'Sign out everywhere', 'Suspend', 'Remove guest']);
+    await page.getByRole('menuitem', { name: 'Remove guest' }).click();
+    await page.getByRole('alertdialog', { name: 'Remove Chidi Eze?' }).getByRole('button', { name: 'Remove guest' }).click();
+    await expect(rows(page)).toHaveCount(1);
+    expect(api.calls.some((call) => call.method === 'DELETE' && call.path === `/v1/admin/members/${people.chidi._id}`)).toBe(true);
+    await expect(page).toHaveURL(/\/guests$/);
+  });
+
+  test('sends a note with the invitation, and words another organisation’s domain and too many invites', async ({ page }) => {
+    const api = await open(page);
+    await startInvite(page, 'bisi@brightlaw.example ada@client.example');
+    await inviteDialog(page).getByRole('textbox', { name: /Note/ }).fill('Welcome to the Lagos project.');
+    await inviteDialog(page).getByRole('button', { name: 'Send 2 invitations' }).click();
+    await expect(inviteDialog(page).getByRole('alert').filter({ hasText: '1 address can’t be invited' })).toContainText('brightlaw.example belongs to another organisation on Yahel.');
+    expect(inviteCalls(api.calls).map((call) => call.body)).toEqual([{ guests: [{ email: 'bisi@brightlaw.example' }, { email: 'ada@client.example' }], note: 'Welcome to the Lagos project.' }]);
+
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await openAdminConsole(page, '/guests', withGuests({ guestInviteRateLimit: 100 }));
+    await startInvite(page, 'ada@client.example');
+    await inviteDialog(page).getByRole('button', { name: 'Send invitation' }).click();
+    await expect(inviteDialog(page).getByText('Too many invites in a short time. Try again in an hour.')).toBeVisible();
   });
 });

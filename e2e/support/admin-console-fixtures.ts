@@ -375,5 +375,5 @@ export const ifeGuest: WorkspaceMemberDetails = {
 };
 
 /** Addresses that already have a Yahel account of their own: inviting one makes them external, never a guest. */
-export const yahelAccounts: readonly string[] = ['femi@personal.example', 'bisi@brightlaw.example'];
+export const yahelAccounts: readonly string[] = ['femi@personal.example', 'tola@another.example'];
 // --- end guests ---

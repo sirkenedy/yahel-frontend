@@ -875,3 +875,19 @@
   .ws-console-tokens__remove { --tap-gap: calc((var(--ws-target-touch) - var(--ws-space-24) - var(--ws-space-4)) / 2); margin: calc(var(--tap-gap) * -1); }
   .ws-console-tokens__input { min-height: var(--ws-target-touch); }
 }
+
+/* A list row's actions (Users, Guests): quick icons that show on hover or focus where the pointer hovers, then ⋮. */
+.ws-console-rowactions { position: relative; z-index: calc(var(--ws-z-base) + 1); display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--ws-space-2); }
+.ws-console-rowactions__quick { display: inline-flex; gap: var(--ws-space-2); visibility: hidden; }
+.ws-console-table tr:hover .ws-console-rowactions__quick, .ws-console-rowactions:focus-within .ws-console-rowactions__quick { visibility: visible; }
+.ws-console-rowactions__icon { width: var(--ws-space-40); height: var(--ws-space-40); }
+.ws-console-rowactions__icon .ws-flow-icon, .ws-console-rowactions__icon svg { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+.ws-console-rowactions__icon:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
+@media (hover: none), (max-width: 899.98px) { .ws-console-rowactions__quick { display: none; } }
+a.ws-console-bulk__button { text-decoration: none; }
+a.ws-console-bulk__button:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
+@media (max-width: 639.98px) {
+  /* A ticked list with row actions: box, name, status and ⋮ on one line, as the Users and Guests phone boards draw it. */
+  .ws-console-table tr:has(> .ws-console-table__select):has(.ws-console-rowactions) { grid-template-columns: var(--ws-target-touch) minmax(0, 1fr) auto auto; }
+  .ws-console-table tr:has(.ws-console-rowactions) td:last-child { padding-inline: 0 var(--ws-space-4); }
+}

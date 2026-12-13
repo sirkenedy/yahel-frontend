@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { DOMAIN_NOT_VERIFIED, isApiError } from '@yahel/api-client';
+import { DOMAIN_NOT_VERIFIED, GUEST_NOTE_LIMIT, isApiError } from '@yahel/api-client';
 import type { GuestRefusal } from '@yahel/api-client';
-import { ConsoleDialog, FlowButton, FlowLink, FlowNotice, TokenField, piecesOf } from '@yahel/ui';
+import { ConsoleDialog, FlowButton, FlowLink, FlowNotice, FlowTextArea, TokenField, piecesOf } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
@@ -34,6 +34,8 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
   const [refused, setRefused] = useState<ReadonlyMap<string, GuestRefusal>>(new Map());
   const [tried, setTried] = useState(false);
   const [typed, setTyped] = useState('');
+  const [note, setNote] = useState('');
+  const noteTooLong = note.length > GUEST_NOTE_LIMIT;
   const ownDomains = (domains.data ?? []).filter((one) => one.status === 'verified').map((one) => one.domain.toLowerCase());
   const problemOf = (email: string): AddressProblem | null => {
     const reason = refused.get(email);
@@ -46,6 +48,8 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
       case 'own':
       case 'own_domain':
         return m.why.own(problem.domain);
+      case 'other_organisation':
+        return m.why.other_organisation(problem.domain);
       case 'is_member':
       case 'guests_disabled':
         return m.why[problem.kind](organisation);
@@ -59,7 +63,7 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
   const remove = (gone: readonly string[]) => setEmails((now) => now.filter((email) => !gone.includes(email)));
 
   const send = useMutation({
-    mutationFn: (list: readonly string[]) => session.admin.tenants.members.guests.invite(list.map((email) => ({ email }))),
+    mutationFn: (list: readonly string[]) => session.admin.tenants.members.guests.invite(list.map((email) => ({ email })), note.trim() || undefined),
     onSuccess: async ({ items }) => {
       const outcome = outcomeOf(items);
       const said = [outcome.invited.length ? m.sent(outcome.invited.length) : null, outcome.resent.length ? m.resent(outcome.resent) : null, outcome.external.length ? m.external(outcome.external) : null].filter((line): line is string => !!line);
@@ -81,7 +85,7 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
     setEmails(all);
     setTyped('');
     setTried(true);
-    if (!all.length || all.length > INVITE_LIMIT || problemsIn(all.map((email) => ({ email, problem: problemOf(email) }))).length) return;
+    if (noteTooLong || !all.length || all.length > INVITE_LIMIT || problemsIn(all.map((email) => ({ email, problem: problemOf(email) }))).length) return;
     send.mutate(all);
   };
 
@@ -99,7 +103,7 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
           <FlowButton variant="quiet" onPress={onClose} isDisabled={send.isPending}>
             {m.cancel}
           </FlowButton>
-          <FlowButton variant="primary" isDisabled={problems.length > 0 || tooMany} isPending={send.isPending} pendingLabel={m.sending} onPress={submit}>
+          <FlowButton variant="primary" isDisabled={problems.length > 0 || tooMany || noteTooLong} isPending={send.isPending} pendingLabel={m.sending} onPress={submit}>
             {m.send(emails.length - problems.length)}
           </FlowButton>
         </>
@@ -162,6 +166,17 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
           </ul>
         </FlowNotice>
       ) : null}
+      <FlowTextArea
+        label={m.note}
+        labelNote={m.optional}
+        placeholder={m.notePlaceholder}
+        rows={3}
+        value={note}
+        onChange={setNote}
+        help={m.noteCount(note.length, GUEST_NOTE_LIMIT)}
+        error={noteTooLong ? m.noteTooLong(GUEST_NOTE_LIMIT) : undefined}
+        isDisabled={send.isPending}
+      />
       {send.isError ? (
         <FlowNotice
           tone="danger"

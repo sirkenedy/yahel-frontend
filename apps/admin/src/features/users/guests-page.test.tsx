@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError } from '@yahel/api-client';
-import type { GuestInviteResult, GuestListQuery, GuestMember } from '@yahel/api-client';
+import type { GuestInviteResult, GuestListQuery, GuestMember, WorkspaceMember } from '@yahel/api-client';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { saveFile } from '../../shared/save-file';
@@ -24,23 +24,25 @@ const guest = (id: string, email: string, over: Partial<GuestMember> & { name?: 
   return {
     ...member({ _id: id, globalIdentityId: `g-${id}`, role: 'GUEST', ou: guestsOu, ouPath: '/guests' }),
     type: 'guest',
+    invitedBy: null,
+    inviteSource: null,
     guestAddress: idOf(email),
     contactEmail: email,
     person: { displayName: name ?? email, firstName, lastName, email: idOf(email), photoUrl: null, accountType: 'guest' },
     ...rest,
   };
 };
-const chidi = guest('m-chidi', 'chidi.eze@partner.example', { name: 'Chidi Eze', lastSignInAt: new Date(Date.now() - 72 * 3_600_000).toISOString() });
-const ife = guest('m-ife', 'ife.balogun@studio.example', { status: 'invited' });
+const chidi = guest('m-chidi', 'chidi.eze@partner.example', { name: 'Chidi Eze', lastSignInAt: new Date(Date.now() - 72 * 3_600_000).toISOString(), invitedBy: { memberId: 'm-ngozi', isFormerMember: false, displayName: 'Ngozi Adeyemi', email: 'ngozi@northwind.example' }, inviteSource: 'space' });
+const ife = guest('m-ife', 'ife.balogun@studio.example', { status: 'invited', invitedBy: { memberId: 'm-kofi', isFormerMember: true, displayName: 'Kofi Mensah', email: null }, inviteSource: 'admin' });
 const board = [chidi, ife];
 
 const ok = (email: string, status: 'invited' | 'already_guest' = 'invited'): GuestInviteResult => ({ email, result: 'guest', status, memberId: `m-${email}`, identityId: `g-${email}`, guestAddress: idOf(email) });
 
 function setup(guests: GuestMember[] = board, over: { invite?: ReturnType<typeof vi.fn>; export?: ReturnType<typeof vi.fn>; bulkSuspend?: ReturnType<typeof vi.fn> } = {}) {
-  const list = vi.fn(async (query: GuestListQuery = {}) => answerList(guests, { ...query, type: 'guest' }));
+  const list = vi.fn(async (query: GuestListQuery = {}) => answerList(guests as unknown as WorkspaceMember[], { ...query, type: 'guest' }));
   const invite = over.invite ?? vi.fn(async (asked: { email: string }[]) => ({ items: asked.map(({ email }) => ok(email)) }));
   const download = over.export ?? vi.fn(async () => ({ blob: new Blob(['First name\r\n']), filename: 'guests-2026-12-13.csv' }));
-  const env = testSession(guests, { guests: { list, invite, export: download }, ...(over.bulkSuspend ? { bulkSuspend: over.bulkSuspend } : {}) });
+  const env = testSession(guests as unknown as WorkspaceMember[], { guests: { list, invite, export: download }, ...(over.bulkSuspend ? { bulkSuspend: over.bulkSuspend } : {}) });
   return { ...env, list, invite, download };
 }
 
@@ -114,7 +116,7 @@ describe('GuestsPage', () => {
 
     await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.removeAll }));
     await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
-    await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ada@client.example' }]));
+    await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ada@client.example' }], undefined));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: m.inviteDialog.title })).not.toBeInTheDocument());
     expect(notify).toHaveBeenCalledWith(m.inviteDialog.sent(1), 'success');
   });
@@ -223,7 +225,7 @@ describe('GuestsPage', () => {
     const dialog = await openInvite();
     await typeAddresses(dialog, 'ada@corp.example femi@acme.example');
     await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
-    await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ada@corp.example' }, { email: 'femi@acme.example' }]));
+    await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ada@corp.example' }, { email: 'femi@acme.example' }], undefined));
     const problems = await within(dialog).findByRole('alert');
     expect(problems).toHaveTextContent(m.inviteDialog.why.own_domain('corp.example'));
     expect(problems).toHaveTextContent(m.inviteDialog.why.guests_disabled('Northwind Studio'));
@@ -267,5 +269,83 @@ describe('GuestsPage', () => {
     await open([{ ...chidi, guestAddress: null }]);
     expect(rowOf('Chidi Eze')).toHaveTextContent('chidi.eze@partner.example');
     expect(rowOf('Chidi Eze')).not.toHaveTextContent('Guest ID');
+  });
+
+  it('shows who invited each guest and from where, naming a former member, and a dash when it isn’t known', async () => {
+    await open([chidi, ife, guest('m-old', 'old@client.example')]);
+    expect(rowOf('Chidi Eze')).toHaveTextContent(`Ngozi Adeyemi · ${m.source.space}`);
+    expect(rowOf('ife.balogun@studio.example')).toHaveTextContent(`Kofi Mensah · Former member · ${m.source.admin}`);
+    expect(rowOf('old@client.example')).toHaveTextContent(m.unknownInviter);
+  });
+
+  it('sends the note with the invitation, and refuses a note over the limit before sending', async () => {
+    const { invite } = await open();
+    const dialog = await openInvite();
+    await typeAddresses(dialog, 'ada@client.example{Enter}');
+    const note = within(dialog).getByRole('textbox', { name: /Note/ });
+    await userEvent.click(note);
+    await userEvent.paste('x'.repeat(501));
+    expect(within(dialog).getByText(m.inviteDialog.noteTooLong(500))).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) })).toBeDisabled();
+    await userEvent.clear(note);
+    await userEvent.type(note, 'Welcome to the Lagos project.');
+    expect(within(dialog).getByText(m.inviteDialog.noteCount(29, 500))).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
+    await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ada@client.example' }], 'Welcome to the Lagos project.'));
+  });
+
+  it('words another organisation’s domain and too many invites', async () => {
+    const invite = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [{ email: 'bisi@brightlaw.example', result: 'refused', reason: 'other_organisation' }] })
+      .mockRejectedValueOnce(new ApiError({ status: 429, code: 'TOO_MANY_REQUESTS', message: 'slow down', details: { limit: 100 } }));
+    await open(board, { invite });
+    const dialog = await openInvite();
+    await typeAddresses(dialog, 'bisi@brightlaw.example{Enter}');
+    await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
+    expect(await within(dialog).findByText(m.inviteDialog.why.other_organisation('brightlaw.example'))).toBeInTheDocument();
+    await userEvent.click(within(dialog).getAllByRole('button', { name: m.inviteDialog.remove('bisi@brightlaw.example') })[0]!);
+    await typeAddresses(dialog, 'ada@client.example{Enter}');
+    await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
+    expect(await within(dialog).findByText(m.failed_.tooMany)).toBeInTheDocument();
+  });
+
+  it('offers each guest’s actions: Resend or Reset password and Send email on hover, the rest under ⋮', async () => {
+    await open();
+    const ifeRow = rowOf('ife.balogun@studio.example')!;
+    expect(within(ifeRow).getByRole('button', { name: m.row.resend('ife.balogun@studio.example') })).toBeInTheDocument();
+    expect(within(ifeRow).getByRole('link', { name: m.row.email('ife.balogun@studio.example') })).toHaveAttribute('href', 'mailto:ife.balogun@studio.example');
+    const chidiRow = rowOf('Chidi Eze')!;
+    expect(within(chidiRow).getByRole('button', { name: m.row.reset('Chidi Eze') })).toBeInTheDocument();
+    await userEvent.click(within(chidiRow).getByRole('button', { name: m.row.menu('Chidi Eze') }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([m.row.resetItem, m.row.emailItem, m.row.groups, m.row.signOut, m.row.suspend, m.row.remove]);
+  });
+
+  it('removes one guest from its row on the member route, after asking, and stays on the list', async () => {
+    const remove = vi.fn(async () => null);
+    const env = setup(board, {});
+    Object.assign(env.api.tenants.members, { remove });
+    render(<Page env={env} />, { wrapper: env.wrapper });
+    await screen.findByRole('table', { name: m.table });
+    await userEvent.click(within(rowOf('Chidi Eze')!).getByRole('button', { name: m.row.menu('Chidi Eze') }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: m.row.remove }));
+    const confirm = screen.getByRole('alertdialog', { name: m.remove.title('Chidi Eze', 1) });
+    expect(confirm).toHaveTextContent(m.remove.body(1, 'Northwind Studio'));
+    await userEvent.click(within(confirm).getByRole('button', { name: m.remove.confirm(1) }));
+    await waitFor(() => expect(remove).toHaveBeenCalledWith('m-chidi'));
+    expect(env.navigate).not.toHaveBeenCalled();
+  });
+
+  it('resends a selected invited guest’s invitation and offers Send email and Add to group in the bar', async () => {
+    const { invite } = await open();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('ife.balogun@studio.example') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Chidi Eze') }));
+    const bar = screen.getByRole('toolbar', { name: m.bulk.label });
+    expect(within(bar).getByRole('link', { name: m.bulk.email })).toHaveAttribute('href', 'mailto:ife.balogun@studio.example,chidi.eze@partner.example');
+    expect(within(bar).getByRole('button', { name: m.bulk.addToGroup })).toBeInTheDocument();
+    await userEvent.click(within(bar).getByRole('button', { name: m.bulk.resend }));
+    await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ife.balogun@studio.example' }]));
+    expect(notify).toHaveBeenCalledWith(m.bulk.resent(1));
   });
 });
