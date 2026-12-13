@@ -973,4 +973,31 @@ describe('admin client: directory settings', () => {
     expect(isDirectoryInUse(refusal)).toBe(true);
     expect((refusal as ApiError).details).toEqual({ units: [{ _id: 'u-design', name: 'Design team' }] });
   });
+
+  it('every Directory settings route the client calls is in the API description', () => {
+    const served = (path: string, method: string) => Boolean((spec.paths as Record<string, Record<string, unknown> | undefined>)[path]?.[method]);
+    const base = '/api/v1/admin/directory-settings';
+
+    for (const [path, method] of [
+      [base, 'get'],
+      [`${base}/sharing`, 'patch'],
+      [`${base}/{setting}/units`, 'get'],
+      [`${base}/{setting}/units/{unitId}`, 'get'],
+      [`${base}/{setting}/units/{unitId}`, 'put'],
+      [`${base}/{setting}/units/{unitId}`, 'delete'],
+      [`${base}/{setting}/units/{unitId}/inherit-preview`, 'get'],
+      [`${base}/{setting}/groups`, 'get'],
+      [`${base}/{setting}/groups`, 'post'],
+      [`${base}/{setting}/groups/order`, 'put'],
+      [`${base}/{setting}/groups/{groupId}`, 'put'],
+      [`${base}/{setting}/groups/{groupId}`, 'delete'],
+      [`${base}/{setting}/groups/{groupId}/remove-preview`, 'get'],
+      [`${base}/{setting}/users/{memberId}`, 'get'],
+      [`${base}/custom-directories`, 'get'],
+      [`${base}/custom-directories`, 'post'],
+      [`${base}/custom-directories/{directoryId}`, 'patch'],
+      [`${base}/custom-directories/{directoryId}`, 'delete'],
+    ] as const)
+      expect(served(path, method), `${method} ${path}`).toBe(true);
+  });
 });

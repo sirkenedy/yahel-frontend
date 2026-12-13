@@ -1,5 +1,6 @@
 import { isApiError } from '@yahel/api-client';
 import { directorySettingsMessages } from './messages';
+import { DIRECTORIES_LIMIT } from './queries';
 
 const m = directorySettingsMessages;
 
@@ -11,7 +12,7 @@ export function failureOf(error: unknown): string {
     case 'DIRECTORY_NAME_TAKEN':
       return m.form.nameTaken;
     case 'DIRECTORY_LIMIT_REACHED':
-      return m.form.limit(typeof error.details.limit === 'number' ? error.details.limit : 100);
+      return m.form.limit(DIRECTORIES_LIMIT);
     case 'GROUP_NOT_SECURITY':
       return m.failed.notSecurity;
     case 'GROUP_SECURITY_BLOCKED':

@@ -58,7 +58,7 @@ export const removePreviewQuery = <Key extends DirectorySettingKey>(session: Adm
 export const directoriesQuery = ({ admin }: Admin, tenantId: string) =>
   queryOptions({
     queryKey: [...directorySettingsKey(tenantId), 'custom-directories'],
-    queryFn: async (): Promise<CustomDirectory[]> => (await admin.tenants.customDirectories.list({ order: 'ASC', limit: DIRECTORIES_LIMIT })).items,
+    queryFn: async (): Promise<CustomDirectory[]> => (await admin.tenants.customDirectories.list({ limit: DIRECTORIES_LIMIT })).items,
   });
 
 /** Groups whose name or address has the words, up to six; their labels say which are security groups. */

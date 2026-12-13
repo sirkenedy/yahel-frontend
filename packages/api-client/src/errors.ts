@@ -70,10 +70,10 @@ export const isDirectoryInUse = (value: unknown): value is ApiError & { details:
 /** Another directory has that name, case ignored (409). */
 export const DIRECTORY_NAME_TAKEN = 'DIRECTORY_NAME_TAKEN';
 
-/** The organisation has its 100 custom directories (409); `details.limit` says how many. */
+/** The organisation has its 100 custom directories (409). */
 export const DIRECTORY_LIMIT_REACHED = 'DIRECTORY_LIMIT_REACHED';
 
-/** Only a security group can carry a setting or be in a custom directory (422); for a directory, `details.groups` names the others. */
+/** Only a security group can carry a setting or be in a custom directory (422); `details.groups` lists the others' ids. */
 export const GROUP_NOT_SECURITY = 'GROUP_NOT_SECURITY';
 
 /** The organisation's own setting can't be removed: it has nothing to follow (422). */

@@ -186,7 +186,7 @@ describe('failures, in plain words', () => {
   it('words each refusal the backend sends, and never shows the server’s own words', () => {
     expect(failureOf(refusal(404, 'RESOURCE_NOT_FOUND'))).toBe('That isn’t there any more. It may have been removed. Reload and try again.');
     expect(failureOf(refusal(409, 'DIRECTORY_NAME_TAKEN'))).toBe('A directory with that name already exists.');
-    expect(failureOf(refusal(409, 'DIRECTORY_LIMIT_REACHED', { limit: 100 }))).toBe('You have 100 directories, the most an organisation can have. Delete one you don’t use first.');
+    expect(failureOf(refusal(409, 'DIRECTORY_LIMIT_REACHED'))).toBe('You have 100 directories, the most an organisation can have. Delete one you don’t use first.');
     expect(failureOf(refusal(422, 'GROUP_NOT_SECURITY'))).toBe('Only security groups can have a setting. Make it a security group first.');
     expect(failureOf(refusal(409, 'POLICY_ORDER_MISMATCH'))).toBe('Someone else changed the order meanwhile. This is the order now; move the group again.');
     expect(failureOf(refusal(422, 'POLICY_VALUE_INVALID'))).toBe('That didn’t work. Check what you chose and try again.');
