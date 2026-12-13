@@ -350,6 +350,10 @@ describe('UsersPage', () => {
     menu = await screen.findByRole('menu');
     expect(within(menu).getByRole('menuitem', { name: new RegExp(r.remove) })).toHaveAttribute('aria-disabled', 'true');
     expect(within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) })).toHaveAttribute('aria-disabled', 'true');
+    // Yourself: Reset password is off too, and says why, as the person page does.
+    const reset = within(menu).getByRole('menuitem', { name: new RegExp(gm.row.resetItem) });
+    expect(reset).toHaveAttribute('aria-disabled', 'true');
+    expect(reset).toHaveTextContent(a.whyNot.you);
   });
 
   it('offers Add to group and Send email in Bcc for the people selected', async () => {
@@ -358,6 +362,9 @@ describe('UsersPage', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
     const bar = screen.getByRole('toolbar', { name: b.label });
     expect(within(bar).getByRole('link', { name: gm.bulk.email })).toHaveAttribute('href', 'mailto:?bcc=kofi%40northwind.example,tunde%40northwind.example');
+    // A guest account ticked here is emailed at their real email, not their guest ID.
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Chidi Eze') }));
+    expect(within(bar).getByRole('link', { name: gm.bulk.email }).getAttribute('href')).toContain('chidi.eze%40partner.example');
     expect(within(bar).getByRole('button', { name: gm.bulk.addToGroup })).toBeInTheDocument();
     expect(within(bar).getByRole('button', { name: b.move })).toBeInTheDocument();
   });

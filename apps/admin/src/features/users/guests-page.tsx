@@ -125,7 +125,7 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
     },
     { id: 'status', header: m.columns.status, cell: (guest) => <PersonStatus person={asPerson(guest)} />, width: '12%' },
     { id: 'last', header: m.columns.lastSignIn, cell: (guest) => whenOf(guest.member.lastSignInAt) ?? (guest.member.status === 'invited' ? m.notAccepted : w.notYet), secondary: true, wideOnly: true, width: '14%' },
-    { id: 'actions', header: m.columns.actions, cell: (guest) => <MemberRowActions person={asPerson(guest)} onAction={(action) => setTarget({ guest, action })} />, width: '10%' },
+    { id: 'actions', header: m.columns.actions, cell: (guest) => <MemberRowActions person={asPerson(guest)} everyone={guests.map(asPerson)} onAction={(action) => setTarget({ guest, action })} />, width: '10%' },
   ];
 
   const reset = (

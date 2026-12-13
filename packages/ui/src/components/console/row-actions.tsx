@@ -12,6 +12,8 @@ export interface RowQuickAction {
   /** A link, such as a `mailto:`, in place of a button. */
   href?: string;
   isDisabled?: boolean;
+  /** Why it is off, when it is: the icon's description, and the line under its menu item. */
+  reason?: string | null;
 }
 
 export interface RowActionsProps {
@@ -38,14 +40,14 @@ export function RowActions({ quick = [], menuLabel, items, onAction }: RowAction
                 <ConsoleIcon name={one.icon} />
               </Link>
             ) : (
-              <Button key={one.id} className="ws-console-iconbutton ws-console-rowactions__icon" aria-label={one.label} isDisabled={one.isDisabled} onPress={() => onAction(one.id)}>
+              <Button key={one.id} className="ws-console-iconbutton ws-console-rowactions__icon" aria-label={one.label} aria-description={one.isDisabled && one.reason ? one.reason : undefined} isDisabled={one.isDisabled} onPress={() => onAction(one.id)}>
                 <ConsoleIcon name={one.icon} />
               </Button>
             ),
           )}
         </span>
       ) : null}
-      <ConsoleMenu look="row" label={menuLabel} items={[...quick.map((one) => ({ id: one.id, label: one.menuLabel ?? one.label, icon: one.icon, isDisabled: one.isDisabled })), ...items]} onAction={onAction} sheet />
+      <ConsoleMenu look="row" label={menuLabel} items={[...quick.map((one) => ({ id: one.id, label: one.menuLabel ?? one.label, icon: one.icon, isDisabled: one.isDisabled, detail: one.isDisabled && one.reason ? one.reason : undefined })), ...items]} onAction={onAction} sheet />
     </span>
   );
 }

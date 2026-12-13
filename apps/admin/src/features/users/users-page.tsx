@@ -8,7 +8,7 @@ import { useStore } from 'zustand';
 import { BulkActions } from './bulk-actions';
 import type { BulkReport } from './bulk-actions';
 import { DownloadDialog } from './download-dialog';
-import { bulkMessages as b, memberRowMessages as r, personWords as w, usersMessages as m } from './messages';
+import { bulkMessages as b, guestsMessages as gm, personWords as w, usersMessages as m } from './messages';
 import { MemberRowActions, MemberRowDialogs } from './member-row-actions';
 import type { MemberRowAction } from './member-row-actions';
 import { MoreMenu } from './more-menu';
@@ -146,7 +146,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
     { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '12%' },
     { id: 'twoStep', header: m.columns.twoStep, secondary: true, wideOnly: true, width: '7%', cell: (person) => (person.member.twoStep.enrolled ? w.twoStep.on : w.twoStep.off) },
     { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastSignInAt) ?? w.notYet, secondary: true, width: '13.2%' },
-    { id: 'actions', header: r.actions, cell: (person) => <MemberRowActions person={person} onAction={(action) => setTarget({ person, action })} />, width: '10%' },
+    { id: 'actions', header: gm.columns.actions, cell: (person) => <MemberRowActions person={person} everyone={people} unitsReady={!!unitList.data} onAction={(action) => setTarget({ person, action })} />, width: '10%' },
   ];
 
   const reset = (

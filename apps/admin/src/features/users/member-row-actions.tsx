@@ -8,7 +8,7 @@ import { guestEmailOf } from './guests';
 import { guestsMessages, memberRowMessages } from './messages';
 import { isGuest, mailtoOf, nameOf } from './people';
 import type { Person } from './people';
-import { guardOf, useMemberChange } from './user-actions';
+import { guardOf, lockOf, useMemberChange } from './user-actions';
 import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
 import { GroupsPanel } from './user-groups';
 import { UnitPanel } from './user-panels';
@@ -27,27 +27,38 @@ const mailOf = (person: Person) => (isGuest(person) ? guestEmailOf(person.member
  * Suspend or Restore access, and Remove user, Remove guest or Cancel invitation. Yourself and the owner keep the
  * actions that would lock them out off, with why.
  */
-export function MemberRowActions({ person, onAction }: { person: Person; onAction: (action: MemberRowAction) => void }) {
+export interface MemberRowActionsProps {
+  person: Person;
+  /** Everyone loaded on the list, so the last administrator is kept from being suspended or removed, as on their page. */
+  everyone?: readonly Person[];
+  /** Change unit waits for the units, as the person page's unit chip does. */
+  unitsReady?: boolean;
+  onAction: (action: MemberRowAction) => void;
+}
+
+export function MemberRowActions({ person, everyone = [], unitsReady = true, onAction }: MemberRowActionsProps) {
   const name = nameOf(person);
   const guest = isGuest(person);
   const { status } = person.member;
   const invited = status === 'invited';
   const mailto = mailtoOf([mailOf(person)]);
+  // Password and sign-in actions are guarded as on the person page (`guardOf`); suspend, restore and remove by `lockOf`.
   const guard = guardOf(person);
-  const off = (on: boolean) => (guard && on ? { isDisabled: true, detail: guard } : {});
+  const lock = lockOf(person, everyone, name.split(' ')[0] ?? name);
+  const off = (reason: string | null) => (reason ? { isDisabled: true, detail: reason } : {});
   const quick: (RowQuickAction & { menuLabel: string })[] = [
-    invited ? { id: 'resend', label: g.resend(name), menuLabel: g.resendItem, icon: 'mail' } : { id: 'reset', label: g.reset(name), menuLabel: g.resetItem, icon: 'key', isDisabled: !!guard },
+    invited ? { id: 'resend', label: g.resend(name), menuLabel: g.resendItem, icon: 'mail' } : { id: 'reset', label: g.reset(name), menuLabel: g.resetItem, icon: 'key', isDisabled: !!guard, reason: guard },
     { id: 'email', label: g.email(name), menuLabel: g.emailItem, icon: 'envelope', href: mailto ?? undefined, isDisabled: !mailto },
   ];
   const items: ConsoleMenuItem[] = [
     { id: 'groups', label: g.groups, icon: 'people-outline' },
-    ...(guest ? [] : [{ id: 'unit', label: u.unit, icon: 'folder-move' as const }]),
-    ...(status === 'active' ? [{ id: 'signOut', label: g.signOut, icon: 'sign-out' as const, ...off(true) }] : []),
+    ...(guest ? [] : [{ id: 'unit', label: u.unit, icon: 'folder-move' as const, isDisabled: !unitsReady }]),
+    ...(status === 'active' ? [{ id: 'signOut', label: g.signOut, icon: 'sign-out' as const, ...off(guard) }] : []),
     // Suspend is there for someone invited too, but off: only someone active can be suspended.
     ...(status === 'suspended'
-      ? [{ id: 'restore', label: g.restore, icon: 'check-circle' as const, ...off(true) }]
-      : [{ id: 'suspend', label: g.suspend, icon: 'pause-bars' as const, ...(invited ? { isDisabled: true, detail: g.notYetActive } : off(true)) }]),
-    invited ? { id: 'cancelInvite', label: g.cancelInvite, icon: 'trash', tone: 'danger', ...off(true) } : { id: 'remove', label: guest ? g.remove : u.remove, icon: 'trash', tone: 'danger', ...off(true) },
+      ? [{ id: 'restore', label: g.restore, icon: 'check-circle' as const, ...off(lock) }]
+      : [{ id: 'suspend', label: g.suspend, icon: 'pause-bars' as const, ...(invited ? { isDisabled: true, detail: g.notYetActive } : off(lock)) }]),
+    invited ? { id: 'cancelInvite', label: g.cancelInvite, icon: 'trash', tone: 'danger', ...off(lock) } : { id: 'remove', label: guest ? g.remove : u.remove, icon: 'trash', tone: 'danger', ...off(lock) },
   ];
   // Send email from the menu opens the mail app, as the icon's link does.
   const act = (id: string) => (id === 'email' && mailto ? window.location.assign(mailto) : onAction(id as MemberRowAction));

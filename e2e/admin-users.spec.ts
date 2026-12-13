@@ -260,4 +260,25 @@ test.describe('Admin console: the Users list', () => {
     expect(added).toHaveLength(1);
     expect((added[0]!.body as { members: { email: string }[] }).members.map((one) => one.email).sort()).toEqual(['kofi@northwind.example', 'tunde@northwind.example']);
   });
+
+  test('from a row: resends sign-in details to someone invited, changes a unit after confirming, and asks before removing', async ({ page }) => {
+    const api = await openAdminConsole(page, '/users');
+    await row(page, 'Tunde Bakare').getByRole('button', { name: 'More actions for Tunde Bakare' }).click();
+    await expect(page.getByRole('menuitem', { name: /^Suspend/ })).toBeDisabled();
+    await page.getByRole('menuitem', { name: 'Resend invitation' }).click();
+    await expect.poll(() => api.calls.some((call) => call.method === 'POST' && call.path === `/v1/admin/members/${people.tunde._id}/resend-invite`)).toBe(true);
+
+    await row(page, 'Kofi Mensah').getByRole('button', { name: 'More actions for Kofi Mensah' }).click();
+    await page.getByRole('menuitem', { name: 'Change unit' }).click();
+    const panel = page.getByRole('dialog', { name: 'Move Kofi to another unit' });
+    await panel.getByRole('radio', { name: /Design team/ }).click();
+    await panel.getByRole('button', { name: 'Move to Design team' }).click();
+    await page.getByRole('dialog', { name: 'Move Kofi Mensah to Design team?' }).getByRole('button', { name: 'Move Kofi' }).click();
+    await expect.poll(() => api.calls.find((call) => call.method === 'PATCH' && call.path === `/v1/admin/members/${people.kofi._id}/ou`)?.body).toEqual({ ouId: units.design._id });
+    await expect(page).toHaveURL(/\/users$/);
+
+    await row(page, 'Ngozi Adeyemi').getByRole('button', { name: 'More actions for Ngozi Adeyemi' }).click();
+    await page.getByRole('menuitem', { name: 'Remove user' }).click();
+    await expect(page.getByRole('alertdialog', { name: 'Remove Ngozi?' }).or(page.getByRole('dialog', { name: 'Remove Ngozi?' }))).toBeVisible();
+  });
 });

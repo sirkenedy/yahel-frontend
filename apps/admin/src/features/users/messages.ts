@@ -77,7 +77,7 @@ export const bulkMessages = {
   guestsLeft: (count: number, name: string) => `Guests always stay in the Guests unit, so ${count === 1 ? `${name} isn’t` : `${count} guests aren’t`} moved.`,
   onlyGuests: 'Guests always stay in the Guests unit.',
   added: (count: number, group: string) => `${people(count)} added to ${group}.`,
-  notAdded: (count: number, group: string) => `${count === 1 ? '1 person wasn’t' : `${count} people weren’t`} added to ${group}: it doesn’t take them.`,
+  notAdded: (count: number, group: string) => `${count === 1 ? '1 person wasn’t' : `${count} people weren’t`} added to ${group}: it doesn’t take guests or outside members.`,
   suspended: (count: number) => `${people(count)} suspended.`,
   deleted: (count: number) => `${people(count)} deleted.`,
   partly: (done: number, total: number) => `${done} of ${total} changed`,
@@ -847,5 +847,4 @@ export const guestsMessages = {
 export const memberRowMessages = {
   unit: 'Change unit',
   remove: 'Remove user',
-  actions: 'Actions',
 } as const;
