@@ -1,11 +1,9 @@
 import type { UnitNotEmptyDetails } from '@yahel/api-client';
-import type { Unit } from '../../shared/units';
-import { trailOf } from '../../shared/units';
+import type { Unit, UnitKind } from '../../shared/units';
+import { kindOf, trailOf } from '../../shared/units';
 
-export type UnitKind = 'root' | 'guest' | 'unit';
-
-/** The organisation itself, Guests, or a unit the organisation made. Only the last can be moved, renamed or deleted. */
-export const kindOf = (unit: Unit): UnitKind => (unit.isGuest ? 'guest' : unit.path === '/' || !unit.parentId ? 'root' : 'unit');
+export { kindOf } from '../../shared/units';
+export type { UnitKind } from '../../shared/units';
 
 const parentIn = (unit: Unit, ids: ReadonlySet<string>) => (unit.parentId && ids.has(unit.parentId) ? unit.parentId : null);
 

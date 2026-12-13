@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Unit } from '../../shared/units';
 import { unitsMessages as m } from './messages';
-import { UnitIcon } from './unit-icon';
+import { UnitIcon } from '../../shared/unit-icon';
 import { rowsOf } from './unit-tree';
 
 export interface UnitPickerProps {

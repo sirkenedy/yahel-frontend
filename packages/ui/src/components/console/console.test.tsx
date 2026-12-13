@@ -255,6 +255,43 @@ describe('UnitTree', () => {
     expect(screen.queryByRole('checkbox', { name: /Design team/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Expand Lagos office' })).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('folded from the start, shows only the top level’s units, opens the way down to a picked unit, and opens a unit on request', async () => {
+    const deep = [...units, { id: 'uiux', name: 'UI/UX team', parentId: 'design', count: 1 }, { id: 'abuja', name: 'Abuja office', parentId: 'root' }, { id: 'policy', name: 'Policy', parentId: 'abuja' }];
+    const toggleLabel = (name: string, open: boolean) => `${open ? 'Collapse' : 'Expand'} ${name}`;
+    const { rerender } = render(<UnitTree label="Units" units={deep} mode="one" selected={[]} onChange={vi.fn()} toggleLabel={toggleLabel} startFolded />);
+    expect(screen.getByRole('radio', { name: /Lagos office/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Abuja office/ })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Design team/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Policy/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Expand Lagos office' })).toHaveAttribute('aria-expanded', 'false');
+
+    rerender(<UnitTree label="Units" units={deep} mode="one" selected={['uiux']} onChange={vi.fn()} toggleLabel={toggleLabel} startFolded />);
+    expect(screen.getByRole('radio', { name: /UI\/UX team/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByRole('radio', { name: /Policy/ })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Expand Abuja office' }));
+    expect(screen.getByRole('radio', { name: /Policy/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse Lagos office' }));
+    expect(screen.queryByRole('radio', { name: /Design team/ })).not.toBeInTheDocument();
+  });
+
+  it('folded from the start, a unit opened by hand stays open when a unit inside it is picked, and a picked unit’s folded parents open again', async () => {
+    const deep = [...units, { id: 'uiux', name: 'UI/UX team', parentId: 'design' }];
+    const toggleLabel = (name: string, open: boolean) => `${open ? 'Collapse' : 'Expand'} ${name}`;
+    const tree = (selected: string[]) => <UnitTree label="Units" units={deep} mode="one" selected={selected} onChange={vi.fn()} toggleLabel={toggleLabel} startFolded />;
+    const { rerender } = render(tree(['root']));
+    await userEvent.click(screen.getByRole('button', { name: 'Expand Lagos office' }));
+    rerender(tree(['design']));
+    expect(screen.getByRole('button', { name: 'Collapse Lagos office' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('radio', { name: /Design team/ })).toHaveAttribute('aria-checked', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse Lagos office' }));
+    expect(screen.queryByRole('radio', { name: /Design team/ })).not.toBeInTheDocument();
+    rerender(tree(['uiux']));
+    expect(screen.getByRole('radio', { name: /UI\/UX team/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('button', { name: 'Collapse Lagos office' })).toHaveAttribute('aria-expanded', 'true');
+  });
 });
 
 describe('Selection bar, filter chips and menus', () => {

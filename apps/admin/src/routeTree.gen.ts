@@ -22,6 +22,11 @@ import { Route as USlotConsoleUnitsRouteImport } from './routes/u/$slot/_console
 import { Route as USlotConsoleAudiencesIndexRouteImport } from './routes/u/$slot/_console/audiences.index'
 import { Route as USlotConsoleAudiencesAudienceIdRouteImport } from './routes/u/$slot/_console/audiences.$audienceId'
 import { Route as USlotConsoleAudiencesCreateRouteImport } from './routes/u/$slot/_console/audiences.create'
+import { Route as USlotConsoleDirectorySettingsIndexRouteImport } from './routes/u/$slot/_console/directory-settings.index'
+import { Route as USlotConsoleDirectorySettingsContentsRouteImport } from './routes/u/$slot/_console/directory-settings.contents'
+import { Route as USlotConsoleDirectorySettingsProfileEditingRouteImport } from './routes/u/$slot/_console/directory-settings.profile-editing'
+import { Route as USlotConsoleDirectorySettingsSharingRouteImport } from './routes/u/$slot/_console/directory-settings.sharing'
+import { Route as USlotConsoleDirectorySettingsVisibilityRouteImport } from './routes/u/$slot/_console/directory-settings.visibility'
 import { Route as USlotConsoleGroupsIndexRouteImport } from './routes/u/$slot/_console/groups.index'
 import { Route as USlotConsoleGroupsGroupIdRouteImport } from './routes/u/$slot/_console/groups.$groupId'
 import { Route as USlotConsoleGroupsCreateRouteImport } from './routes/u/$slot/_console/groups.create'
@@ -101,6 +106,36 @@ const USlotConsoleAudiencesCreateRoute =
   USlotConsoleAudiencesCreateRouteImport.update({
     id: '/audiences/create',
     path: '/audiences/create',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleDirectorySettingsIndexRoute =
+  USlotConsoleDirectorySettingsIndexRouteImport.update({
+    id: '/directory-settings/',
+    path: '/directory-settings/',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleDirectorySettingsContentsRoute =
+  USlotConsoleDirectorySettingsContentsRouteImport.update({
+    id: '/directory-settings/contents',
+    path: '/directory-settings/contents',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleDirectorySettingsProfileEditingRoute =
+  USlotConsoleDirectorySettingsProfileEditingRouteImport.update({
+    id: '/directory-settings/profile-editing',
+    path: '/directory-settings/profile-editing',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleDirectorySettingsSharingRoute =
+  USlotConsoleDirectorySettingsSharingRouteImport.update({
+    id: '/directory-settings/sharing',
+    path: '/directory-settings/sharing',
+    getParentRoute: () => USlotConsoleRoute,
+  } as any)
+const USlotConsoleDirectorySettingsVisibilityRoute =
+  USlotConsoleDirectorySettingsVisibilityRouteImport.update({
+    id: '/directory-settings/visibility',
+    path: '/directory-settings/visibility',
     getParentRoute: () => USlotConsoleRoute,
   } as any)
 const USlotConsoleGroupsIndexRoute = USlotConsoleGroupsIndexRouteImport.update({
@@ -188,6 +223,10 @@ export interface FileRoutesByFullPath {
   '/u/$slot/': typeof USlotConsoleIndexRoute
   '/u/$slot/audiences/$audienceId': typeof USlotConsoleAudiencesAudienceIdRoute
   '/u/$slot/audiences/create': typeof USlotConsoleAudiencesCreateRoute
+  '/u/$slot/directory-settings/contents': typeof USlotConsoleDirectorySettingsContentsRoute
+  '/u/$slot/directory-settings/profile-editing': typeof USlotConsoleDirectorySettingsProfileEditingRoute
+  '/u/$slot/directory-settings/sharing': typeof USlotConsoleDirectorySettingsSharingRoute
+  '/u/$slot/directory-settings/visibility': typeof USlotConsoleDirectorySettingsVisibilityRoute
   '/u/$slot/groups/$groupId': typeof USlotConsoleGroupsGroupIdRoute
   '/u/$slot/groups/create': typeof USlotConsoleGroupsCreateRoute
   '/u/$slot/groups/inspect': typeof USlotConsoleGroupsInspectRoute
@@ -198,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/u/$slot/users/add': typeof USlotConsoleUsersAddRoute
   '/u/$slot/users/fields': typeof USlotConsoleUsersFieldsRoute
   '/u/$slot/audiences/': typeof USlotConsoleAudiencesIndexRoute
+  '/u/$slot/directory-settings/': typeof USlotConsoleDirectorySettingsIndexRoute
   '/u/$slot/groups/': typeof USlotConsoleGroupsIndexRoute
   '/u/$slot/guests/': typeof USlotConsoleGuestsIndexRoute
   '/u/$slot/resources/': typeof USlotConsoleResourcesIndexRoute
@@ -214,6 +254,10 @@ export interface FileRoutesByTo {
   '/u/$slot/units': typeof USlotConsoleUnitsRoute
   '/u/$slot/audiences/$audienceId': typeof USlotConsoleAudiencesAudienceIdRoute
   '/u/$slot/audiences/create': typeof USlotConsoleAudiencesCreateRoute
+  '/u/$slot/directory-settings/contents': typeof USlotConsoleDirectorySettingsContentsRoute
+  '/u/$slot/directory-settings/profile-editing': typeof USlotConsoleDirectorySettingsProfileEditingRoute
+  '/u/$slot/directory-settings/sharing': typeof USlotConsoleDirectorySettingsSharingRoute
+  '/u/$slot/directory-settings/visibility': typeof USlotConsoleDirectorySettingsVisibilityRoute
   '/u/$slot/groups/$groupId': typeof USlotConsoleGroupsGroupIdRoute
   '/u/$slot/groups/create': typeof USlotConsoleGroupsCreateRoute
   '/u/$slot/groups/inspect': typeof USlotConsoleGroupsInspectRoute
@@ -224,6 +268,7 @@ export interface FileRoutesByTo {
   '/u/$slot/users/add': typeof USlotConsoleUsersAddRoute
   '/u/$slot/users/fields': typeof USlotConsoleUsersFieldsRoute
   '/u/$slot/audiences': typeof USlotConsoleAudiencesIndexRoute
+  '/u/$slot/directory-settings': typeof USlotConsoleDirectorySettingsIndexRoute
   '/u/$slot/groups': typeof USlotConsoleGroupsIndexRoute
   '/u/$slot/guests': typeof USlotConsoleGuestsIndexRoute
   '/u/$slot/resources': typeof USlotConsoleResourcesIndexRoute
@@ -243,6 +288,10 @@ export interface FileRoutesById {
   '/u/$slot/_console/': typeof USlotConsoleIndexRoute
   '/u/$slot/_console/audiences/$audienceId': typeof USlotConsoleAudiencesAudienceIdRoute
   '/u/$slot/_console/audiences/create': typeof USlotConsoleAudiencesCreateRoute
+  '/u/$slot/_console/directory-settings/contents': typeof USlotConsoleDirectorySettingsContentsRoute
+  '/u/$slot/_console/directory-settings/profile-editing': typeof USlotConsoleDirectorySettingsProfileEditingRoute
+  '/u/$slot/_console/directory-settings/sharing': typeof USlotConsoleDirectorySettingsSharingRoute
+  '/u/$slot/_console/directory-settings/visibility': typeof USlotConsoleDirectorySettingsVisibilityRoute
   '/u/$slot/_console/groups/$groupId': typeof USlotConsoleGroupsGroupIdRoute
   '/u/$slot/_console/groups/create': typeof USlotConsoleGroupsCreateRoute
   '/u/$slot/_console/groups/inspect': typeof USlotConsoleGroupsInspectRoute
@@ -253,6 +302,7 @@ export interface FileRoutesById {
   '/u/$slot/_console/users/add': typeof USlotConsoleUsersAddRoute
   '/u/$slot/_console/users/fields': typeof USlotConsoleUsersFieldsRoute
   '/u/$slot/_console/audiences/': typeof USlotConsoleAudiencesIndexRoute
+  '/u/$slot/_console/directory-settings/': typeof USlotConsoleDirectorySettingsIndexRoute
   '/u/$slot/_console/groups/': typeof USlotConsoleGroupsIndexRoute
   '/u/$slot/_console/guests/': typeof USlotConsoleGuestsIndexRoute
   '/u/$slot/_console/resources/': typeof USlotConsoleResourcesIndexRoute
@@ -272,6 +322,10 @@ export interface FileRouteTypes {
     | '/u/$slot/'
     | '/u/$slot/audiences/$audienceId'
     | '/u/$slot/audiences/create'
+    | '/u/$slot/directory-settings/contents'
+    | '/u/$slot/directory-settings/profile-editing'
+    | '/u/$slot/directory-settings/sharing'
+    | '/u/$slot/directory-settings/visibility'
     | '/u/$slot/groups/$groupId'
     | '/u/$slot/groups/create'
     | '/u/$slot/groups/inspect'
@@ -282,6 +336,7 @@ export interface FileRouteTypes {
     | '/u/$slot/users/add'
     | '/u/$slot/users/fields'
     | '/u/$slot/audiences/'
+    | '/u/$slot/directory-settings/'
     | '/u/$slot/groups/'
     | '/u/$slot/guests/'
     | '/u/$slot/resources/'
@@ -298,6 +353,10 @@ export interface FileRouteTypes {
     | '/u/$slot/units'
     | '/u/$slot/audiences/$audienceId'
     | '/u/$slot/audiences/create'
+    | '/u/$slot/directory-settings/contents'
+    | '/u/$slot/directory-settings/profile-editing'
+    | '/u/$slot/directory-settings/sharing'
+    | '/u/$slot/directory-settings/visibility'
     | '/u/$slot/groups/$groupId'
     | '/u/$slot/groups/create'
     | '/u/$slot/groups/inspect'
@@ -308,6 +367,7 @@ export interface FileRouteTypes {
     | '/u/$slot/users/add'
     | '/u/$slot/users/fields'
     | '/u/$slot/audiences'
+    | '/u/$slot/directory-settings'
     | '/u/$slot/groups'
     | '/u/$slot/guests'
     | '/u/$slot/resources'
@@ -326,6 +386,10 @@ export interface FileRouteTypes {
     | '/u/$slot/_console/'
     | '/u/$slot/_console/audiences/$audienceId'
     | '/u/$slot/_console/audiences/create'
+    | '/u/$slot/_console/directory-settings/contents'
+    | '/u/$slot/_console/directory-settings/profile-editing'
+    | '/u/$slot/_console/directory-settings/sharing'
+    | '/u/$slot/_console/directory-settings/visibility'
     | '/u/$slot/_console/groups/$groupId'
     | '/u/$slot/_console/groups/create'
     | '/u/$slot/_console/groups/inspect'
@@ -336,6 +400,7 @@ export interface FileRouteTypes {
     | '/u/$slot/_console/users/add'
     | '/u/$slot/_console/users/fields'
     | '/u/$slot/_console/audiences/'
+    | '/u/$slot/_console/directory-settings/'
     | '/u/$slot/_console/groups/'
     | '/u/$slot/_console/guests/'
     | '/u/$slot/_console/resources/'
@@ -438,6 +503,41 @@ declare module '@tanstack/react-router' {
       path: '/audiences/create'
       fullPath: '/u/$slot/audiences/create'
       preLoaderRoute: typeof USlotConsoleAudiencesCreateRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/directory-settings/': {
+      id: '/u/$slot/_console/directory-settings/'
+      path: '/directory-settings'
+      fullPath: '/u/$slot/directory-settings/'
+      preLoaderRoute: typeof USlotConsoleDirectorySettingsIndexRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/directory-settings/contents': {
+      id: '/u/$slot/_console/directory-settings/contents'
+      path: '/directory-settings/contents'
+      fullPath: '/u/$slot/directory-settings/contents'
+      preLoaderRoute: typeof USlotConsoleDirectorySettingsContentsRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/directory-settings/profile-editing': {
+      id: '/u/$slot/_console/directory-settings/profile-editing'
+      path: '/directory-settings/profile-editing'
+      fullPath: '/u/$slot/directory-settings/profile-editing'
+      preLoaderRoute: typeof USlotConsoleDirectorySettingsProfileEditingRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/directory-settings/sharing': {
+      id: '/u/$slot/_console/directory-settings/sharing'
+      path: '/directory-settings/sharing'
+      fullPath: '/u/$slot/directory-settings/sharing'
+      preLoaderRoute: typeof USlotConsoleDirectorySettingsSharingRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
+    '/u/$slot/_console/directory-settings/visibility': {
+      id: '/u/$slot/_console/directory-settings/visibility'
+      path: '/directory-settings/visibility'
+      fullPath: '/u/$slot/directory-settings/visibility'
+      preLoaderRoute: typeof USlotConsoleDirectorySettingsVisibilityRouteImport
       parentRoute: typeof USlotConsoleRoute
     }
     '/u/$slot/_console/groups/': {
@@ -543,6 +643,10 @@ interface USlotConsoleRouteChildren {
   USlotConsoleIndexRoute: typeof USlotConsoleIndexRoute
   USlotConsoleAudiencesAudienceIdRoute: typeof USlotConsoleAudiencesAudienceIdRoute
   USlotConsoleAudiencesCreateRoute: typeof USlotConsoleAudiencesCreateRoute
+  USlotConsoleDirectorySettingsContentsRoute: typeof USlotConsoleDirectorySettingsContentsRoute
+  USlotConsoleDirectorySettingsProfileEditingRoute: typeof USlotConsoleDirectorySettingsProfileEditingRoute
+  USlotConsoleDirectorySettingsSharingRoute: typeof USlotConsoleDirectorySettingsSharingRoute
+  USlotConsoleDirectorySettingsVisibilityRoute: typeof USlotConsoleDirectorySettingsVisibilityRoute
   USlotConsoleGroupsGroupIdRoute: typeof USlotConsoleGroupsGroupIdRoute
   USlotConsoleGroupsCreateRoute: typeof USlotConsoleGroupsCreateRoute
   USlotConsoleGroupsInspectRoute: typeof USlotConsoleGroupsInspectRoute
@@ -553,6 +657,7 @@ interface USlotConsoleRouteChildren {
   USlotConsoleUsersAddRoute: typeof USlotConsoleUsersAddRoute
   USlotConsoleUsersFieldsRoute: typeof USlotConsoleUsersFieldsRoute
   USlotConsoleAudiencesIndexRoute: typeof USlotConsoleAudiencesIndexRoute
+  USlotConsoleDirectorySettingsIndexRoute: typeof USlotConsoleDirectorySettingsIndexRoute
   USlotConsoleGroupsIndexRoute: typeof USlotConsoleGroupsIndexRoute
   USlotConsoleGuestsIndexRoute: typeof USlotConsoleGuestsIndexRoute
   USlotConsoleResourcesIndexRoute: typeof USlotConsoleResourcesIndexRoute
@@ -568,6 +673,14 @@ const USlotConsoleRouteChildren: USlotConsoleRouteChildren = {
   USlotConsoleIndexRoute: USlotConsoleIndexRoute,
   USlotConsoleAudiencesAudienceIdRoute: USlotConsoleAudiencesAudienceIdRoute,
   USlotConsoleAudiencesCreateRoute: USlotConsoleAudiencesCreateRoute,
+  USlotConsoleDirectorySettingsContentsRoute:
+    USlotConsoleDirectorySettingsContentsRoute,
+  USlotConsoleDirectorySettingsProfileEditingRoute:
+    USlotConsoleDirectorySettingsProfileEditingRoute,
+  USlotConsoleDirectorySettingsSharingRoute:
+    USlotConsoleDirectorySettingsSharingRoute,
+  USlotConsoleDirectorySettingsVisibilityRoute:
+    USlotConsoleDirectorySettingsVisibilityRoute,
   USlotConsoleGroupsGroupIdRoute: USlotConsoleGroupsGroupIdRoute,
   USlotConsoleGroupsCreateRoute: USlotConsoleGroupsCreateRoute,
   USlotConsoleGroupsInspectRoute: USlotConsoleGroupsInspectRoute,
@@ -578,6 +691,8 @@ const USlotConsoleRouteChildren: USlotConsoleRouteChildren = {
   USlotConsoleUsersAddRoute: USlotConsoleUsersAddRoute,
   USlotConsoleUsersFieldsRoute: USlotConsoleUsersFieldsRoute,
   USlotConsoleAudiencesIndexRoute: USlotConsoleAudiencesIndexRoute,
+  USlotConsoleDirectorySettingsIndexRoute:
+    USlotConsoleDirectorySettingsIndexRoute,
   USlotConsoleGroupsIndexRoute: USlotConsoleGroupsIndexRoute,
   USlotConsoleGuestsIndexRoute: USlotConsoleGuestsIndexRoute,
   USlotConsoleResourcesIndexRoute: USlotConsoleResourcesIndexRoute,

@@ -1127,3 +1127,125 @@ export type UpdateRoomSettingsBody = Schemas['UpdateRoomSettingsDto'];
 /** `GET /v1/reference/platform-config`: Yahel's own mail domains. Resources' booking addresses are at `resourceEmailDomain`. */
 export type PlatformConfig = Schemas['PlatformConfigResponseDto'];
 // --- end buildings and resources ---
+
+// --- directory settings ---
+// Generated from the backend's description (backend PR #152). The description types each setting's value as an
+// object, so the values are named here from the backend's value DTOs (`directory-setting-values.dto.ts`), and the
+// fields it types loosely (a trace step's `priority`, a member's `displayName` and `email`) are re-declared.
+
+/** The three settings set by unit (and two by group) in the URL: `/v1/admin/directory-settings/{setting}/…`. Sharing is the organisation's only. */
+export type DirectorySettingKey = paths['/api/v1/admin/directory-settings/{setting}/units']['get']['parameters']['path']['setting'];
+
+/** `directory.profile_editing`: which fields people can change themselves, as `GET /v1/me/profile-editing` names them. */
+export type ProfileEditingValue = Schemas['ProfileEditingFieldsDto'];
+
+/** The ten things people may change on their own profile. */
+export type ProfileField = keyof ProfileEditingValue;
+
+/** `directory.contents`: whether groups and shared contacts show up when people search the directory. */
+export interface ContentsValue {
+  groups: boolean;
+  contacts: boolean;
+}
+
+/** `directory.visibility`: who people in a unit can find. `custom` names an existing custom directory; the others store `null`. */
+export interface VisibilityValue {
+  mode: 'none' | 'all' | 'custom';
+  directory: string | null;
+}
+
+/** Each setting's value, by its key. Every value is sent whole. */
+export interface DirectorySettingValues {
+  'profile-editing': ProfileEditingValue;
+  visibility: VisibilityValue;
+  contents: ContentsValue;
+}
+
+/** `directory.sharing`, for the whole organisation. Contact sharing starts off; while it is off nobody can find anyone. */
+export type DirectorySharing = Schemas['SharingValueDto'];
+
+/** A unit or group as a setting names it. */
+export type PolicyRef = Schemas['NamedRefDto'];
+
+/**
+ * Where a value comes from. `organisation`: the top level (`unit` is the root unit); `unit`: a unit's own setting;
+ * `group`: a group's; `default`: nothing stored applies.
+ */
+export type PolicySource = Schemas['DirectorySettingSourceDto'];
+
+/** One unit of `GET …/{setting}/units` (a plain array, top-down): what draws the tree's dot and the card's tags. */
+export type PolicyUnitNode = Schemas['DirectoryUnitNodeDto'];
+
+/** `GET`/`PUT`/`DELETE …/{setting}/units/{unitId}`: the unit, whether units sit inside it, and its value. */
+export interface PolicyUnitView<Key extends DirectorySettingKey> extends Omit<Schemas['DirectoryUnitViewDto'], 'value'> {
+  value: DirectorySettingValues[Key];
+}
+
+/** One field that would change: `from` what people there have now, `to` what they would get. */
+export interface PolicyFieldChange<Key extends DirectorySettingKey> extends Omit<Schemas['PolicyValueChangeDto'], 'field' | 'from' | 'to'> {
+  field: keyof DirectorySettingValues[Key] & string;
+  from: unknown;
+  to: unknown;
+}
+
+/** `GET …/{setting}/units/{unitId}/inherit-preview`: what following the direct parent again would change for people in the unit. */
+export interface PolicyInheritPreview<Key extends DirectorySettingKey> extends Omit<Schemas['UnitInheritPreviewDto'], 'value' | 'parentValue' | 'changes'> {
+  value: DirectorySettingValues[Key];
+  /** What the unit would get. */
+  parentValue: DirectorySettingValues[Key];
+  /** Only the fields that differ; none when the values are the same. */
+  changes: PolicyFieldChange<Key>[];
+}
+
+/** A group on a setting's priority list. */
+export type PolicyGroupRef = Schemas['PriorityGroupRefDto'];
+
+/** One entry of `GET …/{setting}/groups` (paged, highest priority first). A group added but not saved yet has no setting and no value, and is skipped when working out anyone's setting. */
+export interface PolicyGroup<Key extends DirectorySettingKey> extends Omit<Schemas['PriorityGroupDto'], 'value'> {
+  value: DirectorySettingValues[Key] | null;
+}
+
+export type PolicyGroupListQuery = ListQuery & Pick<NonNullable<paths['/api/v1/admin/directory-settings/{setting}/groups']['get']['parameters']['query']>, 'search'>;
+
+/** `GET …/{setting}/groups/{groupId}/remove-preview`: how many people are in the group (nested groups counted), and per field how many would get something else. */
+export interface PolicyRemovePreview<Key extends DirectorySettingKey> extends Omit<Schemas['GroupRemovalPreviewDto'], 'changes'> {
+  changes: (PolicyFieldChange<Key> & Pick<Schemas['PolicyValueChangeCountDto'], 'count'>)[];
+}
+
+/** One step of "Why this applies": the person's groups with a setting by priority, then their unit up to the organisation. */
+export interface PolicyTraceStep extends Omit<Schemas['DirectoryTraceStepDto'], 'priority'> {
+  /** A group's place on the list. */
+  priority: number | null;
+}
+
+/** `GET …/{setting}/users/{memberId}` (the membership id): what one person gets, read only, and why. */
+export interface PolicyUserSetting<Key extends DirectorySettingKey> extends Omit<Schemas['DirectoryUserViewDto'], 'member' | 'value' | 'trace'> {
+  member: Omit<Schemas['DirectoryUserMemberDto'], 'displayName' | 'email'> & { displayName: string | null; email: string | null };
+  value: DirectorySettingValues[Key];
+  trace: PolicyTraceStep[];
+}
+
+/** Where a setting is set apart from the top level: units by name, and how many groups have a saved setting. */
+export type PolicyElsewhere = Schemas['SetDifferentlyInDto'];
+
+/** `GET /v1/admin/directory-settings`: the overview's four rows. */
+export interface DirectorySettingsOverview extends Omit<Schemas['DirectorySettingsOverviewDto'], 'profileEditing' | 'visibility' | 'contents'> {
+  profileEditing: { value: ProfileEditingValue; setDifferentlyIn: PolicyElsewhere };
+  visibility: { value: VisibilityValue; setDifferentlyIn: PolicyElsewhere };
+  contents: { value: ContentsValue; setDifferentlyIn: PolicyElsewhere };
+}
+
+/** A custom directory's group. A deleted group is left out, so a directory can come back with none. */
+export type CustomDirectoryGroup = Schemas['CustomDirectoryGroupDto'];
+
+/** A custom directory: a named list of security groups whose members people in a unit can find. At most 100 per organisation; `usedBy` names the units whose saved Visibility uses it. */
+export type CustomDirectory = Schemas['CustomDirectoryResponseDto'];
+
+/** `POST …/custom-directories`: a name of at most 30 characters, new in the organisation (case ignored), and one or more security groups by id. */
+export type CustomDirectoryBody = Schemas['CreateCustomDirectoryDto'];
+
+/** `PATCH …/custom-directories/{directoryId}`: a new name, new groups, or both. */
+export type UpdateCustomDirectoryBody = Schemas['UpdateCustomDirectoryDto'];
+
+export type CustomDirectoryListQuery = ListQuery & Pick<NonNullable<paths['/api/v1/admin/directory-settings/custom-directories']['get']['parameters']['query']>, 'search'>;
+// --- end directory settings ---

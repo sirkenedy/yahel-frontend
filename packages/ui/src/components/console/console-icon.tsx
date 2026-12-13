@@ -12,6 +12,11 @@ const consoleOutlines = {
   envelope: 'M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3.5 7.5 12 13l8.5-5.5',
   sparkle: 'M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2',
   package: 'M12 3.5l7.5 4v9l-7.5 4-7.5-4v-9zM4.5 7.5l7.5 4 7.5-4M12 11.5v9',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+  share: 'M8.5 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21.5 5.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21.5 18.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM8 10.5l7.6-3.6M8 13.5l7.6 3.6',
+  'person-edit': 'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 20.5c0-3.6 3-6.3 7-6.3 1.2 0 2.3.2 3.3.7M14.5 21l.8-3.2 4.6-4.6 2.4 2.4-4.6 4.6z',
+  tiles: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  undo: 'M9 7L4.5 11.5 9 16M5 11.5h9a5.5 5.5 0 0 1 0 11h-2',
 } as const;
 
 type ConsoleOnlyIconName = keyof typeof consoleOutlines;

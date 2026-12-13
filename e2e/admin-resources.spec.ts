@@ -92,6 +92,24 @@ test.describe('Admin console: Buildings and resources', () => {
     await expect(resources(page).getByRole('listitem')).toHaveCount(5);
   });
 
+  test('on a phone, the section switcher stays at the top over the console’s bar as the page scrolls', async ({ page, isMobile }) => {
+    if (!isMobile) await page.setViewportSize({ width: 600, height: 800 });
+    await openAdminConsole(page, '/resources', { resources: 'bank' });
+    const switcher = page.getByRole('button', { name: /^Section:/ });
+    await expect(switcher).toBeVisible();
+    await expect(page.getByText('Apapa').first()).toBeVisible();
+    // Scrolled past where the switcher starts, so only sticking can keep it at the top.
+    const start = await switcher.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(start + 100);
+    const shown = await switcher.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return { top: box.top, onTop: el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) };
+    });
+    expect(shown.top).toBeLessThan(24);
+    expect(shown.onTop).toBe(true);
+  });
+
   test('first visit leads to adding a building', async ({ page }) => {
     await open(page, '/resources', { resources: 'empty' });
     await expect(page.getByRole('heading', { name: 'Set up rooms people can book' })).toBeVisible();

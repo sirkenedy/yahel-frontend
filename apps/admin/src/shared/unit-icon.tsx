@@ -1,5 +1,6 @@
 import { FlowIcon } from '@yahel/ui';
-import type { UnitKind } from './unit-tree';
+import type { UnitKind } from './units';
+import './unit-icon.css';
 
 const icons = { root: 'building', guest: 'person', unit: 'folder' } as const;
 

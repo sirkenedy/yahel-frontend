@@ -292,3 +292,19 @@ Measured against the boards with the on-demand comparison in `e2e/admin-design.s
 ### Guests and Users: row actions (2026-12-13)
 
 - **`RowActions`** (`console/row-actions.tsx`): a list row's quick icon buttons (shown on hover or focus where the pointer hovers; not on touch screens or below 900 px) and ⋮, a `ConsoleMenu` with the `row` look that opens as a sheet on phones. The quick actions also lead ⋮'s menu, as boards 29 and 31 draw it, so nothing is out of reach on touch. It sits above the row's link, so the row still opens the person. On a phone, a ticked list with row actions puts box, name, status and ⋮ on one line.
+- **Not shared yet:** the phone's + button and section switcher are built in the Admin feature, over `ConsolePanel` sheets; moving them into `@yahel/ui` as the floating action button (`floating-action-button.md`) and a section switcher is a follow-up. (2026-12-13: the section switcher is shared now, as `ConsoleSwitcher`; see below. The + button is still the feature's.)
+
+### Directory settings: shared pieces (2026-12-12)
+
+- **`SaveBar`** (`save-bar.md`): the bar that floats over a settings page while changes are unsaved, with Discard and Save, "Saving…" while the server answers, and focus kept on the bar meanwhile. While one shows, messages (toasts) rise above it so they never cover Save.
+- **`PriorityList`** (`priority-list.md`): an ordered list moved by dragging a handle (mouse or touch) or with the arrow keys, focus staying on the moved row's handle.
+- **`PickList`** (`pick-list.md`): a field whose list opens in place, with an optional search and an action that always ends the list; a React Aria list box, focus back on the field when it closes.
+- **Icons:** `grip` (a drag handle), `share`, `person-edit`, `tiles` and `undo` (use the parent's setting), on the same grid and stroke as the rest.
+- Each is in its own file and styled in `console.css`, so apps that don't use them (accounts) don't load them.
+- **Departures in Directory settings:** "Discard unsaved changes?" is an alert dialog whose Discard is the danger button and Keep editing the safe one (`dialog.md`), where the board draws Discard filled in the accent; every confirm on these pages is an alert dialog, so pressing outside doesn't answer it. The board's 650 weight is the console's card weight token (`type.console.card.weight`).
+
+### Directory settings: the switcher, the folded tree and long names (2026-12-13)
+
+- **`ConsoleSwitcher`** (`switcher.md`): the Buildings and resources section switcher, moved into `@yahel/ui` and used by Directory settings' "Applies to" too. It sticks at the top of the screen at the console bar's layer (`z.bar`), later in the page than the bar, so on a phone it takes the header's place as the page scrolls. Directory settings had its own copy at `z.sticky`, which slid under the bar. Hover and pressed fill it with `daylight.selected`; pressed also darkens its border.
+- **`UnitTree` options:** `startFolded` opens only the top level, and the way down to the picked unit, so a long organisation's tree starts short; a unit folded by hand stays folded until it is opened again or a unit inside it is picked. `icon` puts something before a unit's name: Directory settings uses it for the Guests unit's tile, the Units page's `UnitIcon` (shared from the Admin app, not copied). Without them, the tree behaves as before.
+- **Long labels in console dialogs, the save bar and card buttons wrap** instead of running past the button. On a phone, console-size dialog actions stack full width when they don't fit side by side, with the action above Cancel, as `dialog.md` asks; this is the side panel's rule, and it also applies to the Buildings, resources and Units dialogs. On a computer a long action wraps inside its button. Dialog and card titles break long names.

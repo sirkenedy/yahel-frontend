@@ -201,3 +201,9 @@ These are requirements on the backend, written down so the stand-ins are not mis
 - [ ] Run against the backend once its routes ship: `pnpm api:sync`, drop the hand-written guest types and the `planned` cast, check the contract test against the description and live
 - [x] Owner's answers to the design questions: Invited by, the note, CSV only, date filters without controls, `other_organisation`, guest ID wording, row and bulk actions, and 429 (`decisions.md`, Guests)
 - [ ] The accounts app's guest setup and the sign-in hint, and "External" in group member lists (separate pull requests, after the backend)
+
+## Admin: Directory settings
+
+- [x] Directory › Directory settings (`/u/<slot>/directory-settings`): the overview, Sharing, Profile editing and Directory contents (by unit, security group in priority order, and a person's "Why this applies"), Visibility (No one, Everyone, or a custom directory made in place), the floating save bar, the use-parent and remove-group previews, and the unsaved-changes question; built against the backend's contract with a mock (`decisions.md`, Directory settings)
+- [x] Run against the backend once its routes merge: `api:sync`, real calls, a contract test of the mock and a live check (`decisions.md`, Directory settings, 2026-12-13)
+- [ ] The accounts profile page reading `GET /v1/me/profile-editing`
