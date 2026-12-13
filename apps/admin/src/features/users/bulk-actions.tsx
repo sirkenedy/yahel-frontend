@@ -5,7 +5,7 @@ import type { AdminSession } from '../../shared/admin-session';
 import { BulkBar, BulkButton, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
 import { useState } from 'react';
 import { notify } from '../../toast';
-import { bulkMessages as m } from './messages';
+import { bulkMessages, guestsMessages } from './messages';
 import { isGuest, movingOf, nameOf } from './people';
 import type { Person } from './people';
 import { MovePeople, movedMessage } from '../../shared/move-people';
@@ -31,7 +31,11 @@ export interface BulkActionsProps {
   onClear: () => void;
   /** Called after each action: who the server refused and why, or `null` when everyone was changed. */
   onReport: (report: BulkReport | null) => void;
+  /** On the Guests list: no move or password reset, as guests stay in Guests and set their own password, and the words name guests. */
+  guests?: boolean;
 }
+
+const m = bulkMessages;
 
 const whyOf = (code: string, kind: Change['kind']) => {
   if (code === 'VALIDATION_ERROR' && kind === 'suspend') return m.why.notActive;
@@ -63,7 +67,8 @@ export const reportOf = (result: BulkResult, people: readonly Person[], kind: Ch
  * Yourself and the owner keep those two actions off with the reason; anyone else the server refuses (the last
  * administrator, someone not active) is named afterwards with why.
  */
-export function BulkActions({ session, tenantId, organisation, selected, units, onClear, onReport }: BulkActionsProps) {
+export function BulkActions({ session, tenantId, organisation, selected, units, onClear, onReport, guests: forGuests = false }: BulkActionsProps) {
+  const w = forGuests ? { ...m, ...guestsMessages.bulk } : m;
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<'suspend' | 'delete' | null>(null);
   const [moveTo, setMoveTo] = useState<Unit | null>(null);
@@ -88,7 +93,7 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
       const report = reportOf(result, change.kind === 'move' ? movers : selected, change.kind);
       onReport(report.failed.length ? report : null);
       if (!report.failed.length)
-        notify(change.kind === 'move' ? movedMessage(moving, change.unit) : change.kind === 'suspend' ? m.suspended(report.done) : m.deleted(report.done));
+        notify(change.kind === 'move' ? movedMessage(moving, change.unit) : change.kind === 'suspend' ? w.suspended(report.done) : w.deleted(report.done));
       onClear();
       await queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
     },
@@ -102,25 +107,29 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
 
   return (
     <>
-      <BulkBar label={m.label} count={m.count(selected.length)} clearLabel={m.clear} onClear={onClear}>
-        <ConsoleMenu
-          look="bulk"
-          icon="folder-move"
-          label={m.move}
-          heading={m.moveTo}
-          sheet
-          items={targets.map((unit) => ({ id: unit._id, label: unit.name, depth: depthOf(unit) }))}
-          isDisabled={run.isPending || targets.length === 0}
-          onAction={(id) => {
-            const unit = targets.find((one) => one._id === id);
-            if (!unit) return;
-            if (movers.length) setMoveTo(unit);
-            else notify(m.onlyGuests, 'info');
-          }}
-        />
-        <BulkButton icon="reset" isDisabled reason={m.resetLater}>
-          {m.resetPasswords}
-        </BulkButton>
+      <BulkBar label={w.label} count={w.count(selected.length)} clearLabel={m.clear} onClear={onClear}>
+        {forGuests ? null : (
+          <>
+            <ConsoleMenu
+              look="bulk"
+              icon="folder-move"
+              label={m.move}
+              heading={m.moveTo}
+              sheet
+              items={targets.map((unit) => ({ id: unit._id, label: unit.name, depth: depthOf(unit) }))}
+              isDisabled={run.isPending || targets.length === 0}
+              onAction={(id) => {
+                const unit = targets.find((one) => one._id === id);
+                if (!unit) return;
+                if (movers.length) setMoveTo(unit);
+                else notify(m.onlyGuests, 'info');
+              }}
+            />
+            <BulkButton icon="reset" isDisabled reason={m.resetLater}>
+              {m.resetPasswords}
+            </BulkButton>
+          </>
+        )}
         <BulkButton icon="pause-bars" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('suspend')}>
           {m.suspend}
         </BulkButton>
@@ -131,7 +140,7 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
       <ConsoleDialog
         isOpen={!!confirming}
         onOpenChange={(open) => (open || run.isPending ? undefined : setConfirming(null))}
-        title={confirming === 'delete' ? m.deleteTitle(selected.length) : m.suspendTitle(selected.length)}
+        title={confirming === 'delete' ? w.deleteTitle(selected.length) : w.suspendTitle(selected.length)}
         icon={confirming === 'delete' ? 'trash' : 'pause-bars'}
         tone={confirming === 'delete' ? 'danger' : 'warning'}
         closeLabel={m.close}
@@ -146,7 +155,7 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
           </>
         }
       >
-        <p>{confirming === 'delete' ? m.deleteBody(organisation) : m.suspendBody}</p>
+        <p>{confirming === 'delete' ? w.deleteBody(organisation) : w.suspendBody}</p>
       </ConsoleDialog>
       {moveTo ? (
         <MovePeople

@@ -1,0 +1,39 @@
+import type { GuestInviteResult, GuestRefusal } from '@yahel/api-client';
+
+/** The most addresses one invitation takes. */
+export const INVITE_LIMIT = 50;
+
+/** Why an address can't be sent, worked out here before sending, or as the server answered it. */
+export type AddressProblem = { kind: 'format' } | { kind: 'own'; domain: string } | { kind: GuestRefusal; domain: string };
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export const domainOf = (email: string) => email.slice(email.lastIndexOf('@') + 1);
+
+/** What the field can tell before asking: an incomplete address, or one on the organisation's own verified domains (or under one). */
+export function checkAddress(email: string, ownDomains: readonly string[]): AddressProblem | null {
+  if (!EMAIL.test(email)) return { kind: 'format' };
+  const domain = domainOf(email);
+  return ownDomains.some((own) => domain === own || domain.endsWith(`.${own}`)) ? { kind: 'own', domain } : null;
+}
+
+/** The addresses typed or pasted, lowercased, each once, after those already there. */
+export const withAddresses = (now: readonly string[], added: readonly string[]) => [...new Set([...now, ...added.map((one) => one.toLowerCase())])];
+
+/** An invitation's answer, by what happened. */
+export interface InviteOutcome {
+  invited: string[];
+  resent: string[];
+  external: string[];
+  refused: Map<string, GuestRefusal>;
+}
+
+export function outcomeOf(results: readonly GuestInviteResult[]): InviteOutcome {
+  const outcome: InviteOutcome = { invited: [], resent: [], external: [], refused: new Map() };
+  for (const one of results) {
+    if (one.result === 'guest') (one.status === 'invited' ? outcome.invited : outcome.resent).push(one.email);
+    else if (one.result === 'external') outcome.external.push(one.email);
+    else outcome.refused.set(one.email.toLowerCase(), one.reason);
+  }
+  return outcome;
+}

@@ -17,7 +17,7 @@ import { InsightsTab } from './insights-tab';
 import { resourcesMessages } from './messages';
 import type { SectionId } from './messages';
 import { featuresQuery, locationsQuery } from './queries';
-import { saveFile } from './resource-file';
+import { saveFile } from '../../shared/save-file';
 import { RoomSettingsTab } from './room-settings-tab';
 import { RoomsTab } from './rooms-tab';
 import { UploadDialog } from './upload-dialog';
