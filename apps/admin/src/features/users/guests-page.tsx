@@ -50,7 +50,14 @@ const inviterOf = (member: GuestMember) => {
   const name = ref ? (ref.displayName ?? ref.email ?? u.formerMember) : null;
   const who = name && ref?.isFormerMember && name !== u.formerMember ? u.managerFormer(name) : name;
   const where = member.inviteSource ? m.source[member.inviteSource] : null;
-  return who && where ? `${who} · ${where}` : (who ?? where ?? m.unknownInviter);
+  return who && where ? `${who} · ${where}` : (who ?? where ?? null);
+};
+
+/** The phone's line under the name, as board 16 writes it: "Invited by Ngozi Adeyemi in a Chat space". */
+const invitedLineOf = (member: GuestMember) => {
+  const ref = member.invitedBy;
+  const name = ref ? (ref.displayName ?? ref.email ?? u.formerMember) : null;
+  return m.invitedVia(name, member.inviteSource ? m.sourceIn[member.inviteSource] : null);
 };
 
 /** People from outside the organisation: the Users list without units, each guest with their guest ID and real email, invited and downloaded from here. */
@@ -98,12 +105,24 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
             <span>{nameOf(asPerson(guest))}</span>
             <span className="ws-console-person__sub">{guest.member.contactEmail}</span>
             {guest.member.guestAddress ? <span className="guests-id">{m.guestId(guest.member.guestAddress)}</span> : null}
-            {guest.member.invitedBy || guest.member.inviteSource ? <span className="ws-console-person__meta">{m.invitedVia(inviterOf(guest.member))}</span> : null}
+            {guest.member.invitedBy || guest.member.inviteSource ? <span className="ws-console-person__meta">{invitedLineOf(guest.member)}</span> : null}
           </span>
         </span>
       ),
     },
-    { id: 'invitedBy', header: m.columns.invitedBy, cell: (guest) => inviterOf(guest.member), secondary: true, width: '22%' },
+    {
+      id: 'invitedBy',
+      header: m.columns.invitedBy,
+      cell: (guest) =>
+        inviterOf(guest.member) ?? (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="ws-console-hidden">{m.unknownInviter}</span>
+          </>
+        ),
+      secondary: true,
+      width: '22%',
+    },
     { id: 'status', header: m.columns.status, cell: (guest) => <PersonStatus person={asPerson(guest)} />, width: '12%' },
     { id: 'last', header: m.columns.lastSignIn, cell: (guest) => whenOf(guest.member.lastSignInAt) ?? (guest.member.status === 'invited' ? m.notAccepted : w.notYet), secondary: true, wideOnly: true, width: '14%' },
     { id: 'actions', header: m.columns.actions, cell: (guest) => <MemberRowActions person={asPerson(guest)} onAction={(action) => setTarget({ guest, action })} />, width: '10%' },

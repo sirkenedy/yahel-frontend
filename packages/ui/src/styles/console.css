@@ -887,7 +887,7 @@
 .ws-console-rowactions__icon:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
 @media (hover: none), (max-width: 899.98px) { .ws-console-rowactions__quick { display: none; } }
 a.ws-console-bulk__button { text-decoration: none; }
-a.ws-console-bulk__button:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
+a.ws-console-bulk__button[data-focus-visible], a.ws-console-bulk__button:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
 @media (max-width: 639.98px) {
   /* A ticked list with row actions: box, name, status and ⋮ on one line, as the Users and Guests phone boards draw it. */
   .ws-console-table tr:has(> .ws-console-table__select):has(.ws-console-rowactions) { grid-template-columns: var(--ws-target-touch) minmax(0, 1fr) auto auto; }

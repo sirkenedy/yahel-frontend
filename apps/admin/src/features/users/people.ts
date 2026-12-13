@@ -29,6 +29,16 @@ export const personOf = (member: WorkspaceMember, me: Profile | null): Person =>
 
 export const nameOf = (person: Person) => person.name ?? w.unnamed;
 
+/**
+ * A `mailto:` link (RFC 6068) with each address encoded, so an address can't add headers of its own. Several people go
+ * in Bcc, so none of them sees the others' addresses.
+ */
+export const mailtoOf = (addresses: readonly (string | null | undefined)[]) => {
+  const list = addresses.filter((one): one is string => !!one).map(encodeURIComponent);
+  if (!list.length) return null;
+  return list.length === 1 ? `mailto:${list[0]}` : `mailto:?bcc=${list.join(',')}`;
+};
+
 /** Guests are kept in the Guests unit: nobody moves them out, or anyone else in. */
 export const isGuest = ({ member }: Person) => member.type === 'guest' || member.role === 'GUEST';
 

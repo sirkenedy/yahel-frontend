@@ -276,6 +276,7 @@ describe('GuestsPage', () => {
     expect(rowOf('Chidi Eze')).toHaveTextContent(`Ngozi Adeyemi · ${m.source.space}`);
     expect(rowOf('ife.balogun@studio.example')).toHaveTextContent(`Kofi Mensah · Former member · ${m.source.admin}`);
     expect(rowOf('old@client.example')).toHaveTextContent(m.unknownInviter);
+    expect(rowOf('Chidi Eze')).toHaveTextContent('Invited by Ngozi Adeyemi in a Chat space');
   });
 
   it('sends the note with the invitation, and refuses a note over the limit before sending', async () => {
@@ -314,7 +315,7 @@ describe('GuestsPage', () => {
     await open();
     const ifeRow = rowOf('ife.balogun@studio.example')!;
     expect(within(ifeRow).getByRole('button', { name: m.row.resend('ife.balogun@studio.example') })).toBeInTheDocument();
-    expect(within(ifeRow).getByRole('link', { name: m.row.email('ife.balogun@studio.example') })).toHaveAttribute('href', 'mailto:ife.balogun@studio.example');
+    expect(within(ifeRow).getByRole('link', { name: m.row.email('ife.balogun@studio.example') })).toHaveAttribute('href', 'mailto:ife.balogun%40studio.example');
     const chidiRow = rowOf('Chidi Eze')!;
     expect(within(chidiRow).getByRole('button', { name: m.row.reset('Chidi Eze') })).toBeInTheDocument();
     await userEvent.click(within(chidiRow).getByRole('button', { name: m.row.menu('Chidi Eze') }));
@@ -342,10 +343,46 @@ describe('GuestsPage', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('ife.balogun@studio.example') }));
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Chidi Eze') }));
     const bar = screen.getByRole('toolbar', { name: m.bulk.label });
-    expect(within(bar).getByRole('link', { name: m.bulk.email })).toHaveAttribute('href', 'mailto:ife.balogun@studio.example,chidi.eze@partner.example');
+    expect(within(bar).getByRole('link', { name: m.bulk.email })).toHaveAttribute('href', 'mailto:?bcc=ife.balogun%40studio.example,chidi.eze%40partner.example');
     expect(within(bar).getByRole('button', { name: m.bulk.addToGroup })).toBeInTheDocument();
     await userEvent.click(within(bar).getByRole('button', { name: m.bulk.resend }));
     await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ife.balogun@studio.example' }]));
-    expect(notify).toHaveBeenCalledWith(m.bulk.resent(1));
+    expect(notify).toHaveBeenCalledWith(m.bulk.resent(1), 'success');
+  });
+
+  it('adds the selected guests to a group that takes outside members, and says who it didn’t take', async () => {
+    const support = { _id: 'g-support', name: 'Support', email: 'support@northwind.example', allowExternalMembers: true, labels: ['mailing'] };
+    const finance = { _id: 'g-finance', name: 'Finance', email: 'finance@northwind.example', allowExternalMembers: true, labels: ['security'] };
+    const lagos = { _id: 'g-lagos', name: 'Lagos office', email: 'lagos@northwind.example', allowExternalMembers: false, labels: [] };
+    const env = setup();
+    const add = vi.fn(async () => ({ dryRun: false, added: [{ subject: 'user:g-m-chidi' }], alreadyMember: [], skipped: [{ email: idOf('ife.balogun@studio.example'), reason: 'EXTERNAL_NOT_ALLOWED' }] }));
+    Object.assign(env.api.tenants.groups, { list: vi.fn(async () => ({ items: [finance, lagos, support], meta: { page: 1, limit: 100, total: 3, totalPages: 1, nextPage: null, previousPage: null } })), members: { add } });
+    render(<Page env={env} />, { wrapper: env.wrapper });
+    await screen.findByRole('table', { name: m.table });
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Chidi Eze') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('ife.balogun@studio.example') }));
+    await userEvent.click(within(screen.getByRole('toolbar', { name: m.bulk.label })).getByRole('button', { name: m.bulk.addToGroup }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Support']);
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Support' }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith('g-support', [{ email: idOf('chidi.eze@partner.example') }, { email: idOf('ife.balogun@studio.example') }]));
+    expect(notify).toHaveBeenCalledWith(`${m.bulk.added(1, 'Support')} ${m.bulk.notAdded(1, 'Support')}`, 'info');
+  });
+
+  it('names the guests whose invitations weren’t sent again, and words a whole refusal', async () => {
+    const third = guest('m-tolu', 'tolu@client.example', { status: 'invited' });
+    const invite = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [ok('ife.balogun@studio.example', 'already_guest'), { email: 'tolu@client.example', result: 'refused', reason: 'guests_disabled' }] })
+      .mockRejectedValueOnce(new ApiError({ status: 429, code: 'TOO_MANY_REQUESTS', message: 'x', details: { limit: 100 } }));
+    await open([chidi, ife, third], { invite });
+    const pick = async () => {
+      for (const name of ['ife.balogun@studio.example', 'tolu@client.example']) await userEvent.click(screen.getByRole('checkbox', { name: m.select(name) }));
+      await userEvent.click(within(screen.getByRole('toolbar', { name: m.bulk.label })).getByRole('button', { name: m.bulk.resend }));
+    };
+    await pick();
+    await waitFor(() => expect(notify).toHaveBeenCalledWith(`${m.bulk.resent(1)} ${m.bulk.notResent(['tolu@client.example'])}`, 'info'));
+    await pick();
+    await waitFor(() => expect(notify).toHaveBeenCalledWith(m.failed_.tooMany, 'danger'));
   });
 });

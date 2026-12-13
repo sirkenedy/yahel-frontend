@@ -108,9 +108,14 @@ describe('the Security tab’s data', () => {
 
   it('says a personal account is its owner’s to manage, and asks nothing of the server for a guest', async () => {
     const { api } = show('m-9');
-    expect((await screen.findAllByText(sec.notManaged('Chidi', true)))[0]).toBeVisible();
+    expect((await screen.findAllByText(sec.notManaged('Chidi', false)))[0]).toBeVisible();
     expect(api.security).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: sec.getBackup })).toBeDisabled();
+  });
+
+  it('tells a guest account’s admin that the guest signs in with a guest ID', () => {
+    expect(sec.notManaged('Ife', true)).toContain('got a guest ID by email and sign in with it');
+    expect(sec.notManaged('Chidi', false)).toContain('signs in with their own Yahel account');
   });
 
   it('treats MEMBER_NOT_MANAGED from the server as an account its owner manages', async () => {

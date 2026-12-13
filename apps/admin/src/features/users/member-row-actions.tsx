@@ -6,7 +6,7 @@ import type { Unit } from '../../shared/units';
 import { GuestRemoveDialog } from './guest-remove-dialog';
 import { guestEmailOf } from './guests';
 import { guestsMessages, memberRowMessages } from './messages';
-import { isGuest, nameOf } from './people';
+import { isGuest, mailtoOf, nameOf } from './people';
 import type { Person } from './people';
 import { guardOf, useMemberChange } from './user-actions';
 import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
@@ -32,12 +32,12 @@ export function MemberRowActions({ person, onAction }: { person: Person; onActio
   const guest = isGuest(person);
   const { status } = person.member;
   const invited = status === 'invited';
-  const email = mailOf(person);
+  const mailto = mailtoOf([mailOf(person)]);
   const guard = guardOf(person);
   const off = (on: boolean) => (guard && on ? { isDisabled: true, detail: guard } : {});
   const quick: (RowQuickAction & { menuLabel: string })[] = [
     invited ? { id: 'resend', label: g.resend(name), menuLabel: g.resendItem, icon: 'mail' } : { id: 'reset', label: g.reset(name), menuLabel: g.resetItem, icon: 'key', isDisabled: !!guard },
-    { id: 'email', label: g.email(name), menuLabel: g.emailItem, icon: 'envelope', href: email ? `mailto:${email}` : undefined, isDisabled: !email },
+    { id: 'email', label: g.email(name), menuLabel: g.emailItem, icon: 'envelope', href: mailto ?? undefined, isDisabled: !mailto },
   ];
   const items: ConsoleMenuItem[] = [
     { id: 'groups', label: g.groups, icon: 'people-outline' },
@@ -50,7 +50,7 @@ export function MemberRowActions({ person, onAction }: { person: Person; onActio
     invited ? { id: 'cancelInvite', label: g.cancelInvite, icon: 'trash', tone: 'danger', ...off(true) } : { id: 'remove', label: guest ? g.remove : u.remove, icon: 'trash', tone: 'danger', ...off(true) },
   ];
   // Send email from the menu opens the mail app, as the icon's link does.
-  const act = (id: string) => (id === 'email' && email ? window.location.assign(`mailto:${email}`) : onAction(id as MemberRowAction));
+  const act = (id: string) => (id === 'email' && mailto ? window.location.assign(mailto) : onAction(id as MemberRowAction));
   return <RowActions quick={quick} menuLabel={g.menu(name)} items={items} onAction={act} />;
 }
 

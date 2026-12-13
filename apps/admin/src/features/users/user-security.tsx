@@ -140,7 +140,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
   const deviceList = devices.data?.pages.flatMap((page) => page.items) ?? [];
   const keyCount = data?.counts.passkeys ?? passkeys.data?.pages[0]?.meta.total ?? 0;
   const deviceCount = data?.counts.devices ?? devices.data?.pages[0]?.meta.total ?? 0;
-  const changeGuard = guard ?? (notManaged ? m.notManaged(Name, member.type === 'guest') : loading ? m.loading : failed ? m.failed : null);
+  const changeGuard = guard ?? (notManaged ? m.notManaged(Name, member.type === 'guest' && member.person?.accountType === 'guest') : loading ? m.loading : failed ? m.failed : null);
   const backupGuard = changeGuard ?? (hasApp ? null : m.backupNeedsApp(Name));
   const retry = () => {
     void security.refetch();
@@ -154,7 +154,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
 
   return (
     <div className="user-tab">
-      {notManaged ? <FlowNotice tone="info">{m.notManaged(Name, member.type === 'guest')}</FlowNotice> : null}
+      {notManaged ? <FlowNotice tone="info">{m.notManaged(Name, member.type === 'guest' && member.person?.accountType === 'guest')}</FlowNotice> : null}
       {failed ? (
         <FlowNotice tone="danger" actions={<FlowButton onPress={retry}>{m.tryAgain}</FlowButton>}>
           {m.failed}
