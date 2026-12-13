@@ -356,6 +356,32 @@ describe('UsersPage', () => {
     expect(reset).toHaveTextContent(a.whyNot.you);
   });
 
+  it('lets another administrator be suspended when there are two', async () => {
+    const bola = member({ _id: 'm-bola', globalIdentityId: 'g-bola', role: 'ADMIN', ou: ou.root, person: personNamed('Bola Ade', 'bola@northwind.example') });
+    await open([...northwind, bola]);
+    await userEvent.click(within(rowOf('Bola Ade')!).getByRole('button', { name: gm.row.menu('Bola Ade') }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('keeps the only administrator from being suspended, judged on the whole organisation only, not a search', async () => {
+    const soleAdmin = { ...kofi, role: 'ADMIN' as const };
+    await open([{ ...amara, status: 'suspended' as const }, soleAdmin, chidi]);
+    await userEvent.click(within(rowOf('Kofi Mensah')!).getByRole('button', { name: gm.row.menu('Kofi Mensah') }));
+    let menu = await screen.findByRole('menu');
+    const suspend = within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) });
+    expect(suspend).toHaveAttribute('aria-disabled', 'true');
+    expect(suspend).toHaveTextContent(a.why.lastAdmin('Kofi'));
+    await userEvent.keyboard('{Escape}');
+
+    // A search narrows the list, so it says nothing about the organisation: the server decides.
+    await userEvent.type(screen.getByRole('searchbox', { name: m.search }), 'kofi');
+    await waitFor(() => expect(bodyRows()).toHaveLength(1));
+    await userEvent.click(within(rowOf('Kofi Mensah')!).getByRole('button', { name: gm.row.menu('Kofi Mensah') }));
+    menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) })).not.toHaveAttribute('aria-disabled');
+  });
+
   it('offers Add to group and Send email in Bcc for the people selected', async () => {
     await open();
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));

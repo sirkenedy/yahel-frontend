@@ -101,6 +101,8 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const countOf = (unit: { _id: string }) => (unit._id === root?._id ? everyone?.data : unitCounts[counted.findIndex((one) => one._id === unit._id)]?.data);
 
   const people = (list.data?.pages ?? []).flatMap((page) => page.items).map((member) => personOf(member, me));
+  // The last-administrator rule needs everyone; a search, a status or a unit, or a page not loaded yet, leaves it to the server.
+  const wholeOrganisation = list.hasNextPage || q || search.status !== 'all' || ouIds.length ? undefined : people;
   const shownTotal = list.data?.pages[0]?.meta.total ?? 0;
   const total = everyone?.data;
   const unitName = (person: Person) => unitOf(person.member, units)?.name ?? person.member.ou?.name ?? '';
@@ -146,7 +148,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
     { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '12%' },
     { id: 'twoStep', header: m.columns.twoStep, secondary: true, wideOnly: true, width: '7%', cell: (person) => (person.member.twoStep.enrolled ? w.twoStep.on : w.twoStep.off) },
     { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastSignInAt) ?? w.notYet, secondary: true, width: '13.2%' },
-    { id: 'actions', header: gm.columns.actions, cell: (person) => <MemberRowActions person={person} everyone={list.hasNextPage ? undefined : people} unitsReady={!!unitList.data} onAction={(action) => setTarget({ person, action })} />, width: '10%' },
+    { id: 'actions', header: gm.columns.actions, cell: (person) => <MemberRowActions person={person} everyone={wholeOrganisation} unitsReady={!!unitList.data} onAction={(action) => setTarget({ person, action })} />, width: '10%' },
   ];
 
   const reset = (
