@@ -35,8 +35,8 @@ export class GuestResendRefused extends Error {
  * Where a guest's invitation goes: their real email. A guest account's `person.email` is its guest ID, so it is used
  * only for a guest from before guest IDs, whose address is their real email.
  */
-export const guestEmailOf = (member: Pick<WorkspaceMember, 'contactEmail' | 'inviteSentTo' | 'person'>) =>
-  member.contactEmail ?? member.inviteSentTo ?? (member.person?.accountType === 'guest' ? null : (member.person?.email ?? null));
+export const guestEmailOf = (member: Pick<WorkspaceMember, 'realEmail' | 'inviteSentTo' | 'person'>) =>
+  member.realEmail ?? member.inviteSentTo ?? (member.person?.accountType === 'guest' ? null : (member.person?.email ?? null));
 
 /** An invitation's answer, by what happened. */
 export interface InviteOutcome {

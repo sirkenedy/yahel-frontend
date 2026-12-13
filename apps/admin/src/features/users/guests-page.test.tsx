@@ -27,13 +27,13 @@ const guest = (id: string, email: string, over: Partial<GuestMember> & { name?: 
     invitedBy: null,
     inviteSource: null,
     guestAddress: idOf(email),
-    contactEmail: email,
+    realEmail: email,
     person: { displayName: name ?? email, firstName, lastName, email: idOf(email), photoUrl: null, accountType: 'guest' },
     ...rest,
   };
 };
-const chidi = guest('m-chidi', 'chidi.eze@partner.example', { name: 'Chidi Eze', lastSignInAt: new Date(Date.now() - 72 * 3_600_000).toISOString(), invitedBy: { memberId: 'm-ngozi', isFormerMember: false, displayName: 'Ngozi Adeyemi', email: 'ngozi@northwind.example' }, inviteSource: 'space' });
-const ife = guest('m-ife', 'ife.balogun@studio.example', { status: 'invited', invitedBy: { memberId: 'm-kofi', isFormerMember: true, displayName: 'Kofi Mensah', email: null }, inviteSource: 'admin' });
+const chidi = guest('m-chidi', 'chidi.eze@partner.example', { name: 'Chidi Eze', lastSignInAt: new Date(Date.now() - 72 * 3_600_000).toISOString(), invitedBy: { memberId: 'm-ngozi', isFormerMember: false, displayName: 'Ngozi Adeyemi', email: 'ngozi@northwind.example' }, inviteSource: 'chat' });
+const ife = guest('m-ife', 'ife.balogun@studio.example', { status: 'invited', invitedBy: { memberId: 'm-kofi', isFormerMember: true, displayName: 'Kofi Mensah', email: null }, inviteSource: 'platform' });
 const board = [chidi, ife];
 
 const ok = (email: string, status: 'invited' | 'already_guest' = 'invited'): GuestInviteResult => ({ email, result: 'guest', status, memberId: `m-${email}`, identityId: `g-${email}`, guestAddress: idOf(email) });
@@ -273,10 +273,10 @@ describe('GuestsPage', () => {
 
   it('shows who invited each guest and from where, naming a former member, and a dash when it isn’t known', async () => {
     await open([chidi, ife, guest('m-old', 'old@client.example')]);
-    expect(rowOf('Chidi Eze')).toHaveTextContent(`Ngozi Adeyemi · ${m.source.space}`);
-    expect(rowOf('ife.balogun@studio.example')).toHaveTextContent(`Kofi Mensah · Former member · ${m.source.admin}`);
+    expect(rowOf('Chidi Eze')).toHaveTextContent(`Ngozi Adeyemi · ${m.source.chat}`);
+    expect(rowOf('ife.balogun@studio.example')).toHaveTextContent(`Kofi Mensah · Former member · ${m.source.platform}`);
     expect(rowOf('old@client.example')).toHaveTextContent(m.unknownInviter);
-    expect(rowOf('Chidi Eze')).toHaveTextContent('Invited by Ngozi Adeyemi in a Chat space');
+    expect(rowOf('Chidi Eze')).toHaveTextContent('Invited by Ngozi Adeyemi in Chat');
   });
 
   it('sends the note with the invitation, and refuses a note over the limit before sending', async () => {
@@ -295,7 +295,7 @@ describe('GuestsPage', () => {
     await waitFor(() => expect(invite).toHaveBeenCalledWith([{ email: 'ada@client.example' }], 'Welcome to the Lagos project.'));
   });
 
-  it('words another organisation’s domain and too many invites', async () => {
+  it('words another organisation’s domain, and a refusal from the central rate limit as any other failure', async () => {
     const invite = vi
       .fn()
       .mockResolvedValueOnce({ items: [{ email: 'bisi@brightlaw.example', result: 'refused', reason: 'other_organisation' }] })
@@ -308,7 +308,7 @@ describe('GuestsPage', () => {
     await userEvent.click(within(dialog).getAllByRole('button', { name: m.inviteDialog.remove('bisi@brightlaw.example') })[0]!);
     await typeAddresses(dialog, 'ada@client.example{Enter}');
     await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
-    expect(await within(dialog).findByText(m.failed_.tooMany)).toBeInTheDocument();
+    expect(await within(dialog).findByText(m.failed_.server)).toBeInTheDocument();
   });
 
   it('offers each guest’s actions: Resend or Reset password and Send email on hover, the rest under ⋮', async () => {
@@ -383,6 +383,6 @@ describe('GuestsPage', () => {
     await pick();
     await waitFor(() => expect(notify).toHaveBeenCalledWith(`${m.bulk.resent(1)} ${m.bulk.notResent(['tolu@client.example'])}`, 'info'));
     await pick();
-    await waitFor(() => expect(notify).toHaveBeenCalledWith(m.failed_.tooMany, 'danger'));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith(m.failed_.server, 'danger'));
   });
 });

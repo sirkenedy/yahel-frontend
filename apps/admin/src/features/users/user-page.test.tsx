@@ -23,7 +23,7 @@ const named = member({ _id: 'm-6', globalIdentityId: 'g-6', lastSignInAt: '2026-
 
 const guest = member({ _id: 'm-guest', globalIdentityId: 'g-guest', role: 'GUEST', type: 'guest', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'Chidi Eze', firstName: 'Chidi', lastName: 'Eze', email: 'chidi.eze@partner.example', photoUrl: null, accountType: 'personal' } });
 
-const invitedGuest = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', contactEmail: 'ife.balogun@studio.example', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: 'ife.balogun_studio.example@northwind.example.guest.yahel.example', photoUrl: null, accountType: 'guest' } });
+const invitedGuest = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', realEmail: 'ife.balogun@studio.example', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: 'ife.balogun_studio.example@northwind.example.guest.yahel.example', photoUrl: null, accountType: 'guest' } });
 
 const show = (id: string, overrides: Record<string, unknown> = {}) => {
   const all = { update: vi.fn(async () => ({})), suspend: vi.fn(async () => ({})), reactivate: vi.fn(async () => ({})), remove: vi.fn(async () => null), resendInvite: vi.fn(async () => null), cancelInvite: vi.fn(async () => null), ...overrides };
@@ -206,7 +206,7 @@ describe('UserPage', () => {
 
   it('never sends a guest account’s invitation to its guest ID, and says when the person now has their own account', async () => {
     const invite = vi.fn(async () => ({ items: [{ email: 'x', result: 'external' }] }));
-    const noEmail = { ...invitedGuest, contactEmail: undefined, inviteSentTo: null };
+    const noEmail = { ...invitedGuest, realEmail: undefined, inviteSentTo: null };
     expect(guestEmailOf(noEmail)).toBeNull();
     expect(guestEmailOf({ ...noEmail, person: { ...noEmail.person!, accountType: 'personal', email: 'chidi.eze@partner.example' } })).toBe('chidi.eze@partner.example');
     show('m-ife', { guests: { invite } });
