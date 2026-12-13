@@ -684,7 +684,7 @@ export const adminConsoleScreens: Screen[] = [
   consolePage('person, yourself', `/users/${people.amara._id}`, 'Amara Okafor'),
   consolePage('person, security', `/users/${people.kofi._id}?tab=security`, 'Kofi Mensah', {}, securityLoaded),
   consolePage('person, security, guest', `/users/${people.chidi._id}?tab=security`, 'Chidi Eze', {}, async (page) => {
-    await page.getByText('Chidi is a guest: they got a guest ID by email and sign in with it.', { exact: false }).first().waitFor();
+    await page.getByText('Chidi signs in with their own Yahel account', { exact: false }).first().waitFor();
   }),
   consolePage('person, activity', `/users/${people.kofi._id}?tab=activity`, 'Kofi Mensah'),
   consolePage('add people', '/users/add', 'Add people'),

@@ -5,7 +5,7 @@ import type { AdminSession } from '../../shared/admin-session';
 import { GuestRemoveDialog } from './guest-remove-dialog';
 import { guestEmailOf } from './guests';
 import { guestsMessages } from './messages';
-import { nameOf } from './people';
+import { mailtoOf, nameOf } from './people';
 import type { Person } from './people';
 import { useMemberChange } from './user-actions';
 import { CancelInviteDialog, ResetPasswordDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
@@ -17,15 +17,15 @@ export type GuestRowAction = 'reset' | 'resend' | 'email' | 'groups' | 'signOut'
 
 /** One guest's actions, as board 31 draws them: Resend invitation (or Reset password) and Send email on hover, every action under ⋮. */
 export function GuestRowActions({ guest, onAction }: { guest: Person; onAction: (action: GuestRowAction) => void }) {
-  // Send email from the menu opens the mail app, as the icon's link does.
-  const act = (id: string) => (id === 'email' && email ? window.location.assign(`mailto:${email}`) : onAction(id as GuestRowAction));
   const name = nameOf(guest);
   const { status } = guest.member;
   const invited = status === 'invited';
-  const email = guestEmailOf(guest.member);
+  const mailto = mailtoOf([guestEmailOf(guest.member)]);
+  // Send email from the menu opens the mail app, as the icon's link does.
+  const act = (id: string) => (id === 'email' && mailto ? window.location.assign(mailto) : onAction(id as GuestRowAction));
   const quick: (RowQuickAction & { menuLabel: string })[] = [
     invited ? { id: 'resend', label: r.resend(name), menuLabel: r.resendItem, icon: 'mail' } : { id: 'reset', label: r.reset(name), menuLabel: r.resetItem, icon: 'key' },
-    { id: 'email', label: r.email(name), menuLabel: r.emailItem, icon: 'envelope', href: email ? `mailto:${email}` : undefined, isDisabled: !email },
+    { id: 'email', label: r.email(name), menuLabel: r.emailItem, icon: 'envelope', href: mailto ?? undefined, isDisabled: !mailto },
   ];
   const items: ConsoleMenuItem[] = [
     { id: 'groups', label: r.groups, icon: 'people-outline' },

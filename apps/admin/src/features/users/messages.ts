@@ -608,8 +608,9 @@ export const securityMessages = {
   failed: 'Some security details couldn’t be loaded. Check your connection, then try again.',
   notManagedShort: 'Managed by its owner',
   notLoaded: 'Couldn’t be loaded',
-  notManaged: (name: string, guest: boolean) =>
-    guest
+  /** `guestAccount`: a guest with a guest ID; a guest from before guest IDs signs in with their own account. */
+  notManaged: (name: string, guestAccount: boolean) =>
+    guestAccount
       ? `${name} is a guest: they got a guest ID by email and sign in with it. Their passkeys, devices, recovery details and backup codes are theirs to manage.`
       : `${name} signs in with their own Yahel account, so its passkeys, devices, recovery details and backup codes are theirs to manage.`,
   tryAgain: 'Try again',
@@ -679,8 +680,9 @@ export const guestsMessages = {
   select: (name: string) => `Select ${name}`,
   columns: { guest: 'Guest', invitedBy: 'Invited by', status: 'Status', lastSignIn: 'Last signed in', actions: 'Actions' },
   source: { admin: 'Admin console', chat: 'Chat', space: 'Chat space', drive: 'Drive' },
-  unknownInviter: '—',
-  invitedVia: (who: string) => `Invited by ${who}`,
+  unknownInviter: 'Not known',
+  sourceIn: { admin: 'in the Admin console', chat: 'in Chat', space: 'in a Chat space', drive: 'in Drive' },
+  invitedVia: (who: string | null, where: string | null) => [who ? `Invited by ${who}` : 'Invited', where].filter(Boolean).join(' '),
   guestId: (address: string) => `Guest ID ${address}`,
   notAccepted: 'Hasn’t accepted',
   shown: (count: number) => guests(count),
@@ -814,6 +816,8 @@ export const guestsMessages = {
     addToGroup: 'Add to group',
     addTo: 'Add to',
     noGroups: 'No groups take outside members yet',
+    loadingGroups: 'Loading groups…',
+    groupsFailed: 'Groups couldn’t be loaded. Close this and try again.',
     added: (count: number, group: string) => `${guests(count)} added to ${group}.`,
     alreadyIn: (group: string) => `Everyone selected is already in ${group}.`,
     notAdded: (count: number, group: string) => `${count === 1 ? '1 guest wasn’t' : `${count} guests weren’t`} added to ${group}: it doesn’t take them.`,
@@ -821,6 +825,8 @@ export const guestsMessages = {
     email: 'Send email',
     resend: 'Resend invitations',
     resent: (count: number) => `Invitations sent again to ${guests(count)}.`,
+    notResent: (names: readonly string[]) => `Not sent again to ${andList(names)}: open ${names.length === 1 ? 'them' : 'each'} to see why.`,
+    noEmails: 'Their own emails aren’t known here, so their invitations can’t be sent again.',
     resendFailed: 'The invitations weren’t sent again. Check your connection, then try again.',
     remove: 'Remove',
     count: (count: number) => `${guests(count)} selected`,

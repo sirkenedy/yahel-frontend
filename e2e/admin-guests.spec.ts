@@ -272,4 +272,24 @@ test.describe('Admin console: Guests', () => {
     await inviteDialog(page).getByRole('button', { name: 'Send invitation' }).click();
     await expect(inviteDialog(page).getByText('Too many invites in a short time. Try again in an hour.')).toBeVisible();
   });
+
+  test('adds selected guests to a group that takes outside members, emails them in Bcc and resends invitations', async ({ page }) => {
+    const api = await open(page);
+    for (const name of ['Chidi Eze', 'ife.balogun@studio.example']) await page.getByRole('checkbox', { name: `Select ${name}` }).check();
+    const bar = page.getByRole('toolbar', { name: 'Actions for the selected guests' });
+    await expect(bar.getByRole('link', { name: 'Send email' })).toHaveAttribute('href', 'mailto:?bcc=chidi.eze%40partner.example,ife.balogun%40studio.example');
+
+    await bar.getByRole('button', { name: 'Add to group' }).click();
+    // Only Support takes outside members and isn't a security group.
+    await expect(page.getByRole('menuitem')).toHaveText(['Support']);
+    await page.getByRole('menuitem', { name: 'Support' }).click();
+    await expect(page.getByText('1 guest added to Support.')).toBeVisible();
+    const added = api.calls.filter((call) => call.method === 'POST' && /^\/v1\/admin\/groups\/[^/]+\/members$/.test(call.path));
+    expect(added.map((call) => call.body)).toEqual([{ members: [{ email: 'chidi.eze@partner.example' }, { email: guestAddressOf('ife.balogun@studio.example') }] }]);
+
+    for (const name of ['Chidi Eze', 'ife.balogun@studio.example']) await page.getByRole('checkbox', { name: `Select ${name}` }).check();
+    await page.getByRole('toolbar', { name: 'Actions for the selected guests' }).getByRole('button', { name: 'Resend invitations' }).click();
+    await expect(page.getByText('Invitations sent again to 1 guest.')).toBeVisible();
+    expect(inviteCalls(api.calls).map((call) => call.body)).toEqual([{ guests: [{ email: 'ife.balogun@studio.example' }] }]);
+  });
 });

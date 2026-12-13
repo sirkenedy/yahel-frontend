@@ -1,4 +1,4 @@
-import { Button, Checkbox, Dialog, DialogTrigger, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
+import { Button, Checkbox, Dialog, DialogTrigger, Link, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
 import { useCallback, useId, useLayoutEffect, useState } from 'react';
 import type { ButtonProps, PopoverRenderProps } from 'react-aria-components';
 import type { CSSProperties, ReactNode } from 'react';
@@ -212,6 +212,20 @@ function useReason(reason: string | null | undefined, describedBy: string | unde
     ),
   };
 }
+
+export interface BulkLinkProps {
+  href: string;
+  icon?: ConsoleIconName;
+  children: ReactNode;
+}
+
+/** A link in the selection bar that looks like its buttons, such as Send email's `mailto:`. */
+export const BulkLink = ({ href, icon, children }: BulkLinkProps) => (
+  <Link className="ws-console-bulk__button" href={href}>
+    {icon ? <ConsoleIcon name={icon} /> : null}
+    {children}
+  </Link>
+);
 
 export interface BulkButtonProps extends Omit<ButtonProps, 'className' | 'children'> {
   children: ReactNode;

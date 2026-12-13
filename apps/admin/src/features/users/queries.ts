@@ -52,8 +52,8 @@ export const memberQuery = ({ admin }: Admin, tenantId: string, memberId: string
 
 export const unitsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'units'], queryFn: () => admin.tenants.units.list() });
 
-/** The groups a bulk "Add to group" offers: the first page of the organisation's groups. */
-export const groupChoicesQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'groups', 'choices'], queryFn: () => admin.tenants.groups.list({ limit: GROUPS_PAGE }) });
+/** The groups a bulk "Add to group" offers: the first 100 of the organisation's, the most one page holds; a person's Groups panel searches them all. */
+export const groupChoicesQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'groups', 'choices'], queryFn: () => admin.tenants.groups.list({ limit: 100 }) });
 
 /** How many groups one page of a person's Groups panel asks for. */
 export const GROUPS_PAGE = 50;

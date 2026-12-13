@@ -42,7 +42,7 @@ export function AddToGroupMenu({ session, tenantId, people, guestsOnly = false, 
       look="bulk"
       icon="people-outline"
       label={m.addToGroup}
-      heading={choices.length ? m.addTo : m.noGroups}
+      heading={groups.isPending ? m.loadingGroups : groups.isError ? m.groupsFailed : choices.length ? m.addTo : m.noGroups}
       sheet
       items={choices.map((group) => ({ id: group._id, label: group.name, icon: 'people-outline' as const }))}
       isDisabled={isDisabled || add.isPending}

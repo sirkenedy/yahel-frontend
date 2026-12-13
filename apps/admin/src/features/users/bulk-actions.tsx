@@ -2,14 +2,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { BulkResult } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
-import { BulkBar, BulkButton, ConsoleDialog, ConsoleIcon, ConsoleMenu, FlowButton } from '@yahel/ui';
+import { BulkBar, BulkButton, BulkLink, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
 import { useState } from 'react';
 import { notify } from '../../toast';
 import { AddToGroupMenu } from './add-to-group';
 import { GuestRemoveDialog } from './guest-remove-dialog';
-import { guestEmailOf } from './guests';
+import { inviteFailureOf } from './guest-failures';
+import { guestEmailOf, outcomeOf } from './guests';
 import { bulkMessages, guestsMessages } from './messages';
-import { isGuest, movingOf, nameOf } from './people';
+import { isGuest, mailtoOf, movingOf, nameOf } from './people';
 import type { Person } from './people';
 import { MovePeople, movedMessage } from '../../shared/move-people';
 import { depthOf, movableUnits, unitOf } from '../../shared/units';
@@ -88,14 +89,22 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
   const targets = movableUnits(units);
   const g = guestsMessages.bulk;
   const invitedGuests = forGuests ? selected.filter(({ member }) => member.status === 'invited') : [];
-  const mailto = `mailto:${selected.flatMap(({ member }) => (forGuests ? [guestEmailOf(member)] : [member.person?.email ?? null])).filter(Boolean).join(',')}`;
+  const mailto = mailtoOf(selected.map(({ member }) => (forGuests ? guestEmailOf(member) : (member.person?.email ?? null))));
+  const resendable = invitedGuests.flatMap((person) => {
+    const email = guestEmailOf(person.member);
+    return email ? [{ person, email: email.toLowerCase() }] : [];
+  });
   const resend = useMutation({
-    mutationFn: () => api.guests.invite(invitedGuests.flatMap(({ member }) => { const email = guestEmailOf(member); return email ? [{ email }] : []; })),
-    onSuccess: ({ items }) => {
-      notify(g.resent(items.filter((one) => one.result === 'guest').length));
+    mutationFn: () => api.guests.invite(resendable.map(({ email }) => ({ email }))),
+    onSuccess: async ({ items }) => {
+      // Only an answer naming them a guest means the invitation went; anyone else is named with the rest left out.
+      const sent = new Set(outcomeOf(items).resent.concat(outcomeOf(items).invited).map((email) => email.toLowerCase()));
+      const missed = invitedGuests.filter((person) => !resendable.some((one) => one.person === person && sent.has(one.email)));
+      notify([sent.size ? g.resent(sent.size) : null, missed.length ? g.notResent(missed.map(nameOf)) : null].filter(Boolean).join(' '), missed.length ? 'info' : 'success');
       onClear();
+      await queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
     },
-    onError: () => notify(g.resendFailed, 'danger'),
+    onError: (error) => notify(inviteFailureOf(error), 'danger'),
   });
 
   const run = useMutation({
@@ -128,12 +137,13 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
         {forGuests ? (
           <>
             <AddToGroupMenu session={session} tenantId={tenantId} people={selected} guestsOnly isDisabled={run.isPending} onDone={onClear} />
-            <a className="ws-console-bulk__button" href={mailto}>
-              <ConsoleIcon name="envelope" />
-              {g.email}
-            </a>
+            {mailto ? (
+              <BulkLink icon="envelope" href={mailto}>
+                {g.email}
+              </BulkLink>
+            ) : null}
             {invitedGuests.length ? (
-              <BulkButton icon="mail" isDisabled={resend.isPending || run.isPending} onPress={() => resend.mutate()}>
+              <BulkButton icon="mail" isDisabled={!resendable.length || resend.isPending || run.isPending} reason={resendable.length ? null : g.noEmails} onPress={() => resend.mutate()}>
                 {g.resend}
               </BulkButton>
             ) : null}

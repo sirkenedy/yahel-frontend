@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isGuest, movingOf, personOf, whenOf } from './people';
+import { isGuest, mailtoOf, movingOf, personOf, whenOf } from './people';
 import { invited, me, member, owner, suspended } from './test-session';
 
 describe('people', () => {
@@ -29,5 +29,12 @@ describe('people', () => {
     expect(movingOf(kofi)).toEqual({ id: 'm-k', name: 'Kofi Asante', firstName: 'Kofi' });
     expect(isGuest(kofi)).toBe(false);
     expect(isGuest(personOf(member({ type: 'guest', role: 'GUEST' }), me))).toBe(true);
+  });
+
+  it('makes a mailto link with each address encoded, and several in Bcc', () => {
+    expect(mailtoOf(['ada@client.example'])).toBe('mailto:ada%40client.example');
+    expect(mailtoOf(['x?bcc=spy%40evil.example&y@client.example'])).toBe('mailto:x%3Fbcc%3Dspy%2540evil.example%26y%40client.example');
+    expect(mailtoOf(['a@b.example', null, 'c@d.example'])).toBe('mailto:?bcc=a%40b.example,c%40d.example');
+    expect(mailtoOf([null, undefined])).toBeNull();
   });
 });
