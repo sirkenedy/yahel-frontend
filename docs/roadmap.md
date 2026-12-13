@@ -201,7 +201,7 @@ These are requirements on the backend, written down so the stand-ins are not mis
 - [x] Matched to the backend's final guest routes (backend PR #155): the members list and export with `type=guest`, `realEmail`, `inviteSource` as the product, per-address `limit_reached`, no invite-specific 429 (`decisions.md`, Guests)
 - [ ] Run against the backend once its routes ship: `pnpm api:sync`, drop the hand-written guest types and the `planned` cast, check the contract test against the description and live
 - [x] Owner's answers to the design questions: Invited by, the note, CSV only, date filters without controls, `other_organisation`, guest ID wording, row and bulk actions, and 429 (`decisions.md`, Guests)
-- [ ] The Users list's row and bulk actions (boards 29 and 30), with the same `RowActions` (its own pull request)
+- [x] The Users list's row and bulk actions (boards 29 and 30), with the same `RowActions` and one `MemberRowActions` for both lists (`decisions.md`, Guests)
 - [ ] The accounts app's guest setup and the sign-in hint, and "External" in group member lists (separate pull requests, after the backend)
 
 ## Admin: Directory settings

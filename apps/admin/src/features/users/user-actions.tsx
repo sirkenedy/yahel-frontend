@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { isApiError } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
-import { actionMessages as m } from './messages';
+import { actionMessages as m, bulkMessages } from './messages';
 import type { Person } from './people';
 import { GuestResendRefused } from './guests';
 import { memberQuery } from './queries';
@@ -46,6 +46,8 @@ export const failureOf = (error: unknown) => {
       return m.failed.you;
     case 'MEMBER_OWNER_PROTECTED':
       return m.failed.owner;
+    case 'LAST_SUPER_ADMIN':
+      return bulkMessages.why.LAST_SUPER_ADMIN;
     case 'MEMBER_NOT_MANAGED':
       return m.failed.notManaged;
     case 'MEMBER_INVITE_PENDING':

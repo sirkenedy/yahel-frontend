@@ -76,6 +76,8 @@ export const bulkMessages = {
   deleteBody: (organisation: string) => `They’re removed from ${organisation} and lose access straight away. Handing their files to someone else isn’t available yet, so nothing is transferred. Their personal Yahel accounts are not affected.`,
   guestsLeft: (count: number, name: string) => `Guests always stay in the Guests unit, so ${count === 1 ? `${name} isn’t` : `${count} guests aren’t`} moved.`,
   onlyGuests: 'Guests always stay in the Guests unit.',
+  added: (count: number, group: string) => `${people(count)} added to ${group}.`,
+  notAdded: (count: number, group: string) => `${count === 1 ? '1 person wasn’t' : `${count} people weren’t`} added to ${group}: it doesn’t take guests or outside members.`,
   suspended: (count: number) => `${people(count)} suspended.`,
   deleted: (count: number) => `${people(count)} deleted.`,
   partly: (done: number, total: number) => `${done} of ${total} changed`,
@@ -815,6 +817,7 @@ export const guestsMessages = {
     addToGroup: 'Add to group',
     addTo: 'Add to',
     noGroups: 'No groups take outside members yet',
+    noGroupsAtAll: 'No groups yet',
     loadingGroups: 'Loading groups…',
     groupsFailed: 'Groups couldn’t be loaded. Close this and try again.',
     added: (count: number, group: string) => `${guests(count)} added to ${group}.`,
@@ -837,4 +840,11 @@ export const guestsMessages = {
     deleted: (count: number) => `${guests(count)} ${count === 1 ? 'was' : 'were'} removed.`,
     notChanged: (count: number) => `${count === 1 ? 'This guest' : `These ${count} guests`} couldn’t be changed:`,
   },
+} as const;
+
+/** The Users list's row actions that Guests doesn't have; the rest are the Guests list's words (`guestsMessages.row`). */
+export const memberRowMessages = {
+  unit: 'Change unit',
+  remove: 'Remove user',
+  unitsLoading: 'Loading units…',
 } as const;

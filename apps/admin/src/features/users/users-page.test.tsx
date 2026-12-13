@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { WorkspaceMember } from '@yahel/api-client';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { bulkMessages as b, downloadMessages as d, personWords as w, usersMessages as m } from './messages';
+import { actionMessages as a, bulkMessages as b, downloadMessages as d, guestsMessages as gm, memberRowMessages as r, personWords as w, usersMessages as m } from './messages';
 import { notify } from '../../toast';
 import { saveFile } from './people-file';
 import type * as PeopleFile from './people-file';
@@ -327,5 +327,93 @@ describe('UsersPage', () => {
     failPage = false;
     await userEvent.click(screen.getByRole('button', { name: m.tryAgain }));
     await waitFor(() => expect(bodyRows()).toHaveLength(60));
+  });
+
+  it('offers each person’s actions under ⋮ as board 29 draws them, keeping yourself from locking yourself out', async () => {
+    await open();
+    await userEvent.click(within(rowOf('Kofi Mensah')!).getByRole('button', { name: gm.row.menu('Kofi Mensah') }));
+    let menu = await screen.findByRole('menu');
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      gm.row.resetItem,
+      gm.row.emailItem,
+      gm.row.groups,
+      r.unit,
+      gm.row.signOut,
+      gm.row.suspend,
+      r.remove,
+    ]);
+    await userEvent.click(within(menu).getByRole('menuitem', { name: r.unit }));
+    expect(await screen.findByRole('dialog', { name: a.unit.title('Kofi') })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.click(within(rowOf('Amara Okafor')!).getByRole('button', { name: gm.row.menu('Amara Okafor') }));
+    menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: new RegExp(r.remove) })).toHaveAttribute('aria-disabled', 'true');
+    expect(within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) })).toHaveAttribute('aria-disabled', 'true');
+    // Yourself: Reset password is off too, and says why, as the person page does.
+    const reset = within(menu).getByRole('menuitem', { name: new RegExp(gm.row.resetItem) });
+    expect(reset).toHaveAttribute('aria-disabled', 'true');
+    expect(reset).toHaveTextContent(a.whyNot.you);
+  });
+
+  it('lets another administrator be suspended when there are two', async () => {
+    const bola = member({ _id: 'm-bola', globalIdentityId: 'g-bola', role: 'ADMIN', ou: ou.root, person: personNamed('Bola Ade', 'bola@northwind.example') });
+    await open([...northwind, bola]);
+    await userEvent.click(within(rowOf('Bola Ade')!).getByRole('button', { name: gm.row.menu('Bola Ade') }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('keeps the only administrator from being suspended, judged on the whole organisation only, not a search', async () => {
+    const soleAdmin = { ...kofi, role: 'ADMIN' as const };
+    await open([{ ...amara, status: 'suspended' as const }, soleAdmin, chidi]);
+    await userEvent.click(within(rowOf('Kofi Mensah')!).getByRole('button', { name: gm.row.menu('Kofi Mensah') }));
+    let menu = await screen.findByRole('menu');
+    const suspend = within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) });
+    expect(suspend).toHaveAttribute('aria-disabled', 'true');
+    expect(suspend).toHaveTextContent(a.why.lastAdmin('Kofi'));
+    await userEvent.keyboard('{Escape}');
+
+    // A search narrows the list, so it says nothing about the organisation: the server decides.
+    await userEvent.type(screen.getByRole('searchbox', { name: m.search }), 'kofi');
+    await waitFor(() => expect(bodyRows()).toHaveLength(1));
+    await userEvent.click(within(rowOf('Kofi Mensah')!).getByRole('button', { name: gm.row.menu('Kofi Mensah') }));
+    menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('offers Add to group and Send email in Bcc for the people selected', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
+    const bar = screen.getByRole('toolbar', { name: b.label });
+    expect(within(bar).getByRole('link', { name: gm.bulk.email })).toHaveAttribute('href', 'mailto:?bcc=kofi%40northwind.example,tunde%40northwind.example');
+    expect(within(bar).getByRole('button', { name: gm.bulk.addToGroup })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: b.move })).toBeInTheDocument();
+  });
+
+  it('emails a guest account ticked on the list at their real email, never their guest ID', async () => {
+    const guestId = 'ife.balogun_studio.example@northwind.example.guest.yahel.example';
+    const ife = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', ou: ou.guests, realEmail: 'ife.balogun@studio.example', person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: guestId, photoUrl: null, accountType: 'guest' } });
+    await open([...northwind, ife]);
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('ife.balogun@studio.example') }));
+    const href = within(screen.getByRole('toolbar', { name: b.label })).getByRole('link', { name: gm.bulk.email }).getAttribute('href');
+    expect(href).toBe('mailto:?bcc=kofi%40northwind.example,ife.balogun%40studio.example');
+    expect(href).not.toContain(encodeURIComponent(guestId));
+  });
+
+  it('restores someone suspended and cancels an invitation from their rows, on the member routes, staying on the list', async () => {
+    const reactivate = vi.fn(async () => ({}));
+    const cancelInvite = vi.fn(async () => null);
+    const env = await open(northwind, { reactivate, cancelInvite });
+    await userEvent.click(within(rowOf('Ngozi Adeyemi')!).getByRole('button', { name: gm.row.menu('Ngozi Adeyemi') }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: gm.row.restore }));
+    await waitFor(() => expect(reactivate).toHaveBeenCalledWith('m-ngozi'));
+    await userEvent.click(within(rowOf('Tunde Bakare')!).getByRole('button', { name: gm.row.menu('Tunde Bakare') }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: gm.row.cancelInvite }));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: a.cancelInvite }));
+    await waitFor(() => expect(cancelInvite).toHaveBeenCalledWith('m-tunde'));
+    expect(env.navigate).not.toHaveBeenCalled();
   });
 });
