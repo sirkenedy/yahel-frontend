@@ -367,9 +367,9 @@ export const platformDomain = 'yahel.example';
 export const guestAddressOf = (email: string, primaryDomain = northwind.domain) => `${email.toLowerCase().replace('@', '_')}@${primaryDomain}.guest.${platformDomain}`;
 
 /** The Guests board's second guest: invited from Chat, not accepted yet, never named, so their name is their email. */
-export const kehindeGuest: WorkspaceMemberDetails = {
-  ...memberOf({ _id: '64f000000000000000000515', globalIdentityId: '64f000000000000000000607', firstName: '', lastName: '', email: 'kehinde.owoputi@mabi.example', role: 'GUEST', status: 'invited', unit: units.guests, guest: true, createdAt: daysAgo(0, '08:15') }),
-  person: { displayName: 'kehinde.owoputi@mabi.example', firstName: null, lastName: null, email: 'kehinde.owoputi@mabi.example', photoUrl: null, accountType: 'guest' },
+export const ifeGuest: WorkspaceMemberDetails = {
+  ...memberOf({ _id: '64f000000000000000000515', globalIdentityId: '64f000000000000000000607', firstName: '', lastName: '', email: 'ife.balogun@studio.example', role: 'GUEST', status: 'invited', unit: units.guests, guest: true, createdAt: daysAgo(0, '08:15') }),
+  person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: 'ife.balogun@studio.example', photoUrl: null, accountType: 'guest' },
 };
 
 /** Addresses that already have a Yahel account of their own: inviting one makes them external, never a guest. */

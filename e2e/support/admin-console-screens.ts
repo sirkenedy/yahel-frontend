@@ -3,7 +3,7 @@ import type { Screen } from './accounts-screens';
 import { settled } from './accounts-screens';
 import { openAdminConsole } from './admin-console';
 import type { AdminConsoleOptions } from './admin-console';
-import { audiences, groups, kehindeGuest, northwind, people, units } from './admin-console-fixtures';
+import { audiences, groups, ifeGuest, northwind, people, units } from './admin-console-fixtures';
 import { bankIds, boardIds, csvUpload } from './admin-resources';
 
 /** Opens a console page as Amara and hands it over once its heading is `heading`, its data has loaded and its entrance has finished. */
@@ -457,8 +457,8 @@ const memberGroupsScreens: Screen[] = [
 // --- end member groups ---
 
 // --- guests ---
-/** The Guests board's two guests: Chidi, active, and Kehinde, invited and not named yet. */
-const withGuests: AdminConsoleOptions = { members: [...Object.values(people), kehindeGuest] };
+/** The Guests board's two guests: Chidi, active, and Ife, invited and not named yet. */
+const withGuests: AdminConsoleOptions = { members: [...Object.values(people), ifeGuest] };
 const inviting = async (page: Page, addresses: string) => {
   await page.getByRole('button', { name: 'Invite guests' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Invite guests' });

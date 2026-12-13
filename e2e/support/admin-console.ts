@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, guestAddressOf, kehindeGuest, kofiAlias, northwind, people, securityStateOf, units, workspaceOf, yahelAccounts } from './admin-console-fixtures';
+import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, guestAddressOf, ifeGuest, kofiAlias, northwind, people, securityStateOf, units, workspaceOf, yahelAccounts } from './admin-console-fixtures';
 import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import { mockResources } from './admin-resources';
@@ -413,7 +413,12 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     if (path === '/v1/admin/members/guests' || path === '/v1/admin/members/guests/export') {
       const query = new URLSearchParams(url.searchParams);
       query.set('type', 'guest');
-      const pool = guestRows().filter((one) => inRange(one.createdAt, query.get('createdFrom'), query.get('createdTo')) && inRange(one.lastSignInAt, query.get('lastSignInFrom'), query.get('lastSignInTo')));
+      // The search also finds a guest by their real email; the members list's own search covers the name and the guest ID.
+      const typed = query.get('search')?.trim().toLowerCase();
+      query.delete('search');
+      const pool = guestRows()
+        .filter((one) => !typed || one.contactEmail.startsWith(typed) || [one.person?.displayName, one.person?.firstName, one.person?.lastName, one.guestAddress].some((field) => field?.toLowerCase().startsWith(typed)))
+        .filter((one) => inRange(one.createdAt, query.get('createdFrom'), query.get('createdTo')) && inRange(one.lastSignInAt, query.get('lastSignInFrom'), query.get('lastSignInTo')));
       if (path.endsWith('/export')) {
         for (const paging of ['page', 'limit', 'cursor', 'paginationMode']) query.delete(paging);
         query.set('limit', String(Math.max(1, pool.length)));
@@ -784,7 +789,7 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
         const email = one.email.trim().toLowerCase();
         const domain = email.slice(email.lastIndexOf('@') + 1);
         if (options.guestsAllowed === false) return { email, result: 'refused', reason: 'guests_disabled' };
-        if (domainList.some((known) => known.status === 'verified' && (domain === known.domain || domain.endsWith(`.${known.domain}`)))) return { email, result: 'refused', reason: 'own_domain' };
+        if (domainList.some((known) => known.status === 'verified' && domain === known.domain)) return { email, result: 'refused', reason: 'own_domain' };
         if (members.some((member) => member.type === 'internal' && member.status !== 'removed' && member.person?.email?.toLowerCase() === email)) return { email, result: 'refused', reason: 'is_member' };
         const already = members.find((member) => member.type === 'guest' && member.status !== 'removed' && guestIdOf(member).contactEmail === email);
         if (already) return { email, result: 'guest', status: 'already_guest', memberId: already._id, identityId: already.globalIdentityId, guestAddress: guestIdOf(already).guestAddress };
@@ -797,7 +802,7 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
         const at = new Date().toISOString();
         const name = [one.firstName, one.lastName].filter(Boolean).join(' ');
         members.push({
-          ...structuredClone(kehindeGuest),
+          ...structuredClone(ifeGuest),
           _id: memberId,
           globalIdentityId: identityId,
           ouPath: guestsUnit.path,

@@ -113,12 +113,14 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
       { email: 'femi@personal.example', result: 'external', identityId: expect.any(String), accountType: 'personal' },
       { email: 'tunde@northwind.example', result: 'refused', reason: 'own_domain' },
       { email: 'kofi@northwind.example', result: 'refused', reason: 'own_domain' },
-      { email: 'zara@sub.northwind.example', result: 'refused', reason: 'own_domain' },
+      { email: 'zara@sub.northwind.example', result: 'guest', status: 'invited', memberId: expect.any(String), identityId: expect.any(String), guestAddress: guestAddressOf('zara@sub.northwind.example') },
     ]);
 
     // The new guest is listed as invited, named after their email until they set a name.
-    const invited = listOf(await askMock(page, 'GET', `${G}?status=invited`));
+    const invited = listOf(await askMock(page, 'GET', `${G}?status=invited&search=ada`));
     expect(invited).toHaveLength(1);
+    // A guest is found by their real email, which only `contactEmail` holds in that form.
+    expect(listOf(await askMock(page, 'GET', `${G}?search=${encodeURIComponent('ada@client')}`)).map((one) => one.contactEmail)).toEqual(['ada@client.example']);
     expect(invited[0]).toMatchObject({ status: 'invited', contactEmail: 'ada@client.example', person: { displayName: 'ada@client.example', email: guestAddressOf('ada@client.example') } });
 
     // An external user has no membership: nothing was made for them.
