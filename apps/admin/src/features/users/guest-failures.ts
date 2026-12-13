@@ -1,4 +1,4 @@
-import { GUEST_LIMIT_REACHED, isApiError } from '@yahel/api-client';
+import { DOMAIN_NOT_VERIFIED, isApiError, isGuestLimitReached } from '@yahel/api-client';
 import { guestsMessages } from './messages';
 
 const m = guestsMessages.failed_;
@@ -8,9 +8,10 @@ export function inviteFailureOf(error: unknown) {
   if (!isApiError(error)) return m.server;
   if (error.status === 0) return m.offline;
   if (error.isSubscriptionRequired) return m.subscription;
+  if (isGuestLimitReached(error)) return m.limit(typeof error.details.limit === 'number' ? error.details.limit : null, typeof error.details.used === 'number' ? error.details.used : null);
   switch (error.code) {
-    case GUEST_LIMIT_REACHED:
-      return m.limit(typeof error.details.limit === 'number' ? error.details.limit : null);
+    case DOMAIN_NOT_VERIFIED:
+      return m.noDomain;
     case 'MFA_REQUIRED':
       return m.secondStep;
     case 'FORBIDDEN':

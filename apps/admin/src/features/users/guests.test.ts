@@ -23,7 +23,7 @@ describe('guests', () => {
     const outcome = outcomeOf([
       { email: 'ada@client.example', result: 'guest', status: 'invited', memberId: 'm-1', identityId: 'g-1', guestAddress: 'a' },
       { email: 'chidi@partner.example', result: 'guest', status: 'already_guest', memberId: 'm-2', identityId: 'g-2', guestAddress: 'c' },
-      { email: 'femi@personal.example', result: 'external', identityId: 'g-3', accountType: 'personal' },
+      { email: 'femi@personal.example', result: 'external' },
       { email: 'Ola@Client.example', result: 'refused', reason: 'limit_reached' },
     ]);
     expect(outcome.invited).toEqual(['ada@client.example']);
@@ -33,8 +33,10 @@ describe('guests', () => {
   });
 
   it('words a whole refusal with what to do next', () => {
-    expect(inviteFailureOf(new ApiError({ status: 402, code: 'GUEST_LIMIT_REACHED', message: 'x', details: { limit: 15 } }))).toBe(m.failed_.limit(15));
-    expect(inviteFailureOf(new ApiError({ status: 402, code: 'GUEST_LIMIT_REACHED', message: 'x' }))).toBe(m.failed_.limit(null));
+    expect(inviteFailureOf(new ApiError({ status: 402, code: 'GUEST_LIMIT_REACHED', message: 'x', details: { limit: 15, used: 14, requested: 3 } }))).toBe(m.failed_.limit(15, 14));
+    expect(m.failed_.limit(15, 14)).toContain('up to 15 guests');
+    expect(inviteFailureOf(new ApiError({ status: 402, code: 'GUEST_LIMIT_REACHED', message: 'x' }))).toBe(m.failed_.limit(null, null));
+    expect(inviteFailureOf(new ApiError({ status: 422, code: 'DOMAIN_NOT_VERIFIED', message: 'x' }))).toBe(m.failed_.noDomain);
     expect(inviteFailureOf(new ApiError({ status: 403, code: 'MFA_REQUIRED', message: 'x' }))).toBe(m.failed_.secondStep);
     expect(inviteFailureOf(new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'x' }))).toBe(m.failed_.offline);
     expect(inviteFailureOf(new ApiError({ status: 402, code: 'SUBSCRIPTION_REQUIRED', message: 'x' }))).toBe(m.failed_.subscription);

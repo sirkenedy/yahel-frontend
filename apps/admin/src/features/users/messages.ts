@@ -366,6 +366,7 @@ export const actionMessages = {
     reactivated: (name: string) => `${name} can sign in again.`,
     deleted: (name: string) => `${name} was deleted.`,
     resent: (name: string) => `Sign-in details sent to ${name} again.`,
+    inviteResent: (email: string) => `Invitation sent again to ${email}.`,
     cancelled: (name: string) => `The invitation for ${name} was cancelled.`,
     saved: (name: string) => `${name}’s details were saved.`,
     signedOut: (name: string) => `${name} is signed out on every device.`,
@@ -376,6 +377,12 @@ export const actionMessages = {
     seats: 'Your plan has no free seats left, so they can’t be reactivated. Free a seat first.',
     secondStep: 'This needs 2-step verification on your own account. Turn it on, sign in again, then try again.',
     gone: 'This person is no longer in your organisation. The list has been refreshed.',
+    resendRefused: {
+      own_domain: 'Their email is on one of your domains now, so the invitation wasn’t sent again. Add them as a user instead.',
+      is_member: 'They’re already in your organisation, so the invitation wasn’t sent again.',
+      guests_disabled: 'Guest invitations are off, so the invitation wasn’t sent again.',
+      limit_reached: 'You’ve used all your free guests, so the invitation wasn’t sent again. Add seats in Billing first.',
+    },
     state: 'Their status changed in the meantime. The page has been refreshed.',
     you: 'You can’t do this to your own account here. Use your Yahel Account instead.',
     owner: 'The owner’s account can’t be changed this way.',
@@ -700,6 +707,7 @@ export const guestsMessages = {
     removeAll: 'Remove them all',
     removeOne: 'Remove',
     addAsUser: 'Add as a user',
+    toDomains: 'Go to Domains',
     why: {
       format: 'This isn’t a complete email address.',
       own: (domain: string) => `${domain} is one of your domains. Add them as a user instead.`,
@@ -719,7 +727,11 @@ export const guestsMessages = {
       `${andList(emails)} already ${emails.length === 1 ? 'has a Yahel account, so they aren’t' : 'have Yahel accounts, so they aren’t'} added as guests. They appear as External wherever you share with them.`,
   },
   failed_: {
-    limit: (limit: number | null) => (limit ? `You can have up to ${limit} guests: 5 for each paid seat. Add seats in Billing, or remove guests you no longer need.` : 'You’ve used all your free guests: 5 for each paid seat. Add seats in Billing, or remove guests you no longer need.'),
+    limit: (limit: number | null, used: number | null) =>
+      limit === null
+        ? 'No one was invited: that would pass your free guests, 5 for each paid seat. Add seats in Billing, or remove guests you no longer need.'
+        : `No one was invited: you can have up to ${limit} guests, 5 for each paid seat${used === null ? '' : `, and you have ${used}`}. Invite fewer, add seats in Billing, or remove guests you no longer need.`,
+    noDomain: 'Your organisation has no verified domain yet, so it can’t invite guests. Add and verify a domain in Domains first.',
     secondStep: 'Confirm it’s you with your second step, then try again.',
     forbidden: 'Only an owner or administrator can invite guests.',
     invalid: 'Some addresses weren’t accepted. Check them, then try again.',

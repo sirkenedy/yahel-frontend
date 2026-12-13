@@ -83,7 +83,7 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
           <span className="ws-console-person__text">
             <span>{nameOf(guest)}</span>
             <span className="ws-console-person__sub">{guest.member.contactEmail}</span>
-            <span className="guests-id">{m.guestId(guest.member.guestAddress)}</span>
+            {guest.member.guestAddress ? <span className="guests-id">{m.guestId(guest.member.guestAddress)}</span> : null}
           </span>
         </span>
       ),

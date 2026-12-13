@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { DOMAIN_NOT_VERIFIED, isApiError } from '@yahel/api-client';
 import type { GuestRefusal } from '@yahel/api-client';
 import { ConsoleDialog, FlowButton, FlowLink, FlowNotice, TokenField, piecesOf } from '@yahel/ui';
 import { useState } from 'react';
@@ -160,7 +161,20 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
           </ul>
         </FlowNotice>
       ) : null}
-      {send.isError ? <FlowNotice tone="danger">{inviteFailureOf(send.error)}</FlowNotice> : null}
+      {send.isError ? (
+        <FlowNotice
+          tone="danger"
+          actions={
+            isApiError(send.error) && send.error.code === DOMAIN_NOT_VERIFIED ? (
+              <FlowLink variant="link" href={`/u/${slot}/domains`}>
+                {m.toDomains}
+              </FlowLink>
+            ) : undefined
+          }
+        >
+          {inviteFailureOf(send.error)}
+        </FlowNotice>
+      ) : null}
       <FlowNotice tone="info">{m.about(organisation)}</FlowNotice>
     </ConsoleDialog>
   );

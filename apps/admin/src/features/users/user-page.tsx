@@ -130,7 +130,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
               title={m.invitedTitle(Short)}
               action={
                 <>
-                  <FlowButton size="small" onPress={() => run.mutate({ kind: 'resend' })} isPending={pending('resend')} pendingLabel={a.working} isDisabled={run.isPending}>
+                  <FlowButton size="small" onPress={() => run.mutate({ kind: 'resend', guestEmail: data.type === 'guest' ? (data.contactEmail ?? data.inviteSentTo ?? data.person?.email ?? undefined) : undefined })} isPending={pending('resend')} pendingLabel={a.working} isDisabled={run.isPending}>
                     {a.resend}
                   </FlowButton>
                   {canDelete ? (

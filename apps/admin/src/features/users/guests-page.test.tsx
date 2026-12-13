@@ -121,7 +121,7 @@ describe('GuestsPage', () => {
 
   it('shows each address’s answer: invited, sent again, external, and refused ones kept with why', async () => {
     const invite = vi.fn(async () => ({
-      items: [ok('ada@client.example'), ok('chidi.eze@partner.example', 'already_guest'), { email: 'femi@personal.example', result: 'external', identityId: 'g-femi', accountType: 'personal' }, { email: 'ola@client.example', result: 'refused', reason: 'limit_reached' }, { email: 'kofi@northwind-old.example', result: 'refused', reason: 'is_member' }] satisfies GuestInviteResult[],
+      items: [ok('ada@client.example'), ok('chidi.eze@partner.example', 'already_guest'), { email: 'femi@personal.example', result: 'external' }, { email: 'ola@client.example', result: 'refused', reason: 'limit_reached' }, { email: 'kofi@northwind-old.example', result: 'refused', reason: 'is_member' }] satisfies GuestInviteResult[],
     }));
     await open(board, { invite });
     const dialog = await openInvite();
@@ -139,13 +139,13 @@ describe('GuestsPage', () => {
 
   it('says how many guests are allowed when the server refuses the whole invitation', async () => {
     const invite = vi.fn(async () => {
-      throw new ApiError({ status: 402, code: 'GUEST_LIMIT_REACHED', message: 'limit', details: { limit: 50 } });
+      throw new ApiError({ status: 402, code: 'GUEST_LIMIT_REACHED', message: 'limit', details: { limit: 50, used: 48, requested: 3 } });
     });
     await open(board, { invite });
     const dialog = await openInvite();
     await typeAddresses(dialog, 'ada@client.example{Enter}');
     await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
-    expect(await within(dialog).findByText(m.failed_.limit(50))).toBeInTheDocument();
+    expect(await within(dialog).findByText(m.failed_.limit(50, 48))).toBeInTheDocument();
     expect(within(dialog).getByRole('list', { name: m.inviteDialog.added })).toHaveTextContent('ada@client.example');
   });
 
@@ -249,5 +249,23 @@ describe('GuestsPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
     expect(await within(dialog).findByText(m.failed_.secondStep)).toBeInTheDocument();
     expect(within(dialog).getByRole('list', { name: m.inviteDialog.added })).toHaveTextContent('ada@client.example');
+  });
+
+  it('says the organisation needs a verified domain before it can invite guests, and points to Domains', async () => {
+    const invite = vi.fn(async () => {
+      throw new ApiError({ status: 422, code: 'DOMAIN_NOT_VERIFIED', message: 'no domain' });
+    });
+    await open(board, { invite });
+    const dialog = await openInvite();
+    await typeAddresses(dialog, 'ada@client.example{Enter}');
+    await userEvent.click(within(dialog).getByRole('button', { name: m.inviteDialog.send(1) }));
+    expect(await within(dialog).findByText(m.failed_.noDomain)).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: m.inviteDialog.toDomains })).toHaveAttribute('href', '/u/0/domains');
+  });
+
+  it('shows no guest ID for a guest from before guest IDs', async () => {
+    await open([{ ...chidi, guestAddress: null }]);
+    expect(rowOf('Chidi Eze')).toHaveTextContent('chidi.eze@partner.example');
+    expect(rowOf('Chidi Eze')).not.toHaveTextContent('Guest ID');
   });
 });

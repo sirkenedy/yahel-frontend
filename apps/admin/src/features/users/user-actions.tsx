@@ -5,6 +5,7 @@ import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
 import { actionMessages as m } from './messages';
 import type { Person } from './people';
+import { GuestResendRefused } from './guests';
 import { memberQuery } from './queries';
 import { movedMessage } from '../../shared/move-people';
 import type { MovingPerson } from '../../shared/move-people';
@@ -27,6 +28,7 @@ export function lockOf(person: Person, everyone: readonly Person[], name: string
 }
 
 export const failureOf = (error: unknown) => {
+  if (error instanceof GuestResendRefused) return m.failed.resendRefused[error.reason];
   if (!isApiError(error)) return m.failed.server;
   if (error.status === 0) return m.failed.offline;
   switch (error.code) {
@@ -58,7 +60,8 @@ export type MemberChange =
   | { kind: 'suspend' }
   | { kind: 'reactivate' }
   | { kind: 'delete' }
-  | { kind: 'resend' }
+  /** A guest's invitation goes again through the invite route, to their real email. */
+  | { kind: 'resend'; guestEmail?: string }
   | { kind: 'cancelInvite' }
   | { kind: 'unit'; unit: Unit; person: MovingPerson }
   | { kind: 'signOut' }
@@ -84,7 +87,7 @@ const said = (change: MemberChange, name: string) => {
     case 'delete':
       return done.deleted(name);
     case 'resend':
-      return done.resent(name);
+      return change.guestEmail ? done.inviteResent(change.guestEmail) : done.resent(name);
     case 'cancelInvite':
       return done.cancelled(name);
     case 'unit':
@@ -120,8 +123,12 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name }:
           return api.reactivate(id);
         case 'delete':
           return api.remove(id);
-        case 'resend':
-          return api.resendInvite(id);
+        case 'resend': {
+          if (!change.guestEmail) return api.resendInvite(id);
+          const [answer] = (await api.guests.invite([{ email: change.guestEmail }])).items;
+          if (answer?.result === 'refused') throw new GuestResendRefused(answer.reason);
+          return answer;
+        }
         case 'cancelInvite':
           return api.cancelInvite(id);
         case 'unit':

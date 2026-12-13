@@ -20,6 +20,14 @@ export function checkAddress(email: string, ownDomains: readonly string[]): Addr
 /** The addresses typed or pasted, lowercased, each once, after those already there. */
 export const withAddresses = (now: readonly string[], added: readonly string[]) => [...new Set([...now, ...added.map((one) => one.toLowerCase())])];
 
+/** A guest's invitation sent again was refused, with why. */
+export class GuestResendRefused extends Error {
+  constructor(readonly reason: GuestRefusal) {
+    super(reason);
+    this.name = 'GuestResendRefused';
+  }
+}
+
 /** An invitation's answer, by what happened. */
 export interface InviteOutcome {
   invited: string[];
