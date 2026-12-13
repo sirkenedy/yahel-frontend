@@ -89,7 +89,8 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
   const targets = movableUnits(units);
   const g = guestsMessages.bulk;
   const invitedGuests = forGuests ? selected.filter(({ member }) => member.status === 'invited') : [];
-  const mailto = mailtoOf(selected.map(({ member }) => (forGuests ? guestEmailOf(member) : (member.person?.email ?? null))));
+  // A guest's mail goes to their real email, never their guest ID, on either list.
+  const mailto = mailtoOf(selected.map((person) => (isGuest(person) ? guestEmailOf(person.member) : (person.member.person?.email ?? null))));
   const resendable = invitedGuests.flatMap((person) => {
     const email = guestEmailOf(person.member);
     return email ? [{ person, email: email.toLowerCase() }] : [];
@@ -165,6 +166,12 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
                 else notify(m.onlyGuests, 'info');
               }}
             />
+            <AddToGroupMenu session={session} tenantId={tenantId} people={selected} isDisabled={run.isPending} onDone={onClear} counted={m} />
+            {mailto ? (
+              <BulkLink icon="envelope" href={mailto}>
+                {g.email}
+              </BulkLink>
+            ) : null}
             <BulkButton icon="reset" isDisabled reason={m.resetLater}>
               {m.resetPasswords}
             </BulkButton>

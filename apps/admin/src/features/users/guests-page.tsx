@@ -9,8 +9,8 @@ import { BulkActions } from './bulk-actions';
 import type { BulkReport } from './bulk-actions';
 import { GuestDownloadDialog } from './guest-download-dialog';
 import { GuestInviteDialog } from './guest-invite-dialog';
-import { GuestRowActions, GuestRowDialogs } from './guest-row-actions';
-import type { GuestRowAction } from './guest-row-actions';
+import { MemberRowActions, MemberRowDialogs } from './member-row-actions';
+import type { MemberRowAction } from './member-row-actions';
 import { bulkMessages as b, guestsMessages as m, personWords as w, userMessages as u } from './messages';
 import { nameOf, personOf, statusFilters, whenOf } from './people';
 import type { Person, StatusFilter } from './people';
@@ -66,7 +66,7 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
   const [dialog, setDialog] = useState<'invite' | 'download' | null>(null);
   const [chosen, setChosen] = useState<ReadonlyMap<string, GuestRow>>(new Map());
   const [report, setReport] = useState<BulkReport | null>(null);
-  const [target, setTarget] = useState<{ guest: GuestRow; action: GuestRowAction } | null>(null);
+  const [target, setTarget] = useState<{ guest: GuestRow; action: MemberRowAction } | null>(null);
   const q = useDebouncedValue(search.q.trim(), SEARCH_PAUSE);
   const listQuery: GuestListQuery = { search: q || undefined, status: search.status === 'all' ? undefined : search.status, sort: 'name', order: search.sort === 'ascending' ? 'ASC' : 'DESC' };
   const list = useInfiniteQuery({ ...guestsQuery(session, tenantId, listQuery), placeholderData: keepPreviousData });
@@ -125,7 +125,7 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
     },
     { id: 'status', header: m.columns.status, cell: (guest) => <PersonStatus person={asPerson(guest)} />, width: '12%' },
     { id: 'last', header: m.columns.lastSignIn, cell: (guest) => whenOf(guest.member.lastSignInAt) ?? (guest.member.status === 'invited' ? m.notAccepted : w.notYet), secondary: true, wideOnly: true, width: '14%' },
-    { id: 'actions', header: m.columns.actions, cell: (guest) => <GuestRowActions guest={asPerson(guest)} onAction={(action) => setTarget({ guest, action })} />, width: '10%' },
+    { id: 'actions', header: m.columns.actions, cell: (guest) => <MemberRowActions person={asPerson(guest)} everyone={list.hasNextPage ? undefined : guests.map(asPerson)} onAction={(action) => setTarget({ guest, action })} />, width: '10%' },
   ];
 
   const reset = (
@@ -242,7 +242,7 @@ export function GuestsPage({ session, tenantId, organisation, slot, crumbs, crum
       )}
       {dialog === 'invite' ? <GuestInviteDialog session={session} tenantId={tenantId} organisation={organisation} slot={slot} onClose={() => setDialog(null)} /> : null}
       {target ? (
-        <GuestRowDialogs key={`${target.guest.member._id}-${target.action}`} session={session} tenantId={tenantId} slot={slot} organisation={organisation} guest={asPerson(target.guest)} action={target.action} onClose={() => setTarget(null)} />
+        <MemberRowDialogs key={`${target.guest.member._id}-${target.action}`} session={session} tenantId={tenantId} slot={slot} organisation={organisation} person={asPerson(target.guest)} action={target.action} onClose={() => setTarget(null)} />
       ) : null}
       {dialog === 'download' ? <GuestDownloadDialog session={session} tenantId={tenantId} search={q} status={search.status} onClose={() => setDialog(null)} /> : null}
     </ConsolePage>

@@ -33,8 +33,9 @@ describe('RowActions', () => {
 
   it('keeps an off quick action from acting, and draws no link for it', async () => {
     const onAction = vi.fn();
-    render(<RowActions quick={[{ id: 'email', label: 'Email Ada', icon: 'envelope', href: 'mailto:x', isDisabled: true }]} menuLabel="More actions for Ada" items={[]} onAction={onAction} />);
+    render(<RowActions quick={[{ id: 'email', label: 'Email Ada', icon: 'envelope', href: 'mailto:x', isDisabled: true, reason: 'Admin doesn’t have their address yet.' }]} menuLabel="More actions for Ada" items={[]} onAction={onAction} />);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Email Ada' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Email Ada' })).toHaveAccessibleDescription('Admin doesn’t have their address yet.');
   });
 });

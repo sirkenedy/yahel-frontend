@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionMessages as m } from './messages';
+import { actionMessages as m, bulkMessages } from './messages';
 import { personOf } from './people';
 import { admin, invited, me, member, owner } from './test-session';
 import { failureOf, guardOf, lockOf } from './user-actions';
@@ -34,6 +34,8 @@ describe('failureOf', () => {
     expect(failureOf(new Error('boom'))).toBe(m.failed.server);
     expect(failureOf(new ApiError({ status: 403, code: 'MEMBER_OWNER_PROTECTED', message: 'x' }))).toBe(m.failed.owner);
     expect(failureOf(new ApiError({ status: 403, code: 'MEMBER_SELF_ACTION_FORBIDDEN', message: 'x' }))).toBe(m.failed.you);
+    // While the list is still loading pages, the row can't tell the last administrator; the server says so.
+    expect(failureOf(new ApiError({ status: 409, code: 'LAST_SUPER_ADMIN', message: 'x' }))).toBe(bulkMessages.why.LAST_SUPER_ADMIN);
     expect(failureOf(new ApiError({ status: 409, code: 'MEMBER_INVITE_PENDING', message: 'x' }))).toBe(m.failed.invitePending);
   });
 });
