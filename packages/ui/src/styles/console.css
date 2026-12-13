@@ -590,6 +590,7 @@
 @media (max-width: 639.98px) {
   .ws-console-menu[data-sheet] { position: fixed !important; inset: auto 0 0 0 !important; width: auto; max-width: none; max-height: 80dvh; overflow-y: auto; padding: var(--ws-space-8) var(--ws-space-8) max(var(--ws-space-12), env(safe-area-inset-bottom)); border-radius: calc(var(--ws-radius-xl) + var(--ws-space-2)) calc(var(--ws-radius-xl) + var(--ws-space-2)) 0 0; }
   .ws-console-menu-scrim { position: fixed; inset: 0; z-index: var(--ws-z-popover); background: var(--ws-color-daylight-scrim); }
+  .ws-console-menu[data-sheet][data-held] { pointer-events: none; }
 }
 @media (min-width: 640px) { .ws-console-menu-scrim { display: none; } }
 @media (max-width: 559.98px) {

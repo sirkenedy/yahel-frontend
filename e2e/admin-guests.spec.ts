@@ -258,6 +258,25 @@ test.describe('Admin console: Guests', () => {
     await expect(page).toHaveURL(/\/guests$/);
   });
 
+  test('in a small window, a mouse press on ⋮ opens its sheet and chooses nothing, though the sheet rises under the pointer', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await open(page);
+    const more = row(page, 'Chidi Eze').getByRole('button', { name: 'More actions for Chidi Eze' });
+    const button = (await more.boundingBox())!;
+    const pointer = { x: button.x + button.width / 2, y: button.y + button.height / 2 };
+    await page.mouse.move(pointer.x, pointer.y);
+    await page.mouse.down();
+    const sheet = page.getByRole('menu');
+    await expect(sheet).toBeVisible();
+    const drawn = (await sheet.boundingBox())!;
+    expect(pointer.y).toBeGreaterThan(drawn.y);
+    await page.mouse.up();
+    await expect(page.getByRole('menuitem')).toHaveText(['Reset password', 'Send email', 'Add to groups', 'Sign out everywhere', 'Suspend', 'Remove guest']);
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await page.getByRole('menuitem', { name: 'Suspend' }).click();
+    await expect(page.getByRole('alertdialog', { name: /Suspend/ })).toBeVisible();
+  });
+
   test('sends a note with the invitation, and words another organisation’s domain and too many invites', async ({ page }) => {
     const api = await open(page);
     await startInvite(page, 'bisi@brightlaw.example ada@client.example');
