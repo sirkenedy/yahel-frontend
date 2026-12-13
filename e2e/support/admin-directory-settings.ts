@@ -402,7 +402,8 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       for (const [key, value] of Object.entries(body ?? {})) {
         if (key === 'contactSharing' ? typeof value !== 'boolean' : allowed[key] && !allowed[key].includes(value as string)) return invalid(`${key} is not valid`);
       }
-      Object.assign(state.sharing, body);
+      // The global pipe drops fields the DTO doesn't have.
+      for (const key of Object.keys(defaults.sharing)) if (body && key in body) Object.assign(state.sharing, { [key]: body[key] });
       return ok(route, state.sharing);
     }
 

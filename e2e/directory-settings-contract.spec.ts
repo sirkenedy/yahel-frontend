@@ -10,7 +10,9 @@ import type { Answer } from './support/contract';
  * refusals it words. Against the mock it always runs: every answer must fit the synced API description, and every
  * status, error code and `meta` must be the one the backend gives (pinned below from the backend's answers). With a
  * backend running (`LIVE_API_URL`, `LIVE_ADMIN_EMAIL`, `LIVE_ADMIN_PASSWORD`, an organisation owner's sign-in), it
- * also runs there, and each answer's shape (fields, types, the settings' values) must match the mock's.
+ * also runs there, and each answer's shape (fields, types, the settings' values) must match the mock's. The live run
+ * writes: it makes a unit, groups and a directory and removes them, and puts Sharing back as it found it. It runs only
+ * against a backend on this machine, or over https with `LIVE_ALLOW_WRITES=1`.
  */
 
 type Call = (method: string, path: string, body?: unknown) => Promise<Answer>;
@@ -75,7 +77,7 @@ const expected: Record<string, Step> = {
 
 const dataOf = <T,>(answer: Answer) => answer.body.data as T;
 
-/** Every route the app calls, with the refusals it words, in an order that works on a fresh organisation and on one used before. */
+/** Every route the app calls, with the refusals it words, in an order that works on a fresh organisation and on one used before. It works on a unit and groups of its own and leaves the organisation as it found it. */
 async function scenario(call: Call, domain: string): Promise<Record<string, Answer>> {
   const out: Record<string, Answer> = {};
   const step = async (name: string, method: string, path: string, body?: unknown) => (out[name] = await call(method, path, body));
@@ -84,13 +86,13 @@ async function scenario(call: Call, domain: string): Promise<Record<string, Answ
     dataOf<{ _id: string }>(await call('POST', '/v1/admin/groups', { name: `${name} ${fresh}`, emailLocalPart: `${name.toLowerCase()}-${fresh}`, emailDomain: domain, ...(security ? { labels: ['mailing', 'security'] } : {}) }))._id;
   const [first, second, plain] = [await group('Ledger', true), await group('Studio', true), await group('Helpdesk', false)];
 
-  await step('overview', 'GET', DS);
-  await step('sharing', 'PATCH', `${DS}/sharing`, { contactSharing: true });
+  const sharingBefore = dataOf<{ sharing: Record<string, unknown> }>(await step('overview', 'GET', DS)).sharing;
+  await step('sharing', 'PATCH', `${DS}/sharing`, { contactSharing: !sharingBefore.contactSharing });
   await step('sharingInvalid', 'PATCH', `${DS}/sharing`, { addresses: 'everywhere' });
   const units = dataOf<{ _id: string; isRoot: boolean; isGuest: boolean }[]>(await step('units', 'GET', `${DS}/profile-editing/units`));
   const root = units.find((one) => one.isRoot)!._id;
   const guests = units.find((one) => one.isGuest)!._id;
-  const unit = units.find((one) => !one.isRoot && !one.isGuest)?._id ?? dataOf<{ _id: string }>(await call('POST', '/v1/admin/organizational-units', { name: `Office ${fresh}`, parentId: root }))._id;
+  const unit = dataOf<{ _id: string }>(await call('POST', '/v1/admin/organizational-units', { name: `Office ${fresh}`, parentId: root }))._id;
   const unitPath = `${DS}/profile-editing/units/${unit}`;
   await step('unit', 'GET', unitPath);
   await step('setUnit', 'PUT', unitPath, { value: fields });
@@ -145,6 +147,10 @@ async function scenario(call: Call, domain: string): Promise<Record<string, Answ
   out.directoryAfterDelete = { status: 200, body: { success: true, data: dataOf<{ _id: string }[]>(await call('GET', `${directories}?limit=100`)).find((one) => one._id === directory) } };
   await step('reorderAfterDelete', 'PUT', `${groups}/order`, { groupIds: [...left].reverse() });
   await step('deleteDirectory', 'DELETE', `${directories}/${directory}`);
+  await call('DELETE', `/v1/admin/groups/${first}`);
+  await call('DELETE', `/v1/admin/groups/${plain}`);
+  await call('DELETE', `/v1/admin/organizational-units/${unit}`);
+  await call('PATCH', `${DS}/sharing`, sharingBefore);
   expect(left, 'a deleted group is left out of the priority list').not.toContain(second);
   expect(dataOf<{ groups: { _id: string }[] }>(out.directoryAfterDelete).groups.map((one) => one._id), 'a deleted group is left out of a directory').toEqual([first]);
   return out;
@@ -198,6 +204,9 @@ test.describe('Directory settings mock against the backend', () => {
   test('against a running backend, every answer matches the mock in status, code, meta and shape', async ({ page }) => {
     const { LIVE_API_URL: base, LIVE_ADMIN_EMAIL: email, LIVE_ADMIN_PASSWORD: password, LIVE_API_ORIGIN: origin = 'http://localhost:5173' } = process.env;
     test.skip(!base || !email || !password, 'Live check: set LIVE_API_URL, LIVE_ADMIN_EMAIL and LIVE_ADMIN_PASSWORD for an organisation owner on a test backend.');
+    const address = new URL(base!);
+    const onThisMachine = ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname);
+    expect(onThisMachine || (address.protocol === 'https:' && process.env.LIVE_ALLOW_WRITES === '1'), 'The live check writes to the organisation: use a backend on this machine, or https with LIVE_ALLOW_WRITES=1').toBe(true);
     const backend = await http.newContext({ baseURL: base, extraHTTPHeaders: { 'X-Yahel-Client': 'web', Origin: origin } });
     const signIn = await backend.post('/api/v1/auth/login', { data: { email, password } });
     expect(signIn.status()).toBe(201);
