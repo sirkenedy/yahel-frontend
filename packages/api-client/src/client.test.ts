@@ -3,7 +3,7 @@ import { createAdminClient } from './admin';
 import type { AdminClient } from './admin';
 import { MAX_RETRY_AFTER, createApiClient } from './client';
 import type { ApiClientOptions } from './client';
-import { ApiError, OU_NOT_EMPTY, SUBSCRIPTION_REQUIRED, isSubscriptionRequired, isUnitNotEmpty } from './errors';
+import { ApiError, GUEST_LIMIT_REACHED, OU_NOT_EMPTY, SUBSCRIPTION_REQUIRED, isSubscriptionRequired, isUnitNotEmpty } from './errors';
 import { isPhoneRequired } from './types';
 import spec from '../spec/openapi.json';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from './types';
@@ -295,6 +295,64 @@ describe('createApiClient', () => {
     expect(Object.fromEntries(sent.searchParams)).toEqual({ search: 'kofi', ouIds: 'ou-1,ou-2', includeSubUnits: 'false', status: 'active', role: 'MEMBER', type: 'internal', isTwoStepEnrolled: 'true', sort: 'lastSignInAt', order: 'ASC', page: '2', limit: '25' });
     expect(init.method).toBe('GET');
     expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('members.guests.list asks the guest route with the list filters, in either paging mode, and keeps the paging', async () => {
+    const items = [{ _id: 'm-9', type: 'guest', guestAddress: 'ada_client.example@northwind.example.guest.yahel.example', contactEmail: 'ada@client.example' }];
+    const meta = { page: 1, limit: 50, total: 1, totalPages: 1, nextPage: null, previousPage: null };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(200, { success: true, data: items, meta: { ...meta, requestId: 'r-1' } }))
+      .mockResolvedValueOnce(json(200, { success: true, data: [], meta: { limit: 50, nextCursor: null, hasMore: false, requestId: 'r-2' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(
+      api.tenants.members.guests.list({ search: 'ada', status: 'invited', createdFrom: '2026-12-01', createdTo: '2026-12-13', lastSignInFrom: '2026-11-01', lastSignInTo: '2026-12-13', sort: 'lastSignInAt', order: 'DESC', page: 1, limit: 50 }),
+    ).resolves.toEqual({ items, meta });
+    await expect(api.tenants.members.guests.list({ paginationMode: 'cursor', limit: 50 })).resolves.toEqual({ items: [], meta: { limit: 50, nextCursor: null, hasMore: false } });
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    const sent = new URL(url);
+    expect(sent.pathname).toBe('/api/v1/admin/members/guests');
+    expect(Object.fromEntries(sent.searchParams)).toEqual({ search: 'ada', status: 'invited', createdFrom: '2026-12-01', createdTo: '2026-12-13', lastSignInFrom: '2026-11-01', lastSignInTo: '2026-12-13', sort: 'lastSignInAt', order: 'DESC', page: '1', limit: '50' });
+    expect(init.method).toBe('GET');
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+    expect(fetchMock.mock.calls[1]![0]).toBe('http://api.test/api/v1/admin/members/guests?paginationMode=cursor&limit=50');
+  });
+
+  it('members.guests.invite sends the guests and answers with each email’s result; a whole refusal is an ApiError with its limit', async () => {
+    const items = [
+      { email: 'ada@client.example', result: 'guest', status: 'invited', memberId: 'm-9', identityId: 'g-9', guestAddress: 'ada_client.example@northwind.example.guest.yahel.example' },
+      { email: 'femi@yahel.example', result: 'external', identityId: 'g-7', accountType: 'personal' },
+      { email: 'tunde@northwind.example', result: 'refused', reason: 'own_domain' },
+    ];
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(201, { success: true, data: { items } }))
+      .mockResolvedValueOnce(json(402, { success: false, error: { code: 'GUEST_LIMIT_REACHED', message: 'x' }, meta: { limit: 50, requestId: 'r-3' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+    const guests = [{ email: 'ada@client.example' }, { email: 'femi@yahel.example', firstName: 'Femi', lastName: 'Ade' }, { email: 'tunde@northwind.example' }];
+
+    await expect(api.tenants.members.guests.invite(guests)).resolves.toEqual({ items });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('http://api.test/api/v1/admin/members/guests/invite');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ guests });
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+
+    await expect(api.tenants.members.guests.invite(guests)).rejects.toMatchObject({ status: 402, code: GUEST_LIMIT_REACHED, details: { limit: 50 } });
+  });
+
+  it('members.guests.export downloads the CSV with the list filters', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('First name,Last name\r\n', { status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="guests-2026-12-13.csv"' } }));
+    const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    const file = await api.tenants.members.guests.export({ search: 'ada', status: 'active' });
+
+    expect(file.filename).toBe('guests-2026-12-13.csv');
+    expect(await file.blob.text()).toContain('First name,Last name');
+    expect(fetchMock.mock.calls[0]![0]).toBe('http://api.test/api/v1/admin/members/guests/export?search=ada&status=active');
+    expect(fetchMock.mock.calls[0]![1].headers.Authorization).toBe('Bearer token-1');
   });
 
   it('members.list in cursor mode passes the cursor on and answers with the next one', async () => {

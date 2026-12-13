@@ -57,3 +57,6 @@ export const OU_GUEST_NO_CHILDREN = 'OU_GUEST_NO_CHILDREN';
 
 /** Guests always stay in the Guests unit and nobody else moves into it (422). A bulk move reports it per person under `failed[].code` instead. */
 export const MEMBER_GUEST_UNIT_LOCKED = 'MEMBER_GUEST_UNIT_LOCKED';
+
+/** The organisation has used its free guests: 5 for each paid seat. `details.limit` says how many it may have. */
+export const GUEST_LIMIT_REACHED = 'GUEST_LIMIT_REACHED';

@@ -187,7 +187,8 @@ export interface MemberPerson {
   lastName: string | null;
   email: string | null;
   photoUrl: string | null;
-  accountType: 'personal' | 'business' | 'managed' | null;
+  /** `guest`: an account the organisation owns for a guest (from the guest accounts plan). */
+  accountType: 'personal' | 'business' | 'managed' | 'guest' | null;
 }
 
 /** The unit a member is in. */
@@ -375,6 +376,60 @@ export interface MemberListQuery extends ListQuery {
   isTwoStepEnrolled?: boolean;
   sort?: MemberSortKey;
 }
+
+// --- guests ---
+// Hand-written from the guest accounts plan until the backend ships its routes; `pnpm api:sync` then brings them in.
+
+/** A guest's status: the invitation is pending, accepted, or their access is suspended. */
+export type GuestStatus = 'invited' | 'active' | 'suspended';
+
+/**
+ * A guest as `GET /admin/members/guests` lists them: a member of type guest, owned by the organisation, with the guest
+ * ID they sign in with and their real email. Until they set a name, their name is their real email.
+ */
+export interface GuestMember extends WorkspaceMember {
+  type: 'guest';
+  /** The guest ID: the address they sign in with, built from their real email and the organisation's primary domain. */
+  guestAddress: string;
+  /** Their real email, where the invitation, password resets and sign-in codes go. */
+  contactEmail: string;
+}
+
+/** What `GET /admin/members/guests` and its export can be asked for. The server keeps the type to guest, whatever is sent. */
+export interface GuestListQuery extends ListQuery {
+  /** A prefix of the name, the guest ID or the real email. */
+  search?: string;
+  status?: GuestStatus;
+  createdFrom?: string;
+  createdTo?: string;
+  lastSignInFrom?: string;
+  lastSignInTo?: string;
+  sort?: MemberSortKey;
+}
+
+/** One person to invite; without a name, the account is named after the email until they set one. */
+export interface GuestInvite {
+  email: string;
+  firstName?: string;
+  lastName?: string;
+}
+
+/** Why an email can't be a guest: an address on the organisation's own domains, invitations off, the free allowance used, or already a member. */
+export type GuestRefusal = 'own_domain' | 'guests_disabled' | 'limit_reached' | 'is_member';
+
+/** What happened to one email of an invitation. */
+export type GuestInviteResult =
+  /** A guest account was made and invited, or they were already a guest and the invitation went again. */
+  | { email: string; result: 'guest'; status: 'invited' | 'already_guest'; memberId: string; identityId: string; guestAddress: string }
+  /** They already have a Yahel account: nothing is made, and they are an external user wherever they are shared with. */
+  | { email: string; result: 'external'; identityId: string; accountType: string }
+  | { email: string; result: 'refused'; reason: GuestRefusal };
+
+/** `POST /admin/members/guests/invite`: one result for each email, in the order sent. */
+export interface GuestsInvited {
+  items: GuestInviteResult[];
+}
+// --- end guests ---
 
 /** Paging every list endpoint takes. `page` mode (the default) counts; `cursor` mode only says whether there is more. */
 export interface ListQuery {
