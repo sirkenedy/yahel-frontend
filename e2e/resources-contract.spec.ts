@@ -1,70 +1,9 @@
-import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { openAdminConsole } from './support/admin-console';
 import { bankIds, boardIds, csvUpload, featureIds } from './support/admin-resources';
 import { groups } from './support/admin-console-fixtures';
-
-interface Schema {
-  type?: string;
-  nullable?: boolean;
-  properties?: Record<string, Schema>;
-  required?: string[];
-  items?: Schema;
-  enum?: unknown[];
-  allOf?: Schema[];
-  $ref?: string;
-}
-
-const spec = JSON.parse(readFileSync(new URL('../packages/api-client/spec/openapi.json', import.meta.url), 'utf8')) as { components: { schemas: Record<string, Schema> } };
-const named = (ref: string) => spec.components.schemas[ref.replace('#/components/schemas/', '')]!;
-
-/**
- * Where a value breaks the schema, as paths. The description declares nullable text as `type: object` with no
- * properties (types.ts names those fields), so such a schema takes any value or `null`. Extra fields are allowed.
- */
-function breaks(value: unknown, schema: Schema, at = '$'): string[] {
-  if (schema.$ref) return breaks(value, named(schema.$ref), at);
-  if (schema.allOf) return value === null && schema.nullable ? [] : schema.allOf.flatMap((one) => breaks(value, one, at));
-  if (value === null) return schema.nullable ? [] : [`${at} is null`];
-  if (schema.enum && !schema.enum.includes(value)) return [`${at} is ${String(value)}, not one of ${schema.enum.join(', ')}`];
-  switch (schema.type) {
-    case 'string':
-      return typeof value === 'string' ? [] : [`${at} is not text`];
-    case 'number':
-    case 'integer':
-      return typeof value === 'number' ? [] : [`${at} is not a number`];
-    case 'boolean':
-      return typeof value === 'boolean' ? [] : [`${at} is not true or false`];
-    case 'array':
-      return Array.isArray(value) ? value.flatMap((one, i) => breaks(one, schema.items ?? {}, `${at}[${i}]`)) : [`${at} is not a list`];
-    default: {
-      if (!schema.properties) return [];
-      if (typeof value !== 'object' || Array.isArray(value)) return [`${at} is not an object`];
-      const record = value as Record<string, unknown>;
-      return [
-        ...(schema.required ?? []).filter((key) => !(key in record)).map((key) => `${at}.${key} is missing`),
-        ...Object.entries(schema.properties).flatMap(([key, one]) => (key in record && record[key] !== undefined ? breaks(record[key], one, `${at}.${key}`) : [])),
-      ];
-    }
-  }
-}
-
-/** Asks the mock as the app does, from the page, and answers with the envelope's `data`. */
-async function ask(page: Page, method: string, path: string, body?: unknown, root = '/api/v1/admin'): Promise<unknown> {
-  const answer = await page.evaluate(
-    async ({ method, path, body, root }) => {
-      const response = await fetch(`${location.origin}${root}${path}`, {
-        method,
-        headers: { 'X-Yahel-Client': 'web', Authorization: 'Bearer contract', 'Content-Type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-      return (await response.json()) as { data: unknown };
-    },
-    { method, path, body, root },
-  );
-  return answer.data;
-}
+import { ask, breaks, each } from './support/contract';
 
 /** Uploads a CSV as the app does, as the multipart field `file`, and answers with the envelope's `data`. */
 async function upload(page: Page, path: string, text: string): Promise<unknown> {
@@ -82,7 +21,6 @@ async function upload(page: Page, path: string, text: string): Promise<unknown> 
   return answer.data;
 }
 
-const each = (items: unknown, ref: string, at: string) => (items as unknown[]).flatMap((one, i) => breaks(one, { $ref: ref }, `${at}[${i}]`));
 
 test.describe('Buildings mock against the API description', () => {
   test('every building route the backend serves answers in the shape the description gives', async ({ page }) => {
@@ -154,6 +92,6 @@ test.describe('Resources mock against the API description', () => {
     const buildings = await upload(page, '/buildings/import?dryRun=true', 'Building ID,Name,Floors,City,State,Country\nLOS-HQ,Lagos HQ,"Ground floor,Floor 9",Lekki,LA,Nigeria\n');
     expect(breaks(buildings, { $ref: 'BulkImportResultDto' }, 'buildings report')).toEqual([]);
 
-    expect(breaks(await ask(page, 'GET', '/platform-config', undefined, '/api/v1/reference'), { $ref: 'PlatformConfigResponseDto' }, 'platform config')).toEqual([]);
+    expect(breaks(await ask(page, 'GET', '/platform-config', undefined, '/v1/reference'), { $ref: 'PlatformConfigResponseDto' }, 'platform config')).toEqual([]);
   });
 });

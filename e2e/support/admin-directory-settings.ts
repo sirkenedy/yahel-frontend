@@ -4,10 +4,12 @@ import { boardGroups, groups as groupFixtures, northwind, units as unitFixtures 
 import { requestId } from './api';
 
 /**
- * Stands in for the backend plan's Directory settings routes (`/v1/admin/directory-settings/*`), worked out the way
- * the policies engine will: only explicit settings are stored (the organisation's and the Guests unit's are seeded),
+ * Stands in for the backend's Directory settings routes (`/v1/admin/directory-settings/*`, backend PR #152), worked out
+ * the way the policies engine does: only explicit settings are stored (the organisation's and the Guests unit's are seeded),
  * and a person's setting is their highest-priority security group that has one (nested groups count), else their own
- * unit's, else the nearest unit above with one. Groups added but not saved ("Not set yet") are skipped. Three
+ * unit's, else the nearest unit above with one. Groups added but not saved ("Not set yet") are skipped, and deleted groups
+ * are left out and pruned when read, as the backend does. Answers, status codes and refusals (with their `meta`) are the
+ * backend's, checked by `e2e/directory-settings-contract.spec.ts`. Three
  * organisations: the boards' (the prototype's seed), a bank of 30 units, 25 groups and 100 directories, and one with
  * no custom directories yet.
  */
@@ -344,19 +346,31 @@ export function directoryShown(state: PolicyState, world: PolicyWorld, stored: S
 /** The 100-directory cap, as Google sets it. */
 export const DIRECTORY_LIMIT = 100;
 
-const isProfile = (value: unknown): value is ProfileEditingValue => typeof value === 'object' && value !== null && Object.keys(defaults.profile).every((key) => typeof (value as Record<string, unknown>)[key] === 'boolean');
-const isContents = (value: unknown): value is ContentsValue => typeof value === 'object' && value !== null && typeof (value as ContentsValue).groups === 'boolean' && typeof (value as ContentsValue).contacts === 'boolean';
-const isVisibility = (value: unknown, state: PolicyState): value is VisibilityValue => {
-  const v = value as VisibilityValue;
-  if (typeof v !== 'object' || v === null || !['none', 'all', 'custom'].includes(v.mode) || !('directory' in v)) return false;
-  return v.mode === 'custom' ? state.directories.some((one) => one._id === v.directory) : v.directory === null;
-};
-/** The registry's check of a whole value against its setting's schema. */
-export const validValue = (state: PolicyState, key: DirectorySettingKey, value: unknown) => (key === 'profile-editing' ? isProfile(value) : key === 'contents' ? isContents(value) : isVisibility(value, state));
+/** The registry's names for the settings, as `meta.setting` gives them. */
+const registryKey = { 'profile-editing': 'directory.profile_editing', visibility: 'directory.visibility', contents: 'directory.contents' } as const satisfies Record<DirectorySettingKey, string>;
+
+/**
+ * The registry's check of a whole value against its setting's schema, as `validatePolicyValue` does: each field
+ * missing or of the wrong type, and each field the schema doesn't have, with the rule it breaks.
+ */
+export function valueErrors(key: DirectorySettingKey, value: unknown): { field: string; rules: string[] }[] {
+  const record = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
+  const schema: Record<string, (one: unknown) => string | null> =
+    key === 'visibility'
+      ? { mode: (one) => (['none', 'all', 'custom'].includes(one as string) ? null : 'isEnum'), directory: (one) => (record.mode !== 'custom' || (typeof one === 'string' && /^[0-9a-f]{24}$/.test(one)) ? null : 'isMongoId') }
+      : Object.fromEntries(Object.keys(key === 'contents' ? defaults.contents : defaults.profile).map((field) => [field, (one: unknown) => (typeof one === 'boolean' ? null : 'isBoolean')]));
+  return [
+    ...Object.entries(schema).flatMap(([field, check]) => {
+      const rule = check(record[field]);
+      return rule ? [{ field, rules: [rule] }] : [];
+    }),
+    ...Object.keys(record).filter((field) => !(field in schema)).map((field) => ({ field, rules: ['whitelistValidation'] })),
+  ];
+}
 
 // --- the routes ---
 const ok = (route: Route, data: unknown, meta: Record<string, unknown> = {}, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: true, data, meta: { requestId, ...meta } }) });
-const fail = (route: Route, status: number, code: string, meta: Record<string, unknown> = {}) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code, message: `Server said: ${code}` }, meta: { ...meta, requestId } }) });
+const fail = (route: Route, status: number, code: string, meta: Record<string, unknown> = {}): Promise<void> => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code, message: `Server said: ${code}` }, meta: { ...meta, requestId } }) });
 
 const settingKeys: readonly DirectorySettingKey[] = ['profile-editing', 'visibility', 'contents'];
 const isSecurity = (group: Pick<Group, 'labels'> | undefined) => Boolean(group?.labels.includes('security'));
@@ -374,12 +388,19 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
     const w = world();
     const state = directoryStateOf(page, options, groups());
     const parts = path.split('/').filter(Boolean);
+    // Skip-when-shown: a deleted group is left out of every list and pruned from storage (no group.deleted event).
+    const exists = (groupId: string) => w.groups.some((one) => one._id === groupId);
+    state.groups['profile-editing'] = state.groups['profile-editing'].filter((row) => exists(row.group));
+    state.groups.contents = state.groups.contents.filter((row) => exists(row.group));
+    for (const directory of state.directories) directory.groups = directory.groups.filter(exists);
+    /** The global pipe's refusal of a body its DTO rejects. */
+    const invalid = (...validationErrors: string[]) => fail(route, 400, 'VALIDATION_ERROR', { validationErrors });
 
     if (!parts.length && method === 'GET') return ok(route, overviewOf(state, w));
     if (parts[0] === 'sharing' && parts.length === 1 && method === 'PATCH') {
       const allowed = { addresses: ['all', 'aliases', 'primary', 'own_domain'], contactsDirectory: ['people', 'shared_contacts', 'people_and_shared_contacts'], externalApps: ['basic_profile', 'directory_and_basic_profile'] } as Record<string, string[]>;
       for (const [key, value] of Object.entries(body ?? {})) {
-        if (key === 'contactSharing' ? typeof value !== 'boolean' : !allowed[key]?.includes(value as string)) return fail(route, 400, 'VALIDATION_ERROR');
+        if (key === 'contactSharing' ? typeof value !== 'boolean' : allowed[key] && !allowed[key].includes(value as string)) return invalid(`${key} is not valid`);
       }
       Object.assign(state.sharing, body);
       return ok(route, state.sharing);
@@ -402,17 +423,29 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
         const [items, meta] = paged(shown);
         return ok(route, items, meta);
       }
+      // The DTO's checks (400), then the service's: a blank name (422), groups that don't exist (404) or aren't security groups (422), a name in use (409).
       const checkBody = (input: Record<string, unknown> | null, existing: StoredDirectory | null): { refused: readonly [number, string, Record<string, unknown>?] } | { refused: null; name: string; groups: string[] } => {
-        const name = typeof input?.name === 'string' ? input.name.trim() : existing?.name;
-        const groupList = Array.isArray(input?.groupIds) ? (input.groupIds as string[]) : existing?.groups;
-        if (!name || name.length > 30 || !groupList?.length) return { refused: [400, 'VALIDATION_ERROR'] };
-        if (state.directories.some((one) => one._id !== existing?._id && one.name.toLowerCase() === name.toLowerCase())) return { refused: [409, 'DIRECTORY_NAME_TAKEN'] };
+        const sent = { name: input?.name, groupIds: input?.groupIds };
+        if (!existing || sent.name !== undefined) {
+          if (typeof sent.name !== 'string' || !sent.name.length) return { refused: [400, 'VALIDATION_ERROR', { validationErrors: ['name must be longer than or equal to 1 characters'] }] };
+          if (sent.name.length > 30) return { refused: [400, 'VALIDATION_ERROR', { validationErrors: ['name must be shorter than or equal to 30 characters'] }] };
+        }
+        if (!existing || sent.groupIds !== undefined) {
+          if (!Array.isArray(sent.groupIds) || !sent.groupIds.length) return { refused: [400, 'VALIDATION_ERROR', { validationErrors: ['groupIds must contain at least 1 elements'] }] };
+          if (new Set(sent.groupIds).size !== sent.groupIds.length) return { refused: [400, 'VALIDATION_ERROR', { validationErrors: ["All groupIds's elements must be unique"] }] };
+        }
+        const name = typeof sent.name === 'string' ? sent.name.trim() : existing!.name;
+        if (!name) return { refused: [422, 'VALIDATION_ERROR'] };
+        const groupList = Array.isArray(sent.groupIds) ? (sent.groupIds as string[]) : existing!.groups;
+        const missing = groupList.filter((groupId) => !exists(groupId));
+        if (missing.length) return { refused: [404, 'RESOURCE_NOT_FOUND', { groups: missing }] };
         const others = groupList.filter((groupId) => !isSecurity(w.groups.find((one) => one._id === groupId)));
-        if (others.length) return { refused: [422, 'GROUP_NOT_SECURITY', { groups: others.map((groupId) => groupRef(w, groupId)) }] };
-        return { refused: null, name, groups: [...new Set(groupList)] };
+        if (others.length) return { refused: [422, 'GROUP_NOT_SECURITY', { groups: others }] };
+        if (state.directories.some((one) => one._id !== existing?._id && one.name.toLowerCase() === name.toLowerCase())) return { refused: [409, 'DIRECTORY_NAME_TAKEN'] };
+        return { refused: null, name, groups: groupList };
       };
       if (!directoryId && method === 'POST') {
-        if (state.directories.length >= DIRECTORY_LIMIT) return fail(route, 409, 'DIRECTORY_LIMIT_REACHED', { limit: DIRECTORY_LIMIT });
+        if (state.directories.length >= DIRECTORY_LIMIT) return fail(route, 409, 'DIRECTORY_LIMIT_REACHED');
         const checked = checkBody(body, null);
         if (checked.refused) return fail(route, checked.refused[0], checked.refused[1], checked.refused[2]);
         const made: StoredDirectory = { _id: id('64f00000000000000000d', ++state.made), name: checked.name, groups: checked.groups, createdAt: at, updatedAt: at };
@@ -431,18 +464,31 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
         const users = directoryShown(state, w, stored).usedBy;
         if (users.length) return fail(route, 409, 'DIRECTORY_IN_USE', { units: users });
         state.directories.splice(state.directories.indexOf(stored), 1);
-        return route.fulfill({ status: 204 });
+        return ok(route, null);
       }
       return fail(route, 404, 'RESOURCE_NOT_FOUND');
     }
 
     // --- one setting ---
     const key = parts[0] as DirectorySettingKey;
-    if (!settingKeys.includes(key)) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+    if (!settingKeys.includes(key)) return fail(route, 404, 'POLICY_SETTING_UNKNOWN', { setting: key });
+    /** A value is checked against its setting's schema; a non-custom Visibility stores no directory, and a custom one needs a directory of the organisation. */
+    const checkValue = (value: unknown): { refused: readonly [number, string, Record<string, unknown>] } | { refused: null; value: Value } => {
+      const errors = valueErrors(key, value);
+      if (errors.length) return { refused: [422, 'POLICY_VALUE_INVALID', { setting: registryKey[key], errors }] };
+      if (key !== 'visibility') return { refused: null, value: value as Value };
+      const visibility = value as VisibilityValue;
+      if (visibility.mode !== 'custom') return { refused: null, value: { mode: visibility.mode, directory: null } };
+      if (!state.directories.some((one) => one._id === visibility.directory)) return { refused: [422, 'VALIDATION_ERROR', { directory: visibility.directory }] };
+      return { refused: null, value: { mode: 'custom', directory: visibility.directory } };
+    };
     const [, kind, target, extra] = parts;
     const rows = state.units[key] as Record<string, Value>;
     if (kind === 'units') {
-      if (!target && method === 'GET') return ok(route, unitNodes(state, w, key));
+      if (!target && method === 'GET') {
+        const nodes = unitNodes(state, w, key);
+        return ok(route, nodes, { total: nodes.length });
+      }
       const unit = w.units.find((one) => one._id === target);
       if (!unit) return fail(route, 404, 'RESOURCE_NOT_FOUND');
       if (!extra && method === 'GET') return ok(route, unitView(state, w, key, unit._id));
@@ -452,8 +498,9 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
         return ok(route, inheritPreview(state, w, key, unit._id));
       }
       if (!extra && method === 'PUT') {
-        if (!validValue(state, key, body?.value)) return fail(route, 422, 'POLICY_VALUE_INVALID');
-        rows[unit._id] = body!.value as Value;
+        const checked = checkValue(body?.value);
+        if (checked.refused) return fail(route, ...checked.refused);
+        rows[unit._id] = checked.value;
         return ok(route, unitView(state, w, key, unit._id));
       }
       if (!extra && method === 'DELETE') {
@@ -478,7 +525,7 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       return ok(route, answer);
     }
     if (kind === 'groups') {
-      if (key === 'visibility') return fail(route, 422, 'POLICY_SCOPE_NOT_ALLOWED');
+      if (key === 'visibility') return fail(route, 422, 'POLICY_SCOPE_NOT_ALLOWED', { setting: registryKey[key], scope: 'group' });
       const list = state.groups[key] as { group: string; value: Value | null }[];
       const entries = (): PolicyGroup<DirectorySettingKey>[] =>
         list.flatMap((row, index) => {
@@ -492,27 +539,30 @@ export async function mockDirectorySettings(page: Page, options: DirectorySettin
       if (!target && method === 'POST') {
         const group = w.groups.find((one) => one._id === body?.groupId);
         if (!group) return fail(route, 404, 'RESOURCE_NOT_FOUND');
-        if (!isSecurity(group)) return fail(route, 422, 'GROUP_NOT_SECURITY');
+        if (!isSecurity(group)) return fail(route, 422, 'GROUP_NOT_SECURITY', { groups: [group._id] });
         if (!list.some((row) => row.group === group._id)) list.push({ group: group._id, value: null });
         return ok(route, entries().find((one) => one.group._id === group._id), {}, 201);
       }
       if (target === 'order' && method === 'PUT') {
         const order = (body?.groupIds ?? []) as string[];
+        if (new Set(order).size !== order.length) return invalid("All groupIds's elements must be unique");
         if (order.length !== list.length || !list.every((row) => order.includes(row.group))) return fail(route, 409, 'POLICY_ORDER_MISMATCH');
         list.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
-        return ok(route, entries());
+        const ordered = entries();
+        return ok(route, ordered, { total: ordered.length });
       }
       const row = list.find((one) => one.group === target);
-      if (!row) return fail(route, 404, 'POLICY_GROUP_NOT_LISTED');
-      if (!extra && method === 'PUT') {
-        if (!validValue(state, key, body?.value)) return fail(route, 422, 'POLICY_VALUE_INVALID');
-        row.value = body!.value as Value;
+      const checked = !extra && method === 'PUT' ? checkValue(body?.value) : null;
+      if (checked?.refused) return fail(route, ...checked.refused);
+      if (!row) return fail(route, 404, 'POLICY_GROUP_NOT_LISTED', { group: target });
+      if (checked) {
+        row.value = checked.value;
         return ok(route, entries().find((one) => one.group._id === row.group));
       }
       if (extra === 'remove-preview' && method === 'GET') return ok(route, removePreview(state, w, key, row.group));
       if (!extra && method === 'DELETE') {
         list.splice(list.indexOf(row), 1);
-        return route.fulfill({ status: 204 });
+        return ok(route, null);
       }
     }
     return fail(route, 404, 'RESOURCE_NOT_FOUND');

@@ -488,7 +488,7 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
         groupState.splice(groupState.indexOf(group), 1);
         seats.delete(group._id);
         for (const [id, rows] of seats) seats.set(id, rows.filter((seat) => seat.subject !== `group:${group._id}#member`));
-        return route.fulfill({ status: 204 });
+        return ok(route, null);
       }
       if (method === 'PATCH' && !part) {
         const change = body as Schemas['UpdateGroupDto'];
