@@ -12,7 +12,7 @@ The default audience (the organisation's name) is made by Yahel and updates itse
 |---|---|---|
 | Target audiences, light | `AudiencesPrototype.dc.html` | Directory › Target audiences |
 | Target audiences, dark | `AudiencesPrototypeDark.dc.html` | Same, dark |
-| Whole console | `Console.dc.html` | Setup. The same file as `../project/flow/Console.dc.html` (identical bytes) |
+| Whole console | `Console.dc.html` | Setup. The 2026-12-10 version (2442 lines), the same as the Buildings and resources file's copy. Since 2026-12-11 `../project/flow/Console.dc.html` is a newer version from the main file, with Directory settings but without the 2026-12-10 Buildings and resources changes (see `../README.md`) |
 
 Where Target audiences lives in `Console.dc.html` (2026-12-10 version, 2442 lines): styles (lines 368-392); page markup (805 list, 806 create, 807 created, 808 audience page); dialogs (edit, add members, delete, can't delete) on line 888; seed audiences `audSeed` (965) and `patchAud` (1017); the per-board starting states (1180-1193); render helpers (1825-1846: counts, which apps use it, open, try delete, members) and the `AUX` bindings (1847-1884: list, create, the audience page, members and selection, edit, add, delete and the in-use block). The 2026-12-10 update changed only the Buildings and resources part of this prototype (the features picker for long lists, the rooms picker in Room settings, and search, filters, sort and pages on the Features tab); the Target audiences boards did not change.
 
