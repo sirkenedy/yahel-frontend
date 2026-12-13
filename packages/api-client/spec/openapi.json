@@ -132,6 +132,19 @@
         ],
         "type": "object"
       },
+      "AddPriorityGroupDto": {
+        "properties": {
+          "groupId": {
+            "description": "A security group of this organisation",
+            "example": "6650f0c2a1b2c3d4e5f60789",
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId"
+        ],
+        "type": "object"
+      },
       "AddedGroupMemberResponseDto": {
         "properties": {
           "delivery": {
@@ -1567,6 +1580,30 @@
         ],
         "type": "object"
       },
+      "CreateCustomDirectoryDto": {
+        "properties": {
+          "groupIds": {
+            "description": "Security groups whose members the directory shows. At least one.",
+            "example": [
+              "6650f0c2a1b2c3d4e5f60789"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "example": "Leadership",
+            "maxLength": 30,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "groupIds"
+        ],
+        "type": "object"
+      },
       "CreateGroupDto": {
         "properties": {
           "accessSettings": {
@@ -1833,6 +1870,70 @@
         ],
         "type": "object"
       },
+      "CustomDirectoryGroupDto": {
+        "properties": {
+          "_id": {
+            "example": "6650f0c2a1b2c3d4e5f60789",
+            "type": "string"
+          },
+          "email": {
+            "example": "finance@northwind.example",
+            "type": "string"
+          },
+          "name": {
+            "example": "Lagos office",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "email"
+        ],
+        "type": "object"
+      },
+      "CustomDirectoryResponseDto": {
+        "properties": {
+          "_id": {
+            "example": "6650f0c2a1b2c3d4e5f60789",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/CustomDirectoryGroupDto"
+            },
+            "type": "array"
+          },
+          "name": {
+            "example": "Lagos office",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "usedBy": {
+            "description": "Units whose Visibility uses it (\"Used by\")",
+            "items": {
+              "$ref": "#/components/schemas/NamedRefDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "groups",
+          "usedBy",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "DashboardFaceResponseDto": {
         "properties": {
           "displayName": {
@@ -2024,6 +2125,279 @@
         },
         "required": [
           "removedFromResources"
+        ],
+        "type": "object"
+      },
+      "DirectorySettingSourceDto": {
+        "properties": {
+          "group": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedRefDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "type": {
+            "description": "organisation: the top level (unit is the root unit); default: nothing stored applies",
+            "enum": [
+              "organisation",
+              "unit",
+              "group",
+              "default"
+            ],
+            "example": "unit",
+            "type": "string"
+          },
+          "unit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedRefDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "unit",
+          "group"
+        ],
+        "type": "object"
+      },
+      "DirectorySettingsOverviewDto": {
+        "properties": {
+          "contents": {
+            "$ref": "#/components/schemas/SettingOverviewDto"
+          },
+          "customDirectoryCount": {
+            "example": 7,
+            "type": "number"
+          },
+          "profileEditing": {
+            "$ref": "#/components/schemas/SettingOverviewDto"
+          },
+          "sharing": {
+            "$ref": "#/components/schemas/SharingValueDto"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/SettingOverviewDto"
+          }
+        },
+        "required": [
+          "sharing",
+          "profileEditing",
+          "visibility",
+          "contents",
+          "customDirectoryCount"
+        ],
+        "type": "object"
+      },
+      "DirectoryTraceStepDto": {
+        "properties": {
+          "applies": {
+            "description": "The step whose value applies",
+            "example": true,
+            "type": "boolean"
+          },
+          "group": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedRefDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "hasSetting": {
+            "description": "false: \"No setting of its own\"",
+            "example": true,
+            "type": "boolean"
+          },
+          "priority": {
+            "description": "A group's place on the priority list",
+            "example": 1,
+            "nullable": true,
+            "type": "object"
+          },
+          "type": {
+            "description": "organisation: the top level (unit is the root unit); default: nothing stored applies",
+            "enum": [
+              "organisation",
+              "unit",
+              "group",
+              "default"
+            ],
+            "example": "unit",
+            "type": "string"
+          },
+          "unit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedRefDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "unit",
+          "group",
+          "priority",
+          "hasSetting",
+          "applies"
+        ],
+        "type": "object"
+      },
+      "DirectoryUnitNodeDto": {
+        "properties": {
+          "_id": {
+            "example": "6650f0c2a1b2c3d4e5f60789",
+            "type": "string"
+          },
+          "hasOwnSetting": {
+            "description": "Draws the dot and \"Different from <parent>\"",
+            "example": true,
+            "type": "boolean"
+          },
+          "isGuest": {
+            "example": false,
+            "type": "boolean"
+          },
+          "isRoot": {
+            "description": "The top-level unit; it stands for the organisation",
+            "example": false,
+            "type": "boolean"
+          },
+          "name": {
+            "example": "Lagos office",
+            "type": "string"
+          },
+          "parent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedRefDto"
+              }
+            ],
+            "description": "The direct parent, for \"Use <parent>'s setting\"",
+            "nullable": true,
+            "type": "object"
+          },
+          "path": {
+            "example": "/lagos-office",
+            "type": "string"
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DirectorySettingSourceDto"
+              }
+            ],
+            "description": "Where its value comes from: \"Same as <source>\""
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "path",
+          "isRoot",
+          "isGuest",
+          "parent",
+          "hasOwnSetting",
+          "source"
+        ],
+        "type": "object"
+      },
+      "DirectoryUnitViewDto": {
+        "properties": {
+          "hasChildren": {
+            "description": "Units inside it follow it",
+            "example": true,
+            "type": "boolean"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/DirectoryUnitNodeDto"
+          },
+          "value": {
+            "description": "The setting's whole value: ProfileEditingValueDto, VisibilityValueDto or ContentsValueDto, by the setting in the URL",
+            "type": "object"
+          }
+        },
+        "required": [
+          "unit",
+          "hasChildren",
+          "value"
+        ],
+        "type": "object"
+      },
+      "DirectoryUserMemberDto": {
+        "properties": {
+          "displayName": {
+            "example": "Ada Obi",
+            "nullable": true,
+            "type": "object"
+          },
+          "email": {
+            "example": "ada@northwind.example",
+            "nullable": true,
+            "type": "object"
+          },
+          "isGuest": {
+            "example": false,
+            "type": "boolean"
+          },
+          "memberId": {
+            "example": "6650f0c2a1b2c3d4e5f60789",
+            "type": "string"
+          },
+          "unit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedRefDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "memberId",
+          "displayName",
+          "email",
+          "isGuest",
+          "unit"
+        ],
+        "type": "object"
+      },
+      "DirectoryUserViewDto": {
+        "properties": {
+          "member": {
+            "$ref": "#/components/schemas/DirectoryUserMemberDto"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DirectorySettingSourceDto"
+          },
+          "trace": {
+            "description": "Groups with a setting the person is in, by priority, then their unit up to the top level",
+            "items": {
+              "$ref": "#/components/schemas/DirectoryTraceStepDto"
+            },
+            "type": "array"
+          },
+          "value": {
+            "description": "The setting's whole value: ProfileEditingValueDto, VisibilityValueDto or ContentsValueDto, by the setting in the URL",
+            "type": "object"
+          }
+        },
+        "required": [
+          "member",
+          "value",
+          "source",
+          "trace"
         ],
         "type": "object"
       },
@@ -2445,6 +2819,27 @@
           "askToJoin",
           "leave",
           "inviteExternal"
+        ],
+        "type": "object"
+      },
+      "GroupRemovalPreviewDto": {
+        "properties": {
+          "changes": {
+            "description": "Empty: nobody's setting changes",
+            "items": {
+              "$ref": "#/components/schemas/PolicyValueChangeCountDto"
+            },
+            "type": "array"
+          },
+          "memberCount": {
+            "description": "Members of the group in this organisation, nested groups included",
+            "example": 12,
+            "type": "number"
+          }
+        },
+        "required": [
+          "memberCount",
+          "changes"
         ],
         "type": "object"
       },
@@ -3276,6 +3671,23 @@
         ],
         "type": "object"
       },
+      "NamedRefDto": {
+        "properties": {
+          "_id": {
+            "example": "6650f0c2a1b2c3d4e5f60789",
+            "type": "string"
+          },
+          "name": {
+            "example": "Lagos office",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name"
+        ],
+        "type": "object"
+      },
       "NeverReleaseBuildingRefResponseDto": {
         "properties": {
           "_id": {
@@ -3902,6 +4314,202 @@
         ],
         "type": "object"
       },
+      "PolicyValueChangeCountDto": {
+        "properties": {
+          "count": {
+            "description": "How many people this change reaches",
+            "example": 3,
+            "type": "number"
+          },
+          "field": {
+            "example": "photo",
+            "type": "string"
+          },
+          "from": {
+            "description": "The value now",
+            "example": true,
+            "type": "object"
+          },
+          "to": {
+            "description": "The value after the change",
+            "example": false,
+            "type": "object"
+          }
+        },
+        "required": [
+          "field",
+          "from",
+          "to",
+          "count"
+        ],
+        "type": "object"
+      },
+      "PolicyValueChangeDto": {
+        "properties": {
+          "field": {
+            "example": "photo",
+            "type": "string"
+          },
+          "from": {
+            "description": "The value now",
+            "example": true,
+            "type": "object"
+          },
+          "to": {
+            "description": "The value after the change",
+            "example": false,
+            "type": "object"
+          }
+        },
+        "required": [
+          "field",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "PriorityGroupDto": {
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/PriorityGroupRefDto"
+          },
+          "hasSetting": {
+            "description": "false: \"Not set yet\", skipped when resolving",
+            "example": false,
+            "type": "boolean"
+          },
+          "priority": {
+            "description": "1 is the highest priority",
+            "example": 1,
+            "type": "number"
+          },
+          "value": {
+            "description": "The setting's whole value: ProfileEditingValueDto, VisibilityValueDto or ContentsValueDto, by the setting in the URL",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "group",
+          "priority",
+          "hasSetting",
+          "value"
+        ],
+        "type": "object"
+      },
+      "PriorityGroupRefDto": {
+        "properties": {
+          "_id": {
+            "example": "6650f0c2a1b2c3d4e5f60789",
+            "type": "string"
+          },
+          "email": {
+            "example": "finance@northwind.example",
+            "type": "string"
+          },
+          "isSecurity": {
+            "example": true,
+            "type": "boolean"
+          },
+          "memberCount": {
+            "example": 12,
+            "type": "number"
+          },
+          "name": {
+            "example": "Lagos office",
+            "type": "string"
+          }
+        },
+        "required": [
+          "_id",
+          "name",
+          "email",
+          "isSecurity",
+          "memberCount"
+        ],
+        "type": "object"
+      },
+      "ProfileEditingFieldsDto": {
+        "properties": {
+          "bday": {
+            "description": "Birthday",
+            "example": true,
+            "type": "boolean"
+          },
+          "disc": {
+            "description": "Profile discovery",
+            "example": false,
+            "type": "boolean"
+          },
+          "gender": {
+            "example": false,
+            "type": "boolean"
+          },
+          "intro": {
+            "description": "Introduction",
+            "example": false,
+            "type": "boolean"
+          },
+          "loc": {
+            "description": "Work location",
+            "example": true,
+            "type": "boolean"
+          },
+          "name": {
+            "description": "First and last name",
+            "example": false,
+            "type": "boolean"
+          },
+          "other": {
+            "description": "Other personal details",
+            "example": false,
+            "type": "boolean"
+          },
+          "photo": {
+            "description": "Profile photo",
+            "example": false,
+            "type": "boolean"
+          },
+          "pron": {
+            "description": "Name pronunciation",
+            "example": true,
+            "type": "boolean"
+          },
+          "pronouns": {
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "pron",
+          "photo",
+          "gender",
+          "pronouns",
+          "bday",
+          "intro",
+          "other",
+          "loc",
+          "disc"
+        ],
+        "type": "object"
+      },
+      "ProfileEditingResponseDto": {
+        "properties": {
+          "fields": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileEditingFieldsDto"
+              }
+            ],
+            "description": "false: \"Your organisation manages this\""
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "type": "object"
+      },
       "ProfilePhotoDto": {
         "properties": {
           "fileId": {
@@ -4370,6 +4978,25 @@
         },
         "required": [
           "members"
+        ],
+        "type": "object"
+      },
+      "ReorderPriorityGroupsDto": {
+        "properties": {
+          "groupIds": {
+            "description": "Every group on the list, highest priority first",
+            "example": [
+              "6650f0c2a1b2c3d4e5f60789",
+              "6650f0c2a1b2c3d4e5f60790"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "groupIds"
         ],
         "type": "object"
       },
@@ -4946,6 +5573,51 @@
         ],
         "type": "object"
       },
+      "SetDifferentlyInDto": {
+        "properties": {
+          "groupCount": {
+            "description": "Groups on the priority list with a setting",
+            "example": 1,
+            "type": "number"
+          },
+          "units": {
+            "description": "Units below the top level with their own setting",
+            "items": {
+              "$ref": "#/components/schemas/NamedRefDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "units",
+          "groupCount"
+        ],
+        "type": "object"
+      },
+      "SetDirectorySettingDto": {
+        "properties": {
+          "value": {
+            "description": "The setting's whole value: ProfileEditingValueDto, VisibilityValueDto or ContentsValueDto, by the setting in the URL",
+            "example": {
+              "bday": true,
+              "disc": false,
+              "gender": false,
+              "intro": false,
+              "loc": true,
+              "name": false,
+              "other": false,
+              "photo": true,
+              "pron": true,
+              "pronouns": false
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
       "SetMemberGroupsDto": {
         "properties": {
           "groups": {
@@ -4988,6 +5660,65 @@
         },
         "required": [
           "newPassword"
+        ],
+        "type": "object"
+      },
+      "SettingOverviewDto": {
+        "properties": {
+          "setDifferentlyIn": {
+            "$ref": "#/components/schemas/SetDifferentlyInDto"
+          },
+          "value": {
+            "description": "The top-level value",
+            "type": "object"
+          }
+        },
+        "required": [
+          "value",
+          "setDifferentlyIn"
+        ],
+        "type": "object"
+      },
+      "SharingValueDto": {
+        "properties": {
+          "addresses": {
+            "enum": [
+              "all",
+              "aliases",
+              "primary",
+              "own_domain"
+            ],
+            "example": "all",
+            "type": "string"
+          },
+          "contactSharing": {
+            "description": "Off: nobody can find anyone in the directory",
+            "example": false,
+            "type": "boolean"
+          },
+          "contactsDirectory": {
+            "enum": [
+              "people",
+              "shared_contacts",
+              "people_and_shared_contacts"
+            ],
+            "example": "people",
+            "type": "string"
+          },
+          "externalApps": {
+            "enum": [
+              "basic_profile",
+              "directory_and_basic_profile"
+            ],
+            "example": "directory_and_basic_profile",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactSharing",
+          "addresses",
+          "contactsDirectory",
+          "externalApps"
         ],
         "type": "object"
       },
@@ -5294,6 +6025,48 @@
         ],
         "type": "object"
       },
+      "UnitInheritPreviewDto": {
+        "properties": {
+          "changes": {
+            "description": "Empty when nothing changes for people there",
+            "items": {
+              "$ref": "#/components/schemas/PolicyValueChangeDto"
+            },
+            "type": "array"
+          },
+          "hasChildren": {
+            "description": "The units inside it will follow too",
+            "example": false,
+            "type": "boolean"
+          },
+          "hasOwnSetting": {
+            "example": true,
+            "type": "boolean"
+          },
+          "parent": {
+            "$ref": "#/components/schemas/NamedRefDto"
+          },
+          "parentValue": {
+            "type": "object"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/NamedRefDto"
+          },
+          "value": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "unit",
+          "parent",
+          "hasOwnSetting",
+          "hasChildren",
+          "value",
+          "parentValue",
+          "changes"
+        ],
+        "type": "object"
+      },
       "UpdateAccessSettingsDto": {
         "properties": {
           "accessSettings": {
@@ -5361,6 +6134,26 @@
           "timeZone": {
             "description": "Required with a location in another country",
             "example": "Africa/Lagos",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateCustomDirectoryDto": {
+        "properties": {
+          "groupIds": {
+            "description": "Security groups whose members the directory shows. At least one.",
+            "example": [
+              "6650f0c2a1b2c3d4e5f60789"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "example": "Leadership",
+            "maxLength": 30,
             "type": "string"
           }
         },
@@ -5831,6 +6624,39 @@
               }
             ],
             "description": "Room release"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateSharingDto": {
+        "properties": {
+          "addresses": {
+            "enum": [
+              "all",
+              "aliases",
+              "primary",
+              "own_domain"
+            ],
+            "type": "string"
+          },
+          "contactSharing": {
+            "example": true,
+            "type": "boolean"
+          },
+          "contactsDirectory": {
+            "enum": [
+              "people",
+              "shared_contacts",
+              "people_and_shared_contacts"
+            ],
+            "type": "string"
+          },
+          "externalApps": {
+            "enum": [
+              "basic_profile",
+              "directory_and_basic_profile"
+            ],
+            "type": "string"
           }
         },
         "type": "object"
@@ -6711,6 +7537,898 @@
         "summary": "Home: people, 2-step coverage, the primary domain, the setup checklist and billing, in one read",
         "tags": [
           "Dashboard"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings": {
+      "get": {
+        "operationId": "AdminDirectorySettingsController_findOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectorySettingsOverviewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The Directory settings overview: Sharing, the top-level values and where each is set differently",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/custom-directories": {
+      "get": {
+        "operationId": "AdminCustomDirectoriesController_findAll",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Partial match on the name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustomDirectoryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Custom directories A-Z, with the units that use each",
+        "tags": [
+          "Directory settings"
+        ]
+      },
+      "post": {
+        "description": "409 DIRECTORY_NAME_TAKEN, 409 DIRECTORY_LIMIT_REACHED (100), 422 GROUP_NOT_SECURITY with meta.groups",
+        "operationId": "AdminCustomDirectoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomDirectoryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomDirectoryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a custom directory of security groups",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/custom-directories/{directoryId}": {
+      "delete": {
+        "operationId": "AdminCustomDirectoriesController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "directoryId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a custom directory. 409 DIRECTORY_IN_USE with meta.units while a unit uses it.",
+        "tags": [
+          "Directory settings"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminCustomDirectoriesController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "directoryId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomDirectoryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomDirectoryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a custom directory or replace its groups; usedBy names the units it changes for",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/sharing": {
+      "patch": {
+        "operationId": "AdminDirectorySettingsController_updateSharing",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSharingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingValueDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the organisation's Sharing; send any part. Turn it on: { contactSharing: true }",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/{setting}/groups": {
+      "get": {
+        "operationId": "AdminDirectorySettingsController_findGroups",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Partial match on group name or email",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PriorityGroupDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The priority list, highest first. Not for visibility (422 POLICY_SCOPE_NOT_ALLOWED).",
+        "tags": [
+          "Directory settings"
+        ]
+      },
+      "post": {
+        "operationId": "AdminDirectorySettingsController_addGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPriorityGroupDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorityGroupDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a security group at the lowest priority, \"Not set yet\". 422 GROUP_NOT_SECURITY otherwise.",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/{setting}/groups/order": {
+      "put": {
+        "operationId": "AdminDirectorySettingsController_reorderGroups",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderPriorityGroupsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PriorityGroupDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reorder the priority list. Send every listed group; 409 POLICY_ORDER_MISMATCH if the list changed.",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/{setting}/groups/{groupId}": {
+      "delete": {
+        "operationId": "AdminDirectorySettingsController_removeGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a group off the priority list, with its setting",
+        "tags": [
+          "Directory settings"
+        ]
+      },
+      "put": {
+        "operationId": "AdminDirectorySettingsController_setGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDirectorySettingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorityGroupDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a listed group's setting. Its members get it, whatever their unit says.",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/{setting}/groups/{groupId}/remove-preview": {
+      "get": {
+        "operationId": "AdminDirectorySettingsController_previewGroupRemoval",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupRemovalPreviewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What changes for the group's members if it comes off the list, with how many people each change reaches",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/{setting}/units": {
+      "get": {
+        "operationId": "AdminDirectorySettingsController_findUnits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DirectoryUnitNodeDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Every unit with its mark: its own setting, or where its value comes from. Not paginated: a tree, as the units list is.",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/{setting}/units/{unitId}": {
+      "delete": {
+        "operationId": "AdminDirectorySettingsController_clearUnit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "unitId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryUnitViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Use the parent's setting: removes the unit's own setting. 422 POLICY_TOP_LEVEL_FIXED on the root unit, POLICY_GUEST_UNIT_FIXED on the Guests unit.",
+        "tags": [
+          "Directory settings"
+        ]
+      },
+      "get": {
+        "operationId": "AdminDirectorySettingsController_findUnit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "unitId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryUnitViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A unit's value and where it comes from",
+        "tags": [
+          "Directory settings"
+        ]
+      },
+      "put": {
+        "operationId": "AdminDirectorySettingsController_setUnit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "unitId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDirectorySettingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryUnitViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give a unit its own setting. On the root unit this sets the organisation's value.",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/{setting}/units/{unitId}/inherit-preview": {
+      "get": {
+        "operationId": "AdminDirectorySettingsController_previewUnitInherit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "unitId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitInheritPreviewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What changes for people in the unit if it uses its parent's setting again",
+        "tags": [
+          "Directory settings"
+        ]
+      }
+    },
+    "/api/v1/admin/directory-settings/{setting}/users/{memberId}": {
+      "get": {
+        "operationId": "AdminDirectorySettingsController_findUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setting",
+            "required": true,
+            "schema": {
+              "enum": [
+                "profile-editing",
+                "visibility",
+                "contents"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryUserViewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A person's value and \"Why this applies\": their groups, then their unit up to the top level. Read only.",
+        "tags": [
+          "Directory settings"
         ]
       }
     },
@@ -13303,6 +15021,7 @@
         ]
       },
       "patch": {
+        "description": "403 PROFILE_FIELD_NOT_EDITABLE with meta.fields when the organisation's Directory settings don't let the caller change their name or photo",
         "operationId": "MeController_updateProfile",
         "parameters": [],
         "requestBody": {
@@ -13486,6 +15205,34 @@
           }
         ],
         "summary": "Change the current password and optionally revoke other active sessions",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/profile-editing": {
+      "get": {
+        "description": "From the organisation's Directory settings, the same rule PATCH /v1/me enforces. Everything is true for a personal account.",
+        "operationId": "MeController_findProfileEditing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileEditingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which parts of their own profile the caller may change",
         "tags": [
           "Me"
         ]

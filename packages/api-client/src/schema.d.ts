@@ -126,6 +126,219 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/directory-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Directory settings overview: Sharing, the top-level values and where each is set differently */
+        get: operations["AdminDirectorySettingsController_findOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/custom-directories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Custom directories A-Z, with the units that use each */
+        get: operations["AdminCustomDirectoriesController_findAll"];
+        put?: never;
+        /**
+         * Create a custom directory of security groups
+         * @description 409 DIRECTORY_NAME_TAKEN, 409 DIRECTORY_LIMIT_REACHED (100), 422 GROUP_NOT_SECURITY with meta.groups
+         */
+        post: operations["AdminCustomDirectoriesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/custom-directories/{directoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a custom directory. 409 DIRECTORY_IN_USE with meta.units while a unit uses it. */
+        delete: operations["AdminCustomDirectoriesController_remove"];
+        options?: never;
+        head?: never;
+        /** Rename a custom directory or replace its groups; usedBy names the units it changes for */
+        patch: operations["AdminCustomDirectoriesController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the organisation's Sharing; send any part. Turn it on: { contactSharing: true } */
+        patch: operations["AdminDirectorySettingsController_updateSharing"];
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/{setting}/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The priority list, highest first. Not for visibility (422 POLICY_SCOPE_NOT_ALLOWED). */
+        get: operations["AdminDirectorySettingsController_findGroups"];
+        put?: never;
+        /** Add a security group at the lowest priority, "Not set yet". 422 GROUP_NOT_SECURITY otherwise. */
+        post: operations["AdminDirectorySettingsController_addGroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/{setting}/groups/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder the priority list. Send every listed group; 409 POLICY_ORDER_MISMATCH if the list changed. */
+        put: operations["AdminDirectorySettingsController_reorderGroups"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/{setting}/groups/{groupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a listed group's setting. Its members get it, whatever their unit says. */
+        put: operations["AdminDirectorySettingsController_setGroup"];
+        post?: never;
+        /** Take a group off the priority list, with its setting */
+        delete: operations["AdminDirectorySettingsController_removeGroup"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/{setting}/groups/{groupId}/remove-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What changes for the group's members if it comes off the list, with how many people each change reaches */
+        get: operations["AdminDirectorySettingsController_previewGroupRemoval"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/{setting}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every unit with its mark: its own setting, or where its value comes from. Not paginated: a tree, as the units list is. */
+        get: operations["AdminDirectorySettingsController_findUnits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/{setting}/units/{unitId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A unit's value and where it comes from */
+        get: operations["AdminDirectorySettingsController_findUnit"];
+        /** Give a unit its own setting. On the root unit this sets the organisation's value. */
+        put: operations["AdminDirectorySettingsController_setUnit"];
+        post?: never;
+        /** Use the parent's setting: removes the unit's own setting. 422 POLICY_TOP_LEVEL_FIXED on the root unit, POLICY_GUEST_UNIT_FIXED on the Guests unit. */
+        delete: operations["AdminDirectorySettingsController_clearUnit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/{setting}/units/{unitId}/inherit-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What changes for people in the unit if it uses its parent's setting again */
+        get: operations["AdminDirectorySettingsController_previewUnitInherit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/directory-settings/{setting}/users/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A person's value and "Why this applies": their groups, then their unit up to the top level. Read only. */
+        get: operations["AdminDirectorySettingsController_findUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/domains": {
         parameters: {
             query?: never;
@@ -2166,7 +2379,10 @@ export interface paths {
         delete: operations["MeController_deleteMe"];
         options?: never;
         head?: never;
-        /** Update display/profile fields for the current user */
+        /**
+         * Update display/profile fields for the current user
+         * @description 403 PROFILE_FIELD_NOT_EDITABLE with meta.fields when the organisation's Directory settings don't let the caller change their name or photo
+         */
         patch: operations["MeController_updateProfile"];
         trace?: never;
     };
@@ -2265,6 +2481,26 @@ export interface paths {
         get?: never;
         /** Change the current password and optionally revoke other active sessions */
         put: operations["MeController_changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/profile-editing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which parts of their own profile the caller may change
+         * @description From the organisation's Directory settings, the same rule PATCH /v1/me enforces. Everything is true for a personal account.
+         */
+        get: operations["MeController_findProfileEditing"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2784,6 +3020,13 @@ export interface components {
         };
         AddMembersDto: {
             members: components["schemas"]["MemberEmailDto"][];
+        };
+        AddPriorityGroupDto: {
+            /**
+             * @description A security group of this organisation
+             * @example 6650f0c2a1b2c3d4e5f60789
+             */
+            groupId: string;
         };
         AddedGroupMemberResponseDto: {
             /** @enum {string} */
@@ -3316,6 +3559,17 @@ export interface components {
              */
             timeZone: string;
         };
+        CreateCustomDirectoryDto: {
+            /**
+             * @description Security groups whose members the directory shows. At least one.
+             * @example [
+             *       "6650f0c2a1b2c3d4e5f60789"
+             *     ]
+             */
+            groupIds: string[];
+            /** @example Leadership */
+            name: string;
+        };
         CreateGroupDto: {
             /** @description The access matrix from the wizard. Defaults to the Public preset. */
             accessSettings?: Record<string, never>;
@@ -3413,6 +3667,27 @@ export interface components {
             _id: string;
             name: string;
         };
+        CustomDirectoryGroupDto: {
+            /** @example 6650f0c2a1b2c3d4e5f60789 */
+            _id: string;
+            /** @example finance@northwind.example */
+            email: string;
+            /** @example Lagos office */
+            name: string;
+        };
+        CustomDirectoryResponseDto: {
+            /** @example 6650f0c2a1b2c3d4e5f60789 */
+            _id: string;
+            /** Format: date-time */
+            createdAt: string;
+            groups: components["schemas"]["CustomDirectoryGroupDto"][];
+            /** @example Lagos office */
+            name: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Units whose Visibility uses it ("Used by") */
+            usedBy: components["schemas"]["NamedRefDto"][];
+        };
         DashboardFaceResponseDto: {
             displayName: string | null;
             memberId: string;
@@ -3474,6 +3749,102 @@ export interface components {
         DeleteResourceFeatureResponseDto: {
             /** @description Resources the feature was taken off */
             removedFromResources: number;
+        };
+        DirectorySettingSourceDto: {
+            group: components["schemas"]["NamedRefDto"] | null;
+            /**
+             * @description organisation: the top level (unit is the root unit); default: nothing stored applies
+             * @example unit
+             * @enum {string}
+             */
+            type: "organisation" | "unit" | "group" | "default";
+            unit: components["schemas"]["NamedRefDto"] | null;
+        };
+        DirectorySettingsOverviewDto: {
+            contents: components["schemas"]["SettingOverviewDto"];
+            /** @example 7 */
+            customDirectoryCount: number;
+            profileEditing: components["schemas"]["SettingOverviewDto"];
+            sharing: components["schemas"]["SharingValueDto"];
+            visibility: components["schemas"]["SettingOverviewDto"];
+        };
+        DirectoryTraceStepDto: {
+            /**
+             * @description The step whose value applies
+             * @example true
+             */
+            applies: boolean;
+            group: components["schemas"]["NamedRefDto"] | null;
+            /**
+             * @description false: "No setting of its own"
+             * @example true
+             */
+            hasSetting: boolean;
+            /**
+             * @description A group's place on the priority list
+             * @example 1
+             */
+            priority: Record<string, never> | null;
+            /**
+             * @description organisation: the top level (unit is the root unit); default: nothing stored applies
+             * @example unit
+             * @enum {string}
+             */
+            type: "organisation" | "unit" | "group" | "default";
+            unit: components["schemas"]["NamedRefDto"] | null;
+        };
+        DirectoryUnitNodeDto: {
+            /** @example 6650f0c2a1b2c3d4e5f60789 */
+            _id: string;
+            /**
+             * @description Draws the dot and "Different from <parent>"
+             * @example true
+             */
+            hasOwnSetting: boolean;
+            /** @example false */
+            isGuest: boolean;
+            /**
+             * @description The top-level unit; it stands for the organisation
+             * @example false
+             */
+            isRoot: boolean;
+            /** @example Lagos office */
+            name: string;
+            /** @description The direct parent, for "Use <parent>'s setting" */
+            parent: components["schemas"]["NamedRefDto"] | null;
+            /** @example /lagos-office */
+            path: string;
+            /** @description Where its value comes from: "Same as <source>" */
+            source: components["schemas"]["DirectorySettingSourceDto"];
+        };
+        DirectoryUnitViewDto: {
+            /**
+             * @description Units inside it follow it
+             * @example true
+             */
+            hasChildren: boolean;
+            unit: components["schemas"]["DirectoryUnitNodeDto"];
+            /** @description The setting's whole value: ProfileEditingValueDto, VisibilityValueDto or ContentsValueDto, by the setting in the URL */
+            value: Record<string, never>;
+        };
+        DirectoryUserMemberDto: {
+            /** @example Ada Obi */
+            displayName: Record<string, never> | null;
+            /** @example ada@northwind.example */
+            email: Record<string, never> | null;
+            /** @example false */
+            isGuest: boolean;
+            /** @example 6650f0c2a1b2c3d4e5f60789 */
+            memberId: string;
+            unit: components["schemas"]["NamedRefDto"] | null;
+        };
+        DirectoryUserViewDto: {
+            member: components["schemas"]["DirectoryUserMemberDto"];
+            source: components["schemas"]["DirectorySettingSourceDto"];
+            /** @description Groups with a setting the person is in, by priority, then their unit up to the top level */
+            trace: components["schemas"]["DirectoryTraceStepDto"][];
+            /** @description The setting's whole value: ProfileEditingValueDto, VisibilityValueDto or ContentsValueDto, by the setting in the URL */
+            value: Record<string, never>;
         };
         DomainClaimDto: {
             /**
@@ -3600,6 +3971,15 @@ export interface components {
             post: boolean;
             viewConversations: boolean;
             viewMembers: boolean;
+        };
+        GroupRemovalPreviewDto: {
+            /** @description Empty: nobody's setting changes */
+            changes: components["schemas"]["PolicyValueChangeCountDto"][];
+            /**
+             * @description Members of the group in this organisation, nested groups included
+             * @example 12
+             */
+            memberCount: number;
         };
         GroupResponseDto: {
             _id: string;
@@ -3919,6 +4299,12 @@ export interface components {
             /** @enum {string} */
             reason?: "already_taken";
         };
+        NamedRefDto: {
+            /** @example 6650f0c2a1b2c3d4e5f60789 */
+            _id: string;
+            /** @example Lagos office */
+            name: string;
+        };
         NeverReleaseBuildingRefResponseDto: {
             _id: string;
             /** @example Lagos HQ */
@@ -4184,6 +4570,116 @@ export interface components {
             /** @description Tag the broadcast with a tenantId for audit + ownership scoping (optional) */
             tenantId?: string;
         };
+        PolicyValueChangeCountDto: {
+            /**
+             * @description How many people this change reaches
+             * @example 3
+             */
+            count: number;
+            /** @example photo */
+            field: string;
+            /**
+             * @description The value now
+             * @example true
+             */
+            from: Record<string, never>;
+            /**
+             * @description The value after the change
+             * @example false
+             */
+            to: Record<string, never>;
+        };
+        PolicyValueChangeDto: {
+            /** @example photo */
+            field: string;
+            /**
+             * @description The value now
+             * @example true
+             */
+            from: Record<string, never>;
+            /**
+             * @description The value after the change
+             * @example false
+             */
+            to: Record<string, never>;
+        };
+        PriorityGroupDto: {
+            group: components["schemas"]["PriorityGroupRefDto"];
+            /**
+             * @description false: "Not set yet", skipped when resolving
+             * @example false
+             */
+            hasSetting: boolean;
+            /**
+             * @description 1 is the highest priority
+             * @example 1
+             */
+            priority: number;
+            /** @description The setting's whole value: ProfileEditingValueDto, VisibilityValueDto or ContentsValueDto, by the setting in the URL */
+            value: Record<string, never> | null;
+        };
+        PriorityGroupRefDto: {
+            /** @example 6650f0c2a1b2c3d4e5f60789 */
+            _id: string;
+            /** @example finance@northwind.example */
+            email: string;
+            /** @example true */
+            isSecurity: boolean;
+            /** @example 12 */
+            memberCount: number;
+            /** @example Lagos office */
+            name: string;
+        };
+        ProfileEditingFieldsDto: {
+            /**
+             * @description Birthday
+             * @example true
+             */
+            bday: boolean;
+            /**
+             * @description Profile discovery
+             * @example false
+             */
+            disc: boolean;
+            /** @example false */
+            gender: boolean;
+            /**
+             * @description Introduction
+             * @example false
+             */
+            intro: boolean;
+            /**
+             * @description Work location
+             * @example true
+             */
+            loc: boolean;
+            /**
+             * @description First and last name
+             * @example false
+             */
+            name: boolean;
+            /**
+             * @description Other personal details
+             * @example false
+             */
+            other: boolean;
+            /**
+             * @description Profile photo
+             * @example false
+             */
+            photo: boolean;
+            /**
+             * @description Name pronunciation
+             * @example true
+             */
+            pron: boolean;
+            /** @example false */
+            pronouns: boolean;
+        };
+        ProfileEditingResponseDto: {
+            /** @description false: "Your organisation manages this" */
+            fields: components["schemas"]["ProfileEditingFieldsDto"];
+        };
         ProfilePhotoDto: {
             /** @example file_123 */
             fileId?: Record<string, never>;
@@ -4402,6 +4898,16 @@ export interface components {
         RemoveMembersDto: {
             members: components["schemas"]["MemberEmailDto"][];
         };
+        ReorderPriorityGroupsDto: {
+            /**
+             * @description Every group on the list, highest priority first
+             * @example [
+             *       "6650f0c2a1b2c3d4e5f60789",
+             *       "6650f0c2a1b2c3d4e5f60790"
+             *     ]
+             */
+            groupIds: string[];
+        };
         ResendVerificationDto: {
             /** @example jane@gmail.com */
             email: string;
@@ -4612,6 +5118,33 @@ export interface components {
             /** @description True to offer the audience in the app, false to stop. */
             on: boolean;
         };
+        SetDifferentlyInDto: {
+            /**
+             * @description Groups on the priority list with a setting
+             * @example 1
+             */
+            groupCount: number;
+            /** @description Units below the top level with their own setting */
+            units: components["schemas"]["NamedRefDto"][];
+        };
+        SetDirectorySettingDto: {
+            /**
+             * @description The setting's whole value: ProfileEditingValueDto, VisibilityValueDto or ContentsValueDto, by the setting in the URL
+             * @example {
+             *       "bday": true,
+             *       "disc": false,
+             *       "gender": false,
+             *       "intro": false,
+             *       "loc": true,
+             *       "name": false,
+             *       "other": false,
+             *       "photo": true,
+             *       "pron": true,
+             *       "pronouns": false
+             *     }
+             */
+            value: Record<string, never>;
+        };
         SetMemberGroupsDto: {
             /** @description Every group the person is directly in; groups left out are removed. Empty removes them from all. */
             groups: components["schemas"]["MemberGroupInputDto"][];
@@ -4626,6 +5159,33 @@ export interface components {
              * @example Secure@123
              */
             newPassword: string;
+        };
+        SettingOverviewDto: {
+            setDifferentlyIn: components["schemas"]["SetDifferentlyInDto"];
+            /** @description The top-level value */
+            value: Record<string, never>;
+        };
+        SharingValueDto: {
+            /**
+             * @example all
+             * @enum {string}
+             */
+            addresses: "all" | "aliases" | "primary" | "own_domain";
+            /**
+             * @description Off: nobody can find anyone in the directory
+             * @example false
+             */
+            contactSharing: boolean;
+            /**
+             * @example people
+             * @enum {string}
+             */
+            contactsDirectory: "people" | "shared_contacts" | "people_and_shared_contacts";
+            /**
+             * @example directory_and_basic_profile
+             * @enum {string}
+             */
+            externalApps: "basic_profile" | "directory_and_basic_profile";
         };
         SkippedGroupMemberResponseDto: {
             email: string;
@@ -4735,6 +5295,21 @@ export interface components {
             /** @example Thanks — you have been added as a trusted recovery contact. */
             message: string;
         };
+        UnitInheritPreviewDto: {
+            /** @description Empty when nothing changes for people there */
+            changes: components["schemas"]["PolicyValueChangeDto"][];
+            /**
+             * @description The units inside it will follow too
+             * @example false
+             */
+            hasChildren: boolean;
+            /** @example true */
+            hasOwnSetting: boolean;
+            parent: components["schemas"]["NamedRefDto"];
+            parentValue: Record<string, never>;
+            unit: components["schemas"]["NamedRefDto"];
+            value: Record<string, never>;
+        };
         UpdateAccessSettingsDto: {
             /** @description 5×5 permission matrix: AccessPermission → AccessAudience → boolean. OWNERS column is always set true by the server. */
             accessSettings: Record<string, never>;
@@ -4766,6 +5341,17 @@ export interface components {
              * @example Africa/Lagos
              */
             timeZone?: string;
+        };
+        UpdateCustomDirectoryDto: {
+            /**
+             * @description Security groups whose members the directory shows. At least one.
+             * @example [
+             *       "6650f0c2a1b2c3d4e5f60789"
+             *     ]
+             */
+            groupIds?: string[];
+            /** @example Leadership */
+            name?: string;
         };
         UpdateGroupDto: {
             /** @example Owns the shared runtime and tooling */
@@ -4971,6 +5557,16 @@ export interface components {
             newResourceAccess?: "everyone" | "no_one";
             /** @description Room release */
             release?: components["schemas"]["UpdateRoomReleaseDto"];
+        };
+        UpdateSharingDto: {
+            /** @enum {string} */
+            addresses?: "all" | "aliases" | "primary" | "own_domain";
+            /** @example true */
+            contactSharing?: boolean;
+            /** @enum {string} */
+            contactsDirectory?: "people" | "shared_contacts" | "people_and_shared_contacts";
+            /** @enum {string} */
+            externalApps?: "basic_profile" | "directory_and_basic_profile";
         };
         UpdateTargetAudienceDto: {
             /** @example All team leads across engineering */
@@ -5348,6 +5944,426 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDashboardResponseDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_findOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectorySettingsOverviewDto"];
+                };
+            };
+        };
+    };
+    AdminCustomDirectoriesController_findAll: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Partial match on the name */
+                search?: string;
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomDirectoryResponseDto"][];
+                };
+            };
+        };
+    };
+    AdminCustomDirectoriesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomDirectoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomDirectoryResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCustomDirectoriesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                directoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCustomDirectoriesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                directoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomDirectoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomDirectoryResponseDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_updateSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSharingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharingValueDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_findGroups: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Partial match on group name or email */
+                search?: string;
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriorityGroupDto"][];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_addGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPriorityGroupDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriorityGroupDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_reorderGroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderPriorityGroupsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriorityGroupDto"][];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_setGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDirectorySettingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriorityGroupDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_removeGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminDirectorySettingsController_previewGroupRemoval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupRemovalPreviewDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_findUnits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryUnitNodeDto"][];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_findUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+                unitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryUnitViewDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_setUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+                unitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDirectorySettingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryUnitViewDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_clearUnit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+                unitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryUnitViewDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_previewUnitInherit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+                unitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitInheritPreviewDto"];
+                };
+            };
+        };
+    };
+    AdminDirectorySettingsController_findUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setting: "profile-editing" | "visibility" | "contents";
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryUserViewDto"];
                 };
             };
         };
@@ -8929,6 +9945,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    MeController_findProfileEditing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileEditingResponseDto"];
+                };
             };
         };
     };
