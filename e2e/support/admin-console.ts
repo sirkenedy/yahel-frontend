@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
+import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, guestAddressOf, kehindeGuest, kofiAlias, northwind, people, securityStateOf, units, workspaceOf, yahelAccounts } from './admin-console-fixtures';
 import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import { mockResources } from './admin-resources';
@@ -51,6 +51,12 @@ export interface AdminConsoleOptions {
   // --- end units ---
   // --- members unit move ---
   // --- end members unit move ---
+  // --- guests ---
+  /** Whether the organisation lets admins invite guests (`members.guests.allowed`); on by default. */
+  guestsAllowed?: boolean;
+  /** How many guests the organisation may have, active and invited; 5 for each paid seat (`seatLimit`) by default. */
+  guestLimit?: number;
+  // --- end guests ---
   // --- resources ---
   /** Buildings and resources: the board's two buildings by default, the thirty-building bank, or none yet. */
   resources?: ResourcesDataset;
@@ -222,6 +228,35 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
   };
   // --- end groups ---
 
+  // --- guests ---
+  // The guest accounts plan's routes: `GET …/members/guests` (and its CSV export) is the members list with the type
+  // kept to guest, each row with the guest ID (`guestAddress`, which is also `person.email`) and the real email.
+  const guestIds = new Map<string, { guestAddress: string; contactEmail: string }>();
+  let madeGuests = 0;
+  /** A guest's guest ID and real email; a guest made before these routes has their real email as `person.email`. */
+  const guestIdOf = (member: WorkspaceMemberDetails) => {
+    if (!guestIds.has(member._id)) {
+      const contactEmail = (member.person?.email ?? '').toLowerCase();
+      guestIds.set(member._id, { guestAddress: guestAddressOf(contactEmail), contactEmail });
+    }
+    return guestIds.get(member._id)!;
+  };
+  const guestRows = () =>
+    members
+      .filter((member) => member.type === 'guest')
+      .map((member) => {
+        const ids = guestIdOf(member);
+        return { ...member, ...ids, person: member.person ? { ...member.person, email: ids.guestAddress } : null };
+      });
+  const inRange = (value: string | null | undefined, from: string | null, to: string | null) => {
+    if (!from && !to) return true;
+    if (!value) return false;
+    const end = to && to.length === 10 ? `${to}T23:59:59.999Z` : to;
+    return (!from || value >= from) && (!end || value <= end);
+  };
+  const guestCell = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
+  // --- end guests ---
+
   // Registered after the accounts mock, so these are asked first; anything else falls through to it.
   await page.route('**/api/v1/admin/**', async (route) => {
     const request = route.request();
@@ -373,6 +408,28 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
     // --- end units ---
     // --- members unit move ---
     // --- end members unit move ---
+
+    // --- guests ---
+    if (path === '/v1/admin/members/guests' || path === '/v1/admin/members/guests/export') {
+      const query = new URLSearchParams(url.searchParams);
+      query.set('type', 'guest');
+      const pool = guestRows().filter((one) => inRange(one.createdAt, query.get('createdFrom'), query.get('createdTo')) && inRange(one.lastSignInAt, query.get('lastSignInFrom'), query.get('lastSignInTo')));
+      if (path.endsWith('/export')) {
+        for (const paging of ['page', 'limit', 'cursor', 'paginationMode']) query.delete(paging);
+        query.set('limit', String(Math.max(1, pool.length)));
+        const rows = listMembers(pool, unitList, query).items as unknown as ReturnType<typeof guestRows>;
+        const lines = [
+          ['First name', 'Last name', 'Guest ID', 'Email', 'Status', 'Last signed in', 'Added'],
+          ...rows.map((one) => [one.person?.firstName ?? '', one.person?.lastName ?? '', one.guestAddress, one.contactEmail, one.status, one.lastSignInAt ?? '', one.createdAt ?? '']),
+        ];
+        const name = `guests-${new Date().toISOString().slice(0, 10)}.csv`;
+        return route.fulfill({ status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store' }, body: `\uFEFF${lines.map((line) => `${line.map(guestCell).join(',')}\r\n`).join('')}` });
+      }
+      if (Number(query.get('limit') ?? DEFAULT_LIMIT) > MAX_LIMIT) return fail(route, 422, 'VALIDATION_ERROR');
+      const { items, meta } = listMembers(pool, unitList, query);
+      return ok(route, items, meta);
+    }
+    // --- end guests ---
 
     if (path === '/v1/admin/members') {
       if (Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT) > MAX_LIMIT) return fail(route, 422, 'VALIDATION_ERROR');
@@ -715,6 +772,68 @@ export async function mockAdminConsole(page: Page, options: AdminConsoleOptions 
       return ok(route, { items });
     }
     // --- end member groups ---
+
+    // --- guests ---
+    if (method === 'POST' && path === '/v1/admin/members/guests/invite') {
+      const asked = (body as { guests?: unknown } | null)?.guests;
+      const valid = Array.isArray(asked) && asked.length >= 1 && asked.length <= 50 && asked.every((one) => typeof (one as { email?: unknown })?.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((one as { email: string }).email));
+      if (!valid) return fail(route, 400, 'VALIDATION_ERROR', { validationErrors: ['guests must contain 1 to 50 valid email addresses'] });
+      const limit = options.guestLimit ?? (options.seatLimit ?? SEAT_LIMIT) * 5;
+      const guestsUnit = unitList.find((unit) => unit.isGuest) ?? units.guests;
+      const items = (asked as { email: string; firstName?: string; lastName?: string }[]).map((one) => {
+        const email = one.email.trim().toLowerCase();
+        const domain = email.slice(email.lastIndexOf('@') + 1);
+        if (options.guestsAllowed === false) return { email, result: 'refused', reason: 'guests_disabled' };
+        if (domainList.some((known) => known.status === 'verified' && (domain === known.domain || domain.endsWith(`.${known.domain}`)))) return { email, result: 'refused', reason: 'own_domain' };
+        if (members.some((member) => member.type === 'internal' && member.status !== 'removed' && member.person?.email?.toLowerCase() === email)) return { email, result: 'refused', reason: 'is_member' };
+        const already = members.find((member) => member.type === 'guest' && member.status !== 'removed' && guestIdOf(member).contactEmail === email);
+        if (already) return { email, result: 'guest', status: 'already_guest', memberId: already._id, identityId: already.globalIdentityId, guestAddress: guestIdOf(already).guestAddress };
+        const account = yahelAccounts[email as keyof typeof yahelAccounts];
+        if (account) return { email, result: 'external', identityId: account.identityId, accountType: account.accountType };
+        if (members.filter((member) => member.type === 'guest' && (member.status === 'active' || member.status === 'invited')).length >= limit) return { email, result: 'refused', reason: 'limit_reached' };
+        const memberId = `64f0000000000000000008${String(++madeGuests).padStart(2, '0')}`;
+        const identityId = `64f0000000000000000007${String(madeGuests).padStart(2, '0')}`;
+        const guestAddress = guestAddressOf(email);
+        const at = new Date().toISOString();
+        const name = [one.firstName, one.lastName].filter(Boolean).join(' ');
+        members.push({
+          ...structuredClone(kehindeGuest),
+          _id: memberId,
+          globalIdentityId: identityId,
+          ouPath: guestsUnit.path,
+          ou: { _id: guestsUnit._id, name: guestsUnit.name, path: guestsUnit.path },
+          person: { displayName: name || email, firstName: one.firstName ?? null, lastName: one.lastName ?? null, email: guestAddress, photoUrl: null, accountType: 'guest' },
+          inviteSentTo: email,
+          createdAt: at,
+          updatedAt: at,
+        });
+        guestIds.set(memberId, { guestAddress, contactEmail: email });
+        return { email, result: 'guest', status: 'invited', memberId, identityId, guestAddress };
+      });
+      return ok(route, { items }, {}, 201);
+    }
+    // A guest's suspend, restore, removal and cancelled invitation, on the member routes, as the plan reuses them.
+    const guestLife = /^\/v1\/admin\/members\/([^/]+)(\/suspend|\/reactivate|\/invite)?$/.exec(path);
+    const lifeOf = guestLife && members.find((known) => known._id === guestLife[1] && known.type === 'guest' && known.status !== 'removed');
+    if (guestLife && lifeOf && (method === 'POST' || method === 'DELETE')) {
+      const action = guestLife[2] ?? '';
+      if (method === 'POST' && action === '/suspend') {
+        if (lifeOf.status !== 'active') return fail(route, 422, 'VALIDATION_ERROR');
+        Object.assign(lifeOf, { status: 'suspended', suspendedAt: new Date().toISOString() });
+        return ok(route, lifeOf);
+      }
+      if (method === 'POST' && action === '/reactivate') {
+        if (lifeOf.status !== 'suspended') return fail(route, 422, 'VALIDATION_ERROR');
+        Object.assign(lifeOf, { status: 'active', suspendedAt: null });
+        return ok(route, lifeOf);
+      }
+      if (method === 'DELETE' && (action === '' || (action === '/invite' && lifeOf.status === 'invited'))) {
+        members.splice(members.indexOf(lifeOf), 1);
+        guestIds.delete(lifeOf._id);
+        return ok(route, null);
+      }
+    }
+    // --- end guests ---
 
     const match = /^\/v1\/admin\/members\/([^/]+)(\/.*)?$/.exec(path);
     const member = match && members.find((known) => known._id === match[1] && known.status !== 'removed');

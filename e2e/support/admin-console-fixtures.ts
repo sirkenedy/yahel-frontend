@@ -358,3 +358,20 @@ export const describedUnits: WorkspaceUnit[] = [
 // --- end units ---
 // --- members unit move ---
 // --- end members unit move ---
+
+// --- guests ---
+/** Yahel's platform mail domain in the mocks (as `platformConfig.emailDomain`), under which guest IDs are made. */
+export const platformDomain = 'yahel.example';
+
+/** A guest ID as the guest accounts plan builds it: the real email with `@` as `_`, at the organisation's primary domain under `guest.` and the platform's domain. */
+export const guestAddressOf = (email: string, primaryDomain = northwind.domain) => `${email.toLowerCase().replace('@', '_')}@${primaryDomain}.guest.${platformDomain}`;
+
+/** The Guests board's second guest: invited from Chat, not accepted yet, never named, so their name is their email. */
+export const kehindeGuest: WorkspaceMemberDetails = {
+  ...memberOf({ _id: '64f000000000000000000515', globalIdentityId: '64f000000000000000000607', firstName: '', lastName: '', email: 'kehinde.owoputi@mabi.example', role: 'GUEST', status: 'invited', unit: units.guests, guest: true, createdAt: daysAgo(0, '08:15') }),
+  person: { displayName: 'kehinde.owoputi@mabi.example', firstName: null, lastName: null, email: 'kehinde.owoputi@mabi.example', photoUrl: null, accountType: 'guest' },
+};
+
+/** Addresses that already have a Yahel account of their own: inviting one makes them external, never a guest. */
+export const yahelAccounts = { 'femi@personal.example': { identityId: '64f000000000000000000611', accountType: 'personal' }, 'bisi@brightlaw.example': { identityId: '64f000000000000000000612', accountType: 'business' } } as const;
+// --- end guests ---

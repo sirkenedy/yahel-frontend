@@ -3,7 +3,7 @@ import type { Screen } from './accounts-screens';
 import { settled } from './accounts-screens';
 import { openAdminConsole } from './admin-console';
 import type { AdminConsoleOptions } from './admin-console';
-import { audiences, groups, northwind, people, units } from './admin-console-fixtures';
+import { audiences, groups, kehindeGuest, northwind, people, units } from './admin-console-fixtures';
 import { bankIds, boardIds, csvUpload } from './admin-resources';
 
 /** Opens a console page as Amara and hands it over once its heading is `heading`, its data has loaded and its entrance has finished. */
@@ -456,6 +456,34 @@ const memberGroupsScreens: Screen[] = [
 ];
 // --- end member groups ---
 
+// --- guests ---
+/** The Guests board's two guests: Chidi, active, and Kehinde, invited and not named yet. */
+const withGuests: AdminConsoleOptions = { members: [...Object.values(people), kehindeGuest] };
+const inviting = async (page: Page, addresses: string) => {
+  await page.getByRole('button', { name: 'Invite guests' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Invite guests' });
+  await dialog.getByRole('textbox', { name: 'Email addresses' }).fill(addresses);
+  await dialog.getByRole('textbox', { name: 'Email addresses' }).press('Enter');
+  await twoFrames(page);
+  return dialog;
+};
+const guestsScreens: Screen[] = [
+  consolePage('guests', '/guests', 'Guests', withGuests),
+  consolePage('guests, none yet', '/guests', 'Guests', { members: Object.values(people).filter((one) => one.type !== 'guest') }),
+  consolePage('guests, invite', '/guests', 'Guests', withGuests, async (page) => {
+    await inviting(page, 'ada@client.example femi@acme.example');
+  }),
+  consolePage('guests, invite, addresses that can’t be invited', '/guests', 'Guests', withGuests, async (page) => {
+    await inviting(page, `ada@client.example tunde@${northwind.domain} ola`);
+  }),
+  consolePage('guests, download', '/guests', 'Guests', withGuests, async (page) => {
+    await page.getByRole('button', { name: 'Download', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Download guests' }).getByText('2 guests, every status').waitFor();
+    await twoFrames(page);
+  }),
+];
+// --- end guests ---
+
 /**
  * The Admin console's screens in the accessibility and layout checks (`quality.spec.ts`), signed in as Amara with
  * Northwind Studio's six people (`admin-console-fixtures.ts`). A screen joins once it passes on every project.
@@ -513,6 +541,7 @@ export const adminConsoleScreens: Screen[] = [
   ...unitMoveScreens,
   ...memberGroupsScreens,
   ...resourcesScreens,
+  ...guestsScreens,
 ];
 
 /**

@@ -1,0 +1,178 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './support/test';
+import { openAdminConsole } from './support/admin-console';
+import { guestAddressOf, people } from './support/admin-console-fixtures';
+import { askMock, breaks } from './support/contract';
+import type { Answer, Schema } from './support/contract';
+
+/**
+ * The guests mock against the guest accounts plan (`cheerful-puzzling-cupcake.md`, 2026-12-13), while the backend
+ * builds the routes. The plan is the contract: the shapes below are pinned from it, and every answer the mock gives
+ * must fit them, with the status and error code the plan names. Once the backend merges, `pnpm api:sync` brings its
+ * description in; these hand-written schemas then give way to its named ones, as the Directory settings contract did.
+ */
+
+const id: Schema = { type: 'string' };
+const text: Schema = { type: 'string' };
+const nullableText: Schema = { type: 'string', nullable: true };
+
+/** A row of `GET /v1/admin/members/guests`: the members list's row, with the type kept to guest, the guest ID and the real email. */
+const guestRow: Schema = {
+  required: ['_id', 'globalIdentityId', 'tenantId', 'role', 'type', 'status', 'ou', 'person', 'twoStep', 'lastSignInAt', 'guestAddress', 'contactEmail'],
+  properties: {
+    _id: id,
+    globalIdentityId: id,
+    tenantId: id,
+    role: { type: 'string', enum: ['GUEST'] },
+    type: { type: 'string', enum: ['guest'] },
+    status: { type: 'string', enum: ['invited', 'active', 'suspended'] },
+    ou: { required: ['_id', 'name', 'path'], properties: { _id: id, name: text, path: { type: 'string', enum: ['/guests'] } } },
+    person: { required: ['displayName', 'email'], properties: { displayName: text, firstName: nullableText, lastName: nullableText, email: text } },
+    lastSignInAt: nullableText,
+    guestAddress: text,
+    contactEmail: text,
+    createdAt: text,
+  },
+};
+
+const pageMeta = ['limit', 'nextPage', 'page', 'previousPage', 'total', 'totalPages'];
+const cursorMeta = ['hasMore', 'limit', 'nextCursor'];
+
+/** One email's result of `POST /v1/admin/members/guests/invite`, by `result`. */
+const results: Record<string, Schema> = {
+  guest: {
+    required: ['email', 'result', 'status', 'memberId', 'identityId', 'guestAddress'],
+    properties: { email: text, result: { type: 'string', enum: ['guest'] }, status: { type: 'string', enum: ['invited', 'already_guest'] }, memberId: id, identityId: id, guestAddress: text },
+  },
+  external: { required: ['email', 'result', 'identityId', 'accountType'], properties: { email: text, result: { type: 'string', enum: ['external'] }, identityId: id, accountType: text } },
+  refused: { required: ['email', 'result', 'reason'], properties: { email: text, result: { type: 'string', enum: ['refused'] }, reason: { type: 'string', enum: ['own_domain', 'guests_disabled', 'limit_reached', 'is_member'] } } },
+};
+
+const exportColumns = ['First name', 'Last name', 'Guest ID', 'Email', 'Status', 'Last signed in', 'Added'];
+
+const metaKeys = (answer: Answer) => Object.keys(answer.body.meta ?? {}).filter((key) => key !== 'requestId').sort();
+const listOf = (answer: Answer) => answer.body.data as Record<string, unknown>[];
+const rowsBreak = (answer: Answer) => listOf(answer).flatMap((one, i) => breaks(one, guestRow, `$[${i}]`));
+const resultsOf = (answer: Answer) => (answer.body.data as { items: Record<string, unknown>[] }).items;
+const resultsBreak = (answer: Answer) => resultsOf(answer).flatMap((one, i) => breaks(one, results[String(one.result)] ?? { required: ['result'], properties: { result: { type: 'string', enum: Object.keys(results) } } }, `$.items[${i}]`));
+
+const G = '/v1/admin/members/guests';
+const invite = (page: Page, emails: string[]) => askMock(page, 'POST', `${G}/invite`, { guests: emails.map((email) => ({ email })) });
+
+/** The CSV the export streams, as the browser reads it. */
+async function exported(page: Page, query = '') {
+  return page.evaluate(async (path) => {
+    const response = await fetch(`${location.origin}${path}`, { headers: { 'X-Yahel-Client': 'web', Authorization: 'Bearer contract' } });
+    return { status: response.status, type: response.headers.get('Content-Type'), disposition: response.headers.get('Content-Disposition'), text: await response.text() };
+  }, `/api${G}/export${query}`);
+}
+const csvRows = (text: string) =>
+  text
+    .replace(/^\uFEFF/, '')
+    .split('\r\n')
+    .filter(Boolean)
+    .map((line) => line.split(','));
+
+test.describe('Guests mock: the guest accounts plan’s contract', () => {
+  test('the list keeps to guests in both paging modes, with the guest ID and the real email, and filters by status, search and dates', async ({ page }) => {
+    await openAdminConsole(page, '/');
+
+    const first = await askMock(page, 'GET', `${G}?limit=50`);
+    expect(first.status).toBe(200);
+    expect(rowsBreak(first)).toEqual([]);
+    expect(metaKeys(first)).toEqual(pageMeta);
+    const chidi = listOf(first).find((one) => one._id === people.chidi._id)!;
+    expect(chidi).toMatchObject({ type: 'guest', contactEmail: 'chidi.eze@partner.example', guestAddress: guestAddressOf('chidi.eze@partner.example'), person: { email: guestAddressOf('chidi.eze@partner.example') } });
+    expect(chidi.guestAddress).toBe('chidi.eze_partner.example@northwind.example.guest.yahel.example');
+
+    const cursor = await askMock(page, 'GET', `${G}?paginationMode=cursor&limit=50`);
+    expect(rowsBreak(cursor)).toEqual([]);
+    expect(metaKeys(cursor)).toEqual(cursorMeta);
+
+    // The server keeps the type to guest, whatever the client asks.
+    const internal = await askMock(page, 'GET', `${G}?type=internal`);
+    expect(listOf(internal).map((one) => one._id)).toEqual([people.chidi._id]);
+
+    expect(listOf(await askMock(page, 'GET', `${G}?status=invited`))).toEqual([]);
+    expect(listOf(await askMock(page, 'GET', `${G}?search=chidi`))).toHaveLength(1);
+    const since = people.chidi.lastSignInAt!.slice(0, 10);
+    expect(listOf(await askMock(page, 'GET', `${G}?lastSignInFrom=${since}&lastSignInTo=${since}`))).toHaveLength(1);
+    expect(listOf(await askMock(page, 'GET', `${G}?lastSignInTo=2000-01-01`))).toEqual([]);
+    expect(listOf(await askMock(page, 'GET', `${G}?createdFrom=2999-01-01`))).toEqual([]);
+  });
+
+  test('an invitation answers each email on its own: guest, already a guest, external or refused with the reason', async ({ page }) => {
+    await openAdminConsole(page, '/');
+
+    const answer = await invite(page, ['Ada@Client.example', 'chidi.eze@partner.example', 'femi@personal.example', 'tunde@northwind.example', 'kofi@northwind.example', 'zara@sub.northwind.example']);
+    expect(answer.status).toBe(201);
+    expect(resultsBreak(answer)).toEqual([]);
+    expect(resultsOf(answer)).toEqual([
+      { email: 'ada@client.example', result: 'guest', status: 'invited', memberId: expect.any(String), identityId: expect.any(String), guestAddress: guestAddressOf('ada@client.example') },
+      { email: 'chidi.eze@partner.example', result: 'guest', status: 'already_guest', memberId: people.chidi._id, identityId: people.chidi.globalIdentityId, guestAddress: guestAddressOf('chidi.eze@partner.example') },
+      { email: 'femi@personal.example', result: 'external', identityId: expect.any(String), accountType: 'personal' },
+      { email: 'tunde@northwind.example', result: 'refused', reason: 'own_domain' },
+      { email: 'kofi@northwind.example', result: 'refused', reason: 'own_domain' },
+      { email: 'zara@sub.northwind.example', result: 'refused', reason: 'own_domain' },
+    ]);
+
+    // The new guest is listed as invited, named after their email until they set a name.
+    const invited = listOf(await askMock(page, 'GET', `${G}?status=invited`));
+    expect(invited).toHaveLength(1);
+    expect(invited[0]).toMatchObject({ status: 'invited', contactEmail: 'ada@client.example', person: { displayName: 'ada@client.example', email: guestAddressOf('ada@client.example') } });
+
+    // An external user has no membership: nothing was made for them.
+    expect(listOf(await askMock(page, 'GET', `${G}?search=femi`))).toEqual([]);
+
+    const bad = await askMock(page, 'POST', `${G}/invite`, { guests: [] });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error?.code).toBe('VALIDATION_ERROR');
+    expect((await askMock(page, 'POST', `${G}/invite`, { guests: Array.from({ length: 51 }, (_, i) => ({ email: `p${i}@client.example` })) })).status).toBe(400);
+  });
+
+  test('a member of the organisation and the free allowance are refused by reason', async ({ page }) => {
+    await openAdminConsole(page, '/', { guestLimit: 2, domains: [] });
+
+    const answer = await invite(page, [people.kofi.person!.email!, 'ada@client.example', 'ola@client.example']);
+    expect(resultsBreak(answer)).toEqual([]);
+    expect(resultsOf(answer).map((one) => (one.result === 'refused' ? one.reason : one.status))).toEqual(['is_member', 'invited', 'limit_reached']);
+  });
+
+  test('with guest invitations off, every address is refused as guests_disabled', async ({ page }) => {
+    await openAdminConsole(page, '/', { guestsAllowed: false });
+
+    const off = await invite(page, ['ada@client.example']);
+    expect(resultsBreak(off)).toEqual([]);
+    expect(resultsOf(off)).toEqual([{ email: 'ada@client.example', result: 'refused', reason: 'guests_disabled' }]);
+  });
+
+  test('the export streams the guests the filters match as CSV, in the plan’s columns', async ({ page }) => {
+    await openAdminConsole(page, '/');
+    await invite(page, ['ada@client.example']);
+
+    const all = await exported(page);
+    expect(all.status).toBe(200);
+    expect(all.type).toContain('text/csv');
+    expect(all.disposition).toMatch(/attachment; filename="guests-\d{4}-\d{2}-\d{2}\.csv"/);
+    const rows = csvRows(all.text);
+    expect(rows[0]).toEqual(exportColumns);
+    expect(rows.slice(1).map((row) => row[3]).sort()).toEqual(['ada@client.example', 'chidi.eze@partner.example']);
+    expect(rows.find((row) => row[3] === 'chidi.eze@partner.example')!.slice(0, 5)).toEqual(['Chidi', 'Eze', guestAddressOf('chidi.eze@partner.example'), 'chidi.eze@partner.example', 'active']);
+
+    expect(csvRows((await exported(page, '?status=invited&type=internal')).text).slice(1).map((row) => row[3])).toEqual(['ada@client.example']);
+  });
+
+  test('a guest is suspended, restored, removed and their invitation cancelled on the member routes', async ({ page }) => {
+    await openAdminConsole(page, '/');
+    const { items } = (await invite(page, ['ada@client.example'])).body.data as { items: { memberId: string }[] };
+    const ada = items[0]!.memberId;
+    const chidi = people.chidi._id;
+
+    expect((await askMock(page, 'POST', `/v1/admin/members/${ada}/suspend`)).status).toBe(422);
+    expect((await askMock(page, 'POST', `/v1/admin/members/${chidi}/suspend`)).body.data).toMatchObject({ status: 'suspended' });
+    expect((await askMock(page, 'POST', `/v1/admin/members/${chidi}/reactivate`)).body.data).toMatchObject({ status: 'active' });
+    expect((await askMock(page, 'DELETE', `/v1/admin/members/${ada}/invite`)).status).toBe(200);
+    expect((await askMock(page, 'DELETE', `/v1/admin/members/${chidi}`)).status).toBe(200);
+    expect(listOf(await askMock(page, 'GET', G))).toEqual([]);
+  });
+});
