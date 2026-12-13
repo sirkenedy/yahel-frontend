@@ -512,7 +512,7 @@ const directorySettingsScreens: Screen[] = [
   }),
   dirs('profile editing, discard question', `/profile-editing?unit=${units.lagos._id}`, async (page) => {
     await flip(page, 'Let people change Birthday');
-    await (await appliesTo(page)).getByRole('radio', { name: /^Design team/ }).click();
+    await (await appliesTo(page)).getByRole('radio', { name: /^Guests/ }).click();
     await page.getByRole('alertdialog', { name: 'Discard unsaved changes?' }).waitFor();
   }),
   dirs('profile editing, make it one', '/profile-editing?tab=groups', async (page) => {

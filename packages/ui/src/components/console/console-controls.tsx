@@ -71,12 +71,21 @@ export interface UnitTreeProps {
   toggleLabel: (name: string, isOpen: boolean) => string;
   /** Text after a unit's name, such as "Now" for the unit someone is in. */
   note?: (unit: UnitTreeUnit) => ReactNode;
+  /** Only the top level starts open, and the way down to a picked unit, so a long tree starts short. Otherwise every unit starts open. */
+  startFolded?: boolean;
+  /** Before a unit's name, such as the Guests unit's tile. */
+  icon?: (unit: UnitTreeUnit) => ReactNode;
 }
 
 /** The organisation's units as a tree: each unit can be folded away, and picked alone or with others. */
-export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, note }: UnitTreeProps) {
-  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, note, startFolded, icon }: UnitTreeProps) {
+  // The units folded or opened by hand, against how each starts.
+  const [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set());
   const ids = new Set(units.map((unit) => unit.id));
+  const parentOf = new Map(units.map((unit) => [unit.id, unit.parentId && ids.has(unit.parentId) ? unit.parentId : null]));
+  const onTheWay = new Set<string>();
+  for (const id of selected) for (let at = parentOf.get(id) ?? null; at && !onTheWay.has(at); at = parentOf.get(at) ?? null) onTheWay.add(at);
+  const startsOpen = (unit: UnitTreeUnit, depth: number) => !startFolded || depth === 0 || onTheWay.has(unit.id);
   const childrenOf = (parentId: string | null) => units.filter((unit) => (unit.parentId && ids.has(unit.parentId) ? unit.parentId : null) === parentId);
   const pick = (id: string) => {
     if (mode === 'one') return onChange([id]);
@@ -86,7 +95,7 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
   const rows = (parentId: string | null, depth: number): ReactNode[] =>
     childrenOf(parentId).flatMap((unit) => {
       const inside = childrenOf(unit.id);
-      const isOpen = !closed.has(unit.id);
+      const isOpen = startsOpen(unit, depth) !== flipped.has(unit.id);
       const isPicked = selected.includes(unit.id);
       return [
         <div key={unit.id} className="ws-console-tree__row" style={{ paddingInlineStart: `calc((var(--ws-space-16) + var(--ws-space-2)) * ${depth})` }}>
@@ -96,10 +105,10 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
               aria-expanded={isOpen}
               aria-label={toggleLabel(unit.name, isOpen)}
               onPress={() => {
-                const next = new Set(closed);
-                if (isOpen) next.add(unit.id);
-                else next.delete(unit.id);
-                setClosed(next);
+                const next = new Set(flipped);
+                if (next.has(unit.id)) next.delete(unit.id);
+                else next.add(unit.id);
+                setFlipped(next);
               }}
             >
               <FlowIcon name="chevron-down" />
@@ -111,6 +120,7 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
             <span className="ws-console-tree__mark" aria-hidden="true">
               <FlowIcon name="check" />
             </span>
+            {icon?.(unit)}
             <span className="ws-console-tree__name" title={unit.name}>{unit.name}</span>
             {note?.(unit)}
             {unit.locked ? (
@@ -462,5 +472,44 @@ export function ConsolePopover({ trigger, triggerLabel, icon, title, heading, is
         )}
       </Popover>
     </DialogTrigger>
+  );
+}
+
+export interface ConsoleSwitcherProps {
+  /** What the switcher picks, for assistive technology: "Sections", "Applies to". */
+  label: string;
+  /** What is picked now. */
+  name: string;
+  /** Before the name, such as a unit's tile. */
+  leading?: ReactNode;
+  /** After the name, such as a count or a kind. */
+  extra?: ReactNode;
+  /** The link-coloured word at the end: "Sections", "Change". */
+  more: string;
+  isOpen: boolean;
+  /** Opens the sheet that lists the choices. */
+  onOpen: () => void;
+  /** The caller's own class, for when it shows. */
+  className?: string;
+}
+
+/**
+ * On a phone, the button that stands in for a page's tabs or side panel and opens them as a sheet. It stays at the top
+ * as the page scrolls, over the console's bar, where the page's header was.
+ */
+export function ConsoleSwitcher({ label, name, leading, extra, more, isOpen, onOpen, className }: ConsoleSwitcherProps) {
+  return (
+    <div className={className ? `ws-console-switcher ${className}` : 'ws-console-switcher'}>
+      <button type="button" className="ws-console-switcher__button" aria-haspopup="dialog" aria-expanded={isOpen} onClick={onOpen}>
+        <span className="ws-console-hidden">{`${label}: `}</span>
+        <span className="ws-console-switcher__value">
+          {leading}
+          <span className="ws-console-switcher__name">{name}</span>
+          {extra}
+        </span>
+        <span className="ws-console-switcher__more">{more}</span>
+        <FlowIcon name="chevron-down" />
+      </button>
+    </div>
   );
 }

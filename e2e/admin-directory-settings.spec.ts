@@ -19,8 +19,11 @@ async function appliesTo(page: Page, isMobile: boolean): Promise<Locator> {
   return page.getByRole('dialog', { name: 'Applies to' });
 }
 
-async function pickUnit(page: Page, isMobile: boolean, name: string) {
+/** Picks a unit in the tree, first opening the unit it is inside when that is folded (only the top level starts open). */
+async function pickUnit(page: Page, isMobile: boolean, name: string, inside?: string) {
   const panel = await appliesTo(page, isMobile);
+  const show = panel.getByRole('button', { name: `Show units inside ${inside}` });
+  if (inside && (await show.isVisible())) await show.click();
   await panel.getByRole('radio', { name: new RegExp(`^${name}`) }).click();
 }
 
@@ -115,7 +118,7 @@ test.describe('Admin console: Directory settings', () => {
     expect(callsTo(mock, 'PUT', `/v1/admin/directory-settings/profile-editing/units/${units.lagos._id}`).at(-1)?.body).toMatchObject({ value: { other: true, pron: true } });
 
     // Design team, inside Lagos office, follows Lagos office now.
-    await pickUnit(page, isMobile, 'Design team');
+    await pickUnit(page, isMobile, 'Design team', 'Lagos office');
     await expect(card(page)).toContainText('Same as Lagos office');
     await toggle(page, 'Let people change Gender').click();
     await saveBar(page).getByRole('button', { name: 'Save for Design team' }).click();
@@ -170,7 +173,7 @@ test.describe('Admin console: Directory settings', () => {
   test('switching unit, tab or page with unsaved switches asks first', async ({ page, isMobile }) => {
     await open(page, `/profile-editing?unit=${units.lagos._id}`);
     await toggle(page, 'Let people change Birthday').click();
-    await pickUnit(page, isMobile, 'Design team');
+    await pickUnit(page, isMobile, 'Design team', 'Lagos office');
     const ask = page.getByRole('alertdialog', { name: 'Discard unsaved changes?' });
     await expect(ask).toContainText('You changed some switches but didn’t save them.');
     await ask.getByRole('button', { name: 'Keep editing' }).click();
@@ -186,7 +189,7 @@ test.describe('Admin console: Directory settings', () => {
     await expect(ask).toBeVisible();
     await ask.getByRole('button', { name: 'Keep editing' }).click();
 
-    await pickUnit(page, isMobile, 'Design team');
+    await pickUnit(page, isMobile, 'Design team', 'Lagos office');
     await ask.getByRole('button', { name: 'Discard' }).click();
     await expect(heading(page)).toHaveText('Design team');
     await expect(saveBar(page)).toHaveCount(0);
@@ -320,6 +323,71 @@ test.describe('Admin console: Directory settings', () => {
     await expect(heading(page)).toHaveText('Lagos office');
   });
 
+  test('on tablet and phone, Applies to stays at the top of the screen over the console’s bar as the page scrolls', async ({ page, isMobile }) => {
+    if (!isMobile) await page.setViewportSize({ width: 768, height: 600 });
+    await open(page, '/profile-editing');
+    const change = page.getByRole('button', { name: /^Applies to:/ });
+    await expect(change).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    // At the top, and what is drawn there: the console's bar doesn't cover it.
+    const shown = await change.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return { top: box.top, onTop: el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)) };
+    });
+    expect(shown.top).toBeLessThan(24);
+    expect(shown.onTop).toBe(true);
+    await change.click();
+    await expect(page.getByRole('dialog', { name: 'Applies to' })).toBeVisible();
+  });
+
+  test('the Guests unit shows the Units page’s tile in the tree, in the search and, on a phone, in Applies to', async ({ page, isMobile }) => {
+    await open(page, `/profile-editing?unit=${units.guests._id}`);
+    if (isMobile) await expect(page.getByRole('button', { name: /^Applies to:/ }).locator('.units-icon[data-kind="guest"]')).toBeVisible();
+    const panel = await appliesTo(page, isMobile);
+    await expect(radio(panel, 'Guests').locator('.units-icon[data-kind="guest"]')).toBeVisible();
+    for (const name of ['Northwind Studio', 'Lagos office']) await expect(radio(panel, name).locator('.units-icon')).toHaveCount(0);
+    await panel.getByRole('searchbox', { name: 'Search units' }).fill('gue');
+    await expect(panel.getByRole('list', { name: 'Matching units' }).getByRole('button', { name: /^Guests/ }).locator('.units-icon[data-kind="guest"]')).toBeVisible();
+  });
+
+  test('a very long unit name wraps inside its buttons, its card and the dialog instead of running past them', async ({ page, isMobile }) => {
+    const long = 'Pan-African Regional Operations and Customer Experience Centre of Excellence (Lagos)';
+    const parent = { _id: '64f0000000000000000003a1', tenantId: units.root.tenantId, name: long, path: '/pan-african', parentId: units.root._id, isGuest: false, memberCount: 0 };
+    const child = { _id: '64f0000000000000000003a2', tenantId: units.root.tenantId, name: 'Field desk', path: '/pan-african/field-desk', parentId: parent._id, isGuest: false, memberCount: 0 };
+    await open(page, `/profile-editing?unit=${parent._id}`, { directorySettings: 'board', units: [...Object.values(units), parent, child] });
+    /** The element's text stays inside it, and it stays inside `within` (the screen if not given). */
+    const fits = async (locator: Locator, within?: Locator) =>
+      locator.evaluate((el, outer) => {
+        const box = el.getBoundingClientRect();
+        const frame = outer ? outer.getBoundingClientRect() : { left: 0, right: window.innerWidth };
+        return el.scrollWidth <= el.clientWidth + 1 && box.left >= frame.left - 1 && box.right <= frame.right + 1;
+      }, within ? await within.elementHandle() : null);
+
+    await expect(heading(page)).toHaveText(long);
+    expect(await fits(heading(page), card(page))).toBe(true);
+    await toggle(page, 'Let people change Gender').click();
+    const save = saveBar(page).getByRole('button', { name: `Save for ${long}` });
+    expect(await fits(save, saveBar(page))).toBe(true);
+    await save.click();
+    await toast(page, `Saved for ${long}. Takes effect within a few minutes.`);
+
+    await pickUnit(page, isMobile, 'Field desk', long);
+    await toggle(page, 'Let people change Introduction').click();
+    await saveBar(page).getByRole('button', { name: 'Save for Field desk' }).click();
+    await toast(page, 'Saved for Field desk. Takes effect within a few minutes.');
+    const useParent = card(page).getByRole('button', { name: `Use ${long}’s setting` });
+    expect(await fits(useParent, card(page))).toBe(true);
+    await useParent.click();
+    const inherit = page.getByRole('alertdialog', { name: `Use ${long}’s setting for Field desk?` });
+    const confirm = inherit.getByRole('button', { name: `Use ${long}’s setting` });
+    await expect(confirm).toBeEnabled();
+    expect(await fits(confirm, inherit)).toBe(true);
+    expect(await fits(inherit.getByRole('heading'), inherit)).toBe(true);
+    await confirm.click();
+    await toast(page, `Field desk follows ${long} again.`);
+  });
+
   test('Visibility: No one waits for Save; Turn it on asks first and applies at once', async ({ page, isMobile }) => {
     const mock = await open(page, '/visibility');
     await expect(card(page)).toContainText('Contact sharing is off');
@@ -437,12 +505,30 @@ test.describe('Admin console: Directory settings', () => {
     await expect(card(page).getByRole('alert')).toHaveText('You have 100 directories, the most an organisation can have. Delete one you don’t use first.');
   });
 
-  test('a long organisation: 30 units in the tree and search', async ({ page, isMobile }) => {
+  test('a long organisation: the tree starts with the top level open, opens the way to a picked unit, and search finds any unit', async ({ page, isMobile }) => {
     await open(page, '/profile-editing', { directorySettings: 'bank' });
-    const panel = await appliesTo(page, isMobile);
-    await expect(panel.getByRole('radiogroup', { name: 'Organisational units' }).getByRole('radio')).toHaveCount(30);
+    let panel = await appliesTo(page, isMobile);
+    const tree = panel.getByRole('radiogroup', { name: 'Organisational units' });
+    const top = ['Northwind Studio', 'Guests', 'Lagos office', 'Abuja office', 'Accra office', 'Nairobi office', 'London office'];
+    await expect(tree.getByRole('radio')).toHaveCount(top.length);
+    for (const name of top) await expect(radio(tree, name)).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Show units inside Lagos office' })).toHaveAttribute('aria-expanded', 'false');
+    await panel.getByRole('button', { name: 'Show units inside Lagos office' }).click();
+    for (const name of ['Design team', 'Engineering', 'Sales']) await expect(radio(tree, name)).toBeVisible();
+    await expect(radio(tree, 'Frontend')).toHaveCount(0);
+    await expect(radio(tree, 'Brand')).toHaveCount(0);
     await panel.getByRole('searchbox', { name: 'Search units' }).fill('front');
     await expect(panel.getByRole('list', { name: 'Matching units' }).getByRole('button')).toHaveText(['Frontend Northwind Studio › Lagos office › Engineering']);
+    await panel.getByRole('list', { name: 'Matching units' }).getByRole('button', { name: /^Frontend/ }).click();
+    await expect(heading(page)).toHaveText('Frontend');
+
+    // Opened at a deep unit (a link, a reload), the way down to it is open and the rest stays folded.
+    await page.reload();
+    panel = await appliesTo(page, isMobile);
+    await expect(radio(panel, 'Frontend')).toHaveAttribute('aria-checked', 'true');
+    await expect(panel.getByRole('button', { name: 'Hide units inside Engineering' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(radio(panel, 'Brand')).toHaveCount(0);
+    await expect(radio(panel, 'Policy')).toHaveCount(0);
   });
 
   test('the Guests unit always keeps its own setting: no Use the parent’s setting on any page', async ({ page }) => {

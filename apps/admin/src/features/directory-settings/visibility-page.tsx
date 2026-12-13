@@ -4,7 +4,7 @@ import { isDirectoryInUse } from '@yahel/api-client';
 import { Choice, ChoiceGroup, ConsolePage, FlowButton, FlowIcon, FlowNotice, PickList, SaveBar } from '@yahel/ui';
 import { useEffect, useRef, useState } from 'react';
 import { notify } from '../../toast';
-import { UnitsPanel } from './applies-to';
+import { GuestsTile, UnitsPanel } from './applies-to';
 import { BlockedDialog, ConfirmDialog, LeaveDialog } from './dialogs';
 import { DirectoryForm } from './directory-form';
 import type { DirectoryDraft } from './directory-form';
@@ -262,6 +262,7 @@ export function VisibilityPage({ session, tenantId, organisation, slot, crumbs, 
               }} />}
           current={current?.name ?? ''}
           kind={m.appliesTo.kindUnit}
+          leading={current ? <GuestsTile unit={current} /> : null}
           isSheetOpen={sheetOpen}
           onSheetOpenChange={setSheetOpen}
         >

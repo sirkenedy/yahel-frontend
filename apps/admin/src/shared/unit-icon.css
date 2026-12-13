@@ -1,0 +1,6 @@
+/* A unit's tile (`UnitIcon`): on the Units page, its pickers and Directory settings. */
+.units-icon { display: flex; flex: none; align-items: center; justify-content: center; width: calc(var(--ws-space-32) + var(--ws-space-2)); height: calc(var(--ws-space-32) + var(--ws-space-2)); border-radius: var(--ws-radius-md); background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-link); }
+.units-icon[data-kind='root'] { background: var(--ws-color-daylight-ink); color: var(--ws-color-daylight-surface); }
+.units-icon[data-kind='guest'] { background: var(--ws-color-daylight-canvas); color: var(--ws-color-daylight-soft); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.units-icon .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+.units-icon[data-size='small'] { width: var(--ws-space-32); height: var(--ws-space-32); }

@@ -4,6 +4,8 @@ import { FlowChip, FlowChips, FlowIcon, PriorityList, SearchField, UnitTree } fr
 import type { PriorityListItem } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
+import { UnitIcon } from '../../shared/unit-icon';
+import { kindOf } from '../../shared/units';
 import { directorySettingsMessages } from './messages';
 import { groupSearchQuery, userSearchQuery } from './queries';
 import { findUnits, hasOwn } from './settings';
@@ -24,6 +26,11 @@ export function ScopeTabs({ tab, onTab }: { tab: ScopeTab; onTab: (tab: ScopeTab
       <FlowChip value="users">{m.users}</FlowChip>
     </FlowChips>
   );
+}
+
+/** The Guests unit's tile, as the Units page draws it; other units have none here. */
+export function GuestsTile({ unit }: { unit: Pick<PolicyUnitNode, 'isGuest' | 'path' | 'parent'> }) {
+  return kindOf({ isGuest: unit.isGuest, path: unit.path, parentId: unit.parent?._id ?? null }) === 'guest' ? <UnitIcon kind="guest" size="small" /> : null;
 }
 
 /** The dot of a unit with its own setting, named for assistive technology. */
@@ -50,6 +57,7 @@ export function UnitsPanel({ units, selected, onPick, organisation }: { units: r
             {found.map(({ unit, path }) => (
               <li key={unit._id}>
                 <button type="button" className="ds-result" aria-current={unit._id === selected || undefined} onClick={() => onPick(unit._id)}>
+                  <GuestsTile unit={unit} />
                   <span className="ds-result__text">
                     <span className="ds-result__name">{unit.name}</span> {path ? (
                       <span className="ds-result__detail" data-kind="path">
@@ -71,9 +79,14 @@ export function UnitsPanel({ units, selected, onPick, organisation }: { units: r
             label={m.unitsTree}
             units={units.map((unit) => ({ id: unit._id, name: unit.name, parentId: unit.parent?._id ?? null }))}
             mode="one"
+            startFolded
             selected={selected ? [selected] : []}
             onChange={([unitId]) => (unitId ? onPick(unitId) : undefined)}
             toggleLabel={m.toggleUnit}
+            icon={(row) => {
+              const unit = units.find((one) => one._id === row.id);
+              return unit ? <GuestsTile unit={unit} /> : null;
+            }}
             note={(row) => {
               const unit = units.find((one) => one._id === row.id);
               return unit && own.has(unit._id) ? <OwnMark unit={unit} organisation={organisation} /> : null;

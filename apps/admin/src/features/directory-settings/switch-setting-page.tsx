@@ -3,7 +3,7 @@ import type { PolicyGroup, PolicyUnitNode, WorkspaceGroup } from '@yahel/api-cli
 import { ConsolePage, FlowButton, FlowNotice, SaveBar } from '@yahel/ui';
 import { useState } from 'react';
 import { notify } from '../../toast';
-import { GroupsPanel, ScopeTabs, UnitsPanel, UsersPanel } from './applies-to';
+import { GroupsPanel, GuestsTile, ScopeTabs, UnitsPanel, UsersPanel } from './applies-to';
 import type { ScopeTab } from './applies-to';
 import { LeaveDialog } from './dialogs';
 import { failureOf, loadFailureOf } from './failures';
@@ -268,7 +268,7 @@ export function SwitchSettingPage({ settingKey, session, tenantId, organisation,
       ) : !units.data ? (
         <div role="status" aria-label={m.loading} className="ws-skeleton ds-skeleton" />
       ) : (
-        <ScopeLayout panel={panel} current={current} kind={kind} isSheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen}>
+        <ScopeLayout panel={panel} current={current} kind={kind} leading={tab === 'units' && currentUnit ? <GuestsTile unit={currentUnit} /> : null} isSheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen}>
           {cardFailure ?? (card ? emptyCard ? card : <div className="ds-card ds-setting-card" data-busy={save.isPending || undefined}>{card}</div> : <div role="status" aria-label={m.loading} className="ws-skeleton ds-skeleton" />)}
           {showBar && saved ? (
             <SaveBar

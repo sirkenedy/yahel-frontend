@@ -10,7 +10,7 @@ import { unitsMessages as m } from './messages';
 import { unitsQuery } from './queries';
 import { CreateUnitDialog, EditUnitDialog } from './unit-details-dialogs';
 import { CantDeleteDialog, DeleteUnitDialog } from './unit-delete-dialogs';
-import { UnitIcon } from './unit-icon';
+import { UnitIcon } from '../../shared/unit-icon';
 import { MoveUnitDialog } from './unit-move-dialog';
 import { UnitPeoplePanel } from './unit-people-panel';
 import { foldableOf, kidsOf, rowsOf, totalOf } from './unit-tree';

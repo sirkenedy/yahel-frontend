@@ -3,6 +3,11 @@ import type { UnitTreeUnit } from '@yahel/ui';
 
 export type Unit = WorkspaceUnit;
 
+export type UnitKind = 'root' | 'guest' | 'unit';
+
+/** The organisation itself, Guests, or a unit the organisation made. Only the last can be moved, renamed or deleted. */
+export const kindOf = (unit: Pick<Unit, 'isGuest' | 'path' | 'parentId'>): UnitKind => (unit.isGuest ? 'guest' : unit.path === '/' || !unit.parentId ? 'root' : 'unit');
+
 const within = (path: string, unitPath: string) => path === unitPath || path.startsWith(unitPath.endsWith('/') ? unitPath : `${unitPath}/`);
 
 /** The organisation itself: the unit everyone without one of their own belongs to. */

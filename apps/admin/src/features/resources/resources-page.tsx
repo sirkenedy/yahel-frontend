@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { Building, ResourceFeature } from '@yahel/api-client';
-import { ConsolePage, ConsoleSheet, ConsoleTabs, FlowButton, FlowIcon, FlowNotice } from '@yahel/ui';
+import { ConsolePage, ConsoleSheet, ConsoleSwitcher, ConsoleTabs, FlowButton, FlowIcon, FlowNotice } from '@yahel/ui';
 import type { ConsoleCrumb, FlowIconName } from '@yahel/ui';
 import { useState } from 'react';
 import type { AdminSession } from '../../shared/admin-session';
@@ -168,17 +168,15 @@ export function ResourcesPage({ session, tenantId, organisation, slot, crumbs, c
   return (
     <ConsolePage wide crumbs={crumbs} crumbsLabel={crumbsLabel} title={m.title} lede={tree.data ? m.lede(tree.data.resourceCount, tree.data.buildingCount) : undefined}>
       <div className="res-page">
-        <div className="res-switcher">
-          <button type="button" className="res-switcher__button" aria-haspopup="dialog" aria-expanded={open?.kind === 'sections'} onClick={() => setOpen({ kind: 'sections' })}>
-            <span className="ws-console-hidden">{`${m.sections.switcher}: `}</span>
-            <span className="res-switcher__value">
-              <span className="res-switcher__name">{m.sections[tab].label}</span>
-              {sectionCount(tab) ? <span className="res-count-pill">{sectionCount(tab)}</span> : null}
-            </span>
-            <span className="res-switcher__more">{m.sections.open}</span>
-            <FlowIcon name="chevron-down" />
-          </button>
-        </div>
+        <ConsoleSwitcher
+          className="res-switcher"
+          label={m.sections.switcher}
+          name={m.sections[tab].label}
+          extra={sectionCount(tab) ? <span className="res-count-pill">{sectionCount(tab)}</span> : null}
+          more={m.sections.open}
+          isOpen={open?.kind === 'sections'}
+          onOpen={() => setOpen({ kind: 'sections' })}
+        />
         <ConsoleTabs label={m.sections.label} selected={tab} onChange={(id) => go(id as SectionId)} tabs={sectionIds.map((id) => ({ id, label: m.sections[id].label, count: sectionCount(id), content: content(id) }))} />
         {tab !== 'settings' ? (
           <button type="button" className="res-fab" aria-label={m.add.button} aria-haspopup="dialog" aria-expanded={open?.kind === 'add'} onClick={() => setOpen({ kind: 'add' })}>

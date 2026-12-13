@@ -1,14 +1,15 @@
-import { ConsoleSheet, FlowIcon, useCompactConsole } from '@yahel/ui';
+import { ConsoleSheet, ConsoleSwitcher, useCompactConsole } from '@yahel/ui';
 import type { ReactNode } from 'react';
 import { directorySettingsMessages } from './messages';
 
 const m = directorySettingsMessages.appliesTo;
 
 /**
- * The per-unit pages' two columns: "Applies to" on the left and the card on the right. Below 900 wide the panel is a
- * button ("Lagos office · Unit · Change") that opens it as a bottom sheet; picking closes the sheet.
+ * The per-unit pages' two columns: "Applies to" on the left and the card on the right. Below 900 wide the panel is the
+ * console's switcher ("Lagos office · Unit · Change"), kept at the top over the console's bar as the page scrolls, that
+ * opens it as a bottom sheet; picking closes the sheet.
  */
-export function ScopeLayout({ panel, current, kind, isSheetOpen, onSheetOpenChange, children }: { panel: ReactNode; current: string; kind: string; isSheetOpen: boolean; onSheetOpenChange: (isOpen: boolean) => void; children: ReactNode }) {
+export function ScopeLayout({ panel, current, kind, leading, isSheetOpen, onSheetOpenChange, children }: { panel: ReactNode; current: string; kind: string; leading?: ReactNode; isSheetOpen: boolean; onSheetOpenChange: (isOpen: boolean) => void; children: ReactNode }) {
   const compact = useCompactConsole();
   return (
     <div className="ds-grid">
@@ -21,18 +22,7 @@ export function ScopeLayout({ panel, current, kind, isSheetOpen, onSheetOpenChan
         </aside>
       )}
       <div className="ds-main">
-        {compact ? (
-          <div className="ds-mini-wrap">
-            <button type="button" className="ds-mini" aria-haspopup="dialog" aria-expanded={isSheetOpen} onClick={() => onSheetOpenChange(true)}>
-              <span className="ws-console-hidden">{m.label}: </span>
-              <span className="ds-mini__value">
-                <span className="ds-mini__name">{current}</span> <span className="ds-kind">{kind}</span>
-              </span>{' '}
-              <span className="ds-mini__change">{m.change}</span>
-              <FlowIcon name="chevron-down" />
-            </button>
-          </div>
-        ) : null}
+        {compact ? <ConsoleSwitcher label={m.label} name={current} leading={leading} extra={<span className="ds-kind">{kind}</span>} more={m.change} isOpen={isSheetOpen} onOpen={() => onSheetOpenChange(true)} /> : null}
         {children}
       </div>
       {compact ? (
