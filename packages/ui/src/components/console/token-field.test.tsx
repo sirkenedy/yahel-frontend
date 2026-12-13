@@ -18,6 +18,7 @@ function Field({ start = [], error }: { start?: TokenFieldToken[]; error?: strin
       removeLabel={(text) => `Remove ${text}`}
       listLabel="Addresses added"
       addLabel="Add"
+      countLabel={(count) => `${count} ${count === 1 ? 'address' : 'addresses'}`}
       error={error}
       type="email"
     />
@@ -61,7 +62,11 @@ describe('TokenField', () => {
     expect(field).toHaveFocus();
 
     await user.keyboard('{Backspace}');
+    expect(tokensShown()).toEqual(['ada@client.example', 'zara@e.example']);
+    expect(screen.getAllByRole('listitem')[1]).toHaveAttribute('data-selected');
+    await user.keyboard('{Backspace}');
     expect(tokensShown()).toEqual(['ada@client.example']);
+    expect(screen.getByText('1 address')).toBeInTheDocument();
   });
 
   it('says why a token can’t be used in its name, and shows the field’s message as an alert', async () => {

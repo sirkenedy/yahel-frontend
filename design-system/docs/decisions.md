@@ -283,3 +283,8 @@ Measured against the boards with the on-demand comparison in `e2e/admin-design.s
 - **`FlowTextArea`** and a `placeholder` on `FlowTextField` (`text-field.md`). `FieldFrame` is exported inside the package so the text area shares the frame; it is not in the package's public entry.
 - **Icons:** `door` (a meeting space), `package` (something people borrow), `pin` (a map pin) and `tag` (a feature), drawn on the same 24-unit grid and stroke as the rest.
 - **Not shared yet:** the phone's + button and section switcher are built in the Admin feature, over `ConsolePanel` sheets; moving them into `@yahel/ui` as the floating action button (`floating-action-button.md`) and a section switcher is a follow-up.
+
+### Guests: the token field (2026-12-13)
+
+- **`TokenField`** (`token-field.md`, `console/token-field.tsx`) is the input-token variant, first used by Invite guests. Behaviour follows the spec: Enter, Tab, a comma, a space or leaving the field makes a token; a pasted list makes several; Backspace in an empty field selects the last token and a second press removes it; the new count is announced politely. It is a plain text input with the email keyboard (`inputMode`), because an email input trims the space that ends a token.
+- **Where it differs from the spec, on purpose:** an error token's text takes the danger colour as well as its outline, as the Invite guests boards draw it (5.6:1 light, 7.3:1 dark); a long token is cut at its end with the full value as its title, not in the middle. Arrow-key movement, undo, dragging, editing in place and the overflow count wait for a screen that needs them.

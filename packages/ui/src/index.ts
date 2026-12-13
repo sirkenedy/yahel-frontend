@@ -78,7 +78,7 @@ export { MovePeopleDialog } from './components/console/move-people-dialog';
 export type { MovePeopleDialogPerson, MovePeopleDialogPoint, MovePeopleDialogProps } from './components/console/move-people-dialog';
 export { PeoplePicker } from './components/console/people-picker';
 export type { PeoplePickerOption, PeoplePickerProps } from './components/console/people-picker';
-export { TokenField } from './components/console/token-field';
+export { TokenField, piecesOf } from './components/console/token-field';
 export type { TokenFieldProps, TokenFieldToken } from './components/console/token-field';
 export { SetupRail, SetupStepList } from './components/console/setup';
 export type { SetupRailProps, SetupStepListProps, SetupStepState } from './components/console/setup';
