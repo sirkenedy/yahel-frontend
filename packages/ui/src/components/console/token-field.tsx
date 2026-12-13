@@ -27,6 +27,8 @@ export interface TokenFieldProps {
   addLabel: string;
   /** Said politely after a token is added or removed, with the new count: "2 addresses". */
   countLabel: (count: number) => string;
+  /** Said when Backspace selects the last token: "ada@client.example selected. Press Backspace again to remove it." */
+  selectedLabel: (text: string) => string;
   /** A message under the field. */
   error?: string | null;
   /** `email` brings up a keyboard for addresses. The field stays plain text, as an email field trims the space that ends a token. */
@@ -49,7 +51,7 @@ export const piecesOf = (text: string) =>
  * makes a token, a pasted list makes several, and Backspace in an empty field selects the last one, then removes it.
  * The new count is announced politely.
  */
-export function TokenField({ label, hint, placeholder, tokens, onAdd, onRemove, removeLabel, listLabel, addLabel, countLabel, error, type = 'text', isDisabled = false, text: heldText, onTextChange }: TokenFieldProps) {
+export function TokenField({ label, hint, placeholder, tokens, onAdd, onRemove, removeLabel, listLabel, addLabel, countLabel, selectedLabel, error, type = 'text', isDisabled = false, text: heldText, onTextChange }: TokenFieldProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [ownText, setOwnText] = useState('');
@@ -150,7 +152,7 @@ export function TokenField({ label, hint, placeholder, tokens, onAdd, onRemove, 
         ) : null}
       </div>
       <span className="ws-console-hidden" aria-live="polite">
-        {tokens.length ? countLabel(tokens.length) : ''}
+        {lastSelected && tokens.length ? selectedLabel(tokens[tokens.length - 1]!.text) : tokens.length ? countLabel(tokens.length) : ''}
       </span>
       {error ? (
         <p id={`${id}e`} className="ws-console-tokens__error" role="alert">

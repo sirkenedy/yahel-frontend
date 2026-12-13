@@ -19,6 +19,7 @@ function Field({ start = [], error }: { start?: TokenFieldToken[]; error?: strin
       listLabel="Addresses added"
       addLabel="Add"
       countLabel={(count) => `${count} ${count === 1 ? 'address' : 'addresses'}`}
+      selectedLabel={(text) => `${text} selected. Press Backspace again to remove it.`}
       error={error}
       type="email"
     />
@@ -63,7 +64,7 @@ describe('TokenField', () => {
 
     await user.keyboard('{Backspace}');
     expect(tokensShown()).toEqual(['ada@client.example', 'zara@e.example']);
-    expect(screen.getAllByRole('listitem')[1]).toHaveAttribute('data-selected');
+    expect(screen.getByText('zara@e.example selected. Press Backspace again to remove it.')).toBeInTheDocument();
     await user.keyboard('{Backspace}');
     expect(tokensShown()).toEqual(['ada@client.example']);
     expect(screen.getByText('1 address')).toBeInTheDocument();
