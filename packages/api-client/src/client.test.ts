@@ -3,7 +3,7 @@ import { createAdminClient } from './admin';
 import type { AdminClient } from './admin';
 import { MAX_RETRY_AFTER, createApiClient } from './client';
 import type { ApiClientOptions } from './client';
-import { ApiError, GUEST_LIMIT_REACHED, OU_NOT_EMPTY, SUBSCRIPTION_REQUIRED, isSubscriptionRequired, isUnitNotEmpty } from './errors';
+import { ApiError, DOMAIN_NOT_VERIFIED, GUEST_LIMIT_REACHED, OU_NOT_EMPTY, isGuestLimitReached, SUBSCRIPTION_REQUIRED, isSubscriptionRequired, isUnitNotEmpty } from './errors';
 import { isPhoneRequired } from './types';
 import spec from '../spec/openapi.json';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from './types';
@@ -323,13 +323,14 @@ describe('createApiClient', () => {
   it('members.guests.invite sends the guests and answers with each email’s result; a whole refusal is an ApiError with its limit', async () => {
     const items = [
       { email: 'ada@client.example', result: 'guest', status: 'invited', memberId: 'm-9', identityId: 'g-9', guestAddress: 'ada_client.example@northwind.example.guest.yahel.example' },
-      { email: 'femi@yahel.example', result: 'external', identityId: 'g-7', accountType: 'personal' },
+      { email: 'femi@yahel.example', result: 'external' },
       { email: 'tunde@northwind.example', result: 'refused', reason: 'own_domain' },
     ];
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(json(201, { success: true, data: { items } }))
-      .mockResolvedValueOnce(json(402, { success: false, error: { code: 'GUEST_LIMIT_REACHED', message: 'x' }, meta: { limit: 50, requestId: 'r-3' } }));
+      .mockResolvedValueOnce(json(402, { success: false, error: { code: 'GUEST_LIMIT_REACHED', message: 'x' }, meta: { limit: 50, used: 49, requested: 3, requestId: 'r-3' } }))
+      .mockResolvedValueOnce(json(422, { success: false, error: { code: 'DOMAIN_NOT_VERIFIED', message: 'x' }, meta: { requestId: 'r-4' } }));
     const api = adminClientOf({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
     const guests = [{ email: 'ada@client.example' }, { email: 'femi@yahel.example', firstName: 'Femi', lastName: 'Ade' }, { email: 'tunde@northwind.example' }];
 
@@ -340,7 +341,10 @@ describe('createApiClient', () => {
     expect(JSON.parse(init.body)).toEqual({ guests });
     expect(init.headers.Authorization).toBe('Bearer token-1');
 
-    await expect(api.tenants.members.guests.invite(guests)).rejects.toMatchObject({ status: 402, code: GUEST_LIMIT_REACHED, details: { limit: 50 } });
+    const limited = await api.tenants.members.guests.invite(guests).catch((error: unknown) => error);
+    expect(isGuestLimitReached(limited)).toBe(true);
+    expect(limited).toMatchObject({ status: 402, code: GUEST_LIMIT_REACHED, details: { limit: 50, used: 49, requested: 3 } });
+    await expect(api.tenants.members.guests.invite(guests)).rejects.toMatchObject({ status: 422, code: DOMAIN_NOT_VERIFIED });
   });
 
   it('members.guests.export downloads the CSV with the list filters', async () => {

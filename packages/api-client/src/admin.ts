@@ -124,8 +124,10 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
           /** Guests only, whatever `type` says, with the same filters, sorting and paging as `list`. */
           list: <Query extends GuestListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) => requestList<GuestMember, Query>(planned('/api/v1/admin/members/guests'), query, { auth: true, signal }),
           /**
-           * Invites 1 to 50 people. Each email is answered on its own: a guest made (or already one, invited again), an
-           * existing Yahel account (external, nothing made), or refused with why. Needs the acting administrator's second step.
+           * Invites 1 to 50 people; sending a guest's email again sends their invitation again (`already_guest`). Each email
+           * is answered on its own: a guest made or invited again, external (nothing made), or refused with why. Refused whole
+           * with 402 `GUEST_LIMIT_REACHED` past the free guests, and 422 `DOMAIN_NOT_VERIFIED` without a verified domain. Needs
+           * the acting administrator's second step (`MFA_REQUIRED`).
            */
           invite: (guests: readonly GuestInvite[]) => request<GuestsInvited>('POST', planned('/api/v1/admin/members/guests/invite'), { auth: true, body: { guests: [...guests] } }),
           /** The guests the filters match, as CSV: first and last name, guest ID, email, status, last signed in and added. */

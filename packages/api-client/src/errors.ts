@@ -58,5 +58,16 @@ export const OU_GUEST_NO_CHILDREN = 'OU_GUEST_NO_CHILDREN';
 /** Guests always stay in the Guests unit and nobody else moves into it (422). A bulk move reports it per person under `failed[].code` instead. */
 export const MEMBER_GUEST_UNIT_LOCKED = 'MEMBER_GUEST_UNIT_LOCKED';
 
-/** The organisation has used its free guests: 5 for each paid seat. `details.limit` says how many it may have. */
+/** Inviting would pass the organisation's free guests, 5 for each paid seat (402). `details` say how many it may have, has and asked for. */
 export const GUEST_LIMIT_REACHED = 'GUEST_LIMIT_REACHED';
+
+export interface GuestLimitDetails {
+  limit: number;
+  used: number;
+  requested: number;
+}
+
+export const isGuestLimitReached = (value: unknown): value is ApiError & { details: GuestLimitDetails } => isApiError(value) && value.code === GUEST_LIMIT_REACHED;
+
+/** The organisation has no verified domain yet, so it can't invite guests (422). */
+export const DOMAIN_NOT_VERIFIED = 'DOMAIN_NOT_VERIFIED';

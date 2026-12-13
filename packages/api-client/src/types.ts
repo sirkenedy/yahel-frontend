@@ -312,6 +312,8 @@ export interface WorkspaceMember {
   lastSignInAt: string | null;
   /** Where the sign-in details of a created account went. */
   inviteSentTo: string | null;
+  /** A guest's real email, where their invitation goes (guest accounts plan). */
+  contactEmail?: string;
   inviteExpiresAt?: string | null;
   invitedBy?: string | null;
   joinedAt?: string | null;
@@ -389,8 +391,8 @@ export type GuestStatus = 'invited' | 'active' | 'suspended';
  */
 export interface GuestMember extends WorkspaceMember {
   type: 'guest';
-  /** The guest ID: the address they sign in with, built from their real email and the organisation's primary domain. */
-  guestAddress: string;
+  /** The guest ID: the address they sign in with, built from their real email and the organisation's primary domain. `null` for a guest from before guest IDs. */
+  guestAddress: string | null;
   /** Their real email, where the invitation, password resets and sign-in codes go. */
   contactEmail: string;
 }
@@ -420,12 +422,12 @@ export type GuestRefusal = 'own_domain' | 'guests_disabled' | 'limit_reached' | 
 /** What happened to one email of an invitation. */
 export type GuestInviteResult =
   /** A guest account was made and invited, or they were already a guest and the invitation went again. */
-  | { email: string; result: 'guest'; status: 'invited' | 'already_guest'; memberId: string; identityId: string; guestAddress: string }
-  /** They already have a Yahel account: nothing is made, and they are an external user wherever they are shared with. */
-  | { email: string; result: 'external'; identityId: string; accountType: string }
+  | { email: string; result: 'guest'; status: 'invited' | 'already_guest'; memberId: string; identityId: string; guestAddress: string | null }
+  /** Nothing is made: they are an external user wherever they are shared with. The answer says nothing more about them. */
+  | { email: string; result: 'external' }
   | { email: string; result: 'refused'; reason: GuestRefusal };
 
-/** `POST /admin/members/guests/invite`: one result for each email, in the order sent. */
+/** `POST /admin/members/guests/invite`: one result for each email, lowercased and each once, in the order sent. */
 export interface GuestsInvited {
   items: GuestInviteResult[];
 }
