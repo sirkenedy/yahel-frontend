@@ -29,7 +29,7 @@ const guestRow: Schema = {
     ou: { required: ['_id', 'name', 'path'], properties: { _id: id, name: text, path: { type: 'string', enum: ['/guests'] } } },
     person: { required: ['displayName', 'email'], properties: { displayName: text, firstName: nullableText, lastName: nullableText, email: text } },
     lastSignInAt: nullableText,
-    guestAddress: text,
+    guestAddress: nullableText,
     contactEmail: text,
     createdAt: text,
   },
@@ -42,9 +42,10 @@ const cursorMeta = ['hasMore', 'limit', 'nextCursor'];
 const results: Record<string, Schema> = {
   guest: {
     required: ['email', 'result', 'status', 'memberId', 'identityId', 'guestAddress'],
-    properties: { email: text, result: { type: 'string', enum: ['guest'] }, status: { type: 'string', enum: ['invited', 'already_guest'] }, memberId: id, identityId: id, guestAddress: text },
+    properties: { email: text, result: { type: 'string', enum: ['guest'] }, status: { type: 'string', enum: ['invited', 'already_guest'] }, memberId: id, identityId: id, guestAddress: nullableText },
   },
-  external: { required: ['email', 'result', 'identityId', 'accountType'], properties: { email: text, result: { type: 'string', enum: ['external'] }, identityId: id, accountType: text } },
+  // Nothing about the person beyond the email asked: the answer doesn't say whether or what kind of account they have.
+  external: { required: ['email', 'result'], properties: { email: text, result: { type: 'string', enum: ['external'] } } },
   refused: { required: ['email', 'result', 'reason'], properties: { email: text, result: { type: 'string', enum: ['refused'] }, reason: { type: 'string', enum: ['own_domain', 'guests_disabled', 'limit_reached', 'is_member'] } } },
 };
 
@@ -81,9 +82,9 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
     expect(first.status).toBe(200);
     expect(rowsBreak(first)).toEqual([]);
     expect(metaKeys(first)).toEqual(pageMeta);
+    // Chidi is a guest from before guest IDs: no guest ID, and their real email is their address.
     const chidi = listOf(first).find((one) => one._id === people.chidi._id)!;
-    expect(chidi).toMatchObject({ type: 'guest', contactEmail: 'chidi.eze@partner.example', guestAddress: guestAddressOf('chidi.eze@partner.example'), person: { email: guestAddressOf('chidi.eze@partner.example') } });
-    expect(chidi.guestAddress).toBe('chidi.eze_partner.example@northwind.example.guest.yahel.example');
+    expect(chidi).toMatchObject({ type: 'guest', contactEmail: 'chidi.eze@partner.example', guestAddress: null, person: { email: 'chidi.eze@partner.example' } });
 
     const cursor = await askMock(page, 'GET', `${G}?paginationMode=cursor&limit=50`);
     expect(rowsBreak(cursor)).toEqual([]);
@@ -109,8 +110,8 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
     expect(resultsBreak(answer)).toEqual([]);
     expect(resultsOf(answer)).toEqual([
       { email: 'ada@client.example', result: 'guest', status: 'invited', memberId: expect.any(String), identityId: expect.any(String), guestAddress: guestAddressOf('ada@client.example') },
-      { email: 'chidi.eze@partner.example', result: 'guest', status: 'already_guest', memberId: people.chidi._id, identityId: people.chidi.globalIdentityId, guestAddress: guestAddressOf('chidi.eze@partner.example') },
-      { email: 'femi@personal.example', result: 'external', identityId: expect.any(String), accountType: 'personal' },
+      { email: 'chidi.eze@partner.example', result: 'guest', status: 'already_guest', memberId: people.chidi._id, identityId: people.chidi.globalIdentityId, guestAddress: null },
+      { email: 'femi@personal.example', result: 'external' },
       { email: 'tunde@northwind.example', result: 'refused', reason: 'own_domain' },
       { email: 'kofi@northwind.example', result: 'refused', reason: 'own_domain' },
       { email: 'zara@sub.northwind.example', result: 'guest', status: 'invited', memberId: expect.any(String), identityId: expect.any(String), guestAddress: guestAddressOf('zara@sub.northwind.example') },
@@ -132,12 +133,43 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
     expect((await askMock(page, 'POST', `${G}/invite`, { guests: Array.from({ length: 51 }, (_, i) => ({ email: `p${i}@client.example` })) })).status).toBe(400);
   });
 
-  test('a member of the organisation and the free allowance are refused by reason', async ({ page }) => {
-    await openAdminConsole(page, '/', { guestLimit: 2, domains: [] });
+  test('a member of the organisation is refused, and each address is answered once, lowercased', async ({ page }) => {
+    // A member whose address isn't on a verified domain, so the member check is reached.
+    const kofi = { ...structuredClone(people.kofi), person: { ...people.kofi.person!, email: 'kofi@legacy.example' } };
+    await openAdminConsole(page, '/', { members: [...Object.values(people).filter((one) => one._id !== kofi._id), kofi] });
 
-    const answer = await invite(page, [people.kofi.person!.email!, 'ada@client.example', 'ola@client.example']);
+    const answer = await invite(page, ['KOFI@legacy.example', 'ada@client.example', 'Ada@Client.example']);
     expect(resultsBreak(answer)).toEqual([]);
-    expect(resultsOf(answer).map((one) => (one.result === 'refused' ? one.reason : one.status))).toEqual(['is_member', 'invited', 'limit_reached']);
+    expect(resultsOf(answer).map((one) => [one.email, one.result === 'refused' ? one.reason : one.status])).toEqual([
+      ['kofi@legacy.example', 'is_member'],
+      ['ada@client.example', 'invited'],
+    ]);
+  });
+
+  test('inviting past the free guests is refused whole with the limit, and nothing is made', async ({ page }) => {
+    await openAdminConsole(page, '/', { guestLimit: 2 });
+
+    const answer = await invite(page, ['ada@client.example', 'ola@client.example']);
+    expect(answer.status).toBe(402);
+    expect(answer.body.error?.code).toBe('GUEST_LIMIT_REACHED');
+    expect(answer.body.meta).toMatchObject({ limit: 2, used: 1, requested: 2 });
+    expect(listOf(await askMock(page, 'GET', G))).toHaveLength(1);
+    // Within the limit it goes through, and an existing guest doesn't count as new.
+    expect(resultsOf(await invite(page, ['ada@client.example', 'chidi.eze@partner.example'])).map((one) => one.result === 'guest' && one.status)).toEqual(['invited', 'already_guest']);
+  });
+
+  test('without a verified domain, nothing is invited', async ({ page }) => {
+    await openAdminConsole(page, '/', { domains: [] });
+    const noDomain = await invite(page, ['ada@client.example']);
+    expect(noDomain.status).toBe(422);
+    expect(noDomain.body.error?.code).toBe('DOMAIN_NOT_VERIFIED');
+  });
+
+  test('the invite route needs the acting administrator’s second step', async ({ page }) => {
+    await openAdminConsole(page, '/', { guestInviteNeedsSecondStep: true });
+    const refused = await invite(page, ['ada@client.example']);
+    expect(refused.status).toBe(403);
+    expect(refused.body.error?.code).toBe('MFA_REQUIRED');
   });
 
   test('with guest invitations off, every address is refused as guests_disabled', async ({ page }) => {
@@ -159,7 +191,8 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
     const rows = csvRows(all.text);
     expect(rows[0]).toEqual(exportColumns);
     expect(rows.slice(1).map((row) => row[3]).sort()).toEqual(['ada@client.example', 'chidi.eze@partner.example']);
-    expect(rows.find((row) => row[3] === 'chidi.eze@partner.example')!.slice(0, 5)).toEqual(['Chidi', 'Eze', guestAddressOf('chidi.eze@partner.example'), 'chidi.eze@partner.example', 'active']);
+    expect(rows.find((row) => row[3] === 'chidi.eze@partner.example')!.slice(0, 5)).toEqual(['Chidi', 'Eze', '', 'chidi.eze@partner.example', 'active']);
+    expect(rows.find((row) => row[3] === 'ada@client.example')![2]).toBe(guestAddressOf('ada@client.example'));
 
     expect(csvRows((await exported(page, '?status=invited&type=internal')).text).slice(1).map((row) => row[3])).toEqual(['ada@client.example']);
   });

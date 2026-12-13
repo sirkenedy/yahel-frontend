@@ -43,10 +43,12 @@ test.describe('Admin console: Guests', () => {
     await expect(rows(page)).toHaveCount(2);
     const chidi = row(page, 'Chidi Eze');
     await expect(chidi).toContainText('chidi.eze@partner.example');
-    await expect(chidi).toContainText(`Guest ID ${guestAddressOf('chidi.eze@partner.example')}`);
+    // Chidi is a guest from before guest IDs, so their row has no guest ID; Ife's has one.
+    await expect(chidi).not.toContainText('Guest ID');
     await expect(chidi).toContainText('3 days ago');
     const ife = row(page, 'ife.balogun@studio.example');
     await expect(ife).toContainText('Invited');
+    await expect(ife).toContainText(`Guest ID ${guestAddressOf('ife.balogun@studio.example')}`);
     await expect(ife).toContainText('Hasn’t accepted');
     await expect(chipWithCount(page, 'All')).toContainText('2');
     await expect(chipWithCount(page, 'Invited')).toContainText('1');
@@ -101,21 +103,28 @@ test.describe('Admin console: Guests', () => {
     await expect(page.getByText('4 guests · 3 haven’t accepted yet')).toBeVisible();
   });
 
-  test('says which addresses were already guests or have a Yahel account, and keeps those refused for the free allowance', async ({ page }) => {
+  test('refuses the whole invitation past the free guests, with the limit, then says which were already guests or external', async ({ page }) => {
     await open(page, { guestLimit: 3 });
     await startInvite(page, 'chidi.eze@partner.example femi@personal.example ada@client.example ola@client.example');
     await inviteDialog(page).getByRole('button', { name: 'Send 4 invitations' }).click();
+    await expect(inviteDialog(page).getByText('No one was invited: you can have up to 3 guests, 5 for each paid seat, and you have 2.')).toBeVisible();
+    await expect(inviteDialog(page).getByRole('list', { name: 'Addresses added' }).getByRole('listitem')).toHaveCount(4);
+    await expect(rows(page)).toHaveCount(2);
 
+    await inviteDialog(page).getByRole('button', { name: 'Remove ola@client.example' }).click();
+    await inviteDialog(page).getByRole('button', { name: 'Send 3 invitations' }).click();
+    await expect(inviteDialog(page)).toBeHidden();
     await expect(page.getByText('Invitation sent. They’ll show as Invited until they accept. chidi.eze@partner.example is already a guest, so the invitation was sent again. femi@personal.example already has a Yahel account, so they aren’t added as guests. They appear as External wherever you share with them.')).toBeVisible();
-    const tokens = inviteDialog(page).getByRole('list', { name: 'Addresses added' }).getByRole('listitem');
-    await expect(tokens).toHaveCount(1);
-    await expect(tokens).toContainText('ola@client.example');
-    await expect(inviteDialog(page).getByRole('alert').filter({ hasText: '1 address can’t be invited' })).toContainText('You’ve used all your free guests: 5 for each paid seat.');
-
-    await inviteDialog(page).getByRole('button', { name: 'Remove ola@client.example' }).first().click();
-    await inviteDialog(page).getByRole('button', { name: 'Cancel' }).click();
     await expect(rows(page)).toHaveCount(3);
     await expect(row(page, 'femi@personal.example')).toHaveCount(0);
+  });
+
+  test('says an organisation without a verified domain can’t invite guests yet, and points to Domains', async ({ page }) => {
+    await openAdminConsole(page, '/guests', withGuests({ domains: [] }));
+    await startInvite(page, 'ada@client.example');
+    await inviteDialog(page).getByRole('button', { name: 'Send invitation' }).click();
+    await expect(inviteDialog(page).getByText('Your organisation has no verified domain yet, so it can’t invite guests. Add and verify a domain in Domains first.')).toBeVisible();
+    await expect(inviteDialog(page).getByRole('link', { name: 'Go to Domains' })).toHaveAttribute('href', /\/u\/\d+\/domains$/);
   });
 
   test('downloads the guests with the status chosen as the server’s CSV', async ({ page }) => {
@@ -165,7 +174,22 @@ test.describe('Admin console: Guests', () => {
     await row(page, 'ife.balogun@studio.example').getByRole('link').first().click();
     await expect(page.getByRole('heading', { level: 1, name: 'ife.balogun@studio.example' })).toBeVisible();
     await page.getByRole('button', { name: 'Resend sign-in details' }).click();
-    await expect.poll(() => api.calls.some((call) => call.method === 'POST' && call.path === `/v1/admin/members/${ifeGuest._id}/resend-invite`)).toBe(true);
+    await expect(page.getByText('Invitation sent again to ife.balogun@studio.example.')).toBeVisible();
+    expect(inviteCalls(api.calls).map((call) => call.body)).toEqual([{ guests: [{ email: 'ife.balogun@studio.example' }] }]);
+    expect(api.calls.some((call) => call.path.endsWith('/resend-invite'))).toBe(false);
+  });
+
+  test('suspends a guest and cancels an invitation from the guest’s page, on the member routes', async ({ page }) => {
+    const api = await open(page);
+    await row(page, 'Chidi Eze').getByRole('link').first().click();
+    await page.getByRole('toolbar', { name: 'Quick actions' }).getByRole('button', { name: 'Suspend' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Suspend' }).click();
+    await expect.poll(() => api.calls.some((call) => call.method === 'POST' && call.path === `/v1/admin/members/${people.chidi._id}/suspend`)).toBe(true);
+
+    await page.goto(page.url().replace(/\/users\/[^/]+$/, `/users/${ifeGuest._id}`));
+    await page.getByRole('button', { name: 'Cancel invitation' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel invitation' }).click();
+    await expect.poll(() => api.calls.some((call) => call.method === 'DELETE' && call.path === `/v1/admin/members/${ifeGuest._id}/invite`)).toBe(true);
   });
 
   test('shows more guests a page at a time', async ({ page }) => {
