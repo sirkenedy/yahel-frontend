@@ -83,3 +83,9 @@ A token field turns typed text into tokens: discrete items that can be selected,
 | "+3" | "..." |
 
 Apple reference: Token fields, read 2026-11-11
+
+## Built
+
+`TokenField` in `@yahel/ui` (`components/console/token-field.tsx`), first used by Admin's Invite guests (2026-12-13). It is the input-token variant for typed addresses: Enter, Tab, a comma, a space or leaving the field makes a token; a pasted list makes several; Backspace in an empty field removes the last token, and each token has a remove button named "Remove …". A token that can't be used is outlined in `color.danger` with an alert icon, and why is part of its name; the field's message sits under it as an alert. The tokens are a list, and each remove button keeps a `target.touch` hit area on touch.
+
+Not built yet, until a screen needs them: suggestions, selecting a token with the arrow keys, undo, dragging, editing a token in place and the overflow count.
