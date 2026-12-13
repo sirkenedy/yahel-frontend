@@ -162,11 +162,11 @@ const overlayScreens: Screen[] = [
     await twoFrames(page);
   }),
   consolePage('users, more', '/users', 'Users', {}, async (page) => {
-    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: /Recently deleted/ }).waitFor();
   }),
   consolePage('users, recently deleted', '/users', 'Users', {}, async (page) => {
-    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: /Recently deleted/ }).click();
     await page.getByRole('dialog', { name: 'Recently deleted' }).getByRole('button', { name: 'Restore' }).waitFor();
     await twoFrames(page);
@@ -456,6 +456,21 @@ const memberGroupsScreens: Screen[] = [
 ];
 // --- end member groups ---
 
+// --- users row actions ---
+const usersRowScreens: Screen[] = [
+  consolePage('users, row actions', '/users', 'Users', {}, async (page) => {
+    await page.getByRole('button', { name: 'More actions for Kofi Mensah' }).click();
+    await page.getByRole('menu').waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('users, add selected to a group', '/users', 'Users', {}, async (page) => {
+    await tickTwo(page);
+    await page.getByRole('toolbar', { name: 'Actions for the selected people' }).getByRole('button', { name: 'Add to group' }).click();
+    await page.getByRole('menu').waitFor();
+    await twoFrames(page);
+  }),
+];
+// --- end users row actions ---
 // --- guests ---
 /** The Guests board's two guests: Chidi, active, and Ife, invited and not named yet. */
 const withGuests: AdminConsoleOptions = { members: [...Object.values(people), ifeGuest] };
@@ -710,6 +725,7 @@ export const adminConsoleScreens: Screen[] = [
   ...memberGroupsScreens,
   ...resourcesScreens,
   ...guestsScreens,
+  ...usersRowScreens,
   ...directorySettingsScreens,
 ];
 

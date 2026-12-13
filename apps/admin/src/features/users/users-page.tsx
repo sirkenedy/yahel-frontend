@@ -8,7 +8,9 @@ import { useStore } from 'zustand';
 import { BulkActions } from './bulk-actions';
 import type { BulkReport } from './bulk-actions';
 import { DownloadDialog } from './download-dialog';
-import { bulkMessages as b, personWords as w, usersMessages as m } from './messages';
+import { bulkMessages as b, memberRowMessages as r, personWords as w, usersMessages as m } from './messages';
+import { MemberRowActions, MemberRowDialogs } from './member-row-actions';
+import type { MemberRowAction } from './member-row-actions';
 import { MoreMenu } from './more-menu';
 import { nameOf, personOf, statusFilters, statusTone, whenOf } from './people';
 import type { Person, StatusFilter } from './people';
@@ -67,6 +69,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const [downloading, setDownloading] = useState(false);
   const [chosen, setChosen] = useState<ReadonlyMap<string, Person>>(new Map());
   const [report, setReport] = useState<BulkReport | null>(null);
+  const [target, setTarget] = useState<{ person: Person; action: MemberRowAction } | null>(null);
   const showRef = useRef<HTMLButtonElement>(null);
   const scopeRef = useRef<HTMLDivElement>(null);
   // After the panel or a filter chip goes, focus moves to what took its place, once it has been drawn.
@@ -143,6 +146,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
     { id: 'status', header: m.columns.status, cell: (person) => <PersonStatus person={person} />, width: '12%' },
     { id: 'twoStep', header: m.columns.twoStep, secondary: true, wideOnly: true, width: '7%', cell: (person) => (person.member.twoStep.enrolled ? w.twoStep.on : w.twoStep.off) },
     { id: 'last', header: m.columns.lastSignIn, cell: (person) => whenOf(person.member.lastSignInAt) ?? w.notYet, secondary: true, width: '13.2%' },
+    { id: 'actions', header: r.actions, cell: (person) => <MemberRowActions person={person} onAction={(action) => setTarget({ person, action })} />, width: '10%' },
   ];
 
   const reset = (
@@ -298,6 +302,20 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
           </div>
         </div>
       )}
+      {target ? (
+        <MemberRowDialogs
+          key={`${target.person.member._id}-${target.action}`}
+          session={session}
+          tenantId={tenantId}
+          slot={slot}
+          organisation={organisation}
+          person={target.person}
+          action={target.action}
+          units={units}
+          everyone={people}
+          onClose={() => setTarget(null)}
+        />
+      ) : null}
       {downloading ? (
         <DownloadDialog
           isOpen

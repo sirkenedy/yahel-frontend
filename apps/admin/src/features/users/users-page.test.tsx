@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { WorkspaceMember } from '@yahel/api-client';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { bulkMessages as b, downloadMessages as d, personWords as w, usersMessages as m } from './messages';
+import { actionMessages as a, bulkMessages as b, downloadMessages as d, guestsMessages as gm, memberRowMessages as r, personWords as w, usersMessages as m } from './messages';
 import { notify } from '../../toast';
 import { saveFile } from './people-file';
 import type * as PeopleFile from './people-file';
@@ -327,5 +327,38 @@ describe('UsersPage', () => {
     failPage = false;
     await userEvent.click(screen.getByRole('button', { name: m.tryAgain }));
     await waitFor(() => expect(bodyRows()).toHaveLength(60));
+  });
+
+  it('offers each person’s actions under ⋮ as board 29 draws them, keeping yourself from locking yourself out', async () => {
+    await open();
+    await userEvent.click(within(rowOf('Kofi Mensah')!).getByRole('button', { name: gm.row.menu('Kofi Mensah') }));
+    let menu = await screen.findByRole('menu');
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      gm.row.resetItem,
+      gm.row.emailItem,
+      gm.row.groups,
+      r.unit,
+      gm.row.signOut,
+      gm.row.suspend,
+      r.remove,
+    ]);
+    await userEvent.click(within(menu).getByRole('menuitem', { name: r.unit }));
+    expect(await screen.findByRole('dialog', { name: a.unit.title('Kofi') })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.click(within(rowOf('Amara Okafor')!).getByRole('button', { name: gm.row.menu('Amara Okafor') }));
+    menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: new RegExp(r.remove) })).toHaveAttribute('aria-disabled', 'true');
+    expect(within(menu).getByRole('menuitem', { name: new RegExp(gm.row.suspend) })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('offers Add to group and Send email in Bcc for the people selected', async () => {
+    await open();
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
+    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Tunde Bakare') }));
+    const bar = screen.getByRole('toolbar', { name: b.label });
+    expect(within(bar).getByRole('link', { name: gm.bulk.email })).toHaveAttribute('href', 'mailto:?bcc=kofi%40northwind.example,tunde%40northwind.example');
+    expect(within(bar).getByRole('button', { name: gm.bulk.addToGroup })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: b.move })).toBeInTheDocument();
   });
 });

@@ -71,7 +71,7 @@ const boards: { board: string; sizes?: BoardSize[]; open: (page: Page) => Promis
   {
     board: 'UsersMore',
     open: users('/users', async (page) => {
-      await page.getByRole('button', { name: 'More' }).click();
+      await page.getByRole('button', { name: 'More', exact: true }).click();
       await page.getByRole('menuitem', { name: /Recently deleted/ }).waitFor();
     }),
   },

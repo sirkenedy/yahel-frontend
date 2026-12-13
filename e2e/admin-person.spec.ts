@@ -497,7 +497,7 @@ test.describe('Admin console: a person’s page', () => {
     const emeka = { ...structuredClone(people.ngozi), _id: '64f000000000000000000599', status: 'removed' as const, person: { ...people.ngozi.person!, displayName: 'Emeka Obi', firstName: 'Emeka', lastName: 'Obi', email: `emeka@${northwind.domain}` } };
     await openAdminConsole(page, '/users', { members: [...Object.values(people), emeka] });
 
-    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: /Recently deleted/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Recently deleted' });
     await expect(dialog.getByText('Emeka Obi')).toBeVisible();

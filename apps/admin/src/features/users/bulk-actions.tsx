@@ -165,6 +165,12 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
                 else notify(m.onlyGuests, 'info');
               }}
             />
+            <AddToGroupMenu session={session} tenantId={tenantId} people={selected} isDisabled={run.isPending} onDone={onClear} counted={m} />
+            {mailto ? (
+              <BulkLink icon="envelope" href={mailto}>
+                {g.email}
+              </BulkLink>
+            ) : null}
             <BulkButton icon="reset" isDisabled reason={m.resetLater}>
               {m.resetPasswords}
             </BulkButton>

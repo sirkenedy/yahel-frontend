@@ -229,4 +229,35 @@ test.describe('Admin console: the Users list', () => {
     expect(lines).toHaveLength(4);
     expect(text).toContain(`Kofi Mensah,kofi@${northwind.domain},Lagos office,User,Active,On,`);
   });
+
+  test('each person’s row has quick actions on a computer and every action under ⋮', async ({ page, isMobile }) => {
+    const api = await openAdminConsole(page, '/users');
+    const kofi = row(page, 'Kofi Mensah');
+    const reset = kofi.getByRole('button', { name: 'Reset password for Kofi Mensah' });
+    if (isMobile) await expect(reset).toBeHidden();
+    else {
+      await kofi.hover();
+      await expect(reset).toBeVisible();
+      await expect(kofi.getByRole('link', { name: 'Email Kofi Mensah' })).toHaveAttribute('href', 'mailto:kofi%40northwind.example');
+    }
+    await kofi.getByRole('button', { name: 'More actions for Kofi Mensah' }).click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Reset password', 'Send email', 'Add to groups', 'Change unit', 'Sign out everywhere', 'Suspend', 'Remove user']);
+    await page.getByRole('menuitem', { name: 'Sign out everywhere' }).click();
+    await page.getByRole('alertdialog', { name: 'Sign Kofi out everywhere?' }).getByRole('button', { name: 'Sign out everywhere' }).click();
+    await expect.poll(() => api.calls.some((call) => call.method === 'POST' && call.path === `/v1/admin/members/${people.kofi._id}/sign-out`)).toBe(true);
+    await expect(page).toHaveURL(/\/users$/);
+  });
+
+  test('adds the people selected to a group, and emails them in Bcc', async ({ page }) => {
+    const api = await openAdminConsole(page, '/users');
+    await tick(page, 'Kofi Mensah', 'Tunde Bakare');
+    const bar = page.getByRole('toolbar', { name: 'Actions for the selected people' });
+    await expect(bar.getByRole('link', { name: 'Send email' })).toHaveAttribute('href', /^mailto:\?bcc=(kofi|tunde)%40northwind\.example,(kofi|tunde)%40northwind\.example$/);
+    await bar.getByRole('button', { name: 'Add to group' }).click();
+    await page.getByRole('menuitem', { name: 'Finance' }).click();
+    await expect(page.getByText('2 people added to Finance.')).toBeVisible();
+    const added = api.calls.filter((call) => call.method === 'POST' && /^\/v1\/admin\/groups\/[^/]+\/members$/.test(call.path));
+    expect(added).toHaveLength(1);
+    expect((added[0]!.body as { members: { email: string }[] }).members.map((one) => one.email).sort()).toEqual(['kofi@northwind.example', 'tunde@northwind.example']);
+  });
 });
