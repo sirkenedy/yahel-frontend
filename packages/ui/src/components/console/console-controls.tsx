@@ -1,6 +1,6 @@
 import { Button, Checkbox, Dialog, DialogTrigger, Link, Menu, MenuItem, MenuTrigger, Popover, Text } from 'react-aria-components';
 import { useCallback, useId, useLayoutEffect, useState } from 'react';
-import type { ButtonProps, PopoverRenderProps } from 'react-aria-components';
+import type { ButtonProps, PopoverRenderProps, PressEvent } from 'react-aria-components';
 import type { CSSProperties, ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
 import { ConsoleIcon } from './console-icon';
@@ -311,14 +311,28 @@ export interface ConsoleMenuProps {
 /** A button that opens a short list of choices. */
 export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDisabled, heading, wide, sheet, selectedId, accessibleName, isPending }: ConsoleMenuProps) {
   const [open, setOpen] = useState(false);
+  // A mouse opens a menu as its button goes down, and lets go over an item to choose it. A sheet can rise under the
+  // pointer, so it takes no pointer until that press ends, or the release would choose whatever it landed on.
+  const [held, setHeld] = useState(false);
+  const hold = (event: PressEvent) => {
+    if (!sheet || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
+    setHeld(true);
+    const release = () => {
+      window.removeEventListener('pointerup', release, true);
+      window.removeEventListener('pointercancel', release, true);
+      setTimeout(() => setHeld(false));
+    };
+    window.addEventListener('pointerup', release, true);
+    window.addEventListener('pointercancel', release, true);
+  };
   return (
     <MenuTrigger isOpen={open} onOpenChange={setOpen}>
       {look === 'row' ? (
-        <Button className="ws-console-iconbutton ws-console-rowmenu" aria-label={label} isDisabled={isDisabled}>
+        <Button className="ws-console-iconbutton ws-console-rowmenu" aria-label={label} isDisabled={isDisabled} onPressStart={hold}>
           <ConsoleIcon name={icon ?? 'more'} />
         </Button>
       ) : (
-        <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled} isPending={isPending} aria-label={accessibleName}>
+        <Button className={look === 'bulk' ? 'ws-console-bulk__button' : 'ws-flow-button ws-flow-button--quiet ws-flow-button--small'} isDisabled={isDisabled} isPending={isPending} aria-label={accessibleName} onPressStart={hold}>
           {icon ? <ConsoleIcon name={icon} /> : null}
           {label}
           {look === 'bulk' ? null : (
@@ -329,7 +343,7 @@ export function ConsoleMenu({ label, icon, items, onAction, look = 'quiet', isDi
         </Button>
       )}
       {open && sheet ? <div className="ws-console-menu-scrim" aria-hidden="true" /> : null}
-      <Popover className="ws-console-menu" placement="bottom end" data-wide={wide || undefined} data-sheet={sheet || undefined}>
+      <Popover className="ws-console-menu" placement="bottom end" data-wide={wide || undefined} data-sheet={sheet || undefined} data-held={held || undefined}>
         {heading ? (
           <div className="ws-console-menu__heading" aria-hidden="true">
             {heading}
