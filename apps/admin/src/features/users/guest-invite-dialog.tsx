@@ -119,6 +119,7 @@ export function GuestInviteDialog({ session, tenantId, organisation, slot, onClo
         removeLabel={m.remove}
         listLabel={m.added}
         countLabel={m.count}
+        selectedLabel={m.selected}
         addLabel={m.add}
         error={hint}
         isDisabled={send.isPending}

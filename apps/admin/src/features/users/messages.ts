@@ -382,6 +382,8 @@ export const actionMessages = {
       is_member: 'They’re already in your organisation, so the invitation wasn’t sent again.',
       guests_disabled: 'Guest invitations are off, so the invitation wasn’t sent again.',
       limit_reached: 'You’ve used all your free guests, so the invitation wasn’t sent again. Add seats in Billing first.',
+      external: 'They have a Yahel account of their own now, so they appear as External instead and no invitation was sent.',
+      no_email: 'Their own email isn’t known here, so the invitation couldn’t be sent again.',
     },
     state: 'Their status changed in the meantime. The page has been refreshed.',
     you: 'You can’t do this to your own account here. Use your Yahel Account instead.',
@@ -699,6 +701,7 @@ export const guestsMessages = {
     placeholder: 'name@company.com',
     added: 'Addresses added',
     count: (count: number) => `${count} ${count === 1 ? 'address' : 'addresses'}`,
+    selected: (email: string) => `${email} selected. Press Backspace again to remove it.`,
     add: 'Add',
     remove: (email: string) => `Remove ${email}`,
     about: (organisation: string) =>
@@ -729,7 +732,7 @@ export const guestsMessages = {
   failed_: {
     limit: (limit: number | null, used: number | null) =>
       limit === null
-        ? 'No one was invited: that would pass your free guests, 5 for each paid seat. Add seats in Billing, or remove guests you no longer need.'
+        ? 'No one was invited: that would go over your free guests, 5 for each paid seat. Add seats in Billing, or remove guests you no longer need.'
         : `No one was invited: you can have up to ${limit} guests, 5 for each paid seat${used === null ? '' : `, and you have ${used}`}. Invite fewer, add seats in Billing, or remove guests you no longer need.`,
     noDomain: 'Your organisation has no verified domain yet, so it can’t invite guests. Add and verify a domain in Domains first.',
     secondStep: 'Confirm it’s you with your second step, then try again.',

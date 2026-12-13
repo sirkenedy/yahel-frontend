@@ -6,6 +6,7 @@ import { dismissToast, useToast } from '../../toast';
 import { actionMessages as a, activityMessages as act, personWords as w, roleWords as r, securityMessages as sec, tabMessages as t, userMessages as m } from './messages';
 import { whenOf } from './people';
 import { admin, blankProfile, invited, member, owner, suspended, testSession } from './test-session';
+import { guestEmailOf } from './guests';
 import { UserPage } from './user-page';
 
 const navigate = vi.fn();
@@ -201,6 +202,16 @@ describe('UserPage', () => {
     expect(invite).toHaveBeenCalledWith([{ email: 'ife.balogun@studio.example' }]);
     expect(api.resendInvite).not.toHaveBeenCalled();
     expect(await screen.findByText(a.done_.inviteResent('ife.balogun@studio.example'))).toBeInTheDocument();
+  });
+
+  it('never sends a guest account’s invitation to its guest ID, and says when the person now has their own account', async () => {
+    const invite = vi.fn(async () => ({ items: [{ email: 'x', result: 'external' }] }));
+    const noEmail = { ...invitedGuest, contactEmail: undefined, inviteSentTo: null };
+    expect(guestEmailOf(noEmail)).toBeNull();
+    expect(guestEmailOf({ ...noEmail, person: { ...noEmail.person!, accountType: 'personal', email: 'chidi.eze@partner.example' } })).toBe('chidi.eze@partner.example');
+    show('m-ife', { guests: { invite } });
+    await userEvent.click(await screen.findByRole('button', { name: a.resend }));
+    expect(await screen.findByText(a.failed.resendRefused.external)).toBeInTheDocument();
   });
 
   it('says why a guest’s invitation couldn’t go again', async () => {

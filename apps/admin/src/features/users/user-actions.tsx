@@ -28,7 +28,7 @@ export function lockOf(person: Person, everyone: readonly Person[], name: string
 }
 
 export const failureOf = (error: unknown) => {
-  if (error instanceof GuestResendRefused) return m.failed.resendRefused[error.reason];
+  if (error instanceof GuestResendRefused) return m.failed.resendRefused[error.reason] ?? m.failed.server;
   if (!isApiError(error)) return m.failed.server;
   if (error.status === 0) return m.failed.offline;
   switch (error.code) {
@@ -61,7 +61,7 @@ export type MemberChange =
   | { kind: 'reactivate' }
   | { kind: 'delete' }
   /** A guest's invitation goes again through the invite route, to their real email. */
-  | { kind: 'resend'; guestEmail?: string }
+  | { kind: 'resend'; guest?: { email: string | null } }
   | { kind: 'cancelInvite' }
   | { kind: 'unit'; unit: Unit; person: MovingPerson }
   | { kind: 'signOut' }
@@ -87,7 +87,7 @@ const said = (change: MemberChange, name: string) => {
     case 'delete':
       return done.deleted(name);
     case 'resend':
-      return change.guestEmail ? done.inviteResent(change.guestEmail) : done.resent(name);
+      return change.guest?.email ? done.inviteResent(change.guest.email) : done.resent(name);
     case 'cancelInvite':
       return done.cancelled(name);
     case 'unit':
@@ -124,9 +124,11 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name }:
         case 'delete':
           return api.remove(id);
         case 'resend': {
-          if (!change.guestEmail) return api.resendInvite(id);
-          const [answer] = (await api.guests.invite([{ email: change.guestEmail }])).items;
+          if (!change.guest) return api.resendInvite(id);
+          if (!change.guest.email) throw new GuestResendRefused('no_email');
+          const [answer] = (await api.guests.invite([{ email: change.guest.email }])).items;
           if (answer?.result === 'refused') throw new GuestResendRefused(answer.reason);
+          if (answer?.result !== 'guest') throw new GuestResendRefused('external');
           return answer;
         }
         case 'cancelInvite':
