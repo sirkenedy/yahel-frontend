@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 import type { AdminDashboard, BillingSummary, MemberAlias, MemberListQuery, Schemas, UpdateMemberBody, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit } from '../../packages/api-client/src/types';
-import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, kofiAlias, northwind, people, securityStateOf, units, workspaceOf } from './admin-console-fixtures';
+import { amara, audienceStateOf, boardGroups, boardSeats, dashboardOf, deletedPeople, domains, groupPresets, groups, guestAddressOf, ifeGuest, kofiAlias, northwind, people, securityStateOf, units, workspaceOf, yahelAccounts } from './admin-console-fixtures';
 import type { AudienceMemberRef, GroupSeat, SecurityState } from './admin-console-fixtures';
 import { mockApi, requestId } from './api';
 import { mockDirectorySettings, withDirectorySettings } from './admin-directory-settings';
@@ -53,6 +53,18 @@ export interface AdminConsoleOptions {
   // --- end units ---
   // --- members unit move ---
   // --- end members unit move ---
+  // --- guests ---
+  /** Whether the organisation lets admins invite guests (`members.guests.allowed`); on by default. */
+  guestsAllowed?: boolean;
+  /** How many guests the organisation may have, active and invited; 5 for each paid seat (`seatLimit`) by default. Inviting past it is refused whole. */
+  guestLimit?: number;
+  /** The acting administrator hasn't confirmed their second step, so inviting is refused with `MFA_REQUIRED`. */
+  guestInviteNeedsSecondStep?: boolean;
+  /** Domains other organisations have verified: an address there is refused as `other_organisation`. brightlaw.example by default. */
+  otherOrganisationDomains?: string[];
+  /** The invite route answers 429 `TOO_MANY_REQUESTS` with this hourly limit. */
+  guestInviteRateLimit?: number;
+  // --- end guests ---
   // --- resources ---
   /** Buildings and resources: the board's two buildings by default, the thirty-building bank, or none yet. */
   resources?: ResourcesDataset;
@@ -231,6 +243,48 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
   };
   // --- end groups ---
 
+  // --- guests ---
+  // The guest accounts plan's routes: `GET …/members/guests` (and its CSV export) is the members list with the type
+  // kept to guest, each row with the guest ID (`guestAddress`, which is also `person.email`) and the real email.
+  const guestIds = new Map<string, { guestAddress: string | null; contactEmail: string; invitedBy: string | null; inviteSource: string | null }>();
+  /** A member as `MemberRef` names them, a former member too (CLAUDE.md §16 on the backend). */
+  const memberRefOf = (memberId: string | null) => {
+    if (!memberId) return null;
+    const one = members.find((known) => known._id === memberId);
+    return { memberId, isFormerMember: !one || one.status === 'removed', displayName: one?.person?.displayName ?? null, email: one?.person?.email ?? null };
+  };
+  let madeGuests = 0;
+  /** A guest's guest ID and real email; a guest made before these routes has their real email as `person.email`. */
+  /**
+   * A guest's guest ID and real email. A guest account (`accountType: guest`) signs in with its guest ID, its
+   * `person.email`; a guest from before guest IDs has none (`null`), and their `person.email` is their real email.
+   */
+  const guestIdOf = (member: WorkspaceMemberDetails) => {
+    if (!guestIds.has(member._id)) {
+      const owned = member.person?.accountType === 'guest';
+      const contactEmail = (member.contactEmail ?? (owned ? member.inviteSentTo : member.person?.email) ?? '').toLowerCase();
+      // The Guests board: Ife was invited by Kofi from Chat; a guest from before guest IDs has no inviter on record.
+      const inviter = owned ? (member._id === ifeGuest._id ? { invitedBy: people.kofi._id, inviteSource: 'chat' } : { invitedBy: people.amara._id, inviteSource: 'admin' }) : { invitedBy: null, inviteSource: null };
+      guestIds.set(member._id, { guestAddress: owned ? (member.person?.email ?? null) : null, contactEmail, ...inviter });
+    }
+    return guestIds.get(member._id)!;
+  };
+  const guestRows = () =>
+    members
+      .filter((member) => member.type === 'guest')
+      .map((member) => {
+        const ids = guestIdOf(member);
+        return { ...member, ...ids, invitedBy: memberRefOf(ids.invitedBy), person: member.person ? { ...member.person, email: ids.guestAddress ?? member.person.email } : null };
+      });
+  const inRange = (value: string | null | undefined, from: string | null, to: string | null) => {
+    if (!from && !to) return true;
+    if (!value) return false;
+    const end = to && to.length === 10 ? `${to}T23:59:59.999Z` : to;
+    return (!from || value >= from) && (!end || value <= end);
+  };
+  const guestCell = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
+  // --- end guests ---
+
   // Registered after the accounts mock, so these are asked first; anything else falls through to it.
   await page.route('**/api/v1/admin/**', async (route) => {
     const request = route.request();
@@ -382,6 +436,33 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     // --- end units ---
     // --- members unit move ---
     // --- end members unit move ---
+
+    // --- guests ---
+    if (path === '/v1/admin/members/guests' || path === '/v1/admin/members/guests/export') {
+      const query = new URLSearchParams(url.searchParams);
+      query.set('type', 'guest');
+      // The search also finds a guest by their real email; the members list's own search covers the name and the guest ID.
+      const typed = query.get('search')?.trim().toLowerCase();
+      query.delete('search');
+      const pool = guestRows()
+        .filter((one) => !typed || one.contactEmail.startsWith(typed) || [one.person?.displayName, one.person?.firstName, one.person?.lastName, one.guestAddress].some((field) => field?.toLowerCase().startsWith(typed)))
+        .filter((one) => inRange(one.createdAt, query.get('createdFrom'), query.get('createdTo')) && inRange(one.lastSignInAt, query.get('lastSignInFrom'), query.get('lastSignInTo')));
+      if (path.endsWith('/export')) {
+        for (const paging of ['page', 'limit', 'cursor', 'paginationMode']) query.delete(paging);
+        query.set('limit', String(Math.max(1, pool.length)));
+        const rows = listMembers(pool, unitList, query).items as unknown as ReturnType<typeof guestRows>;
+        const lines = [
+          ['First name', 'Last name', 'Guest ID', 'Email', 'Invited by', 'Status', 'Last signed in', 'Added'],
+          ...rows.map((one) => [one.person?.firstName ?? '', one.person?.lastName ?? '', one.guestAddress ?? '', one.contactEmail, one.invitedBy?.displayName ?? one.invitedBy?.email ?? '', one.status, one.lastSignInAt ?? '', one.createdAt ?? '']),
+        ];
+        const name = `guests-${new Date().toISOString().slice(0, 10)}.csv`;
+        return route.fulfill({ status: 200, headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store' }, body: `\uFEFF${lines.map((line) => `${line.map(guestCell).join(',')}\r\n`).join('')}` });
+      }
+      if (Number(query.get('limit') ?? DEFAULT_LIMIT) > MAX_LIMIT) return fail(route, 422, 'VALIDATION_ERROR');
+      const { items, meta } = listMembers(pool, unitList, query);
+      return ok(route, items, meta);
+    }
+    // --- end guests ---
 
     if (path === '/v1/admin/members') {
       if (Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT) > MAX_LIMIT) return fail(route, 422, 'VALIDATION_ERROR');
@@ -724,6 +805,88 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
       return ok(route, { items });
     }
     // --- end member groups ---
+
+    // --- guests ---
+    if (method === 'POST' && path === '/v1/admin/members/guests/invite') {
+      // As the backend's route: the acting administrator's second step (MfaRequiredGuard), then the body, then a verified domain.
+      if (options.guestInviteNeedsSecondStep) return fail(route, 403, 'MFA_REQUIRED');
+      if (options.guestInviteRateLimit) return fail(route, 429, 'TOO_MANY_REQUESTS', { limit: options.guestInviteRateLimit });
+      const asked = (body as { guests?: unknown } | null)?.guests;
+      const note = (body as { note?: unknown } | null)?.note;
+      if (note !== undefined && (typeof note !== 'string' || note.length > 500)) return fail(route, 400, 'VALIDATION_ERROR', { validationErrors: ['note must be at most 500 characters'] });
+      const valid = Array.isArray(asked) && asked.length >= 1 && asked.length <= 50 && asked.every((one) => typeof (one as { email?: unknown })?.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((one as { email: string }).email));
+      if (!valid) return fail(route, 400, 'VALIDATION_ERROR', { validationErrors: ['guests must contain 1 to 50 valid email addresses'] });
+      if (!domainList.some((known) => known.status === 'verified')) return fail(route, 422, 'DOMAIN_NOT_VERIFIED');
+      // Lowercased and each once, keeping the first name given for an address.
+      const unique = new Map<string, { email: string; firstName?: string; lastName?: string }>();
+      for (const one of asked as { email: string; firstName?: string; lastName?: string }[]) {
+        const email = one.email.trim().toLowerCase();
+        if (!unique.has(email)) unique.set(email, { ...one, email });
+      }
+      const answers = [...unique.values()].map((one) => {
+        const { email } = one;
+        const domain = email.slice(email.lastIndexOf('@') + 1);
+        if (options.guestsAllowed === false) return { one, answer: { email, result: 'refused', reason: 'guests_disabled' } };
+        if (domainList.some((known) => known.status === 'verified' && domain === known.domain)) return { one, answer: { email, result: 'refused', reason: 'own_domain' } };
+        if ((options.otherOrganisationDomains ?? ['brightlaw.example']).includes(domain)) return { one, answer: { email, result: 'refused', reason: 'other_organisation' } };
+        if (members.some((member) => member.type === 'internal' && member.status !== 'removed' && member.person?.email?.toLowerCase() === email)) return { one, answer: { email, result: 'refused', reason: 'is_member' } };
+        const already = members.find((member) => member.type === 'guest' && member.status !== 'removed' && guestIdOf(member).contactEmail === email);
+        if (already) return { one, answer: { email, result: 'guest', status: 'already_guest', memberId: already._id, identityId: already.globalIdentityId, guestAddress: guestIdOf(already).guestAddress } };
+        if (yahelAccounts.includes(email)) return { one, answer: { email, result: 'external' } };
+        return { one, answer: null };
+      });
+      const limit = options.guestLimit ?? (options.seatLimit ?? SEAT_LIMIT) * 5;
+      const used = members.filter((member) => member.type === 'guest' && (member.status === 'active' || member.status === 'invited')).length;
+      const requested = answers.filter(({ answer }) => !answer).length;
+      if (requested && used + requested > limit) return fail(route, 402, 'GUEST_LIMIT_REACHED', { limit, used, requested });
+      const guestsUnit = unitList.find((unit) => unit.isGuest) ?? units.guests;
+      const items = answers.map(({ one, answer }) => {
+        if (answer) return answer;
+        const { email } = one;
+        const memberId = `64f0000000000000000008${String(++madeGuests).padStart(2, '0')}`;
+        const identityId = `64f0000000000000000007${String(madeGuests).padStart(2, '0')}`;
+        const guestAddress = guestAddressOf(email);
+        const at = new Date().toISOString();
+        const name = [one.firstName, one.lastName].filter(Boolean).join(' ');
+        members.push({
+          ...structuredClone(ifeGuest),
+          _id: memberId,
+          globalIdentityId: identityId,
+          ouPath: guestsUnit.path,
+          ou: { _id: guestsUnit._id, name: guestsUnit.name, path: guestsUnit.path },
+          person: { displayName: name || email, firstName: one.firstName ?? null, lastName: one.lastName ?? null, email: guestAddress, photoUrl: null, accountType: 'guest' },
+          contactEmail: email,
+          inviteSentTo: email,
+          createdAt: at,
+          updatedAt: at,
+        });
+        guestIds.set(memberId, { guestAddress, contactEmail: email, invitedBy: people.amara._id, inviteSource: 'admin' });
+        return { email, result: 'guest', status: 'invited', memberId, identityId, guestAddress };
+      });
+      return ok(route, { items }, {}, 201);
+    }
+    // A guest's suspend, restore, removal and cancelled invitation, on the member routes, as the plan reuses them.
+    const guestLife = /^\/v1\/admin\/members\/([^/]+)(\/suspend|\/reactivate|\/invite)?$/.exec(path);
+    const lifeOf = guestLife && members.find((known) => known._id === guestLife[1] && known.type === 'guest' && known.status !== 'removed');
+    if (guestLife && lifeOf && (method === 'POST' || method === 'DELETE')) {
+      const action = guestLife[2] ?? '';
+      if (method === 'POST' && action === '/suspend') {
+        if (lifeOf.status !== 'active') return fail(route, 422, 'VALIDATION_ERROR');
+        Object.assign(lifeOf, { status: 'suspended', suspendedAt: new Date().toISOString() });
+        return ok(route, lifeOf);
+      }
+      if (method === 'POST' && action === '/reactivate') {
+        if (lifeOf.status !== 'suspended') return fail(route, 422, 'VALIDATION_ERROR');
+        Object.assign(lifeOf, { status: 'active', suspendedAt: null });
+        return ok(route, lifeOf);
+      }
+      if (method === 'DELETE' && (action === '' || (action === '/invite' && lifeOf.status === 'invited'))) {
+        members.splice(members.indexOf(lifeOf), 1);
+        guestIds.delete(lifeOf._id);
+        return ok(route, null);
+      }
+    }
+    // --- end guests ---
 
     const match = /^\/v1\/admin\/members\/([^/]+)(\/.*)?$/.exec(path);
     const member = match && members.find((known) => known._id === match[1] && known.status !== 'removed');

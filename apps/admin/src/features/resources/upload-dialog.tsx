@@ -8,7 +8,7 @@ import { failureOf, fileRefusalOf } from './failures';
 import { resourcesMessages } from './messages';
 import { closeUnless, KindTile } from './parts';
 import { useRefreshResources } from './queries';
-import { saveFile } from './resource-file';
+import { saveFile } from '../../shared/save-file';
 
 const m = resourcesMessages.upload;
 

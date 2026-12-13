@@ -81,7 +81,7 @@ Status: **Specified** (spec written; file named after the component, for example
 | Slider and stepper | | Specified |
 | Colour picker | Labels, calendars | Specified |
 | File picker and drop zone | Same in every app | Specified |
-| Token and chip field | Recipients, filters | Specified |
+| Token and chip field | Recipients, filters | Built (input tokens, `TokenField`) |
 
 ## Status
 

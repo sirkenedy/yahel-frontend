@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
-import type { MemberListQuery, Page, PageMeta, PersonGroup, WorkspaceMember } from '@yahel/api-client';
+import type { GuestListQuery, MemberListQuery, Page, PageMeta, PersonGroup, WorkspaceMember } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 
 type Admin = Pick<AdminSession, 'admin'>;
@@ -34,10 +34,26 @@ export async function everyoneMatching({ admin }: Admin, query: MemberListQuery)
   return people;
 }
 
+/** The guests a search, status and sort leave, a page at a time, counted by the server. Under the people's key, so any change to people refreshes them. */
+export const guestsQuery = ({ admin }: Admin, tenantId: string, query: GuestListQuery) =>
+  infiniteQueryOptions({
+    queryKey: ['users', tenantId, 'guests', query],
+    queryFn: ({ pageParam }) => admin.tenants.members.guests.list({ ...query, page: pageParam, limit: PEOPLE_PAGE }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => last.meta.nextPage ?? undefined,
+  });
+
+/** How many guests a filter matches, without listing them. */
+export const guestsCountQuery = ({ admin }: Admin, tenantId: string, query: GuestListQuery) =>
+  queryOptions({ queryKey: ['users', tenantId, 'guests-count', query], queryFn: async () => (await admin.tenants.members.guests.list({ ...query, limit: 1 })).meta.total });
+
 export const memberQuery = ({ admin }: Admin, tenantId: string, memberId: string) =>
   queryOptions({ queryKey: ['users', tenantId, 'member', memberId], queryFn: () => admin.tenants.members.get(memberId) });
 
 export const unitsQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'units'], queryFn: () => admin.tenants.units.list() });
+
+/** The groups a bulk "Add to group" offers: the first 100 of the organisation's, the most one page holds; a person's Groups panel searches them all. */
+export const groupChoicesQuery = ({ admin }: Admin, tenantId: string) => queryOptions({ queryKey: ['users', tenantId, 'groups', 'choices'], queryFn: () => admin.tenants.groups.list({ limit: 100 }) });
 
 /** How many groups one page of a person's Groups panel asks for. */
 export const GROUPS_PAGE = 50;

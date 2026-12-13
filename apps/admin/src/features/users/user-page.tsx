@@ -7,7 +7,8 @@ import { useId, useState } from 'react';
 import { useStore } from 'zustand';
 import { notify } from '../../toast';
 import { actionMessages as a, personWords as w, roleWords as r, tabMessages as t, userMessages as m } from './messages';
-import { dayOf, isGuest, nameOf, personOf, whenOf } from './people';
+import { guestEmailOf } from './guests';
+import { dayOf, isGuest, mailtoOf, nameOf, personOf, whenOf } from './people';
 import { aliasesQuery, memberQuery, membersQuery, unitsQuery } from './queries';
 import { guardOf, lockOf, useMemberChange } from './user-actions';
 import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, RestoreDataDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
@@ -130,7 +131,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
               title={m.invitedTitle(Short)}
               action={
                 <>
-                  <FlowButton size="small" onPress={() => run.mutate({ kind: 'resend' })} isPending={pending('resend')} pendingLabel={a.working} isDisabled={run.isPending}>
+                  <FlowButton size="small" onPress={() => run.mutate({ kind: 'resend', guest: data.type === 'guest' ? { email: guestEmailOf(data) } : undefined })} isPending={pending('resend')} pendingLabel={a.working} isDisabled={run.isPending}>
                     {a.resend}
                   </FlowButton>
                   {canDelete ? (
@@ -196,7 +197,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
             {a.resetPassword}
           </QuickAction>
           {person.email ? (
-            <a className="ws-console-quick" href={`mailto:${person.email}`}>
+            <a className="ws-console-quick" href={mailtoOf([person.email]) ?? undefined}>
               <span className="ws-console-quick__icon" aria-hidden="true">
                 <FlowIcon name="mail" />
               </span>

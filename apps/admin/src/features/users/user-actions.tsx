@@ -5,6 +5,7 @@ import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
 import { actionMessages as m } from './messages';
 import type { Person } from './people';
+import { GuestResendRefused } from './guests';
 import { memberQuery } from './queries';
 import { movedMessage } from '../../shared/move-people';
 import type { MovingPerson } from '../../shared/move-people';
@@ -27,6 +28,7 @@ export function lockOf(person: Person, everyone: readonly Person[], name: string
 }
 
 export const failureOf = (error: unknown) => {
+  if (error instanceof GuestResendRefused) return m.failed.resendRefused[error.reason] ?? m.failed.server;
   if (!isApiError(error)) return m.failed.server;
   if (error.status === 0) return m.failed.offline;
   switch (error.code) {
@@ -58,7 +60,8 @@ export type MemberChange =
   | { kind: 'suspend' }
   | { kind: 'reactivate' }
   | { kind: 'delete' }
-  | { kind: 'resend' }
+  /** A guest's invitation goes again through the invite route, to their real email. */
+  | { kind: 'resend'; guest?: { email: string | null } }
   | { kind: 'cancelInvite' }
   | { kind: 'unit'; unit: Unit; person: MovingPerson }
   | { kind: 'signOut' }
@@ -70,6 +73,8 @@ export interface MemberChangeContext {
   slot: string;
   memberId: string;
   name: string;
+  /** From a list: after a delete or a cancelled invitation, stay on it rather than going back to Users. */
+  stay?: boolean;
 }
 
 const said = (change: MemberChange, name: string) => {
@@ -84,7 +89,7 @@ const said = (change: MemberChange, name: string) => {
     case 'delete':
       return done.deleted(name);
     case 'resend':
-      return done.resent(name);
+      return change.guest?.email ? done.inviteResent(change.guest.email) : done.resent(name);
     case 'cancelInvite':
       return done.cancelled(name);
     case 'unit':
@@ -103,7 +108,7 @@ export function useRefreshUsers(tenantId: string) {
 }
 
 /** One change to one person, on the endpoints that exist: a toast says what happened, and the people lists are fetched again. */
-export function useMemberChange({ session, tenantId, slot, memberId: id, name }: MemberChangeContext, onDone?: () => void) {
+export function useMemberChange({ session, tenantId, slot, memberId: id, name, stay = false }: MemberChangeContext, onDone?: () => void) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const api = session.admin.tenants.members;
@@ -120,8 +125,14 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name }:
           return api.reactivate(id);
         case 'delete':
           return api.remove(id);
-        case 'resend':
-          return api.resendInvite(id);
+        case 'resend': {
+          if (!change.guest) return api.resendInvite(id);
+          if (!change.guest.email) throw new GuestResendRefused('no_email');
+          const [answer] = (await api.guests.invite([{ email: change.guest.email }])).items;
+          if (answer?.result === 'refused') throw new GuestResendRefused(answer.reason);
+          if (answer?.result !== 'guest') throw new GuestResendRefused('external');
+          return answer;
+        }
         case 'cancelInvite':
           return api.cancelInvite(id);
         case 'unit':
@@ -136,7 +147,7 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name }:
       onDone?.();
       const text = said(change, name);
       notify(text.charAt(0).toUpperCase() + text.slice(1));
-      if (change.kind === 'delete' || change.kind === 'cancelInvite') {
+      if ((change.kind === 'delete' || change.kind === 'cancelInvite') && !stay) {
         queryClient.removeQueries({ queryKey: memberQuery(session, tenantId, id).queryKey });
         await navigate({ to: '/u/$slot/users', params: { slot } });
       }

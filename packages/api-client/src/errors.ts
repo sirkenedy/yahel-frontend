@@ -58,6 +58,22 @@ export const OU_GUEST_NO_CHILDREN = 'OU_GUEST_NO_CHILDREN';
 /** Guests always stay in the Guests unit and nobody else moves into it (422). A bulk move reports it per person under `failed[].code` instead. */
 export const MEMBER_GUEST_UNIT_LOCKED = 'MEMBER_GUEST_UNIT_LOCKED';
 
+/** Inviting would pass the organisation's free guests, 5 for each paid seat (402). `details` say how many it may have, has and asked for. */
+export const GUEST_LIMIT_REACHED = 'GUEST_LIMIT_REACHED';
+
+export interface GuestLimitDetails {
+  limit: number;
+  used: number;
+  requested: number;
+}
+
+export const isGuestLimitReached = (value: unknown): value is ApiError & { details: GuestLimitDetails } => isApiError(value) && value.code === GUEST_LIMIT_REACHED;
+
+/** Too many requests in a short time (429). On the guest invite, `details.limit` is how many invitations an hour are allowed. */
+export const TOO_MANY_REQUESTS = 'TOO_MANY_REQUESTS';
+
+/** The organisation has no verified domain yet, so it can't invite guests (422). */
+export const DOMAIN_NOT_VERIFIED = 'DOMAIN_NOT_VERIFIED';
 /** A directory a unit's saved Visibility still uses can't be deleted (409). Its `details.units` name the units. */
 export const DIRECTORY_IN_USE = 'DIRECTORY_IN_USE';
 

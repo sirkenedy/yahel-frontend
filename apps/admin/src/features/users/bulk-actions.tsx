@@ -2,11 +2,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { BulkResult } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
-import { BulkBar, BulkButton, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
+import { BulkBar, BulkButton, BulkLink, ConsoleDialog, ConsoleMenu, FlowButton } from '@yahel/ui';
 import { useState } from 'react';
 import { notify } from '../../toast';
-import { bulkMessages as m } from './messages';
-import { isGuest, movingOf, nameOf } from './people';
+import { AddToGroupMenu } from './add-to-group';
+import { GuestRemoveDialog } from './guest-remove-dialog';
+import { inviteFailureOf } from './guest-failures';
+import { guestEmailOf, outcomeOf } from './guests';
+import { bulkMessages, guestsMessages } from './messages';
+import { isGuest, mailtoOf, movingOf, nameOf } from './people';
 import type { Person } from './people';
 import { MovePeople, movedMessage } from '../../shared/move-people';
 import { depthOf, movableUnits, unitOf } from '../../shared/units';
@@ -31,7 +35,14 @@ export interface BulkActionsProps {
   onClear: () => void;
   /** Called after each action: who the server refused and why, or `null` when everyone was changed. */
   onReport: (report: BulkReport | null) => void;
+  /**
+   * On the Guests list, as designed: Add to group, Send email, Resend invitations (when any is invited), Suspend and
+   * Remove, worded for guests. No move or password reset: guests stay in Guests and set their own password.
+   */
+  guests?: boolean;
 }
+
+const m = bulkMessages;
 
 const whyOf = (code: string, kind: Change['kind']) => {
   if (code === 'VALIDATION_ERROR' && kind === 'suspend') return m.why.notActive;
@@ -63,7 +74,8 @@ export const reportOf = (result: BulkResult, people: readonly Person[], kind: Ch
  * Yourself and the owner keep those two actions off with the reason; anyone else the server refuses (the last
  * administrator, someone not active) is named afterwards with why.
  */
-export function BulkActions({ session, tenantId, organisation, selected, units, onClear, onReport }: BulkActionsProps) {
+export function BulkActions({ session, tenantId, organisation, selected, units, onClear, onReport, guests: forGuests = false }: BulkActionsProps) {
+  const w = forGuests ? { ...m, ...guestsMessages.bulk } : m;
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<'suspend' | 'delete' | null>(null);
   const [moveTo, setMoveTo] = useState<Unit | null>(null);
@@ -75,6 +87,25 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
   const moving = movers.map(movingOf);
   const from = [...new Set(movers.map(({ member }) => unitOf(member, units)).filter((unit): unit is Unit => !!unit))];
   const targets = movableUnits(units);
+  const g = guestsMessages.bulk;
+  const invitedGuests = forGuests ? selected.filter(({ member }) => member.status === 'invited') : [];
+  const mailto = mailtoOf(selected.map(({ member }) => (forGuests ? guestEmailOf(member) : (member.person?.email ?? null))));
+  const resendable = invitedGuests.flatMap((person) => {
+    const email = guestEmailOf(person.member);
+    return email ? [{ person, email: email.toLowerCase() }] : [];
+  });
+  const resend = useMutation({
+    mutationFn: () => api.guests.invite(resendable.map(({ email }) => ({ email }))),
+    onSuccess: async ({ items }) => {
+      // Only an answer naming them a guest means the invitation went; anyone else is named with the rest left out.
+      const sent = new Set(outcomeOf(items).resent.concat(outcomeOf(items).invited).map((email) => email.toLowerCase()));
+      const missed = invitedGuests.filter((person) => !resendable.some((one) => one.person === person && sent.has(one.email)));
+      notify([sent.size ? g.resent(sent.size) : null, missed.length ? g.notResent(missed.map(nameOf)) : null].filter(Boolean).join(' '), missed.length ? 'info' : 'success');
+      onClear();
+      await queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
+    },
+    onError: (error) => notify(inviteFailureOf(error), 'danger'),
+  });
 
   const run = useMutation({
     mutationFn: (change: Change) => {
@@ -88,7 +119,7 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
       const report = reportOf(result, change.kind === 'move' ? movers : selected, change.kind);
       onReport(report.failed.length ? report : null);
       if (!report.failed.length)
-        notify(change.kind === 'move' ? movedMessage(moving, change.unit) : change.kind === 'suspend' ? m.suspended(report.done) : m.deleted(report.done));
+        notify(change.kind === 'move' ? movedMessage(moving, change.unit) : change.kind === 'suspend' ? w.suspended(report.done) : w.deleted(report.done));
       onClear();
       await queryClient.invalidateQueries({ queryKey: ['users', tenantId] }, { cancelRefetch: false });
     },
@@ -102,36 +133,64 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
 
   return (
     <>
-      <BulkBar label={m.label} count={m.count(selected.length)} clearLabel={m.clear} onClear={onClear}>
-        <ConsoleMenu
-          look="bulk"
-          icon="folder-move"
-          label={m.move}
-          heading={m.moveTo}
-          sheet
-          items={targets.map((unit) => ({ id: unit._id, label: unit.name, depth: depthOf(unit) }))}
-          isDisabled={run.isPending || targets.length === 0}
-          onAction={(id) => {
-            const unit = targets.find((one) => one._id === id);
-            if (!unit) return;
-            if (movers.length) setMoveTo(unit);
-            else notify(m.onlyGuests, 'info');
-          }}
-        />
-        <BulkButton icon="reset" isDisabled reason={m.resetLater}>
-          {m.resetPasswords}
-        </BulkButton>
+      <BulkBar label={w.label} count={w.count(selected.length)} clearLabel={m.clear} onClear={onClear}>
+        {forGuests ? (
+          <>
+            <AddToGroupMenu session={session} tenantId={tenantId} people={selected} guestsOnly isDisabled={run.isPending} onDone={onClear} />
+            {mailto ? (
+              <BulkLink icon="envelope" href={mailto}>
+                {g.email}
+              </BulkLink>
+            ) : null}
+            {invitedGuests.length ? (
+              <BulkButton icon="mail" isDisabled={!resendable.length || resend.isPending || run.isPending} reason={resendable.length ? null : g.noEmails} onPress={() => resend.mutate()}>
+                {g.resend}
+              </BulkButton>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <ConsoleMenu
+              look="bulk"
+              icon="folder-move"
+              label={m.move}
+              heading={m.moveTo}
+              sheet
+              items={targets.map((unit) => ({ id: unit._id, label: unit.name, depth: depthOf(unit) }))}
+              isDisabled={run.isPending || targets.length === 0}
+              onAction={(id) => {
+                const unit = targets.find((one) => one._id === id);
+                if (!unit) return;
+                if (movers.length) setMoveTo(unit);
+                else notify(m.onlyGuests, 'info');
+              }}
+            />
+            <BulkButton icon="reset" isDisabled reason={m.resetLater}>
+              {m.resetPasswords}
+            </BulkButton>
+          </>
+        )}
         <BulkButton icon="pause-bars" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('suspend')}>
           {m.suspend}
         </BulkButton>
         <BulkButton icon="trash" tone="danger" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('delete')}>
-          {m.delete}
+          {forGuests ? g.remove : m.delete}
         </BulkButton>
       </BulkBar>
+      {forGuests && confirming === 'delete' ? (
+        <GuestRemoveDialog
+          name={nameOf(selected[0]!)}
+          count={selected.length}
+          organisation={organisation}
+          isPending={run.isPending}
+          onConfirm={() => run.mutate({ kind: 'delete' })}
+          onCancel={() => setConfirming(null)}
+        />
+      ) : null}
       <ConsoleDialog
-        isOpen={!!confirming}
+        isOpen={!!confirming && !(forGuests && confirming === 'delete')}
         onOpenChange={(open) => (open || run.isPending ? undefined : setConfirming(null))}
-        title={confirming === 'delete' ? m.deleteTitle(selected.length) : m.suspendTitle(selected.length)}
+        title={confirming === 'delete' ? w.deleteTitle(selected.length) : w.suspendTitle(selected.length)}
         icon={confirming === 'delete' ? 'trash' : 'pause-bars'}
         tone={confirming === 'delete' ? 'danger' : 'warning'}
         closeLabel={m.close}
@@ -146,7 +205,7 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
           </>
         }
       >
-        <p>{confirming === 'delete' ? m.deleteBody(organisation) : m.suspendBody}</p>
+        <p>{confirming === 'delete' ? w.deleteBody(organisation) : w.suspendBody}</p>
       </ConsoleDialog>
       {moveTo ? (
         <MovePeople

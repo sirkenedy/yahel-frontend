@@ -358,3 +358,22 @@ export const describedUnits: WorkspaceUnit[] = [
 // --- end units ---
 // --- members unit move ---
 // --- end members unit move ---
+
+// --- guests ---
+/** Yahel's platform mail domain in the mocks (as `platformConfig.emailDomain`), under which guest IDs are made. */
+export const platformDomain = 'yahel.example';
+
+/** A guest ID as the guest accounts plan builds it: the real email with `@` as `_`, at the organisation's primary domain under `guest.` and the platform's domain. */
+export const guestAddressOf = (email: string, primaryDomain = northwind.domain) => `${email.toLowerCase().replace('@', '_')}@${primaryDomain}.guest.${platformDomain}`;
+
+/** The Guests board's second guest, a guest account: invited, not accepted yet, never named, so their name is their real email. Chidi (`people.chidi`) is a guest from before guest IDs. */
+export const ifeGuest: WorkspaceMemberDetails = {
+  ...memberOf({ _id: '64f000000000000000000515', globalIdentityId: '64f000000000000000000607', firstName: '', lastName: '', email: 'ife.balogun@studio.example', role: 'GUEST', status: 'invited', unit: units.guests, guest: true, createdAt: daysAgo(0, '08:15') }),
+  person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: guestAddressOf('ife.balogun@studio.example'), photoUrl: null, accountType: 'guest' },
+  contactEmail: 'ife.balogun@studio.example',
+  inviteSentTo: 'ife.balogun@studio.example',
+};
+
+/** Addresses that already have a Yahel account of their own: inviting one makes them external, never a guest. */
+export const yahelAccounts: readonly string[] = ['femi@personal.example', 'tola@another.example'];
+// --- end guests ---

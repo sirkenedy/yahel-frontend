@@ -310,3 +310,15 @@ body { margin: 0; min-height: 100dvh; background: var(--ws-color-daylight-canvas
 .user-codes li::before { content: counter(code); min-width: var(--ws-space-16); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-pill-size); text-align: end; }
 .user-codes--loading { min-height: calc(var(--ws-space-64) * 2); }
 .user-recovery { display: flex; flex-direction: column; gap: var(--ws-space-16); }
+
+/* Guests: the guest ID under each guest's real email, and the Invite and Download dialogs. */
+.guests-id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-small-size); line-height: var(--ws-type-console-small-line); }
+.guests-problems { display: flex; flex-direction: column; gap: var(--ws-space-8); margin: 0; padding: 0; list-style: none; }
+.guests-problem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ws-space-8) var(--ws-space-16); padding-block-start: var(--ws-space-8); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
+.guests-problem:first-child { padding-block-start: 0; border-block-start: 0; }
+.guests-problem__text { display: flex; flex-direction: column; gap: var(--ws-space-2); min-width: 0; }
+.guests-problem__email { overflow-wrap: anywhere; font-weight: var(--ws-weight-semibold); }
+.guests-problem__actions { display: flex; flex-wrap: wrap; gap: var(--ws-space-4) var(--ws-space-12); }
+.guests-download__count { margin: 0; color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-row-size); line-height: var(--ws-type-console-row-line); font-weight: var(--ws-weight-semibold); }
+.guests-download__count[data-none] { color: var(--ws-color-daylight-danger); }
+.guests-download__details { margin: 0; color: var(--ws-color-daylight-ink); font-size: var(--ws-type-console-row-size); line-height: var(--ws-type-console-row-line); }

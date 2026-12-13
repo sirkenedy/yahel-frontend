@@ -31,6 +31,7 @@ import { Route as USlotConsoleGroupsIndexRouteImport } from './routes/u/$slot/_c
 import { Route as USlotConsoleGroupsGroupIdRouteImport } from './routes/u/$slot/_console/groups.$groupId'
 import { Route as USlotConsoleGroupsCreateRouteImport } from './routes/u/$slot/_console/groups.create'
 import { Route as USlotConsoleGroupsInspectRouteImport } from './routes/u/$slot/_console/groups.inspect'
+import { Route as USlotConsoleGuestsIndexRouteImport } from './routes/u/$slot/_console/guests.index'
 import { Route as USlotConsoleLaterPageRouteImport } from './routes/u/$slot/_console/later.$page'
 import { Route as USlotConsoleResourcesIndexRouteImport } from './routes/u/$slot/_console/resources.index'
 import { Route as USlotConsoleResourcesResourceIdRouteImport } from './routes/u/$slot/_console/resources.$resourceId'
@@ -160,6 +161,11 @@ const USlotConsoleGroupsInspectRoute =
     path: '/groups/inspect',
     getParentRoute: () => USlotConsoleRoute,
   } as any)
+const USlotConsoleGuestsIndexRoute = USlotConsoleGuestsIndexRouteImport.update({
+  id: '/guests/',
+  path: '/guests/',
+  getParentRoute: () => USlotConsoleRoute,
+} as any)
 const USlotConsoleLaterPageRoute = USlotConsoleLaterPageRouteImport.update({
   id: '/later/$page',
   path: '/later/$page',
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/u/$slot/audiences/': typeof USlotConsoleAudiencesIndexRoute
   '/u/$slot/directory-settings/': typeof USlotConsoleDirectorySettingsIndexRoute
   '/u/$slot/groups/': typeof USlotConsoleGroupsIndexRoute
+  '/u/$slot/guests/': typeof USlotConsoleGuestsIndexRoute
   '/u/$slot/resources/': typeof USlotConsoleResourcesIndexRoute
   '/u/$slot/users/': typeof USlotConsoleUsersIndexRoute
 }
@@ -263,6 +270,7 @@ export interface FileRoutesByTo {
   '/u/$slot/audiences': typeof USlotConsoleAudiencesIndexRoute
   '/u/$slot/directory-settings': typeof USlotConsoleDirectorySettingsIndexRoute
   '/u/$slot/groups': typeof USlotConsoleGroupsIndexRoute
+  '/u/$slot/guests': typeof USlotConsoleGuestsIndexRoute
   '/u/$slot/resources': typeof USlotConsoleResourcesIndexRoute
   '/u/$slot/users': typeof USlotConsoleUsersIndexRoute
 }
@@ -296,6 +304,7 @@ export interface FileRoutesById {
   '/u/$slot/_console/audiences/': typeof USlotConsoleAudiencesIndexRoute
   '/u/$slot/_console/directory-settings/': typeof USlotConsoleDirectorySettingsIndexRoute
   '/u/$slot/_console/groups/': typeof USlotConsoleGroupsIndexRoute
+  '/u/$slot/_console/guests/': typeof USlotConsoleGuestsIndexRoute
   '/u/$slot/_console/resources/': typeof USlotConsoleResourcesIndexRoute
   '/u/$slot/_console/users/': typeof USlotConsoleUsersIndexRoute
 }
@@ -329,6 +338,7 @@ export interface FileRouteTypes {
     | '/u/$slot/audiences/'
     | '/u/$slot/directory-settings/'
     | '/u/$slot/groups/'
+    | '/u/$slot/guests/'
     | '/u/$slot/resources/'
     | '/u/$slot/users/'
   fileRoutesByTo: FileRoutesByTo
@@ -359,6 +369,7 @@ export interface FileRouteTypes {
     | '/u/$slot/audiences'
     | '/u/$slot/directory-settings'
     | '/u/$slot/groups'
+    | '/u/$slot/guests'
     | '/u/$slot/resources'
     | '/u/$slot/users'
   id:
@@ -391,6 +402,7 @@ export interface FileRouteTypes {
     | '/u/$slot/_console/audiences/'
     | '/u/$slot/_console/directory-settings/'
     | '/u/$slot/_console/groups/'
+    | '/u/$slot/_console/guests/'
     | '/u/$slot/_console/resources/'
     | '/u/$slot/_console/users/'
   fileRoutesById: FileRoutesById
@@ -556,6 +568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USlotConsoleGroupsInspectRouteImport
       parentRoute: typeof USlotConsoleRoute
     }
+    '/u/$slot/_console/guests/': {
+      id: '/u/$slot/_console/guests/'
+      path: '/guests'
+      fullPath: '/u/$slot/guests/'
+      preLoaderRoute: typeof USlotConsoleGuestsIndexRouteImport
+      parentRoute: typeof USlotConsoleRoute
+    }
     '/u/$slot/_console/later/$page': {
       id: '/u/$slot/_console/later/$page'
       path: '/later/$page'
@@ -640,6 +659,7 @@ interface USlotConsoleRouteChildren {
   USlotConsoleAudiencesIndexRoute: typeof USlotConsoleAudiencesIndexRoute
   USlotConsoleDirectorySettingsIndexRoute: typeof USlotConsoleDirectorySettingsIndexRoute
   USlotConsoleGroupsIndexRoute: typeof USlotConsoleGroupsIndexRoute
+  USlotConsoleGuestsIndexRoute: typeof USlotConsoleGuestsIndexRoute
   USlotConsoleResourcesIndexRoute: typeof USlotConsoleResourcesIndexRoute
   USlotConsoleUsersIndexRoute: typeof USlotConsoleUsersIndexRoute
 }
@@ -674,6 +694,7 @@ const USlotConsoleRouteChildren: USlotConsoleRouteChildren = {
   USlotConsoleDirectorySettingsIndexRoute:
     USlotConsoleDirectorySettingsIndexRoute,
   USlotConsoleGroupsIndexRoute: USlotConsoleGroupsIndexRoute,
+  USlotConsoleGuestsIndexRoute: USlotConsoleGuestsIndexRoute,
   USlotConsoleResourcesIndexRoute: USlotConsoleResourcesIndexRoute,
   USlotConsoleUsersIndexRoute: USlotConsoleUsersIndexRoute,
 }

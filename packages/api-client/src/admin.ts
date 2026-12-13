@@ -1,5 +1,6 @@
 import { queryOf } from './client';
 import type { ApiClient } from './client';
+import type { GuestInvite, GuestListQuery, GuestMember, GuestsInvited } from './types';
 import type { CustomDirectory, CustomDirectoryBody, CustomDirectoryListQuery, UpdateCustomDirectoryBody, DirectorySettingKey, DirectorySettingValues, DirectorySettingsOverview, DirectorySharing, PolicyGroup, PolicyGroupListQuery, PolicyInheritPreview, PolicyRemovePreview, PolicyUnitNode, PolicyUnitView, PolicyUserSetting } from './types';
 import type { Building, BuildingList, BuildingListQuery, BuildingLocations, CreateBuildingBody, CreateResourceBody, DownloadedFile, ImportReport, ListOf, PlatformConfig, Resource, ResourceCounts, ResourceDetails, ResourceFeature, ResourceFeatureListQuery, ResourceFeatureType, ResourceGroup, ResourceGroupQuery, ResourceListQuery, RoomSettings, UpdateBuildingBody, UpdateResourceBody, UpdateRoomSettingsBody } from './types';
 import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerified, ListQuery, MemberAlias, MemberDevice, MemberListQuery, MemberPasskey, MemberRecovery, MemberSecurity, MemberSecurityOverview, MembershipRecord, Page, PasswordReset, Schemas, SignedOut, UpdateMemberBody, UpdateMemberRecoveryBody, Workspace, WorkspaceDomain, WorkspaceMember, WorkspaceMemberDetails, WorkspaceUnit, AudienceMember, AudienceMemberListQuery, AudienceMembersAdded, AudienceMembersRemoved, GroupEmailQuery, GroupListQuery, TargetAudience, TargetAudienceListQuery, UpdateGroupAccessBody, WorkspaceGroup, CreateGroupBody, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembershipCheck, GroupMembershipScope, GroupMembersRemoved, GroupRole, PersonGroup, PersonGroupListQuery, TargetAudienceApp, UpdateGroupMemberBody } from './types';
@@ -10,6 +11,11 @@ import type { AddedDomain, AdminDashboard, BackupCodes, BulkResult, DomainVerifi
  */
 export function createAdminClient({ request, requestList }: Pick<ApiClient, 'request' | 'requestList'>) {
   type Path = Parameters<ApiClient['request']>[1];
+  /**
+   * A route the guest accounts plan names that the committed API description does not have yet. The plan is the
+   * contract until the backend ships; then `pnpm api:sync` adds the routes to `paths` and this cast goes.
+   */
+  const planned = (path: PlannedPath) => path as unknown as Path;
   const setting = <Key extends DirectorySettingKey>(key: Key) => ({
     /** Every unit, top-down, with whether it has its own setting and whose it follows: the tree's dots and the card's tags. */
     units: (signal?: AbortSignal) => request<PolicyUnitNode[]>('GET', '/api/v1/admin/directory-settings/{setting}/units', { auth: true, params: { setting: key }, signal }),
@@ -143,6 +149,25 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
          */
         setGroups: (memberId: string, groups: readonly { groupId: string; role: GroupRole }[]) =>
           request<{ items: PersonGroup[] }>('PUT', '/api/v1/admin/members/{memberId}/groups', { auth: true, params: { memberId }, body: { groups: [...groups] } }),
+        /**
+         * Guests: accounts the organisation owns for people outside it, who sign in with a guest ID. Suspending,
+         * restoring, removing and the invitation's resend and cancel are the member routes above.
+         */
+        guests: {
+          /** Guests only, whatever `type` says, with the same filters, sorting and paging as `list`. */
+          list: <Query extends GuestListQuery = Record<never, never>>(query: Query = {} as Query, signal?: AbortSignal) => requestList<GuestMember, Query>(planned('/api/v1/admin/members/guests'), query, { auth: true, signal }),
+          /**
+           * Invites 1 to 50 people; sending a guest's email again sends their invitation again (`already_guest`). Each email
+           * is answered on its own: a guest made or invited again, external (nothing made), or refused with why. Refused whole
+           * with 402 `GUEST_LIMIT_REACHED` past the free guests, 422 `DOMAIN_NOT_VERIFIED` without a verified domain and 429
+           * `TOO_MANY_REQUESTS` past the hourly limit. The optional note (at most `GUEST_NOTE_LIMIT` characters) goes into every
+           * invitation email. Needs the acting administrator's second step (`MFA_REQUIRED`).
+           */
+          invite: (guests: readonly GuestInvite[], note?: string) =>
+            request<GuestsInvited>('POST', planned('/api/v1/admin/members/guests/invite'), { auth: true, body: { guests: [...guests], ...(note ? { note } : {}) } }),
+          /** The guests the filters match, as CSV: first and last name, guest ID, email, status, last signed in and added. */
+          export: (query: GuestListQuery = {}) => download(planned('/api/v1/admin/members/guests/export'), query),
+        },
       },
       /**
        * The signed-in workspace's organisational units: the organisation itself, Guests, and the units inside them. The root and Guests cannot be edited, moved or deleted.
@@ -308,3 +333,6 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
 }
 
 export type AdminClient = ReturnType<typeof createAdminClient>;
+
+/** The guest routes of the backend plan, until the API description has them. */
+type PlannedPath = '/api/v1/admin/members/guests' | '/api/v1/admin/members/guests/invite' | '/api/v1/admin/members/guests/export';

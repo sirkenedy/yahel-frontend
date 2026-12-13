@@ -6,6 +6,7 @@ import { dismissToast, useToast } from '../../toast';
 import { actionMessages as a, activityMessages as act, personWords as w, roleWords as r, securityMessages as sec, tabMessages as t, userMessages as m } from './messages';
 import { whenOf } from './people';
 import { admin, blankProfile, invited, member, owner, suspended, testSession } from './test-session';
+import { guestEmailOf } from './guests';
 import { UserPage } from './user-page';
 
 const navigate = vi.fn();
@@ -22,9 +23,11 @@ const named = member({ _id: 'm-6', globalIdentityId: 'g-6', lastSignInAt: '2026-
 
 const guest = member({ _id: 'm-guest', globalIdentityId: 'g-guest', role: 'GUEST', type: 'guest', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'Chidi Eze', firstName: 'Chidi', lastName: 'Eze', email: 'chidi.eze@partner.example', photoUrl: null, accountType: 'personal' } });
 
+const invitedGuest = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', contactEmail: 'ife.balogun@studio.example', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: 'ife.balogun_studio.example@northwind.example.guest.yahel.example', photoUrl: null, accountType: 'guest' } });
+
 const show = (id: string, overrides: Record<string, unknown> = {}) => {
   const all = { update: vi.fn(async () => ({})), suspend: vi.fn(async () => ({})), reactivate: vi.fn(async () => ({})), remove: vi.fn(async () => null), resendInvite: vi.fn(async () => null), cancelInvite: vi.fn(async () => null), ...overrides };
-  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named, guest], all);
+  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named, guest, invitedGuest], all);
   render(
     <>
       <UserPage session={session} tenantId="t-1" memberId={id} slot="0" organisation="Northwind Studio" crumbs={[{ label: 'Users' }]} crumbsLabel="Breadcrumb" />
@@ -190,6 +193,32 @@ describe('UserPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: a.resend }));
     expect(api.resendInvite).toHaveBeenCalled();
     expect(await screen.findByText(a.done_.resent(a.thisPerson).replace(/^s/, 'S'))).toBeInTheDocument();
+  });
+
+  it('sends a guest’s invitation again through the invite route, to their real email', async () => {
+    const invite = vi.fn(async () => ({ items: [{ email: 'ife.balogun@studio.example', result: 'guest', status: 'already_guest', memberId: 'm-ife', identityId: 'g-ife', guestAddress: null }] }));
+    const api = show('m-ife', { guests: { invite } });
+    await userEvent.click(await screen.findByRole('button', { name: a.resend }));
+    expect(invite).toHaveBeenCalledWith([{ email: 'ife.balogun@studio.example' }]);
+    expect(api.resendInvite).not.toHaveBeenCalled();
+    expect(await screen.findByText(a.done_.inviteResent('ife.balogun@studio.example'))).toBeInTheDocument();
+  });
+
+  it('never sends a guest account’s invitation to its guest ID, and says when the person now has their own account', async () => {
+    const invite = vi.fn(async () => ({ items: [{ email: 'x', result: 'external' }] }));
+    const noEmail = { ...invitedGuest, contactEmail: undefined, inviteSentTo: null };
+    expect(guestEmailOf(noEmail)).toBeNull();
+    expect(guestEmailOf({ ...noEmail, person: { ...noEmail.person!, accountType: 'personal', email: 'chidi.eze@partner.example' } })).toBe('chidi.eze@partner.example');
+    show('m-ife', { guests: { invite } });
+    await userEvent.click(await screen.findByRole('button', { name: a.resend }));
+    expect(await screen.findByText(a.failed.resendRefused.external)).toBeInTheDocument();
+  });
+
+  it('says why a guest’s invitation couldn’t go again', async () => {
+    const invite = vi.fn(async () => ({ items: [{ email: 'ife.balogun@studio.example', result: 'refused', reason: 'guests_disabled' }] }));
+    show('m-ife', { guests: { invite } });
+    await userEvent.click(await screen.findByRole('button', { name: a.resend }));
+    expect(await screen.findByText(a.failed.resendRefused.guests_disabled)).toBeInTheDocument();
   });
 
   it('restores access for someone suspended', async () => {
