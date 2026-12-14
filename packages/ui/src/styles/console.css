@@ -393,6 +393,8 @@
 .ws-console-tree__unit:hover { background: var(--ws-color-daylight-selected); }
 .ws-console-tree__unit[href] { text-decoration: none; }
 .ws-console-tree__mark[data-none] { visibility: hidden; }
+.ws-console-tree__mark[data-icon] { border: 0; color: var(--ws-color-daylight-soft); }
+.ws-console-tree__mark[data-icon] .ws-flow-icon { display: block; width: 100%; height: 100%; }
 .ws-console-tree__unit[aria-checked='true'] { background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-link); }
 .ws-console-tree__unit:focus-visible { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus) * -1); }
 .ws-console-tree__mark { flex-shrink: 0; display: flex; box-sizing: border-box; width: var(--ws-space-16); height: var(--ws-space-16); border: var(--ws-border-control) solid var(--ws-color-daylight-control-line); border-radius: var(--ws-radius-full); color: transparent; }
