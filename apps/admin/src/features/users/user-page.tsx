@@ -11,7 +11,7 @@ import { guestEmailOf } from './guests';
 import { dayOf, isGuest, mailtoOf, nameOf, personOf, whenOf } from './people';
 import { aliasesQuery, memberQuery, membersQuery, unitsQuery } from './queries';
 import { guardOf, lockOf, useMemberChange } from './user-actions';
-import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, RestoreDataDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
+import { CancelInviteDialog, DeleteUserDialog, ResetPasswordDialog, RestoreDataDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
 import { UserActivity } from './user-activity';
 import { GroupsCard, GroupsPanel } from './user-groups';
 import { AliasesPanel, EditPanel, RolePanel, UnitPanel } from './user-panels';
@@ -320,7 +320,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
       <SignOutDialog isOpen={open === 'signOut'} onClose={close} name={short} run={run} />
       <RestoreDataDialog isOpen={open === 'restoreData'} onClose={close} name={short} />
       <SuspendDialog isOpen={open === 'suspend'} onClose={close} name={short} address={person.email} run={run} />
-      <RemoveDialog isOpen={open === 'remove'} onClose={close} name={short} run={run} canSuspend={data.status === 'active'} />
+      {open === 'remove' ? <DeleteUserDialog onClose={close} name={short} person={person} context={{ session, tenantId, slot, memberId, name: short }} /> : null}
       <CancelInviteDialog isOpen={open === 'cancelInvite'} onClose={close} name={short} run={run} />
       {open === 'edit' ? <EditPanel isOpen onClose={close} name={short} person={person} session={session} tenantId={tenantId} organisation={organisation} /> : null}
       {open === 'unit' ? <UnitPanel isOpen onClose={close} name={short} person={person} units={units} everyone={people} run={run} /> : null}

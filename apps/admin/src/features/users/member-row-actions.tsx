@@ -9,7 +9,7 @@ import { guestsMessages, memberRowMessages } from './messages';
 import { isGuest, mailtoOf, nameOf } from './people';
 import type { Person } from './people';
 import { guardOf, lockOf, useMemberChange } from './user-actions';
-import { CancelInviteDialog, RemoveDialog, ResetPasswordDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
+import { CancelInviteDialog, DeleteUserDialog, ResetPasswordDialog, SignOutDialog, SuspendDialog } from './user-dialogs';
 import { GroupsPanel } from './user-groups';
 import { UnitPanel } from './user-panels';
 
@@ -118,7 +118,7 @@ export function MemberRowDialogs({ session, tenantId, slot, organisation, person
       return guest ? (
         <GuestRemoveDialog name={name} count={1} organisation={organisation} isPending={run.isPending} onConfirm={() => run.mutate({ kind: 'delete' })} onCancel={onClose} />
       ) : (
-        <RemoveDialog isOpen onClose={onClose} name={short} run={run} canSuspend={person.member.status === 'active'} />
+        <DeleteUserDialog onClose={onClose} name={short} person={person} context={{ session, tenantId, slot, memberId, name: short }} />
       );
     default:
       return null;

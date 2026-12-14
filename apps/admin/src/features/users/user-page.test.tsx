@@ -26,7 +26,7 @@ const guest = member({ _id: 'm-guest', globalIdentityId: 'g-guest', role: 'GUEST
 const invitedGuest = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', realEmail: 'ife.balogun@studio.example', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: 'ife.balogun_studio.example@northwind.example.guest.yahel.example', photoUrl: null, accountType: 'guest' } });
 
 const show = (id: string, overrides: Record<string, unknown> = {}) => {
-  const all = { update: vi.fn(async () => ({})), suspend: vi.fn(async () => ({})), reactivate: vi.fn(async () => ({})), remove: vi.fn(async () => null), resendInvite: vi.fn(async () => null), cancelInvite: vi.fn(async () => null), ...overrides };
+  const all = { update: vi.fn(async () => ({})), suspend: vi.fn(async () => ({})), reactivate: vi.fn(async () => ({})), remove: vi.fn(async () => null), restore: vi.fn(async () => ({})), resendInvite: vi.fn(async () => null), cancelInvite: vi.fn(async () => null), ...overrides };
   const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named, guest, invitedGuest], all);
   render(
     <>
@@ -84,16 +84,33 @@ describe('UserPage', () => {
     expect(api.suspend).toHaveBeenCalledWith('m-5');
   });
 
-  it('deletes only after the person ticks that nothing is handed over, then goes back to Users', async () => {
-    const api = show('m-5');
+  it('deletes in three steps with archive and moving data coming soon, then Undo restores them', async () => {
+    const api = show('m-6');
     await userEvent.click(await screen.findByRole('button', { name: m.removeUser }));
-    await userEvent.click(screen.getByRole('button', { name: new RegExp(a.remove.delete) }));
-    const confirm = screen.getByRole('button', { name: a.remove.confirm(a.thisPerson) });
+    const dialog = screen.getByRole('dialog', { name: 'Kofi Asante' });
+    expect(within(dialog).getByRole('button', { name: a.remove.archive })).toBeDisabled();
+    expect(dialog).toHaveTextContent(a.remove.soon);
+    await userEvent.click(within(dialog).getByRole('button', { name: a.remove.continue }));
+    expect(within(dialog).getByRole('switch', { name: a.remove.move })).toBeDisabled();
+    const confirm = within(dialog).getByRole('button', { name: a.remove.confirm('Kofi') });
     expect(confirm).toBeDisabled();
-    await userEvent.click(screen.getByRole('checkbox', { name: a.remove.understand(a.thisPerson) }));
+    await userEvent.click(within(dialog).getByRole('checkbox', { name: a.remove.understand('Kofi') }));
     await userEvent.click(confirm);
-    expect(api.remove).toHaveBeenCalledWith('m-5');
-    expect(navigate).toHaveBeenCalledWith({ to: '/u/$slot/users', params: { slot: '0' } });
+    expect(api.remove).toHaveBeenCalledWith('m-6');
+    expect(await within(dialog).findByText(a.remove.beingDeleted('Kofi Asante'))).toBeInTheDocument();
+    expect(navigate).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: a.remove.undo }));
+    expect(api.restore).toHaveBeenCalledWith('m-6');
+  });
+
+  it('words a refused Undo', async () => {
+    show('m-6', { restore: vi.fn(async () => Promise.reject(new ApiError({ status: 410, code: 'MEMBER_RESTORE_EXPIRED', message: 'expired' }))) });
+    await userEvent.click(await screen.findByRole('button', { name: m.removeUser }));
+    await userEvent.click(screen.getByRole('button', { name: a.remove.continue }));
+    await userEvent.click(screen.getByRole('checkbox', { name: a.remove.understand('Kofi') }));
+    await userEvent.click(screen.getByRole('button', { name: a.remove.confirm('Kofi') }));
+    await userEvent.click(await screen.findByRole('button', { name: a.remove.undo }));
+    expect(await screen.findByText(a.failed.expired)).toBeInTheDocument();
   });
 
   it('makes someone a super admin from the role panel', async () => {

@@ -211,6 +211,25 @@ const overlayScreens: Screen[] = [
     await page.getByRole('dialog', { name: 'Reset Kofi’s password' }).waitFor();
     await twoFrames(page);
   }),
+  consolePage('person, delete or archive', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('button', { name: 'Remove user' }).click();
+    await page.getByRole('dialog', { name: 'Kofi Mensah' }).getByRole('button', { name: 'Continue to delete' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, delete', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('button', { name: 'Remove user' }).click();
+    await page.getByRole('button', { name: 'Continue to delete' }).click();
+    await page.getByRole('dialog', { name: 'Kofi Mensah' }).getByRole('button', { name: 'Delete Kofi' }).waitFor();
+    await twoFrames(page);
+  }),
+  consolePage('person, being deleted', kofiPage, 'Kofi Mensah', {}, async (page) => {
+    await page.getByRole('button', { name: 'Remove user' }).click();
+    await page.getByRole('button', { name: 'Continue to delete' }).click();
+    await page.getByRole('checkbox', { name: /^I understand Kofi’s account/ }).check();
+    await page.getByRole('button', { name: 'Delete Kofi' }).click();
+    await page.getByRole('dialog', { name: 'Kofi Mensah' }).getByRole('button', { name: 'Undo' }).waitFor();
+    await twoFrames(page);
+  }),
 ];
 
 // Each module's screens, in its own section, so parallel changes don't touch the same lines.

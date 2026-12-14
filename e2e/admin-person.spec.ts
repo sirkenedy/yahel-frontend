@@ -493,15 +493,49 @@ test.describe('Admin console: a person’s page', () => {
     await expect(card(page, 'Profile').getByText('Emeka Obi · Former member')).toBeVisible();
   });
 
-  test('Recently deleted names each removed person, and Restore stays off', async ({ page }) => {
-    const emeka = { ...structuredClone(people.ngozi), _id: '64f000000000000000000599', status: 'removed' as const, person: { ...people.ngozi.person!, displayName: 'Emeka Obi', firstName: 'Emeka', lastName: 'Obi', email: `emeka@${northwind.domain}` } };
-    await openAdminConsole(page, '/users', { members: [...Object.values(people), emeka] });
+  test('Recently deleted shows the days left and restores someone, wording a refusal', async ({ page }) => {
+    const removedAt = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+    const emeka = { ...structuredClone(people.ngozi), _id: '64f000000000000000000599', status: 'removed' as const, removedAt: removedAt.toISOString(), restorableUntil: new Date(removedAt.getTime() + 20 * 24 * 60 * 60 * 1000).toISOString(), person: { ...people.ngozi.person!, displayName: 'Emeka Obi', firstName: 'Emeka', lastName: 'Obi', email: `emeka@${northwind.domain}` } };
+    const api = await openAdminConsole(page, '/users', { members: [...Object.values(people), emeka] });
+    await refuse(page, `/v1/admin/members/${emeka._id}/restore`, 402, 'SEAT_LIMIT_REACHED');
 
     await page.getByRole('button', { name: 'More', exact: true }).click();
     await page.getByRole('menuitem', { name: /Recently deleted/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Recently deleted' });
-    await expect(dialog.getByText('Emeka Obi')).toBeVisible();
-    await expect(dialog.getByText(`emeka@${northwind.domain} · Days left to restore not available yet`)).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Restore' })).toBeDisabled();
+    await expect(dialog.getByText(`emeka@${northwind.domain} · 17 days left to restore`)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Restore Emeka Obi' }).click();
+    await expect(page.getByText('Every paid seat is taken, so they can’t be brought back. Free a seat or add seats in Billing first.')).toBeVisible();
+
+    await page.unroute(`**/api/v1/admin/members/${emeka._id}/restore`);
+    await dialog.getByRole('button', { name: 'Restore Emeka Obi' }).click();
+    await expect(page.getByText('Emeka Obi was restored.')).toBeVisible();
+    expect(bodyOf(api, 'POST', `/v1/admin/members/${emeka._id}/restore`)).toHaveLength(1);
+    await expect(dialog.getByText('Emeka Obi')).toHaveCount(0);
+  });
+
+  test('deletes in three steps, with archive and moving data coming soon, and Undo brings them back', async ({ page }) => {
+    const api = await openAdminConsole(page, kofi);
+
+    await page.getByRole('button', { name: 'Remove user' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Kofi Mensah' });
+    await expect(dialog.getByRole('region', { name: 'Archive user' })).toContainText('Coming soon');
+    await expect(dialog.getByRole('button', { name: 'Archive user' })).toBeDisabled();
+    await dialog.getByRole('button', { name: 'Continue to delete' }).click();
+
+    await expect(dialog.getByRole('switch', { name: 'Move their data before deleting' })).toBeDisabled();
+    const confirm = dialog.getByRole('button', { name: 'Delete Kofi' });
+    await expect(confirm).toBeDisabled();
+    await dialog.getByRole('checkbox', { name: 'I understand Kofi’s account will be deleted, and anything not moved to someone else is deleted for good after 20 days, including their mail and files.' }).check();
+    await confirm.click();
+
+    await expect(dialog.getByText('Kofi Mensah’s account is being deleted')).toBeVisible();
+    await expect(dialog.getByText('Deleting', { exact: true })).toBeVisible();
+    await expect(dialog).toContainText('Their data is deleted for good after 20 days. Until then you can restore them from Recently deleted on the Users page.');
+    await dialog.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByText('Kofi was restored.')).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    expect(api.calls.filter((call) => call.path === `/v1/admin/members/${people.kofi._id}` && call.method === 'DELETE')).toHaveLength(1);
+    expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/restore`)).toHaveLength(1);
+    await expect(page.getByRole('heading', { level: 1, name: 'Kofi Mensah' })).toBeVisible();
   });
 });
