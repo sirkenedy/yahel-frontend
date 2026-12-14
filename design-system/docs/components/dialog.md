@@ -27,6 +27,7 @@ No close control in the corner: Cancel is the way out. No icon unless it identif
 
 - Width: fluid inside `margin.compact` gutters in compact; a fixed maximum in regular and wide. Token: `size.layer-sm` — maximum width of dialogs, popovers and toasts.
 - Buttons: `target.touch` high on touch, `target.pointer` on pointer. Side by side; stacked full width when a label would wrap or at 200% text.
+- Exception, the console's person head (`ConsoleDialog` with `initials`, the delete dialog): the name and address stay on one line with an ellipsis, and the buttons stay side by side on one line, a long name ending in an ellipsis inside its button. See `decisions.md`, "Users: the delete dialog's person head".
 - The dialog never scrolls at default text size. If the body needs scrolling, the content belongs in a sheet.
 
 ## States
@@ -66,7 +67,7 @@ The container has two states: open and closed. Buttons take every state from the
 - Content behind is inert and hidden from assistive technology.
 - Increased contrast: the container gains a `border.hairline` edge in `color.separator.opaque`; the danger button gains a `border.control` outline in `color.danger.text`.
 - Reduced transparency: no change; the surface is already solid.
-- At 200% text the buttons stack and the container grows; nothing truncates.
+- At 200% text the buttons stack and the container grows; nothing truncates, except in the console's person head (above).
 
 ## Content
 

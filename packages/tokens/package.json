@@ -6,7 +6,8 @@
   "exports": {
     "./tokens.css": "./dist/tokens.css",
     "./console-tokens.css": "./dist/console-tokens.css",
-    "./tokens.json": "./dist/tokens.json"
+    "./tokens.json": "./dist/tokens.json",
+    "./vite": { "types": "./scripts/vite-plugin.d.mts", "default": "./scripts/vite-plugin.mjs" }
   },
   "scripts": {
     "build": "node scripts/build-tokens.mjs",

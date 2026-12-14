@@ -9,6 +9,13 @@ const card = (page: Page, name: string) => page.getByRole('region', { name, exac
 const quick = (page: Page, name: string) => page.getByRole('toolbar', { name: 'Quick actions' }).getByRole('button', { name });
 const bodyOf = (api: Awaited<ReturnType<typeof openAdminConsole>>, method: string, path: string) => api.calls.filter((call) => call.method === method && call.path === path).map((call) => call.body);
 
+/** How many lines an element's text takes on screen. */
+const linesIn = (locator: ReturnType<Page['locator']>) =>
+  locator.evaluate((one) => {
+    const range = document.createRange();
+    range.selectNodeContents(one);
+    return new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.bottom))).size;
+  });
 /** Refuses every request to an admin path with the backend's error, ahead of the console's mock. */
 const refuse = (page: Page, path: string, status: number, code: string) =>
   page.route(`**/api${path}`, (route) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code, message: code }, meta: { requestId: 'refused' } }) }));
@@ -554,6 +561,69 @@ test.describe('Admin console: a person’s page', () => {
     expect(api.calls.filter((call) => call.path === `/v1/admin/members/${people.kofi._id}` && call.method === 'DELETE')).toHaveLength(1);
     expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/restore`)).toHaveLength(1);
     await expect(page.getByRole('heading', { level: 1, name: 'Kofi Mensah' })).toBeVisible();
+  });
+
+  test('the delete dialog keeps the board’s 860 px width on a 2560 px screen', async ({ page }) => {
+    await page.setViewportSize({ width: 2560, height: 1440 });
+    await openAdminConsole(page, kofi);
+    await page.getByRole('button', { name: 'Remove user' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Kofi Mensah' });
+    await expect(dialog.getByRole('button', { name: 'Continue to delete' })).toBeVisible();
+    const box = await dialog.boundingBox();
+    expect(box?.width).toBe(860);
+    expect(Math.round(box!.x + box!.width / 2)).toBe(1280);
+    await dialog.getByRole('button', { name: 'Continue to delete' }).click();
+    expect((await dialog.boundingBox())?.width).toBe(860);
+  });
+
+  test('an email-only guest is “this user” on a phone: no address in the buttons, one-line head, nothing wraps or overflows', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openAdminConsole(page, `/users/${ifeGuest._id}`, { members: [...Object.values(people), ifeGuest] });
+    await page.getByRole('button', { name: 'Remove user' }).click();
+    const dialog = page.getByRole('dialog', { name: 'ife.balogun@studio.example' });
+    const fits = async () => {
+      const overflow = await dialog.evaluate((one) => ({ scroll: one.scrollWidth, client: one.clientWidth, right: one.getBoundingClientRect().right }));
+      expect(overflow.scroll).toBeLessThanOrEqual(overflow.client);
+      expect(overflow.right).toBeLessThanOrEqual(375);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+      for (const button of await dialog.getByRole('button').all()) {
+        await expect(button).not.toContainText('@');
+        expect(await linesIn(button), `${await button.textContent()} stays on one line`).toBeLessThanOrEqual(1);
+      }
+      expect(await linesIn(dialog.getByRole('heading', { name: 'ife.balogun@studio.example' }))).toBe(1);
+      expect(await linesIn(dialog.getByText(ifeGuest.person!.email!, { exact: true }))).toBe(1);
+    };
+
+    await expect(dialog.getByRole('region', { name: 'Delete user' })).toContainText('This user can’t sign in to anything');
+    await expect(dialog).not.toContainText('ife.balogun@studio.example can’t');
+    await fits();
+    await dialog.getByRole('button', { name: 'Continue to delete' }).click();
+    await expect(dialog.getByRole('button', { name: 'Delete user', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('checkbox', { name: /^I understand this user’s account will be deleted/ })).toBeVisible();
+    await fits();
+  });
+
+  test('an email-only user stays “this user” through to What happens next, with their Invited status a chip on the head', async ({ page }) => {
+    const onlyAddress = { ...structuredClone(ifeGuest), _id: '64f00000000000000000059b', globalIdentityId: '64f00000000000000000069b', type: 'internal' as const, role: 'MEMBER' as const, ou: people.kofi.ou, ouPath: people.kofi.ouPath };
+    await openAdminConsole(page, `/users/${onlyAddress._id}`, { members: [...Object.values(people), onlyAddress] });
+    await page.getByRole('button', { name: 'Remove user' }).click();
+    const dialog = page.getByRole('dialog', { name: 'ife.balogun@studio.example' });
+
+    const chip = await dialog.getByText('Invited', { exact: true }).evaluate((one) => {
+      const fill = (element: Element) => getComputedStyle(element).backgroundColor;
+      let band = one.parentElement;
+      while (band && ['rgba(0, 0, 0, 0)', 'transparent'].includes(fill(band))) band = band.parentElement;
+      return { chip: fill(one), band: band ? fill(band) : null };
+    });
+    expect(chip.chip).not.toBe(chip.band);
+
+    await dialog.getByRole('button', { name: 'Continue to delete' }).click();
+    await dialog.getByRole('checkbox', { name: /^I understand this user’s account/ }).check();
+    await dialog.getByRole('button', { name: 'Delete user', exact: true }).click();
+    await expect(dialog.getByText('This user’s account is being deleted')).toBeVisible();
+    await expect(dialog).toContainText('This user is signed out everywhere and can’t sign in from now on');
+    await expect(dialog).not.toContainText('ife.balogun@studio.example’s');
+    await expect(dialog).not.toContainText('ife.balogun@studio.example is');
   });
 
   test('a deleted person’s page says so, offers only Restore, and Restore brings them back', async ({ page }) => {

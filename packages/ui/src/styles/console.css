@@ -303,7 +303,10 @@
 .ws-console-dialog__avatar { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--ws-space-64); height: var(--ws-space-64); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: 0 0 0 var(--ws-space-4) var(--ws-color-daylight-surface); color: var(--ws-color-daylight-link); font-size: var(--ws-type-console-dialog-size); font-weight: var(--ws-weight-bold); }
 .ws-console-dialog[data-person] .ws-console-dialog__titles { gap: calc(var(--ws-space-2) + var(--ws-border-hairline)); padding: 0; }
 .ws-console-dialog[data-person] .ws-console-dialog__lede { font-size: var(--ws-type-console-button-size); line-height: normal; }
+.ws-console-dialog[data-person] :is(.ws-console-dialog__title, .ws-console-dialog__lede) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; }
+.ws-console-dialog[data-person] .ws-console-dialog__actions .ws-flow-button { white-space: nowrap; }
 .ws-console-dialog__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-8); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-meta-size); }
+.ws-console-dialog[data-person] .ws-console-dialog__meta .ws-console-tag[data-tone='info'] { background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) color-mix(in srgb, var(--ws-color-daylight-link) 35%, transparent); }
 .ws-console-dialog[data-person] .ws-console-dialog__body { gap: var(--ws-space-16); margin-block-start: calc(var(--ws-space-12) * -1); padding: var(--ws-space-20) var(--dialog-x) 0; border-radius: calc(var(--ws-radius-xl) + var(--ws-space-4)) calc(var(--ws-radius-xl) + var(--ws-space-4)) 0 0; background: var(--ws-color-daylight-surface); color: var(--ws-color-daylight-ink); }
 .ws-console-dialog[data-person] .ws-console-dialog__actions { align-items: center; gap: var(--ws-space-12) var(--ws-space-20); padding: calc(var(--ws-space-16) + var(--ws-space-2)) calc(var(--dialog-x) + var(--ws-space-4)) var(--ws-space-24); }
 .ws-console-dialog[data-person] .ws-console-dialog__actions:empty { display: none; }

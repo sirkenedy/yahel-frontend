@@ -7,10 +7,15 @@ export interface Person {
   member: WorkspaceMember;
   isYou: boolean;
   name: string | null;
+  /** What a sentence or a button calls them: their first name, or null when all we know is an address. */
+  firstName: string | null;
   email: string | null;
   initials: string | null;
   photo: string | null;
 }
+
+/** A guest who never gave a name is known by their email, which reads badly in a sentence. */
+export const isAddress = (text: string) => text.includes('@');
 
 const initialsOf = (firstName: string | null | undefined, lastName: string | null | undefined) =>
   [firstName, lastName]
@@ -24,7 +29,8 @@ export const personOf = (member: WorkspaceMember, me: Profile | null): Person =>
   const known = isYou && me ? { displayName: me.displayName, firstName: me.firstName, lastName: me.lastName, email: me.email, photoUrl: me.photo?.urls?.thumbnail ?? me.photo?.url ?? null } : member.person;
   const name = known?.displayName?.trim() || [known?.firstName, known?.lastName].filter(Boolean).join(' ') || known?.email || null;
   const initials = initialsOf(known?.firstName, known?.lastName) || name?.[0]?.toUpperCase() || null;
-  return { member, isYou, name, email: known?.email ?? null, initials, photo: known?.photoUrl ?? null };
+  const firstName = known?.firstName?.trim() || (name && !isAddress(name) ? (name.split(' ')[0] ?? null) : null);
+  return { member, isYou, name, firstName, email: known?.email ?? null, initials, photo: known?.photoUrl ?? null };
 };
 
 export const nameOf = (person: Person) => person.name ?? w.unnamed;

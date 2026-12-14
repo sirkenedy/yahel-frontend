@@ -348,7 +348,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
       <SignOutDialog isOpen={open === 'signOut'} onClose={close} name={short} run={run} />
       <RestoreDataDialog isOpen={open === 'restoreData'} onClose={close} name={short} />
       <SuspendDialog isOpen={open === 'suspend'} onClose={close} name={short} address={person.email} run={run} />
-      {open === 'remove' ? <DeleteUserDialog onClose={close} name={short} person={person} context={{ session, tenantId, slot, memberId, name: short }} /> : null}
+      {open === 'remove' ? <DeleteUserDialog onClose={close} person={person} context={{ session, tenantId, slot, memberId, name: short }} /> : null}
       <CancelInviteDialog isOpen={open === 'cancelInvite'} onClose={close} name={short} run={run} />
       {open === 'edit' ? <EditPanel isOpen onClose={close} name={short} person={person} session={session} tenantId={tenantId} organisation={organisation} /> : null}
       {open === 'unit' ? <UnitPanel isOpen onClose={close} name={short} person={person} units={units} everyone={people} run={run} /> : null}

@@ -9,8 +9,8 @@ import { mockResources } from './admin-resources';
 import type { ResourcesDataset } from './admin-resources';
 import type { MockApi } from './api';
 
-/** The Admin console is served by its own preview server (see playwright.config.ts). */
-export const adminConsoleUrl = 'http://localhost:4177';
+/** The Admin console is served by its own preview server (see playwright.config.ts); `ADMIN_CONSOLE_URL` points the tests at another, as when :4177 is taken. */
+export const adminConsoleUrl = process.env.ADMIN_CONSOLE_URL ?? 'http://localhost:4177';
 
 export interface AdminConsoleOptions {
   /** The people in the workspace. The six on the Users board by default. */

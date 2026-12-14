@@ -118,7 +118,7 @@ export function MemberRowDialogs({ session, tenantId, slot, organisation, person
       return guest ? (
         <GuestRemoveDialog name={name} count={1} organisation={organisation} isPending={run.isPending} onConfirm={() => run.mutate({ kind: 'delete' })} onCancel={onClose} />
       ) : (
-        <DeleteUserDialog onClose={onClose} name={short} person={person} context={{ session, tenantId, slot, memberId, name: short }} />
+        <DeleteUserDialog onClose={onClose} person={person} context={{ session, tenantId, slot, memberId, name: short }} />
       );
     default:
       return null;

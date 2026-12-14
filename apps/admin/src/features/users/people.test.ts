@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { actionMessages } from './messages';
 import { isGuest, mailtoOf, movingOf, personOf, whenOf } from './people';
 import { invited, me, member, owner, suspended } from './test-session';
 
@@ -12,6 +13,20 @@ describe('people', () => {
     expect(personOf(kofi, me)).toMatchObject({ isYou: false, name: 'Kofi Asante', email: 'kofi.asante@northwind.example', initials: 'KA' });
     const pictured = member({ person: { displayName: 'Kofi Asante', firstName: 'Kofi', lastName: 'Asante', email: 'k@northwind.example', photoUrl: 'https://img.example/k.png', accountType: 'managed' } });
     expect(personOf(pictured, me).photo).toBe('https://img.example/k.png');
+  });
+
+  it('calls someone by their first name in a sentence, and by nothing when all it knows is their address', () => {
+    const named = (person: Partial<NonNullable<Parameters<typeof member>[0]>['person']>) => personOf(member({ person: { displayName: null, firstName: null, lastName: null, email: 'x@northwind.example', photoUrl: null, accountType: 'managed', ...person } }), me).firstName;
+    expect(named({ firstName: 'Kofi', lastName: 'Mensah' })).toBe('Kofi');
+    expect(named({ displayName: 'Kofi Mensah' })).toBe('Kofi');
+    expect(named({ displayName: 'emeritussoftdev@mail.example', accountType: 'guest' })).toBeNull();
+    expect(named({})).toBeNull();
+  });
+
+  it('says when someone was added in the delete dialog, lowering only Today and Yesterday', () => {
+    expect(actionMessages.remove.added('Today, 9:41')).toBe('Added today, 9:41');
+    expect(actionMessages.remove.added('Yesterday')).toBe('Added yesterday');
+    expect(actionMessages.remove.added('Nov 4, 2026')).toBe('Added Nov 4, 2026');
   });
 
   it('says today’s sign-ins as a time and older ones as a date', () => {

@@ -6,7 +6,7 @@ import { Choice, ChoiceGroup, ConsoleDialog, ConsoleIcon, ConsolePoints, FlowBut
 import { useId, useState } from 'react';
 import { notify } from '../../toast';
 import { actionMessages as m, userMessages as u } from './messages';
-import { nameOf, whenOf } from './people';
+import { isAddress, nameOf, whenOf } from './people';
 import type { Person } from './people';
 import { failureOf, useMemberChange, useRefreshUsers } from './user-actions';
 import type { MemberChangeContext } from './user-actions';
@@ -53,7 +53,7 @@ export function SuspendDialog({ isOpen, onClose, name, address, run }: DialogPro
  * Deleting someone, in three steps as drawn: delete or archive (archive comes later), the acknowledgement (moving
  * their data comes later), then what happens next with Undo. It owns its change so that it stays open after the delete.
  */
-export function DeleteUserDialog({ onClose, name, person, context }: { onClose: () => void; name: string; person: Person; context: MemberChangeContext }) {
+export function DeleteUserDialog({ onClose, person, context }: { onClose: () => void; person: Person; context: MemberChangeContext }) {
   const navigate = useNavigate();
   const run = useMemberChange({ ...context, stay: true });
   const [step, setStep] = useState<'choose' | 'confirm' | 'deleted'>('choose');
@@ -61,21 +61,22 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
   const archiveWhyId = useId();
   const moveWhyId = useId();
   const r = m.remove;
-  const Name = name.charAt(0).toUpperCase() + name.slice(1);
+  const First = person.firstName && person.firstName.charAt(0).toUpperCase() + person.firstName.slice(1);
+  const fullName = person.name && !isAddress(person.name) ? person.name : null;
   const added = whenOf(person.member.createdAt);
   const toUsers = () => {
     onClose();
     void navigate({ to: '/u/$slot/users', params: { slot: context.slot } });
   };
   const close = step === 'deleted' ? toUsers : onClose;
-  const [cannotSignIn, deletedAfter, moveFirst] = r.deletePoints(Name);
-  const [signedOut, restoreWithin, nothingMoved] = r.nextPoints(Name);
+  const [cannotSignIn, deletedAfter, moveFirst] = r.deletePoints(First);
+  const [signedOut, restoreWithin, nothingMoved] = r.nextPoints(First);
   const actions =
     step === 'choose' ? null : step === 'confirm' ? (
       <>
         <span className="user-delete__ack">
           <FlowCheckbox isSelected={understood} onChange={setUnderstood}>
-            {r.understand(name)}
+            {r.understand(First)}
           </FlowCheckbox>
         </span>
         <span className="user-delete__buttons">
@@ -90,7 +91,7 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
             {m.back}
           </FlowButton>
           <FlowButton variant="danger" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' }, { onSuccess: () => setStep('deleted') })}>
-            {r.confirm(name)}
+            <span className="user-delete__label">{r.confirm(First)}</span>
           </FlowButton>
         </span>
       </>
@@ -153,7 +154,7 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
                 </span>
               </span>
             </h3>
-            <ConsolePoints items={r.archivePoints(Name).map((text) => ({ text, icon: 'check' as const, tone: 'success' as const }))} />
+            <ConsolePoints items={r.archivePoints(First).map((text) => ({ text, icon: 'check' as const, tone: 'success' as const }))} />
             <FlowButton variant="ink" aria-disabled="true" aria-describedby={archiveWhyId}>
               {r.archive}
             </FlowButton>
@@ -184,7 +185,7 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
         <div className="user-delete__panel">
           <p className="user-delete__banner">
             <ConsoleIcon name="clock" />
-            {r.beingDeleted(nameOf(person))}
+            {r.beingDeleted(fullName)}
           </p>
           <h3 className="user-delete__next">{r.next}</h3>
           <ConsolePoints
