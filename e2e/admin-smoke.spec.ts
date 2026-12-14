@@ -15,8 +15,8 @@ test.describe('Admin console', () => {
     await openAdminConsole(page, '/users');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Users' })).toBeVisible();
-    await expect(page.getByText(`5 people and 1 guest in ${northwind.name}`)).toBeVisible();
-    for (const member of Object.values(people)) await expect(page.getByText(member.person!.displayName!, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(`5 people in ${northwind.name}`)).toBeVisible();
+    for (const member of Object.values(people).filter((one) => one.type === 'internal')) await expect(page.getByText(member.person!.displayName!, { exact: true }).first()).toBeVisible();
   });
 
   test('a person’s page loads', async ({ page }) => {

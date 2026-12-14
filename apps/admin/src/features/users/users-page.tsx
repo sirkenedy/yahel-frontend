@@ -81,23 +81,24 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
 
   const units = unitList.data ? unitsOrRoot(unitList.data, tenantId, organisation) : [];
   const root = rootOf(units);
-  const picked = search.units.filter((id) => units.some((unit) => unit._id === id) && !(search.pick === 'one' && id === root?._id));
+  // Guests have their own page, so the Guests unit is never one of the units picked here.
+  const picked = search.units.filter((id) => units.some((unit) => unit._id === id && !unit.isGuest) && !(search.pick === 'one' && id === root?._id));
   const ouIds = unitFilterOf(picked);
   // Units in the address are only known once the units are; until then nothing is asked, so the list isn't fetched twice.
   const ready = !search.units.length || !unitList.isPending;
-  const scope: MemberListQuery = ouIds.length ? { ouIds, includeSubUnits: true } : {};
+  const scope: MemberListQuery = ouIds.length ? { type: 'internal', ouIds, includeSubUnits: true } : { type: 'internal' };
   const q = useDebouncedValue(search.q.trim(), SEARCH_PAUSE);
   const listQuery: MemberListQuery = { ...scope, search: q || undefined, status: search.status === 'all' ? undefined : search.status, sort: 'name', order: search.sort === 'ascending' ? 'ASC' : 'DESC' };
 
   const list = useInfiniteQuery({ ...peopleQuery(session, tenantId, listQuery), enabled: ready, placeholderData: keepPreviousData });
   // Without units picked, the All chip is everyone, so it isn't asked for twice.
   const chipQueries = statusFilters.filter((status) => status !== 'all' || ouIds.length).map((status): MemberListQuery => ({ ...scope, status: status === 'all' ? undefined : status }));
-  const [everyone, guests, ...asked] = useQueries({
-    queries: [{}, { type: 'guest' as const }, ...chipQueries].map((query) => ({ ...peopleCountQuery(session, tenantId, query), enabled: ready })),
+  const [everyone, ...asked] = useQueries({
+    queries: [{ type: 'internal' as const }, ...chipQueries].map((query) => ({ ...peopleCountQuery(session, tenantId, query), enabled: ready })),
   });
   const chips = ouIds.length ? asked : [everyone, ...asked];
-  const counted = units.filter((unit) => unit._id !== root?._id && unit._id !== ORGANISATION_UNIT);
-  const unitCounts = useQueries({ queries: counted.map((unit) => peopleCountQuery(session, tenantId, { ouIds: [unit._id], includeSubUnits: true })) });
+  const counted = units.filter((unit) => unit._id !== root?._id && unit._id !== ORGANISATION_UNIT && !unit.isGuest);
+  const unitCounts = useQueries({ queries: counted.map((unit) => peopleCountQuery(session, tenantId, { type: 'internal', ouIds: [unit._id], includeSubUnits: true })) });
   const countOf = (unit: { _id: string }) => (unit._id === root?._id ? everyone?.data : unitCounts[counted.findIndex((one) => one._id === unit._id)]?.data);
 
   const people = (list.data?.pages ?? []).flatMap((page) => page.items).map((member) => personOf(member, me));
@@ -109,7 +110,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   const sort: DataTableSort = { columnId: 'name', direction: search.sort, onChange: (next) => onSearch({ ...search, sort: next.direction }) };
   // The ticked people as the list now shows them; one no longer shown keeps how they were when ticked.
   const selected = [...chosen.keys()].map((id) => people.find(({ member }) => member._id === id) ?? chosen.get(id)!);
-  const countsFailed = [everyone, guests, ...asked, ...unitCounts].some((count) => count?.isError);
+  const countsFailed = [everyone, ...asked, ...unitCounts].some((count) => count?.isError);
   const pickedUnits = units.filter((unit) => picked.includes(unit._id));
   const setUnits = (next: { pick: UnitPick; units: string[] }) => onSearch({ ...search, pick: next.pick, units: next.units });
   const stop = (id: string) => {
@@ -163,7 +164,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
   );
 
   const panel = (onHide?: () => void) => (
-    <UnitsPanel tree={countedTree(units, countOf, m.units.guestsLocked)} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/units`} onHide={onHide} />
+    <UnitsPanel tree={countedTree(units, countOf, `/u/${slot}/guests`)} pick={search.pick} selected={picked.length ? picked : root ? [root._id] : []} onChange={setUnits} manageHref={`/u/${slot}/units`} onHide={onHide} />
   );
   // As designed: the panel starts open where the organisation has units of its own, and closed where it has none yet.
   const unitsHidden = !(unitsShown ?? (!compact && movableUnits(units).length > 0));
@@ -175,7 +176,7 @@ export function UsersPage({ session, tenantId, organisation, slot, crumbs, crumb
       crumbs={crumbs}
       crumbsLabel={crumbsLabel}
       title={m.title}
-      lede={total !== undefined && guests?.data !== undefined ? m.count(total - guests.data, guests.data, organisation) : undefined}
+      lede={total !== undefined ? m.count(total, organisation) : undefined}
       actions={
         <>
           <FlowButton variant="quiet" size="small" icon="download" onPress={() => setDownloading(true)} isDisabled={!list.data}>

@@ -36,9 +36,9 @@ export const treeOf = (units: readonly Unit[], members: readonly WorkspaceMember
     locked: unit.isGuest ? lockedLabel : undefined,
   }));
 
-/** The units as a tree to pick from, each with the count the server gave it, if it has one yet. */
-export const countedTree = (units: readonly Unit[], countOf: (unit: Unit) => number | undefined, lockedLabel?: string): UnitTreeUnit[] =>
-  units.map((unit) => ({ id: unit._id, name: unit.name, parentId: unit.parentId, count: countOf(unit), locked: unit.isGuest ? lockedLabel : undefined }));
+/** The units as a tree to pick from, each with the count the server gave it, if it has one yet. The Guests unit isn't picked: it leads to `guestsHref`. */
+export const countedTree = (units: readonly Unit[], countOf: (unit: Unit) => number | undefined, guestsHref: string): UnitTreeUnit[] =>
+  units.map((unit) => (unit.isGuest ? { id: unit._id, name: unit.name, parentId: unit.parentId, href: guestsHref } : { id: unit._id, name: unit.name, parentId: unit.parentId, count: countOf(unit) }));
 
 /** The units to ask the server for: never the organisation stood in for a workspace with no units, which the server doesn't know. */
 export const unitFilterOf = (picked: readonly string[]) => picked.filter((id) => id !== ORGANISATION_UNIT);

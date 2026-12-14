@@ -2,7 +2,7 @@ const people = (count: number) => `${count} ${count === 1 ? 'person' : 'people'}
 
 export const usersMessages = {
   title: 'Users',
-  count: (members: number, guests: number, organisation: string) => (guests ? `${people(members)} and ${guests} ${guests === 1 ? 'guest' : 'guests'} in ${organisation}` : `${people(members)} in ${organisation}`),
+  count: (members: number, organisation: string) => `${people(members)} in ${organisation}`,
   showMore: 'Show more people',
   loadingMore: 'Loading more people',
   moreFailed: 'More people could not be loaded. Check your connection, then try again.',
@@ -45,7 +45,6 @@ export const usersMessages = {
     tree: 'Unit tree',
     hide: 'Hide units',
     show: 'Show units',
-    guestsLocked: 'Built in. Can’t be renamed or deleted.',
     how: 'How to pick units',
     one: 'One unit',
     several: 'Several',
@@ -74,8 +73,6 @@ export const bulkMessages = {
   suspendBody: 'They’re signed out and can’t sign in until you restore their access. Their mail, files and calendar are kept, and they still count as paid seats.',
   deleteTitle: (count: number) => `Delete ${people(count)}?`,
   deleteBody: (organisation: string) => `They’re removed from ${organisation} and lose access straight away. Handing their files to someone else isn’t available yet, so nothing is transferred. Their personal Yahel accounts are not affected.`,
-  guestsLeft: (count: number, name: string) => `Guests always stay in the Guests unit, so ${count === 1 ? `${name} isn’t` : `${count} guests aren’t`} moved.`,
-  onlyGuests: 'Guests always stay in the Guests unit.',
   added: (count: number, group: string) => `${people(count)} added to ${group}.`,
   notAdded: (count: number, group: string) => `${count === 1 ? '1 person wasn’t' : `${count} people weren’t`} added to ${group}: it doesn’t take guests or outside members.`,
   suspended: (count: number) => `${people(count)} suspended.`,
