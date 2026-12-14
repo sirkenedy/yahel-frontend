@@ -98,6 +98,9 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         remove: (memberId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId } }),
         /** Brings back someone deleted in the last 20 days, with the status, groups and audiences they had. `MEMBER_RESTORE_EXPIRED` after 20 days; `SEAT_LIMIT_REACHED` or `GUEST_LIMIT_REACHED` when there is no room. */
         restore: (memberId: string) => request<MembershipRecord>('POST', '/api/v1/admin/members/{memberId}/restore', { auth: true, params: { memberId } }),
+        /** Emails a created account's sign-in details to `sendTo`, outside the organisation's own domains, with a new temporary password that is also returned; earlier ones stop working. Needs the acting administrator's second step. */
+        sendSignInInstructions: (memberId: string, sendTo: string) =>
+          request<Schemas['SendSignInInstructionsResponseDto']>('POST', '/api/v1/admin/members/{memberId}/sign-in-instructions', { auth: true, params: { memberId }, body: { sendTo } satisfies Schemas['SendSignInInstructionsDto'] }),
         /** Sends a pending invitation again. Needs the acting administrator's second step (`MfaRequiredGuard`). */
         resendInvite: (memberId: string) => request<unknown>('POST', '/api/v1/admin/members/{memberId}/resend-invite', { auth: true, params: { memberId } }),
         /** Withdraws a pending invitation. Needs the acting administrator's second step. */

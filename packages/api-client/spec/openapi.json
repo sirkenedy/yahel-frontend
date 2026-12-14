@@ -1896,13 +1896,21 @@
             "$ref": "#/components/schemas/CreatedMemberOuDto"
           },
           "sentTo": {
+            "description": "Null when nothing was sent",
             "example": "kofi.personal@example.com",
+            "nullable": true,
+            "type": "string"
+          },
+          "temporaryPassword": {
+            "description": "Shown once and never stored in readable form",
+            "example": "Xk7#pQ2mLw9a",
             "type": "string"
           }
         },
         "required": [
           "memberId",
           "email",
+          "temporaryPassword",
           "sentTo",
           "ou"
         ],
@@ -4296,7 +4304,7 @@
             "type": "string"
           },
           "sendTo": {
-            "description": "Where the sign-in details (work address and temporary password) go. Defaults to the calling admin’s personal (recovery) email; with neither, the row is refused.",
+            "description": "Where the sign-in details (work address and temporary password) go. Leave it out to send them later with POST /v1/admin/members/:memberId/sign-in-instructions.",
             "example": "kofi.personal@example.com",
             "type": "string"
           },
@@ -5778,6 +5786,36 @@
         },
         "required": [
           "phone"
+        ],
+        "type": "object"
+      },
+      "SendSignInInstructionsDto": {
+        "properties": {
+          "sendTo": {
+            "example": "kofi.personal@example.com",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sendTo"
+        ],
+        "type": "object"
+      },
+      "SendSignInInstructionsResponseDto": {
+        "properties": {
+          "sentTo": {
+            "example": "kofi.personal@example.com",
+            "type": "string"
+          },
+          "temporaryPassword": {
+            "description": "The new temporary password that was sent. Every send issues a new one; earlier ones stop working",
+            "example": "Xk7#pQ2mLw9a",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sentTo",
+          "temporaryPassword"
         ],
         "type": "object"
       },
@@ -11451,6 +11489,52 @@
           }
         ],
         "summary": "Ask a managed member for a new password at their next sign-in, or stop asking",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/sign-in-instructions": {
+      "post": {
+        "operationId": "AuthAdminMembersController_sendSignInInstructions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendSignInInstructionsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendSignInInstructionsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a created account’s sign-in details to an address outside this organisation, with a new temporary password that is also returned. Every send issues a new one; earlier ones stop working",
         "tags": [
           "Members"
         ]
