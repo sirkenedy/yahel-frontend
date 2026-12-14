@@ -22,8 +22,8 @@ const kofi = member({
   profile: blankProfile,
   twoStep: { enrolled: true, methods: ['totp', 'passkey'], required: false },
 });
-const guest = member({ _id: 'm-9', globalIdentityId: 'g-9', type: 'guest', role: 'GUEST', person: { displayName: 'Chidi Eze', firstName: 'Chidi', lastName: 'Eze', email: 'chidi@partner.example', photoUrl: null, accountType: 'personal' } });
 const otherOwner = member({ ...kofi, _id: 'm-10', globalIdentityId: 'g-10', role: 'OWNER' });
+const guestAccount = member({ ...kofi, _id: 'm-11', globalIdentityId: 'g-11', type: 'guest', role: 'GUEST', person: { displayName: 'Ife Balogun', firstName: 'Ife', lastName: 'Balogun', email: 'ife.balogun_studio.example@northwind.example.guest.yahel.example', photoUrl: null, accountType: 'guest' } });
 
 const iphone: MemberPasskey = { _id: 'pk-1', deviceName: 'Passkey on iPhone', createdAt: '2026-10-12T10:00:00Z', lastUsedAt: null };
 const yubikey: MemberPasskey = { _id: 'pk-2', deviceName: 'YubiKey 5', createdAt: '2026-11-03T10:00:00Z', lastUsedAt: null };
@@ -49,7 +49,7 @@ const show = (id: string, overrides: Record<string, unknown> = {}) => {
     aliases: { list: vi.fn(async () => pageOf([])) },
     ...overrides,
   };
-  const harness = testSession([owner, kofi, guest, otherOwner], all);
+  const harness = testSession([owner, kofi, otherOwner, guestAccount], all);
   render(
     <>
       <UserPage session={harness.session} tenantId="t-1" memberId={id} slot="0" organisation="Northwind Studio" crumbs={[{ label: 'Users' }]} crumbsLabel="Breadcrumb" tab="security" />
@@ -106,21 +106,20 @@ describe('the Security tab’s data', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('says a personal account is its owner’s to manage, and asks nothing of the server for a guest', async () => {
-    const { api } = show('m-9');
-    expect((await screen.findAllByText(sec.notManaged('Chidi', false)))[0]).toBeVisible();
-    expect(api.security).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: sec.getBackup })).toBeDisabled();
-  });
-
-  it('tells a guest account’s admin that the guest signs in with a guest ID', () => {
-    expect(sec.notManaged('Ife', true)).toContain('got a guest ID by email and sign in with it');
-    expect(sec.notManaged('Chidi', false)).toContain('signs in with their own Yahel account');
+  it('manages a guest account like a member: its keys, recovery details and codes load and can be changed', async () => {
+    const { api } = show('m-11');
+    const keys = await screen.findByRole('region', { name: sec.keys });
+    expect(await within(keys).findByText('Passkey on iPhone')).toBeInTheDocument();
+    expect(api.security).toHaveBeenCalledWith('m-11');
+    expect(within(keys).getByRole('button', { name: sec.removeKey('YubiKey 5') })).toBeEnabled();
+    expect(screen.getByRole('button', { name: sec.editRecovery })).toBeEnabled();
+    expect(screen.getByRole('button', { name: sec.getBackup })).toBeEnabled();
+    expect(screen.queryByText(sec.notManaged('Ife'))).not.toBeInTheDocument();
   });
 
   it('treats MEMBER_NOT_MANAGED from the server as an account its owner manages', async () => {
     show('m-6', { security: vi.fn(async () => Promise.reject(refused(403, 'MEMBER_NOT_MANAGED'))), passkeys: vi.fn(async () => Promise.reject(refused(403, 'MEMBER_NOT_MANAGED'))) });
-    expect((await screen.findAllByText(sec.notManaged('Kofi', false)))[0]).toBeVisible();
+    expect((await screen.findAllByText(sec.notManaged('Kofi')))[0]).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: sec.editRecovery })).toBeDisabled();
   });

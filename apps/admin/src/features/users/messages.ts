@@ -122,6 +122,7 @@ export const userMessages = {
   toUsers: 'Back to Users',
   tryAgain: 'Try again',
   editName: 'Edit name and address',
+  editGuestName: 'Edit name',
   copyAddress: 'Copy address',
   copied: 'Address copied.',
   unitChip: (unit: string) => `Unit: ${unit}. Change unit`,
@@ -307,6 +308,7 @@ export const actionMessages = {
   edit: {
     title: (name: string) => `Edit ${name}’s details`,
     lede: 'Name, address and the profile details people see.',
+    ledeGuest: 'Name and the profile details people see. A guest keeps their guest ID as their address.',
     first: 'First name',
     last: 'Last name',
     address: 'Address',
@@ -667,11 +669,7 @@ export const securityMessages = {
   failed: 'Some security details couldn’t be loaded. Check your connection, then try again.',
   notManagedShort: 'Managed by its owner',
   notLoaded: 'Couldn’t be loaded',
-  /** `guestAccount`: a guest with a guest ID; a guest from before guest IDs signs in with their own account. */
-  notManaged: (name: string, guestAccount: boolean) =>
-    guestAccount
-      ? `${name} is a guest: they got a guest ID by email and sign in with it. Their passkeys, devices, recovery details and backup codes are theirs to manage.`
-      : `${name} signs in with their own Yahel account, so its passkeys, devices, recovery details and backup codes are theirs to manage.`,
+  notManaged: (name: string) => `${name} signs in with their own Yahel account, so its passkeys, devices, recovery details and backup codes are theirs to manage.`,
   tryAgain: 'Try again',
   recoveryTitle: (name: string) => `Recovery details for ${name}`,
   recoveryLede: (name: string) => `Yahel uses these to help ${name} get back in if they’re locked out.`,

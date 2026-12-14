@@ -108,7 +108,7 @@ type Open = { kind: 'remove'; passkey: MemberPasskey } | { kind: 'codes' } | { k
 
 /**
  * The Security tab as designed. The password's age, the 2-step state with backup codes, passkeys, recovery details and
- * devices come from the person's security endpoints, for accounts the organisation owns; the extra sign-in check and
+ * devices come from the person's security endpoints, for accounts the organisation owns (guest accounts included); the extra sign-in check and
  * connected apps have no endpoint yet, so their actions are off.
  */
 export function UserSecurity({ session, tenantId, memberId, name, organisation, slot, member, guard, resetGuard, run, onReset, onSignOut }: UserSecurityProps) {
@@ -116,17 +116,15 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
   const askId = useId();
   const signOutId = useId();
   const close = () => setOpen(null);
-  // A guest's sign-in methods are theirs: the organisation doesn't read them.
-  const managed = member.type !== 'guest';
-  const security = useQuery({ ...securityQuery(session, tenantId, memberId), enabled: managed });
-  const passkeys = useInfiniteQuery({ ...passkeysQuery(session, tenantId, memberId), enabled: managed });
-  const devices = useInfiniteQuery({ ...devicesQuery(session, tenantId, memberId), enabled: managed });
+  const security = useQuery(securityQuery(session, tenantId, memberId));
+  const passkeys = useInfiniteQuery(passkeysQuery(session, tenantId, memberId));
+  const devices = useInfiniteQuery(devicesQuery(session, tenantId, memberId));
   const queryClient = useQueryClient();
   const Name = name.charAt(0).toUpperCase() + name.slice(1);
-  const notManaged = !managed || [security.error, passkeys.error, devices.error].some((error) => isApiError(error) && error.code === 'MEMBER_NOT_MANAGED');
+  const notManaged = [security.error, passkeys.error, devices.error].some((error) => isApiError(error) && error.code === 'MEMBER_NOT_MANAGED');
   const failed = !notManaged && (security.isError || passkeys.isError || devices.isError);
   const data = security.data;
-  const loading = managed && security.isPending;
+  const loading = security.isPending;
   const unknown = notManaged ? m.notManagedShort : loading ? m.loading : failed ? m.notLoaded : null;
 
   const changedAt = data ? data.password.lastChangedAt : member.security.passwordChangedAt;
@@ -140,7 +138,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
   const deviceList = devices.data?.pages.flatMap((page) => page.items) ?? [];
   const keyCount = data?.counts.passkeys ?? passkeys.data?.pages[0]?.meta.total ?? 0;
   const deviceCount = data?.counts.devices ?? devices.data?.pages[0]?.meta.total ?? 0;
-  const changeGuard = guard ?? (notManaged ? m.notManaged(Name, member.type === 'guest' && member.person?.accountType === 'guest') : loading ? m.loading : failed ? m.failed : null);
+  const changeGuard = guard ?? (notManaged ? m.notManaged(Name) : loading ? m.loading : failed ? m.failed : null);
   const backupGuard = changeGuard ?? (hasApp ? null : m.backupNeedsApp(Name));
   const retry = () => {
     void security.refetch();
@@ -154,7 +152,7 @@ export function UserSecurity({ session, tenantId, memberId, name, organisation, 
 
   return (
     <div className="user-tab">
-      {notManaged ? <FlowNotice tone="info">{m.notManaged(Name, member.type === 'guest' && member.person?.accountType === 'guest')}</FlowNotice> : null}
+      {notManaged ? <FlowNotice tone="info">{m.notManaged(Name)}</FlowNotice> : null}
       {failed ? (
         <FlowNotice tone="danger" actions={<FlowButton onPress={retry}>{m.tryAgain}</FlowButton>}>
           {m.failed}
