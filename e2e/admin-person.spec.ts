@@ -400,7 +400,8 @@ test.describe('Admin console: a person’s page', () => {
 
     await expect(card(page, 'Passkeys and security keys').getByText('Passkey on Mac')).toBeVisible();
     await expect(page.getByText('theirs to manage')).toBeHidden();
-    for (const name of ['Remove Passkey on Mac', 'Edit recovery details', 'Get backup codes', 'Sign out everywhere']) await expect(page.getByRole('button', { name })).toBeEnabled();
+    for (const name of ['Remove Passkey on Mac', 'Edit recovery details', 'Get backup codes']) await expect(page.getByRole('button', { name })).toBeEnabled();
+    await expect(page.getByRole('tabpanel', { name: 'Security' }).getByRole('button', { name: 'Sign out everywhere' })).toBeEnabled();
 
     await card(page, 'Password').getByRole('button', { name: 'Reset password' }).click();
     const dialog = page.getByRole('dialog', { name: 'Reset Ife’s password' });
