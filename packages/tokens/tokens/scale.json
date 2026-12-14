@@ -109,6 +109,7 @@
     "console-dialog-sm": "520px",
     "console-dialog-md": "560px",
     "console-dialog-lg": "600px",
+    "console-dialog-xl": "860px",
     "console-drawer": "300px",
     "console-search": "560px",
     "console-lede": "680px",

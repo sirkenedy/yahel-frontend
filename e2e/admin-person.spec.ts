@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { exampleBackupCodes, generatedPassword, openAdminConsole } from './support/admin-console';
-import { boardGroups, groups, kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
+import { boardGroups, deletedPeople, groups, kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
 import { securityLoaded } from './support/admin-console-screens';
 
 const kofi = `/users/${people.kofi._id}`;
@@ -519,7 +519,8 @@ test.describe('Admin console: a person’s page', () => {
     await page.getByRole('button', { name: 'Remove user' }).click();
     const dialog = page.getByRole('dialog', { name: 'Kofi Mensah' });
     await expect(dialog.getByRole('region', { name: 'Archive user' })).toContainText('Coming soon');
-    await expect(dialog.getByRole('button', { name: 'Archive user' })).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Archive user' })).toHaveAttribute('aria-disabled', 'true');
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Continue to delete' }).click();
 
     await expect(dialog.getByRole('switch', { name: 'Move their data before deleting' })).toBeDisabled();
@@ -538,5 +539,30 @@ test.describe('Admin console: a person’s page', () => {
     expect(api.calls.filter((call) => call.path === `/v1/admin/members/${people.kofi._id}` && call.method === 'DELETE')).toHaveLength(1);
     expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/restore`)).toHaveLength(1);
     await expect(page.getByRole('heading', { level: 1, name: 'Kofi Mensah' })).toBeVisible();
+  });
+
+  test('a deleted person’s page says so, offers only Restore, and Restore brings them back', async ({ page }) => {
+    const emeka = deletedPeople.emeka;
+    const api = await openAdminConsole(page, `/users/${emeka._id}`, { members: [...Object.values(people), emeka] });
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Emeka Obi' })).toBeVisible();
+    await expect(page.getByText('Deleted', { exact: true })).toBeVisible();
+    await expect(page.getByText(/^\d+ days left to restore$/)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Emeka was deleted' })).toBeVisible();
+    await expect(page.getByRole('toolbar', { name: 'Quick actions' })).toHaveCount(0);
+    for (const name of ['Edit name and address', 'Remove user', 'Manage', 'Change', 'Edit', /^Unit: /])
+      await expect(page.getByRole('button', { name })).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Security' })).toHaveCount(0);
+
+    await refuse(page, `/v1/admin/members/${emeka._id}/restore`, 402, 'SEAT_LIMIT_REACHED');
+    await page.getByRole('button', { name: 'Restore', exact: true }).click();
+    await expect(page.getByText('Every paid seat is taken, so they can’t be brought back. Free a seat or add seats in Billing first.')).toBeVisible();
+
+    await page.unroute(`**/api/v1/admin/members/${emeka._id}/restore`);
+    await page.getByRole('button', { name: 'Restore', exact: true }).click();
+    await expect(page.getByText('Emeka was restored.')).toBeVisible();
+    expect(bodyOf(api, 'POST', `/v1/admin/members/${emeka._id}/restore`)).toHaveLength(1);
+    await expect(page.getByRole('toolbar', { name: 'Quick actions' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove user' })).toBeVisible();
   });
 });

@@ -6,7 +6,8 @@ import type { ConsoleCrumb } from '@yahel/ui';
 import { useId, useState } from 'react';
 import { useStore } from 'zustand';
 import { notify } from '../../toast';
-import { actionMessages as a, personWords as w, roleWords as r, tabMessages as t, userMessages as m } from './messages';
+import { actionMessages as a, moreMessages as more, personWords as w, roleWords as r, tabMessages as t, userMessages as m } from './messages';
+import { daysLeftOf } from './more-menu';
 import { guestEmailOf } from './guests';
 import { dayOf, isGuest, mailtoOf, nameOf, personOf, whenOf } from './people';
 import { aliasesQuery, memberQuery, membersQuery, unitsQuery } from './queries';
@@ -45,7 +46,8 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   const member = useQuery(memberQuery(session, tenantId, memberId));
   const everyone = useQuery(membersQuery(session, tenantId));
   const unitList = useQuery(unitsQuery(session, tenantId));
-  const canEdit = !!member.data && member.data.type !== 'guest';
+  const removed = member.data?.status === 'removed';
+  const canEdit = !!member.data && member.data.type !== 'guest' && !removed;
   const aliases = useQuery({ ...aliasesQuery(session, tenantId, memberId), enabled: canEdit });
   const [open, setOpen] = useState<Open | null>(null);
   const reasonId = useId();
@@ -90,9 +92,10 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   const lock = everyone.data ? lockOf(person, people, Short) : a.working;
   const invited = data.status === 'invited';
   // As the prototype has it: nobody suspends, removes or changes the role of their own account here, and a guest has no admin role.
-  const canSuspend = !person.isYou;
-  const canDelete = !person.isYou;
-  const canRole = !person.isYou && data.role !== 'GUEST';
+  const canSuspend = !person.isYou && !removed;
+  const canDelete = !person.isYou && !removed;
+  const canRole = !person.isYou && data.role !== 'GUEST' && !removed;
+  const daysLeft = removed ? daysLeftOf(data.restorableUntil) : null;
   const suspendReason = lock ?? (invited ? a.whyNot.suspendInvited(Short) : null);
   const guard = guardOf(person);
   const resetGuard = guard ?? (invited ? a.whyNot.resetInvited(Short) : null);
@@ -145,6 +148,22 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
               {data.inviteSentTo ? m.invitedSentTo(data.inviteSentTo) : m.invitedBody(dayOf(data.inviteExpiresAt))}
             </ConsoleBanner>
           ) : null}
+          {removed ? (
+            <ConsoleBanner
+              tone="danger"
+              icon="trash"
+              title={m.deletedTitle(Short)}
+              action={
+                daysLeft !== null ? (
+                  <FlowButton variant="primary" onPress={() => run.mutate({ kind: 'restore' })} isPending={pending('restore')} pendingLabel={a.working} isDisabled={run.isPending}>
+                    {m.restore}
+                  </FlowButton>
+                ) : undefined
+              }
+            >
+              {daysLeft !== null ? m.deletedBody : m.deletedGone}
+            </ConsoleBanner>
+          ) : null}
           {data.status === 'suspended' ? (
             <ConsoleBanner
               tone="warning"
@@ -176,9 +195,12 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
             </span>
           ) : null}
           <span className="user-lede">
-            <PersonStatus person={person} />
+            {removed ? <StatusTag tone="danger">{m.deletedChip}</StatusTag> : <PersonStatus person={person} />}
+            {removed && daysLeft !== null ? <span className="user-lede__left">{more.daysLeft(daysLeft)}</span> : null}
             <StatusTag tone="info">{w.role[data.role]}</StatusTag>
-            {unit ? (
+            {unit && removed ? (
+              <StatusTag icon="folder">{unit.name}</StatusTag>
+            ) : unit ? (
               <FlowButton variant="chip" icon="folder" aria-label={m.unitChip(unit.name)} onPress={() => (isGuest(person) ? notify(a.unit.guestStays, 'info') : setOpen('unit'))} isDisabled={units.length < 2}>
                 {unit.name}
                 <FlowIcon name="chevron-down" />
@@ -192,6 +214,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
         </>
       }
       headExtra={
+        removed ? undefined : (
         <div className="ws-console-quickrow" role="toolbar" aria-label={m.quick}>
           <QuickAction icon="key" onPress={() => setOpen('reset')} isDisabled={!!resetGuard} reason={resetGuard}>
             {a.resetPassword}
@@ -221,11 +244,12 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
             </QuickAction>
           )}
         </div>
+        )
       }
     >
       <ConsoleTabs
         label={t.label(short)}
-        selected={shownTab}
+        selected={removed ? 'overview' : shownTab}
         onChange={(next) => (onTab ? onTab(next as UserTab) : setLocalTab(next as UserTab))}
         tabs={[
           {
@@ -238,7 +262,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                     <>
                       <ConsoleCard
                         title={m.addresses}
-                        subtitle={aliases.data ? m.aliasLine(aliases.data.meta.total) : canEdit ? m.notShared : m.aliasLine(0)}
+                        subtitle={aliases.data ? m.aliasLine(aliases.data.meta.total) : removed ? undefined : canEdit ? m.notShared : m.aliasLine(0)}
                         icon="at"
                         action={canEdit ? <FlowButton variant="link" onPress={() => setOpen('aliases')}>{m.manage}</FlowButton> : undefined}
                       >
@@ -255,7 +279,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                           ))}
                         </ul>
                       </ConsoleCard>
-                      <GroupsCard session={session} tenantId={tenantId} memberId={memberId} onManage={() => setOpen('groups')} />
+                      {removed ? null : <GroupsCard session={session} tenantId={tenantId} memberId={memberId} onManage={() => setOpen('groups')} />}
                       <ConsoleCard title={m.role} icon="crown" action={canRole ? <FlowButton variant="link" onPress={() => setOpen('role')}>{m.change}</FlowButton> : undefined}>
                         <p className="user-role">
                           <span>{roleWords.name}</span>
@@ -280,9 +304,11 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                           ]}
                         />
                       </ConsoleCard>
-                      <ConsoleCard title={m.deletedData} subtitle={m.deletedDataBody(short)} icon="history" action={<FlowButton variant="link" onPress={() => setOpen('restoreData')}>{m.restore}</FlowButton>}>
-                        {null}
-                      </ConsoleCard>
+                      {removed ? null : (
+                        <ConsoleCard title={m.deletedData} subtitle={m.deletedDataBody(short)} icon="history" action={<FlowButton variant="link" onPress={() => setOpen('restoreData')}>{m.restore}</FlowButton>}>
+                          {null}
+                        </ConsoleCard>
+                      )}
                     </>
                   }
                 />
@@ -313,7 +339,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
             content: member.data ? <UserSecurity session={session} tenantId={tenantId} memberId={memberId} name={short} organisation={organisation} slot={slot} member={member.data} guard={guard} resetGuard={resetGuard} run={run} onReset={() => setOpen('reset')} onSignOut={() => setOpen('signOut')} /> : null,
           },
           { id: 'activity', label: t.activity, content: <UserActivity name={short} organisation={organisation} slot={slot} /> },
-        ]}
+        ].filter(({ id }) => !removed || id === 'overview')}
       />
 
       <ResetPasswordDialog isOpen={open === 'reset'} onClose={close} name={short} session={session} tenantId={tenantId} memberId={memberId} />

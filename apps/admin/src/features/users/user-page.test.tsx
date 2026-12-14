@@ -25,9 +25,13 @@ const guest = member({ _id: 'm-guest', globalIdentityId: 'g-guest', role: 'GUEST
 
 const invitedGuest = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', realEmail: 'ife.balogun@studio.example', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: 'ife.balogun_studio.example@northwind.example.guest.yahel.example', photoUrl: null, accountType: 'guest' } });
 
+const removed = (id: string, restorableUntil: string | null) => member({ _id: id, globalIdentityId: `g-${id}`, status: 'removed', removedAt: '2026-11-01T10:00:00Z', restorableUntil, person: { displayName: 'Emeka Obi', firstName: 'Emeka', lastName: 'Obi', email: 'emeka@northwind.example', photoUrl: null, accountType: 'managed' } });
+const restorable = removed('m-del', new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString());
+const expired = removed('m-old', '2026-01-01T00:00:00Z');
+
 const show = (id: string, overrides: Record<string, unknown> = {}) => {
   const all = { update: vi.fn(async () => ({})), suspend: vi.fn(async () => ({})), reactivate: vi.fn(async () => ({})), remove: vi.fn(async () => null), restore: vi.fn(async () => ({})), resendInvite: vi.fn(async () => null), cancelInvite: vi.fn(async () => null), ...overrides };
-  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named, guest, invitedGuest], all);
+  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named, guest, invitedGuest, restorable, expired], all);
   render(
     <>
       <UserPage session={session} tenantId="t-1" memberId={id} slot="0" organisation="Northwind Studio" crumbs={[{ label: 'Users' }]} crumbsLabel="Breadcrumb" />
@@ -88,8 +92,9 @@ describe('UserPage', () => {
     const api = show('m-6');
     await userEvent.click(await screen.findByRole('button', { name: m.removeUser }));
     const dialog = screen.getByRole('dialog', { name: 'Kofi Asante' });
-    expect(within(dialog).getByRole('button', { name: a.remove.archive })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: a.remove.archive })).toHaveAttribute('aria-disabled', 'true');
     expect(dialog).toHaveTextContent(a.remove.soon);
+    expect(within(dialog).queryByRole('button', { name: a.cancel })).not.toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: a.remove.continue }));
     expect(within(dialog).getByRole('switch', { name: a.remove.move })).toBeDisabled();
     const confirm = within(dialog).getByRole('button', { name: a.remove.confirm('Kofi') });
@@ -101,6 +106,24 @@ describe('UserPage', () => {
     expect(navigate).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole('button', { name: a.remove.undo }));
     expect(api.restore).toHaveBeenCalledWith('m-6');
+  });
+
+  it('shows a deleted person as deleted, with only Restore, and restores them', async () => {
+    const api = show('m-del');
+    expect(await screen.findByRole('region', { name: m.deletedTitle('Emeka') })).toHaveTextContent(m.deletedBody);
+    expect(screen.getByText(m.deletedChip)).toBeInTheDocument();
+    expect(screen.getByText(/^\d+ days left to restore$/)).toBeInTheDocument();
+    for (const name of [m.removeUser, m.editName, m.change, m.edit, m.manage]) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    expect(screen.queryByRole('toolbar', { name: m.quick })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: t.security })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: m.restore }));
+    expect(api.restore).toHaveBeenCalledWith('m-del');
+  });
+
+  it('offers no Restore once a deleted person can’t be restored', async () => {
+    show('m-old');
+    expect(await screen.findByRole('region', { name: m.deletedTitle('Emeka') })).toHaveTextContent(m.deletedGone);
+    expect(screen.queryByRole('button', { name: m.restore })).not.toBeInTheDocument();
   });
 
   it('words a refused Undo', async () => {

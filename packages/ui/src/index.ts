@@ -59,7 +59,7 @@ export type { ConsoleSearchItem, ConsoleSearchProps } from './components/console
 export { ConsoleBanner, ConsoleCard, ConsoleColumns, ConsoleFacts, ConsolePage, ConsolePlaceholder, StatusTag } from './components/console/console-page';
 export type { ConsoleBannerProps, ConsoleCardProps, ConsoleColumnsProps, ConsoleCrumb, ConsoleFactsProps, ConsolePageProps, ConsolePlaceholderProps, StatusTagProps, StatusTagTone } from './components/console/console-page';
 export { ConsoleDialog, ConsolePoints } from './components/console/console-dialog';
-export type { ConsoleDialogProps } from './components/console/console-dialog';
+export type { ConsoleDialogProps, ConsolePoint } from './components/console/console-dialog';
 export { DataTable } from './components/console/data-table';
 export type { DataTableColumn, DataTableProps, DataTableSelection, DataTableSort } from './components/console/data-table';
 export { ConsolePanel } from './components/console/console-panel';

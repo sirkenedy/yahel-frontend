@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 import { useNavigate } from '@tanstack/react-router';
-import { Choice, ChoiceGroup, ConsoleBanner, ConsoleDialog, ConsolePoints, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowPasswordField, FlowSwitch, PasswordStrength, StatusTag } from '@yahel/ui';
+import { Choice, ChoiceGroup, ConsoleDialog, ConsoleIcon, ConsolePoints, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowPasswordField, FlowSwitch, PasswordStrength, StatusTag } from '@yahel/ui';
 import { useId, useState } from 'react';
 import { notify } from '../../toast';
 import { actionMessages as m, userMessages as u } from './messages';
@@ -68,30 +68,36 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
     void navigate({ to: '/u/$slot/users', params: { slot: context.slot } });
   };
   const close = step === 'deleted' ? toUsers : onClose;
+  const [cannotSignIn, deletedAfter, moveFirst] = r.deletePoints(Name);
+  const [signedOut, restoreWithin, nothingMoved] = r.nextPoints(Name);
   const actions =
-    step === 'choose' ? (
-      <FlowButton variant="quiet" onPress={onClose}>
-        {m.cancel}
-      </FlowButton>
-    ) : step === 'confirm' ? (
+    step === 'choose' ? null : step === 'confirm' ? (
       <>
-        <FlowButton
-          variant="quiet"
-          onPress={() => {
-            setUnderstood(false);
-            setStep('choose');
-          }}
-          isDisabled={run.isPending}
-        >
-          {m.back}
-        </FlowButton>
-        <FlowButton variant="danger" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' }, { onSuccess: () => setStep('deleted') })}>
-          {r.confirm(name)}
-        </FlowButton>
+        <span className="user-delete__ack">
+          <FlowCheckbox isSelected={understood} onChange={setUnderstood}>
+            {r.understand(name)}
+          </FlowCheckbox>
+        </span>
+        <span className="user-delete__buttons">
+          <FlowButton
+            variant="quiet"
+            onPress={() => {
+              setUnderstood(false);
+              setStep('choose');
+            }}
+            isDisabled={run.isPending}
+          >
+            {m.back}
+          </FlowButton>
+          <FlowButton variant="danger" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' }, { onSuccess: () => setStep('deleted') })}>
+            {r.confirm(name)}
+          </FlowButton>
+        </span>
       </>
     ) : (
       <>
         <FlowButton variant="quiet" isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'restore' }, { onSuccess: onClose })}>
+          <ConsoleIcon name="undo-back" />
           {r.undo}
         </FlowButton>
         <FlowButton variant="primary" onPress={toUsers} isDisabled={run.isPending}>
@@ -101,26 +107,54 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
     );
 
   return (
-    <ConsoleDialog isOpen onOpenChange={closeUnlessBusy(run, close)} role="dialog" size="lg" title={nameOf(person)} lede={person.email} closeLabel={m.close} actions={actions}>
-      <span className="user-delete__meta">
-        {step === 'deleted' ? <StatusTag tone="danger">{r.deleting}</StatusTag> : <PersonStatus person={person} />}
-        {added ? r.added(added) : null}
-      </span>
+    <ConsoleDialog
+      isOpen
+      onOpenChange={closeUnlessBusy(run, close)}
+      role="dialog"
+      size="xl"
+      initials={person.initials ?? undefined}
+      title={nameOf(person)}
+      lede={person.email}
+      meta={
+        <>
+          {step === 'deleted' ? <StatusTag tone="danger">{r.deleting}</StatusTag> : <PersonStatus person={person} />}
+          {added ? r.added(added) : null}
+        </>
+      }
+      closeLabel={m.close}
+      actions={actions}
+    >
       {step === 'choose' ? (
         <div className="user-delete__options">
           <section className="user-delete__option" aria-label={r.delete}>
-            <span className="user-choice__title">{r.delete}</span>
-            <ConsolePoints items={r.deletePoints(Name)} icon="close" />
+            <h3 className="user-delete__title">
+              <ConsoleIcon name="trash" />
+              {r.delete}
+            </h3>
+            <ConsolePoints
+              items={[
+                { text: cannotSignIn, icon: 'warning', tone: 'danger' },
+                { text: deletedAfter, icon: 'clock', tone: 'danger' },
+                { text: moveFirst, icon: 'undo-back', tone: 'neutral' },
+              ]}
+            />
             <FlowButton variant="destructive" onPress={() => setStep('confirm')}>
               {r.continue}
             </FlowButton>
           </section>
-          <section className="user-delete__option" aria-label={r.archive}>
-            <span className="user-choice__title">
-              {r.archive} <StatusTag tone="success">{r.costsLess}</StatusTag> <StatusTag>{r.soon}</StatusTag>
-            </span>
-            <ConsolePoints items={r.archivePoints(Name)} />
-            <FlowButton isDisabled aria-describedby={archiveWhyId}>
+          <section className="user-delete__option" data-kind="archive" aria-label={r.archive}>
+            <h3 className="user-delete__title">
+              <ConsoleIcon name="archive" />
+              {r.archive}
+              <span className="user-delete__badges">
+                <span className="user-delete__badge">{r.costsLess}</span>
+                <span className="user-delete__badge" data-tone="soon">
+                  {r.soon}
+                </span>
+              </span>
+            </h3>
+            <ConsolePoints items={r.archivePoints(Name).map((text) => ({ text, icon: 'check' as const, tone: 'success' as const }))} />
+            <FlowButton variant="ink" aria-disabled="true" aria-describedby={archiveWhyId}>
               {r.archive}
             </FlowButton>
             <span id={archiveWhyId} className="ws-console-hidden">
@@ -129,11 +163,14 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
           </section>
         </div>
       ) : step === 'confirm' ? (
-        <>
+        <div className="user-delete__panel">
           <div className="user-delete__move">
             <span className="ws-console-person__text">
-              <span className="user-choice__title">
-                {r.move} <StatusTag>{r.soon}</StatusTag>
+              <span className="user-delete__move-title">
+                {r.move}
+                <span className="user-delete__badge" data-tone="soon">
+                  {r.soon}
+                </span>
               </span>
               <span className="ws-console-person__sub">{r.moveDetail}</span>
             </span>
@@ -142,16 +179,22 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
               {r.moveWhy}
             </span>
           </div>
-          <FlowCheckbox isSelected={understood} onChange={setUnderstood}>
-            {r.understand(name)}
-          </FlowCheckbox>
-        </>
+        </div>
       ) : (
-        <>
-          <ConsoleBanner tone="danger" icon="trash" title={r.beingDeleted(nameOf(person))} />
-          <h3 className="user-choice__title">{r.next}</h3>
-          <ConsolePoints items={r.nextPoints(Name)} icon="info" />
-        </>
+        <div className="user-delete__panel">
+          <p className="user-delete__banner">
+            <ConsoleIcon name="clock" />
+            {r.beingDeleted(nameOf(person))}
+          </p>
+          <h3 className="user-delete__next">{r.next}</h3>
+          <ConsolePoints
+            items={[
+              { text: signedOut, icon: 'warning', tone: 'neutral' },
+              { text: restoreWithin, icon: 'clock', tone: 'neutral' },
+              { text: nothingMoved, icon: 'info', tone: 'neutral' },
+            ]}
+          />
+        </div>
       )}
     </ConsoleDialog>
   );

@@ -17,6 +17,8 @@ const consoleOutlines = {
   'person-edit': 'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 20.5c0-3.6 3-6.3 7-6.3 1.2 0 2.3.2 3.3.7M14.5 21l.8-3.2 4.6-4.6 2.4 2.4-4.6 4.6z',
   tiles: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   undo: 'M9 7L4.5 11.5 9 16M5 11.5h9a5.5 5.5 0 0 1 0 11h-2',
+  archive: 'M4 5h16v4H4zM5.5 9v10h13V9M10 13h4',
+  'undo-back': 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
 } as const;
 
 type ConsoleOnlyIconName = keyof typeof consoleOutlines;

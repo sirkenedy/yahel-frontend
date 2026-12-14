@@ -3,7 +3,7 @@ import type { Screen } from './accounts-screens';
 import { settled } from './accounts-screens';
 import { openAdminConsole } from './admin-console';
 import type { AdminConsoleOptions } from './admin-console';
-import { audiences, groups, ifeGuest, northwind, people, units } from './admin-console-fixtures';
+import { audiences, deletedPeople, groups, ifeGuest, northwind, people, units } from './admin-console-fixtures';
 import { bankIds, boardIds, csvUpload } from './admin-resources';
 
 /** Opens a console page as Amara and hands it over once its heading is `heading`, its data has loaded and its entrance has finished. */
@@ -229,6 +229,9 @@ const overlayScreens: Screen[] = [
     await page.getByRole('button', { name: 'Delete Kofi' }).click();
     await page.getByRole('dialog', { name: 'Kofi Mensah' }).getByRole('button', { name: 'Undo' }).waitFor();
     await twoFrames(page);
+  }),
+  consolePage('person, deleted', `/users/${deletedPeople.emeka._id}`, 'Emeka Obi', { members: [...Object.values(people), deletedPeople.emeka] }, async (page) => {
+    await page.getByRole('region', { name: 'Emeka was deleted' }).waitFor();
   }),
 ];
 
