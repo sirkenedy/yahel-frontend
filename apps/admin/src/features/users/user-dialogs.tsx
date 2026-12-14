@@ -3,7 +3,7 @@ import { isApiError } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 import { useNavigate } from '@tanstack/react-router';
 import { Choice, ChoiceGroup, ConsoleBanner, ConsoleDialog, ConsolePoints, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowPasswordField, FlowSwitch, PasswordStrength, StatusTag } from '@yahel/ui';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { notify } from '../../toast';
 import { actionMessages as m, userMessages as u } from './messages';
 import { nameOf, whenOf } from './people';
@@ -58,7 +58,10 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
   const run = useMemberChange({ ...context, stay: true });
   const [step, setStep] = useState<'choose' | 'confirm' | 'deleted'>('choose');
   const [understood, setUnderstood] = useState(false);
+  const archiveWhyId = useId();
+  const moveWhyId = useId();
   const r = m.remove;
+  const Name = name.charAt(0).toUpperCase() + name.slice(1);
   const added = whenOf(person.member.createdAt);
   const toUsers = () => {
     onClose();
@@ -72,7 +75,14 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
       </FlowButton>
     ) : step === 'confirm' ? (
       <>
-        <FlowButton variant="quiet" onPress={() => setStep('choose')} isDisabled={run.isPending}>
+        <FlowButton
+          variant="quiet"
+          onPress={() => {
+            setUnderstood(false);
+            setStep('choose');
+          }}
+          isDisabled={run.isPending}
+        >
           {m.back}
         </FlowButton>
         <FlowButton variant="danger" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' }, { onSuccess: () => setStep('deleted') })}>
@@ -92,7 +102,7 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
 
   return (
     <ConsoleDialog isOpen onOpenChange={closeUnlessBusy(run, close)} role="dialog" size="lg" title={nameOf(person)} lede={person.email} closeLabel={m.close} actions={actions}>
-      <span className="user-delete__meta" aria-label={r.label(nameOf(person))}>
+      <span className="user-delete__meta">
         {step === 'deleted' ? <StatusTag tone="danger">{r.deleting}</StatusTag> : <PersonStatus person={person} />}
         {added ? r.added(added) : null}
       </span>
@@ -100,7 +110,7 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
         <div className="user-delete__options">
           <section className="user-delete__option" aria-label={r.delete}>
             <span className="user-choice__title">{r.delete}</span>
-            <ConsolePoints items={r.deletePoints(name)} icon="close" />
+            <ConsolePoints items={r.deletePoints(Name)} icon="close" />
             <FlowButton variant="destructive" onPress={() => setStep('confirm')}>
               {r.continue}
             </FlowButton>
@@ -109,11 +119,11 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
             <span className="user-choice__title">
               {r.archive} <StatusTag tone="success">{r.costsLess}</StatusTag> <StatusTag>{r.soon}</StatusTag>
             </span>
-            <ConsolePoints items={r.archivePoints(name)} />
-            <FlowButton isDisabled aria-describedby="archive-why">
+            <ConsolePoints items={r.archivePoints(Name)} />
+            <FlowButton isDisabled aria-describedby={archiveWhyId}>
               {r.archive}
             </FlowButton>
-            <span id="archive-why" className="ws-console-hidden">
+            <span id={archiveWhyId} className="ws-console-hidden">
               {r.archiveWhy}
             </span>
           </section>
@@ -127,8 +137,8 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
               </span>
               <span className="ws-console-person__sub">{r.moveDetail}</span>
             </span>
-            <FlowSwitch label={r.move} isSelected={false} isDisabled describedBy="move-why" />
-            <span id="move-why" className="ws-console-hidden">
+            <FlowSwitch label={r.move} isSelected={false} isDisabled describedBy={moveWhyId} />
+            <span id={moveWhyId} className="ws-console-hidden">
               {r.moveWhy}
             </span>
           </div>
@@ -139,8 +149,8 @@ export function DeleteUserDialog({ onClose, name, person, context }: { onClose: 
       ) : (
         <>
           <ConsoleBanner tone="danger" icon="trash" title={r.beingDeleted(nameOf(person))} />
-          <span className="user-choice__title">{r.next}</span>
-          <ConsolePoints items={r.nextPoints(name.charAt(0).toUpperCase() + name.slice(1))} icon="info" />
+          <h3 className="user-choice__title">{r.next}</h3>
+          <ConsolePoints items={r.nextPoints(Name)} icon="info" />
         </>
       )}
     </ConsoleDialog>
@@ -420,5 +430,3 @@ export function RestoreDataDialog({ isOpen, onClose, name }: DialogProps) {
     </ConsoleDialog>
   );
 }
-
-/** One way to remove someone, drawn as a tinted row: a tile in its tone, what it does, and a chevron. */

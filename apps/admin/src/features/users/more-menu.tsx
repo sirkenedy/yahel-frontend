@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import type { BulkResult } from '@yahel/api-client';
 import { useNavigate } from '@tanstack/react-router';
 import type { AdminSession } from '../../shared/admin-session';
 import { ConsoleDialog, ConsoleMenu, FlowButton, FlowNotice, FlowSwitch } from '@yahel/ui';
@@ -83,6 +84,7 @@ export function MoreMenu({ session, tenantId, slot }: MoreMenuProps) {
 }
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const BULK_RESTORE_LIMIT = 50;
 
 /** Whole days left to restore someone, or `null` once they can't be. */
 export const daysLeftOf = (restorableUntil: string | null | undefined, now = Date.now()) => {
@@ -103,7 +105,17 @@ function RecentlyDeleted({ session, tenantId, onClose }: { session: AdminSession
     onSettled: () => refresh(),
   });
   const restoreAll = useMutation({
-    mutationFn: () => api.bulkRestore(restorable.map(({ member }) => member._id)),
+    mutationFn: async () => {
+      const ids = restorable.map(({ member }) => member._id);
+      const result: BulkResult = { succeeded: [], failed: [] };
+      // The backend takes 50 at a time; batches go one after another so the seat count each sees is current.
+      for (let start = 0; start < ids.length; start += BULK_RESTORE_LIMIT) {
+        const batch = await api.bulkRestore(ids.slice(start, start + BULK_RESTORE_LIMIT));
+        result.succeeded.push(...batch.succeeded);
+        result.failed.push(...batch.failed);
+      }
+      return result;
+    },
     onSuccess: ({ succeeded, failed }) => {
       if (!failed.length) return notify(m.restoredAll(succeeded.length));
       const named = failed.map(({ memberId, code }) => {
@@ -164,7 +176,7 @@ function RecentlyDeleted({ session, tenantId, onClose }: { session: AdminSession
                   size="small"
                   aria-label={m.restoreName(nameOf(person))}
                   isDisabled={days === null || busy}
-                  isPending={restore.isPending && restore.variables === person}
+                  isPending={restore.isPending && restore.variables?.member._id === person.member._id}
                   pendingLabel={actionMessages.working}
                   onPress={() => restore.mutate(person)}
                 >

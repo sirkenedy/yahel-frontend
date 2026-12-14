@@ -4,7 +4,7 @@ import { ApiError } from '@yahel/api-client';
 import { describe, expect, it, vi } from 'vitest';
 import { notify } from '../../toast';
 import type * as Toast from '../../toast';
-import { actionMessages, moreMessages as m } from './messages';
+import { actionMessages, bulkMessages, moreMessages as m } from './messages';
 import { MoreMenu } from './more-menu';
 import { member, pageOf, testSession } from './test-session';
 
@@ -46,6 +46,19 @@ describe('Recently deleted', () => {
     expect(within(dialog).getByRole('button', { name: m.restoreName('Ada Eze') })).toBeDisabled();
     await userEvent.click(within(dialog).getByRole('button', { name: m.restoreName('Emeka Obi') }));
     expect(api.restore).toHaveBeenCalledWith('m-9');
+  });
+
+  it('restores everyone in batches of 50 and names who was refused, with why', async () => {
+    const many = Array.from({ length: 51 }, (_, index) => member({ _id: `m-r${index}`, globalIdentityId: `g-r${index}`, status: 'removed', restorableUntil: inDays(5), person: { displayName: `Person ${index}`, firstName: 'Person', lastName: String(index), email: `p${index}@northwind.example`, photoUrl: null, accountType: 'managed' } }));
+    const bulkRestore = vi.fn(async (ids: readonly string[]) => ({ succeeded: ids.filter((id) => id !== 'm-r3'), failed: ids.includes('m-r3') ? [{ memberId: 'm-r3', code: 'GUEST_LIMIT_REACHED' }] : [] }));
+    const { session, wrapper } = testSession([], { listRemoved: vi.fn(async () => pageOf(many)), bulkRestore });
+    render(<MoreMenu session={session} tenantId="t-1" slot="0" />, { wrapper });
+    await userEvent.click(screen.getByRole('button', { name: m.more }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: new RegExp(m.deleted) }));
+    const dialog = screen.getByRole('dialog', { name: m.deletedTitle });
+    await userEvent.click(await within(dialog).findByRole('button', { name: m.restoreAll }));
+    await waitFor(() => expect(notify).toHaveBeenCalledWith(`${m.notRestored(50, 51)} ${bulkMessages.failedFor('Person 3', bulkMessages.why.GUEST_LIMIT_REACHED)}`, 'danger'));
+    expect(bulkRestore.mock.calls.map(([ids]) => ids.length)).toEqual([50, 1]);
   });
 
   it('words a refused restore', async () => {

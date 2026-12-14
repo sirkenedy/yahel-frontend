@@ -256,7 +256,6 @@ export const actionMessages = {
     ],
   },
   remove: {
-    label: (name: string) => `Delete or archive ${name}`,
     added: (date: string) => `Added ${date}`,
     delete: 'Delete user',
     deletePoints: (name: string) => [`${name} can’t sign in to anything`, 'Their mail, files and calendar are deleted after 20 days', 'You can move their data to someone else first, and restore them for 20 days'],
@@ -274,7 +273,11 @@ export const actionMessages = {
     deleting: 'Deleting',
     beingDeleted: (fullName: string) => `${fullName}’s account is being deleted`,
     next: 'What happens next',
-    nextPoints: (name: string) => [`${name} is signed out everywhere and can’t sign in from now on`, 'Their data is deleted for good after 20 days. Until then you can restore them from Recently deleted on the Users page.'],
+    nextPoints: (name: string) => [
+      `${name} is signed out everywhere and can’t sign in from now on`,
+      'Their data is deleted for good after 20 days. Until then you can restore them from Recently deleted on the Users page.',
+      'Nothing was moved. Restore them within 20 days if you need anything they owned.',
+    ],
     undo: 'Undo',
     done: 'Done',
   },

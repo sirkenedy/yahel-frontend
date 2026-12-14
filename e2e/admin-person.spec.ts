@@ -531,6 +531,7 @@ test.describe('Admin console: a person’s page', () => {
     await expect(dialog.getByText('Kofi Mensah’s account is being deleted')).toBeVisible();
     await expect(dialog.getByText('Deleting', { exact: true })).toBeVisible();
     await expect(dialog).toContainText('Their data is deleted for good after 20 days. Until then you can restore them from Recently deleted on the Users page.');
+    await expect(dialog).toContainText('Nothing was moved. Restore them within 20 days if you need anything they owned.');
     await dialog.getByRole('button', { name: 'Undo' }).click();
     await expect(page.getByText('Kofi was restored.')).toBeVisible();
     await expect(dialog).toHaveCount(0);

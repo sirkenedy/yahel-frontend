@@ -19,8 +19,6 @@ export interface AdminConsoleOptions {
   units?: WorkspaceUnit[];
   /** The people a bulk action (`POST …/members/bulk-*`) refuses, each with the backend's code; the rest go through. */
   bulkRefusals?: { memberId: string; code: string }[];
-  /** The code a restore is refused with, for everyone: `SEAT_LIMIT_REACHED`, `GUEST_LIMIT_REACHED` or `MEMBER_RESTORE_EXPIRED`. */
-  restoreRefusal?: string;
   /** Changes to the workspace's billing, in `GET /admin/tenants/me` and the dashboard alike. A trial with 12 days left by default. */
   billing?: Partial<BillingSummary>;
   /** Home's setup steps in place of those worked out from the people and domains; the counts follow them. */
@@ -287,20 +285,20 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     }
     return guestIds.get(member._id)!;
   };
-  /** A member as the members list, one member and the export answer them: a guest's row with its guest fields. */
   // Deleting keeps someone for 20 days with the status they had; restoring puts it back.
   const removedFrom = new Map<string, WorkspaceMemberDetails['status']>();
   const restoreRefusalOf = (memberId: string) => {
     const member = members.find((known) => known._id === memberId);
     if (!member || member.status !== 'removed') return 'VALIDATION_ERROR';
     if (!member.restorableUntil || new Date(member.restorableUntil) < new Date()) return 'MEMBER_RESTORE_EXPIRED';
-    return options.restoreRefusal ?? null;
+    return null;
   };
   const restoreMember = (memberId: string) => {
     const member = members.find((known) => known._id === memberId)!;
     Object.assign(member, { status: removedFrom.get(memberId) ?? 'active', removedAt: null, restorableUntil: null });
     return member;
   };
+  /** A member as the members list, one member and the export answer them: a guest's row with its guest fields. */
   const shaped = (member: WorkspaceMemberDetails): WorkspaceMemberDetails => {
     if (member.type !== 'guest') return member;
     const ids = guestIdOf(member);
