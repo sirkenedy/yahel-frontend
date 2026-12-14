@@ -61,8 +61,7 @@ export function DeleteUserDialog({ onClose, person, context }: { onClose: () => 
   const archiveWhyId = useId();
   const moveWhyId = useId();
   const r = m.remove;
-  const first = person.firstName;
-  const First = first && first.charAt(0).toUpperCase() + first.slice(1);
+  const First = person.firstName && person.firstName.charAt(0).toUpperCase() + person.firstName.slice(1);
   const fullName = person.name && !isAddress(person.name) ? person.name : null;
   const added = whenOf(person.member.createdAt);
   const toUsers = () => {
@@ -77,7 +76,7 @@ export function DeleteUserDialog({ onClose, person, context }: { onClose: () => 
       <>
         <span className="user-delete__ack">
           <FlowCheckbox isSelected={understood} onChange={setUnderstood}>
-            {r.understand(first)}
+            {r.understand(First)}
           </FlowCheckbox>
         </span>
         <span className="user-delete__buttons">
@@ -92,7 +91,7 @@ export function DeleteUserDialog({ onClose, person, context }: { onClose: () => 
             {m.back}
           </FlowButton>
           <FlowButton variant="danger" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' }, { onSuccess: () => setStep('deleted') })}>
-            <span className="user-delete__label">{r.confirm(first)}</span>
+            <span className="user-delete__label">{r.confirm(First)}</span>
           </FlowButton>
         </span>
       </>

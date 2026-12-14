@@ -312,3 +312,8 @@ Measured against the boards with the on-demand comparison in `e2e/admin-design.s
 ### Users: a unit that leads elsewhere (2026-12-14)
 
 - **`UnitTree` units take `href`:** such a unit is drawn as a link in the row's place, with the same look and an empty space where the mark would be, so names stay aligned. It is never picked, in either mode. The Users page uses it for Guests, which opens the Guests page.
+
+### Users: the delete dialog's person head (2026-12-14, owner's rule)
+
+- **An exception to "long labels in console dialogs wrap" (Directory settings, 2026-12-13), for the person head only.** In `ConsoleDialog`'s person variant (`initials`, used by the delete dialog), the name and address stay on one line and end in an ellipsis, and the action buttons never wrap: a long label ends in an ellipsis inside its button. On a phone, Back and the action stay side by side at the boards' size (`UserRemoveHandover…Mobile`, `UserDeleted…Mobile`). Why: with a guest known only by their address, the wrapped head took four lines and the address ran off a phone's sheet, and "Delete <address>" filled a four-line pill. The copy now names people by first name, or "this user" and "Delete user" when only an address is known, so the verb and the name both fit for ordinary names; only an unusually long first name is shortened ("Delete Oluwaseyi…"), never the verb. The full name and address stay in the dialog's accessible name and on the person's page behind it. Every other console dialog keeps the 2026-12-13 rule.
+- **Status on the tinted head:** an info tag (Invited) sits on the surface colour with a link-tinted hairline there, because its usual fill is the band's own tint and it vanished into it. Other tones keep their fills.

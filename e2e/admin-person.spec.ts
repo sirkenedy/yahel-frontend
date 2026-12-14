@@ -588,6 +588,29 @@ test.describe('Admin console: a person’s page', () => {
     await fits();
   });
 
+  test('an email-only user stays “this user” through to What happens next, with their Invited status a chip on the head', async ({ page }) => {
+    const onlyAddress = { ...structuredClone(ifeGuest), _id: '64f00000000000000000059b', globalIdentityId: '64f00000000000000000069b', type: 'internal' as const, role: 'MEMBER' as const, ou: people.kofi.ou, ouPath: people.kofi.ouPath };
+    await openAdminConsole(page, `/users/${onlyAddress._id}`, { members: [...Object.values(people), onlyAddress] });
+    await page.getByRole('button', { name: 'Remove user' }).click();
+    const dialog = page.getByRole('dialog', { name: 'ife.balogun@studio.example' });
+
+    const chip = await dialog.getByText('Invited', { exact: true }).evaluate((one) => {
+      const fill = (element: Element) => getComputedStyle(element).backgroundColor;
+      let band = one.parentElement;
+      while (band && ['rgba(0, 0, 0, 0)', 'transparent'].includes(fill(band))) band = band.parentElement;
+      return { chip: fill(one), band: band ? fill(band) : null };
+    });
+    expect(chip.chip).not.toBe(chip.band);
+
+    await dialog.getByRole('button', { name: 'Continue to delete' }).click();
+    await dialog.getByRole('checkbox', { name: /^I understand this user’s account/ }).check();
+    await dialog.getByRole('button', { name: 'Delete user', exact: true }).click();
+    await expect(dialog.getByText('This user’s account is being deleted')).toBeVisible();
+    await expect(dialog).toContainText('This user is signed out everywhere and can’t sign in from now on');
+    await expect(dialog).not.toContainText('ife.balogun@studio.example’s');
+    await expect(dialog).not.toContainText('ife.balogun@studio.example is');
+  });
+
   test('a deleted person’s page says so, offers only Restore, and Restore brings them back', async ({ page }) => {
     const emeka = deletedPeople.emeka;
     const api = await openAdminConsole(page, `/users/${emeka._id}`, { members: [...Object.values(people), emeka] });
