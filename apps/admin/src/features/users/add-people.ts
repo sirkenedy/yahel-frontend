@@ -27,7 +27,7 @@ export interface NewPerson {
 export const BATCH_MAX = 50;
 
 const USERNAME = /^[a-z0-9]+(\.[a-z0-9]+)*$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const blank = (domain: string): NewPerson => ({ first: '', last: '', username: '', typed: false, domain, sendTo: '' });
 export const filled = (row: NewPerson) => !!(row.first || row.last || row.username || row.sendTo);

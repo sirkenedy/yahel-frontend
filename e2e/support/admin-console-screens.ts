@@ -488,6 +488,13 @@ const usersRowScreens: Screen[] = [
     await page.getByRole('menu').waitFor();
     await twoFrames(page);
   }),
+  consolePage('users, people added', '/users/add', 'Add people', {}, async (page) => {
+    await page.getByRole('textbox', { name: 'First name, row 1' }).fill('Femi');
+    await page.getByRole('textbox', { name: 'Send sign-in details to, row 1' }).fill('femi.a@mail.example');
+    await page.getByRole('textbox', { name: 'First name, row 2' }).fill('Kwame');
+    await page.getByRole('button', { name: 'Add 2 people' }).click();
+    await page.getByRole('heading', { level: 1, name: '2 people added' }).waitFor();
+  }),
 ];
 // --- end users row actions ---
 // --- guests ---

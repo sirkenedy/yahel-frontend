@@ -48,7 +48,7 @@ test.describe('Admin console: Add people', () => {
     expect(api.calls.filter((call) => call.method === 'POST' && call.path === '/v1/admin/members')).toHaveLength(1);
   });
 
-  test('creates the accounts and shows where each one’s sign-in details went', async ({ page }) => {
+  test('creates the accounts, shows each one’s credentials, and sends sign-in instructions with a new password each time', async ({ page }) => {
     const api = await openAdminConsole(page, '/users/add');
 
     await typePerson(page, 1, 'Femi', 'Adebayo', 'femi.a@mail.example');
@@ -56,12 +56,8 @@ test.describe('Admin console: Add people', () => {
     await page.getByRole('button', { name: 'Add 2 people' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: '2 people added' })).toBeVisible();
-    const list = page.getByRole('list', { name: 'People added' });
-    await expect(list.getByText('Femi Adebayo')).toBeVisible();
-    await expect(list.getByText('Sent to femi.a@mail.example')).toBeVisible();
-    await expect(list.getByText('Sent to you')).toBeVisible();
-    const created = api.calls.filter((call) => call.method === 'POST' && call.path === '/v1/admin/members');
-    expect(created.map((call) => call.body)).toEqual([
+    await expect(page.getByText('Passwords are only shown on this page. If you leave before sharing one, reset that person’s password from their page.')).toBeVisible();
+    expect(api.calls.filter((call) => call.method === 'POST' && call.path === '/v1/admin/members').map((call) => call.body)).toEqual([
       {
         // The unit the page opened on: the organisation itself.
         ouId: units.root._id,
@@ -72,7 +68,45 @@ test.describe('Admin console: Add people', () => {
       },
     ]);
 
-    await page.getByRole('link', { name: 'Back to Users' }).click();
+    const list = page.getByRole('list', { name: 'People added' });
+    const femi = list.getByRole('listitem', { name: 'Femi Adebayo' });
+    await expect(femi.getByText('Instructions sent')).toBeVisible();
+    await expect(femi.getByText('Sent to femi.a@mail.example · just now')).toBeVisible();
+
+    const kwame = list.getByRole('listitem', { name: 'Kwame' });
+    await expect(kwame.getByText('Not sent yet')).toBeVisible();
+    await expect(kwame.getByText(`kwame@${northwind.domain}`)).toBeVisible();
+    await expect(kwame.getByText('Temp-0002-Pw')).toBeHidden();
+    await kwame.getByRole('button', { name: 'Show password' }).click();
+    await expect(kwame.getByText('Temp-0002-Pw')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Send sign-in instructions', exact: true })).toBeDisabled();
+
+    const sendTo = kwame.getByRole('textbox', { name: 'Send sign-in instructions to' });
+    const send = kwame.getByRole('button', { name: 'Send sign-in instructions to Kwame' });
+    await sendTo.fill(`kwame.home@${northwind.domain}`);
+    await send.click();
+    await expect(kwame.getByRole('alert')).toHaveText(`They can’t open ${northwind.domain} mail until they sign in. Use an email they already have.`);
+    await expect(kwame.getByText('Temp-0002-Pw')).toBeVisible();
+
+    await sendTo.fill('kwame@mail.example');
+    await send.click();
+    await expect(page.getByText('Sign-in instructions sent to kwame@mail.example.')).toBeVisible();
+    await expect(kwame.getByText('Sent to kwame@mail.example · just now')).toBeVisible();
+    await expect(kwame.getByText('Instructions sent')).toBeVisible();
+    await expect(kwame.getByText('Temp-0003-Pw')).toBeVisible();
+    await expect(kwame.getByText('A new password was sent with the instructions. It replaces the earlier one, which no longer works.')).toBeVisible();
+
+    await kwame.getByRole('button', { name: 'Send again' }).click();
+    await expect(sendTo).toHaveValue('kwame@mail.example');
+    await send.click();
+    await expect(kwame.getByText('Temp-0004-Pw')).toBeVisible();
+    await expect(kwame.getByText('Temp-0003-Pw')).toHaveCount(0);
+
+    const sends = api.calls.filter((call) => call.method === 'POST' && call.path.endsWith('/sign-in-instructions'));
+    expect(sends.map((call) => call.body)).toEqual([{ sendTo: `kwame.home@${northwind.domain}` }, { sendTo: 'kwame@mail.example' }, { sendTo: 'kwame@mail.example' }]);
+    expect(new Set(sends.map((call) => call.path)).size).toBe(1);
+
+    await page.getByRole('link', { name: 'Done' }).click();
     await expect(page.getByText('Femi Adebayo', { exact: true }).first()).toBeVisible();
   });
 

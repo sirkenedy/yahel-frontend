@@ -67,7 +67,7 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
       setAdded(
         answer.items.map((item, at) => {
           const row = shownRows[sent[at]!]!;
-          return { name: [row.first.trim(), row.last.trim()].filter(Boolean).join(' '), email: item.email, unit: item.ou.name, sentTo: row.sendTo ? item.sentTo : null };
+          return { memberId: item.memberId, name: [row.first.trim(), row.last.trim()].filter(Boolean).join(' '), email: item.email, unit: item.ou.name, temporaryPassword: item.temporaryPassword, sentTo: item.sentTo, sendTo: row.sendTo };
         }),
       );
       void queryClient.invalidateQueries({ queryKey: ['users', tenantId, 'members'] });
@@ -136,7 +136,7 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
     focusRow(0, 'first');
   };
 
-  if (added) return <AddPeopleDone added={added} slot={slot} crumbs={crumbs} crumbsLabel={crumbsLabel} onMore={again} />;
+  if (added) return <AddPeopleDone session={session} added={added} slot={slot} crumbs={crumbs} crumbsLabel={crumbsLabel} onMore={again} />;
 
   const pageProblem = tried && !ready ? { text: m.needOne } : ready > BATCH_MAX ? { text: m.tooMany(BATCH_MAX) } : refusedAll;
 

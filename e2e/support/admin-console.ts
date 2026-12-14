@@ -204,6 +204,9 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     return { items: items.slice((page - 1) * limit, page * limit), meta: { page, limit, total: items.length, totalPages, nextPage: page < totalPages ? page + 1 : null, previousPage: page > 1 ? page - 1 : null } };
   };
   let made = 0;
+  let passwords = 0;
+  /** Every create and send issues a new one, as the backend does. */
+  const temporaryPassword = () => `Temp-${String(++passwords).padStart(4, '0')}-Pw`;
   const domainList = options.domains ?? domains;
   const unitList = (options.units ?? Object.values(units)).map((unit) => ({ ...unit, memberCount: members.filter((member) => member.status !== 'removed' && (member.ouPath ?? '/') === unit.path).length }));
 
@@ -563,9 +566,19 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
         const email = `${one.username}@${one.domain}`;
         const base = structuredClone(people.tunde);
         members.push({ ...base, _id: memberId, globalIdentityId: `${memberId}g`, ouPath: unit.path, ou: { _id: unit._id, name: unit.name, path: unit.path }, inviteSentTo: one.sendTo ?? null, person: { ...base.person!, displayName: [one.firstName, one.lastName].filter(Boolean).join(' '), firstName: one.firstName, lastName: one.lastName ?? null, email } });
-        return { email, memberId, ou: { _id: unit._id, name: unit.name }, sentTo: one.sendTo ?? amara.email };
+        return { email, memberId, temporaryPassword: temporaryPassword(), ou: { _id: unit._id, name: unit.name }, sentTo: one.sendTo ?? null };
       });
       return ok(route, { items }, {}, 201);
+    }
+    const instructions = /^\/v1\/admin\/members\/([^/]+)\/sign-in-instructions$/.exec(path);
+    if (method === 'POST' && instructions) {
+      const { sendTo } = body as Schemas['SendSignInInstructionsDto'];
+      const member = members.find((one) => one._id === instructions[1]);
+      if (!member) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      // As the backend: they can't read mail on the organisation's own domains before they sign in.
+      if (verified(sendTo.slice(sendTo.lastIndexOf('@') + 1).toLowerCase())) return fail(route, 422, 'VALIDATION_ERROR', { field: 'sendTo' });
+      member.inviteSentTo = sendTo;
+      return ok(route, { sentTo: sendTo, temporaryPassword: temporaryPassword() });
     }
 
     // Each module's writes, in its own section.
