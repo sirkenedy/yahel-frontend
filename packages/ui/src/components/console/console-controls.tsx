@@ -104,7 +104,7 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
 
   const contents = (unit: UnitTreeUnit) => (
     <>
-      {icon?.(unit)}
+      {unit.href ? null : icon?.(unit)}
       <span className="ws-console-tree__name" title={unit.name}>{unit.name}</span>
       {note?.(unit)}
       {unit.locked ? (
@@ -142,7 +142,10 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
           )}
           {unit.href ? (
             <Link className="ws-console-tree__unit" href={unit.href}>
-              <span className="ws-console-tree__mark" data-none aria-hidden="true" />
+              {/* A link row has no radio: its icon takes the radio's slot, so its name lines up with the other rows. */}
+              <span className="ws-console-tree__mark" data-none={icon?.(unit) ? undefined : true} data-icon={icon?.(unit) ? true : undefined} aria-hidden="true">
+                {icon?.(unit)}
+              </span>
               {contents(unit)}
             </Link>
           ) : (

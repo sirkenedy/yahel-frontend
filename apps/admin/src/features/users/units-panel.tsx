@@ -1,6 +1,5 @@
 import { FlowButton, FlowChip, FlowChips, FlowIcon, FlowLink, UnitTree } from '@yahel/ui';
 import type { UnitTreeUnit } from '@yahel/ui';
-import { UnitIcon } from '../../shared/unit-icon';
 import { usersMessages } from './messages';
 
 const m = usersMessages.units;
@@ -40,7 +39,7 @@ export function UnitsPanel({ tree, pick, selected, onChange, manageHref, onHide 
         selected={selected}
         onChange={(units) => onChange({ pick, units })}
         toggleLabel={m.toggle}
-        icon={(unit) => (unit.href ? <UnitIcon kind="guest" size="small" /> : null)}
+        icon={(unit) => (unit.href ? <FlowIcon name="person" /> : null)}
       />
       <div className="users-units__foot">
         <FlowLink href={manageHref} variant="link">
