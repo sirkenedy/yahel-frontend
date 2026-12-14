@@ -14,6 +14,14 @@ describe('people', () => {
     expect(personOf(pictured, me).photo).toBe('https://img.example/k.png');
   });
 
+  it('calls someone by their first name in a sentence, and by nothing when all it knows is their address', () => {
+    const named = (person: Partial<NonNullable<Parameters<typeof member>[0]>['person']>) => personOf(member({ person: { displayName: null, firstName: null, lastName: null, email: 'x@northwind.example', photoUrl: null, accountType: 'managed', ...person } }), me).firstName;
+    expect(named({ firstName: 'Kofi', lastName: 'Mensah' })).toBe('Kofi');
+    expect(named({ displayName: 'Kofi Mensah' })).toBe('Kofi');
+    expect(named({ displayName: 'emeritussoftdev@mail.example', accountType: 'guest' })).toBeNull();
+    expect(named({})).toBeNull();
+  });
+
   it('says today’s sign-ins as a time and older ones as a date', () => {
     const now = new Date('2026-11-20T15:00:00');
     expect(whenOf('2026-11-20T09:41:00', now)).toMatch(/^Today, /);
