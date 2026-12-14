@@ -45,7 +45,7 @@ const open = async (people: WorkspaceMember[] = northwind, overrides: Record<str
   const env = testSession(people, overrides);
   render(<Page session={env.session} />, { wrapper: env.wrapper });
   await screen.findByRole('table', { name: m.table });
-  await waitFor(() => expect(chip(/^All/)).toHaveTextContent(String(people.length)));
+  await waitFor(() => expect(chip(/^All/)).toHaveTextContent(String(people.filter((one) => one.type !== 'guest').length)));
   return env;
 };
 
@@ -61,20 +61,20 @@ describe('UsersPage', () => {
     expect(kofiRow).toHaveTextContent(w.yesterday);
     expect(rowOf('Ngozi Adeyemi')).toHaveTextContent(w.status.suspended);
     expect(rowOf('Ngozi Adeyemi')).toHaveTextContent(w.twoStep.off);
-    expect(rowOf('Chidi Eze')).toHaveTextContent(w.daysAgo(3));
+    expect(rowOf('Kofi Mensah')).toHaveTextContent(w.yesterday);
     expect(rowOf('Priya Nair')).toHaveTextContent(w.notYet);
-    expect(screen.getByText(m.count(5, 1, 'Northwind Studio'))).toBeInTheDocument();
-    expect(chip(/^Active/)).toHaveTextContent('3');
+    expect(screen.getByText(m.count(5, 'Northwind Studio'))).toBeInTheDocument();
+    expect(chip(/^Active/)).toHaveTextContent('2');
     expect(chip(/^Invited/)).toHaveTextContent('2');
     expect(chip(/^Suspended/)).toHaveTextContent('1');
-    expect(screen.getByText(m.shown(6))).toBeInTheDocument();
+    expect(screen.getByText(m.shown(5))).toBeInTheDocument();
   });
 
-  it('asks the server for each count in one small request each', async () => {
+  it('asks the server for each count in one small request each, and for members only, never guests', async () => {
     const { api } = await open();
-    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ status: 'invited', limit: 1 }));
-    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ type: 'guest', limit: 1 }));
-    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ sort: 'name', order: 'ASC', page: 1 }));
+    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ type: 'internal', status: 'invited', limit: 1 }));
+    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ type: 'internal', sort: 'name', order: 'ASC', page: 1 }));
+    expect(api.tenants.members.list.mock.calls.every(([query]) => query?.type === 'internal')).toBe(true);
   });
 
   it('searches on the server once typing pauses, and offers everyone again when no one matches', async () => {
@@ -82,42 +82,64 @@ describe('UsersPage', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: m.search }), 'zainab');
     expect(await screen.findByText(m.noMatchTitle('zainab'))).toBeInTheDocument();
     expect(screen.getByText(m.noMatch)).toBeInTheDocument();
-    expect(screen.getByText(m.shownOf(0, 6))).toBeInTheDocument();
-    expect(chip(/^All/)).toHaveTextContent('6');
+    expect(screen.getByText(m.shownOf(0, 5))).toBeInTheDocument();
+    expect(chip(/^All/)).toHaveTextContent('5');
     const searches = api.tenants.members.list.mock.calls.map(([query]) => query?.search).filter(Boolean);
     expect(searches).toEqual(['zainab']);
     await userEvent.click(screen.getByRole('button', { name: m.showAll }));
-    await waitFor(() => expect(bodyRows()).toHaveLength(6));
+    await waitFor(() => expect(bodyRows()).toHaveLength(5));
   });
 
   it('narrows by status on the server', async () => {
     await open();
     await userEvent.click(screen.getByRole('radio', { name: /^Invited/ }));
     await waitFor(() => expect(bodyRows()).toHaveLength(2));
-    expect(screen.getByText(m.shownOf(2, 6))).toBeInTheDocument();
+    expect(screen.getByText(m.shownOf(2, 5))).toBeInTheDocument();
   });
 
-  it('shows a unit with the units inside it, counted, then several units', async () => {
+  it('shows a unit with the units inside it, counting members only, then several units', async () => {
     const { api } = await open();
     const tree = screen.getByRole('radiogroup', { name: m.units.tree });
     await waitFor(() => expect(within(tree).getByRole('radio', { name: /Lagos office/ })).toHaveTextContent('4'));
-    expect(within(tree).getByRole('radio', { name: /Northwind Studio/ })).toHaveTextContent('6');
+    expect(within(tree).getByRole('radio', { name: /Northwind Studio/ })).toHaveTextContent('5');
+    expect(api.tenants.members.list).toHaveBeenCalledWith({ type: 'internal', ouIds: ['ou-lagos'], includeSubUnits: true, limit: 1 });
+    expect(api.tenants.members.list).not.toHaveBeenCalledWith(expect.objectContaining({ ouIds: ['ou-guests'] }));
     await userEvent.click(within(tree).getByRole('radio', { name: /Lagos office/ }));
     await waitFor(() => expect(bodyRows()).toHaveLength(4));
-    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ ouIds: ['ou-lagos'], includeSubUnits: true, page: 1 }));
-    expect(screen.getByText(m.shownOf(4, 6))).toBeInTheDocument();
+    expect(api.tenants.members.list).toHaveBeenCalledWith(expect.objectContaining({ type: 'internal', ouIds: ['ou-lagos'], includeSubUnits: true, page: 1 }));
+    expect(screen.getByText(m.shownOf(4, 5))).toBeInTheDocument();
     await waitFor(() => expect(chip(/^All/)).toHaveTextContent('4'));
     expect(chip(/^Active/)).toHaveTextContent('1');
     expect(screen.getByRole('button', { name: `${m.scope.withInside('Lagos office')}, ${m.scope.stop}` })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: m.units.several }));
     const group = screen.getByRole('group', { name: m.units.tree });
-    await userEvent.click(within(group).getByRole('checkbox', { name: /Guests/ }));
+    await userEvent.click(within(group).getByRole('checkbox', { name: /Design team/ }));
     expect(screen.getByText(m.scope.several(2))).toBeInTheDocument();
-    await waitFor(() => expect(bodyRows()).toHaveLength(5));
-    expect(screen.getByText(m.shownOf(5, 6))).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: `Lagos office, ${m.scope.stop}` }));
-    await waitFor(() => expect(bodyRows()).toHaveLength(1));
-    expect(rowOf('Chidi Eze')).toBeDefined();
+    await waitFor(() => expect(bodyRows()).toHaveLength(2));
+    expect(screen.getByText(m.shownOf(2, 5))).toBeInTheDocument();
+  });
+
+  it('never lists guests, and Guests in the units leads to the Guests page instead of being picked, in either mode', async () => {
+    const { api } = await open();
+    expect(rowOf('Chidi Eze')).toBeUndefined();
+    const tree = screen.getByRole('radiogroup', { name: m.units.tree });
+    expect(within(tree).queryByRole('radio', { name: /Guests/ })).not.toBeInTheDocument();
+    expect(within(tree).getByRole('link', { name: 'Guests' })).toHaveAttribute('href', '/u/0/guests');
+    await userEvent.click(screen.getByRole('radio', { name: m.units.several }));
+    const group = screen.getByRole('group', { name: m.units.tree });
+    expect(within(group).queryByRole('checkbox', { name: /Guests/ })).not.toBeInTheDocument();
+    expect(within(group).getByRole('link', { name: 'Guests' })).toHaveAttribute('href', '/u/0/guests');
+    expect(api.tenants.members.list).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'guest' }));
+  });
+
+  it('leaves out a Guests unit named in the address', async () => {
+    const env = testSession(northwind);
+    render(<Page session={env.session} start={{ units: ['ou-guests'] }} />, { wrapper: env.wrapper });
+    await screen.findByRole('table', { name: m.table });
+    expect(screen.getByText(m.scope.everyone('Northwind Studio'))).toBeInTheDocument();
+    await waitFor(() => expect(bodyRows()).toHaveLength(5));
+    expect(env.api.tenants.members.list).not.toHaveBeenCalledWith(expect.objectContaining({ ouIds: ['ou-guests'] }));
   });
 
   it('sorts by name on the server', async () => {
@@ -163,21 +185,20 @@ describe('UsersPage', () => {
     await waitFor(() => expect(notify).toHaveBeenCalledWith('2 people moved to Northwind Studio. Changes can take up to 24 hours to reach everyone.'));
   });
 
-  it('leaves guests out of a move and says so, showing four names then how many more', async () => {
+  it('confirms a move showing four names then how many more', async () => {
     const { api } = await open();
-    for (const name of ['Amara Okafor', 'Chidi Eze', 'Kofi Mensah', 'Ngozi Adeyemi', 'Priya Nair', 'Tunde Bakare']) await userEvent.click(screen.getByRole('checkbox', { name: m.select(name) }));
+    for (const name of ['Amara Okafor', 'Kofi Mensah', 'Ngozi Adeyemi', 'Priya Nair', 'Tunde Bakare']) await userEvent.click(screen.getByRole('checkbox', { name: m.select(name) }));
     await userEvent.click(screen.getByRole('button', { name: b.move }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Lagos office' }));
     const confirm = screen.getByRole('dialog', { name: 'Move 5 people to Lagos office?' });
     const chips = within(within(confirm).getByRole('list', { name: 'People moving' })).getAllByRole('listitem');
     expect(chips.map((one) => one.textContent)).toEqual(['Amara Okafor', 'Kofi Mensah', 'Ngozi Adeyemi', 'Priya Nair', '+1 more']);
-    expect(confirm).toHaveTextContent(b.guestsLeft(1, 'Chidi Eze'));
     expect(confirm).toHaveTextContent('From3 different units');
     await userEvent.click(within(confirm).getByRole('button', { name: 'Move 5 people' }));
     expect(api.tenants.members.bulkMove).toHaveBeenCalledWith([amara._id, 'm-kofi', 'm-ngozi', 'm-priya', 'm-tunde'], 'ou-lagos');
   });
 
-  it('names one unit as a path when everyone moving comes from it, and says nothing about guests when there are none', async () => {
+  it('names one unit as a path when everyone moving comes from it', async () => {
     await open();
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Ngozi Adeyemi') }));
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Priya Nair') }));
@@ -186,7 +207,6 @@ describe('UsersPage', () => {
     const confirm = screen.getByRole('dialog', { name: 'Move 2 people to Northwind Studio?' });
     expect(confirm).toHaveTextContent('FromNorthwind Studio › Lagos office › Design team');
     expect(confirm).toHaveTextContent('They get Northwind Studio’s settings and apps instead of Design team’s.');
-    expect(confirm).not.toHaveTextContent('Guests always stay');
     await userEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog', { name: 'Move 2 people to Northwind Studio?' })).not.toBeInTheDocument();
   });
@@ -194,16 +214,6 @@ describe('UsersPage', () => {
   it('links Manage units to the units page', async () => {
     await open();
     expect(screen.getByRole('link', { name: m.units.manage })).toHaveAttribute('href', '/u/0/units');
-  });
-
-  it('opens no confirmation when only guests are selected', async () => {
-    const { api } = await open();
-    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Chidi Eze') }));
-    await userEvent.click(screen.getByRole('button', { name: b.move }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Lagos office' }));
-    expect(notify).toHaveBeenCalledWith(b.onlyGuests, 'info');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(api.tenants.members.bulkMove).not.toHaveBeenCalled();
   });
 
   it('sends a bulk move once while it is under way', async () => {
@@ -278,7 +288,7 @@ describe('UsersPage', () => {
     await open();
     await userEvent.click(screen.getByRole('button', { name: m.download }));
     const dialog = screen.getByRole('dialog', { name: d.title });
-    expect(within(dialog).getByText(d.shownDetail(6))).toBeInTheDocument();
+    expect(within(dialog).getByText(d.shownDetail(5))).toBeInTheDocument();
     expect(within(dialog).getByRole('radio', { name: new RegExp(d.everyField) })).toBeDisabled();
     expect(within(dialog).getByRole('button', { name: d.download })).toBeDisabled();
     await userEvent.click(within(dialog).getByRole('radio', { name: d.csv }));
@@ -286,7 +296,8 @@ describe('UsersPage', () => {
     await waitFor(() => expect(saveFile).toHaveBeenCalledTimes(1));
     const [name, file] = vi.mocked(saveFile).mock.calls[0]!;
     expect(name).toBe(`${d.fileName('Northwind Studio')}.csv`);
-    expect(file.text.trim().split('\r\n')).toHaveLength(7);
+    expect(file.text.trim().split('\r\n')).toHaveLength(6);
+    expect(file.text).not.toContain('Chidi Eze');
     expect(file.text).toContain('Kofi Mensah,kofi@northwind.example,Lagos office,User,Active,On,');
   });
   it('says why a whole bulk action was refused, and clears an earlier report once everyone is changed', async () => {
@@ -390,17 +401,6 @@ describe('UsersPage', () => {
     expect(within(bar).getByRole('link', { name: gm.bulk.email })).toHaveAttribute('href', 'mailto:?bcc=kofi%40northwind.example,tunde%40northwind.example');
     expect(within(bar).getByRole('button', { name: gm.bulk.addToGroup })).toBeInTheDocument();
     expect(within(bar).getByRole('button', { name: b.move })).toBeInTheDocument();
-  });
-
-  it('emails a guest account ticked on the list at their real email, never their guest ID', async () => {
-    const guestId = 'ife.balogun_studio.example@northwind.example.guest.yahel.example';
-    const ife = member({ _id: 'm-ife', globalIdentityId: 'g-ife', role: 'GUEST', type: 'guest', status: 'invited', ou: ou.guests, realEmail: 'ife.balogun@studio.example', person: { displayName: 'ife.balogun@studio.example', firstName: null, lastName: null, email: guestId, photoUrl: null, accountType: 'guest' } });
-    await open([...northwind, ife]);
-    await userEvent.click(screen.getByRole('checkbox', { name: m.select('Kofi Mensah') }));
-    await userEvent.click(screen.getByRole('checkbox', { name: m.select('ife.balogun@studio.example') }));
-    const href = within(screen.getByRole('toolbar', { name: b.label })).getByRole('link', { name: gm.bulk.email }).getAttribute('href');
-    expect(href).toBe('mailto:?bcc=kofi%40northwind.example,ife.balogun%40studio.example');
-    expect(href).not.toContain(encodeURIComponent(guestId));
   });
 
   it('restores someone suspended and cancels an invitation from their rows, on the member routes, staying on the list', async () => {

@@ -103,6 +103,12 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
     expect(kofi).not.toHaveProperty('guestAddress');
     expect(kofi).not.toHaveProperty('realEmail');
     expect(kofi).not.toHaveProperty('inviteSource');
+    // Kept to members, as the Users page asks: no guests, in both paging modes.
+    for (const query of ['limit=50', 'paginationMode=cursor&limit=50']) {
+      const members = listOf(await askMock(page, 'GET', `${M}?type=internal&${query}`));
+      expect(members.map((one) => one._id)).toContain(people.kofi._id);
+      expect(members.filter((one) => one.type !== 'internal')).toEqual([]);
+    }
 
     expect(listOf(await askMock(page, 'GET', `${G}&status=invited`))).toEqual([]);
     expect(listOf(await askMock(page, 'GET', `${G}&search=chidi`))).toHaveLength(1);
@@ -248,6 +254,11 @@ test.describe('Guests mock: the guest accounts plan’s contract', () => {
     // Without the type, it is everyone, with no guest ID on the rows that aren't guests.
     const everyone = csvRows((await exported(page)).text).slice(1);
     expect(everyone.find((row) => row[3] === people.kofi.person!.email)![2]).toBe('');
+    // Kept to members, the export has none of the guests.
+    const members = csvRows((await exported(page, '?type=internal')).text).slice(1).map((row) => row[3]);
+    expect(members).toContain(people.kofi.person!.email);
+    expect(members).not.toContain('chidi.eze@partner.example');
+    expect(members).not.toContain('ada@client.example');
   });
 
   test('a guest is suspended, restored, removed and their invitation cancelled on the member routes', async ({ page }) => {

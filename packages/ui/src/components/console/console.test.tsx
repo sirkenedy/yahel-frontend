@@ -256,6 +256,21 @@ describe('UnitTree', () => {
     expect(screen.getByRole('button', { name: 'Expand Lagos office' })).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('draws a unit with an address as a link with no mark, in either mode, and never picks it', async () => {
+    const onChange = vi.fn();
+    const linked = [...units, { id: 'guests', name: 'Guests', parentId: 'root', href: '/guests' }];
+    const toggleLabel = (name: string, open: boolean) => `${open ? 'Collapse' : 'Expand'} ${name}`;
+    const { rerender } = render(<UnitTree label="Units" units={linked} mode="one" selected={['root']} onChange={onChange} toggleLabel={toggleLabel} />);
+    expect(screen.queryByRole('radio', { name: /Guests/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Guests' })).toHaveAttribute('href', '/guests');
+    rerender(<UnitTree label="Units" units={linked} mode="several" selected={['root']} onChange={onChange} toggleLabel={toggleLabel} />);
+    expect(screen.queryByRole('checkbox', { name: /Guests/ })).not.toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Guests' });
+    link.addEventListener('click', (event) => event.preventDefault());
+    await userEvent.click(link);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('folded from the start, shows only the top level’s units, opens the way down to a picked unit, and opens a unit on request', async () => {
     const deep = [...units, { id: 'uiux', name: 'UI/UX team', parentId: 'design', count: 1 }, { id: 'abuja', name: 'Abuja office', parentId: 'root' }, { id: 'policy', name: 'Policy', parentId: 'abuja' }];
     const toggleLabel = (name: string, open: boolean) => `${open ? 'Collapse' : 'Expand'} ${name}`;

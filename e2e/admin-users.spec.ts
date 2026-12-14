@@ -31,15 +31,14 @@ test.describe('Admin console: the Users list', () => {
   test('shows each person’s name, address, face, unit, role, status, 2-step and last sign-in', async ({ page }) => {
     await openAdminConsole(page, '/users');
 
-    await expect(page.getByText(`5 people and 1 guest in ${northwind.name}`)).toBeVisible();
-    await expect(rows(page)).toHaveCount(6);
+    await expect(page.getByText(`5 people in ${northwind.name}`)).toBeVisible();
+    await expect(rows(page)).toHaveCount(5);
     const kofi = row(page, 'Kofi Mensah');
     await expect(kofi).toContainText(`kofi@${northwind.domain}`);
     await expect(kofi).toContainText('KM');
     await expect(kofi).toContainText('Lagos office');
     await expect(kofi).toContainText('Active');
     await expect(kofi).toContainText('Yesterday');
-    await expect(row(page, 'Chidi Eze')).toContainText('3 days ago');
     await expect(row(page, 'Priya Nair')).toContainText('Not yet');
     await expect(row(page, 'Amara Okafor')).toContainText(/Today, \d{1,2}:\d{2}/);
     const twoStep = page.getByRole('columnheader', { name: '2-step' });
@@ -47,19 +46,19 @@ test.describe('Admin console: the Users list', () => {
       await expect(kofi.getByRole('cell', { name: 'On', exact: true })).toBeVisible();
       await expect(row(page, 'Ngozi Adeyemi').getByRole('cell', { name: 'Off', exact: true })).toBeVisible();
     }
-    await expect(page.getByText('6 people', { exact: true })).toBeVisible();
+    await expect(page.getByText('5 people', { exact: true })).toBeVisible();
   });
 
   test('counts each status chip on the server, and narrows the list to one', async ({ page }) => {
     const api = await openAdminConsole(page, '/users');
 
-    await expect(chip(page, 'All')).toHaveAccessibleName(/6/);
-    await expect(chip(page, 'Active')).toHaveAccessibleName(/3/);
+    await expect(chip(page, 'All')).toHaveAccessibleName(/5/);
+    await expect(chip(page, 'Active')).toHaveAccessibleName(/2/);
     await expect(chip(page, 'Invited')).toHaveAccessibleName(/2/);
     await expect(chip(page, 'Suspended')).toHaveAccessibleName(/1/);
     await chip(page, 'Invited').click();
     await expect(rows(page)).toHaveCount(2);
-    await expect(page.getByText('2 people shown of 6')).toBeVisible();
+    await expect(page.getByText('2 people shown of 5')).toBeVisible();
     expect(listCalls(api.calls).length).toBeGreaterThan(4);
     await expect(page).toHaveURL(/status=invited/);
   });
@@ -70,15 +69,15 @@ test.describe('Admin console: the Users list', () => {
     const search = page.getByRole('searchbox', { name: 'Search people' });
     await search.fill('kof');
     await expect(rows(page)).toHaveCount(1);
-    await expect(page.getByText('1 person shown of 6')).toBeVisible();
+    await expect(page.getByText('1 person shown of 5')).toBeVisible();
     await search.fill('zainab');
     await expect(page.getByText('No one matches “zainab”')).toBeVisible();
-    await expect(page.getByText('0 people shown of 6')).toBeVisible();
-    await expect(chip(page, 'All')).toHaveAccessibleName(/6/);
+    await expect(page.getByText('0 people shown of 5')).toBeVisible();
+    await expect(chip(page, 'All')).toHaveAccessibleName(/5/);
     const searched = api.calls.filter((call) => call.path === '/v1/admin/members').length;
     expect(searched).toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Show everyone' }).click();
-    await expect(rows(page)).toHaveCount(6);
+    await expect(rows(page)).toHaveCount(5);
   });
 
   test('narrows to a unit and the units inside it, counted on the server', async ({ page }) => {
@@ -90,10 +89,9 @@ test.describe('Admin console: the Users list', () => {
 
     const tree = await openUnits(page);
     await expect(tree.getByRole('radio', { name: /Lagos office/ })).toContainText('4');
-    await expect(tree.getByRole('radio', { name: /Guests/ })).toContainText('1');
     await tree.getByRole('radio', { name: /Lagos office/ }).click();
     await expect(rows(page)).toHaveCount(4);
-    await expect(page.getByText('4 people shown of 6')).toBeVisible();
+    await expect(page.getByText('4 people shown of 5')).toBeVisible();
     await expect(chip(page, 'All')).toHaveAccessibleName(/4/);
     await expect(chip(page, 'Active')).toHaveAccessibleName(/1/);
     await expect(row(page, 'Ngozi Adeyemi')).toContainText('Design team');
@@ -139,16 +137,43 @@ test.describe('Admin console: the Users list', () => {
     expect(moves).toEqual([expect.objectContaining({ body: { memberIds: [people.kofi._id, people.ngozi._id], ouId: units.design._id } })]);
   });
 
-  test('leaves guests out of a bulk move, and says so', async ({ page }) => {
+  test('lists members only: no guests in the list, the counts or the download, and Guests in the units opens the Guests page', async ({ page }) => {
+    const asked: URL[] = [];
+    page.on('request', (request) => {
+      if (/\/api\/v1\/admin\/members(\/export)?(\?|$)/.test(request.url())) asked.push(new URL(request.url()));
+    });
+    await openAdminConsole(page, '/users');
+
+    await expect(page.getByText(`5 people in ${northwind.name}`)).toBeVisible();
+    await expect(rows(page)).toHaveCount(5);
+    await expect(row(page, 'Chidi Eze')).toHaveCount(0);
+    await expect(chip(page, 'All')).toHaveAccessibleName(/5/);
+    await expect(chip(page, 'Active')).toHaveAccessibleName(/2/);
+    const tree = await openUnits(page);
+    await expect(tree.getByRole('radio', { name: new RegExp(northwind.name) })).toContainText('5');
+    await expect(tree.getByRole('radio', { name: /Guests/ })).toHaveCount(0);
+    await expect(tree.getByRole('link', { name: 'Guests' })).toHaveAttribute('href', '/u/0/guests');
+    expect(asked.length).toBeGreaterThan(0);
+    // More › Recently deleted lists every removed account, guests included: the only place a removed guest is restored.
+    expect(asked.filter((url) => url.searchParams.get('type') !== 'internal' && url.searchParams.get('status') !== 'removed').map(String)).toEqual([]);
+
+    await page.getByRole('radio', { name: 'Several' }).click();
+    const several = page.getByRole('group', { name: 'Unit tree' });
+    await expect(several.getByRole('checkbox', { name: /Guests/ })).toHaveCount(0);
+    await several.getByRole('link', { name: 'Guests' }).click();
+    await expect(page).toHaveURL(/\/u\/0\/guests/);
+    await expect(page.getByRole('heading', { name: 'Guests', level: 1 })).toBeVisible();
+  });
+
+  test('a move of the people selected names where they come from', async ({ page }) => {
     const api = await openAdminConsole(page, '/users');
 
-    await tick(page, 'Chidi Eze', 'Kofi Mensah', 'Tunde Bakare');
+    await tick(page, 'Kofi Mensah', 'Tunde Bakare');
     await page.getByRole('button', { name: 'Move to unit' }).click();
     await expect(page.getByRole('menuitem', { name: 'Guests' })).toHaveCount(0);
     await page.getByRole('menuitem', { name: 'Design team' }).click();
 
     const confirm = page.getByRole('dialog', { name: 'Move 2 people to Design team?' });
-    await expect(confirm.getByText('Guests always stay in the Guests unit, so Chidi Eze isn’t moved.')).toBeVisible();
     await expect(confirm.getByRole('list', { name: 'People moving' }).getByRole('listitem')).toHaveText(['Kofi Mensah', 'Tunde Bakare']);
     await expect(confirm.getByText('Northwind Studio › Lagos office', { exact: true })).toBeVisible();
     await confirm.getByRole('button', { name: 'Move 2 people' }).click();
@@ -212,11 +237,11 @@ test.describe('Admin console: the Users list', () => {
 
   test('downloads what is on screen as CSV; every field and Sheets stay off', async ({ page }) => {
     await openAdminConsole(page, '/users?status=active');
-    await expect(rows(page)).toHaveCount(3);
+    await expect(rows(page)).toHaveCount(2);
 
     await page.getByRole('button', { name: 'Download' }).click();
     const dialog = page.getByRole('dialog', { name: 'Download people' });
-    await expect(dialog.getByText('3 people with the unit, status and search you have now.')).toBeVisible();
+    await expect(dialog.getByText('2 people with the unit, status and search you have now.')).toBeVisible();
     await expect(dialog.getByRole('radio', { name: /Every profile field/ })).toBeDisabled();
     await expect(dialog.getByRole('button', { name: 'Download' })).toBeDisabled();
     await dialog.getByRole('radio', { name: 'CSV' }).click();
@@ -226,7 +251,8 @@ test.describe('Admin console: the Users list', () => {
     const text = await readFile((await download.path())!, 'utf8');
     const lines = text.trim().split('\r\n');
     expect(lines[0]).toBe('Name,Email,Unit,Role,Status,2-step,Last sign-in');
-    expect(lines).toHaveLength(4);
+    expect(lines).toHaveLength(3);
+    expect(text).not.toContain('Chidi Eze');
     expect(text).toContain(`Kofi Mensah,kofi@${northwind.domain},Lagos office,User,Active,On,`);
   });
 

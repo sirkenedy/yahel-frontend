@@ -81,11 +81,8 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
   const [moveTo, setMoveTo] = useState<Unit | null>(null);
   const api = session.admin.tenants.members;
   const locked = selected.some(({ isYou, member }) => isYou || member.role === 'OWNER');
-  // As the prototype has it: guests always stay in Guests, so they are left out of a move.
-  const movers = selected.filter((person) => !isGuest(person));
-  const guests = selected.filter(isGuest);
-  const moving = movers.map(movingOf);
-  const from = [...new Set(movers.map(({ member }) => unitOf(member, units)).filter((unit): unit is Unit => !!unit))];
+  const moving = selected.map(movingOf);
+  const from = [...new Set(selected.map(({ member }) => unitOf(member, units)).filter((unit): unit is Unit => !!unit))];
   const targets = movableUnits(units);
   const g = guestsMessages.bulk;
   const invitedGuests = forGuests ? selected.filter(({ member }) => member.status === 'invited') : [];
@@ -110,14 +107,13 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
 
   const run = useMutation({
     mutationFn: (change: Change) => {
-      const people = change.kind === 'move' ? movers : selected;
-      const ids = people.map(({ member }) => member._id);
+      const ids = selected.map(({ member }) => member._id);
       return change.kind === 'move' ? api.bulkMove(ids, change.unit._id) : change.kind === 'suspend' ? api.bulkSuspend(ids) : api.bulkRemove(ids);
     },
     onSuccess: async (result, change) => {
       setConfirming(null);
       setMoveTo(null);
-      const report = reportOf(result, change.kind === 'move' ? movers : selected, change.kind);
+      const report = reportOf(result, selected, change.kind);
       onReport(report.failed.length ? report : null);
       if (!report.failed.length)
         notify(change.kind === 'move' ? movedMessage(moving, change.unit) : change.kind === 'suspend' ? w.suspended(report.done) : w.deleted(report.done));
@@ -161,9 +157,7 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
               isDisabled={run.isPending || targets.length === 0}
               onAction={(id) => {
                 const unit = targets.find((one) => one._id === id);
-                if (!unit) return;
-                if (movers.length) setMoveTo(unit);
-                else notify(m.onlyGuests, 'info');
+                if (unit) setMoveTo(unit);
               }}
             />
             <AddToGroupMenu session={session} tenantId={tenantId} people={selected} isDisabled={run.isPending} onDone={onClear} counted={m} />
@@ -221,7 +215,6 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
           from={from}
           to={moveTo}
           units={units}
-          note={guests.length ? m.guestsLeft(guests.length, nameOf(guests[0]!)) : undefined}
           isPending={run.isPending}
           onConfirm={() => {
             if (!run.isPending) run.mutate({ kind: 'move', unit: moveTo });

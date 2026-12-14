@@ -58,6 +58,8 @@ export interface UnitTreeUnit {
   count?: number;
   /** A built-in unit that can't be changed, with why: a lock is drawn before its count. */
   locked?: string;
+  /** A unit that leads to its own page instead of being picked: drawn as a link with no mark, and never selected. */
+  href?: string;
 }
 
 export interface UnitTreeProps {
@@ -100,6 +102,21 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
     onChange(selected.includes(id) ? selected.filter((one) => one !== id) : [...selected, id]);
   };
 
+  const contents = (unit: UnitTreeUnit) => (
+    <>
+      {icon?.(unit)}
+      <span className="ws-console-tree__name" title={unit.name}>{unit.name}</span>
+      {note?.(unit)}
+      {unit.locked ? (
+        <span className="ws-console-tree__lock" title={unit.locked}>
+          <FlowIcon name="lock" />
+          <span className="ws-console-hidden">{unit.locked}</span>
+        </span>
+      ) : null}
+      {unit.count === undefined ? null : <span className="ws-console-tree__count">{unit.count}</span>}
+    </>
+  );
+
   const rows = (parentId: string | null, depth: number): ReactNode[] =>
     childrenOf(parentId).flatMap((unit) => {
       const inside = childrenOf(unit.id);
@@ -123,21 +140,19 @@ export function UnitTree({ label, units, mode, selected, onChange, toggleLabel, 
           ) : (
             <span className="ws-console-tree__spacer" />
           )}
-          <button type="button" role={mode === 'one' ? 'radio' : 'checkbox'} aria-checked={isPicked} className="ws-console-tree__unit" data-multi={mode === 'several' || undefined} onClick={() => pick(unit.id)}>
-            <span className="ws-console-tree__mark" aria-hidden="true">
-              <FlowIcon name="check" />
-            </span>
-            {icon?.(unit)}
-            <span className="ws-console-tree__name" title={unit.name}>{unit.name}</span>
-            {note?.(unit)}
-            {unit.locked ? (
-              <span className="ws-console-tree__lock" title={unit.locked}>
-                <FlowIcon name="lock" />
-                <span className="ws-console-hidden">{unit.locked}</span>
+          {unit.href ? (
+            <Link className="ws-console-tree__unit" href={unit.href}>
+              <span className="ws-console-tree__mark" data-none aria-hidden="true" />
+              {contents(unit)}
+            </Link>
+          ) : (
+            <button type="button" role={mode === 'one' ? 'radio' : 'checkbox'} aria-checked={isPicked} className="ws-console-tree__unit" data-multi={mode === 'several' || undefined} onClick={() => pick(unit.id)}>
+              <span className="ws-console-tree__mark" aria-hidden="true">
+                <FlowIcon name="check" />
               </span>
-            ) : null}
-            {unit.count === undefined ? null : <span className="ws-console-tree__count">{unit.count}</span>}
-          </button>
+              {contents(unit)}
+            </button>
+          )}
         </div>,
         ...(isOpen ? rows(unit.id, depth + 1) : []),
       ];
