@@ -6,8 +6,7 @@ import { flushSync } from 'react-dom';
 import type { AdminSession } from '../../shared/admin-session';
 import { notify } from '../../toast';
 import { EMAIL } from './add-people';
-import { addMessages, userMessages } from './messages';
-import { failureOf } from './user-actions';
+import { actionMessages, addMessages, userMessages } from './messages';
 
 const m = { ...addMessages.done, page: addMessages.title, usersBack: userMessages.usersBack };
 
@@ -47,9 +46,25 @@ export interface AddPeopleDoneProps {
 
 const domainOf = (address: string) => address.slice(address.lastIndexOf('@') + 1).toLowerCase();
 
-// The backend names the field when the address is on one of the organisation's own domains.
-const sendFailure = (error: unknown, to: string) =>
-  isApiError(error) && error.code === 'VALIDATION_ERROR' && error.details.field === 'sendTo' ? m.ownDomain(domainOf(to)) : failureOf(error);
+const sendFailure = (error: unknown, to: string) => {
+  if (!isApiError(error)) return m.failed.server;
+  if (error.status === 0) return m.failed.offline;
+  switch (error.code) {
+    // The backend names the field for an address on the organisation's own domains, lists a malformed one under
+    // `validationErrors`, and refuses without either an account that is already set up.
+    case 'VALIDATION_ERROR':
+      if (error.details.field === 'sendTo') return m.ownDomain(domainOf(to));
+      return Array.isArray(error.details.validationErrors) ? m.failed.badEmail : m.failed.setUp;
+    case 'MFA_REQUIRED':
+      return actionMessages.failed.secondStep;
+    case 'FORBIDDEN':
+      return actionMessages.failed.forbidden;
+    case 'RESOURCE_NOT_FOUND':
+      return m.failed.gone;
+    default:
+      return m.failed.server;
+  }
+};
 
 const copy = (text: string, done: string) => {
   if (!navigator.clipboard) return notify(m.copyFailed, 'danger');
@@ -69,7 +84,8 @@ export function AddPeopleDone({ session, added, slot, crumbs, crumbsLabel, onMor
   const update = (memberId: string, patch: Partial<Card>) => setCards((current) => ({ ...current, [memberId]: { ...current[memberId]!, ...patch } }));
 
   const unsent = added.filter((person) => !cards[person.memberId]!.sentTo);
-  const ready = unsent.filter((person) => EMAIL.test(cards[person.memberId]!.to.trim()) && !cards[person.memberId]!.pending);
+  const addressed = unsent.filter((person) => EMAIL.test(cards[person.memberId]!.to.trim()));
+  const ready = addressed.filter((person) => !cards[person.memberId]!.pending);
 
   const send = async (person: AddedPerson) => {
     const to = cards[person.memberId]!.to.trim();
@@ -166,7 +182,14 @@ export function AddPeopleDone({ session, added, slot, crumbs, crumbsLabel, onMor
                   <div className="add-done__cred">
                     <span className="add-done__label">{m.password}</span>
                     <span className="add-done__value" data-sensitive="">
-                      <code className="add-done__text add-done__secret">{card.shown ? card.password : '•'.repeat(12)}</code>
+                      {card.shown ? (
+                        <code className="add-done__text add-done__secret">{card.password}</code>
+                      ) : (
+                        <span className="add-done__text add-done__secret">
+                          <span aria-hidden="true">{'•'.repeat(12)}</span>
+                          <span className="ws-console-hidden">{m.hidden}</span>
+                        </span>
+                      )}
                       <FlowButton variant="round" aria-label={card.shown ? m.hidePassword : m.showPassword} onPress={() => update(person.memberId, { shown: !card.shown })}>
                         <FlowIcon name={card.shown ? 'eye-off' : 'eye'} />
                       </FlowButton>
@@ -185,6 +208,7 @@ export function AddPeopleDone({ session, added, slot, crumbs, crumbsLabel, onMor
                         id={field}
                         type="email"
                         autoComplete="off"
+                        spellCheck={false}
                         placeholder={m.sendToPlaceholder}
                         value={card.to}
                         onChange={(event) => update(person.memberId, { to: event.target.value, error: null })}
@@ -195,6 +219,7 @@ export function AddPeopleDone({ session, added, slot, crumbs, crumbsLabel, onMor
                         {m.send}
                       </FlowButton>
                     </span>
+                    <span className="add-done__hint">{m.sendMakesNew}</span>
                     {card.error ? (
                       <span id={`${field}-error`} className="add-done__problem" role="alert">
                         <FlowIcon name="alert" />
@@ -215,17 +240,19 @@ export function AddPeopleDone({ session, added, slot, crumbs, crumbsLabel, onMor
             );
           })}
         </ul>
-        {unsent.length > ready.length ? <p className="add-done__hint">{m.noAddress(unsent.length - ready.length)}</p> : null}
+        {unsent.length > addressed.length ? <p className="add-done__hint">{m.noAddress(unsent.length - addressed.length)}</p> : null}
         <div className="add-done__actions">
-          <FlowLink variant="quiet" href={`/u/${slot}/users`}>
+          <FlowLink variant={unsent.length ? 'quiet' : 'primary'} href={`/u/${slot}/users`}>
             {m.back}
           </FlowLink>
           <FlowButton variant="quiet" icon="plus" onPress={onMore}>
             {m.more}
           </FlowButton>
-          <FlowButton variant="primary" icon="mail" isDisabled={!ready.length} isPending={sendingAll} pendingLabel={m.sending} onPress={() => void sendAll()}>
-            {m.sendAll(ready.length, unsent.length, added.length)}
-          </FlowButton>
+          {unsent.length ? (
+            <FlowButton variant="primary" icon="mail" isDisabled={!ready.length} isPending={sendingAll} pendingLabel={m.sending} onPress={() => void sendAll()}>
+              {m.sendAll(ready.length, unsent.length, added.length)}
+            </FlowButton>
+          ) : null}
         </div>
       </ConsolePage>
     </div>

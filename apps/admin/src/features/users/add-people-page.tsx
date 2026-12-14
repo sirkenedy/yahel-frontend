@@ -62,14 +62,17 @@ export function AddPeoplePage({ session, tenantId, organisation, slot, crumbs, c
     requestAnimationFrame(() => tableRef.current?.querySelectorAll<HTMLElement>(`[data-field='${field}']`)[index]?.focus());
 
   const create = useMutation({
-    mutationFn: ({ body }: { body: CreateBody; sent: number[] }) => session.admin.tenants.members.create(body),
-    onSuccess: (answer, { sent }) => {
+    // The answer carries every temporary password: it goes straight to the done screen's state, so the query client never holds it.
+    mutationFn: async ({ body, sent }: { body: CreateBody; sent: number[] }) => {
+      const answer = await session.admin.tenants.members.create(body);
       setAdded(
         answer.items.map((item, at) => {
           const row = shownRows[sent[at]!]!;
           return { memberId: item.memberId, name: [row.first.trim(), row.last.trim()].filter(Boolean).join(' '), email: item.email, unit: item.ou.name, temporaryPassword: item.temporaryPassword, sentTo: item.sentTo, sendTo: row.sendTo };
         }),
       );
+    },
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['users', tenantId, 'members'] });
     },
     onError: (error, { sent }) => {
