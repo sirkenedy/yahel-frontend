@@ -58,7 +58,7 @@ const sendFailure = (error: unknown, to: string) => {
     case 'MFA_REQUIRED':
       return actionMessages.failed.secondStep;
     case 'FORBIDDEN':
-      return actionMessages.failed.forbidden;
+      return m.failed.forbidden;
     case 'RESOURCE_NOT_FOUND':
       return m.failed.gone;
     default:
