@@ -323,6 +323,9 @@ export interface WorkspaceMember {
   invitedBy?: string | MemberRef | null;
   joinedAt?: string | null;
   suspendedAt?: string | null;
+  /** Recently deleted rows only: when they were deleted, and until when they can be restored (`null` when they can't). */
+  removedAt?: string | null;
+  restorableUntil?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }

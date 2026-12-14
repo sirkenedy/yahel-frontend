@@ -694,8 +694,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Remove up to 100 members in one request. Owner, yourself and the last admin are refused per item. */
+        /** Delete up to 100 members or guests in one request; each can be restored for 20 days. Owner, yourself and the last admin are refused per item. */
         post: operations["AdminMembersController_bulkRemove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/bulk-restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore up to 50 deleted members or guests in one request. Refused ones come back under `failed`; the seat and guest limits apply to the whole batch. */
+        post: operations["AdminMembersController_bulkRestore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -713,6 +730,40 @@ export interface paths {
         put?: never;
         /** Suspend up to 100 members in one request. Refused members (owner, yourself, last admin) come back under `failed`; the rest go through. */
         post: operations["AdminMembersController_bulkSuspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the members matching the list filters (e.g. `type=guest` for the Guests page) as CSV: First name, Last name, Guest ID, Email, Status, Last signed in, Added, Invited by */
+        get: operations["AdminMembersController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/guests/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite up to 50 guests by email. Each email comes back as `guest` (a guest account this organisation owns, with its guest ID), `external` (they already have an account; nothing is created, nothing more is said) or `refused` with a reason. */
+        post: operations["AuthAdminMembersController_inviteGuests"];
         delete?: never;
         options?: never;
         head?: never;
@@ -750,7 +801,7 @@ export interface paths {
         get: operations["AdminMembersController_getMember"];
         put?: never;
         post?: never;
-        /** Remove a member from the tenant (soft delete — owner cannot be removed) */
+        /** Delete a member or guest (the owner cannot be deleted). They can be restored for 20 days: their group and target audience records are held meanwhile, and a guest keeps its account and guest ID */
         delete: operations["AdminMembersController_removeMember"];
         options?: never;
         head?: never;
@@ -1009,6 +1060,23 @@ export interface paths {
         put?: never;
         /** Re-send sign-in details for a pending member: a created account gets a new temporary password (the old one stops working); an invitation gets a new link */
         post: operations["AuthAdminMembersController_resendInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{memberId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore a deleted member or guest within 20 days, with the status, groups and target audiences they had. 410 MEMBER_RESTORE_EXPIRED after 20 days; 402 SEAT_LIMIT_REACHED or GUEST_LIMIT_REACHED when there is no room */
+        post: operations["AdminMembersController_restoreMember"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1486,7 +1554,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Accept a workspace invitation — returns tokens and logs the user in immediately */
+        /** Accept a workspace invitation. Never signs in: a guest is sent to guest-setup, an account with no password sends newPassword, an existing account confirms its password; then the person signs in */
         post: operations["AuthController_acceptInvite"];
         delete?: never;
         options?: never;
@@ -1642,6 +1710,23 @@ export interface paths {
         put?: never;
         /** Request a password reset email */
         post: operations["AuthController_forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/guest-setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish a guest invitation: name, password and terms. The guest account becomes active; sign in with the guest ID next */
+        post: operations["AuthController_guestSetup"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2978,12 +3063,31 @@ export interface components {
     schemas: {
         AcceptInviteDto: {
             /**
-             * @description Human-readable device label rendered in the sessions list
-             * @example Kehinde's iPhone
+             * @description For an account with no password yet: the password to set. Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @example Secure@123
              */
-            deviceName?: string;
+            newPassword?: string;
+            /** @description For an account that already has a password: that password, to confirm it is yours */
+            password?: string;
             /** @example a3f8c2d1... */
             token: string;
+        };
+        AcceptInviteResponseDto: {
+            /** @description The membership is now active */
+            accepted: boolean;
+            /** @description The address to sign in with */
+            email?: string;
+            /**
+             * @description A guest invitation: the guest ID the guest signs in with
+             * @example ken.uti_mabi.am@acme.com.guest.yahel
+             */
+            guestAddress?: string;
+            /** @description Send newPassword to accept */
+            requiresPasswordSetup?: boolean;
+            /** @description A guest invitation: finish on POST /v1/auth/guest-setup */
+            requiresSetup?: boolean;
+            /** @description Send the account password to accept, or (once accepted) sign in */
+            requiresSignIn?: boolean;
         };
         AddDomainDto: {
             /**
@@ -3366,6 +3470,10 @@ export interface components {
             memberIds: string[];
             /** @description Target organizational unit id */
             ouId: string;
+        };
+        BulkRestoreMembersDto: {
+            /** @description 1–50 deleted membership ids. Refused ones come back under `failed` (VALIDATION_ERROR when not deleted, MEMBER_RESTORE_EXPIRED past 20 days); the seat and guest limits apply to the whole batch. */
+            memberIds: string[];
         };
         BulkRowResultDto: {
             /** @description Updated rows: what changes */
@@ -3866,7 +3974,7 @@ export interface components {
             /** @enum {string} */
             autoProvisionMode: "off" | "domain_match" | "sso_verified";
             /** @enum {string} */
-            autoProvisionRole: "MEMBER" | "GUEST";
+            autoProvisionRole: "MEMBER";
             claimedAt?: Record<string, never> | null;
             domain: string;
             isPrimary: boolean;
@@ -4008,6 +4116,71 @@ export interface components {
             _id: string;
             name: Record<string, never> | null;
         };
+        GuestInviteResultItemDto: {
+            email: string;
+            /**
+             * @description guest only: the guest ID they sign in with
+             * @example ken.uti_mabi.am@acme.com.guest.yahel
+             */
+            guestAddress?: string;
+            /** @description guest only */
+            identityId?: string;
+            /** @description guest only */
+            memberId?: string;
+            /**
+             * @description refused only. own_domain: on our verified domains; other_organisation: on another organisation's verified domain; is_member: already an internal member; guests_disabled: guest invitations are off; limit_reached: past the free allowance
+             * @enum {string}
+             */
+            reason?: "own_domain" | "other_organisation" | "guests_disabled" | "limit_reached" | "is_member";
+            /**
+             * @description `external` carries nothing else: not the account, not its kind
+             * @enum {string}
+             */
+            result: "guest" | "external" | "refused";
+            /**
+             * @description guest only
+             * @enum {string}
+             */
+            status?: "invited" | "already_guest";
+        };
+        GuestInviteeDto: {
+            /**
+             * @description The guest's real email
+             * @example ken.uti@mabi.am
+             */
+            email: string;
+            /** @example Ken */
+            firstName?: string;
+            /** @example Uti */
+            lastName?: string;
+        };
+        GuestSetupDto: {
+            /**
+             * @description Must be true
+             * @example true
+             */
+            acceptTerms: boolean;
+            /** @example Ken */
+            firstName: string;
+            /** @example Uti */
+            lastName: string;
+            /**
+             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @example Secure@123
+             */
+            password: string;
+            /** @example a3f8c2d1... */
+            token: string;
+        };
+        GuestSetupResponseDto: {
+            /** @example ken.uti_mabi.am@acme.com.guest.yahel */
+            guestAddress: string;
+            /**
+             * @description Always true: sign in with the guest ID next
+             * @example true
+             */
+            requiresSignIn: boolean;
+        };
         IdentifyDto: {
             /** @example jane@acme.com */
             email: string;
@@ -4017,7 +4190,7 @@ export interface components {
              * @example tenant
              * @enum {string}
              */
-            context: "personal" | "tenant" | "sso" | "unknown";
+            context: "personal" | "tenant" | "sso" | "guest" | "unknown";
             /**
              * @example [
              *       "password",
@@ -4046,6 +4219,15 @@ export interface components {
              */
             managed: boolean;
         };
+        InviteGuestsDto: {
+            guests: components["schemas"]["GuestInviteeDto"][];
+            /** @description One note for the whole request, shown as plain text in the invitation email. Trimmed; blank means none. Never stored; the audit records only whether there was one */
+            note?: string;
+        };
+        InviteGuestsResponseDto: {
+            /** @description One item per email, in the order sent */
+            items: components["schemas"]["GuestInviteResultItemDto"][];
+        };
         InviteMemberDto: {
             /** @example alice@acme.com */
             email: string;
@@ -4059,6 +4241,7 @@ export interface components {
              */
             role: "ADMIN" | "MEMBER" | "GUEST";
             /**
+             * @description `guest` is refused with GUEST_INVITE_REQUIRED: guests are invited through POST /v1/admin/members/guests/invite
              * @default internal
              * @enum {string}
              */
@@ -4077,6 +4260,7 @@ export interface components {
              */
             role: "ADMIN" | "MEMBER" | "GUEST";
             /**
+             * @description `guest` is refused with GUEST_INVITE_REQUIRED: guests are invited through POST /v1/admin/members/guests/invite
              * @default internal
              * @enum {string}
              */
@@ -4564,7 +4748,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — any supported type; no tenant scope enforced */
             recipientQuery: Record<string, never>;
             /** @description Tag the broadcast with a tenantId for audit + ownership scoping (optional) */
@@ -5098,7 +5282,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — { type: "tenantMembers" | "userIds" | ... }. Scope is enforced to the caller tenant. */
             recipientQuery: Record<string, never>;
         };
@@ -5612,7 +5796,7 @@ export interface components {
         };
         UpdateTenantMemberSettingsDto: {
             /** @enum {string} */
-            defaultRole?: "ADMIN" | "MEMBER" | "GUEST";
+            defaultRole?: "ADMIN" | "MEMBER";
             emails?: components["schemas"]["UpdateTenantEmailSettingsDto"];
             guests?: components["schemas"]["UpdateTenantGuestSettingsDto"];
         };
@@ -6867,7 +7051,7 @@ export interface operations {
                 sort?: "name" | "createdAt" | "lastSignInAt";
                 /** @description Filter by member role */
                 role?: "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
-                /** @description Defaults to all except removed */
+                /** @description Defaults to all except removed. `removed` is Recently deleted: rows carry `removedAt` and `restorableUntil` (null when it can't be restored) */
                 status?: "active" | "invited" | "suspended" | "removed";
                 /** @description Filter by member type */
                 type?: "internal" | "guest";
@@ -6875,6 +7059,10 @@ export interface operations {
                 createdFrom?: string;
                 /** @description End date — ISO 8601, e.g. 2024-12-31 */
                 createdTo?: string;
+                /** @description Last signed in on or after — ISO 8601, e.g. 2024-01-01 (with lastSignInTo) */
+                lastSignInFrom?: string;
+                /** @description Last signed in on or before — ISO 8601, e.g. 2024-12-31 (with lastSignInFrom) */
+                lastSignInTo?: string;
                 /** @description Pagination mode — page (default) or cursor */
                 paginationMode?: "page" | "cursor";
                 /** @description Opaque cursor returned by a previous cursor-mode response */
@@ -7024,6 +7212,27 @@ export interface operations {
             };
         };
     };
+    AdminMembersController_bulkRestore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkRestoreMembersDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminMembersController_bulkSuspend: {
         parameters: {
             query?: never;
@@ -7042,6 +7251,79 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminMembersController_export: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                /** @description Sort direction (default DESC) */
+                order?: "ASC" | "DESC";
+                /** @description Prefix match on person.displayName and person.email */
+                search?: string;
+                /** @description Comma-separated organizational unit IDs (e.g. `abc,def`) */
+                ouIds?: string;
+                /** @description Accepts `true` / `false` / `1` / `0` (default `true`) */
+                includeSubUnits?: string;
+                /** @description 2-step verification on (`true` / `1`) or off (`false` / `0`). Off includes people with no recorded state. */
+                isTwoStepEnrolled?: "true" | "false" | "1" | "0";
+                /** @description Sort key (default createdAt) */
+                sort?: "name" | "createdAt" | "lastSignInAt";
+                /** @description Filter by member role */
+                role?: "OWNER" | "ADMIN" | "MEMBER" | "GUEST";
+                /** @description Defaults to all except removed. `removed` is Recently deleted: rows carry `removedAt` and `restorableUntil` (null when it can't be restored) */
+                status?: "active" | "invited" | "suspended" | "removed";
+                /** @description Filter by member type */
+                type?: "internal" | "guest";
+                /** @description Start date — ISO 8601, e.g. 2024-01-01 */
+                createdFrom?: string;
+                /** @description End date — ISO 8601, e.g. 2024-12-31 */
+                createdTo?: string;
+                /** @description Last signed in on or after — ISO 8601, e.g. 2024-01-01 (with lastSignInTo) */
+                lastSignInFrom?: string;
+                /** @description Last signed in on or before — ISO 8601, e.g. 2024-12-31 (with lastSignInFrom) */
+                lastSignInTo?: string;
+                /** @description Pagination mode — page (default) or cursor */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor returned by a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_inviteGuests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteGuestsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteGuestsResponseDto"];
+                };
             };
         };
     };
@@ -7514,6 +7796,25 @@ export interface operations {
         };
     };
     AuthAdminMembersController_resendInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminMembersController_restoreMember: {
         parameters: {
             query?: never;
             header?: never;
@@ -8584,7 +8885,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AcceptInviteResponseDto"];
+                };
             };
         };
     };
@@ -8785,6 +9088,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AuthController_guestSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuestSetupDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuestSetupResponseDto"];
+                };
             };
         };
     };
@@ -10461,7 +10787,7 @@ export interface operations {
                 /** @description Filter by recipient user ID */
                 userId?: string;
                 /** @description Filter by notification event */
-                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
                 /** @description Filter by delivery channel */
                 channel?: "in_app" | "email" | "sms" | "push";
                 /** @description Filter by delivery status */
