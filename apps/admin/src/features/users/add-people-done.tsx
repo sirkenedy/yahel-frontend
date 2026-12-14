@@ -54,7 +54,7 @@ const sendFailure = (error: unknown, to: string) => {
     // `validationErrors`, and refuses without either an account that is already set up.
     case 'VALIDATION_ERROR':
       if (error.details.field === 'sendTo') return m.ownDomain(domainOf(to));
-      return Array.isArray(error.details.validationErrors) ? m.failed.badEmail : m.failed.setUp;
+      return error.validationErrors?.length ? m.failed.badEmail : m.failed.setUp;
     case 'MFA_REQUIRED':
       return actionMessages.failed.secondStep;
     case 'FORBIDDEN':
@@ -213,13 +213,13 @@ export function AddPeopleDone({ session, added, slot, crumbs, crumbsLabel, onMor
                         value={card.to}
                         onChange={(event) => update(person.memberId, { to: event.target.value, error: null })}
                         aria-invalid={!!card.error}
-                        aria-describedby={card.error ? `${field}-error` : undefined}
+                        aria-describedby={card.error ? `${field}-error ${field}-new` : `${field}-new`}
                       />
                       <FlowButton variant="chip" icon="mail" aria-label={m.sendFor(person.name)} isPending={card.pending} pendingLabel={m.sending} onPress={() => void sendOne(person)}>
                         {m.send}
                       </FlowButton>
                     </span>
-                    <span className="add-done__hint">{m.sendMakesNew}</span>
+                    <span id={`${field}-new`} className="add-done__hint">{m.sendMakesNew}</span>
                     {card.error ? (
                       <span id={`${field}-error`} className="add-done__problem" role="alert">
                         <FlowIcon name="alert" />
