@@ -88,8 +88,9 @@ describe('UserPage', () => {
     const api = show('m-6');
     await userEvent.click(await screen.findByRole('button', { name: m.removeUser }));
     const dialog = screen.getByRole('dialog', { name: 'Kofi Asante' });
-    expect(within(dialog).getByRole('button', { name: a.remove.archive })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: a.remove.archive })).toHaveAttribute('aria-disabled', 'true');
     expect(dialog).toHaveTextContent(a.remove.soon);
+    expect(within(dialog).queryByRole('button', { name: a.cancel })).not.toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: a.remove.continue }));
     expect(within(dialog).getByRole('switch', { name: a.remove.move })).toBeDisabled();
     const confirm = within(dialog).getByRole('button', { name: a.remove.confirm('Kofi') });

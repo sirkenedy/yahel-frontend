@@ -36,6 +36,14 @@ const openReset = async (page: Page) => {
   await page.getByRole('dialog', { name: /Reset .* password/ }).waitFor();
 };
 
+/** Opens the delete dialog, with the page behind it back at the top as the boards draw it. */
+const openDelete = async (page: Page) => {
+  await page.getByRole('button', { name: 'Remove user' }).click();
+  await page.getByRole('button', { name: 'Continue to delete' }).waitFor();
+  await page.evaluate(() => document.querySelectorAll('*').forEach((one) => one.scrollTop > 0 && !one.closest('[role="dialog"]') && one.scrollTo(0, 0)));
+  await page.evaluate(() => window.scrollTo(0, 0));
+};
+
 /** Each Users board and how the app reaches the state it draws. */
 const boards: { board: string; sizes?: BoardSize[]; open: (page: Page) => Promise<void> }[] = [
   { board: 'Users', open: users() },
@@ -125,6 +133,25 @@ const boards: { board: string; sizes?: BoardSize[]; open: (page: Page) => Promis
       await openReset(page);
       await page.getByRole('dialog').getByRole('button', { name: 'Reset password' }).click();
       await page.getByRole('button', { name: 'Email it to them' }).waitFor();
+    }),
+  },
+  { board: 'UserDelete', open: person(people.kofi, '', openDelete) },
+  {
+    board: 'UserRemoveHandover',
+    open: person(people.kofi, '', async (page) => {
+      await openDelete(page);
+      await page.getByRole('button', { name: 'Continue to delete' }).click();
+      await page.getByRole('button', { name: 'Delete Kofi' }).waitFor();
+    }),
+  },
+  {
+    board: 'UserDeleted',
+    open: person(people.kofi, '', async (page) => {
+      await openDelete(page);
+      await page.getByRole('button', { name: 'Continue to delete' }).click();
+      await page.getByRole('checkbox', { name: /^I understand Kofi’s account/ }).check();
+      await page.getByRole('button', { name: 'Delete Kofi' }).click();
+      await page.getByRole('button', { name: 'Undo' }).waitFor();
     }),
   },
   {
