@@ -47,8 +47,10 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   const everyone = useQuery(membersQuery(session, tenantId));
   const unitList = useQuery(unitsQuery(session, tenantId));
   const removed = member.data?.status === 'removed';
-  const canEdit = !!member.data && member.data.type !== 'guest' && !removed;
-  const aliases = useQuery({ ...aliasesQuery(session, tenantId, memberId), enabled: canEdit });
+  const canEdit = !!member.data && !removed;
+  // A guest keeps its guest ID: no aliases and no other primary address.
+  const canAlias = canEdit && member.data?.type !== 'guest';
+  const aliases = useQuery({ ...aliasesQuery(session, tenantId, memberId), enabled: canAlias });
   const [open, setOpen] = useState<Open | null>(null);
   const reasonId = useId();
   const lockId = useId();
@@ -120,7 +122,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
       headCard
       titleAction={
         canEdit ? (
-          <FlowButton variant="round" aria-label={m.editName} onPress={() => setOpen('edit')}>
+          <FlowButton variant="round" aria-label={canAlias ? m.editName : m.editGuestName} onPress={() => setOpen('edit')}>
             <FlowIcon name="pencil" />
           </FlowButton>
         ) : undefined
@@ -262,9 +264,9 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
                     <>
                       <ConsoleCard
                         title={m.addresses}
-                        subtitle={aliases.data ? m.aliasLine(aliases.data.meta.total) : removed ? undefined : canEdit ? m.notShared : m.aliasLine(0)}
+                        subtitle={aliases.data ? m.aliasLine(aliases.data.meta.total) : removed ? undefined : canAlias ? m.notShared : m.aliasLine(0)}
                         icon="at"
-                        action={canEdit ? <FlowButton variant="link" onPress={() => setOpen('aliases')}>{m.manage}</FlowButton> : undefined}
+                        action={canAlias ? <FlowButton variant="link" onPress={() => setOpen('aliases')}>{m.manage}</FlowButton> : undefined}
                       >
                         <ul className="user-addresses">
                           <li>

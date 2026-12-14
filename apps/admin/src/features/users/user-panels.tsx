@@ -8,7 +8,7 @@ import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { notify } from '../../toast';
 import { actionMessages as m, roleWords as r, userMessages as u, usersMessages } from './messages';
-import { movingOf } from './people';
+import { isGuest, movingOf } from './people';
 import type { Person } from './people';
 import { failureOf, useRefreshUsers } from './user-actions';
 import type { useMemberChange } from './user-actions';
@@ -136,7 +136,7 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
       isOpen={isOpen}
       onOpenChange={(open) => (open || save.isPending ? undefined : onClose())}
       title={e.title(name)}
-      lede={e.lede}
+      lede={isGuest(person) ? e.ledeGuest : e.lede}
       closeLabel={m.close}
       actions={
         <>
@@ -154,7 +154,7 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
         <FlowTextField label={e.first} value={form.first} onChange={set('first')} error={firstError ?? undefined} autoComplete="off" />
         <FlowTextField label={e.last} value={form.last} onChange={set('last')} autoComplete="off" />
       </div>
-      <FlowTextField label={e.address} value={form.username} onChange={set('username')} suffix={domain ? `@${domain}` : undefined} error={addressError ?? undefined} isDisabled={!person.email} autoComplete="off" spellCheck="false" />
+      {isGuest(person) ? null : <FlowTextField label={e.address} value={form.username} onChange={set('username')} suffix={domain ? `@${domain}` : undefined} error={addressError ?? undefined} isDisabled={!person.email} autoComplete="off" spellCheck="false" />}
       {suggestions.length ? (
         <FlowSuggestions label={e.alsoFree}>
           {suggestions.map((address) => (

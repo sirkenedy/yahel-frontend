@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { exampleBackupCodes, generatedPassword, openAdminConsole } from './support/admin-console';
-import { boardGroups, deletedPeople, groups, kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
+import { boardGroups, deletedPeople, groups, ifeGuest, kofiAlias, kofiSecurity, northwind, people, units } from './support/admin-console-fixtures';
 import { securityLoaded } from './support/admin-console-screens';
 
 const kofi = `/users/${people.kofi._id}`;
@@ -394,11 +394,25 @@ test.describe('Admin console: a person’s page', () => {
     }
   });
 
-  test('a guest’s Security tab says the account is theirs to manage', async ({ page }) => {
-    const api = await openAdminConsole(page, `/users/${people.chidi._id}?tab=security`);
+  test('a guest account’s Security tab works as a member’s: reset password, keys, recovery and codes', async ({ page }) => {
+    const ife = { ...structuredClone(ifeGuest), status: 'active' as const, person: { ...ifeGuest.person!, displayName: 'Ife Balogun', firstName: 'Ife', lastName: 'Balogun' }, twoStep: { enrolled: true, methods: ['totp' as const, 'passkey' as const], required: false } };
+    const api = await openAdminConsole(page, `/users/${ife._id}?tab=security`, { members: [...Object.values(people), ife] });
+
+    await expect(card(page, 'Passkeys and security keys').getByText('Passkey on Mac')).toBeVisible();
+    await expect(page.getByText('theirs to manage')).toBeHidden();
+    for (const name of ['Remove Passkey on Mac', 'Edit recovery details', 'Get backup codes', 'Sign out everywhere']) await expect(page.getByRole('button', { name })).toBeEnabled();
+
+    await card(page, 'Password').getByRole('button', { name: 'Reset password' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Reset Ife’s password' });
+    await dialog.getByRole('button', { name: 'Reset password' }).click();
+    await expect(dialog.getByText(generatedPassword)).toBeVisible();
+    expect(bodyOf(api, 'POST', `/v1/admin/members/${ife._id}/password-reset`)).toHaveLength(1);
+  });
+
+  test('a guest from before guest IDs signs in with their own account: the server says so and changes stay off', async ({ page }) => {
+    await openAdminConsole(page, `/users/${people.chidi._id}?tab=security`);
     await expect(page.getByRole('status').filter({ hasText: 'Chidi signs in with their own Yahel account' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Get backup codes' })).toBeDisabled();
-    expect(api.calls.filter((call) => call.path.endsWith('/security'))).toHaveLength(0);
   });
 
   test('reset password: generated, shown once with Copy, then emailed once', async ({ page }) => {

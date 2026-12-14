@@ -196,6 +196,8 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     if (!securityStates.has(member._id)) securityStates.set(member._id, securityStateOf(member));
     return securityStates.get(member._id)!;
   };
+  /** The backend's `assertOrganisationOwned`: a guest account is the organisation's; a guest from before guest IDs signs in with their own account. */
+  const ownedHere = (member: WorkspaceMemberDetails) => member.type !== 'guest' || member.person?.accountType === 'guest';
   /** A page of one person's keys or devices, as the backend pages them. */
   const pageOf = <T,>(items: T[], query: URLSearchParams) => {
     const limit = Number(query.get('limit') ?? DEFAULT_LIMIT);
@@ -511,7 +513,7 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     if (secured) {
       const member = members.find((known) => known._id === secured[1] && known.status !== 'removed');
       if (!member) return fail(route, 404, 'RESOURCE_NOT_FOUND');
-      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
+      if (!ownedHere(member)) return fail(route, 403, 'MEMBER_NOT_MANAGED');
       const state = securityOf(member);
       if (secured[2] === 'passkeys') {
         const { items, meta } = pageOf(state.passkeys, url.searchParams);
@@ -941,7 +943,7 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     if (!match || !member) return fail(route, 404, 'RESOURCE_NOT_FOUND');
     const rest = match[2] ?? '';
     const isYou = member.globalIdentityId === amara.globalId;
-    const guarded = () => (isYou ? 'MEMBER_SELF_ACTION_FORBIDDEN' : member.role === 'OWNER' ? 'MEMBER_OWNER_PROTECTED' : member.type === 'guest' ? 'MEMBER_NOT_MANAGED' : null);
+    const guarded = () => (isYou ? 'MEMBER_SELF_ACTION_FORBIDDEN' : member.role === 'OWNER' ? 'MEMBER_OWNER_PROTECTED' : !ownedHere(member) ? 'MEMBER_NOT_MANAGED' : null);
 
     if (method === 'DELETE' && rest === '') {
       if (isYou) return fail(route, 403, 'MEMBER_SELF_ACTION_FORBIDDEN');
@@ -955,6 +957,7 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     if (method === 'PATCH' && rest === '') {
       const change = body as UpdateMemberBody;
       if (member.role === 'OWNER' && !isYou) return fail(route, 403, 'MEMBER_OWNER_PROTECTED');
+      if ((change.firstName !== undefined || change.lastName !== undefined) && !ownedHere(member)) return fail(route, 403, 'MEMBER_NOT_MANAGED');
       if (member.person && change.firstName !== undefined) member.person.firstName = change.firstName;
       if (member.person && change.lastName !== undefined) member.person.lastName = change.lastName;
       if (member.person && (change.firstName !== undefined || change.lastName !== undefined)) member.person.displayName = [member.person.firstName, member.person.lastName].filter(Boolean).join(' ');
@@ -964,7 +967,7 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
       return ok(route, member);
     }
     if (method === 'PUT' && rest === '/primary-address') {
-      const refused = guarded();
+      const refused = guarded() ?? (member.type === 'guest' ? 'MEMBER_NOT_MANAGED' : null);
       if (refused) return fail(route, 403, refused);
       const { username, domain } = body as Schemas['ChangePrimaryAddressDto'];
       const address = `${username}@${domain}`;
@@ -1023,7 +1026,6 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     }
     const passkey = /^\/passkeys\/([^/]+)$/.exec(rest);
     if (method === 'DELETE' && passkey) {
-      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
       const refused = guarded();
       if (refused) return fail(route, 403, refused);
       const state = securityOf(member);
@@ -1037,7 +1039,6 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
       return route.fulfill({ status: 204 });
     }
     if (method === 'PATCH' && rest === '/recovery') {
-      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
       const refused = guarded();
       if (refused) return fail(route, 403, refused);
       const change = body as { email?: string | null; phone?: string | null };
@@ -1049,7 +1050,6 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
       return ok(route, state.recovery);
     }
     if (method === 'POST' && rest === '/backup-codes') {
-      if (member.type === 'guest') return fail(route, 403, 'MEMBER_NOT_MANAGED');
       const refused = guarded();
       if (refused) return fail(route, 403, refused);
       if (!member.twoStep.methods?.includes('totp')) return fail(route, 409, 'TWO_STEP_NOT_ENROLLED');

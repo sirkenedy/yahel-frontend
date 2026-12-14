@@ -228,6 +228,15 @@ describe('UserPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('lets a guest’s name and profile be edited, but not their address or aliases', async () => {
+    show('m-ife');
+    expect(within(await screen.findByRole('region', { name: m.addresses })).queryByRole('button', { name: m.manage })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: m.editGuestName }));
+    const panel = await screen.findByRole('dialog');
+    expect(within(panel).getByRole('textbox', { name: a.edit.first })).toBeEnabled();
+    expect(within(panel).queryByRole('textbox', { name: a.edit.address })).not.toBeInTheDocument();
+  });
+
   it('resends sign-in details to someone invited', async () => {
     const api = show('m-2');
     await userEvent.click(await screen.findByRole('button', { name: a.resend }));
