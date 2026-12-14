@@ -1,13 +1,16 @@
 import { useMutation } from '@tanstack/react-query';
 import { isApiError } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
-import { Choice, ChoiceGroup, ConsoleDialog, ConsolePoints, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowPasswordField, FlowSwitch, PasswordStrength } from '@yahel/ui';
-import type { FlowIconName } from '@yahel/ui';
-import { useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { Choice, ChoiceGroup, ConsoleBanner, ConsoleDialog, ConsolePoints, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowPasswordField, FlowSwitch, PasswordStrength, StatusTag } from '@yahel/ui';
+import { useId, useState } from 'react';
 import { notify } from '../../toast';
 import { actionMessages as m, userMessages as u } from './messages';
-import { failureOf, useRefreshUsers } from './user-actions';
-import type { useMemberChange } from './user-actions';
+import { nameOf, whenOf } from './people';
+import type { Person } from './people';
+import { failureOf, useMemberChange, useRefreshUsers } from './user-actions';
+import type { MemberChangeContext } from './user-actions';
+import { PersonStatus } from './users-page';
 
 type Run = ReturnType<typeof useMemberChange>;
 
@@ -46,64 +49,110 @@ export function SuspendDialog({ isOpen, onClose, name, address, run }: DialogPro
   );
 }
 
-/** Removing someone: suspend instead, or delete after saying plainly that nothing is handed over. */
-export function RemoveDialog({ isOpen, onClose, name, run, canSuspend }: DialogProps & { run: Run; canSuspend: boolean }) {
-  const [step, setStep] = useState<'choose' | 'delete'>('choose');
+/**
+ * Deleting someone, in three steps as drawn: delete or archive (archive comes later), the acknowledgement (moving
+ * their data comes later), then what happens next with Undo. It owns its change so that it stays open after the delete.
+ */
+export function DeleteUserDialog({ onClose, name, person, context }: { onClose: () => void; name: string; person: Person; context: MemberChangeContext }) {
+  const navigate = useNavigate();
+  const run = useMemberChange({ ...context, stay: true });
+  const [step, setStep] = useState<'choose' | 'confirm' | 'deleted'>('choose');
   const [understood, setUnderstood] = useState(false);
-  const close = () => {
-    setStep('choose');
-    setUnderstood(false);
+  const archiveWhyId = useId();
+  const moveWhyId = useId();
+  const r = m.remove;
+  const Name = name.charAt(0).toUpperCase() + name.slice(1);
+  const added = whenOf(person.member.createdAt);
+  const toUsers = () => {
     onClose();
+    void navigate({ to: '/u/$slot/users', params: { slot: context.slot } });
   };
-  if (step === 'choose')
-    return (
-      <ConsoleDialog
-        isOpen={isOpen}
-        onOpenChange={closeUnlessBusy(run, close)}
-        role="dialog"
-        size="lg"
-        icon="trash"
-        tone="danger"
-        title={m.remove.title(name)}
-        lede={m.remove.lede}
-        closeLabel={m.close}
-        actions={
-          <FlowButton variant="quiet" onPress={close} isDisabled={run.isPending}>
-            {m.cancel}
-          </FlowButton>
-        }
-      >
-        <div className="user-choices">
-          <RemoveChoice icon="pause-bars" tone="warning" title={m.remove.suspendInstead} detail={m.remove.suspendInsteadDetail} isDisabled={!canSuspend || run.isPending} onPress={() => run.mutate({ kind: 'suspend' })} />
-          <RemoveChoice icon="trash" tone="danger" title={m.remove.delete} detail={m.remove.deleteDetail} isDisabled={run.isPending} onPress={() => setStep('delete')} />
-        </div>
-      </ConsoleDialog>
+  const close = step === 'deleted' ? toUsers : onClose;
+  const actions =
+    step === 'choose' ? (
+      <FlowButton variant="quiet" onPress={onClose}>
+        {m.cancel}
+      </FlowButton>
+    ) : step === 'confirm' ? (
+      <>
+        <FlowButton
+          variant="quiet"
+          onPress={() => {
+            setUnderstood(false);
+            setStep('choose');
+          }}
+          isDisabled={run.isPending}
+        >
+          {m.back}
+        </FlowButton>
+        <FlowButton variant="danger" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' }, { onSuccess: () => setStep('deleted') })}>
+          {r.confirm(name)}
+        </FlowButton>
+      </>
+    ) : (
+      <>
+        <FlowButton variant="quiet" isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'restore' }, { onSuccess: onClose })}>
+          {r.undo}
+        </FlowButton>
+        <FlowButton variant="primary" onPress={toUsers} isDisabled={run.isPending}>
+          {r.done}
+        </FlowButton>
+      </>
     );
+
   return (
-    <ConsoleDialog
-      isOpen={isOpen}
-      onOpenChange={closeUnlessBusy(run, close)}
-      size="lg"
-      icon="trash"
-      tone="danger"
-      title={m.remove.handoverTitle(name)}
-      lede={m.remove.handoverLede}
-      closeLabel={m.close}
-      actions={
+    <ConsoleDialog isOpen onOpenChange={closeUnlessBusy(run, close)} role="dialog" size="lg" title={nameOf(person)} lede={person.email} closeLabel={m.close} actions={actions}>
+      <span className="user-delete__meta">
+        {step === 'deleted' ? <StatusTag tone="danger">{r.deleting}</StatusTag> : <PersonStatus person={person} />}
+        {added ? r.added(added) : null}
+      </span>
+      {step === 'choose' ? (
+        <div className="user-delete__options">
+          <section className="user-delete__option" aria-label={r.delete}>
+            <span className="user-choice__title">{r.delete}</span>
+            <ConsolePoints items={r.deletePoints(Name)} icon="close" />
+            <FlowButton variant="destructive" onPress={() => setStep('confirm')}>
+              {r.continue}
+            </FlowButton>
+          </section>
+          <section className="user-delete__option" aria-label={r.archive}>
+            <span className="user-choice__title">
+              {r.archive} <StatusTag tone="success">{r.costsLess}</StatusTag> <StatusTag>{r.soon}</StatusTag>
+            </span>
+            <ConsolePoints items={r.archivePoints(Name)} />
+            <FlowButton isDisabled aria-describedby={archiveWhyId}>
+              {r.archive}
+            </FlowButton>
+            <span id={archiveWhyId} className="ws-console-hidden">
+              {r.archiveWhy}
+            </span>
+          </section>
+        </div>
+      ) : step === 'confirm' ? (
         <>
-          <FlowButton variant="quiet" onPress={() => setStep('choose')} isDisabled={run.isPending}>
-            {m.back}
-          </FlowButton>
-          <FlowButton variant="danger" isDisabled={!understood} isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'delete' })}>
-            {m.remove.confirm(name)}
-          </FlowButton>
+          <div className="user-delete__move">
+            <span className="ws-console-person__text">
+              <span className="user-choice__title">
+                {r.move} <StatusTag>{r.soon}</StatusTag>
+              </span>
+              <span className="ws-console-person__sub">{r.moveDetail}</span>
+            </span>
+            <FlowSwitch label={r.move} isSelected={false} isDisabled describedBy={moveWhyId} />
+            <span id={moveWhyId} className="ws-console-hidden">
+              {r.moveWhy}
+            </span>
+          </div>
+          <FlowCheckbox isSelected={understood} onChange={setUnderstood}>
+            {r.understand(name)}
+          </FlowCheckbox>
         </>
-      }
-    >
-      <FlowNotice tone="info">{m.remove.handoverLater}</FlowNotice>
-      <FlowCheckbox isSelected={understood} onChange={setUnderstood}>
-        {m.remove.understand(name)}
-      </FlowCheckbox>
+      ) : (
+        <>
+          <ConsoleBanner tone="danger" icon="trash" title={r.beingDeleted(nameOf(person))} />
+          <h3 className="user-choice__title">{r.next}</h3>
+          <ConsolePoints items={r.nextPoints(Name)} icon="info" />
+        </>
+      )}
     </ConsoleDialog>
   );
 }
@@ -379,23 +428,5 @@ export function RestoreDataDialog({ isOpen, onClose, name }: DialogProps) {
     >
       <FlowNotice tone="info">{m.restoreData.later}</FlowNotice>
     </ConsoleDialog>
-  );
-}
-
-/** One way to remove someone, drawn as a tinted row: a tile in its tone, what it does, and a chevron. */
-function RemoveChoice({ icon, tone, title, detail, isDisabled, onPress }: { icon: FlowIconName; tone: 'warning' | 'danger'; title: string; detail: string; isDisabled?: boolean; onPress: () => void }) {
-  return (
-    <FlowButton variant="field" isDisabled={isDisabled} onPress={onPress}>
-      <span className="ws-console-dialog__glyph" data-tone={tone} aria-hidden="true">
-        <FlowIcon name={icon} />
-      </span>
-      <span className="ws-console-person__text">
-        <span className="user-choice__title">{title}</span>
-        <span className="ws-console-person__sub">{detail}</span>
-      </span>
-      <span className="user-choice__chevron">
-        <FlowIcon name="chevron-forward" />
-      </span>
-    </FlowButton>
   );
 }

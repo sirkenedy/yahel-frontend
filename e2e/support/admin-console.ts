@@ -285,6 +285,19 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     }
     return guestIds.get(member._id)!;
   };
+  // Deleting keeps someone for 20 days with the status they had; restoring puts it back.
+  const removedFrom = new Map<string, WorkspaceMemberDetails['status']>();
+  const restoreRefusalOf = (memberId: string) => {
+    const member = members.find((known) => known._id === memberId);
+    if (!member || member.status !== 'removed') return 'VALIDATION_ERROR';
+    if (!member.restorableUntil || new Date(member.restorableUntil) < new Date()) return 'MEMBER_RESTORE_EXPIRED';
+    return null;
+  };
+  const restoreMember = (memberId: string) => {
+    const member = members.find((known) => known._id === memberId)!;
+    Object.assign(member, { status: removedFrom.get(memberId) ?? 'active', removedAt: null, restorableUntil: null });
+    return member;
+  };
   /** A member as the members list, one member and the export answer them: a guest's row with its guest fields. */
   const shaped = (member: WorkspaceMemberDetails): WorkspaceMemberDetails => {
     if (member.type !== 'guest') return member;
@@ -311,6 +324,21 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
       const { memberIds } = body as { memberIds: string[]; ouId?: string };
       const failed = (options.bulkRefusals ?? []).filter((one) => memberIds.includes(one.memberId));
       return ok(route, { succeeded: memberIds.filter((id) => !failed.some((one) => one.memberId === id)), failed });
+    }
+    if (request.method() === 'POST' && path === '/v1/admin/members/bulk-restore') {
+      const { memberIds } = body as Schemas['BulkRestoreMembersDto'];
+      const failed = memberIds.flatMap((memberId) => {
+        const code = restoreRefusalOf(memberId);
+        return code ? [{ memberId, code }] : [];
+      });
+      const succeeded = memberIds.filter((id) => !failed.some((one) => one.memberId === id));
+      for (const id of succeeded) restoreMember(id);
+      return ok(route, { succeeded, failed });
+    }
+    const restoring = /^\/v1\/admin\/members\/([^/]+)\/restore$/.exec(path);
+    if (request.method() === 'POST' && restoring) {
+      const code = restoreRefusalOf(restoring[1]!);
+      return code ? fail(route, code === 'VALIDATION_ERROR' ? 422 : code === 'MEMBER_RESTORE_EXPIRED' ? 410 : 402, code) : ok(route, restoreMember(restoring[1]!));
     }
 
     if (options.subscriptionRequired?.includes(path)) return fail(route, 402, 'SUBSCRIPTION_REQUIRED');
@@ -499,7 +527,7 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     }
     const one = /^\/v1\/admin\/members\/([^/]+)$/.exec(path);
     if (one) {
-      const member = members.find((known) => known._id === one[1] && known.status !== 'removed');
+      const member = members.find((known) => known._id === one[1]);
       return member ? ok(route, shaped(member)) : fail(route, 404, 'RESOURCE_NOT_FOUND');
     }
     return route.fallback();
@@ -901,6 +929,15 @@ export async function mockAdminConsole(page: Page, given: AdminConsoleOptions = 
     const rest = match[2] ?? '';
     const isYou = member.globalIdentityId === amara.globalId;
     const guarded = () => (isYou ? 'MEMBER_SELF_ACTION_FORBIDDEN' : member.role === 'OWNER' ? 'MEMBER_OWNER_PROTECTED' : member.type === 'guest' ? 'MEMBER_NOT_MANAGED' : null);
+
+    if (method === 'DELETE' && rest === '') {
+      if (isYou) return fail(route, 403, 'MEMBER_SELF_ACTION_FORBIDDEN');
+      if (member.role === 'OWNER') return fail(route, 403, 'MEMBER_OWNER_PROTECTED');
+      removedFrom.set(member._id, member.status);
+      const removedAt = new Date();
+      Object.assign(member, { status: 'removed', removedAt: removedAt.toISOString(), restorableUntil: new Date(removedAt.getTime() + 20 * 24 * 60 * 60 * 1000).toISOString() });
+      return ok(route, null);
+    }
 
     if (method === 'PATCH' && rest === '') {
       const change = body as UpdateMemberBody;

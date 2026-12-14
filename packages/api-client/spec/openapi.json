@@ -3,9 +3,14 @@
     "schemas": {
       "AcceptInviteDto": {
         "properties": {
-          "deviceName": {
-            "description": "Human-readable device label rendered in the sessions list",
-            "example": "Kehinde's iPhone",
+          "newPassword": {
+            "description": "For an account with no password yet: the password to set. Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "example": "Secure@123",
+            "minLength": 8,
+            "type": "string"
+          },
+          "password": {
+            "description": "For an account that already has a password: that password, to confirm it is yours",
             "type": "string"
           },
           "token": {
@@ -15,6 +20,39 @@
         },
         "required": [
           "token"
+        ],
+        "type": "object"
+      },
+      "AcceptInviteResponseDto": {
+        "properties": {
+          "accepted": {
+            "description": "The membership is now active",
+            "type": "boolean"
+          },
+          "email": {
+            "description": "The address to sign in with",
+            "type": "string"
+          },
+          "guestAddress": {
+            "description": "A guest invitation: the guest ID the guest signs in with",
+            "example": "ken.uti_mabi.am@acme.com.guest.yahel",
+            "type": "string"
+          },
+          "requiresPasswordSetup": {
+            "description": "Send newPassword to accept",
+            "type": "boolean"
+          },
+          "requiresSetup": {
+            "description": "A guest invitation: finish on POST /v1/auth/guest-setup",
+            "type": "boolean"
+          },
+          "requiresSignIn": {
+            "description": "Send the account password to accept, or (once accepted) sign in",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accepted"
         ],
         "type": "object"
       },
@@ -1177,6 +1215,21 @@
         "required": [
           "memberIds",
           "ouId"
+        ],
+        "type": "object"
+      },
+      "BulkRestoreMembersDto": {
+        "properties": {
+          "memberIds": {
+            "description": "1–50 deleted membership ids. Refused ones come back under `failed` (VALIDATION_ERROR when not deleted, MEMBER_RESTORE_EXPIRED past 20 days); the seat and guest limits apply to the whole batch.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "memberIds"
         ],
         "type": "object"
       },
@@ -2447,8 +2500,7 @@
           },
           "autoProvisionRole": {
             "enum": [
-              "MEMBER",
-              "GUEST"
+              "MEMBER"
             ],
             "type": "string"
           },
@@ -2951,6 +3003,133 @@
         ],
         "type": "object"
       },
+      "GuestInviteResultItemDto": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "guestAddress": {
+            "description": "guest only: the guest ID they sign in with",
+            "example": "ken.uti_mabi.am@acme.com.guest.yahel",
+            "type": "string"
+          },
+          "identityId": {
+            "description": "guest only",
+            "type": "string"
+          },
+          "memberId": {
+            "description": "guest only",
+            "type": "string"
+          },
+          "reason": {
+            "description": "refused only. own_domain: on our verified domains; other_organisation: on another organisation's verified domain; is_member: already an internal member; guests_disabled: guest invitations are off; limit_reached: past the free allowance",
+            "enum": [
+              "own_domain",
+              "other_organisation",
+              "guests_disabled",
+              "limit_reached",
+              "is_member"
+            ],
+            "type": "string"
+          },
+          "result": {
+            "description": "`external` carries nothing else: not the account, not its kind",
+            "enum": [
+              "guest",
+              "external",
+              "refused"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "guest only",
+            "enum": [
+              "invited",
+              "already_guest"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "result"
+        ],
+        "type": "object"
+      },
+      "GuestInviteeDto": {
+        "properties": {
+          "email": {
+            "description": "The guest's real email",
+            "example": "ken.uti@mabi.am",
+            "type": "string"
+          },
+          "firstName": {
+            "example": "Ken",
+            "type": "string"
+          },
+          "lastName": {
+            "example": "Uti",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "GuestSetupDto": {
+        "properties": {
+          "acceptTerms": {
+            "description": "Must be true",
+            "example": true,
+            "type": "boolean"
+          },
+          "firstName": {
+            "example": "Ken",
+            "type": "string"
+          },
+          "lastName": {
+            "example": "Uti",
+            "type": "string"
+          },
+          "password": {
+            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "example": "Secure@123",
+            "minLength": 8,
+            "type": "string"
+          },
+          "token": {
+            "example": "a3f8c2d1...",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "firstName",
+          "lastName",
+          "password",
+          "acceptTerms"
+        ],
+        "type": "object"
+      },
+      "GuestSetupResponseDto": {
+        "properties": {
+          "guestAddress": {
+            "example": "ken.uti_mabi.am@acme.com.guest.yahel",
+            "type": "string"
+          },
+          "requiresSignIn": {
+            "description": "Always true: sign in with the guest ID next",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "guestAddress",
+          "requiresSignIn"
+        ],
+        "type": "object"
+      },
       "IdentifyDto": {
         "properties": {
           "email": {
@@ -2971,6 +3150,7 @@
               "personal",
               "tenant",
               "sso",
+              "guest",
               "unknown"
             ],
             "example": "tenant",
@@ -3041,6 +3221,42 @@
         ],
         "type": "object"
       },
+      "InviteGuestsDto": {
+        "properties": {
+          "guests": {
+            "items": {
+              "$ref": "#/components/schemas/GuestInviteeDto"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          },
+          "note": {
+            "description": "One note for the whole request, shown as plain text in the invitation email. Trimmed; blank means none. Never stored; the audit records only whether there was one",
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "guests"
+        ],
+        "type": "object"
+      },
+      "InviteGuestsResponseDto": {
+        "properties": {
+          "items": {
+            "description": "One item per email, in the order sent",
+            "items": {
+              "$ref": "#/components/schemas/GuestInviteResultItemDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "InviteMemberDto": {
         "properties": {
           "email": {
@@ -3066,6 +3282,7 @@
           },
           "type": {
             "default": "internal",
+            "description": "`guest` is refused with GUEST_INVITE_REQUIRED: guests are invited through POST /v1/admin/members/guests/invite",
             "enum": [
               "internal",
               "guest"
@@ -3103,6 +3320,7 @@
           },
           "type": {
             "default": "internal",
+            "description": "`guest` is refused with GUEST_INVITE_REQUIRED: guests are invited through POST /v1/admin/members/guests/invite",
             "enum": [
               "internal",
               "guest"
@@ -4280,6 +4498,7 @@
               "tenant.setup_expired",
               "tenant.invite_member",
               "tenant.member_account_created",
+              "tenant.guest_invited",
               "tenant.member_address_changed",
               "tenant.domain_verified",
               "tenant.member_joined",
@@ -5513,6 +5732,7 @@
               "tenant.setup_expired",
               "tenant.invite_member",
               "tenant.member_account_created",
+              "tenant.guest_invited",
               "tenant.member_address_changed",
               "tenant.domain_verified",
               "tenant.member_joined",
@@ -6776,8 +6996,7 @@
           "defaultRole": {
             "enum": [
               "ADMIN",
-              "MEMBER",
-              "GUEST"
+              "MEMBER"
             ],
             "type": "string"
           },
@@ -9545,7 +9764,7 @@
             }
           },
           {
-            "description": "Defaults to all except removed",
+            "description": "Defaults to all except removed. `removed` is Recently deleted: rows carry `removedAt` and `restorableUntil` (null when it can't be restored)",
             "in": "query",
             "name": "status",
             "required": false,
@@ -9585,6 +9804,24 @@
             "description": "End date — ISO 8601, e.g. 2024-12-31",
             "in": "query",
             "name": "createdTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last signed in on or after — ISO 8601, e.g. 2024-01-01 (with lastSignInTo)",
+            "in": "query",
+            "name": "lastSignInFrom",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last signed in on or before — ISO 8601, e.g. 2024-12-31 (with lastSignInFrom)",
+            "in": "query",
+            "name": "lastSignInTo",
             "required": false,
             "schema": {
               "type": "string"
@@ -9815,7 +10052,37 @@
             "bearer": []
           }
         ],
-        "summary": "Remove up to 100 members in one request. Owner, yourself and the last admin are refused per item.",
+        "summary": "Delete up to 100 members or guests in one request; each can be restored for 20 days. Owner, yourself and the last admin are refused per item.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/bulk-restore": {
+      "post": {
+        "operationId": "AdminMembersController_bulkRestore",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkRestoreMembersDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restore up to 50 deleted members or guests in one request. Refused ones come back under `failed`; the seat and guest limits apply to the whole batch.",
         "tags": [
           "Members"
         ]
@@ -9846,6 +10113,252 @@
           }
         ],
         "summary": "Suspend up to 100 members in one request. Refused members (owner, yourself, last admin) come back under `failed`; the rest go through.",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/export": {
+      "get": {
+        "operationId": "AdminMembersController_export",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort direction (default DESC)",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Prefix match on person.displayName and person.email",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated organizational unit IDs (e.g. `abc,def`)",
+            "in": "query",
+            "name": "ouIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Accepts `true` / `false` / `1` / `0` (default `true`)",
+            "in": "query",
+            "name": "includeSubUnits",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "2-step verification on (`true` / `1`) or off (`false` / `0`). Off includes people with no recorded state.",
+            "in": "query",
+            "name": "isTwoStepEnrolled",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false",
+                "1",
+                "0"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort key (default createdAt)",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "name",
+                "createdAt",
+                "lastSignInAt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by member role",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "OWNER",
+                "ADMIN",
+                "MEMBER",
+                "GUEST"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to all except removed. `removed` is Recently deleted: rows carry `removedAt` and `restorableUntil` (null when it can't be restored)",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "invited",
+                "suspended",
+                "removed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by member type",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "internal",
+                "guest"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date — ISO 8601, e.g. 2024-01-01",
+            "in": "query",
+            "name": "createdFrom",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date — ISO 8601, e.g. 2024-12-31",
+            "in": "query",
+            "name": "createdTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last signed in on or after — ISO 8601, e.g. 2024-01-01 (with lastSignInTo)",
+            "in": "query",
+            "name": "lastSignInFrom",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last signed in on or before — ISO 8601, e.g. 2024-12-31 (with lastSignInFrom)",
+            "in": "query",
+            "name": "lastSignInTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pagination mode — page (default) or cursor",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor returned by a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the members matching the list filters (e.g. `type=guest` for the Guests page) as CSV: First name, Last name, Guest ID, Email, Status, Last signed in, Added, Invited by",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/guests/invite": {
+      "post": {
+        "operationId": "AuthAdminMembersController_inviteGuests",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteGuestsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteGuestsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Invite up to 50 guests by email. Each email comes back as `guest` (a guest account this organisation owns, with its guest ID), `external` (they already have an account; nothing is created, nothing more is said) or `refused` with a reason.",
         "tags": [
           "Members"
         ]
@@ -9904,7 +10417,7 @@
             "bearer": []
           }
         ],
-        "summary": "Remove a member from the tenant (soft delete — owner cannot be removed)",
+        "summary": "Delete a member or guest (the owner cannot be deleted). They can be restored for 20 days: their group and target audience records are held meanwhile, and a guest keeps its account and guest ID",
         "tags": [
           "Members"
         ]
@@ -10836,6 +11349,35 @@
           }
         ],
         "summary": "Re-send sign-in details for a pending member: a created account gets a new temporary password (the old one stops working); an invitation gets a new link",
+        "tags": [
+          "Members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{memberId}/restore": {
+      "post": {
+        "operationId": "AdminMembersController_restoreMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "memberId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restore a deleted member or guest within 20 days, with the status, groups and target audiences they had. 410 MEMBER_RESTORE_EXPIRED after 20 days; 402 SEAT_LIMIT_REACHED or GUEST_LIMIT_REACHED when there is no room",
         "tags": [
           "Members"
         ]
@@ -12971,10 +13513,17 @@
         },
         "responses": {
           "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptInviteResponseDto"
+                }
+              }
+            },
             "description": ""
           }
         },
-        "summary": "Accept a workspace invitation — returns tokens and logs the user in immediately",
+        "summary": "Accept a workspace invitation. Never signs in: a guest is sent to guest-setup, an account with no password sends newPassword, an existing account confirms its password; then the person signs in",
         "tags": [
           "Auth"
         ]
@@ -13260,6 +13809,38 @@
           }
         },
         "summary": "Request a password reset email",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/guest-setup": {
+      "post": {
+        "operationId": "AuthController_guestSetup",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestSetupDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestSetupResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Finish a guest invitation: name, password and terms. The guest account becomes active; sign in with the guest ID next",
         "tags": [
           "Auth"
         ]
@@ -16093,6 +16674,7 @@
                 "tenant.setup_expired",
                 "tenant.invite_member",
                 "tenant.member_account_created",
+                "tenant.guest_invited",
                 "tenant.member_address_changed",
                 "tenant.domain_verified",
                 "tenant.member_joined",

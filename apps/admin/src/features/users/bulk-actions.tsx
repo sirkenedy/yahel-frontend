@@ -174,11 +174,13 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
         <BulkButton icon="pause-bars" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('suspend')}>
           {m.suspend}
         </BulkButton>
-        <BulkButton icon="trash" tone="danger" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('delete')}>
-          {forGuests ? g.remove : m.delete}
-        </BulkButton>
+        {forGuests ? (
+          <BulkButton icon="trash" tone="danger" isDisabled={locked || run.isPending} reason={locked ? m.locked : null} onPress={() => setConfirming('delete')}>
+            {g.remove}
+          </BulkButton>
+        ) : null}
       </BulkBar>
-      {forGuests && confirming === 'delete' ? (
+      {confirming === 'delete' ? (
         <GuestRemoveDialog
           name={nameOf(selected[0]!)}
           count={selected.length}
@@ -189,24 +191,24 @@ export function BulkActions({ session, tenantId, organisation, selected, units, 
         />
       ) : null}
       <ConsoleDialog
-        isOpen={!!confirming && !(forGuests && confirming === 'delete')}
+        isOpen={confirming === 'suspend'}
         onOpenChange={(open) => (open || run.isPending ? undefined : setConfirming(null))}
-        title={confirming === 'delete' ? w.deleteTitle(selected.length) : w.suspendTitle(selected.length)}
-        icon={confirming === 'delete' ? 'trash' : 'pause-bars'}
-        tone={confirming === 'delete' ? 'danger' : 'warning'}
+        title={w.suspendTitle(selected.length)}
+        icon="pause-bars"
+        tone="warning"
         closeLabel={m.close}
         actions={
           <>
             <FlowButton variant="quiet" onPress={() => setConfirming(null)} isDisabled={run.isPending}>
               {m.cancel}
             </FlowButton>
-            <FlowButton variant={confirming === 'delete' ? 'danger' : 'ink'} isPending={run.isPending} pendingLabel={m.working} onPress={() => confirming && run.mutate({ kind: confirming })}>
-              {confirming === 'delete' ? m.delete : m.suspend}
+            <FlowButton variant="ink" isPending={run.isPending} pendingLabel={m.working} onPress={() => run.mutate({ kind: 'suspend' })}>
+              {m.suspend}
             </FlowButton>
           </>
         }
       >
-        <p>{confirming === 'delete' ? w.deleteBody(organisation) : w.suspendBody}</p>
+        <p>{w.suspendBody}</p>
       </ConsoleDialog>
       {moveTo ? (
         <MovePeople

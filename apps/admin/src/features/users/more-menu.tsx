@@ -1,10 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import type { BulkResult } from '@yahel/api-client';
 import { useNavigate } from '@tanstack/react-router';
 import type { AdminSession } from '../../shared/admin-session';
 import { ConsoleDialog, ConsoleMenu, FlowButton, FlowNotice, FlowSwitch } from '@yahel/ui';
 import { useState } from 'react';
-import { moreMessages as m } from './messages';
+import { notify } from '../../toast';
+import { actionMessages, bulkMessages, moreMessages as m } from './messages';
 import { nameOf, personOf } from './people';
+import type { Person } from './people';
+import { failureOf, useRefreshUsers } from './user-actions';
 import { removedQuery } from './queries';
 import { PersonFace } from './users-page';
 
@@ -79,8 +83,52 @@ export function MoreMenu({ session, tenantId, slot }: MoreMenuProps) {
   );
 }
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const BULK_RESTORE_LIMIT = 50;
+
+/** Whole days left to restore someone, or `null` once they can't be. */
+export const daysLeftOf = (restorableUntil: string | null | undefined, now = Date.now()) => {
+  const left = restorableUntil ? new Date(restorableUntil).getTime() - now : 0;
+  return left > 0 ? Math.ceil(left / MS_PER_DAY) : null;
+};
+
 function RecentlyDeleted({ session, tenantId, onClose }: { session: AdminSession; tenantId: string; onClose: () => void }) {
   const removed = useQuery(removedQuery(session, tenantId));
+  const refresh = useRefreshUsers(tenantId);
+  const api = session.admin.tenants.members;
+  const people = (removed.data?.items ?? []).map((member) => personOf(member, null));
+  const restorable = people.filter(({ member }) => daysLeftOf(member.restorableUntil) !== null);
+  const restore = useMutation({
+    mutationFn: (person: Person) => api.restore(person.member._id),
+    onSuccess: (_, person) => notify(actionMessages.done_.restored(nameOf(person))),
+    onError: (error) => notify(failureOf(error), 'danger'),
+    onSettled: () => refresh(),
+  });
+  const restoreAll = useMutation({
+    mutationFn: async () => {
+      const ids = restorable.map(({ member }) => member._id);
+      const result: BulkResult = { succeeded: [], failed: [] };
+      // The backend takes 50 at a time; batches go one after another so the seat count each sees is current.
+      for (let start = 0; start < ids.length; start += BULK_RESTORE_LIMIT) {
+        const batch = await api.bulkRestore(ids.slice(start, start + BULK_RESTORE_LIMIT));
+        result.succeeded.push(...batch.succeeded);
+        result.failed.push(...batch.failed);
+      }
+      return result;
+    },
+    onSuccess: ({ succeeded, failed }) => {
+      if (!failed.length) return notify(m.restoredAll(succeeded.length));
+      const named = failed.map(({ memberId, code }) => {
+        const person = people.find(({ member }) => member._id === memberId);
+        return bulkMessages.failedFor(person ? nameOf(person) : memberId, code in bulkMessages.why ? bulkMessages.why[code as keyof typeof bulkMessages.why] : bulkMessages.why.other);
+      });
+      notify(`${m.notRestored(succeeded.length, succeeded.length + failed.length)} ${named.join(' ')}`, 'danger');
+    },
+    onError: (error) => notify(failureOf(error), 'danger'),
+    onSettled: () => refresh(),
+  });
+  const busy = restore.isPending || restoreAll.isPending;
+
   return (
     <ConsoleDialog
       isOpen
@@ -91,38 +139,54 @@ function RecentlyDeleted({ session, tenantId, onClose }: { session: AdminSession
       lede={m.deletedLede}
       closeLabel={m.close}
       actions={
-        <FlowButton variant="quiet" onPress={onClose}>
-          {m.done}
-        </FlowButton>
+        <>
+          {restorable.length > 1 ? (
+            <FlowButton variant="quiet" onPress={() => restoreAll.mutate()} isPending={restoreAll.isPending} pendingLabel={actionMessages.working} isDisabled={busy}>
+              {m.restoreAll}
+            </FlowButton>
+          ) : null}
+          <FlowButton variant="quiet" onPress={onClose}>
+            {m.done}
+          </FlowButton>
+        </>
       }
     >
       {removed.isPending ? (
         <div role="status" aria-label={m.deletedTitle} className="ws-skeleton console__placeholder" />
       ) : removed.isError ? (
         <FlowNotice tone="danger">{m.deletedFailed}</FlowNotice>
-      ) : removed.data.items.length === 0 ? (
+      ) : people.length === 0 ? (
         <p className="ws-console-muted">{m.deletedNone}</p>
       ) : (
         <ul className="users-removed">
-          {removed.data.items.map((member) => personOf(member, null)).map((person) => (
-            <li key={person.member._id}>
-              <span className="ws-console-person">
-                <PersonFace person={person} />
-                <span className="ws-console-person__text">
-                  <span>{nameOf(person)}</span>
-                  <span className="ws-console-person__sub">{person.email ? `${person.email} · ${m.daysLeftUnknown}` : m.daysLeftUnknown}</span>
+          {people.map((person) => {
+            const days = daysLeftOf(person.member.restorableUntil);
+            const left = days === null ? m.expired : m.daysLeft(days);
+            return (
+              <li key={person.member._id}>
+                <span className="ws-console-person">
+                  <PersonFace person={person} />
+                  <span className="ws-console-person__text">
+                    <span>{nameOf(person)}</span>
+                    <span className="ws-console-person__sub">{person.email ? `${person.email} · ${left}` : left}</span>
+                  </span>
                 </span>
-              </span>
-              <FlowButton variant="quiet" size="small" isDisabled aria-describedby="restore-why">
-                {m.restore}
-              </FlowButton>
-            </li>
-          ))}
+                <FlowButton
+                  variant="quiet"
+                  size="small"
+                  aria-label={m.restoreName(nameOf(person))}
+                  isDisabled={days === null || busy}
+                  isPending={restore.isPending && restore.variables?.member._id === person.member._id}
+                  pendingLabel={actionMessages.working}
+                  onPress={() => restore.mutate(person)}
+                >
+                  {m.restore}
+                </FlowButton>
+              </li>
+            );
+          })}
         </ul>
       )}
-      <span id="restore-why" className="ws-console-hidden">
-        {m.restoreWhy}
-      </span>
     </ConsoleDialog>
   );
 }

@@ -217,22 +217,25 @@ test.describe('Admin console: the Users list', () => {
     await expect(notice).toHaveCount(0);
   });
 
-  test('deletes after asking, naming the last administrator', async ({ page }) => {
-    await openAdminConsole(page, '/users', { bulkRefusals: [{ memberId: people.kofi._id, code: 'LAST_SUPER_ADMIN' }] });
+  test('the bulk bar offers no Delete for people; the Guests one still removes', async ({ page }) => {
+    await openAdminConsole(page, '/users');
 
     await tick(page, 'Kofi Mensah', 'Priya Nair');
-    await page.getByRole('toolbar', { name: 'Actions for the selected people' }).getByRole('button', { name: 'Delete' }).click();
-    await page.getByRole('alertdialog', { name: 'Delete 2 people?' }).getByRole('button', { name: 'Delete' }).click();
-    await expect(page.getByRole('alert').filter({ hasText: '1 of 2 changed' })).toContainText('Kofi Mensah: They’re the only administrator. Make someone else an administrator first.');
+    const bar = page.getByRole('toolbar', { name: 'Actions for the selected people' });
+    await expect(bar.getByRole('button', { name: 'Suspend' })).toBeEnabled();
+    await expect(bar.getByRole('button', { name: /Delete|Remove/ })).toHaveCount(0);
+
+    await openAdminConsole(page, '/guests');
+    await page.getByRole('checkbox', { name: 'Select Chidi Eze' }).check();
+    await expect(page.getByRole('toolbar', { name: 'Actions for the selected guests' }).getByRole('button', { name: 'Remove' })).toBeEnabled();
   });
 
-  test('keeps suspend and delete off when you are selected', async ({ page }) => {
+  test('keeps suspend off when you are selected', async ({ page }) => {
     await openAdminConsole(page, '/users');
 
     await tick(page, 'Amara Okafor');
     const bar = page.getByRole('toolbar', { name: 'Actions for the selected people' });
     await expect(bar.getByRole('button', { name: 'Suspend' })).toBeDisabled();
-    await expect(bar.getByRole('button', { name: 'Delete' })).toBeDisabled();
   });
 
   test('downloads what is on screen as CSV; every field and Sheets stay off', async ({ page }) => {
@@ -305,6 +308,6 @@ test.describe('Admin console: the Users list', () => {
 
     await row(page, 'Ngozi Adeyemi').getByRole('button', { name: 'More actions for Ngozi Adeyemi' }).click();
     await page.getByRole('menuitem', { name: 'Remove user' }).click();
-    await expect(page.getByRole('alertdialog', { name: 'Remove Ngozi?' }).or(page.getByRole('dialog', { name: 'Remove Ngozi?' }))).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Ngozi Adeyemi' }).getByRole('button', { name: 'Continue to delete' })).toBeVisible();
   });
 });

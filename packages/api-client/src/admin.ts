@@ -96,6 +96,8 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         reactivate: (memberId: string) => request<MembershipRecord>('POST', '/api/v1/admin/members/{memberId}/reactivate', { auth: true, params: { memberId } }),
         /** Removes the person from the workspace (a soft delete); nothing they own is moved. */
         remove: (memberId: string) => request<null>('DELETE', '/api/v1/admin/members/{memberId}', { auth: true, params: { memberId } }),
+        /** Brings back someone deleted in the last 20 days, with the status, groups and audiences they had. `MEMBER_RESTORE_EXPIRED` after 20 days; `SEAT_LIMIT_REACHED` or `GUEST_LIMIT_REACHED` when there is no room. */
+        restore: (memberId: string) => request<MembershipRecord>('POST', '/api/v1/admin/members/{memberId}/restore', { auth: true, params: { memberId } }),
         /** Sends a pending invitation again. Needs the acting administrator's second step (`MfaRequiredGuard`). */
         resendInvite: (memberId: string) => request<unknown>('POST', '/api/v1/admin/members/{memberId}/resend-invite', { auth: true, params: { memberId } }),
         /** Withdraws a pending invitation. Needs the acting administrator's second step. */
@@ -106,6 +108,8 @@ export function createAdminClient({ request, requestList }: Pick<ApiClient, 'req
         bulkMove: (memberIds: readonly string[], ouId: string) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-move', { auth: true, body: { memberIds: [...memberIds], ouId } satisfies Schemas['BulkMoveMembersDto'] }),
         bulkSuspend: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-suspend', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
         bulkReactivate: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-reactivate', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
+        /** Up to 50 people deleted in the last 20 days; the seat and guest limits apply to the whole batch. */
+        bulkRestore: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-restore', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkRestoreMembersDto'] }),
         bulkRemove: (memberIds: readonly string[]) => request<BulkResult>('POST', '/api/v1/admin/members/bulk-remove', { auth: true, body: { memberIds: [...memberIds] } satisfies Schemas['BulkMemberIdsDto'] }),
         /** Generates a password (shown once) or sets one, optionally asking for a new one at next sign-in and signing them out everywhere. */
         resetPassword: (memberId: string, body: Schemas['AdminPasswordResetDto']) => request<PasswordReset>('POST', '/api/v1/admin/members/{memberId}/password-reset', { auth: true, params: { memberId }, body }),

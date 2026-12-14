@@ -241,11 +241,11 @@ describe('UsersPage', () => {
     expect(notice).toHaveTextContent(b.failedFor('Tunde Bakare', b.why.MEMBER_SELF_ACTION_FORBIDDEN));
   });
 
-  it('keeps suspend and delete off with yourself selected', async () => {
+  it('keeps suspend off with yourself selected', async () => {
     await open();
     await userEvent.click(screen.getByRole('checkbox', { name: m.select('Amara Okafor') }));
     const bar = screen.getByRole('toolbar', { name: b.label });
-    expect(within(bar).getByRole('button', { name: b.delete })).toBeDisabled();
+    expect(within(bar).getByRole('button', { name: b.suspend })).toBeDisabled();
     expect(within(bar).getByRole('button', { name: b.suspend })).toHaveAccessibleDescription(b.locked);
   });
 
@@ -265,8 +265,8 @@ describe('UsersPage', () => {
     expect(screen.queryByText(b.partly(1, 2))).not.toBeInTheDocument();
   });
 
-  it('deletes after asking, and explains the last administrator, the owner and unknown refusals', async () => {
-    const bulkRemove = vi.fn(async () => ({
+  it('offers no bulk Delete, and explains the last administrator, the owner and unknown refusals', async () => {
+    const bulkSuspend = vi.fn(async () => ({
       succeeded: [],
       failed: [
         { memberId: 'm-kofi', code: 'LAST_SUPER_ADMIN' },
@@ -274,10 +274,11 @@ describe('UsersPage', () => {
         { memberId: 'm-priya', code: 'SOMETHING_NEW' },
       ],
     }));
-    await open(northwind, { bulkRemove });
+    await open(northwind, { bulkSuspend });
     for (const name of ['Kofi Mensah', 'Tunde Bakare', 'Priya Nair']) await userEvent.click(screen.getByRole('checkbox', { name: m.select(name) }));
-    await userEvent.click(screen.getByRole('button', { name: b.delete }));
-    await userEvent.click(within(screen.getByRole('alertdialog', { name: b.deleteTitle(3) })).getByRole('button', { name: b.delete }));
+    expect(screen.queryByRole('button', { name: /^Delete/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: b.suspend }));
+    await userEvent.click(within(screen.getByRole('alertdialog', { name: b.suspendTitle(3) })).getByRole('button', { name: b.suspend }));
     const notice = await screen.findByRole('alert');
     expect(notice).toHaveTextContent(b.failedFor('Kofi Mensah', b.why.LAST_SUPER_ADMIN));
     expect(notice).toHaveTextContent(b.failedFor('Tunde Bakare', b.why.MEMBER_OWNER_PROTECTED));

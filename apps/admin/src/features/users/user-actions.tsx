@@ -36,6 +36,10 @@ export const failureOf = (error: unknown) => {
       return m.failed.forbidden;
     case 'SEAT_LIMIT_REACHED':
       return m.failed.seats;
+    case 'GUEST_LIMIT_REACHED':
+      return m.failed.guests;
+    case 'MEMBER_RESTORE_EXPIRED':
+      return m.failed.expired;
     case 'MFA_REQUIRED':
       return m.failed.secondStep;
     case 'RESOURCE_NOT_FOUND':
@@ -62,6 +66,7 @@ export type MemberChange =
   | { kind: 'suspend' }
   | { kind: 'reactivate' }
   | { kind: 'delete' }
+  | { kind: 'restore' }
   /** A guest's invitation goes again through the invite route, to their real email. */
   | { kind: 'resend'; guest?: { email: string | null } }
   | { kind: 'cancelInvite' }
@@ -90,6 +95,8 @@ const said = (change: MemberChange, name: string) => {
       return done.reactivated(name);
     case 'delete':
       return done.deleted(name);
+    case 'restore':
+      return done.restored(name);
     case 'resend':
       return change.guest?.email ? done.inviteResent(change.guest.email) : done.resent(name);
     case 'cancelInvite':
@@ -127,6 +134,8 @@ export function useMemberChange({ session, tenantId, slot, memberId: id, name, s
           return api.reactivate(id);
         case 'delete':
           return api.remove(id);
+        case 'restore':
+          return api.restore(id);
         case 'resend': {
           if (!change.guest) return api.resendInvite(id);
           if (!change.guest.email) throw new GuestResendRefused('no_email');

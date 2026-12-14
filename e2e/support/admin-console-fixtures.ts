@@ -86,6 +86,7 @@ const memberOf = (cast: Cast): WorkspaceMemberDetails => {
     suspendedAt: cast.status === 'suspended' ? daysAgo(1) : null,
     createdAt: cast.createdAt,
     updatedAt: cast.removedAt ?? cast.createdAt,
+    ...(cast.removedAt ? { removedAt: cast.removedAt, restorableUntil: new Date(new Date(cast.removedAt).getTime() + 20 * 24 * 60 * 60 * 1000).toISOString() } : {}),
     security: { requirePasswordChange: cast.status === 'invited', passwordChangedAt: cast.status === 'invited' ? null : cast.createdAt },
   };
 };
