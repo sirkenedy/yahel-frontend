@@ -267,6 +267,8 @@
 .ws-console-modal { box-sizing: border-box; width: 100%; max-width: var(--ws-size-console-dialog-sm); margin: auto 0; border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line), var(--ws-elevation-daylight-dialog); }
 .ws-console-modal[data-size='md'] { max-width: var(--ws-size-console-dialog-md); }
 .ws-console-modal[data-size='lg'] { max-width: var(--ws-size-console-dialog-lg); }
+.ws-console-modal[data-size='xl'] { max-width: var(--ws-size-console-dialog-xl); }
+.ws-console-modal:has(> .ws-console-dialog[data-person]) { overflow: hidden; border-radius: var(--ws-radius-2xl); }
 .ws-console-modal[data-entering] { animation: ws-console-rise var(--ws-duration-standard) var(--ws-easing-standard); }
 .ws-console-dialog h2, .ws-console-dialog p { margin: 0; }
 .ws-console-modal { color: var(--ws-color-daylight-ink); font-family: var(--ws-font-text); font-size: var(--ws-type-console-body-size); line-height: var(--ws-type-console-body-line); }
@@ -291,6 +293,21 @@
 .ws-console-points { display: flex; flex-direction: column; gap: var(--ws-space-12); margin: 0; padding: 0; list-style: none; }
 .ws-console-points li { display: flex; gap: var(--ws-space-12); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-console-row-size); line-height: var(--ws-type-console-row-line); }
 .ws-console-points .ws-flow-icon { flex-shrink: 0; width: var(--ws-icon-sm); height: var(--ws-icon-sm); margin-block-start: calc(var(--ws-space-2) + var(--ws-border-hairline)); color: var(--ws-color-daylight-accent); }
+.ws-console-points li[data-tone='danger'] .ws-flow-icon { color: var(--ws-color-daylight-danger); }
+.ws-console-points li[data-tone='success'] .ws-flow-icon { color: var(--ws-color-daylight-success); }
+.ws-console-points li[data-tone='neutral'] .ws-flow-icon { color: var(--ws-color-daylight-mute); }
+/* A person's dialog, as the delete boards draw it: a tinted band with their avatar, and the body rising over it. */
+.ws-console-dialog[data-person] { --dialog-x: var(--ws-space-24); }
+.ws-console-dialog[data-person] .ws-console-dialog__head { align-items: center; gap: var(--ws-space-16); padding: var(--ws-space-24) var(--dialog-x) calc(var(--ws-space-20) + var(--ws-space-2)); background: var(--ws-color-daylight-tint); }
+.ws-console-dialog[data-person] .ws-console-dialog__close { align-self: flex-start; }
+.ws-console-dialog__avatar { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--ws-space-64); height: var(--ws-space-64); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: 0 0 0 var(--ws-space-4) var(--ws-color-daylight-surface); color: var(--ws-color-daylight-link); font-size: var(--ws-type-console-dialog-size); font-weight: var(--ws-weight-bold); }
+.ws-console-dialog[data-person] .ws-console-dialog__titles { gap: calc(var(--ws-space-2) + var(--ws-border-hairline)); padding: 0; }
+.ws-console-dialog[data-person] .ws-console-dialog__lede { font-size: var(--ws-type-console-button-size); line-height: normal; }
+.ws-console-dialog__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-8); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-meta-size); }
+.ws-console-dialog[data-person] .ws-console-dialog__body { gap: var(--ws-space-16); margin-block-start: calc(var(--ws-space-12) * -1); padding: var(--ws-space-20) var(--dialog-x) 0; border-radius: calc(var(--ws-radius-xl) + var(--ws-space-4)) calc(var(--ws-radius-xl) + var(--ws-space-4)) 0 0; background: var(--ws-color-daylight-surface); color: var(--ws-color-daylight-ink); }
+.ws-console-dialog[data-person] .ws-console-dialog__actions { align-items: center; gap: var(--ws-space-12) var(--ws-space-20); padding: calc(var(--ws-space-16) + var(--ws-space-2)) calc(var(--dialog-x) + var(--ws-space-4)) var(--ws-space-24); }
+.ws-console-dialog[data-person] .ws-console-dialog__actions:empty { display: none; }
+.ws-console-dialog[data-person]:has(> .ws-console-dialog__actions:empty) .ws-console-dialog__body { padding-block-end: var(--ws-space-24); }
 .ws-console-section-label { margin: 0; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-console-section-label-size); line-height: var(--ws-type-console-section-label-line); font-weight: var(--ws-type-console-section-label-weight); letter-spacing: var(--ws-type-console-section-label-tracking); text-transform: uppercase; }
 @keyframes ws-console-fade { from { opacity: 0; } }
 @keyframes ws-console-rise { from { opacity: 0; transform: translateY(var(--ws-space-12)); } }
@@ -466,6 +483,13 @@
   .ws-console-overlay:not(.ws-console-overlay--panel) { align-items: flex-end; padding: 0; }
   .ws-console-modal, .ws-console-modal[data-size] { max-width: 100%; max-height: 92dvh; margin: 0; overflow-y: auto; border-radius: calc(var(--ws-radius-xl) + var(--ws-space-2)) calc(var(--ws-radius-xl) + var(--ws-space-2)) 0 0; padding-block-end: env(safe-area-inset-bottom, 0px); }
   .ws-console-dialog, .ws-console-dialog[data-icon] { --dialog-x: var(--ws-space-20); }
+  .ws-console-dialog[data-person] { --dialog-x: var(--ws-space-20); }
+  .ws-console-dialog[data-person] .ws-console-dialog__head { padding-block-end: var(--ws-space-20); }
+  .ws-console-dialog[data-person] .ws-console-dialog__body { padding-block-start: var(--ws-space-16); }
+  .ws-console-dialog[data-person]:has(> .ws-console-dialog__actions:empty) .ws-console-dialog__body { padding-block-end: var(--ws-space-20); }
+  .ws-console-dialog[data-person] .ws-console-dialog__actions { padding-block-end: var(--ws-space-20); }
+  .ws-console-dialog__avatar { width: calc(var(--ws-space-48) + var(--ws-space-4)); height: calc(var(--ws-space-48) + var(--ws-space-4)); font-size: var(--ws-type-flow-action-size); }
+  .ws-console-modal:has(> .ws-console-dialog[data-person]) { border-radius: var(--ws-radius-2xl) var(--ws-radius-2xl) 0 0; }
   .ws-console-overlay--panel { align-items: flex-end; }
   .ws-console-panel { width: 100vw; height: 92dvh; border-start-start-radius: calc(var(--ws-radius-xl) + var(--ws-space-2)); border-start-end-radius: calc(var(--ws-radius-xl) + var(--ws-space-2)); }
   .ws-console-panel[data-entering] { animation-name: ws-console-rise; }
