@@ -1101,6 +1101,23 @@ export interface paths {
         patch: operations["AuthAdminMembersController_updateSecurity"];
         trace?: never;
     };
+    "/api/v1/admin/members/{memberId}/sign-in-instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a created account’s sign-in details to an address outside this organisation, with a new temporary password that is also returned. Every send issues a new one; earlier ones stop working */
+        post: operations["AuthAdminMembersController_sendSignInInstructions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/members/{memberId}/sign-out": {
         parameters: {
             query?: never;
@@ -3768,8 +3785,16 @@ export interface components {
             email: string;
             memberId: string;
             ou: components["schemas"]["CreatedMemberOuDto"];
-            /** @example kofi.personal@example.com */
-            sentTo: string;
+            /**
+             * @description Null when nothing was sent
+             * @example kofi.personal@example.com
+             */
+            sentTo: string | null;
+            /**
+             * @description Shown once and never stored in readable form
+             * @example Xk7#pQ2mLw9a
+             */
+            temporaryPassword: string;
         };
         CreatedMemberOuDto: {
             _id: string;
@@ -4648,7 +4673,7 @@ export interface components {
             /** @example Asante */
             lastName?: string;
             /**
-             * @description Where the sign-in details (work address and temporary password) go. Defaults to the calling admin’s personal (recovery) email; with neither, the row is refused.
+             * @description Where the sign-in details (work address and temporary password) go. Leave it out to send them later with POST /v1/admin/members/:memberId/sign-in-instructions.
              * @example kofi.personal@example.com
              */
             sendTo?: string;
@@ -5297,6 +5322,19 @@ export interface components {
              * @example +2348012345678
              */
             phone: string;
+        };
+        SendSignInInstructionsDto: {
+            /** @example kofi.personal@example.com */
+            sendTo: string;
+        };
+        SendSignInInstructionsResponseDto: {
+            /** @example kofi.personal@example.com */
+            sentTo: string;
+            /**
+             * @description The new temporary password that was sent. Every send issues a new one; earlier ones stop working
+             * @example Xk7#pQ2mLw9a
+             */
+            temporaryPassword: string;
         };
         SetAudienceAppDto: {
             /** @description True to offer the audience in the app, false to stop. */
@@ -7874,6 +7912,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AuthAdminMembersController_sendSignInInstructions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendSignInInstructionsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendSignInInstructionsResponseDto"];
+                };
             };
         };
     };

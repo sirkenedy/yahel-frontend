@@ -111,11 +111,11 @@ describe('add people: checking addresses as they are typed', () => {
 });
 
 describe('add people: adding them', () => {
-  it('adds everyone in one request, into the chosen unit, then lists where each one’s sign-in details went', async () => {
+  it('adds everyone in one request, into the chosen unit, then lists each one’s details and whether they were sent', async () => {
     const create = vi.fn(async () => ({
       items: [
-        { memberId: 'm-9', email: 'femi.adebayo@northwind.example', sentTo: 'femi.a@example.com', ou: { _id: 'ou-lagos', name: 'Lagos office' } },
-        { memberId: 'm-10', email: 'kwame@northwind.example', sentTo: 'amara.personal@example.com', ou: { _id: 'ou-lagos', name: 'Lagos office' } },
+        { memberId: 'm-9', email: 'femi.adebayo@northwind.example', temporaryPassword: 'Xk7#pQ2mLw9a', sentTo: 'femi.a@example.com', ou: { _id: 'ou-lagos', name: 'Lagos office' } },
+        { memberId: 'm-10', email: 'kwame@northwind.example', temporaryPassword: 'Pq9#zR4nTb2c', sentTo: null, ou: { _id: 'ou-lagos', name: 'Lagos office' } },
       ],
     }));
     setup(free, create);
@@ -137,9 +137,10 @@ describe('add people: adding them', () => {
     expect(await screen.findByRole('heading', { level: 1, name: m.done.title(2) })).toBeInTheDocument();
     const [femi, kwame] = within(screen.getByRole('list', { name: m.done.list })).getAllByRole('listitem');
     expect(femi).toHaveTextContent('Femi Adebayo');
-    expect(femi).toHaveTextContent(m.done.meta('femi.adebayo@northwind.example', 'Lagos office'));
+    expect(femi).toHaveTextContent('femi.adebayo@northwind.example');
+    expect(femi).toHaveTextContent('Lagos office');
     expect(femi).toHaveTextContent(m.done.sentTo('femi.a@example.com'));
-    expect(kwame).toHaveTextContent(m.done.sentToYou);
+    expect(kwame).toHaveTextContent(m.done.notSent);
     expect(screen.getByRole('link', { name: m.done.back })).toHaveAttribute('href', '/u/0/users');
 
     await userEvent.click(screen.getByRole('button', { name: m.done.more }));
