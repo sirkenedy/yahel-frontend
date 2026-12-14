@@ -488,7 +488,7 @@
    "x": 1520,
    "y": 5560,
    "w": 1440,
-   "h": 1307,
+   "h": 900,
    "page": "console",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Web, light"
   },
@@ -504,7 +504,7 @@
    "x": 1520,
    "y": 7084,
    "w": 1440,
-   "h": 1307,
+   "h": 900,
    "page": "console",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Web, dark"
   },
@@ -736,7 +736,7 @@
    "x": 6080,
    "y": 5560,
    "w": 1440,
-   "h": 900,
+   "h": 1384,
    "page": "console",
    "title": "Admin / 02 Create and edit / 05 People added / Web, light"
   },
@@ -744,7 +744,7 @@
    "x": 6080,
    "y": 7084,
    "w": 1440,
-   "h": 900,
+   "h": 1384,
    "page": "console",
    "title": "Admin / 02 Create and edit / 05 People added / Web, dark"
   },
@@ -1392,7 +1392,7 @@
    "x": 1020,
    "y": 3078,
    "w": 390,
-   "h": 2211,
+   "h": 871,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Phone, light"
   },
@@ -1400,7 +1400,7 @@
    "x": 1490,
    "y": 3078,
    "w": 390,
-   "h": 2211,
+   "h": 871,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Phone, dark"
   },
@@ -1440,7 +1440,7 @@
    "x": 4080,
    "y": 3078,
    "w": 390,
-   "h": 844,
+   "h": 1903,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 05 People added / Phone, light"
   },
@@ -1448,7 +1448,7 @@
    "x": 4550,
    "y": 3078,
    "w": 390,
-   "h": 844,
+   "h": 1903,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 05 People added / Phone, dark"
   },
@@ -1753,7 +1753,7 @@
    "x": 10640,
    "y": 5560,
    "w": 1440,
-   "h": 1307,
+   "h": 900,
    "page": "console",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Web, light"
   },
@@ -1761,7 +1761,7 @@
    "x": 10640,
    "y": 7084,
    "w": 1440,
-   "h": 1307,
+   "h": 900,
    "page": "console",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Web, dark"
   },
@@ -1961,7 +1961,7 @@
    "x": 7140,
    "y": 3078,
    "w": 390,
-   "h": 2211,
+   "h": 902,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Phone, light"
   },
@@ -1969,7 +1969,7 @@
    "x": 7610,
    "y": 3078,
    "w": 390,
-   "h": 2211,
+   "h": 902,
    "page": "consolePhone",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Phone, dark"
   },
@@ -2313,7 +2313,7 @@
    "x": 1896,
    "y": 2141,
    "w": 768,
-   "h": 1426,
+   "h": 1024,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Tablet, light"
   },
@@ -2321,7 +2321,7 @@
    "x": 2784,
    "y": 2141,
    "w": 768,
-   "h": 1426,
+   "h": 1024,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 02 Remove a user / Tablet, dark"
   },
@@ -2361,7 +2361,7 @@
    "x": 7584,
    "y": 2141,
    "w": 768,
-   "h": 1024,
+   "h": 1364,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 05 People added / Tablet, light"
   },
@@ -2369,7 +2369,7 @@
    "x": 8472,
    "y": 2141,
    "w": 768,
-   "h": 1024,
+   "h": 1364,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 05 People added / Tablet, dark"
   },
@@ -2409,7 +2409,7 @@
    "x": 13272,
    "y": 2141,
    "w": 768,
-   "h": 1426,
+   "h": 1024,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Tablet, light"
   },
@@ -2417,7 +2417,7 @@
    "x": 14160,
    "y": 2141,
    "w": 768,
-   "h": 1426,
+   "h": 1024,
    "page": "consoleTablet",
    "title": "Admin / 02 Create and edit / 08 Remove a user, hand over work / Tablet, dark"
   },
@@ -4090,6 +4090,54 @@
    "h": 844,
    "page": "consolePhone",
    "title": "Admin / 03 Guests / 34 Remove guests / Phone, dark"
+  },
+  "console/UserDeletedWeb.dc.html": {
+   "x": 20000,
+   "y": 14700,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 02 Create and edit / 08b Remove a user, what happens next / Web, light"
+  },
+  "console/UserDeletedWebDark.dc.html": {
+   "x": 20000,
+   "y": 15996,
+   "w": 1440,
+   "h": 900,
+   "page": "console",
+   "title": "Admin / 02 Create and edit / 08b Remove a user, what happens next / Web, dark"
+  },
+  "console/UserDeletedMobile.dc.html": {
+   "x": 13290,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 02 Create and edit / 08b Remove a user, what happens next / Phone, light"
+  },
+  "console/UserDeletedMobileDark.dc.html": {
+   "x": 13760,
+   "y": 10186,
+   "w": 390,
+   "h": 844,
+   "page": "consolePhone",
+   "title": "Admin / 02 Create and edit / 08b Remove a user, what happens next / Phone, dark"
+  },
+  "console/UserDeletedTablet.dc.html": {
+   "x": 13184,
+   "y": 8082,
+   "w": 768,
+   "h": 1024,
+   "page": "consoleTablet",
+   "title": "Admin / 02 Create and edit / 08b Remove a user, what happens next / Tablet, light"
+  },
+  "console/UserDeletedTabletDark.dc.html": {
+   "x": 14072,
+   "y": 8082,
+   "w": 768,
+   "h": 1024,
+   "page": "consoleTablet",
+   "title": "Admin / 02 Create and edit / 08b Remove a user, what happens next / Tablet, dark"
   }
  },
  "order": [
@@ -4596,7 +4644,13 @@
   "console/GuestsBulkGroupMobile.dc.html",
   "console/GuestsBulkGroupMobileDark.dc.html",
   "console/GuestsRemoveMobile.dc.html",
-  "console/GuestsRemoveMobileDark.dc.html"
+  "console/GuestsRemoveMobileDark.dc.html",
+  "console/UserDeletedWeb.dc.html",
+  "console/UserDeletedWebDark.dc.html",
+  "console/UserDeletedMobile.dc.html",
+  "console/UserDeletedMobileDark.dc.html",
+  "console/UserDeletedTablet.dc.html",
+  "console/UserDeletedTabletDark.dc.html"
  ],
  "notes": {
   "overview-guide": {
@@ -4893,7 +4947,7 @@
    "size": "l",
    "fill": "blue",
    "page": "console",
-   "text": "Guests · how it works\n\nSame list as Users, without the unit tree: guests always live in the Guests unit. Search, filter by status, click a guest to open the same details page as a user (their unit can't be changed).\n\nInvite guests: type or paste addresses. Each one is checked as you add it. These can't be guests, and say why:\n• an address on one of your own verified domains (offer: Add as a user)\n• Yahel's own public domains (yahel.com)\n• a domain another Yahel organisation manages (we don't say which one)\n• someone who is already a guest or already invited (offer: Open)\n• anything that isn't a full email address\n\nSend stays off until every address can be invited. New guests show as Invited until they accept.\n\nDownload guests works like Download people, with one filter: status. It shows how many guests you'll get before you download.\n\nRow actions (Users and Guests, same as Groups): hover a row to see quick icons (Reset password or Resend invitation, Send email); ⋮ opens every action: Add to groups, Change unit (users only), Sign out everywhere, Suspend or Restore access, and Remove user / Remove guest / Cancel invitation. On touch screens only ⋮ shows, and the menu opens as a sheet.\n\nBulk actions: tick rows and the dark bar appears. Users: Move to unit, Add to group, Send email, Reset passwords, Suspend, Delete. Guests: Add to group, Send email, Resend invitations (when any are invited), Suspend, Remove."
+   "text": "Guests · how it works\n\nSame list as Users, without the unit tree: guests always live in the Guests unit. Search, filter by status, click a guest to open the same details page as a user (their unit can't be changed).\n\nInvite guests: type or paste addresses. Each one is checked as you add it. These can't be guests, and say why:\n• an address on one of your own verified domains (offer: Add as a user)\n• Yahel's own public domains (yahel.com)\n• a domain another Yahel organisation manages (we don't say which one)\n• someone who is already a guest or already invited (offer: Open)\n• anything that isn't a full email address\n\nSend stays off until every address can be invited. New guests show as Invited until they accept.\n\nDownload guests works like Download people, with one filter: status. It shows how many guests you'll get before you download.\n\nRow actions (Users and Guests, same as Groups): hover a row to see quick icons (Reset password or Resend invitation, Send email); ⋮ opens every action: Add to groups, Change unit (users only), Sign out everywhere, Suspend or Restore access, and Remove user / Remove guest / Cancel invitation. On touch screens only ⋮ shows, and the menu opens as a sheet.\n\nBulk actions: tick rows and the dark bar appears. Users: Move to unit, Add to group, Send email, Reset passwords, Suspend, Delete. Guests: Add to group, Send email, Resend invitations (when any are invited), Suspend, Remove.\n\nPeople added: each new person shows their username and a temporary password (hidden until you press the eye) with copy buttons, plus 'Send sign-in instructions to' prefilled with the personal email from the form. Send one at a time, or all at once. An address on your own domains is refused (they can't open it yet). Passwords are only shown on this page.\n\nRemoving a user: 1 choose Delete or Archive (archive keeps their data, costs less); 2 optionally move their Drive files, calendar events or a copy of their mail to someone, then tick the acknowledgement before Delete unlocks; 3 what happens next, with Undo. Guests use the simpler Remove guest confirmation."
   }
  },
  "designSystems": []
