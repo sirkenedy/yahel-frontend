@@ -137,7 +137,7 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
       isOpen={isOpen}
       onOpenChange={(open) => (open || save.isPending ? undefined : onClose())}
       title={e.title(name)}
-      lede={isGuest(person) ? e.ledeGuest : e.lede}
+      lede={ownedByThem ? e.ledePersonal : isGuest(person) ? e.ledeGuest : e.lede}
       closeLabel={m.close}
       actions={
         <>
