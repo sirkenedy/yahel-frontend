@@ -48,8 +48,10 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
   const unitList = useQuery(unitsQuery(session, tenantId));
   const removed = member.data?.status === 'removed';
   const canEdit = !!member.data && !removed;
+  // Only the person can rename a personal account; the organisation can still edit its profile.
+  const canRename = canEdit && member.data?.person?.accountType !== 'personal';
   // A guest keeps its guest ID: no aliases and no other primary address.
-  const canAlias = canEdit && member.data?.type !== 'guest';
+  const canAlias = canRename && member.data?.type !== 'guest';
   const aliases = useQuery({ ...aliasesQuery(session, tenantId, memberId), enabled: canAlias });
   const [open, setOpen] = useState<Open | null>(null);
   const reasonId = useId();
@@ -121,7 +123,7 @@ export function UserPage({ session, tenantId, memberId, slot, organisation, crum
       back={{ href: usersHref, label: m.usersBack }}
       headCard
       titleAction={
-        canEdit ? (
+        canRename ? (
           <FlowButton variant="round" aria-label={canAlias ? m.editName : m.editGuestName} onPress={() => setOpen('edit')}>
             <FlowIcon name="pencil" />
           </FlowButton>

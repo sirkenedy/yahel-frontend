@@ -237,6 +237,17 @@ describe('UserPage', () => {
     expect(within(panel).queryByRole('textbox', { name: a.edit.address })).not.toBeInTheDocument();
   });
 
+  it('leaves a personal account’s name to its owner, but lets its profile be edited', async () => {
+    show('m-guest');
+    await screen.findByRole('region', { name: m.addresses });
+    expect(screen.queryByRole('button', { name: m.editGuestName })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.editName })).not.toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole('region', { name: m.profile })).getByRole('button', { name: m.edit }));
+    const panel = await screen.findByRole('dialog');
+    expect(within(panel).queryByRole('textbox', { name: a.edit.first })).not.toBeInTheDocument();
+    expect(within(panel).getByRole('textbox', { name: new RegExp(a.edit.jobTitle) })).toBeEnabled();
+  });
+
   it('resends sign-in details to someone invited', async () => {
     const api = show('m-2');
     await userEvent.click(await screen.findByRole('button', { name: a.resend }));
