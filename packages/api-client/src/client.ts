@@ -1,6 +1,6 @@
 import { ApiError } from './errors';
 import type { paths } from './schema';
-import type { Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
+import type { Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, OAuthApproval, OAuthRequest, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Path = keyof paths;
@@ -233,6 +233,13 @@ export function createApiClient(options: ApiClientOptions) {
       leave: (groupId: string) => request<null>('POST', '/api/v1/groups/{groupId}/leave', { auth: true, params: { groupId } }),
       /** My own email delivery, for a direct member. */
       updateMe: (groupId: string, body: { delivery: GroupDelivery }) => request<{ delivery: GroupDelivery }>('PATCH', '/api/v1/groups/{groupId}/me', { auth: true, params: { groupId }, body }),
+    },
+    /** An app's sign-in hand-off. The request id comes from the authorize redirect; an unknown or expired one answers `OAUTH_REQUEST_EXPIRED`. */
+    oauth: {
+      /** Public: which app the sign-in is for. */
+      request: (requestId: string, signal?: AbortSignal) => request<OAuthRequest>('GET', '/api/v1/oauth2/requests/{requestId}', { params: { requestId }, signal }),
+      /** Lets the app in as the signed-in account; the browser then goes to `redirectTo`. */
+      approve: (requestId: string) => request<OAuthApproval>('POST', '/api/v1/oauth2/requests/{requestId}/approve', { auth: true, params: { requestId } }),
     },
     tenants: {
       /** Whether a domain a business says it owns can still be claimed by a new workspace. Advice: registering decides. */
