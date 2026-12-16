@@ -852,6 +852,34 @@ test.describe('accounts: signing in for an app', () => {
     expect(approvals[0]!.authorization).toMatch(/^Bearer /);
   });
 
+  test('a request that expires before the account is picked says so, and stays here', async ({ page }) => {
+    const api = await mockApi(page, { remembered: [amara] });
+    await stubApp(page);
+    await visit(page, forApp(oauthRequest.id));
+    await expect(page.getByText('to continue to Yahel Mail')).toBeVisible();
+    api.failNext(`/v1/oauth2/requests/${oauthRequest.id}/approve`, 404, 'OAUTH_REQUEST_EXPIRED');
+
+    await page.getByRole('button', { name: new RegExp(`^Switch to.*${amara.email}`) }).click();
+    await expect(page.getByText('This sign-in link has expired. Go back to the app and try again.')).toBeVisible();
+    expect(page.url().startsWith(accountsUrl)).toBe(true);
+  });
+
+  test('an address that is not a web address is not followed', async ({ page }) => {
+    const api = await mockApi(page, { remembered: [amara], oauthRedirectTo: 'javascript:alert(document.domain)' });
+    const dialogs: string[] = [];
+    page.on('dialog', (dialog) => {
+      dialogs.push(dialog.message());
+      void dialog.dismiss();
+    });
+    await visit(page, forApp(oauthRequest.id));
+    await page.getByRole('button', { name: new RegExp(`^Switch to.*${amara.email}`) }).click();
+
+    await expect(page.getByText('Something went wrong on our side')).toBeVisible();
+    expect(api.calls.filter((call) => call.path.endsWith('/approve'))).toHaveLength(1);
+    expect(dialogs).toEqual([]);
+    expect(page.url().startsWith(accountsUrl)).toBe(true);
+  });
+
   test('an expired request says so, and signing in stays here', async ({ page }) => {
     const api = await mockApi(page, { remembered: [] });
     await visit(page, forApp('e'.repeat(64)));

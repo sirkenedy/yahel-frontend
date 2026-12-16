@@ -192,6 +192,8 @@ export interface MockApiOptions {
   rateLimited?: boolean | { retryAfter: number; exposed: boolean };
   /** Accounts, by address, whose phone is already confirmed. */
   verifiedPhones?: string[];
+  /** Where approving `oauthRequest` sends the browser, in place of its own `redirectTo`. */
+  oauthRedirectTo?: string;
 }
 
 /** Stands in for the backend. Tokens rotate on every refresh so tests can tell them apart. */
@@ -508,7 +510,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     const signedIn = accounts.find((known) => known.profile.email === owner)?.profile;
     if (!signedIn) return fail(route, 401, 'SESSION_EXPIRED');
     if (path === '/v1/me') return ok(route, signedIn);
-    if (oauth?.[2] && request.method() === 'POST') return oauth[1] === oauthRequest.id ? ok(route, { redirectTo: oauthRequest.redirectTo }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
+    if (oauth?.[2] && request.method() === 'POST') return oauth[1] === oauthRequest.id ? ok(route, { redirectTo: options.oauthRedirectTo ?? oauthRequest.redirectTo }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
     // A member's session is in their workspace; anyone else's is personal.
     if (path === '/v1/auth/contexts') {
       const membership = accounts.find((known) => known.profile === signedIn)?.membership;
