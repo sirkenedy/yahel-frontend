@@ -1758,6 +1758,41 @@
         ],
         "type": "object"
       },
+      "CreateOAuthAppDto": {
+        "properties": {
+          "clientId": {
+            "example": "yahel-mail-ios",
+            "type": "string"
+          },
+          "name": {
+            "example": "Yahel Mail for iPhone",
+            "type": "string"
+          },
+          "redirectUris": {
+            "example": [
+              "https://mail.yahel.com/oauth/callback"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "web",
+              "native"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "type",
+          "redirectUris"
+        ],
+        "type": "object"
+      },
       "CreateOuDto": {
         "properties": {
           "description": {
@@ -3953,6 +3988,41 @@
           "_id",
           "name",
           "building"
+        ],
+        "type": "object"
+      },
+      "OAuthApproveResponseDto": {
+        "properties": {
+          "redirectTo": {
+            "example": "https://mail.yahel.com/oauth/callback?code=…&state=…&iss=…",
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirectTo"
+        ],
+        "type": "object"
+      },
+      "OAuthRequestAppDto": {
+        "properties": {
+          "name": {
+            "example": "Yahel Mail for iPhone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "OAuthRequestResponseDto": {
+        "properties": {
+          "app": {
+            "$ref": "#/components/schemas/OAuthRequestAppDto"
+          }
+        },
+        "required": [
+          "app"
         ],
         "type": "object"
       },
@@ -6544,6 +6614,27 @@
         "required": [
           "delivery"
         ],
+        "type": "object"
+      },
+      "UpdateOAuthAppDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "redirectUris": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "suspended"
+            ],
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "UpdateOuDto": {
@@ -16593,6 +16684,159 @@
         ]
       }
     },
+    "/api/v1/oauth2/authorize": {
+      "get": {
+        "operationId": "OAuthController_authorize",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "response_type",
+            "required": true,
+            "schema": {
+              "example": "code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "client_id",
+            "required": true,
+            "schema": {
+              "example": "yahel-mail-ios",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "redirect_uri",
+            "required": true,
+            "schema": {
+              "example": "https://mail.yahel.com/oauth/callback",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "example": "openid email profile",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "base64url SHA-256 of the code verifier, 43–128 characters",
+            "in": "query",
+            "name": "code_challenge",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "code_challenge_method",
+            "required": true,
+            "schema": {
+              "example": "S256",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nonce",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Start sign-in for one of our apps; redirects to the accounts sign-in page",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/v1/oauth2/requests/{requestId}": {
+      "get": {
+        "operationId": "OAuthController_findRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthRequestResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "The app a pending sign-in request is for",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/v1/oauth2/requests/{requestId}/approve": {
+      "post": {
+        "operationId": "OAuthController_approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthApproveResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Finish a sign-in request as the signed-in account and get the return address",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
     "/api/v1/organizational-units": {
       "get": {
         "operationId": "OrganizationalUnitsController_listOus",
@@ -16872,6 +17116,164 @@
         "summary": "Get a single delivery log entry",
         "tags": [
           "platform-notifications"
+        ]
+      }
+    },
+    "/api/v1/platform/oauth-apps": {
+      "get": {
+        "operationId": "PlatformOAuthAppsController_findAll",
+        "parameters": [
+          {
+            "description": "Partial match on client id or name",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "suspended"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "web",
+                "native"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List registered apps (super-admin)",
+        "tags": [
+          "Platform-oauth-apps"
+        ]
+      },
+      "post": {
+        "operationId": "PlatformOAuthAppsController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOAuthAppDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register one of our apps (super-admin)",
+        "tags": [
+          "Platform-oauth-apps"
+        ]
+      }
+    },
+    "/api/v1/platform/oauth-apps/{clientId}": {
+      "patch": {
+        "operationId": "PlatformOAuthAppsController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {}
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOAuthAppDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename, change addresses, or suspend an app (super-admin)",
+        "tags": [
+          "Platform-oauth-apps"
         ]
       }
     },
