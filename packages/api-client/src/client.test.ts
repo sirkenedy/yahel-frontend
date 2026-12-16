@@ -491,6 +491,21 @@ describe('createApiClient', () => {
     expect(JSON.parse(init.body)).toEqual({ passwordChangeToken: 'pct-1', newPassword: 'Brand-new-1!' });
   });
 
+  it.each([
+    ['request', (api: ReturnType<typeof createApiClient>) => api.oauth.request('a3f9'.repeat(16)), 'GET', `/api/v1/oauth2/requests/${'a3f9'.repeat(16)}`, undefined, { app: { name: 'Yahel Mail' } }],
+    ['approve', (api: ReturnType<typeof createApiClient>) => api.oauth.approve('a3f9'.repeat(16)), 'POST', `/api/v1/oauth2/requests/${'a3f9'.repeat(16)}/approve`, 'Bearer token-1', { redirectTo: 'https://mail.yahel.example/cb?code=c&state=s' }],
+  ] as const)('oauth.%s sends %s to the request, with the bearer token only to approve', async (_, call, method, path, authorization, data) => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(call(api)).resolves.toEqual(data);
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe(`http://api.test${path}`);
+    expect(init.method).toBe(method);
+    expect(init.headers.Authorization).toBe(authorization);
+  });
+
   it('keeps the one-time token a sign-in refused with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED carries', async () => {
     const fetchMock = vi.fn().mockResolvedValue(json(403, { success: false, error: { code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', message: 'Choose a new password' }, meta: { passwordChangeToken: 'pct-1', requestId: 'r-1' } }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', fetch: fetchMock });
