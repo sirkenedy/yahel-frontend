@@ -31,7 +31,7 @@ export function StepFrame({ title, lede, requests, feedback, toFix, next, childr
       pageTitle={m.pageTitle(title)}
       lede={lede}
       requests={requests}
-      feedback={feedback}
+      feedback={feedback ?? state.leaveFeedback}
       toFix={toFix}
       next={{ 'reset-password': { label: m.resetYourPassword, href: stepPath('recover') }, 'sign-in-again': { label: m.signInAgain, href: stepPath('password') }, support: meta.screens.exits.support ? { label: m.contactSupport, href: meta.screens.exits.support } : null, 'remove-account': { label: m.removeAnAccount, onPress: actions.openRemoval }, ...next }}
       screens={meta.screens}

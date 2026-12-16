@@ -1,7 +1,7 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
-import { accountsUrl, at, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openBrokenStep, openRecoverCodeStep, openRecoverStep, signInWithPassword, stubPasskeys, visit } from './support/accounts';
-import { backupCode, credentials, emailCode, mockApi, pendingEmail, pendingPassword, resetCode, secondStepCode, temporaryCredentials, twoStepCredentials } from './support/api';
+import { accountsUrl, at, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openBrokenStep, openRecoverCodeStep, openRecoverStep, signInWithPassword, stubApp, stubPasskeys, visit } from './support/accounts';
+import { backupCode, credentials, emailCode, mockApi, oauthRequest, pendingEmail, pendingPassword, resetCode, secondStepCode, temporaryCredentials, twoStepCredentials } from './support/api';
 
 const newPassword = 'Sunrise over Lekki 94!';
 const password = (page: Page) => page.getByLabel('Password', { exact: true });
@@ -829,6 +829,70 @@ test.describe('accounts: signing in for Admin', () => {
     await expect(page).toHaveURL(/\/signin\/choose/);
     await expect(page.getByText('Sign in with an administrator account.')).toHaveCount(0);
     await expect(page.getByRole('main')).not.toContainText('Admin now');
+  });
+});
+
+test.describe('accounts: signing in for an app', () => {
+  const forApp = (id: string) => `/signin?for=oauth&request=${id}`;
+  const amara = { email: credentials.email, displayName: 'Amara Okafor', kind: 'business' as const, organisation: 'Northwind Studio', role: 'MEMBER' as const, signedIn: true };
+
+  test('names the app, and the account picked lets it in and goes to the address the server gives', async ({ page }) => {
+    const api = await mockApi(page, { remembered: [amara] });
+    await stubApp(page);
+    await visit(page, forApp(oauthRequest.id));
+
+    await expect(page).toHaveURL(/\/signin\/choose\?.*for=oauth/);
+    await expect(page.getByText('to continue to Yahel Mail')).toBeVisible();
+
+    await page.getByRole('button', { name: new RegExp(`^Switch to.*${amara.email}`) }).click();
+    await page.waitForURL((url) => url.origin !== accountsUrl);
+    expect(page.url()).toBe(oauthRequest.redirectTo);
+    const approvals = api.calls.filter((call) => call.path === `/v1/oauth2/requests/${oauthRequest.id}/approve`);
+    expect(approvals).toHaveLength(1);
+    expect(approvals[0]!.authorization).toMatch(/^Bearer /);
+  });
+
+  test('a request that expires before the account is picked says so, and stays here', async ({ page }) => {
+    const api = await mockApi(page, { remembered: [amara] });
+    await stubApp(page);
+    await visit(page, forApp(oauthRequest.id));
+    await expect(page.getByText('to continue to Yahel Mail')).toBeVisible();
+    api.failNext(`/v1/oauth2/requests/${oauthRequest.id}/approve`, 404, 'OAUTH_REQUEST_EXPIRED');
+
+    await page.getByRole('button', { name: new RegExp(`^Switch to.*${amara.email}`) }).click();
+    await expect(page.getByText('This sign-in link has expired. Go back to the app and try again.')).toBeVisible();
+    expect(page.url().startsWith(accountsUrl)).toBe(true);
+  });
+
+  test('an address that is not a web address is not followed', async ({ page }) => {
+    const api = await mockApi(page, { remembered: [amara], oauthRedirectTo: 'javascript:alert(document.domain)' });
+    const dialogs: string[] = [];
+    page.on('dialog', (dialog) => {
+      dialogs.push(dialog.message());
+      void dialog.dismiss();
+    });
+    await visit(page, forApp(oauthRequest.id));
+    await page.getByRole('button', { name: new RegExp(`^Switch to.*${amara.email}`) }).click();
+
+    await expect(page.getByText('Something went wrong on our side')).toBeVisible();
+    expect(api.calls.filter((call) => call.path.endsWith('/approve'))).toHaveLength(1);
+    expect(dialogs).toEqual([]);
+    expect(page.url().startsWith(accountsUrl)).toBe(true);
+  });
+
+  test('an expired request says so, and signing in stays here', async ({ page }) => {
+    const api = await mockApi(page, { remembered: [] });
+    await visit(page, forApp('e'.repeat(64)));
+
+    await expect(page.getByText('This sign-in link has expired. Go back to the app and try again.')).toBeVisible();
+    await page.getByLabel('Email').fill(credentials.email);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await password(page).fill(credentials.password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await expect.poll(() => api.calls.filter((call) => call.path.endsWith('/approve')).length).toBe(1);
+    await expect(page.getByText('This sign-in link has expired. Go back to the app and try again.')).toBeVisible();
+    expect(page.url().startsWith(accountsUrl)).toBe(true);
   });
 });
 

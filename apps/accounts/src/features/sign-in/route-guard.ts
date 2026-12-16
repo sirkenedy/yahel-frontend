@@ -17,15 +17,20 @@ export interface SignInGuardContext {
 /** A handle names an account in this browser only, so only its shape is checked; anything else is ignored, never shown. */
 const HANDLE = /^[A-Za-z0-9_-]{8,64}$/;
 
+/** An app's sign-in request id, from the authorize redirect: only its shape is checked, as a handle's is. */
+const OAUTH_REQUEST = /^[A-Za-z0-9_-]{20,100}$/;
+
 /** Who an app may ask for. Anything else is ignored, never shown. */
-const PURPOSES = ['admin'] as const;
+const PURPOSES = ['admin', 'oauth'] as const;
 export type SignInPurpose = (typeof PURPOSES)[number];
 
 export interface SignInSearch {
   /** One of this browser's accounts, by its handle, for which the app asks the password step. */
   account?: string;
-  /** `admin`: Admin sent the person here, and only an administrator account may go back to it. */
+  /** `admin`: Admin sent the person here, and only an administrator account may go back to it. `oauth`: an app's sign-in, named by `request`. */
   for?: SignInPurpose;
+  /** The app's sign-in request, approved as the account signed in to. */
+  request?: string;
 }
 
 const purposeOf = (value: unknown) => PURPOSES.find((purpose) => purpose === value);
@@ -33,7 +38,8 @@ const purposeOf = (value: unknown) => PURPOSES.find((purpose) => purpose === val
 export const validateSignInSearch = (search: Record<string, unknown>): SignInSearch => {
   const account = typeof search.account === 'string' && HANDLE.test(search.account) ? search.account : undefined;
   const purpose = purposeOf(search.for);
-  return { ...(account ? { account } : {}), ...(purpose ? { for: purpose } : {}) };
+  const request = typeof search.request === 'string' && OAUTH_REQUEST.test(search.request) ? search.request : undefined;
+  return { ...(account ? { account } : {}), ...(purpose ? { for: purpose } : {}), ...(request ? { request } : {}) };
 };
 
 /**

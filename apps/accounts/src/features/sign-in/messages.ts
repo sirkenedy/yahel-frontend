@@ -8,6 +8,8 @@ export const signInMessages = {
   chooseTitle: 'Choose an account.',
   chooseLede: 'to continue to Yahel',
   chooseAdminLede: 'to continue to Admin',
+  continueTo: (app: string) => `to continue to ${app}`,
+  oauthExpired: 'This sign-in link has expired. Go back to the app and try again.',
   accountsLabel: 'Accounts on this device',
   switchTo: 'Switch to',
   signInTo: 'Sign in to',

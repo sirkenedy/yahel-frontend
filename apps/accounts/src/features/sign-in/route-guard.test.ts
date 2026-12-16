@@ -78,6 +78,13 @@ describe('an account asked for by its handle', () => {
     for (const purpose of ['Admin', 'mail', '<b>admin</b>', 1, ['admin'], undefined]) expect(validateSignInSearch({ for: purpose })).toEqual({});
   });
 
+  it('keeps an app’s sign-in request id by its shape, and drops anything else', () => {
+    const request = 'a3f9'.repeat(16);
+    expect(validateSignInSearch({ for: 'oauth', request })).toEqual({ for: 'oauth', request });
+    expect(validateSignInSearch({ for: 'oauth', request: 'Zm9vYmFyX2Jhei1xdXV4LTEyMw' })).toEqual({ for: 'oauth', request: 'Zm9vYmFyX2Jhei1xdXV4LTEyMw' });
+    for (const bad of ['short', 'x'.repeat(101), `${request}/..`, 'a b'.repeat(10), 42, undefined]) expect(validateSignInSearch({ for: 'oauth', request: bad })).toEqual({ for: 'oauth' });
+  });
+
   it('opens the password for a remembered account that is signed out, with its address from this browser’s list', async () => {
     const shared = context({ accounts: 2 });
     await loadSignInFacts(shared);

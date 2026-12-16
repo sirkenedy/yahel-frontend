@@ -132,6 +132,12 @@ export interface WorkspaceSettings {
 /** The workspace's plan, trial and seats, as `GET /admin/tenants/me` and `GET /admin/dashboard` carry it. `seats.limit` is `null` when there is none. */
 export type BillingSummary = Schemas['TenantBillingResponseDto'];
 
+/** `GET /oauth2/requests/:requestId`: the app an OAuth sign-in is for, named the way the sign-in page says "to continue to …". */
+export type OAuthRequest = Schemas['OAuthRequestResponseDto'];
+
+/** `POST /oauth2/requests/:requestId/approve`: where the browser goes next, the app's own address with its code. */
+export type OAuthApproval = Schemas['OAuthApproveResponseDto'];
+
 /** `GET /admin/dashboard`: everything Home shows, in one answer. A setup item with `available: false` is not built yet. */
 export type AdminDashboard = Schemas['AdminDashboardResponseDto'];
 

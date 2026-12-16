@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { RecoveryChannels } from '@yahel/api-client';
+import type { ApiClient, RecoveryChannels } from '@yahel/api-client';
 import type { PasskeyClient } from '@yahel/auth';
 
 // These run before anyone is signed in, so the keys carry the feature and no account context;
@@ -26,4 +26,14 @@ export const recoveryOptionsQuery = (recovery: RecoveryChannels, email: string |
     queryFn: () => recovery.options(email ?? ''),
     enabled: email !== null,
     staleTime: Infinity,
+  });
+
+/** The app an OAuth sign-in is for, by its request id; public. */
+export const oauthRequestQuery = (api: ApiClient, requestId: string | undefined) =>
+  queryOptions({
+    queryKey: ['sign-in', 'oauth-request', requestId],
+    queryFn: ({ signal }) => api.oauth.request(requestId ?? '', signal),
+    enabled: requestId !== undefined,
+    staleTime: Infinity,
+    retry: false,
   });

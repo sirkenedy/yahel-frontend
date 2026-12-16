@@ -2870,6 +2870,57 @@ export interface paths {
         patch: operations["NotificationsController_markRead"];
         trace?: never;
     };
+    "/api/v1/oauth2/authorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Start sign-in for one of our apps; redirects to the accounts sign-in page */
+        get: operations["OAuthController_authorize"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/oauth2/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The app a pending sign-in request is for */
+        get: operations["OAuthController_findRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/oauth2/requests/{requestId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish a sign-in request as the signed-in account and get the return address */
+        post: operations["OAuthController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizational-units": {
         parameters: {
             query?: never;
@@ -2970,6 +3021,41 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/oauth-apps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List registered apps (super-admin) */
+        get: operations["PlatformOAuthAppsController_findAll"];
+        put?: never;
+        /** Register one of our apps (super-admin) */
+        post: operations["PlatformOAuthAppsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/oauth-apps/{clientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename, change addresses, or suspend an app (super-admin) */
+        patch: operations["PlatformOAuthAppsController_update"];
         trace?: never;
     };
     "/api/v1/platform/tenants": {
@@ -3731,6 +3817,20 @@ export interface components {
         };
         CreateMembersResponseDto: {
             items: components["schemas"]["CreatedMemberItemDto"][];
+        };
+        CreateOAuthAppDto: {
+            /** @example yahel-mail-ios */
+            clientId: string;
+            /** @example Yahel Mail for iPhone */
+            name: string;
+            /**
+             * @example [
+             *       "https://mail.yahel.com/oauth/callback"
+             *     ]
+             */
+            redirectUris: string[];
+            /** @enum {string} */
+            type: "web" | "native";
         };
         CreateOuDto: {
             /** @example The platform engineering team */
@@ -4524,6 +4624,17 @@ export interface components {
             building: components["schemas"]["NeverReleaseBuildingRefResponseDto"] | null;
             /** @example Lagoon */
             name: string;
+        };
+        OAuthApproveResponseDto: {
+            /** @example https://mail.yahel.com/oauth/callback?code=…&state=…&iss=… */
+            redirectTo: string;
+        };
+        OAuthRequestAppDto: {
+            /** @example Yahel Mail for iPhone */
+            name: string;
+        };
+        OAuthRequestResponseDto: {
+            app: components["schemas"]["OAuthRequestAppDto"];
         };
         OuPoliciesDto: {
             inheritFromParent?: boolean;
@@ -5631,6 +5742,12 @@ export interface components {
         UpdateMyGroupMembershipDto: {
             /** @enum {string} */
             delivery: "each" | "digest" | "none";
+        };
+        UpdateOAuthAppDto: {
+            name?: string;
+            redirectUris?: string[];
+            /** @enum {string} */
+            status?: "active" | "suspended";
         };
         UpdateOuDto: {
             /** @example The platform engineering team */
@@ -10764,6 +10881,75 @@ export interface operations {
             };
         };
     };
+    OAuthController_authorize: {
+        parameters: {
+            query: {
+                response_type: string;
+                client_id: string;
+                redirect_uri: string;
+                scope?: string;
+                state?: string;
+                /** @description base64url SHA-256 of the code verifier, 43–128 characters */
+                code_challenge: string;
+                code_challenge_method: string;
+                nonce?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OAuthController_findRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OAuthRequestResponseDto"];
+                };
+            };
+        };
+    };
+    OAuthController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OAuthApproveResponseDto"];
+                };
+            };
+        };
+    };
     OrganizationalUnitsController_listOus: {
         parameters: {
             query?: never;
@@ -10882,6 +11068,77 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformOAuthAppsController_findAll: {
+        parameters: {
+            query?: {
+                /** @description Partial match on client id or name */
+                search?: string;
+                status?: "active" | "suspended";
+                type?: "web" | "native";
+                page?: number;
+                limit?: number;
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformOAuthAppsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOAuthAppDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformOAuthAppsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOAuthAppDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {

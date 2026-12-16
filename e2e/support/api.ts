@@ -56,6 +56,13 @@ const meetsPasswordPolicy = (password: string) => password.length >= 8 && [/[a-z
 export const claimedDomain = 'northwind.example';
 
 export const requestId = 'req-e2e-7F3K2Q';
+
+/**
+ * An app's sign-in hand-off: `/oauth2/authorize` sends the browser to `/signin?for=oauth&request=<id>`. Only this
+ * request is live; any other id answers `OAUTH_REQUEST_EXPIRED`, as an unknown or spent one does.
+ */
+export const oauthRequest = { id: 'a3f9c2d17b4e8f60'.repeat(4), app: 'Yahel Mail', redirectTo: 'http://localhost:5173/oauth/callback?code=e2e-code&state=e2e-state&iss=yahel' };
+const oauthRequestPath = /^\/v1\/oauth2\/requests\/([^/]+)(\/approve)?$/;
 /**
  * The administrator of the seeded workspace (`claimedDomain`), made by workspace sign-up whose phone was never
  * checked: the backend takes the address as verified and answers a right password with a phone challenge instead
@@ -185,6 +192,8 @@ export interface MockApiOptions {
   rateLimited?: boolean | { retryAfter: number; exposed: boolean };
   /** Accounts, by address, whose phone is already confirmed. */
   verifiedPhones?: string[];
+  /** Where approving `oauthRequest` sends the browser, in place of its own `redirectTo`. */
+  oauthRedirectTo?: string;
 }
 
 /** Stands in for the backend. Tokens rotate on every refresh so tests can tell them apart. */
@@ -303,6 +312,8 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', message: 'Server said: FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED' }, meta: { passwordChangeToken, requestId } }) });
     };
 
+    const oauth = oauthRequestPath.exec(path);
+    if (oauth && !oauth[2] && request.method() === 'GET') return oauth[1] === oauthRequest.id ? ok(route, { app: { name: oauthRequest.app } }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
     if (path === '/v1/countries/public') return ok(route, countries);
     const listed = /^\/v1\/countries\/public\/(\w+)\/states(?:\/(\w+)\/cities)?$/.exec(path);
     if (listed) {
@@ -499,6 +510,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     const signedIn = accounts.find((known) => known.profile.email === owner)?.profile;
     if (!signedIn) return fail(route, 401, 'SESSION_EXPIRED');
     if (path === '/v1/me') return ok(route, signedIn);
+    if (oauth?.[2] && request.method() === 'POST') return oauth[1] === oauthRequest.id ? ok(route, { redirectTo: options.oauthRedirectTo ?? oauthRequest.redirectTo }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
     // A member's session is in their workspace; anyone else's is personal.
     if (path === '/v1/auth/contexts') {
       const membership = accounts.find((known) => known.profile === signedIn)?.membership;
