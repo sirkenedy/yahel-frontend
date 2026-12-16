@@ -56,6 +56,7 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
   const { member } = person;
   const { contact, employee } = member.profile;
   const known = member.person;
+  const ownedByThem = known?.accountType === 'personal';
   const [firstName = '', ...rest] = (person.name ?? '').split(' ');
   const was = {
     first: known?.firstName ?? firstName,
@@ -136,7 +137,7 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
       isOpen={isOpen}
       onOpenChange={(open) => (open || save.isPending ? undefined : onClose())}
       title={e.title(name)}
-      lede={isGuest(person) ? e.ledeGuest : e.lede}
+      lede={ownedByThem ? e.ledePersonal : isGuest(person) ? e.ledeGuest : e.lede}
       closeLabel={m.close}
       actions={
         <>
@@ -150,11 +151,13 @@ export function EditPanel({ isOpen, onClose, name, person, session, tenantId, or
       }
     >
       {notice ? <FlowNotice tone="danger">{notice}</FlowNotice> : null}
-      <div className="ws-flow-step__row">
-        <FlowTextField label={e.first} value={form.first} onChange={set('first')} error={firstError ?? undefined} autoComplete="off" />
-        <FlowTextField label={e.last} value={form.last} onChange={set('last')} autoComplete="off" />
-      </div>
-      {isGuest(person) ? null : <FlowTextField label={e.address} value={form.username} onChange={set('username')} suffix={domain ? `@${domain}` : undefined} error={addressError ?? undefined} isDisabled={!person.email} autoComplete="off" spellCheck="false" />}
+      {ownedByThem ? null : (
+        <div className="ws-flow-step__row">
+          <FlowTextField label={e.first} value={form.first} onChange={set('first')} error={firstError ?? undefined} autoComplete="off" />
+          <FlowTextField label={e.last} value={form.last} onChange={set('last')} autoComplete="off" />
+        </div>
+      )}
+      {isGuest(person) || ownedByThem ? null : <FlowTextField label={e.address} value={form.username} onChange={set('username')} suffix={domain ? `@${domain}` : undefined} error={addressError ?? undefined} isDisabled={!person.email} autoComplete="off" spellCheck="false" />}
       {suggestions.length ? (
         <FlowSuggestions label={e.alsoFree}>
           {suggestions.map((address) => (

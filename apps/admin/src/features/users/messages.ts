@@ -309,6 +309,7 @@ export const actionMessages = {
     title: (name: string) => `Edit ${name}’s details`,
     lede: 'Name, address and the profile details people see.',
     ledeGuest: 'Name and the profile details people see. A guest keeps their guest ID as their address.',
+    ledePersonal: 'The profile details people see. This is their own account, so only they can change their name and address.',
     first: 'First name',
     last: 'Last name',
     address: 'Address',

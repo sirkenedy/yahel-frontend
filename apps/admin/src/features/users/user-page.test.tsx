@@ -19,6 +19,7 @@ function Toast() {
 
 const kofi = member({ _id: 'm-5', globalIdentityId: 'g-5', ouPath: '/lagos', profile: { ...blankProfile, employee: { ...blankProfile.employee, jobTitle: 'Operations lead' } } });
 
+const ownAccount = member({ _id: 'm-own', globalIdentityId: 'g-own', person: { displayName: 'Bisi Ade', firstName: 'Bisi', lastName: 'Ade', email: 'bisi@mail.example', photoUrl: null, accountType: 'personal' } });
 const named = member({ _id: 'm-6', globalIdentityId: 'g-6', lastSignInAt: '2026-11-03T10:00:00Z', person: { displayName: 'Kofi Asante', firstName: 'Kofi', lastName: 'Asante', email: 'kofi.asante@northwind.example', photoUrl: null, accountType: 'managed' } });
 
 const guest = member({ _id: 'm-guest', globalIdentityId: 'g-guest', role: 'GUEST', type: 'guest', ou: { _id: 'ou-guests', name: 'Guests', path: '/guests' }, person: { displayName: 'Chidi Eze', firstName: 'Chidi', lastName: 'Eze', email: 'chidi.eze@partner.example', photoUrl: null, accountType: 'personal' } });
@@ -31,7 +32,7 @@ const expired = removed('m-old', '2026-01-01T00:00:00Z');
 
 const show = (id: string, overrides: Record<string, unknown> = {}) => {
   const all = { update: vi.fn(async () => ({})), suspend: vi.fn(async () => ({})), reactivate: vi.fn(async () => ({})), remove: vi.fn(async () => null), restore: vi.fn(async () => ({})), resendInvite: vi.fn(async () => null), cancelInvite: vi.fn(async () => null), ...overrides };
-  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named, guest, invitedGuest, restorable, expired], all);
+  const { session, wrapper, api } = testSession([owner, admin, invited, suspended, kofi, named, ownAccount, guest, invitedGuest, restorable, expired], all);
   render(
     <>
       <UserPage session={session} tenantId="t-1" memberId={id} slot="0" organisation="Northwind Studio" crumbs={[{ label: 'Users' }]} crumbsLabel="Breadcrumb" />
@@ -235,6 +236,19 @@ describe('UserPage', () => {
     const panel = await screen.findByRole('dialog');
     expect(within(panel).getByRole('textbox', { name: a.edit.first })).toBeEnabled();
     expect(within(panel).queryByRole('textbox', { name: a.edit.address })).not.toBeInTheDocument();
+  });
+
+  it('leaves a personal account’s name and address to its owner, but lets its profile be edited', async () => {
+    show('m-own');
+    expect(within(await screen.findByRole('region', { name: m.addresses })).queryByRole('button', { name: m.manage })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.editGuestName })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: m.editName })).not.toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole('region', { name: m.profile })).getByRole('button', { name: m.edit }));
+    const panel = await screen.findByRole('dialog');
+    expect(within(panel).queryByRole('textbox', { name: a.edit.first })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole('textbox', { name: a.edit.address })).not.toBeInTheDocument();
+    expect(within(panel).getByText(a.edit.ledePersonal)).toBeInTheDocument();
+    expect(within(panel).getByRole('textbox', { name: new RegExp(a.edit.jobTitle) })).toBeEnabled();
   });
 
   it('resends sign-in details to someone invited', async () => {
