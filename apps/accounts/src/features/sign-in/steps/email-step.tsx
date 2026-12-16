@@ -12,7 +12,7 @@ export function EmailStep() {
   const email = useStepField({ initial: state.email ?? '', problemOf: emailProblem, hasFormat: true, onValid: (value) => actions.enterEmail(value.trim()) });
 
   return (
-    <StepFrame title={m.emailTitle} lede={m.emailLede}>
+    <StepFrame title={m.emailTitle} lede={state.continueTo ? m.continueTo(state.continueTo) : m.emailLede}>
       <FlowStep.Form onSubmit={email.submit}>
         <FlowStep.Body>
           <AdminNotice />

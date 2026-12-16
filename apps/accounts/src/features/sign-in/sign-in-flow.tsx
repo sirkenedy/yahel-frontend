@@ -9,6 +9,7 @@ import { useStore } from 'zustand';
 import { requestStatus as status } from '../../flow/use-flow-request';
 import type { FlowRequest } from '../../flow/use-flow-request';
 import { useStepTravel } from '../../flow/use-step-travel';
+import type { Feedback } from '../../flow/feedback';
 import { describeSignInFailure } from './feedback';
 import type { SignInField, SignInNext } from './feedback';
 import type { ScreenFacts } from '../../flow/step-frame';
@@ -30,6 +31,10 @@ export interface SignInFlowValue {
     accountsStatus: 'pending' | 'error' | 'success';
     /** Admin asked for an administrator account. */
     adminOnly: boolean;
+    /** The app an OAuth sign-in is for, by name, once known. */
+    continueTo: string | null;
+    /** Why leaving for the app failed, told on whichever step is showing. */
+    leaveFeedback: Feedback | null;
     recoveryOptions: RecoveryOption[] | null;
     /** The masked number a second-step code was texted to, once one has been. */
     textedTo: string | null;
@@ -100,6 +105,10 @@ export interface SignInFlowProviderProps {
   returning?: boolean;
   /** Sent by Admin: only an administrator account may leave; the chooser says so and refuses the others. */
   adminOnly?: boolean;
+  /** The app an OAuth sign-in is for: the chooser and the email step say "to continue to" it. */
+  continueTo?: string | null;
+  /** Why leaving for the app failed, if it did. */
+  leaveFeedback?: Feedback | null;
   /** Takes a phone check sign-in answered with (an administrator whose phone is unverified) to the phone step. */
   checkPhone?: (email: string, challengeToken: string) => void;
   /** Addresses outside the flow that a whole-screen state can lead to. */
@@ -112,7 +121,7 @@ export interface SignInFlowProviderProps {
  * (`machine.ts`), the requests from `requests.ts`; this component only joins them. Steps know nothing
  * about the session, the API or the router.
  */
-export function SignInFlowProvider({ step, session, capabilities, passkeys, store, navigate, isShown, leave, returning = false, adminOnly = false, checkPhone = () => undefined, links, children }: SignInFlowProviderProps) {
+export function SignInFlowProvider({ step, session, capabilities, passkeys, store, navigate, isShown, leave, returning = false, adminOnly = false, continueTo = null, leaveFeedback = null, checkPhone = () => undefined, links, children }: SignInFlowProviderProps) {
   const queryClient = useQueryClient();
   const { provenPassword, passwordChangeToken, ...flow } = useStore(store);
   const profile = useStore(session.store, (snapshot) => snapshot.profile);
@@ -138,6 +147,8 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
       accounts,
       accountsStatus: accountList.status,
       adminOnly,
+      continueTo,
+      leaveFeedback,
       recoveryOptions: recoveryOptions.data ?? null,
       textedTo: requests.textCode.outcome ?? null,
       passkeyCancelled: requests.passkey.outcome === 'cancelled',
