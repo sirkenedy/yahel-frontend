@@ -1,4 +1,4 @@
-import type { ClientAccount, PasskeySignInResult } from './types';
+import type { ClientAccount, ConfirmedIdentity, PasskeySignInResult } from './types';
 
 // Things the account flows need that the backend may not offer yet. Each is a small interface so the
 // interface code never knows whether a real endpoint or a stand-in is answering. See account-capabilities.ts.
@@ -32,6 +32,12 @@ export interface PasskeyAssertion {
 export interface PasskeyCeremony {
   begin(input: { email?: string }): Promise<PasskeyAssertionOptions>;
   finish(challengeToken: string, assertion: PasskeyAssertion): Promise<PasskeySignInResult>;
+}
+
+/** "Confirm it's you" with a passkey: the sign-in ceremony, ending in a confirm of this session rather than a new one. */
+export interface PasskeyConfirmation {
+  begin(): Promise<PasskeyAssertionOptions>;
+  finish(challengeToken: string, assertion: PasskeyAssertion): Promise<ConfirmedIdentity>;
 }
 
 /** Sends the second-step code by text message instead of an authenticator app. */

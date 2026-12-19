@@ -1340,7 +1340,7 @@
           },
           "revokeOtherSessions": {
             "default": true,
-            "description": "Whether every active session should be revoked after the password changes",
+            "description": "Sign out every other session after the password changes. This session stays signed in; outside apps' access is managed under Linked apps",
             "example": true,
             "type": "boolean"
           }
@@ -1517,6 +1517,33 @@
         },
         "required": [
           "slot"
+        ],
+        "type": "object"
+      },
+      "ConfirmPasswordDto": {
+        "properties": {
+          "password": {
+            "description": "Current account password, re-entered to confirm identity",
+            "example": "Secure@123",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "type": "object"
+      },
+      "ConfirmResponseDto": {
+        "properties": {
+          "confirmedUntil": {
+            "description": "Until when this session may make sensitive security changes without confirming again",
+            "example": "2026-12-19T10:10:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmedUntil"
         ],
         "type": "object"
       },
@@ -4644,19 +4671,6 @@
         ],
         "type": "object"
       },
-      "PasskeyRevokeDto": {
-        "properties": {
-          "password": {
-            "description": "Current account password, re-entered to confirm identity",
-            "example": "Secure@123",
-            "type": "string"
-          }
-        },
-        "required": [
-          "password"
-        ],
-        "type": "object"
-      },
       "PasskeyRevokedResponseDto": {
         "properties": {
           "credentialId": {
@@ -6050,6 +6064,19 @@
         ],
         "type": "object"
       },
+      "RevokeOtherSessionsResponseDto": {
+        "properties": {
+          "revokedCount": {
+            "description": "Sessions signed out",
+            "example": 2,
+            "type": "number"
+          }
+        },
+        "required": [
+          "revokedCount"
+        ],
+        "type": "object"
+      },
       "RevokeRequestDto": {
         "properties": {
           "client_id": {
@@ -6190,6 +6217,138 @@
           "newResourceAccess",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "SecurityPasskeysDto": {
+        "properties": {
+          "count": {
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "type": "object"
+      },
+      "SecurityPasswordDto": {
+        "properties": {
+          "changedAt": {
+            "example": "2026-11-02T09:15:00.000Z",
+            "nullable": true,
+            "type": "object"
+          },
+          "set": {
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "set",
+          "changedAt"
+        ],
+        "type": "object"
+      },
+      "SecurityRecoveryContactDto": {
+        "properties": {
+          "pending": {
+            "description": "A staged change waiting out its 7 days, as GET /v1/me/recovery returns it",
+            "nullable": true,
+            "type": "object"
+          },
+          "set": {
+            "example": true,
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Masked, as GET /v1/me/recovery returns it",
+            "example": "k***@gmail.com",
+            "nullable": true,
+            "type": "object"
+          },
+          "verified": {
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "set",
+          "verified",
+          "value",
+          "pending"
+        ],
+        "type": "object"
+      },
+      "SecurityResponseDto": {
+        "properties": {
+          "otherSessions": {
+            "description": "Sessions signed in other than this one, outside apps' excluded",
+            "example": 2,
+            "type": "number"
+          },
+          "passkeys": {
+            "$ref": "#/components/schemas/SecurityPasskeysDto"
+          },
+          "password": {
+            "$ref": "#/components/schemas/SecurityPasswordDto"
+          },
+          "recoveryEmail": {
+            "$ref": "#/components/schemas/SecurityRecoveryContactDto"
+          },
+          "recoveryPhone": {
+            "$ref": "#/components/schemas/SecurityRecoveryContactDto"
+          },
+          "twoStep": {
+            "$ref": "#/components/schemas/SecurityTwoStepDto"
+          }
+        },
+        "required": [
+          "password",
+          "twoStep",
+          "passkeys",
+          "recoveryEmail",
+          "recoveryPhone",
+          "otherSessions"
+        ],
+        "type": "object"
+      },
+      "SecurityTwoStepDto": {
+        "properties": {
+          "backupCodesLeft": {
+            "description": "Unused backup codes; 0 while the authenticator app is off",
+            "example": 8,
+            "type": "number"
+          },
+          "methods": {
+            "example": [
+              "totp"
+            ],
+            "items": {
+              "enum": [
+                "totp",
+                "passkey"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "on": {
+            "example": true,
+            "type": "boolean"
+          },
+          "onSince": {
+            "description": "When the earliest method still on was added; null when off, or for an authenticator app turned on before this was recorded",
+            "example": "2026-12-01T12:00:00.000Z",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "on",
+          "methods",
+          "backupCodesLeft",
+          "onSince"
         ],
         "type": "object"
       },
@@ -14817,6 +14976,9 @@
               }
             },
             "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -14880,16 +15042,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyRevokeDto"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "content": {
@@ -14900,6 +15052,9 @@
               }
             },
             "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -14907,7 +15062,7 @@
             "bearer": []
           }
         ],
-        "summary": "Revoke a passkey — re-confirms identity with the account password",
+        "summary": "Revoke a passkey — needs a recent \"Confirm it's you\" (POST /v1/me/confirm)",
         "tags": [
           "Auth"
         ]
@@ -15178,6 +15333,7 @@
     },
     "/api/v1/auth/sessions": {
       "get": {
+        "description": "Sessions in our own web and apps. Outside apps' sessions are listed under /v1/me/linked-apps.",
         "operationId": "AuthController_listSessions",
         "parameters": [],
         "responses": {
@@ -15190,7 +15346,35 @@
             "bearer": []
           }
         ],
-        "summary": "List all active sessions for the current user",
+        "summary": "List active sessions for the current user",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sessions/revoke-others": {
+      "post": {
+        "description": "Outside apps' sessions are left alone; remove those under /v1/me/linked-apps. /logout-all signs out everywhere, this session included.",
+        "operationId": "AuthController_revokeOtherSessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeOtherSessionsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign out of every other session, keeping this one",
         "tags": [
           "Auth"
         ]
@@ -16324,6 +16508,109 @@
         ]
       }
     },
+    "/api/v1/me/confirm": {
+      "post": {
+        "description": "401 INVALID_CREDENTIALS on a wrong password; 429 TOO_MANY_REQUESTS after repeated wrong passwords; 403 FORBIDDEN when the account has no password (use the passkey routes)",
+        "operationId": "ConfirmController_confirmWithPassword",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm it's you with the account password",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/passkey/begin": {
+      "post": {
+        "operationId": "ConfirmController_confirmPasskeyBegin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyChallengeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start confirming it's you with a passkey — returns request options for navigator.credentials.get()",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/passkey/finish": {
+      "post": {
+        "description": "401 INVALID_CREDENTIALS when the passkey is unknown or belongs to another account",
+        "operationId": "ConfirmController_confirmWithPasskey",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAuthenticateFinishDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm it's you with a passkey of this account",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/api/v1/me/data-export": {
       "get": {
         "operationId": "MeController_requestDataExport",
@@ -16468,8 +16755,8 @@
           "required": true
         },
         "responses": {
-          "201": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -16477,7 +16764,7 @@
             "bearer": []
           }
         ],
-        "summary": "Regenerate backup codes — requires valid TOTP. Returns new one-time codes",
+        "summary": "Regenerate backup codes — needs a recent \"Confirm it's you\" and a valid TOTP code. Returns new one-time codes",
         "tags": [
           "Me"
         ]
@@ -16498,8 +16785,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -16507,7 +16794,7 @@
             "bearer": []
           }
         ],
-        "summary": "Disable TOTP — requires valid TOTP. Revokes all active sessions",
+        "summary": "Disable TOTP — needs a recent \"Confirm it's you\" and a valid TOTP code",
         "tags": [
           "Me"
         ]
@@ -16548,8 +16835,8 @@
         "operationId": "MeController_mfaEnrol",
         "parameters": [],
         "responses": {
-          "201": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -16557,7 +16844,7 @@
             "bearer": []
           }
         ],
-        "summary": "Begin TOTP enrolment — returns secret and OTP auth URL",
+        "summary": "Begin TOTP enrolment — needs a recent \"Confirm it's you\". Returns secret and OTP auth URL",
         "tags": [
           "Me"
         ]
@@ -16587,7 +16874,7 @@
             "bearer": []
           }
         ],
-        "summary": "Change the current password and optionally revoke other active sessions",
+        "summary": "Change the current password and, by default, sign out every other session (this one stays signed in)",
         "tags": [
           "Me"
         ]
@@ -16656,8 +16943,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -16686,8 +16973,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -16815,6 +17102,33 @@
           }
         ],
         "summary": "Cancel a pending trusted-contact removal before the cool-off elapses",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/security": {
+      "get": {
+        "operationId": "MeController_getSecurity",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Security page summary: password, 2-step verification, passkeys, recovery contacts and other sessions",
         "tags": [
           "Me"
         ]

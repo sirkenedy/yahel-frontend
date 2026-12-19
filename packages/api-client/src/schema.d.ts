@@ -1947,7 +1947,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Revoke a passkey — re-confirms identity with the account password */
+        /** Revoke a passkey — needs a recent "Confirm it's you" (POST /v1/me/confirm) */
         delete: operations["AuthController_revokePasskey"];
         options?: never;
         head?: never;
@@ -2114,10 +2114,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List all active sessions for the current user */
+        /**
+         * List active sessions for the current user
+         * @description Sessions in our own web and apps. Outside apps' sessions are listed under /v1/me/linked-apps.
+         */
         get: operations["AuthController_listSessions"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sessions/revoke-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign out of every other session, keeping this one
+         * @description Outside apps' sessions are left alone; remove those under /v1/me/linked-apps. /logout-all signs out everywhere, this session included.
+         */
+        post: operations["AuthController_revokeOtherSessions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2488,6 +2511,63 @@ export interface paths {
         patch: operations["MeController_updateProfile"];
         trace?: never;
     };
+    "/api/v1/me/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm it's you with the account password
+         * @description 401 INVALID_CREDENTIALS on a wrong password; 429 TOO_MANY_REQUESTS after repeated wrong passwords; 403 FORBIDDEN when the account has no password (use the passkey routes)
+         */
+        post: operations["ConfirmController_confirmWithPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/passkey/begin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start confirming it's you with a passkey — returns request options for navigator.credentials.get() */
+        post: operations["ConfirmController_confirmPasskeyBegin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/passkey/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm it's you with a passkey of this account
+         * @description 401 INVALID_CREDENTIALS when the passkey is unknown or belongs to another account
+         */
+        post: operations["ConfirmController_confirmWithPasskey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/data-export": {
         parameters: {
             query?: never;
@@ -2555,7 +2635,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Regenerate backup codes — requires valid TOTP. Returns new one-time codes */
+        /** Regenerate backup codes — needs a recent "Confirm it's you" and a valid TOTP code. Returns new one-time codes */
         post: operations["MeController_mfaRegenerateBackupCodes"];
         delete?: never;
         options?: never;
@@ -2573,7 +2653,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Disable TOTP — requires valid TOTP. Revokes all active sessions */
+        /** Disable TOTP — needs a recent "Confirm it's you" and a valid TOTP code */
         delete: operations["MeController_mfaDisableTotp"];
         options?: never;
         head?: never;
@@ -2606,7 +2686,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Begin TOTP enrolment — returns secret and OTP auth URL */
+        /** Begin TOTP enrolment — needs a recent "Confirm it's you". Returns secret and OTP auth URL */
         post: operations["MeController_mfaEnrol"];
         delete?: never;
         options?: never;
@@ -2622,7 +2702,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Change the current password and optionally revoke other active sessions */
+        /** Change the current password and, by default, sign out every other session (this one stays signed in) */
         put: operations["MeController_changePassword"];
         post?: never;
         delete?: never;
@@ -2748,6 +2828,23 @@ export interface paths {
         put?: never;
         /** Cancel a pending trusted-contact removal before the cool-off elapses */
         post: operations["MeController_cancelRemoveTrustedContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Security page summary: password, 2-step verification, passkeys, recovery contacts and other sessions */
+        get: operations["MeController_getSecurity"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3741,7 +3838,7 @@ export interface components {
              */
             newPassword: string;
             /**
-             * @description Whether every active session should be revoked after the password changes
+             * @description Sign out every other session after the password changes. This session stays signed in; outside apps' access is managed under Linked apps
              * @default true
              * @example true
              */
@@ -3827,6 +3924,21 @@ export interface components {
         ClientSlotResponseDto: {
             /** @example 0 */
             slot: number;
+        };
+        ConfirmPasswordDto: {
+            /**
+             * @description Current account password, re-entered to confirm identity
+             * @example Secure@123
+             */
+            password: string;
+        };
+        ConfirmResponseDto: {
+            /**
+             * Format: date-time
+             * @description Until when this session may make sensitive security changes without confirming again
+             * @example 2026-12-19T10:10:00.000Z
+             */
+            confirmedUntil: string;
         };
         CountryDto: {
             code: string;
@@ -5018,13 +5130,6 @@ export interface components {
             /** @example Kehinde's iPhone */
             deviceName: Record<string, never> | null;
         };
-        PasskeyRevokeDto: {
-            /**
-             * @description Current account password, re-entered to confirm identity
-             * @example Secure@123
-             */
-            password: string;
-        };
         PasskeyRevokedResponseDto: {
             /** @example DJlX9eKsZ0k... */
             credentialId: string;
@@ -5643,6 +5748,13 @@ export interface components {
             /** @example East wing */
             section: string | null;
         };
+        RevokeOtherSessionsResponseDto: {
+            /**
+             * @description Sessions signed out
+             * @example 2
+             */
+            revokedCount: number;
+        };
         RevokeRequestDto: {
             /** @example yahel-mail-ios */
             client_id: string;
@@ -5706,6 +5818,61 @@ export interface components {
             tenant: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        SecurityPasskeysDto: {
+            /** @example 1 */
+            count: number;
+        };
+        SecurityPasswordDto: {
+            /** @example 2026-11-02T09:15:00.000Z */
+            changedAt: Record<string, never> | null;
+            /** @example true */
+            set: boolean;
+        };
+        SecurityRecoveryContactDto: {
+            /** @description A staged change waiting out its 7 days, as GET /v1/me/recovery returns it */
+            pending: Record<string, never> | null;
+            /** @example true */
+            set: boolean;
+            /**
+             * @description Masked, as GET /v1/me/recovery returns it
+             * @example k***@gmail.com
+             */
+            value: Record<string, never> | null;
+            /** @example true */
+            verified: boolean;
+        };
+        SecurityResponseDto: {
+            /**
+             * @description Sessions signed in other than this one, outside apps' excluded
+             * @example 2
+             */
+            otherSessions: number;
+            passkeys: components["schemas"]["SecurityPasskeysDto"];
+            password: components["schemas"]["SecurityPasswordDto"];
+            recoveryEmail: components["schemas"]["SecurityRecoveryContactDto"];
+            recoveryPhone: components["schemas"]["SecurityRecoveryContactDto"];
+            twoStep: components["schemas"]["SecurityTwoStepDto"];
+        };
+        SecurityTwoStepDto: {
+            /**
+             * @description Unused backup codes; 0 while the authenticator app is off
+             * @example 8
+             */
+            backupCodesLeft: number;
+            /**
+             * @example [
+             *       "totp"
+             *     ]
+             */
+            methods: ("totp" | "passkey")[];
+            /** @example true */
+            on: boolean;
+            /**
+             * @description When the earliest method still on was added; null when off, or for an authenticator app turned on before this was recorded
+             * @example 2026-12-01T12:00:00.000Z
+             */
+            onSince: Record<string, never> | null;
         };
         SendBroadcastDto: {
             /** @description Override the definition default channels */
@@ -9832,6 +9999,13 @@ export interface operations {
                     "application/json": components["schemas"]["PasskeyChallengeResponseDto"];
                 };
             };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     AuthController_passkeyRegisterFinish: {
@@ -9866,11 +10040,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyRevokeDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -9879,6 +10049,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PasskeyRevokedResponseDto"];
                 };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -10093,6 +10270,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AuthController_revokeOtherSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeOtherSessionsResponseDto"];
+                };
             };
         };
     };
@@ -10666,6 +10862,71 @@ export interface operations {
             };
         };
     };
+    ConfirmController_confirmWithPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_confirmPasskeyBegin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyChallengeResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_confirmWithPasskey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasskeyAuthenticateFinishDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmResponseDto"];
+                };
+            };
+        };
+    };
     MeController_requestDataExport: {
         parameters: {
             query?: never;
@@ -10758,7 +11019,8 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10779,7 +11041,8 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10817,7 +11080,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            201: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10895,7 +11159,8 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10916,7 +11181,8 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11002,6 +11268,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecoveryResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_getSecurity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityResponseDto"];
                 };
             };
         };

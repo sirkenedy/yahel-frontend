@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { adminAccessOf, createAccountCapabilities, passkeyRegistrationOf, passkeySignInOf, maskEmail, usableWindow } from './account-capabilities';
+import { adminAccessOf, createAccountCapabilities, passkeyConfirmationOf, passkeyRegistrationOf, passkeySignInOf, maskEmail, usableWindow } from './account-capabilities';
 import type { ApiClient } from './client';
 import type { AuthContext } from './types';
 import { createStandIns } from './standins';
@@ -123,6 +123,20 @@ describe('createAccountCapabilities', () => {
       await passkeySignInOf(client).finish('pk-2', { ...assertion, userHandle: 'dWg' });
       expect(auth.passkeys.authenticateFinish).toHaveBeenLastCalledWith(expect.objectContaining({ response: expect.objectContaining({ response: expect.objectContaining({ userHandle: 'dWg' }) }) }));
     });
+  });
+
+  it('confirms it’s you with a passkey through /me/confirm/passkey, with the sign-in ceremony’s options and answer', async () => {
+    const me = {
+      confirm: {
+        passkeyBegin: vi.fn().mockResolvedValue({ challengeToken: 'cf-1', options: { challenge: 'Y2g', timeout: 30_000, rpId: 'localhost', userVerification: 'preferred', allowCredentials: [{ id: 'Y3JlZA', type: 'public-key' }] } }),
+        passkeyFinish: vi.fn().mockResolvedValue({ confirmedUntil: '2026-12-19T10:10:00.000Z' }),
+      },
+    };
+    const confirmation = passkeyConfirmationOf({ me } as unknown as Pick<ApiClient, 'me'>);
+
+    await expect(confirmation.begin()).resolves.toEqual({ challengeToken: 'cf-1', challenge: 'Y2g', rpId: 'localhost', timeoutMs: 30_000, allowCredentials: [{ id: 'Y3JlZA' }], userVerification: 'preferred' });
+    await expect(confirmation.finish('cf-1', { credentialId: 'Y3JlZA', clientDataJSON: 'cd', authenticatorData: 'ad', signature: 'sig', userHandle: null })).resolves.toEqual({ confirmedUntil: '2026-12-19T10:10:00.000Z' });
+    expect(me.confirm.passkeyFinish).toHaveBeenCalledWith({ challengeToken: 'cf-1', response: { id: 'Y3JlZA', rawId: 'Y3JlZA', type: 'public-key', response: { clientDataJSON: 'cd', authenticatorData: 'ad', signature: 'sig' }, clientExtensionResults: {} } });
   });
 
   describe('passkey creation for the signed-in account, through the real endpoints', () => {
