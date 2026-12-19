@@ -22,7 +22,7 @@ export function PasswordStep() {
   };
 
   return (
-    <StepFrame title={m.passwordTitle} requests={[request]} feedback={state.passwordPrompt ? carried[state.passwordPrompt] : null}>
+    <StepFrame title={state.forApp ? m.passwordTitleForApp : m.passwordTitle} lede={state.continueTo ? m.continueTo(state.continueTo) : undefined} requests={[request]} feedback={state.passwordPrompt ? carried[state.passwordPrompt] : null}>
       <FlowStep.Form onSubmit={submit}>
         <FlowStep.Body>
           <UsernameHint value={state.email ?? ''} />
@@ -45,7 +45,7 @@ export function PasswordStep() {
         </FlowStep.Body>
         <FlowStep.Actions>
           <FlowButton type="submit" variant="primary" isPending={request.isPending} pendingLabel={m.signingIn}>
-            {m.signIn}
+            {state.forApp ? m.next : m.signIn}
           </FlowButton>
         </FlowStep.Actions>
       </FlowStep.Form>

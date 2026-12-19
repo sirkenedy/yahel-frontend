@@ -8,6 +8,7 @@ export const profile = {
   lastName: 'Okafor',
   displayName: 'Amara Okafor',
   photo: null,
+  locale: 'en-NG',
   // A member of Northwind Studio, which made her account.
   accountType: 'managed' as 'personal' | 'business' | 'managed',
 };
@@ -62,7 +63,39 @@ export const requestId = 'req-e2e-7F3K2Q';
  * request is live; any other id answers `OAUTH_REQUEST_EXPIRED`, as an unknown or spent one does.
  */
 export const oauthRequest = { id: 'a3f9c2d17b4e8f60'.repeat(4), app: 'Yahel Mail', redirectTo: 'http://localhost:5173/oauth/callback?code=e2e-code&state=e2e-state&iss=yahel' };
-const oauthRequestPath = /^\/v1\/oauth2\/requests\/([^/]+)(\/approve)?$/;
+const oauthRequestPath = /^\/v1\/oauth2\/requests\/([^/]+)(?:\/(approve|deny|decision))?$/;
+
+/** The backend's basic scopes, as `GET requests/:id` describes them (`OAUTH_SCOPES`). */
+const basicScopes = [
+  { scope: 'openid', level: 'basic', description: 'Know who you are on Yahel' },
+  { scope: 'email', level: 'basic', description: 'See your email address' },
+  { scope: 'profile', level: 'basic', description: 'See your name, profile photo and language' },
+] as const;
+// No product offers a sensitive scope yet; these stand for the first ones, in the shape the backend will send them.
+const sensitiveScope = (scope: string, description: string) => ({ scope, level: 'sensitive' as const, description });
+const calendarRead = sensitiveScope('calendar.read', 'See your calendars and events');
+const calendarWrite = sensitiveScope('calendar.write', 'Create, change and delete events in your calendars');
+const driveFile = sensitiveScope('drive.file', 'See, change and delete only the Drive files you use with this app');
+const mailRead = sensitiveScope('mail.read', 'Read all your email');
+
+const kanbanCloud = { name: 'Kanban Cloud', website: 'https://kanbancloud.example', privacyPolicyUrl: 'https://kanbancloud.example/privacy', termsUrl: 'https://kanbancloud.example/terms', developerEmail: 'support@kanbancloud.example', verified: true, firstParty: false, since: '2026-03-02T09:00:00.000Z' };
+const notetakerPro = { name: 'Notetaker Pro', website: 'https://notetakerpro.example', privacyPolicyUrl: 'https://notetakerpro.example/privacy', termsUrl: 'https://notetakerpro.example/terms', developerEmail: 'dev@notetakerpro.example', verified: false, firstParty: false, since: '2026-11-12T09:00:00.000Z' };
+
+/**
+ * Outside apps' sign-in requests, by what each asks for. Each has its own id, client and return address; approving
+ * answers `redirectTo` with a code, refusing with `access_denied`, as the backend does.
+ */
+export const outsideApps = {
+  /** Kanban Cloud, checked by Yahel, asking only for basic sign-in (screen 03). */
+  signInOnly: { id: 'b4e1'.repeat(16), clientId: 'kanban-cloud-test', app: kanbanCloud, scopes: [...basicScopes] },
+  /** Kanban Cloud asking for three things to tick (screens 04, 05 and 12). */
+  several: { id: 'c7d2'.repeat(16), clientId: 'kanban-cloud-test', app: kanbanCloud, scopes: [...basicScopes, calendarRead, calendarWrite, driveFile] },
+  /** Notetaker Pro, which Yahel hasn't checked, asking for mail and calendar (screens 09 to 11 and 13). */
+  unverified: { id: 'e9a6'.repeat(16), clientId: 'notetaker-test', app: notetakerPro, scopes: [...basicScopes, mailRead, calendarRead] },
+};
+export type OutsideApp = (typeof outsideApps)[keyof typeof outsideApps];
+export const appCallback = (app: OutsideApp, query: string) => `https://${new URL(app.app.website).host}/auth/back?${query}`;
+const isBasicScope = (scope: string) => basicScopes.some((basic) => basic.scope === scope);
 /**
  * The administrator of the seeded workspace (`claimedDomain`), made by workspace sign-up whose phone was never
  * checked: the backend takes the address as verified and answers a right password with a phone challenge instead
@@ -194,6 +227,8 @@ export interface MockApiOptions {
   verifiedPhones?: string[];
   /** Where approving `oauthRequest` sends the browser, in place of its own `redirectTo`. */
   oauthRedirectTo?: string;
+  /** What an account gave an outside app before, by address and then client id, as the backend's grants keep it. */
+  oauthGrants?: Record<string, Record<string, string[]>>;
 }
 
 /** Stands in for the backend. Tokens rotate on every refresh so tests can tell them apart. */
@@ -313,7 +348,17 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     };
 
     const oauth = oauthRequestPath.exec(path);
-    if (oauth && !oauth[2] && request.method() === 'GET') return oauth[1] === oauthRequest.id ? ok(route, { app: { name: oauthRequest.app } }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
+    const outside = oauth ? Object.values(outsideApps).find((app) => app.id === oauth[1]) : undefined;
+    const firstPartyApp = { name: oauthRequest.app, verified: true, firstParty: true, since: '2026-01-05T09:00:00.000Z' };
+    if (oauth && !oauth[2] && request.method() === 'GET') {
+      if (outside) return ok(route, { app: outside.app, scopes: outside.scopes });
+      return oauth[1] === oauthRequest.id ? ok(route, { app: firstPartyApp, scopes: [...basicScopes] }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
+    }
+    // Refusing needs no session: the request id is the secret, and it is spent.
+    if (oauth?.[2] === 'deny' && request.method() === 'POST') {
+      if (outside) return ok(route, { redirectTo: appCallback(outside, 'error=access_denied&state=e2e-state&iss=yahel') });
+      return oauth[1] === oauthRequest.id ? ok(route, { redirectTo: 'http://localhost:5173/oauth/callback?error=access_denied&state=e2e-state&iss=yahel' }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
+    }
     if (path === '/v1/countries/public') return ok(route, countries);
     const listed = /^\/v1\/countries\/public\/(\w+)\/states(?:\/(\w+)\/cities)?$/.exec(path);
     if (listed) {
@@ -510,7 +555,28 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     const signedIn = accounts.find((known) => known.profile.email === owner)?.profile;
     if (!signedIn) return fail(route, 401, 'SESSION_EXPIRED');
     if (path === '/v1/me') return ok(route, signedIn);
-    if (oauth?.[2] && request.method() === 'POST') return oauth[1] === oauthRequest.id ? ok(route, { redirectTo: options.oauthRedirectTo ?? oauthRequest.redirectTo }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
+    // As the backend's `decideConsent`: a work account may give an app its organisation hasn't reviewed basic sign-in only.
+    const decisionFor = (app: OutsideApp) => {
+      const requested = app.scopes.map((scope) => scope.scope);
+      const granted = options.oauthGrants?.[signedIn.email]?.[app.clientId] ?? [];
+      const toGrant = requested.filter((scope) => !granted.includes(scope));
+      const inOrganisation = Boolean(accounts.find((known) => known.profile === signedIn)?.membership);
+      return {
+        blocked: inOrganisation && requested.some((scope) => !isBasicScope(scope)),
+        alreadyGranted: requested.filter((scope) => granted.includes(scope)),
+        toGrant,
+        needsConsent: toGrant.length > 0,
+        unverifiedWarning: !app.app.verified && toGrant.some((scope) => !isBasicScope(scope)),
+      };
+    };
+    if (oauth?.[2] === 'decision' && request.method() === 'GET') {
+      if (outside) return ok(route, decisionFor(outside));
+      return oauth[1] === oauthRequest.id ? ok(route, { blocked: false, alreadyGranted: [], toGrant: basicScopes.map((scope) => scope.scope), needsConsent: false, unverifiedWarning: false }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
+    }
+    if (oauth?.[2] === 'approve' && request.method() === 'POST') {
+      if (outside) return decisionFor(outside).blocked ? fail(route, 403, 'OAUTH_ACCESS_BLOCKED') : ok(route, { redirectTo: appCallback(outside, 'code=e2e-code&state=e2e-state&iss=yahel') });
+      return oauth[1] === oauthRequest.id ? ok(route, { redirectTo: options.oauthRedirectTo ?? oauthRequest.redirectTo }) : fail(route, 404, 'OAUTH_REQUEST_EXPIRED');
+    }
     // A member's session is in their workspace; anyone else's is personal.
     if (path === '/v1/auth/contexts') {
       const membership = accounts.find((known) => known.profile === signedIn)?.membership;

@@ -59,7 +59,7 @@ const fakeActions = () => ({
 });
 
 const flowValue = (actions: SignInFlowValue['actions'], { state, offers, requests, backHref = null, screens }: Overrides = {}): SignInFlowValue => ({
-  state: { ...initialSignInState, step: 'email', profile: null, accounts: [], accountsStatus: 'success', adminOnly: false, continueTo: null, leaveFeedback: null, recoveryOptions: null, textedTo: null, passkeyCancelled: false, resetCodeResent: false, ...state },
+  state: { ...initialSignInState, step: 'email', profile: null, accounts: [], accountsStatus: 'success', adminOnly: false, continueTo: null, forApp: null, leaveFeedback: null, recoveryOptions: null, textedTo: null, passkeyCancelled: false, resetCodeResent: false, ...state },
   actions,
   meta: {
     direction: 'forward',
