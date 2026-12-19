@@ -162,7 +162,7 @@ Every pull request must pass all of these. They are what makes unattended mergin
 | Lint | Accessibility rules, no `fetch`, storage or raw React Aria in apps, no `any` | `eslint.config.mjs` |
 | Types | Strict TypeScript across every package | `tsc` |
 | Unit tests | Behaviour of the client, session, components and features | Vitest |
-| Build and budget | It builds; bundles stay within size budgets | `scripts/check-bundle-budget.mjs` |
+| Build and budget | It builds; the first load and each later file stay within size budgets (F-142) | `scripts/check-bundle-budget.mjs` |
 | Browser tests | Each flow works on desktop, mobile and mobile Safari. The accounts app is tested as a demo build (stand-ins on) served on its own port | Playwright |
 | Accessibility and layout | Every screen in four themes; no sideways scroll; touch targets; 200% text; right to left | `e2e/quality.spec.ts` |
 | Security | No known-vulnerable shipped dependency, no secret in history, static analysis clean | CI `security`, `codeql` |

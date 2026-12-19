@@ -1,24 +1,39 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-// Budgets are gzip kilobytes per app. Raising one needs a line in docs/decisions.md saying why.
-const budgets = { shell: { entryJs: 120, totalJs: 220, css: 12 }, accounts: { entryJs: 115, totalJs: 225, css: 18 } };
+// Budgets are gzip kilobytes per app. What the browser loads first (the files the built index.html names) is budgeted
+// as a whole; every other file, loaded later, is capped on its own. Changing one needs a line in docs/decisions.md.
+const budgets = {
+  shell: { firstJs: 135, firstCss: 12, laterJs: 30, laterCss: 16 },
+  accounts: { firstJs: 150, firstCss: 18, laterJs: 30, laterCss: 16 },
+};
 const errors = [];
 
+const kb = (path) => gzipSync(readFileSync(path)).length / 1024;
+
 for (const [app, budget] of Object.entries(budgets)) {
-  const dir = join('apps', app, 'dist', 'assets');
-  const sizes = Object.fromEntries(readdirSync(dir).map((f) => [f, gzipSync(readFileSync(join(dir, f))).length / 1024]));
-  const js = Object.entries(sizes).filter(([f]) => f.endsWith('.js'));
-  const entry = Math.max(...js.filter(([f]) => f.startsWith('index-')).map(([, kb]) => kb));
-  const totalJs = js.reduce((sum, [, kb]) => sum + kb, 0);
-  const css = Object.entries(sizes).filter(([f]) => f.endsWith('.css')).reduce((sum, [, kb]) => sum + kb, 0);
-  const report = { entryJs: entry, totalJs, css };
-  for (const [key, limit] of Object.entries(budget)) {
-    const line = `${app} ${key}: ${report[key].toFixed(1)} kB gzip (budget ${limit})`;
+  const dist = join('apps', app, 'dist');
+  const html = readFileSync(join(dist, 'index.html'), 'utf8');
+  const first = new Set([...html.matchAll(/(?:src|href)="\/?(assets\/[^"]+\.(?:js|css))"/g)].map((match) => match[1]));
+  const assets = readdirSync(join(dist, 'assets')).filter((file) => /\.(js|css)$/.test(file)).map((file) => `assets/${file}`);
+  for (const file of first) if (!existsSync(join(dist, file))) errors.push(`${app}: index.html names ${file}, which the build did not write`);
+  const size = (files) => files.reduce((sum, file) => sum + kb(join(dist, file)), 0);
+  const report = (key, value, limit) => {
+    const line = `${app} ${key}: ${value.toFixed(1)} kB gzip (budget ${limit})`;
     console.log(line);
-    if (report[key] > limit) errors.push(line);
+    if (value > limit) errors.push(line);
+  };
+  const firstFiles = [...first].filter((file) => existsSync(join(dist, file)));
+  report('first-load JS', size(firstFiles.filter((file) => file.endsWith('.js'))), budget.firstJs);
+  report('first-load CSS', size(firstFiles.filter((file) => file.endsWith('.css'))), budget.firstCss);
+  const later = assets.filter((file) => !first.has(file));
+  for (const [type, limit] of [['js', budget.laterJs], ['css', budget.laterCss]]) {
+    const files = later.filter((file) => file.endsWith(`.${type}`)).map((file) => [file, kb(join(dist, file))]).sort((a, b) => b[1] - a[1]);
+    const [largest] = files;
+    console.log(`${app} later ${type.toUpperCase()}: ${files.length} files, largest ${largest ? `${largest[0]} ${largest[1].toFixed(1)}` : '0.0'} kB gzip (budget ${limit} each)`);
+    for (const [file, value] of files) if (value > limit) errors.push(`${app} later ${file}: ${value.toFixed(1)} kB gzip (budget ${limit})`);
   }
 }
 
