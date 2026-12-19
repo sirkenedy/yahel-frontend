@@ -3,6 +3,7 @@ import { accountMenuRoutes, keepAccountDataFor, slotOf, useAccountMenu } from '@
 import { AccountMenu } from '@yahel/ui';
 import { AccountFrame } from '../../features/account/account-frame';
 import { accountWords, menuMessages } from '../../features/account/messages';
+import { NotFoundPage } from '../../features/account/not-found-page';
 import { sameSectionFor } from '../../features/account/sections';
 import { config } from '../../config';
 
@@ -17,7 +18,14 @@ export const Route = createFileRoute('/u/$slot')({
     keepAccountDataFor(context.queryClient, context.session.store.getState().handle ?? `slot-${slot}`);
   },
   component: AccountLayout,
+  notFoundComponent: SlotNotFound,
 });
+
+/** An address under this slot that names no page. */
+function SlotNotFound() {
+  const { slot } = Route.useParams();
+  return <NotFoundPage homeHref={`/u/${slot}/`} />;
+}
 
 /** Yahel Account: every page of the account in this slot, in the boards' frame. */
 function AccountLayout() {
