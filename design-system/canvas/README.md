@@ -70,6 +70,7 @@ Sign-in, personal sign-up, business sign-up and the first admin sign-in ("Daylig
 | `project/accounts/screens/admin/` | The new administrator after the account is created, page "5 Business: verify, trial and checkout": verify a phone, its code, welcome, then a passkey after checkout. AdminSignin is no longer on the canvas or published and was removed | 5: Phone, Code, Welcome, Addpasskey, Passkey |
 | `project/accounts/screens/states/` | Whole-screen states that can interrupt any flow | 6: Locked, Suspended, Orgpaused, Expired, Error, Maint |
 | `project/accounts/screens/switcher/` | The account switcher: the compact menu under the header avatar once signed in. The current account card with a chevron that shows or hides the other accounts on this device (a scrolling list), add another and sign out of all | 1: AccountMenu |
+| `project/accounts/oauth/` | Sign in with Yahel: an outside app asks to use the account. `AppAccess.dc.html` is the prototype component, `FlowDesktop`, `FlowDesktopDark` and `FlowMobile` open it; `screens/` holds each screen as `Web`, `WebDark`, `Mobile` and `MobileDark` | 17: 01 Chooser, 02 Password, 03 SignIn, 04 Consent, 05 ConsentSome, 06 AppInfo, 07 Redirect, 08 Done, 09 Unverified, 10 UnverifiedAdvanced, 11 UnverifiedConsent, 12 MoreAccess, 13 Blocked, 14 Request, 15 Requested, 16 Invalid, 17 Cancelled |
 | `project/accounts/states/` | `FeedbackStates.dc.html`: every inline error, warning and notice state the flows use. `FeedbackCodeMap.dc.html`: which server answer leads to which state and wording | 2 |
 
 ## 5 to 14 Apps
