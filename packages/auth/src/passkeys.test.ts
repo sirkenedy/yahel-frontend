@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createPasskeyClient } from './passkeys';
+import { assertWithPasskey, createPasskeyClient } from './passkeys';
 import type { PasskeyEnvironment } from './passkeys';
 
 const bytes = (...values: number[]) => new Uint8Array(values).buffer;
@@ -124,5 +124,22 @@ describe('createPasskeyClient', () => {
     const refused = setup({}, vi.fn().mockResolvedValue(credential));
     refused.ceremony.finish.mockRejectedValue(new Error('refused'));
     await expect(refused.client.signIn()).rejects.toThrow('refused');
+  });
+});
+
+describe('assertWithPasskey', () => {
+  const options = { challengeToken: 'cf-1', challenge: 'AQID', rpId: 'localhost', timeoutMs: 30_000, allowCredentials: [{ id: 'BAUG' }], userVerification: 'required' as const };
+
+  it('asks the device for a passkey answering the options and describes its answer as text', async () => {
+    const get = vi.fn().mockResolvedValue({ rawId: bytes(1, 2, 3), response: { clientDataJSON: bytes(4), authenticatorData: bytes(5), signature: bytes(6), userHandle: null } });
+    await expect(assertWithPasskey(options, { credentials: { get }, supported: true })).resolves.toEqual({ credentialId: 'AQID', clientDataJSON: 'BA', authenticatorData: 'BQ', signature: 'Bg', userHandle: null });
+    expect(get.mock.calls[0]![0].publicKey).toMatchObject({ rpId: 'localhost', timeout: 30_000, userVerification: 'required' });
+  });
+
+  it('answers nothing when the prompt is dismissed or there is no WebAuthn, and passes on any other failure', async () => {
+    const dismissed = vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError'));
+    await expect(assertWithPasskey(options, { credentials: { get: dismissed }, supported: true })).resolves.toBeNull();
+    await expect(assertWithPasskey(options, { credentials: undefined, supported: false })).resolves.toBeNull();
+    await expect(assertWithPasskey(options, { credentials: { get: vi.fn().mockRejectedValue(new Error('broken')) }, supported: true })).rejects.toThrow('broken');
   });
 });
