@@ -79,7 +79,8 @@ export function AppNameButton({ onPress, children }: AppNameButtonProps) {
 }
 
 export interface FlowTagProps {
-  tone: Extract<FlowTone, 'success' | 'warning' | 'danger'>;
+  /** `neutral`: a state that is neither good nor a warning ("2-Step Verification is off"). */
+  tone: Extract<FlowTone, 'success' | 'warning' | 'danger'> | 'neutral';
   /** Repeats the tone without colour; left out where the words alone say it ("Not verified"). */
   icon?: FlowIconName;
   children: ReactNode;

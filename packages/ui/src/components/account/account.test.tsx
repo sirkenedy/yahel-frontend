@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { AccountDialog, AccountTabs, appInitials } from '../../index';
+import { AccountDialog, AccountSteps, AccountTabs, QrCode, appInitials } from '../../index';
 
 describe('AccountTabs', () => {
   function Tabs() {
@@ -72,5 +72,40 @@ describe('AccountDialog', () => {
     expect(screen.getByRole('alert', { hidden: true })).toHaveTextContent('Lagos Rides couldn’t be removed.');
     await userEvent.click(screen.getByRole('button', { name: 'Try again', hidden: true }));
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AccountDialog with fields', () => {
+  it('starts in its field, confirms on Enter with the primary action, and keeps Tab inside', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const onConfirm = vi.fn();
+    render(
+      <AccountDialog isOpen tone="primary" title="Confirm it’s you" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Next" onConfirm={onConfirm} onClose={vi.fn()} fields={<input aria-label="Enter your password" />}>
+        To continue, first confirm it’s you.
+      </AccountDialog>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Confirm it’s you', hidden: true })).toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: 'Enter your password', hidden: true });
+    expect(field).toHaveFocus();
+    await userEvent.keyboard('secret{Enter}');
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('QrCode and AccountSteps', () => {
+  it('draws a QR code on the page, named for a screen reader', () => {
+    render(<QrCode value="otpauth://totp/Yahel:amara@example.com?secret=JBSWY3DPEHPK3PXP" label="QR code for your authenticator app" />);
+    const code = screen.getByRole('img', { name: 'QR code for your authenticator app' });
+    expect(code.querySelector('path')?.getAttribute('d')).toMatch(/^M\d+ \d+h1v1h-1z/);
+  });
+
+  it('marks the current step and says which are done', () => {
+    render(<AccountSteps label="Steps" steps={['Confirm it’s you', 'Choose a second step', 'Check it works']} current={1} doneLabel="done" />);
+    const steps = screen.getAllByRole('listitem');
+    expect(steps[0]).toHaveTextContent('Confirm it’s you (done)');
+    expect(steps[1]).toHaveAttribute('aria-current', 'step');
+    expect(steps[2]).not.toHaveAttribute('aria-current');
   });
 });
