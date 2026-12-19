@@ -1,6 +1,6 @@
 import { ApiError } from './errors';
 import type { paths } from './schema';
-import type { Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, OAuthApproval, OAuthApprovalBody, OAuthDecision, OAuthRequest, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
+import type { Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, LinkedApp, LinkedAppDetail, LinkedAppPart, OAuthApproval, OAuthApprovalBody, OAuthDecision, OAuthRequest, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Path = keyof paths;
@@ -23,6 +23,8 @@ interface RequestOptions {
   signal?: AbortSignal;
   /** A success is answered with the response itself, unread: a file. A failure is read as any other. */
   raw?: boolean;
+  /** Sent even if the page is closing. */
+  keepalive?: boolean;
 }
 
 interface Envelope {
@@ -94,6 +96,7 @@ export function createApiClient(options: ApiClientOptions) {
         },
         body: form ? (request.body as FormData) : request.body === undefined ? undefined : JSON.stringify(request.body),
         signal: request.signal,
+        ...(request.keepalive ? { keepalive: true } : {}),
       });
     } catch (cause) {
       if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
@@ -244,6 +247,14 @@ export function createApiClient(options: ApiClientOptions) {
       approve: (requestId: string, body: OAuthApprovalBody = {}) => request<OAuthApproval>('POST', '/api/v1/oauth2/requests/{requestId}/approve', { auth: true, params: { requestId }, body }),
       /** Public: refuses the sign-in; `redirectTo` is the app's address carrying `access_denied`. */
       deny: (requestId: string) => request<OAuthApproval>('POST', '/api/v1/oauth2/requests/{requestId}/deny', { params: { requestId } }),
+    },
+    /** Outside apps the signed-in account let in. A client id it has not linked answers `OAUTH_GRANT_NOT_FOUND`. */
+    linkedApps: {
+      list: () => request<LinkedApp[]>('GET', '/api/v1/me/linked-apps', { auth: true }),
+      get: (clientId: string) => request<LinkedAppDetail>('GET', '/api/v1/me/linked-apps/{clientId}', { auth: true, params: { clientId } }),
+      /** Takes away `part` and ends the app's sessions. `keepalive` lets it finish while the page closes. */
+      remove: (clientId: string, part: LinkedAppPart, options: { keepalive?: boolean } = {}) =>
+        request<null>('DELETE', '/api/v1/me/linked-apps/{clientId}', { auth: true, params: { clientId }, query: { part }, keepalive: options.keepalive }),
     },
     tenants: {
       /** Whether a domain a business says it owns can still be claimed by a new workspace. Advice: registering decides. */

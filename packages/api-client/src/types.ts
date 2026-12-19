@@ -147,6 +147,15 @@ export type OAuthDecision = Schemas['OAuthDecisionResponseDto'];
 /** One scope a request asks for, with its level and the words the consent screen shows. */
 export type OAuthScope = Schemas['OAuthRequestScopeDto'];
 
+/** `GET /me/linked-apps`: an outside app the account let in, by Sign in with Yahel and by product. Our own apps are never listed. */
+export type LinkedApp = Schemas['LinkedAppResponseDto'];
+
+/** `GET /me/linked-apps/:clientId`: one linked app, with who makes it and its own pages. */
+export type LinkedAppDetail = Schemas['LinkedAppDetailResponseDto'];
+
+/** What `DELETE /me/linked-apps/:clientId` takes away: Sign in with Yahel, access to data, or both. */
+export type LinkedAppPart = 'signIn' | 'data' | 'all';
+
 /** `GET /admin/dashboard`: everything Home shows, in one answer. A setup item with `available: false` is not built yet. */
 export type AdminDashboard = Schemas['AdminDashboardResponseDto'];
 

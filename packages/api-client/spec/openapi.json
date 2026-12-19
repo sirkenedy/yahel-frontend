@@ -3458,6 +3458,181 @@
         ],
         "type": "object"
       },
+      "LinkedAppAboutDto": {
+        "properties": {
+          "developerEmail": {
+            "example": "developers@acme.example",
+            "type": "string"
+          },
+          "logoUrl": {
+            "example": "https://acme.example/logo.png",
+            "type": "string"
+          },
+          "privacyPolicyUrl": {
+            "example": "https://acme.example/privacy",
+            "type": "string"
+          },
+          "termsUrl": {
+            "example": "https://acme.example/terms",
+            "type": "string"
+          },
+          "website": {
+            "example": "https://acme.example",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "LinkedAppDataAccessDto": {
+        "properties": {
+          "product": {
+            "enum": [
+              "platform",
+              "drive",
+              "chat",
+              "calendar",
+              "mail",
+              "meet"
+            ],
+            "example": "drive",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "product",
+          "scopes"
+        ],
+        "type": "object"
+      },
+      "LinkedAppDetailResponseDto": {
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/LinkedAppAboutDto"
+          },
+          "clientId": {
+            "example": "acme-crm",
+            "type": "string"
+          },
+          "dataAccess": {
+            "description": "Access to the person's data, by product",
+            "items": {
+              "$ref": "#/components/schemas/LinkedAppDataAccessDto"
+            },
+            "type": "array"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "example": "Acme CRM",
+            "type": "string"
+          },
+          "signIn": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedAppSignInDto"
+              }
+            ],
+            "description": "Sign in with Yahel; null when only data access is left",
+            "nullable": true,
+            "type": "object"
+          },
+          "verified": {
+            "description": "Reviewed by Yahel",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "verified",
+          "signIn",
+          "dataAccess",
+          "lastUsedAt",
+          "about"
+        ],
+        "type": "object"
+      },
+      "LinkedAppResponseDto": {
+        "properties": {
+          "clientId": {
+            "example": "acme-crm",
+            "type": "string"
+          },
+          "dataAccess": {
+            "description": "Access to the person's data, by product",
+            "items": {
+              "$ref": "#/components/schemas/LinkedAppDataAccessDto"
+            },
+            "type": "array"
+          },
+          "lastUsedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "example": "Acme CRM",
+            "type": "string"
+          },
+          "signIn": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LinkedAppSignInDto"
+              }
+            ],
+            "description": "Sign in with Yahel; null when only data access is left",
+            "nullable": true,
+            "type": "object"
+          },
+          "verified": {
+            "description": "Reviewed by Yahel",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "verified",
+          "signIn",
+          "dataAccess",
+          "lastUsedAt"
+        ],
+        "type": "object"
+      },
+      "LinkedAppSignInDto": {
+        "properties": {
+          "scopes": {
+            "example": [
+              "openid",
+              "email",
+              "profile"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "since": {
+            "description": "When the person first let the app sign them in",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scopes",
+          "since"
+        ],
+        "type": "object"
+      },
       "LoginDto": {
         "properties": {
           "deviceName": {
@@ -16164,6 +16339,115 @@
           }
         ],
         "summary": "Request a personal data export package",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/linked-apps": {
+      "get": {
+        "operationId": "LinkedAppsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkedAppResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Outside apps the caller let in: Sign in with Yahel, and access to data by product",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/linked-apps/{clientId}": {
+      "delete": {
+        "description": "404 OAUTH_GRANT_NOT_FOUND when the caller has not linked it",
+        "operationId": "LinkedAppsController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default all",
+            "in": "query",
+            "name": "part",
+            "required": false,
+            "schema": {
+              "enum": [
+                "signIn",
+                "data",
+                "all"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take away an app's sign-in, its data access, or both, and end its sessions",
+        "tags": [
+          "Me"
+        ]
+      },
+      "get": {
+        "description": "404 OAUTH_GRANT_NOT_FOUND when the caller has not linked it",
+        "operationId": "LinkedAppsController_findOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedAppDetailResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One linked app, with who made it and its policies",
         "tags": [
           "Me"
         ]

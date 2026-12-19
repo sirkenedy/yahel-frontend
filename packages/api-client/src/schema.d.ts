@@ -2505,6 +2505,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/linked-apps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Outside apps the caller let in: Sign in with Yahel, and access to data by product */
+        get: operations["LinkedAppsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/linked-apps/{clientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One linked app, with who made it and its policies
+         * @description 404 OAUTH_GRANT_NOT_FOUND when the caller has not linked it
+         */
+        get: operations["LinkedAppsController_findOne"];
+        put?: never;
+        post?: never;
+        /**
+         * Take away an app's sign-in, its data access, or both, and end its sessions
+         * @description 404 OAUTH_GRANT_NOT_FOUND when the caller has not linked it
+         */
+        delete: operations["LinkedAppsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/mfa/backup-codes/regenerate": {
         parameters: {
             query?: never;
@@ -4511,6 +4552,70 @@ export interface components {
              * @enum {string}
              */
             type: "internal" | "guest";
+        };
+        LinkedAppAboutDto: {
+            /** @example developers@acme.example */
+            developerEmail?: string;
+            /** @example https://acme.example/logo.png */
+            logoUrl?: string;
+            /** @example https://acme.example/privacy */
+            privacyPolicyUrl?: string;
+            /** @example https://acme.example/terms */
+            termsUrl?: string;
+            /** @example https://acme.example */
+            website?: string;
+        };
+        LinkedAppDataAccessDto: {
+            /**
+             * @example drive
+             * @enum {string}
+             */
+            product: "platform" | "drive" | "chat" | "calendar" | "mail" | "meet";
+            scopes: string[];
+        };
+        LinkedAppDetailResponseDto: {
+            about: components["schemas"]["LinkedAppAboutDto"];
+            /** @example acme-crm */
+            clientId: string;
+            /** @description Access to the person's data, by product */
+            dataAccess: components["schemas"]["LinkedAppDataAccessDto"][];
+            /** Format: date-time */
+            lastUsedAt: string | null;
+            /** @example Acme CRM */
+            name: string;
+            /** @description Sign in with Yahel; null when only data access is left */
+            signIn: components["schemas"]["LinkedAppSignInDto"] | null;
+            /** @description Reviewed by Yahel */
+            verified: boolean;
+        };
+        LinkedAppResponseDto: {
+            /** @example acme-crm */
+            clientId: string;
+            /** @description Access to the person's data, by product */
+            dataAccess: components["schemas"]["LinkedAppDataAccessDto"][];
+            /** Format: date-time */
+            lastUsedAt: string | null;
+            /** @example Acme CRM */
+            name: string;
+            /** @description Sign in with Yahel; null when only data access is left */
+            signIn: components["schemas"]["LinkedAppSignInDto"] | null;
+            /** @description Reviewed by Yahel */
+            verified: boolean;
+        };
+        LinkedAppSignInDto: {
+            /**
+             * @example [
+             *       "openid",
+             *       "email",
+             *       "profile"
+             *     ]
+             */
+            scopes: string[];
+            /**
+             * Format: date-time
+             * @description When the person first let the app sign them in
+             */
+            since: string;
         };
         LoginDto: {
             /**
@@ -10571,6 +10676,68 @@ export interface operations {
         requestBody?: never;
         responses: {
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LinkedAppsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAppResponseDto"][];
+                };
+            };
+        };
+    };
+    LinkedAppsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAppDetailResponseDto"];
+                };
+            };
+        };
+    };
+    LinkedAppsController_remove: {
+        parameters: {
+            query?: {
+                /** @description Default all */
+                part?: "signIn" | "data" | "all";
+            };
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
