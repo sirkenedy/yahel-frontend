@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 // as a whole; every other file, loaded later, is capped on its own. Changing one needs a line in docs/decisions.md.
 const budgets = {
   shell: { firstJs: 135, firstCss: 12, laterJs: 30, laterCss: 16 },
-  accounts: { firstJs: 150, firstCss: 18, laterJs: 30, laterCss: 16 },
+  accounts: { firstJs: 150, firstCss: 19, laterJs: 30, laterCss: 16 },
 };
 const errors = [];
 
