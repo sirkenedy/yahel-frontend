@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { AccountDialog, AccountSteps, AccountTabs, QrCode, appInitials } from '../../index';
+import { AccountDialog, AccountSteps, AccountTabs, ConfirmIdentityDialog, QrCode, appInitials } from '../../index';
 
 describe('AccountTabs', () => {
   function Tabs() {
@@ -107,5 +107,26 @@ describe('QrCode and AccountSteps', () => {
     expect(steps[0]).toHaveTextContent('Confirm it’s you (done)');
     expect(steps[1]).toHaveAttribute('aria-current', 'step');
     expect(steps[2]).not.toHaveAttribute('aria-current');
+  });
+});
+
+describe('ConfirmIdentityDialog', () => {
+  const labels = { title: 'Confirm it’s you', text: 'To continue, first confirm it’s you.', passkeyText: 'Use your passkey.', password: 'Enter your password', next: 'Next', usePasskey: 'Use your passkey', checking: 'Checking…', cancel: 'Cancel', close: 'Close', tryAgain: 'Try again', show: 'Show', hide: 'Hide', showPassword: 'Show password', hidePassword: 'Hide password' };
+  const person = { name: 'Amara Okafor', email: 'amara@northwind.example' };
+
+  it('asks for the password, telling a wrong one at the field, or for a passkey with no field at all', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const onConfirm = vi.fn();
+    const { rerender } = render(<ConfirmIdentityDialog isOpen withPasskey={false} person={person} password="" onPasswordChange={vi.fn()} fieldError="That password isn’t right." isPending={false} onConfirm={onConfirm} onClose={vi.fn()} labels={labels} />);
+    const dialog = screen.getByRole('dialog', { name: 'Confirm it’s you', hidden: true });
+    expect(dialog).toHaveTextContent('Amara Okafor');
+    expect(screen.getByLabelText('Enter your password', { selector: 'input' })).toHaveAccessibleDescription(/That password isn’t right\./);
+
+    rerender(<ConfirmIdentityDialog isOpen withPasskey person={person} password="" onPasswordChange={vi.fn()} isPending={false} onConfirm={onConfirm} onClose={vi.fn()} labels={labels} />);
+    expect(screen.queryByLabelText('Enter your password')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Use your passkey', hidden: true }));
+    expect(onConfirm).toHaveBeenCalledOnce();
   });
 });

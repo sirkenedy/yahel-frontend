@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { encode } from 'uqr';
+import { AccountFace } from '../flow/account';
+import { FlowPasswordField } from '../flow/flow-field';
 import { FlowIcon } from '../flow/flow-icon';
+import { AccountDialog } from './account-parts';
 import type { FlowIconName } from '../flow/flow-icon';
 
 /**
@@ -138,5 +141,100 @@ export function AccountHero({ icon, tone }: { icon: FlowIconName; tone?: 'succes
     <span className="ws-acct-hero" data-tone={tone}>
       <FlowIcon name={icon} />
     </span>
+  );
+}
+
+/** Whose account it is, as "Confirm it's you" shows it. */
+export interface ConfirmPerson {
+  name: string;
+  email: string;
+}
+
+/** The account's face, name and address, as "Confirm it's you" shows them above the password. */
+export function ConfirmPersonRow({ person }: { person: ConfirmPerson }) {
+  return (
+    <div className="ws-acct-person">
+      <AccountFace name={person.name} email={person.email} />
+      <span>
+        <b>{person.name}</b>
+        <span className="ws-acct-note">{person.email}</span>
+      </span>
+    </div>
+  );
+}
+
+export interface ConfirmIdentityLabels {
+  title: string;
+  text: string;
+  /** For an account without a password: what the device will ask. */
+  passkeyText: string;
+  password: string;
+  next: string;
+  usePasskey: string;
+  checking: string;
+  cancel: string;
+  close: string;
+  tryAgain: string;
+  show: string;
+  hide: string;
+  showPassword: string;
+  hidePassword: string;
+}
+
+export interface ConfirmIdentityDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  /** An account without a password confirms with a passkey: no field, and the action opens the device's prompt. */
+  withPasskey: boolean;
+  person: ConfirmPerson;
+  password: string;
+  onPasswordChange: (value: string) => void;
+  /** Told at the field: nothing typed, or the wrong password. */
+  fieldError?: string | null;
+  /** Told in the dialog: too many tries, the connection, a passkey that didn't work. */
+  error?: string | null;
+  isPending: boolean;
+  onConfirm: () => void;
+  labels: ConfirmIdentityLabels;
+}
+
+/**
+ * "Confirm it's you" (board 24) as a dialog, for any request the server answers with `CONFIRM_REQUIRED`. Presentational:
+ * `useConfirmGate` and `useConfirmIdentity` in `@yahel/auth` hold the request and the retry.
+ */
+export function ConfirmIdentityDialog({ isOpen, onClose, withPasskey, person, password, onPasswordChange, fieldError, error, isPending, onConfirm, labels }: ConfirmIdentityDialogProps) {
+  return (
+    <AccountDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      tone="primary"
+      title={labels.title}
+      closeLabel={labels.close}
+      cancelLabel={labels.cancel}
+      confirmLabel={withPasskey ? labels.usePasskey : labels.next}
+      pendingLabel={labels.checking}
+      isPending={isPending}
+      error={error}
+      retryLabel={labels.tryAgain}
+      onConfirm={onConfirm}
+      fields={
+        withPasskey ? undefined : (
+          <FlowPasswordField
+            label={labels.password}
+            value={password}
+            onChange={onPasswordChange}
+            error={fieldError ?? undefined}
+            autoComplete="current-password"
+            showText={labels.show}
+            hideText={labels.hide}
+            showLabel={labels.showPassword}
+            hideLabel={labels.hidePassword}
+          />
+        )
+      }
+    >
+      <p>{withPasskey ? labels.passkeyText : labels.text}</p>
+      <ConfirmPersonRow person={person} />
+    </AccountDialog>
   );
 }
