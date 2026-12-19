@@ -145,7 +145,7 @@ export const menuMessages = {
   trigger: (email: string) => `Account: ${email}`,
   panel: 'Accounts',
   signedInAs: 'Signed in as',
-  manage: 'Manage your Yahel Account',
+  manage: 'Manage your account',
   signOut: 'Sign out',
   others: 'Other accounts on this device',
   showOthers: 'Show more accounts',

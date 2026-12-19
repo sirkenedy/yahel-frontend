@@ -497,7 +497,7 @@ test.describe('accounts: account menu', () => {
 
     await avatar(page).click();
     await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toBeFocused();
-    await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toHaveAttribute('href', 'http://localhost:5173/u/0/account');
+    await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toHaveAttribute('href', 'http://localhost:5173/u/0/');
     await expect(menu(page).getByRole('region', { name: 'Signed in as' })).toContainText('Admin · Northwind Studio');
     await expect(menu(page).getByRole('button', { name: new RegExp(`^Sign in to.*tunde@yahel\\.example`) })).toContainText('Signed out');
     await menu(page).getByRole('button', { name: 'Hide more accounts' }).click();

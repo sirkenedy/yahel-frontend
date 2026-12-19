@@ -1,6 +1,6 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
-import { boardLinkedApps, mockApi } from './support/api';
+import { boardLinkedApps, credentials, mockApi, profile, takenAddress } from './support/api';
 import type { MockApi } from './support/api';
 import { openAccountPage, openApp, signInTo } from './support/linked-apps';
 
@@ -8,9 +8,9 @@ const removals = (api: MockApi) => api.calls.filter((call) => call.method === 'D
 const row = (page: Page, name: string) => page.getByRole('link', { name: new RegExp(`^${name}`) });
 
 test.describe('shell: Yahel Account, linked apps', () => {
-  test('the account’s Linked apps open on their own page, without the app’s bar, each tab with its count', async ({ page, isMobile }) => {
-    await openAccountPage(page, '/account');
-    await expect(page).toHaveURL(/\/u\/\d\/account\/linked-apps$/);
+  test('the shell opens on Yahel Account’s Linked apps, each tab with its count', async ({ page, isMobile }) => {
+    await openAccountPage(page, '/');
+    await expect(page).toHaveURL(/\/u\/\d\/linked-apps$/);
     await expect(page.getByRole('link', { name: 'Yahel', exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeFocused();
     // The menu lists only the sections that exist. On a phone it is out of view until opened.
@@ -72,7 +72,7 @@ test.describe('shell: Yahel Account, linked apps', () => {
   test('a link the app gave that is not a web address is not a link', async ({ page }) => {
     const apps = boardLinkedApps();
     apps[0]!.about = { ...apps[0]!.about, privacyPolicyUrl: 'javascript:alert(1)' };
-    await openAccountPage(page, '/account/linked-apps/kanban-cloud', { linkedApps: apps });
+    await openAccountPage(page, '/linked-apps/kanban-cloud', { linkedApps: apps });
     await expect(page.getByRole('heading', { level: 1, name: 'Kanban Cloud' })).toBeVisible();
     await expect(page.getByRole('link', { name: /^Privacy policy/ })).toHaveCount(0);
   });
@@ -168,7 +168,7 @@ test.describe('shell: Yahel Account, linked apps', () => {
     const name = 'Extraordinarily Long Application Name For Testing How Everything Wraps Incorporated';
     const apps = boardLinkedApps();
     apps[3] = { ...apps[3]!, name, about: { ...apps[3]!.about, developerEmail: 'a.very.long.developer.contact.address.for.support@extraordinarily-long-application-name.example' } };
-    await openAccountPage(page, '/account/linked-apps', { linkedApps: apps });
+    await openAccountPage(page, '/linked-apps', { linkedApps: apps });
     await expect(row(page, 'Extraordinarily')).toContainText('Reads email');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await row(page, 'Extraordinarily').click();
@@ -178,7 +178,7 @@ test.describe('shell: Yahel Account, linked apps', () => {
   });
 
   test('with nothing linked, says so', async ({ page }) => {
-    await openAccountPage(page, '/account/linked-apps', { linkedApps: [] });
+    await openAccountPage(page, '/linked-apps', { linkedApps: [] });
     await expect(page.getByRole('heading', { name: 'You haven’t linked any apps yet' })).toBeVisible();
     await expect(page.getByRole('tab')).toHaveCount(0);
   });
@@ -195,7 +195,7 @@ test.describe('shell: Yahel Account, linked apps', () => {
   });
 
   test('an app that isn’t linked leads back to the list', async ({ page }) => {
-    await openAccountPage(page, '/account/linked-apps/not-an-app');
+    await openAccountPage(page, '/linked-apps/not-an-app');
     await expect(page.getByRole('heading', { name: 'This app isn’t linked to your account' })).toBeVisible();
     await page.getByRole('link', { name: 'Back to Linked apps' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
@@ -267,7 +267,7 @@ test.describe('shell: Yahel Account frame', () => {
     test.skip(isMobile, 'A keyboard and a mouse are a desktop’s');
     await openAccountPage(page);
     const trigger = page.getByRole('button', { name: /^Account: / });
-    const manage = page.getByRole('link', { name: 'Manage your Yahel Account' });
+    const manage = page.getByRole('link', { name: 'Manage your account' });
     await trigger.click();
     await expect(manage).toBeFocused();
     expect(await manage.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
@@ -277,4 +277,64 @@ test.describe('shell: Yahel Account frame', () => {
     await expect(manage).toBeFocused();
     expect(await manage.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
   });
+
+  test('the page title takes focus without a ring, on arrival and after a removal made from the keyboard', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A keyboard is a desktop’s');
+    await openApp(page, 'Market Ledger');
+    const title = page.getByRole('heading', { level: 1, name: 'Market Ledger' });
+    await expect(title).toBeFocused();
+    expect(await title.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+
+    await page.getByRole('button', { name: 'Stop using Sign in with Yahel' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('alertdialog')).toBeHidden();
+    await expect(title).toBeFocused();
+    expect(await title.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+  });
+
+  test('another account picked from the area’s menu opens its own Linked apps, never the first account’s', async ({ page }) => {
+    const api = await mockApi(page, {
+      remembered: [
+        { email: credentials.email, displayName: profile.displayName },
+        { email: takenAddress, displayName: 'Kemi Adeyemi' },
+      ],
+      linkedAppsByAccount: { [takenAddress]: boardLinkedApps().filter((app) => app.clientId === 'studyhub') },
+    });
+    api.signInAs(takenAddress);
+    await signInTo(page, api);
+    await expect(page.getByRole('link', { name: /^Kanban Cloud/ })).toBeVisible();
+
+    await page.getByRole('button', { name: /^Account: / }).click();
+    await page.getByRole('button', { name: new RegExp(`^Switch to.*${takenAddress}`) }).click();
+    await expect(page).toHaveURL(/\/u\/1\/linked-apps$/);
+    await expect(page.getByRole('tab', { name: 'Sign in with Yahel (1)' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^StudyHub/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Kanban Cloud/ })).toHaveCount(0);
+  });
+
+  test('an old address under /account lands on the same page', async ({ page }) => {
+    const api = await mockApi(page);
+    await signInTo(page, api, '/account/linked-apps/kanban-cloud');
+    await expect(page).toHaveURL(/\/u\/0\/linked-apps\/kanban-cloud$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Kanban Cloud' })).toBeVisible();
+  });
+
+  for (const width of [375, 1440]) {
+    test(`“Manage your account” stays on one line beside “Sign out” at ${width} wide, with a long name and address`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const long = 'Oluwadamilare Adebayo-Okonkwo Fitzgerald-Nwachukwu';
+      const api = await mockApi(page, { remembered: [{ email: credentials.email, displayName: long }] });
+      await page.route('**/api/v1/me', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ success: true, data: { ...profile, displayName: long } }) }));
+      api.signInAs(credentials.email);
+      await page.goto('/u/0/');
+      await page.getByRole('button', { name: /^Account: / }).click();
+      const manage = (await page.getByRole('dialog', { name: 'Accounts' }).getByRole('link', { name: 'Manage your account' }).boundingBox())!;
+      const signOut = (await page.getByRole('dialog', { name: 'Accounts' }).getByRole('button', { name: 'Sign out', exact: true }).boundingBox())!;
+      expect(manage.height).toBe(signOut.height);
+      expect(Math.abs(manage.y - signOut.y)).toBeLessThan(1);
+    });
+  }
 });

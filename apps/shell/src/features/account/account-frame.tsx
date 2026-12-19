@@ -1,7 +1,7 @@
 import { AccountIconAction, AccountShell, AdminMark, FlowShell, FlowToast, LinkRouter } from '@yahel/ui';
 import '@yahel/ui/daylight.css';
 import '@yahel/ui/account.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { accountAreaMessages as m } from './area-messages';
 import { accountSections, sectionOf } from './sections';
@@ -25,19 +25,41 @@ const systemTheme = () => {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 
+/** The browser's `theme-color` (the bar around the page on phones), created if the page has none. */
+const themeColour = () => {
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+  }
+  return meta;
+};
+const syncThemeColour = () => {
+  const canvas = getComputedStyle(document.documentElement).getPropertyValue('--ws-color-daylight-canvas').trim();
+  if (canvas) themeColour().content = canvas;
+};
+
+/** The shell's light or dark choice: the system's until the person picks one, for this page session. */
+function useTheme() {
+  const [theme, setTheme] = useState(systemTheme);
+  useEffect(syncThemeColour, []);
+  const toggle = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    syncThemeColour();
+    setTheme(next);
+  };
+  return { theme, toggle };
+}
+
 /**
- * Yahel Account's own page frame, standing apart from the app's: the bar, the menu of sections, and the page. The theme
- * follows the system until the person changes it, for this page session.
+ * Yahel Account's frame, the shell's on every page: the bar, the menu of sections, and the page.
  */
 export function AccountFrame({ slot, pathname, links, navigate, menu, children }: AccountFrameProps) {
   const toast = useToast();
-  const [theme, setTheme] = useState(systemTheme);
+  const { theme, toggle: toggleTheme } = useTheme();
   const sections = accountSections(slot);
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    setTheme(next);
-  };
   const footer = [
     [links.privacy, m.privacy],
     [links.terms, m.terms],

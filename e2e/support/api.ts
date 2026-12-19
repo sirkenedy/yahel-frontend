@@ -259,6 +259,8 @@ export interface MockApiOptions {
   oauthGrants?: Record<string, Record<string, string[]>>;
   /** The outside apps every account has let in, for Linked apps. The boards' six unless said. */
   linkedApps?: MockLinkedApp[];
+  /** One account's own linked apps, by address, in place of `linkedApps`. */
+  linkedAppsByAccount?: Record<string, MockLinkedApp[]>;
 }
 
 /** Stands in for the backend. Tokens rotate on every refresh so tests can tell them apart. */
@@ -299,7 +301,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   for (const account of accounts) account.membership = options.memberships?.[account.profile.email] ?? account.membership;
   // Each account's linked apps, as the backend's grants make them; removing a part changes them for the rest of the test.
   const linkedApps = new Map<string, MockLinkedApp[]>();
-  const linkedAppsOf = (email: string) => linkedApps.get(email) ?? linkedApps.set(email, structuredClone(options.linkedApps ?? boardLinkedApps())).get(email)!;
+  const linkedAppsOf = (email: string) => linkedApps.get(email) ?? linkedApps.set(email, structuredClone(options.linkedAppsByAccount?.[email] ?? options.linkedApps ?? boardLinkedApps())).get(email)!;
   // Workspaces that exist: the seeded one, whose short name is taken too, and any made by a test.
   const tenants: { id: string; slug: string; domain: string }[] = [{ id: '64f000000000000000000200', slug: 'northwind-studio', domain: claimedDomain }];
   // Each account's passkeys by credential id, as the server stores them once a registration is verified.
@@ -705,5 +707,5 @@ export const shellAccountsUrl = 'http://localhost:5175';
 export async function signIn(page: Page, account = credentials) {
   const slot = mocks.get(page)!.signInAs(account.email);
   await page.goto(`/u/${slot}/`);
-  await page.getByRole('heading', { name: 'Home' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'Linked apps' }).waitFor();
 }

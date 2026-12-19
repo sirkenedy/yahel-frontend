@@ -8,7 +8,7 @@ A pnpm monorepo. Nx runs tasks and caches them. Apps are client-rendered React a
 
 ```
 apps/
-  shell/            home, Yahel Account (`/u/<slot>/account`, F-141), the account menu; addresses carry the account's slot (/u/<slot>/); signing in is the accounts app's (VITE_ACCOUNTS_URL). Later: app launcher
+  shell/            Yahel Account (its home is the account area, `/u/<slot>/`, F-141), the account menu; addresses carry the account's slot (/u/<slot>/); signing in is the accounts app's (VITE_ACCOUNTS_URL). Later: app launcher
   accounts/         sign in, account recovery, personal sign-up, workspace sign-up, an administrator's first sign-in
   admin/            Admin (admin.yahel.com): the console (Home, Users, Domains, Domain setup, later pages) for an owner or admin of the session's workspace (from /auth/contexts);
                     addresses carry the slot (/u/<slot>/); signing in, and anyone who is not an administrator, go to the accounts app's chooser with for=admin (F-110)

@@ -18,7 +18,13 @@ const themes = [
 ] as const;
 
 const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
-  { name: 'home', open: signIn },
+  {
+    name: 'home: Yahel Account',
+    open: async (page) => {
+      await signIn(page);
+      await settled(page);
+    },
+  },
   {
     name: 'home with the account menu open',
     open: async (page) => {
@@ -78,7 +84,7 @@ test('layout holds at 200% text size', async ({ page }) => {
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
 });
 
 test('layout mirrors for right-to-left without overflow', async ({ page }) => {
@@ -88,7 +94,7 @@ test('layout mirrors for right-to-left without overflow', async ({ page }) => {
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  const brand = await page.getByRole('link', { name: 'Yahel' }).boundingBox();
+  const brand = await page.getByRole('link', { name: 'Yahel Account' }).boundingBox();
   const viewport = page.viewportSize()!;
   expect(brand!.x + brand!.width / 2).toBeGreaterThan(viewport.width / 2);
 });

@@ -4,15 +4,15 @@ import type { Screen } from './accounts-screens';
 import { credentials, mockApi } from './api';
 import type { MockApi, MockApiOptions } from './api';
 
-/** Opens `path` of Yahel Account in the shell, signed in to Amara's account, as at `/u/<slot>/account/...`. */
-export async function signInTo(page: Page, api: MockApi, path = '/account/linked-apps') {
+/** Opens `path` of Yahel Account (the shell), signed in to Amara's account, as at `/u/<slot>/...`. */
+export async function signInTo(page: Page, api: MockApi, path = '/linked-apps') {
   const slot = api.signInAs(credentials.email);
   await page.goto(`/u/${slot}${path}`);
   await page.getByRole('heading', { level: 1 }).waitFor();
 }
 
 /** Stands in for the backend, then opens `path` of Yahel Account signed in. Resolves the mock. */
-export async function openAccountPage(page: Page, path = '/account/linked-apps', options: MockApiOptions = {}) {
+export async function openAccountPage(page: Page, path = '/linked-apps', options: MockApiOptions = {}) {
   const api = await mockApi(page, options);
   await signInTo(page, api, path);
   return api;
@@ -20,7 +20,7 @@ export async function openAccountPage(page: Page, path = '/account/linked-apps',
 
 /** Opens an app's page from the list, as a person does. Resolves the mock. */
 export async function openApp(page: Page, name: string, options: MockApiOptions = {}) {
-  const api = await openAccountPage(page, '/account/linked-apps', options);
+  const api = await openAccountPage(page, '/linked-apps', options);
   await page.getByRole('link', { name: new RegExp(`^${name}`) }).click();
   await page.getByRole('heading', { level: 1, name }).waitFor();
   return api;
@@ -65,7 +65,7 @@ const linkedAppsPages: Screen[] = [
       await page.getByRole('alertdialog').getByRole('alert').waitFor();
     },
   },
-  { name: 'linked apps: none yet', open: (page) => openAccountPage(page, '/account/linked-apps', { linkedApps: [] }).then(() => page.getByRole('heading', { name: 'You haven’t linked any apps yet' }).waitFor()) },
+  { name: 'linked apps: none yet', open: (page) => openAccountPage(page, '/linked-apps', { linkedApps: [] }).then(() => page.getByRole('heading', { name: 'You haven’t linked any apps yet' }).waitFor()) },
 ];
 
 export const linkedAppsScreens: Screen[] = linkedAppsPages.map(({ name, open }) => ({

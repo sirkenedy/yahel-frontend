@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router';
 import { useStore } from 'zustand';
-import { accountAreaMessages } from '../../../../../features/account/area-messages';
-import { isAppPage, linkedAppsPath } from '../../../../../features/account/linked-apps/linked-apps';
-import { LinkedAppPage } from '../../../../../features/account/linked-apps/linked-app-page';
+import { accountAreaMessages } from '../../../../features/account/area-messages';
+import { accountKeyOf, isAppPage, linkedAppsPath } from '../../../../features/account/linked-apps/linked-apps';
+import { LinkedAppPage } from '../../../../features/account/linked-apps/linked-app-page';
 
-export const Route = createFileRoute('/u/$slot/account/linked-apps/$clientId')({ component: LinkedAppRoute });
+export const Route = createFileRoute('/u/$slot/linked-apps/$clientId')({ component: LinkedAppRoute });
 
 function LinkedAppRoute() {
   const { session } = Route.useRouteContext();
@@ -16,7 +16,7 @@ function LinkedAppRoute() {
     <LinkedAppPage
       key={clientId}
       api={session.api}
-      handle={handle}
+      account={accountKeyOf(slot, handle)}
       locale={profile?.locale ?? null}
       clientId={clientId}
       listHref={linkedAppsPath(slot)}

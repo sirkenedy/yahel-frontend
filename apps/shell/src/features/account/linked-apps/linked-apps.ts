@@ -4,8 +4,11 @@ export type LinkedAppsTab = 'signIn' | 'data';
 export type Product = LinkedApp['dataAccess'][number]['product'];
 export type ProductFilter = Product | 'all';
 
+/** Names the account in `slot` for this feature's cache: its handle, and the slot when a session made before handles has none. */
+export const accountKeyOf = (slot: string, handle: string | null) => `${slot}:${handle ?? ''}`;
+
 /** Where the list is, and one app's page, for the account in `slot`. */
-export const linkedAppsPath = (slot: string) => `/u/${slot}/account/linked-apps`;
+export const linkedAppsPath = (slot: string) => `/u/${slot}/linked-apps`;
 export const linkedAppPath = (slot: string, clientId: string) => `${linkedAppsPath(slot)}/${encodeURIComponent(clientId)}`;
 /** Whether `pathname` is still the page of the app `clientId`, so a removal that ends later does not move someone who left. */
 export const isAppPage = (pathname: string, slot: string, clientId: string) => pathname.replace(/\/$/, '') === linkedAppPath(slot, clientId);

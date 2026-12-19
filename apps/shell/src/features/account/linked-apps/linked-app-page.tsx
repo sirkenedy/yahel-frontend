@@ -12,7 +12,7 @@ import { useRemoveLinkedApp } from './use-remove-linked-app';
 
 export interface LinkedAppPageProps {
   api: ApiClient;
-  handle: string | null;
+  account: string;
   locale: string | null;
   clientId: string;
   listHref: string;
@@ -23,11 +23,11 @@ export interface LinkedAppPageProps {
 
 // "Keep access", by account and app, for this page session only: the backend has nowhere to keep it yet.
 const kept = new Set<string>();
-const keptKey = (handle: string | null, clientId: string) => `${handle ?? ''} ${clientId}`;
+const keptKey = (account: string, clientId: string) => `${account} ${clientId}`;
 
 /** One linked app: when it was let in, what it can do, who makes it, and the ways to take its access away. */
-export function LinkedAppPage({ api, handle, locale, clientId, listHref, toList, pageTitle }: LinkedAppPageProps) {
-  const app = useQuery(linkedAppQuery(api, handle, clientId));
+export function LinkedAppPage({ api, account, locale, clientId, listHref, toList, pageTitle }: LinkedAppPageProps) {
+  const app = useQuery(linkedAppQuery(api, account, clientId));
   const name = app.data?.name;
   useEffect(() => {
     if (name) document.title = pageTitle(name);
@@ -41,7 +41,7 @@ export function LinkedAppPage({ api, handle, locale, clientId, listHref, toList,
       </AccountPage>
     );
   }
-  if (app.data) return <AppDetails api={api} handle={handle} app={app.data} locale={locale} listHref={listHref} toList={toList} />;
+  if (app.data) return <AppDetails api={api} account={account} app={app.data} locale={locale} listHref={listHref} toList={toList} />;
   return (
     <AccountPage title={m.title} back={{ href: listHref, label: m.back }}>
       {app.isPending ? <Loading /> : <LoadFailed title={m.appFailedTitle} onRetry={() => void app.refetch()} />}
@@ -51,19 +51,19 @@ export function LinkedAppPage({ api, handle, locale, clientId, listHref, toList,
 
 interface AppDetailsProps {
   api: ApiClient;
-  handle: string | null;
+  account: string;
   app: LinkedAppDetail;
   locale: string | null;
   listHref: string;
   toList: () => void;
 }
 
-function AppDetails({ api, handle, app, locale, listHref, toList }: AppDetailsProps) {
+function AppDetails({ api, account, app, locale, listHref, toList }: AppDetailsProps) {
   const [asking, setAsking] = useState<LinkedAppPart | null>(null);
   // Bumped when the control that had focus goes away, so focus moves to the page's title rather than the page body.
   const [refocus, setRefocus] = useState(0);
-  const [review, setReview] = useState(() => needsReview(app) && !kept.has(keptKey(handle, app.clientId)));
-  const remove = useRemoveLinkedApp(api, handle, (anythingLeft) => {
+  const [review, setReview] = useState(() => needsReview(app) && !kept.has(keptKey(account, app.clientId)));
+  const remove = useRemoveLinkedApp(api, account, (anythingLeft) => {
     setAsking(null);
     if (anythingLeft) setRefocus((count) => count + 1);
     else toList();
@@ -92,7 +92,7 @@ function AppDetails({ api, handle, app, locale, listHref, toList }: AppDetailsPr
               <FlowButton
                 variant="quiet"
                 onPress={() => {
-                  kept.add(keptKey(handle, app.clientId));
+                  kept.add(keptKey(account, app.clientId));
                   setReview(false);
                   setRefocus((count) => count + 1);
                   say(m.kept(app.name));

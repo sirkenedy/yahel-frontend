@@ -19,8 +19,4 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;
   }
-  interface StaticDataRouteOption {
-    /** The page draws its own frame, without the app's bar. */
-    standalone?: boolean;
-  }
 }

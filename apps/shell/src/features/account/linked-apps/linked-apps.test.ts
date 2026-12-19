@@ -48,12 +48,12 @@ describe('grouping', () => {
   });
 
   it('knows whether the person is still on an app’s page, so a removal ending later moves nobody who left', () => {
-    expect(isAppPage('/u/1/account/linked-apps/kanban-cloud', '1', 'kanban-cloud')).toBe(true);
-    expect(isAppPage('/u/1/account/linked-apps/kanban-cloud/', '1', 'kanban-cloud')).toBe(true);
-    expect(isAppPage('/u/1/account/linked-apps/acme%20crm', '1', 'acme crm')).toBe(true);
-    expect(isAppPage('/u/1/account/linked-apps', '1', 'kanban-cloud')).toBe(false);
-    expect(isAppPage('/u/1/account/linked-apps/lagos-rides', '1', 'kanban-cloud')).toBe(false);
-    expect(isAppPage('/u/0/account/linked-apps/kanban-cloud', '1', 'kanban-cloud')).toBe(false);
+    expect(isAppPage('/u/1/linked-apps/kanban-cloud', '1', 'kanban-cloud')).toBe(true);
+    expect(isAppPage('/u/1/linked-apps/kanban-cloud/', '1', 'kanban-cloud')).toBe(true);
+    expect(isAppPage('/u/1/linked-apps/acme%20crm', '1', 'acme crm')).toBe(true);
+    expect(isAppPage('/u/1/linked-apps', '1', 'kanban-cloud')).toBe(false);
+    expect(isAppPage('/u/1/linked-apps/lagos-rides', '1', 'kanban-cloud')).toBe(false);
+    expect(isAppPage('/u/0/linked-apps/kanban-cloud', '1', 'kanban-cloud')).toBe(false);
   });
 
   it('works out what is left once a part is taken away, and nothing once all of it is', () => {

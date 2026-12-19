@@ -11,7 +11,7 @@ import { LoadFailed, Loading } from './states';
 export interface LinkedAppsPageProps {
   api: ApiClient;
   /** The account the page is for, in the cache's keys. */
-  handle: string | null;
+  account: string;
   locale: string | null;
   /** An app's own page. */
   appHref: (clientId: string) => string;
@@ -19,8 +19,8 @@ export interface LinkedAppsPageProps {
 }
 
 /** Every outside app the account let in, by Sign in with Yahel and by access to its data. */
-export function LinkedAppsPage({ api, handle, locale, appHref, pageTitle }: LinkedAppsPageProps) {
-  const apps = useQuery(linkedAppsQuery(api, handle));
+export function LinkedAppsPage({ api, account, locale, appHref, pageTitle }: LinkedAppsPageProps) {
+  const apps = useQuery(linkedAppsQuery(api, account));
   useEffect(() => {
     document.title = pageTitle(m.title);
   }, [pageTitle]);
