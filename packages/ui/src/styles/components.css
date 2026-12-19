@@ -24,7 +24,8 @@
   outline: var(--ws-border-focus) solid var(--ws-color-accent-default);
   outline-offset: var(--ws-border-focus-offset);
 }
-[tabindex='-1']:focus {
+[tabindex='-1']:focus,
+[data-quiet-focus] {
   outline: none;
 }
 
