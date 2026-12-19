@@ -8,7 +8,7 @@ A pnpm monorepo. Nx runs tasks and caches them. Apps are client-rendered React a
 
 ```
 apps/
-  shell/            home, account, the account menu; addresses carry the account's slot (/u/<slot>/); signing in is the accounts app's (VITE_ACCOUNTS_URL). Later: app launcher
+  shell/            Yahel Account (its home is the account area, `/u/<slot>/`, F-141), the account menu; addresses carry the account's slot (/u/<slot>/); signing in is the accounts app's (VITE_ACCOUNTS_URL). Later: app launcher
   accounts/         sign in, account recovery, personal sign-up, workspace sign-up, an administrator's first sign-in
   admin/            Admin (admin.yahel.com): the console (Home, Users, Domains, Domain setup, later pages) for an owner or admin of the session's workspace (from /auth/contexts);
                     addresses carry the slot (/u/<slot>/); signing in, and anyone who is not an administrator, go to the accounts app's chooser with for=admin (F-110)
@@ -41,7 +41,7 @@ Each package declares one kind in `package.json` (`nx.tags`). `scripts/check-bou
 |---|---|---|
 | `type:app` | `apps/*` | `type:ui`, `type:data`, `type:tokens` |
 | `type:ui` | `ui` | `type:tokens` |
-| `type:data` | `api-client`, `auth` | `type:data` |
+| `type:data` | `api-client`, `auth` (with React as a peer, for the account menu's hooks, F-145) | `type:data` |
 | `type:tokens` | `tokens` | nothing |
 
 The check also rejects imports that reach into another package's `src/`, relative imports that leave a package, and imports of a workspace package that is not declared as a dependency. It also keeps `@yahel/api-client/admin` (the `/api/v1/admin/*` methods, `createAdminClient`) to the Admin app: the base client from `@yahel/api-client` holds only what every app needs, so the accounts and main apps never download the administrator's methods. Admin adds them to its session as `session.admin` (`apps/admin/src/shared/admin-session.ts`), over the same `request`, so tokens, refresh and headers are shared (`decisions.md` F-133). UI never depends on data: components take data and callbacks as props, so they can be tested and reused without a backend.
@@ -96,7 +96,7 @@ apps/accounts/src/
     email-confirmation.ts       signing in with a password still to be confirmed, and confirming it with the emailed code (F-50, F-68)
     phone-country-select.tsx    a phone number's country
     step-frame.tsx              the way back, the question, the page title, and whatever a request has to tell
-  features/chrome/              the frame around every flow: brand, theme control, footer
+  features/chrome/              the frame around every flow: brand, the shared header once signed in, footer
   config.ts                     every outbound address, from `VITE_*` settings; nothing is derived from the host
 ```
 
@@ -162,7 +162,7 @@ Every pull request must pass all of these. They are what makes unattended mergin
 | Lint | Accessibility rules, no `fetch`, storage or raw React Aria in apps, no `any` | `eslint.config.mjs` |
 | Types | Strict TypeScript across every package | `tsc` |
 | Unit tests | Behaviour of the client, session, components and features | Vitest |
-| Build and budget | It builds; bundles stay within size budgets | `scripts/check-bundle-budget.mjs` |
+| Build and budget | It builds; the first load and each later file stay within size budgets (F-142) | `scripts/check-bundle-budget.mjs` |
 | Browser tests | Each flow works on desktop, mobile and mobile Safari. The accounts app is tested as a demo build (stand-ins on) served on its own port | Playwright |
 | Accessibility and layout | Every screen in four themes; no sideways scroll; touch targets; 200% text; right to left | `e2e/quality.spec.ts` |
 | Security | No known-vulnerable shipped dependency, no secret in history, static analysis clean | CI `security`, `codeql` |

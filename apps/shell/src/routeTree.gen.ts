@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as USlotRouteImport } from './routes/u/$slot'
 import { Route as USlotIndexRouteImport } from './routes/u/$slot/index'
-import { Route as USlotAccountRouteImport } from './routes/u/$slot/account'
+import { Route as USlotAccountSplatRouteImport } from './routes/u/$slot/account/$'
+import { Route as USlotLinkedAppsIndexRouteImport } from './routes/u/$slot/linked-apps/index'
+import { Route as USlotLinkedAppsClientIdRouteImport } from './routes/u/$slot/linked-apps/$clientId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,36 +31,70 @@ const USlotIndexRoute = USlotIndexRouteImport.update({
   path: '/',
   getParentRoute: () => USlotRoute,
 } as any)
-const USlotAccountRoute = USlotAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+const USlotAccountSplatRoute = USlotAccountSplatRouteImport.update({
+  id: '/account/$',
+  path: '/account/$',
+  getParentRoute: () => USlotRoute,
+} as any)
+const USlotLinkedAppsIndexRoute = USlotLinkedAppsIndexRouteImport.update({
+  id: '/linked-apps/',
+  path: '/linked-apps/',
+  getParentRoute: () => USlotRoute,
+} as any)
+const USlotLinkedAppsClientIdRoute = USlotLinkedAppsClientIdRouteImport.update({
+  id: '/linked-apps/$clientId',
+  path: '/linked-apps/$clientId',
   getParentRoute: () => USlotRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/u/$slot': typeof USlotRouteWithChildren
-  '/u/$slot/account': typeof USlotAccountRoute
   '/u/$slot/': typeof USlotIndexRoute
+  '/u/$slot/account/$': typeof USlotAccountSplatRoute
+  '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/linked-apps/': typeof USlotLinkedAppsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/u/$slot/account': typeof USlotAccountRoute
   '/u/$slot': typeof USlotIndexRoute
+  '/u/$slot/account/$': typeof USlotAccountSplatRoute
+  '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/linked-apps': typeof USlotLinkedAppsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/u/$slot': typeof USlotRouteWithChildren
-  '/u/$slot/account': typeof USlotAccountRoute
   '/u/$slot/': typeof USlotIndexRoute
+  '/u/$slot/account/$': typeof USlotAccountSplatRoute
+  '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/linked-apps/': typeof USlotLinkedAppsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/u/$slot' | '/u/$slot/account' | '/u/$slot/'
+  fullPaths:
+    | '/'
+    | '/u/$slot'
+    | '/u/$slot/'
+    | '/u/$slot/account/$'
+    | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/linked-apps/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/u/$slot/account' | '/u/$slot'
-  id: '__root__' | '/' | '/u/$slot' | '/u/$slot/account' | '/u/$slot/'
+  to:
+    | '/'
+    | '/u/$slot'
+    | '/u/$slot/account/$'
+    | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/linked-apps'
+  id:
+    | '__root__'
+    | '/'
+    | '/u/$slot'
+    | '/u/$slot/'
+    | '/u/$slot/account/$'
+    | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/linked-apps/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -89,24 +125,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USlotIndexRouteImport
       parentRoute: typeof USlotRoute
     }
-    '/u/$slot/account': {
-      id: '/u/$slot/account'
-      path: '/account'
-      fullPath: '/u/$slot/account'
-      preLoaderRoute: typeof USlotAccountRouteImport
+    '/u/$slot/account/$': {
+      id: '/u/$slot/account/$'
+      path: '/account/$'
+      fullPath: '/u/$slot/account/$'
+      preLoaderRoute: typeof USlotAccountSplatRouteImport
+      parentRoute: typeof USlotRoute
+    }
+    '/u/$slot/linked-apps/': {
+      id: '/u/$slot/linked-apps/'
+      path: '/linked-apps'
+      fullPath: '/u/$slot/linked-apps/'
+      preLoaderRoute: typeof USlotLinkedAppsIndexRouteImport
+      parentRoute: typeof USlotRoute
+    }
+    '/u/$slot/linked-apps/$clientId': {
+      id: '/u/$slot/linked-apps/$clientId'
+      path: '/linked-apps/$clientId'
+      fullPath: '/u/$slot/linked-apps/$clientId'
+      preLoaderRoute: typeof USlotLinkedAppsClientIdRouteImport
       parentRoute: typeof USlotRoute
     }
   }
 }
 
 interface USlotRouteChildren {
-  USlotAccountRoute: typeof USlotAccountRoute
   USlotIndexRoute: typeof USlotIndexRoute
+  USlotAccountSplatRoute: typeof USlotAccountSplatRoute
+  USlotLinkedAppsClientIdRoute: typeof USlotLinkedAppsClientIdRoute
+  USlotLinkedAppsIndexRoute: typeof USlotLinkedAppsIndexRoute
 }
 
 const USlotRouteChildren: USlotRouteChildren = {
-  USlotAccountRoute: USlotAccountRoute,
   USlotIndexRoute: USlotIndexRoute,
+  USlotAccountSplatRoute: USlotAccountSplatRoute,
+  USlotLinkedAppsClientIdRoute: USlotLinkedAppsClientIdRoute,
+  USlotLinkedAppsIndexRoute: USlotLinkedAppsIndexRoute,
 }
 
 const USlotRouteWithChildren = USlotRoute._addFileChildren(USlotRouteChildren)

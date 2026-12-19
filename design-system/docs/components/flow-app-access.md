@@ -11,6 +11,7 @@ When an outside app asks to use a Yahel account, these parts say who is asking, 
 ## Anatomy
 
 - **Handshake.** The app's initials tile, three dots, Yahel's emblem tile. Waiting: the tile and a spinner.
+- **App tile** (`AppTile`). The app's initials in a rounded square, decorative (its name is always written beside it). Initials: the first letters of the first two words ("Kanban Cloud" is KC); for a single word, its capital letters ("StudyHub" is SH), else its first letter. Sizes: `regular` (56 px, the handshake), `small` (44 px, the details dialog and an app's page in Yahel Account), `row` (40 px, a list row). Colour: ink by default; with `toneKey` (the app's client id) one of six `avatar.*` colours with white initials, the same for the same app everywhere. The app's logo is never loaded (rulebook 4.6).
 - **Identity row.** The pressable account chip and the app's tag, wrapping onto two lines when they must.
 - **Scope list.** A heading, "Select all" when there are two or more, then a card of rows: icon tile, title, optional detail, box.
 - **Share list.** A card: an intro line, then one line each with an icon.

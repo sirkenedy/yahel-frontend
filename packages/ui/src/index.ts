@@ -23,8 +23,15 @@ export type { FlowPasswordFieldProps, FlowTextFieldProps, UsernameHintProps } fr
 export { CodeInput } from './components/flow/code-input';
 export type { CodeInputProps } from './components/flow/code-input';
 export { AccountAvatar, AccountChip, AccountFace, AccountList } from './components/flow/account';
-export type { AccountAvatarProps, AccountChipProps, AccountFaceProps, AccountKind, AccountListAccountProps, AccountListProps } from './components/flow/account';
+export type { AccountAvatarProps, AccountChipProps, AccountFaceProps, AccountListAccountProps, AccountListProps } from './components/flow/account';
 export { AccountMenu } from './components/flow/account-menu';
+export { AppHeader } from './components/app-header';
+export type { AppHeaderProps } from './components/app-header';
+export { moveFocus } from './components/focus-modality';
+export { AccountShell } from './components/account/account-shell';
+export type { AccountSection, AccountShellLabels, AccountShellProps } from './components/account/account-shell';
+export { AccountAlert, AccountCard, AccountDialog, AccountEmpty, AccountExternalLink, AccountFacts, AccountFilter, AccountPage, AccountRow, AccountRows, AccountSearch, AccountTabs } from './components/account/account-parts';
+export type { AccountChoice, AccountDialogProps } from './components/account/account-parts';
 export type { AccountMenuAccount, AccountMenuLabels, AccountMenuProps } from './components/flow/account-menu';
 export { Choice, ChoiceGroup, FlowCheckbox } from './components/flow/choice';
 export type { ChoiceGroupProps, ChoiceProps, FlowCheckboxProps } from './components/flow/choice';
@@ -35,7 +42,7 @@ export type { OrderSummaryChargeProps, OrderSummaryItemProps, OrderSummaryProps,
 export { DemoMarker, FlowCallout, FlowConnectionBar, FlowDivider, FlowFacts, FlowNotice, FlowPreview, FlowSlowHint, FlowToast, FlowWaiting, PasswordStrength, SuccessMark } from './components/flow/feedback';
 export type { FlowCalloutProps, FlowConnectionBarProps, FlowNoticeProps, FlowPreviewProps, FlowNoticeTone, FlowToastProps, FlowTone, FlowWaitingProps, PasswordStrengthProps, PasswordStrengthScore } from './components/flow/feedback';
 export { FlowReference, FlowState } from './components/flow/flow-state';
-export { AppDetailsDialog, AppHandshake, AppNameButton, AppTile, FlowAside, FlowDisclosure, FlowEndActions, FlowFinePrint, FlowErrorCode, FlowFactList, FlowHint, FlowIdentityRow, FlowShareList, FlowStateIcon, FlowTag, ScopeList } from './components/flow/app-access';
+export { AppDetailsDialog, appInitials, AppHandshake, AppNameButton, AppTile, FlowAside, FlowDisclosure, FlowEndActions, FlowFinePrint, FlowErrorCode, FlowFactList, FlowHint, FlowIdentityRow, FlowShareList, FlowStateIcon, FlowTag, ScopeList } from './components/flow/app-access';
 export type { AppDetailsDialogProps, AppHandshakeProps, AppNameButtonProps, AppTileProps, FlowDisclosureProps, FlowFactListProps, FlowHintProps, FlowShareListProps, FlowTagProps, ScopeItem, ScopeListProps } from './components/flow/app-access';
 export type { FlowStateProps } from './components/flow/flow-state';
 export { FlowProgress, Receipt } from './components/flow/progress';

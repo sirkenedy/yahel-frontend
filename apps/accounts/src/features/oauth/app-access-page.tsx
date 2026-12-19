@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { currentAccountOf } from '@yahel/api-client';
-import type { AccountDirectory, OAuthDecision, OAuthRequest, Profile } from '@yahel/api-client';
+import type { AccountDirectory, OAuthDecision, OAuthRequest } from '@yahel/api-client';
 import type { Session } from '@yahel/auth';
 import { FlowButton, FlowState, FlowWaiting } from '@yahel/ui';
 import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
-import { accountsQuery } from '../../flow/accounts';
+import { accountsQuery, faceOf } from '../../flow/accounts';
 import { hasCode } from '../../flow/feedback';
 import { StateScreen } from '../../flow/state-screen';
 import { AppDetails } from './app-details';
@@ -32,8 +32,6 @@ export interface AppAccessPageProps {
   chooseAnotherAccount: () => void;
 }
 
-const initialsOf = (profile: Profile) => [profile.firstName, profile.lastName].map((part) => part?.trim().charAt(0) ?? '').join('') || null;
-
 /** Where an outside app's sign-in goes once the person is signed in: the decision picks the screen. */
 export function AppAccessPage({ session, directory, requestId, accountSettings, chooseAnotherAccount }: AppAccessPageProps) {
   const { profile, handle, slot } = useStore(session.store);
@@ -48,11 +46,10 @@ export function AppAccessPage({ session, directory, requestId, accountSettings, 
   }
   if (!request.data || !decision.data || !profile) return <Loading />;
 
+  const current = currentAccountOf(accounts.data ?? [], handle, slot);
   const account: AccountFacts = {
-    email: profile.email,
-    initials: initialsOf(profile),
-    kind: profile.accountType === 'personal' ? 'person' : 'organisation',
-    organisation: currentAccountOf(accounts.data ?? [], handle, slot)?.organisation ?? null,
+    ...faceOf(profile.email, current ? [current] : [], profile),
+    organisation: current?.organisation ?? null,
     settingsUrl: accountSettings(slot ?? 0),
     chooseAnother: chooseAnotherAccount,
   };

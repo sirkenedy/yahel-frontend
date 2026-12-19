@@ -1,5 +1,6 @@
 import { AccountChip } from '@yahel/ui';
 import type { ReactNode } from 'react';
+import { faceOf } from '../../../flow/accounts';
 import type { Feedback } from '../../../flow/feedback';
 import { FlowStepFrame } from '../../../flow/step-frame';
 import type { FeedbackNext } from '../../../flow/step-frame';
@@ -40,7 +41,7 @@ export function StepFrame({ title, lede, lead, requests, feedback, toFix, next, 
       direction={meta.direction}
       back={meta.backHref ? { href: meta.backHref, label: m.back } : null}
       // Done names the account signed in; every other step the one being signed in to, which may be another.
-      lead={lead ?? (showsAccount ? <AccountChip email={(state.step === 'done' ? (state.profile?.email ?? state.email) : (state.email ?? state.profile?.email)) ?? ''} /> : null)}
+      lead={lead ?? (showsAccount ? <AccountChip {...faceOf((state.step === 'done' ? (state.profile?.email ?? state.email) : (state.email ?? state.profile?.email)) ?? '', state.accounts, state.profile)} /> : null)}
     >
       {children}
     </FlowStepFrame>

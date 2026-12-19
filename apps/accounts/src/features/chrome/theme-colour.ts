@@ -2,8 +2,7 @@ const CANVAS_TOKEN = '--ws-color-daylight-canvas';
 
 /**
  * Sets the browser's `theme-color` (the address bar and status bar on phones) to the page's canvas, read
- * from the token in force, so it follows the system theme and the in-page switch without a second copy
- * of the colour.
+ * from the token in force, so it follows the system theme without a second copy of the colour.
  */
 export function syncThemeColour() {
   const canvas = getComputedStyle(document.documentElement).getPropertyValue(CANVAS_TOKEN).trim();

@@ -1,19 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
-import { forgetAccountData, refreshAccounts } from '@yahel/auth';
+import { accountMenuRoutes, forgetAccountData, refreshAccounts, useAccountMenu } from '@yahel/auth';
 import type { AccountsApp, Session } from '@yahel/auth';
-import { AccountMenu, AdminMark, ConsoleNav, ConsoleNavFooter, ConsoleSearch, ConsoleShell, FlowButton, FlowIcon, FlowLink, FlowToast } from '@yahel/ui';
+import { AccountMenu, AdminMark, ConsoleNav, ConsoleNavFooter, ConsoleSearch, ConsoleShell, FlowButton, FlowIcon, FlowToast } from '@yahel/ui';
 import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { dismissToast, useToast } from '../../toast';
 import type { ConsoleWorkspace } from './access';
 import type { ConsoleTrial } from './billing';
-import { consoleMessages as m, menuMessages } from './messages';
+import { accountWords, consoleMessages as m, menuMessages } from './messages';
 import { navIdOf, navItems, navPages, pageTitleOf } from './nav-tree';
-import { useAccountMenu } from './use-account-menu';
 
 export interface ConsoleLinks {
-  /** The main app as the account in `slot`. */
+  /** The main app (Yahel Account) as the account in `slot`: "Manage your account". */
   appHome: (slot: number) => string;
   helpUrl: string | null;
   feedbackUrl: string | null;
@@ -42,13 +41,7 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
   const toast = useToast();
   const items = useMemo(() => navItems(slot), [slot]);
   const pages = useMemo(() => navPages(slot), [slot]);
-  const menu = useAccountMenu(session, {
-    home: (next) => void navigate({ to: '/u/$slot', params: { slot: String(next) } }),
-    manage: (next) => new URL('account', links.appHome(next)).href,
-    signIn: () => window.location.assign(accountsApp.signIn()),
-    addAccount: () => window.location.assign(accountsApp.addAccount()),
-    signInTo: (handle) => window.location.assign(accountsApp.signInTo(handle)),
-  });
+  const menu = useAccountMenu(session, accountMenuRoutes(accountsApp, (next) => void navigate({ to: '/u/$slot', params: { slot: String(next) } }), links.appHome), accountWords);
 
   const pageId = navIdOf(pathname);
   const pageLabel = pageId ? pageTitleOf(slot, pageId) : null;
@@ -88,17 +81,8 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
           <AdminMark label={m.brand} word={m.word} product={m.product} />
         </Link>
       }
+      header={{ homeHref: `/u/${slot}/`, label: m.brand, product: m.product, help: links.helpUrl ? { href: links.helpUrl, label: m.help } : null, menu: menu ? <AccountMenu {...menu} privacyHref={links.privacyUrl} termsHref={links.termsUrl} labels={menuMessages} /> : null }}
       search={<ConsoleSearch label={m.search} placeholder={m.searchPlaceholder} emptyLabel={m.searchEmpty} items={pages} onSelect={(id) => void router.navigate({ href: pages.find((page) => page.id === id)?.href ?? `/u/${slot}/` })} />}
-      actions={
-        <>
-          {links.helpUrl ? (
-            <FlowLink href={links.helpUrl} variant="round" aria-label={m.help}>
-              <FlowIcon name="help" />
-            </FlowLink>
-          ) : null}
-          {menu ? <AccountMenu {...menu} privacyHref={links.privacyUrl} termsHref={links.termsUrl} labels={menuMessages} /> : null}
-        </>
-      }
       nav={({ collapsed, id, onExpand, onNavigate }) => (
         <ConsoleNav id={id} label={m.navigation} heading={workspace.name} items={items} currentId={navIdOf(pathname)} collapsed={collapsed} onExpand={onExpand} onNavigate={onNavigate} footer={footer} />
       )}

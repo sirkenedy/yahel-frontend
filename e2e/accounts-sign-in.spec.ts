@@ -497,7 +497,7 @@ test.describe('accounts: account menu', () => {
 
     await avatar(page).click();
     await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toBeFocused();
-    await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toHaveAttribute('href', 'http://localhost:5173/u/0/account');
+    await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toHaveAttribute('href', 'http://localhost:5173/u/0/');
     await expect(menu(page).getByRole('region', { name: 'Signed in as' })).toContainText('Admin · Northwind Studio');
     await expect(menu(page).getByRole('button', { name: new RegExp(`^Sign in to.*tunde@yahel\\.example`) })).toContainText('Signed out');
     await menu(page).getByRole('button', { name: 'Hide more accounts' }).click();
@@ -1171,7 +1171,7 @@ test.describe('accounts: page furniture', () => {
     await expect(page).toHaveTitle('Enter your password · Yahel');
   });
 
-  test('the browser chrome colour follows the theme switch', async ({ page }) => {
+  test('the browser chrome colour follows the system theme, and there is no theme switch', async ({ page }) => {
     await mockApi(page);
     await page.emulateMedia({ colorScheme: 'light' });
     await visit(page, '/signin');
@@ -1180,8 +1180,9 @@ test.describe('accounts: page furniture', () => {
 
     await expect(themeColour).toHaveAttribute('content', await canvas());
     const light = await themeColour.getAttribute('content');
+    await expect(page.getByRole('button', { name: /^Switch to (dark|light) mode$/ })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await page.emulateMedia({ colorScheme: 'dark' });
     await expect(themeColour).not.toHaveAttribute('content', light!);
     await expect(themeColour).toHaveAttribute('content', await canvas());
   });

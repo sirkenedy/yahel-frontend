@@ -3,6 +3,14 @@
 
 .ws-flow-app { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; width: var(--ws-flow-avatar-lg); height: var(--ws-flow-avatar-lg); border-radius: var(--ws-radius-lg); background: var(--ws-color-daylight-soft); color: var(--ws-color-daylight-canvas); font-size: var(--ws-type-flow-input-size); font-weight: var(--ws-weight-bold); letter-spacing: var(--ws-type-flow-display-tracking); }
 .ws-flow-app--small { width: var(--ws-flow-avatar-md); height: var(--ws-flow-avatar-md); border-radius: var(--ws-radius-md); font-size: var(--ws-type-flow-label-size); }
+.ws-flow-app--row { width: var(--ws-flow-avatar); height: var(--ws-flow-avatar); border-radius: var(--ws-radius-md); font-size: var(--ws-type-flow-label-size); }
+.ws-flow-app[data-tone] { color: var(--ws-palette-gray-0); }
+.ws-flow-app[data-tone='0'] { background: var(--ws-avatar-teal); }
+.ws-flow-app[data-tone='1'] { background: var(--ws-avatar-brown); }
+.ws-flow-app[data-tone='2'] { background: var(--ws-avatar-purple); }
+.ws-flow-app[data-tone='3'] { background: var(--ws-avatar-indigo); }
+.ws-flow-app[data-tone='4'] { background: var(--ws-avatar-red); }
+.ws-flow-app[data-tone='5'] { background: var(--ws-avatar-blue); }
 .ws-flow-app--yahel { background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
 .ws-flow-emblem { width: calc(var(--ws-flow-avatar-lg) * 0.6); height: auto; }
 
@@ -108,7 +116,7 @@ label.ws-flow-scope:has(:focus-visible) { outline: var(--ws-border-focus-strong)
 .ws-flow-dialog { box-sizing: border-box; width: calc(100% - var(--ws-space-48)); max-width: calc(var(--ws-flow-column) - var(--ws-space-48) * 2 - var(--ws-space-4)); max-height: calc(100dvh - var(--ws-space-48)); margin: auto; padding: 0; border: 0; overflow-y: auto; border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: var(--ws-elevation-daylight-dialog); color: var(--ws-color-daylight-ink); outline: 0; font-family: var(--ws-font-text); font-size: var(--ws-type-flow-label-size); line-height: var(--ws-type-flow-label-line); overflow-wrap: anywhere; }
 .ws-flow-dialog::backdrop { background: var(--ws-color-daylight-scrim); }
 .ws-flow-dialog__body { display: flex; flex-direction: column; gap: var(--ws-space-16); padding: var(--ws-space-24); }
-.ws-flow-dialog :focus-visible { outline: var(--ws-border-focus-strong) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
+.ws-flow-dialog :focus-visible:where(:not([tabindex='-1'], [data-quiet-focus])) { outline: var(--ws-border-focus-strong) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
 .ws-flow-dialog__head { display: flex; align-items: flex-start; gap: var(--ws-space-12); }
 .ws-flow-dialog__title { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--ws-space-4); }
 .ws-flow-dialog__title h2 { margin: 0; font-family: var(--ws-font-display); font-size: var(--ws-type-title-2-size); line-height: var(--ws-type-title-2-line); font-weight: var(--ws-type-flow-display-weight); letter-spacing: var(--ws-type-flow-display-tracking); }

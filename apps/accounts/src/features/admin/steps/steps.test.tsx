@@ -27,7 +27,7 @@ type Overrides = { state?: Partial<AdminFlowValue['state']>; requests?: Partial<
 const fakeActions = () => ({ sendPhoneCode: vi.fn(), resendPhoneCode: vi.fn(), verifyPhone: vi.fn(), understand: vi.fn(), startPasskey: vi.fn(), openAdmin: vi.fn() });
 
 const flowValue = (actions: AdminFlowValue['actions'], { state, requests, meta }: Overrides = {}): AdminFlowValue => ({
-  state: { ...initialAdminState, step: 'phone', address: null, domain: null, organisation: null, hasPasskey: false, passkeyCancelled: false, passkeyUnprepared: false, ...state },
+  state: { ...initialAdminState, step: 'phone', address: null, domain: null, organisation: null, hasPasskey: false, passkeyCancelled: false, passkeyUnprepared: false, accounts: [], ...state },
   actions,
   meta: {
     direction: 'forward',
@@ -111,6 +111,14 @@ describe('CodeStep', () => {
   it('a new code can be asked for only after a pause', () => {
     setup(<CodeStep />, { state: sent });
     expect(screen.getByRole('button', { name: /^Send a new code in 0:\d{2}$/ })).toHaveAttribute('aria-disabled', 'true');
+  });
+});
+
+describe('the account chip', () => {
+  it('draws the account with the same face as the header, from this browser’s accounts', () => {
+    const known = { handle: 'h-0', slot: 0, displayName: 'Amara Okafor', initials: 'AO', avatarUrl: null, email, kind: 'business' as const, organisation: 'Harbourline Studio', role: 'OWNER' as const, signedIn: true };
+    setup(<WelcomeStep />, { state: { ...handedOver, step: 'welcome', accounts: [known] } });
+    expect(document.querySelector('.ws-flow-chip .ws-flow-avatar')).toHaveTextContent('AO');
   });
 });
 

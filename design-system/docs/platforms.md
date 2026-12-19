@@ -7,7 +7,7 @@ One system, three platforms. The rules, tokens, words and structure are the same
 - Semantic tokens: colour roles, text roles, spacing, radius, elevation.
 - The three levels of navigation (suite, app, content) and the order of destinations. See `patterns/navigation.md`.
 - Words, action names and their order in menus. See `foundations/writing.md`.
-- The account context marker: people are circles, organisations are rounded squares.
+- The account context marker: the line under the account's name ("Admin · Northwind Studio", "Work account", "Personal account"); every account's face is a circle (`docs/decisions.md` F-144).
 - Accessibility requirements, including 4.5:1 text contrast and 44 touch targets. See `foundations/accessibility.md`.
 - Privacy and upgrade rules.
 

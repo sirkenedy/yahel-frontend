@@ -1,7 +1,7 @@
-import { AccountList, FlowButton, FlowNotice, FlowStep, FlowWaiting } from '@yahel/ui';
+import { AccountList, FlowButton, FlowNotice, FlowStep, FlowWaiting, moveFocus } from '@yahel/ui';
 import type { ClientAccount } from '@yahel/api-client';
 import { useEffect, useRef } from 'react';
-import { kindOf, nameOf, statusOf } from '../../../flow/accounts';
+import { nameOf, statusOf } from '../../../flow/accounts';
 import { signInMessages as m } from '../messages';
 import { useSignInFlow } from '../sign-in-flow';
 import { AdminNotice } from './admin-notice';
@@ -27,7 +27,7 @@ export function ChooseStep() {
     const pending = focusAfterRemoval.current;
     if (!pending || accounts.some((account) => account.handle === pending.removed)) return;
     focusAfterRemoval.current = null;
-    ((pending.next ? removeButtons.current.get(pending.next) : null) ?? anotherAccount.current)?.focus();
+    moveFocus((pending.next ? removeButtons.current.get(pending.next) : null) ?? anotherAccount.current);
   }, [accounts]);
 
   return (
@@ -60,7 +60,6 @@ export function ChooseStep() {
               key={account.handle}
               name={nameOf(account)}
               email={account.email}
-              kind={kindOf(account)}
               initials={account.initials}
               avatarUrl={account.avatarUrl}
               presence={account.signedIn ? 'signed-in' : 'signed-out'}

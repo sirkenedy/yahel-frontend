@@ -194,6 +194,12 @@ The reasons, and what was rejected, are in `docs/decisions.md` F-55 to F-64. The
 - **Countdown.** The 429 banner counts down but the step's button stays pressable.
 - **Tints.** `color.daylight.danger-tint`, `warning-tint` and `success-tint` are solid colours in the dark themes (the boards draw 12% of the tone over the canvas), so their contrast can be checked.
 
+## Decided with the shared header and account menu (2026-12-19)
+
+| ID | Decision | Reason |
+|---|---|---|
+| D-1 | Replaces A-8 for accounts: every account's face is a circle, personal or work; the line under its name carries the context ("Admin · Northwind Studio", "Work account", "Personal account"). Groups and apps keep rounded squares. | One face for the same account in every app (`docs/decisions.md` F-144). |
+
 ## What is still open
 
 | ID | Item | Why it cannot be closed here |

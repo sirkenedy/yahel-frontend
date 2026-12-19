@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import type { ClientAccount } from '@yahel/api-client';
+import { accountsQuery } from '@yahel/auth';
 import type { PasskeyRegistrar, Session } from '@yahel/auth';
 import type { FlowDirection } from '@yahel/ui';
 import { createContext, use } from 'react';
@@ -41,6 +43,8 @@ export interface AdminFlowValue {
     passkeyCancelled: boolean;
     /** The last press found no challenge ready, so no prompt opened. */
     passkeyUnprepared: boolean;
+    /** This browser's accounts, so the account's chip shows the same face as everywhere else. */
+    accounts: ClientAccount[];
   };
   actions: {
     sendPhoneCode: (phone: PhoneNumber) => void;
@@ -100,6 +104,7 @@ export function AdminFlowProvider({ step, session, registrar, store, facts, orga
   const passkeySupported = registrar?.isSupported() ?? false;
   // Fetched before the press so the browser's prompt can open inside it.
   const challenge = useQuery({ ...passkeyChallengeQuery(registrar), enabled: passkeySupported && step === 'add-passkey' });
+  const accounts = useQuery(accountsQuery(session)).data ?? [];
 
   const travel = useStepTravel(step, directionOf);
   const requests = useAdminRequests({ visit: travel.visit, session, registrar, store, navigate });
@@ -120,6 +125,7 @@ export function AdminFlowProvider({ step, session, registrar, store, facts, orga
       hasPasskey: passkeyDone,
       passkeyCancelled: requests.passkey.outcome === 'cancelled',
       passkeyUnprepared: requests.passkey.outcome === 'unprepared',
+      accounts,
     },
     actions: {
       sendPhoneCode: requests.sendPhoneCode.start,

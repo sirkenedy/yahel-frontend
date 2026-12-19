@@ -1,4 +1,5 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { moveFocus } from '../focus-modality';
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react';
 import { FlowIcon } from './flow-icon';
 
@@ -83,7 +84,7 @@ export function FlowSearchSelect({ label, items, value, onChange, placeholder, s
   };
   const close = (refocus: boolean) => {
     setOpen(false);
-    if (refocus) triggerRef.current?.focus();
+    if (refocus) moveFocus(triggerRef.current);
   };
   const pick = (item: FlowSearchSelectItem | undefined) => {
     if (!item) return;

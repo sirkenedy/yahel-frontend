@@ -50,6 +50,6 @@ Layers and motion explain where things are and where they came from.
 One identity, one set of parts, every app and platform.
 
 - The same component looks and behaves the same in Mail, Drive and Admin.
-- Personal and organisation contexts share all components and differ only by clear markers: people are circles, organisations are rounded squares, and the account control always names the current context.
+- Personal and organisation contexts share all components and differ only by clear markers: every account's face is a circle, and the line under its name ("Admin · Northwind Studio", "Work account", "Personal account") and the account control always name the current context (`docs/decisions.md` F-144).
 - Touch and pointer are two size classes of one system, not two designs.
 - Native platforms keep their own conventions for navigation and system gestures; our tokens style them.

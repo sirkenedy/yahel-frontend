@@ -1,5 +1,6 @@
 import { AccountChip } from '@yahel/ui';
 import type { ReactNode } from 'react';
+import { faceOf } from '../../../flow/accounts';
 import type { Feedback } from '../../../flow/feedback';
 import { FlowStepFrame } from '../../../flow/step-frame';
 import type { FeedbackNext } from '../../../flow/step-frame';
@@ -42,7 +43,7 @@ export function StepFrame({ title, lede, requests, feedback, toFix, next, childr
       screens={meta.screens}
       direction={meta.direction}
       back={meta.backHref ? { href: meta.backHref, label: m.back } : null}
-      lead={state.address ? <AccountChip email={state.address} /> : null}
+      lead={state.address ? <AccountChip {...faceOf(state.address, state.accounts)} /> : null}
     >
       {children}
     </FlowStepFrame>

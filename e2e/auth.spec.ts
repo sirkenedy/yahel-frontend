@@ -16,35 +16,27 @@ test.describe('signing in, from the shell', () => {
     await expect(page).toHaveURL(`${shellAccountsUrl}/signin?return=${shellHome}`);
   });
 
-  test('view the account, then sign out with nobody left: the accounts app’s sign-in', async ({ page }) => {
+  test('opens on Yahel Account, then sign out with nobody left: the accounts app’s sign-in', async ({ page }) => {
     const api = await mockApi(page);
     await standInForAccountsApp(page);
     await signIn(page);
 
-    await expect(page).toHaveURL(/\/u\/0\/?$/);
-    await expect(page.getByRole('main').getByText(profile.displayName)).toBeVisible();
+    await expect(page).toHaveURL(/\/u\/0\/linked-apps$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
+    await page.getByRole('button', { name: `Account: ${credentials.email}` }).click();
     // Amara's account is Northwind Studio's: the tag names the organisation, never "Personal".
-    await expect(page.getByRole('main').getByText('Northwind Studio')).toBeVisible();
-    await expect(page.getByRole('main').getByText('Personal')).toHaveCount(0);
-
-    await page.getByRole('link', { name: 'Manage account' }).click();
-    await expect(page).toHaveURL(/\/u\/0\/account$/);
-    await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible();
-    await expect(page.getByText(profile.globalId)).toBeVisible();
-
-    await page.getByRole('link', { name: 'Back to home' }).click();
-    await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.getByRole('dialog', { name: 'Accounts' }).getByRole('region', { name: 'Signed in as' })).toContainText('Northwind Studio');
+    await page.getByRole('dialog', { name: 'Accounts' }).getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page).toHaveURL(`${shellAccountsUrl}/signin?return=${shellHome}`);
     expect(api.calls.filter((c) => c.path === '/v1/auth/logout').map((c) => c.body)).toEqual([{ slot: 0 }]);
   });
 });
 
 test.describe('which kind of account, from the shell', () => {
-  test('a personal account is tagged personal, in the home and the account menu', async ({ page }) => {
+  test('a personal account is tagged personal in the account menu', async ({ page }) => {
     await mockApi(page, { remembered: [] });
     await signIn(page, { email: registeredEmail, password: 'Harmattan-in-Ibadan-88' });
 
-    await expect(page.getByRole('main').getByText('Personal')).toBeVisible();
     await page.getByRole('button', { name: `Account: ${registeredEmail}` }).click();
     await expect(page.getByRole('dialog', { name: 'Accounts' }).getByRole('region', { name: 'Signed in as' })).toContainText('Personal account');
   });
@@ -53,8 +45,8 @@ test.describe('which kind of account, from the shell', () => {
     await mockApi(page, { remembered: [{ email: credentials.email, displayName: 'Amara Okafor', kind: 'business', organisation: 'Northwind Studio', role: 'OWNER' }] });
     await signIn(page);
 
-    await expect(page.getByRole('main').getByText('Admin · Northwind Studio')).toBeVisible();
-    await expect(page.getByRole('main').getByText('Personal')).toHaveCount(0);
+    await page.getByRole('button', { name: /^Account: / }).click();
+    await expect(page.getByRole('dialog', { name: 'Accounts' }).getByRole('region', { name: 'Signed in as' })).toContainText('Admin · Northwind Studio');
   });
 });
 
@@ -65,7 +57,7 @@ test.describe('session', () => {
     const before = api.calls.length;
     await page.reload();
 
-    await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
     expect(api.calls.slice(before).filter((c) => c.path === '/v1/auth/refresh').map((c) => c.body)).toEqual([{ slot: 0 }]);
     expect(api.calls.every((c) => c.client === 'web')).toBe(true);
   });
@@ -99,9 +91,10 @@ test.describe('account menu, in the shell', () => {
 
     await page.getByRole('button', { name: `Account: ${credentials.email}` }).click();
     await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toBeFocused();
+    await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toHaveAttribute('href', '/u/0/');
     await menu(page).getByRole('button', { name: new RegExp(`^Switch to.*${takenAddress}`) }).click();
 
-    await expect(page).toHaveURL(/\/u\/1\/?$/);
+    await expect(page).toHaveURL(/\/u\/1\/linked-apps$/);
     await expect(page.getByRole('button', { name: `Account: ${takenAddress}` })).toBeVisible();
   });
 

@@ -8,7 +8,7 @@ Status: **Specified** (spec written; file named after the component, for example
 
 | Component | Notes | Status |
 |---|---|---|
-| Avatar | Person (circle), organisation (rounded square), group stack; initials fallback | Specified |
+| Avatar | Every account a circle (F-144), group stack; initials fallback | Specified |
 | File tile and thumbnail | Type tile in app hue; image and document previews | Specified |
 | Chart | Bar, line, donut, meter; needs the data visualisation guideline | Specified |
 | Image view | Aspect-preserving, zoomable | Specified |
@@ -151,3 +151,5 @@ The components of the account flows drawn in `canvas/project/accounts/`. They us
 | Flow notice, waiting card, success mark, password strength | Feedback inside a step | `flow-feedback.md` | Specified |
 | Account chip, account list, choices | The chooser and one-of-a-few options; the chip can open the chooser | `flow-account.md` | Specified |
 | App access | Sign in with Yahel: the app and Yahel side by side, scopes to tick, tags, the app's details | `flow-app-access.md` | Specified |
+| App header and account menu | Every app's header (mark and app name, Help, the avatar) and the menu the avatar opens, the same everywhere | `app-header.md` | Specified |
+| Account area | Yahel Account: the bar, the menu of sections, pages, cards, rows, tabs, filter, warning, empty state and the question before a removal | `account-area.md` | Specified |

@@ -3,10 +3,10 @@
 Status: Specified
 
 ## Purpose
-Identifies a person, an organisation or a group, and carries the account context by shape. Use a file tile for files and an app icon for apps; never use an avatar as decoration.
+Identifies an account or a group. Every account's face is a circle, whatever kind of account it is; the line beside it says the kind (`docs/decisions.md` F-144). Use a file tile for files and an app icon for apps; never use an avatar as decoration.
 
 ## Anatomy
-- **Container.** Circle for a person, rounded square for an organisation.
+- **Container.** A circle for every account, personal or work. A group stack keeps the members' circles.
 - **Image**, or **initials** when there is no image (one or two letters), or a generic glyph when there is no name.
 - **Marker** (optional): presence dot, or an external marker at the trailing bottom corner.
 - **Stack** (group): up to three avatars overlapping, then a "+N" counter in the same shape and size.
@@ -23,7 +23,7 @@ Identifies a person, an organisation or a group, and carries the account context
 
 Sizes are the same on touch and pointer. An avatar that acts as a control (the account control) sits inside a button whose target is `target.touch` on touch and `target.pointer` on pointer.
 
-Person: `radius.full`. Organisation: 25% of the size, as for icon tiles (an M organisation avatar has radius 8).
+Every account: `radius.full`. Built as `AccountFace` in `@yahel/ui`: a photo from a web address, or the initials (the server's, else from the name, else the address's first letter), sized from the face so they stay on one line at any text size, on one of four colours worked out from the address (`faceTone`), the same in every app.
 
 ## States
 A plain avatar is not interactive and has only default, loading and error states. Interactive states belong to the button that wraps it.

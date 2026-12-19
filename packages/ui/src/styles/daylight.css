@@ -18,7 +18,7 @@
   overflow-wrap: anywhere;
 }
 
-.ws-flow :focus-visible {
+.ws-flow :focus-visible:where(:not([tabindex='-1'], [data-quiet-focus])) {
   outline: var(--ws-border-focus-strong) solid var(--ws-color-daylight-accent);
   outline-offset: var(--ws-border-focus-offset);
 }
@@ -138,6 +138,7 @@
 .ws-flow-choice:hover { box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-accent); }
 .ws-flow-choice__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 .ws-flow-choice:has(:checked) { background: var(--ws-color-daylight-selected); box-shadow: inset 0 0 0 var(--ws-border-focus) var(--ws-color-daylight-accent); }
+:is(.ws-flow-choice, .ws-flow-check) input:focus-visible { outline: none; }
 .ws-flow-choice:has(:focus-visible), .ws-flow-check:has(:focus-visible) { outline: var(--ws-border-focus-strong) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
 .ws-flow-choice:has(:disabled) { cursor: not-allowed; opacity: var(--ws-opacity-disabled); }
 .ws-flow-choice__icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--ws-flow-avatar); height: var(--ws-flow-avatar); border-radius: var(--ws-radius-md); background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-accent); }

@@ -96,6 +96,34 @@ export const outsideApps = {
 export type OutsideApp = (typeof outsideApps)[keyof typeof outsideApps];
 export const appCallback = (app: OutsideApp, query: string) => `https://${new URL(app.app.website).host}/auth/back?${query}`;
 const isBasicScope = (scope: string) => basicScopes.some((basic) => basic.scope === scope);
+/** An outside app an account let in, as `GET /me/linked-apps/:clientId` describes it. */
+export interface MockLinkedApp {
+  clientId: string;
+  name: string;
+  verified: boolean;
+  signIn: { scopes: string[]; since: string } | null;
+  dataAccess: { product: 'platform' | 'drive' | 'chat' | 'calendar' | 'mail' | 'meet'; scopes: string[] }[];
+  lastUsedAt: string | null;
+  about: { developerEmail?: string; website?: string; privacyPolicyUrl?: string; termsUrl?: string; logoUrl?: string };
+}
+
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+const signedInSince = (days: number) => ({ scopes: ['openid', 'email', 'profile'], since: daysAgo(days) });
+const aboutOf = (host: string, developerEmail: string) => ({ developerEmail, website: `https://${host}`, privacyPolicyUrl: `https://${host}/privacy`, termsUrl: `https://${host}/terms`, logoUrl: `https://${host}/logo.png` });
+
+/**
+ * The apps the boards show (38 to 43): Kanban Cloud, verified, with calendar access; Market Ledger, not verified, which
+ * can read email and was last used four months ago; and apps that only sign in. Dates are counted back from today.
+ */
+export const boardLinkedApps = (): MockLinkedApp[] => [
+  { clientId: 'kanban-cloud', name: 'Kanban Cloud', verified: true, signIn: signedInSince(16), dataAccess: [{ product: 'calendar', scopes: ['calendar.read', 'calendar.write'] }], lastUsedAt: daysAgo(0), about: aboutOf('kanbancloud.example', 'support@kanbancloud.example') },
+  { clientId: 'lagos-rides', name: 'Lagos Rides', verified: true, signIn: signedInSince(78), dataAccess: [], lastUsedAt: daysAgo(1), about: aboutOf('lagosrides.example', 'hello@lagosrides.example') },
+  { clientId: 'afro-notes', name: 'Afro Notes', verified: true, signIn: signedInSince(123), dataAccess: [{ product: 'drive', scopes: ['drive.file'] }], lastUsedAt: daysAgo(22), about: aboutOf('afronotes.example', 'team@afronotes.example') },
+  { clientId: 'market-ledger', name: 'Market Ledger', verified: false, signIn: signedInSince(163), dataAccess: [{ product: 'mail', scopes: ['mail.read'] }], lastUsedAt: daysAgo(125), about: aboutOf('marketledger.example', 'developers@marketledger.example') },
+  { clientId: 'jollof-kitchen', name: 'Jollof Kitchen', verified: true, signIn: signedInSince(232), dataAccess: [], lastUsedAt: daysAgo(64), about: aboutOf('jollofkitchen.example', 'chef@jollofkitchen.example') },
+  { clientId: 'studyhub', name: 'StudyHub', verified: true, signIn: signedInSince(310), dataAccess: [], lastUsedAt: daysAgo(190), about: aboutOf('studyhub.example', 'support@studyhub.example') },
+];
+
 /**
  * The administrator of the seeded workspace (`claimedDomain`), made by workspace sign-up whose phone was never
  * checked: the backend takes the address as verified and answers a right password with a phone challenge instead
@@ -229,6 +257,10 @@ export interface MockApiOptions {
   oauthRedirectTo?: string;
   /** What an account gave an outside app before, by address and then client id, as the backend's grants keep it. */
   oauthGrants?: Record<string, Record<string, string[]>>;
+  /** The outside apps every account has let in, for Linked apps. The boards' six unless said. */
+  linkedApps?: MockLinkedApp[];
+  /** One account's own linked apps, by address, in place of `linkedApps`. */
+  linkedAppsByAccount?: Record<string, MockLinkedApp[]>;
 }
 
 /** Stands in for the backend. Tokens rotate on every refresh so tests can tell them apart. */
@@ -267,6 +299,9 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     { profile: { ...profile, id: '64f000000000000000000005', globalId: 'g-pending-001', email: pendingEmail, firstName: 'Ngozi', lastName: 'Eze', displayName: 'Ngozi Eze', accountType: 'personal' }, password: pendingPassword, twoStep: false, emailVerified: false },
   ];
   for (const account of accounts) account.membership = options.memberships?.[account.profile.email] ?? account.membership;
+  // Each account's linked apps, as the backend's grants make them; removing a part changes them for the rest of the test.
+  const linkedApps = new Map<string, MockLinkedApp[]>();
+  const linkedAppsOf = (email: string) => linkedApps.get(email) ?? linkedApps.set(email, structuredClone(options.linkedAppsByAccount?.[email] ?? options.linkedApps ?? boardLinkedApps())).get(email)!;
   // Workspaces that exist: the seeded one, whose short name is taken too, and any made by a test.
   const tenants: { id: string; slug: string; domain: string }[] = [{ id: '64f000000000000000000200', slug: 'northwind-studio', domain: claimedDomain }];
   // Each account's passkeys by credential id, as the server stores them once a registration is verified.
@@ -555,6 +590,23 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     const signedIn = accounts.find((known) => known.profile.email === owner)?.profile;
     if (!signedIn) return fail(route, 401, 'SESSION_EXPIRED');
     if (path === '/v1/me') return ok(route, signedIn);
+    // As the backend's `LinkedAppsController`: our own apps are never listed; an app not linked answers OAUTH_GRANT_NOT_FOUND.
+    if (path === '/v1/me/linked-apps' && request.method() === 'GET') return ok(route, linkedAppsOf(signedIn.email).map(({ clientId, name, verified, signIn: signInPart, dataAccess, lastUsedAt }) => ({ clientId, name, verified, signIn: signInPart, dataAccess, lastUsedAt })));
+    const linkedAppPath = /^\/v1\/me\/linked-apps\/([^/]+)$/.exec(path);
+    if (linkedAppPath) {
+      const mine = linkedAppsOf(signedIn.email);
+      const app = mine.find((known) => known.clientId === decodeURIComponent(linkedAppPath[1]!));
+      if (!app) return fail(route, 404, 'OAUTH_GRANT_NOT_FOUND');
+      if (request.method() === 'GET') return ok(route, app);
+      if (request.method() === 'DELETE') {
+        const part = new URL(request.url()).searchParams.get('part') ?? 'all';
+        if (!['signIn', 'data', 'all'].includes(part)) return fail(route, 400, 'VALIDATION_ERROR');
+        if (part !== 'data') app.signIn = null;
+        if (part !== 'signIn') app.dataAccess = [];
+        if (!app.signIn && !app.dataAccess.length) mine.splice(mine.indexOf(app), 1);
+        return route.fulfill({ status: 204 });
+      }
+    }
     // As the backend's `decideConsent`: a work account may give an app its organisation hasn't reviewed basic sign-in only.
     const decisionFor = (app: OutsideApp) => {
       const requested = app.scopes.map((scope) => scope.scope);
@@ -655,5 +707,5 @@ export const shellAccountsUrl = 'http://localhost:5175';
 export async function signIn(page: Page, account = credentials) {
   const slot = mocks.get(page)!.signInAs(account.email);
   await page.goto(`/u/${slot}/`);
-  await page.getByRole('heading', { name: 'Home' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'Linked apps' }).waitFor();
 }

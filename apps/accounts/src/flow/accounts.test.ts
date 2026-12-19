@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { ClientAccount, Profile } from '@yahel/api-client';
 import type { SessionState } from '@yahel/auth';
-import { badgeOf, isSignedInAs, kindOfStanding, statusOf } from './accounts';
+import { faceOf, isSignedInAs, statusOf } from './accounts';
 
 const words = { personal: 'Personal', work: 'Work account', signedOut: 'Signed out', personalAccount: 'Personal account', workAccount: 'Work account', admin: (organisation: string) => `Admin · ${organisation}` };
 
@@ -13,23 +14,6 @@ describe('statusOf', () => {
   });
 });
 
-describe('badgeOf', () => {
-  it('says admin, the organisation, work account or personal account', () => {
-    expect(badgeOf({ type: 'admin', organisation: 'Northwind Studio' }, words)).toBe('Admin · Northwind Studio');
-    expect(badgeOf({ type: 'member', organisation: 'Northwind Studio' }, words)).toBe('Northwind Studio');
-    expect(badgeOf({ type: 'work' }, words)).toBe('Work account');
-    expect(badgeOf({ type: 'personal' }, words)).toBe('Personal account');
-  });
-});
-
-describe('kindOfStanding', () => {
-  it('shows an organisation face for any work account, and a person until known', () => {
-    expect(kindOfStanding({ type: 'work' })).toBe('organisation');
-    expect(kindOfStanding({ type: 'personal' })).toBe('person');
-    expect(kindOfStanding(null)).toBe('person');
-  });
-});
-
 describe('isSignedInAs', () => {
   const as = (status: SessionState['status'], email: string | null) => ({ status, profile: email ? ({ email } as SessionState['profile']) : null });
 
@@ -38,5 +22,21 @@ describe('isSignedInAs', () => {
     expect(isSignedInAs(as('signed-in', 'kayode@personal.example'), 'amara@northwind.example')).toBe(false);
     expect(isSignedInAs(as('signed-in', 'kayode@personal.example'), null)).toBe(true);
     expect(isSignedInAs(as('signed-out', null), null)).toBe(false);
+  });
+});
+
+describe('faceOf', () => {
+  const entry = { handle: 'h-0', slot: 0, displayName: 'Amara Okafor', initials: 'AO', avatarUrl: null, email: 'amara@northwind.example', kind: 'business', organisation: 'Northwind Studio', role: 'OWNER', signedIn: true } as ClientAccount;
+  const profile = { email: 'amara@northwind.example', firstName: 'Amara', lastName: 'Okafor', displayName: null, photo: null } as unknown as Profile;
+
+  it('draws an account the same from its address alone as from the menu, so a step’s chip matches the header', () => {
+    const menu = faceOf(profile.email, [entry], profile);
+    expect(faceOf('Amara@Northwind.example', [entry])).toEqual({ ...menu, email: 'Amara@Northwind.example' });
+    expect(menu).toEqual({ name: 'Amara Okafor', email: 'amara@northwind.example', initials: 'AO', avatarUrl: null });
+  });
+
+  it('falls back to the signed-in profile, then to the address alone', () => {
+    expect(faceOf(profile.email, [], profile).name).toBe('Amara Okafor');
+    expect(faceOf('someone@else.example', [entry], profile)).toEqual({ name: '', email: 'someone@else.example', initials: null, avatarUrl: null });
   });
 });
