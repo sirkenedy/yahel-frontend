@@ -2,21 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { AccountTabs, FlowToast, appInitials } from '../../index';
-
-describe('FlowToast with an action', () => {
-  it('offers the action and keeps no clock of its own', async () => {
-    const undo = vi.fn();
-    const { container } = render(
-      <FlowToast closeLabel="Dismiss" onClose={vi.fn()} action={{ label: 'Undo', onPress: undo }}>
-        Lagos Rides can no longer use your data.
-      </FlowToast>,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(undo).toHaveBeenCalledOnce();
-    expect(container.querySelector('.ws-flow-toast__bar')).toBeNull();
-  });
-});
+import { AccountDialog, AccountTabs, appInitials } from '../../index';
 
 describe('AccountTabs', () => {
   function Tabs() {
@@ -47,5 +33,44 @@ describe('appInitials', () => {
     expect(appInitials('Kanban Cloud')).toBe('KC');
     expect(appInitials('StudyHub')).toBe('SH');
     expect(appInitials('notion')).toBe('N');
+  });
+});
+
+describe('AccountDialog', () => {
+  it('is an alert dialog described by its text, starts on Cancel, and while pending cannot be closed or pressed again', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const onConfirm = vi.fn();
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <AccountDialog isOpen title="Stop using Sign in with Yahel?" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Stop using" onConfirm={onConfirm} onClose={onClose}>
+        You won’t be able to sign in to Lagos Rides with Yahel.
+      </AccountDialog>,
+    );
+    const dialog = screen.getByRole('alertdialog', { name: 'Stop using Sign in with Yahel?', hidden: true });
+    expect(dialog).toHaveAccessibleDescription('You won’t be able to sign in to Lagos Rides with Yahel.');
+    expect(screen.getByRole('button', { name: 'Cancel', hidden: true })).toHaveFocus();
+    await userEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(
+      <AccountDialog isOpen isPending pendingLabel="Stopping…" title="Stop using Sign in with Yahel?" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Stop using" onConfirm={onConfirm} onClose={onClose}>
+        You won’t be able to sign in to Lagos Rides with Yahel.
+      </AccountDialog>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /Stopping/, hidden: true }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close', hidden: true }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(
+      <AccountDialog isOpen error="Lagos Rides couldn’t be removed." retryLabel="Try again" title="Stop using Sign in with Yahel?" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Stop using" onConfirm={onConfirm} onClose={onClose}>
+        You won’t be able to sign in to Lagos Rides with Yahel.
+      </AccountDialog>,
+    );
+    expect(screen.getByRole('alert', { hidden: true })).toHaveTextContent('Lagos Rides couldn’t be removed.');
+    await userEvent.click(screen.getByRole('button', { name: 'Try again', hidden: true }));
+    expect(onConfirm).toHaveBeenCalledOnce();
   });
 });

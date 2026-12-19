@@ -18,10 +18,14 @@ export interface AccountSection {
 export interface AccountShellLabels {
   /** "Skip to content". */
   skip: string;
-  /** The menu button while the menu is out of view or narrowed: "Show menu". */
+  /** On a narrow screen, the menu button while the menu is out of view: "Show menu". */
   showMenu: string;
-  /** The menu button while the menu is in view: "Hide menu". */
+  /** On a narrow screen, the menu button while the menu is open over the page: "Hide menu". */
   hideMenu: string;
+  /** On a wide screen, the menu button while the menu is narrowed to its icons: "Expand menu". */
+  expandMenu: string;
+  /** On a wide screen, the menu button while the menu is full width: "Collapse menu". */
+  collapseMenu: string;
   /** Names the side menu: "Your Yahel Account". */
   menu: string;
   /** Above the sections: "Your account". */
@@ -56,6 +60,7 @@ export function AccountShell({ labels, brand, actions, sections, currentId, foot
   const [open, setOpen] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const shown = compact ? open : !collapsed;
+  const toggleLabel = compact ? (open ? labels.hideMenu : labels.showMenu) : collapsed ? labels.expandMenu : labels.collapseMenu;
 
   useEffect(() => {
     const element = drawer.current;
@@ -71,7 +76,9 @@ export function AccountShell({ labels, brand, actions, sections, currentId, foot
         {sections.map((section) => (
           <li key={section.id}>
             <Link className="ws-acct__section" href={section.href} aria-current={section.id === currentId ? 'page' : undefined} aria-label={narrow ? section.label : undefined} onPress={() => setOpen(false)}>
-              <FlowIcon name={section.icon} />
+              <span className="ws-acct__glyph" title={narrow ? section.label : undefined}>
+                <FlowIcon name={section.icon} />
+              </span>
               <span className="ws-acct__label">{section.label}</span>
             </Link>
           </li>
@@ -87,7 +94,7 @@ export function AccountShell({ labels, brand, actions, sections, currentId, foot
         {labels.skip}
       </a>
       <header className="ws-acct__bar">
-        <button type="button" className="ws-acct__icon" aria-controls={navId} aria-expanded={shown} aria-label={shown ? labels.hideMenu : labels.showMenu} onClick={() => (compact ? setOpen(!open) : setCollapsed(!collapsed))}>
+        <button type="button" className="ws-acct__icon" aria-controls={navId} aria-expanded={shown} aria-label={toggleLabel} title={toggleLabel} onClick={() => (compact ? setOpen(!open) : setCollapsed(!collapsed))}>
           <FlowIcon name="menu" />
         </button>
         {brand}
@@ -98,7 +105,7 @@ export function AccountShell({ labels, brand, actions, sections, currentId, foot
           // A press on the backdrop lands on the dialog itself.
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- Escape closes it natively
           <dialog id={navId} ref={drawer} className="ws-acct__drawer" aria-label={labels.menu} onClose={() => setOpen(false)} onClick={(event) => event.target === event.currentTarget && setOpen(false)}>
-            <nav aria-label={labels.menu}>{menu(false)}</nav>
+            <nav>{menu(false)}</nav>
           </dialog>
         ) : (
           <nav id={navId} className="ws-acct__nav" aria-label={labels.menu} data-collapsed={collapsed || undefined}>

@@ -1,7 +1,7 @@
 import { Link } from 'react-aria-components';
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { faceTone } from '../flow/account';
+import { FlowButton } from '../flow/flow-button';
 import { FlowIcon } from '../flow/flow-icon';
 import type { FlowIconName } from '../flow/flow-icon';
 
@@ -26,14 +26,16 @@ export interface AccountPageProps {
   tile?: ReactNode;
   /** The way back, with its accessible name: "Back". */
   back?: { href: string; label: string };
+  /** A change of this value puts focus back on the title, as after the control that had it went away. */
+  focusKey?: unknown;
   children: ReactNode;
 }
 
 /** One page of the account: its title, focused when the page opens so a screen reader starts there, and its sections. */
-export function AccountPage({ title, lede, tile, back, children }: AccountPageProps) {
+export function AccountPage({ title, lede, tile, back, focusKey, children }: AccountPageProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
-  useEffect(() => heading.current?.focus({ preventScroll: true }), [title]);
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [title, focusKey]);
   return (
     <section className="ws-acct-page" aria-labelledby={titleId}>
       <div className="ws-acct-page__head" data-back={back ? true : undefined}>
@@ -50,36 +52,6 @@ export function AccountPage({ title, lede, tile, back, children }: AccountPagePr
       {lede ? <p className="ws-acct-page__lede">{lede}</p> : null}
       {children}
     </section>
-  );
-}
-
-/** How many colours an app's initials can take (`account.css`, `.ws-acct-app[data-tone]`). */
-const APP_TONES = 6;
-
-export type AccountTone = 'success' | 'warning' | 'danger';
-
-/** A few words in a coloured pill: "Not verified". */
-export function AccountTag({ tone, children }: { tone: AccountTone; children: ReactNode }) {
-  return (
-    <span className="ws-acct-tag" data-tone={tone}>
-      {children}
-    </span>
-  );
-}
-
-/** Two letters for an app: its first two words', or the capitals of one word ("StudyHub" is SH). */
-export const appInitials = (name: string) => {
-  const words = name.trim().split(/\s+/);
-  const letters = words.length > 1 ? words.map((word) => word.charAt(0)) : (words[0]!.match(/\p{Lu}/gu) ?? [words[0]!.charAt(0)]);
-  return letters.slice(0, 2).join('').toUpperCase();
-};
-
-/** An outside app's initials on a colour picked from its id. Decorative: its name is always written beside it. */
-export function AppInitials({ name, id, size = 'regular' }: { name: string; id: string; size?: 'regular' | 'large' }) {
-  return (
-    <span className="ws-acct-app" data-tone={faceTone(id, APP_TONES)} data-size={size === 'large' ? size : undefined} aria-hidden="true" translate="no">
-      {appInitials(name)}
-    </span>
   );
 }
 
@@ -117,11 +89,9 @@ export function AccountRow({ href, tile, title, detail, tags }: AccountRowProps)
   return (
     <li>
       <Link className="ws-acct-row" href={href}>
-        {tile}
-        <span className="ws-acct-row__text">
-          <span className="ws-acct-row__title">{title}</span>
-          <span className="ws-acct-row__detail">{detail}</span>
-        </span>
+        <span className="ws-acct-row__tile">{tile}</span>
+        <span className="ws-acct-row__title">{title}</span>
+        <span className="ws-acct-row__detail">{detail}</span>
         {tags ? <span className="ws-acct-row__tags">{tags}</span> : null}
         <FlowIcon name="chevron-forward" />
       </Link>
@@ -139,33 +109,16 @@ export function AccountRows({ label, children }: { label: string; children: Reac
 }
 
 /** Terms and their values in columns that wrap. */
-export function AccountFacts({ items }: { items: readonly { term: string; value: ReactNode; mono?: boolean }[] }) {
+export function AccountFacts({ items }: { items: readonly { term: string; value: ReactNode; mono?: boolean; wide?: boolean }[] }) {
   return (
     <dl className="ws-acct-facts">
       {items.map((item) => (
-        <div key={item.term}>
+        <div key={item.term} data-wide={item.wide || undefined}>
           <dt>{item.term}</dt>
           <dd data-mono={item.mono || undefined}>{item.value}</dd>
         </div>
       ))}
     </dl>
-  );
-}
-
-export interface AccountButtonProps {
-  variant?: 'primary' | 'quiet' | 'danger' | 'danger-primary';
-  icon?: FlowIconName;
-  onPress: () => void;
-  isDisabled?: boolean;
-  children: ReactNode;
-}
-
-export function AccountButton({ variant = 'quiet', icon, onPress, isDisabled, children }: AccountButtonProps) {
-  return (
-    <button type="button" className="ws-acct-button" data-variant={variant} onClick={onPress} disabled={isDisabled}>
-      {icon ? <FlowIcon name={icon} /> : null}
-      {children}
-    </button>
   );
 }
 
@@ -310,6 +263,30 @@ export function AccountFilter<Id extends string>({ label, choices, selected, onS
   );
 }
 
+/** How long after the action a second press of a double press can still arrive. */
+const DOUBLE_PRESS = 500;
+
+/**
+ * Drops presses on the spot of `button` for the length of a double press, once its dialog has gone: the second press of
+ * a double press lands where the first did, and must not reach what was drawn under it. Presses elsewhere go through.
+ */
+const swallowSecondPress = (button: Element | null) => {
+  const spot = button?.getBoundingClientRect();
+  if (!spot) return;
+  const drop = (event: Event) => {
+    if (!(event instanceof MouseEvent) || document.querySelector('.ws-acct-dialog[open]')) return;
+    const near = event.clientX >= spot.left - 8 && event.clientX <= spot.right + 8 && event.clientY >= spot.top - 8 && event.clientY <= spot.bottom + 8;
+    if (!near) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'];
+  for (const type of types) document.addEventListener(type, drop, true);
+  setTimeout(() => {
+    for (const type of types) document.removeEventListener(type, drop, true);
+  }, DOUBLE_PRESS);
+};
+
 /** Tab and Shift+Tab go round the dialog's controls rather than out to the browser. */
 const keepFocusIn = (event: KeyboardEvent<HTMLDialogElement>) => {
   if (event.key !== 'Tab') return;
@@ -327,41 +304,90 @@ export interface AccountDialogProps {
   children: ReactNode;
   closeLabel: string;
   cancelLabel: string;
+  /** Repeats the title's verb: "Stop using", "Remove access". */
   confirmLabel: string;
   onConfirm: () => void;
+  /** While the action runs: the button says so and ignores presses, and nothing else in the dialog can be pressed. */
+  isPending?: boolean;
+  pendingLabel?: string;
+  /** What went wrong the last time, told inside the dialog; the action then reads `retryLabel`. */
+  error?: string | null;
+  retryLabel?: string;
 }
 
 /**
- * A question before something that takes access away: Cancel, and the action in red. A native modal `dialog`, so the
- * browser keeps focus inside it, closes it with Escape and gives focus back to what opened it. A sheet on a phone.
+ * A question before something that takes access away. A native modal `alertdialog`: focus starts on Cancel and stays
+ * inside, Escape closes it and gives focus back to what opened it, and a press outside does nothing. A sheet on a phone.
+ * The red action is filled and there is a close button, as the account's boards and the console's dialog draw them.
  */
-export function AccountDialog({ isOpen, onClose, title, children, closeLabel, cancelLabel, confirmLabel, onConfirm }: AccountDialogProps) {
+export function AccountDialog({ isOpen, onClose, title, children, closeLabel, cancelLabel, confirmLabel, onConfirm, isPending = false, pendingLabel, error, retryLabel }: AccountDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const textId = useId();
+  const close = () => {
+    if (!isPending) onClose();
+  };
+  // The action runs once per press, even when a second press comes before the busy state is drawn; it can run
+  // again once the last run has ended (to try again after a failure).
+  const ran = useRef(false);
+  const wasPending = useRef(isPending);
+  useEffect(() => {
+    if (wasPending.current && !isPending) ran.current = false;
+    wasPending.current = isPending;
+  }, [isPending]);
+  const confirm = () => {
+    if (ran.current) return;
+    ran.current = true;
+    swallowSecondPress(dialog.current?.querySelector('[data-confirm]') ?? null);
+    onConfirm();
+  };
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    if (isOpen && !element.open) element.showModal();
+    if (isOpen && !element.open) {
+      ran.current = false;
+      element.showModal();
+      element.querySelector<HTMLButtonElement>('.ws-acct-dialog__actions button')?.focus();
+    }
     if (!isOpen && element.open) element.close();
   }, [isOpen]);
   return (
-    // A press on the backdrop lands on the dialog itself.
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape closes it natively
-    <dialog ref={dialog} className="ws-acct-dialog" aria-labelledby={titleId} onClose={onClose} onClick={(event) => event.target === event.currentTarget && onClose()} onKeyDown={keepFocusIn}>
+    <dialog
+      ref={dialog}
+      className="ws-acct-dialog"
+      role="alertdialog"
+      aria-labelledby={titleId}
+      aria-describedby={textId}
+      onKeyDown={keepFocusIn}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
       {isOpen ? (
         <>
           <div className="ws-acct-dialog__head">
             <h2 id={titleId}>{title}</h2>
-            <button type="button" className="ws-acct__icon" aria-label={closeLabel} onClick={onClose}>
+            <button type="button" className="ws-acct__icon" aria-label={closeLabel} onClick={close} disabled={isPending}>
               <FlowIcon name="close" />
             </button>
           </div>
-          <p className="ws-acct-dialog__body">{children}</p>
-          <div className="ws-acct-dialog__actions">
-            <AccountButton onPress={onClose}>{cancelLabel}</AccountButton>
-            <AccountButton variant="danger-primary" onPress={onConfirm}>
-              {confirmLabel}
-            </AccountButton>
+          <p id={textId} className="ws-acct-dialog__body">
+            {children}
+          </p>
+          {error ? (
+            <p className="ws-acct-dialog__error" role="alert">
+              <FlowIcon name="alert" />
+              {error}
+            </p>
+          ) : null}
+          <div className="ws-acct-dialog__actions" data-confirm>
+            <FlowButton variant="quiet" onPress={close} isDisabled={isPending}>
+              {cancelLabel}
+            </FlowButton>
+            <FlowButton variant="danger" onPress={confirm} isPending={isPending} pendingLabel={pendingLabel}>
+              {error && retryLabel ? retryLabel : confirmLabel}
+            </FlowButton>
           </div>
         </>
       ) : null}
