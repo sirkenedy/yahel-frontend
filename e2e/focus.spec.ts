@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/test';
-import { visit } from './support/accounts';
+import { signInWithPassword, visit } from './support/accounts';
 import { openAdminConsole } from './support/admin-console';
 import { mockApi } from './support/api';
 import { openAccountPage, openApp } from './support/linked-apps';
@@ -41,14 +41,24 @@ test.describe('focus rings', () => {
   test('in the shell (Yahel Account)', async ({ page }) => {
     await openAccountPage(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeFocused();
-    await checks(page, () => page.getByRole('button', { name: /^Switch to (dark|light) mode$/ }));
+    await checks(page, () => page.getByRole('button', { name: /menu$/ }).first());
   });
 
-  test('in the accounts app, on a sign-in step', async ({ page }) => {
+  test('in the accounts app, signed in', async ({ page }) => {
     await mockApi(page, { remembered: [] });
-    await visit(page, '/signin');
-    await page.getByRole('heading', { level: 1 }).waitFor();
-    await checks(page, () => page.getByRole('button', { name: /^Switch to (dark|light) mode$/ }));
+    await signInWithPassword(page);
+    await page.getByRole('heading', { name: 'Welcome back, Amara.' }).waitFor();
+    for (const target of [page.getByRole('heading', { level: 1 }).first(), page.getByRole('main')]) {
+      await target.evaluate((el) => el.focus());
+      expect(await rings(page)).toEqual([]);
+    }
+    // The avatar opened with the mouse leaves no ring in the menu; closing it with Escape shows one, on the avatar.
+    const avatar = page.getByRole('button', { name: /^Account: / });
+    await avatar.click();
+    expect(await rings(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(avatar).toBeFocused();
+    expect(await rings(page)).toHaveLength(1);
   });
 
   test('in Admin, on a console page', async ({ page }) => {

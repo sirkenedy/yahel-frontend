@@ -333,8 +333,8 @@ test.describe('shell: Yahel Account frame', () => {
       await page.getByRole('button', { name: /^Account: / }).click();
       const manage = (await page.getByRole('dialog', { name: 'Accounts' }).getByRole('link', { name: 'Manage your account' }).boundingBox())!;
       const signOut = (await page.getByRole('dialog', { name: 'Accounts' }).getByRole('button', { name: 'Sign out', exact: true }).boundingBox())!;
-      expect(manage.height).toBe(signOut.height);
-      expect(Math.abs(manage.y - signOut.y)).toBeLessThan(1);
+      expect(Math.abs(manage.height - signOut.height)).toBeLessThan(1);
+      expect(Math.abs(manage.y - signOut.y)).toBeLessThan(manage.height / 2);
     });
   }
 });

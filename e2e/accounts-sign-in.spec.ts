@@ -1171,7 +1171,7 @@ test.describe('accounts: page furniture', () => {
     await expect(page).toHaveTitle('Enter your password · Yahel');
   });
 
-  test('the browser chrome colour follows the theme switch', async ({ page }) => {
+  test('the browser chrome colour follows the system theme, and there is no theme switch', async ({ page }) => {
     await mockApi(page);
     await page.emulateMedia({ colorScheme: 'light' });
     await visit(page, '/signin');
@@ -1180,8 +1180,9 @@ test.describe('accounts: page furniture', () => {
 
     await expect(themeColour).toHaveAttribute('content', await canvas());
     const light = await themeColour.getAttribute('content');
+    await expect(page.getByRole('button', { name: /^Switch to (dark|light) mode$/ })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await page.emulateMedia({ colorScheme: 'dark' });
     await expect(themeColour).not.toHaveAttribute('content', light!);
     await expect(themeColour).toHaveAttribute('content', await canvas());
   });
