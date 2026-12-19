@@ -11,7 +11,7 @@ export const appAccessMessages = {
 
   checked: 'Checked by Yahel',
   notChecked: 'Not checked by Yahel',
-  chipLabel: (email: string) => `Signed in as ${email}. Choose another account`,
+  chipLabel: { before: 'Signed in as', after: '. Choose another account' },
   cancel: 'Cancel',
   continue: 'Continue',
 

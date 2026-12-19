@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { adminScreens } from './admin-screens';
+import { appAccessScreens } from './app-access';
 import { businessScreens } from './business-screens';
 import { personalScreens } from './personal-screens';
 import { accountsUrl, openBrokenStep, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openRecoverCodeStep, openRecoverStep, setConnection, signInWithPassword, stubPasskeys, visit } from './accounts';
@@ -294,7 +295,7 @@ const screens: Screen[] = [
 ];
 
 /** Every state of every screen of the accounts app, for the accessibility and layout checks. */
-export const accountsScreens: Screen[] = [...screens, ...personalScreens, ...businessScreens, ...adminScreens].map(({ name, open }) => ({
+export const accountsScreens: Screen[] = [...screens, ...personalScreens, ...businessScreens, ...adminScreens, ...appAccessScreens].map(({ name, open }) => ({
   name,
   open: async (page) => {
     await open(page);

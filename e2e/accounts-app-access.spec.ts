@@ -153,7 +153,7 @@ test.describe('accounts: signing in to an outside app', () => {
     const app = outsideApps.signInOnly;
     await openAppAccess(page, app, 'Sign in to Kanban Cloud');
 
-    await page.getByRole('button', { name: `Signed in as ${personalAccount.email}. Choose another account` }).click();
+    await page.getByRole('button', { name: /^Signed in as kemi\.adeyemi@yahel\.example\s?\. Choose another account$/ }).click();
     await expect(page.getByRole('heading', { name: 'Choose an account' })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`request=${app.id}`));
   });

@@ -5,7 +5,7 @@ import { FlowIcon } from './flow-icon';
 
 export type AccountKind = 'person' | 'organisation';
 
-const personInitials = (name: string) =>
+export const personInitials = (name: string) =>
   name
     .trim()
     .split(/\s+/)
@@ -18,7 +18,7 @@ const initialsFor = (kind: AccountKind, name: string, email: string) =>
   kind === 'organisation' ? (email.split('@')[1] ?? email).charAt(0).toUpperCase() : personInitials(name) || email.charAt(0).toUpperCase();
 
 /** Only a web address may become an image source: anything else from data is ignored (rulebook 4.3). */
-const imageAddress = (url: string | null | undefined) => {
+export const imageAddress = (url: string | null | undefined) => {
   if (!url) return null;
   try {
     return ['https:', 'http:'].includes(new URL(url).protocol) ? url : null;
@@ -82,8 +82,8 @@ export interface AccountChipProps {
   kind?: AccountKind;
   /** Makes the chip a button with a chevron, such as one that opens the chooser. Give it `label`. */
   onPress?: () => void;
-  /** Read in place of the chip's text when it is a button: "Signed in as amara@yahel.com. Choose another account". */
-  label?: string;
+  /** Read around the address when it is a button, so the name holds what is seen: "Signed in as" … ". Choose another account". */
+  label?: { before: string; after: string };
 }
 
 /** Shows which account the current step is about; pressed, it lets the person pick another. */
@@ -108,9 +108,11 @@ export function AccountChip({ email, initials, kind = 'person', onPress, label }
     );
   }
   return (
-    <Button className="ws-flow-chip ws-flow-chip--button" onPress={onPress} aria-label={label}>
+    <Button className="ws-flow-chip ws-flow-chip--button" onPress={onPress}>
       {face}
+      {label ? <span className="ws-flow-hidden">{label.before} </span> : null}
       {address}
+      {label ? <span className="ws-flow-hidden">{label.after}</span> : null}
       <FlowIcon name="chevron-down" />
     </Button>
   );

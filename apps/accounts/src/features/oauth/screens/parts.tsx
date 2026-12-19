@@ -37,7 +37,7 @@ export function AppTag({ verified }: { verified: boolean }) {
 }
 
 export function AccountButton({ account }: { account: AccountFacts }) {
-  return <AccountChip email={account.email} initials={account.initials} kind={account.kind} onPress={account.chooseAnother} label={m.chipLabel(account.email)} />;
+  return <AccountChip email={account.email} initials={account.initials} kind={account.kind} onPress={account.chooseAnother} label={m.chipLabel} />;
 }
 
 /** The app's name as a link that opens its details. */

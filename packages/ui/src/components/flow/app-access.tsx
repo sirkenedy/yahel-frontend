@@ -1,29 +1,12 @@
 import { Button } from 'react-aria-components';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { imageAddress, personInitials } from './account';
 import { BrandEmblem } from './brand-mark';
 import { FlowButton } from './flow-button';
 import { FlowIcon } from './flow-icon';
 import type { FlowIconName } from './flow-icon';
 import type { FlowTone } from './feedback';
-
-/** Only a web address may become an image source: anything else from data is ignored (rulebook 4.3). */
-const imageAddress = (url: string | null | undefined) => {
-  if (!url) return null;
-  try {
-    return ['https:', 'http:'].includes(new URL(url).protocol) ? url : null;
-  } catch {
-    return null;
-  }
-};
-
-const initialsOf = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('');
 
 export interface AppTileProps {
   name: string;
@@ -36,7 +19,7 @@ export function AppTile({ name, logoUrl, size = 'regular' }: AppTileProps) {
   const image = imageAddress(logoUrl);
   return (
     <span className={`ws-flow-app${size === 'small' ? ' ws-flow-app--small' : ''}`} aria-hidden="true" translate="no">
-      {image ? <img className="ws-flow-app__image" src={image} alt="" referrerPolicy="no-referrer" /> : initialsOf(name)}
+      {image ? <img className="ws-flow-app__image" src={image} alt="" referrerPolicy="no-referrer" /> : personInitials(name)}
     </span>
   );
 }
@@ -128,7 +111,7 @@ export interface ScopeListProps {
 export function ScopeList({ heading, label, scopes, selection = null, children }: ScopeListProps) {
   const row = (scope: ScopeItem) => (
     <>
-      <span className="ws-flow-scope__icon" aria-hidden="true">
+      <span className="ws-flow-choice__icon" aria-hidden="true">
         <FlowIcon name={scope.icon} />
       </span>
       <span className="ws-flow-scope__text">
