@@ -2,7 +2,6 @@ import { queryOptions } from '@tanstack/react-query';
 import type { AccountDirectory, AccountStanding, ClientAccount } from '@yahel/api-client';
 import { ACCOUNTS_KEY } from '@yahel/auth';
 import type { SessionState } from '@yahel/auth';
-import type { AccountKind } from '@yahel/ui';
 
 export const accountsQuery = (directory: AccountDirectory) =>
   queryOptions({
@@ -23,14 +22,11 @@ export const isSignedInAs = ({ status, profile }: Pick<SessionState, 'status' | 
 
 export const nameOf = (account: Pick<ClientAccount, 'displayName' | 'email'>) => account.displayName?.trim() || account.email;
 
-export const kindOf = (account: Pick<ClientAccount, 'kind'>): AccountKind => (account.kind === 'business' ? 'organisation' : 'person');
-
 /** Under an account's address: its organisation, else "Work account" or "Personal" by kind, while signed in; "Signed out" when not. */
 export const statusOf = (account: Pick<ClientAccount, 'signedIn' | 'organisation' | 'kind'>, words: { personal: string; work: string; signedOut: string }) => {
   if (!account.signedIn) return words.signedOut;
   return account.organisation ?? (account.kind === 'business' ? words.work : words.personal);
 };
-
 
 /** The line under the account in use: "Admin · {organisation}", the organisation, "Work account" or "Personal account". */
 export const badgeOf = (standing: AccountStanding, words: { personalAccount: string; workAccount: string; admin: (organisation: string) => string }) => {

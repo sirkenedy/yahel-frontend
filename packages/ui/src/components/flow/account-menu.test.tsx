@@ -152,7 +152,7 @@ describe('AccountMenu, the same in every app', () => {
     expect(screen.queryByRole('link', { name: /Admin/ })).not.toBeInTheDocument();
     const faces = [...document.querySelectorAll('.ws-flow-menu .ws-flow-avatar')].filter((face) => !face.querySelector('svg'));
     expect(faces.length).toBeGreaterThan(0);
-    expect(faces.every((face) => face.classList.contains('ws-flow-avatar--person'))).toBe(true);
+    expect(faces.every((face) => face.className.split(' ').every((name) => !name.endsWith('--organisation')))).toBe(true);
   });
 
   it('lists the account in use, then Manage and Sign out, the other accounts, Add, and Sign out of all, in that order', async () => {
@@ -183,11 +183,25 @@ describe('AccountFace', () => {
     expect([...tones].sort()).toEqual([0, 1, 2, 3]);
   });
 
-  it('takes its own colour only when asked, as the Admin console asks', () => {
-    const { container, rerender } = render(<AccountFace name="Kofi Mensah" email="kofi@yahel.example" />);
-    expect(container.querySelector('[data-tone]')).toBeNull();
+  it('gives the same account the same colour in the header, the menu and the account list, from its address', async () => {
+    const tone = String(faceTone('tunde@yahel.example'));
+    render(
+      <>
+        <AccountFace name="Tunde Bakare" email="Tunde@Yahel.example" size="small" />
+        <AccountList label="Accounts">
+          <AccountList.Account name="Tunde Bakare" email="tunde@yahel.example" actionPrefix="Continue as" onPress={() => undefined} />
+        </AccountList>
+      </>,
+    );
+    setup({ current: { name: 'Tunde Bakare', email: 'tunde@yahel.example', badge: 'Personal account' }, others: [] });
+    await userEvent.click(screen.getByRole('button', { name: 'Account: tunde@yahel.example' }));
+    const faces = [...document.querySelectorAll('.ws-flow-face .ws-flow-avatar')];
+    expect(faces.length).toBe(4);
+    expect(faces.map((face) => face.getAttribute('data-tone'))).toEqual([tone, tone, tone, tone]);
+  });
 
-    rerender(<AccountFace name="Kofi Mensah" email="kofi@yahel.example" toneKey="64f00000000000000000050c" />);
+  it('keys the colour by another stable id where a list asks, as Admin’s people lists do', () => {
+    const { container } = render(<AccountFace name="Kofi Mensah" email="kofi@yahel.example" toneKey="64f00000000000000000050c" />);
     expect(container.querySelector('[data-tone]')).toHaveAttribute('data-tone', String(faceTone('64f00000000000000000050c')));
   });
 

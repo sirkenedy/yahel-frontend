@@ -51,7 +51,6 @@ export function AppAccessPage({ session, directory, requestId, accountSettings, 
   const account: AccountFacts = {
     email: profile.email,
     initials: initialsOf(profile),
-    kind: profile.accountType === 'personal' ? 'person' : 'organisation',
     organisation: currentAccountOf(accounts.data ?? [], handle, slot)?.organisation ?? null,
     settingsUrl: accountSettings(slot ?? 0),
     chooseAnother: chooseAnotherAccount,

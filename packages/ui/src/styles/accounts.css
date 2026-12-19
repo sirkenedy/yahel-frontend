@@ -6,7 +6,10 @@
 /* Accounts */
 .ws-flow-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--ws-flow-avatar); height: var(--ws-flow-avatar); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-accent); color: var(--ws-color-daylight-on-accent); font-size: var(--ws-type-flow-label-size); font-weight: var(--ws-weight-bold); }
 .ws-flow-avatar--small { width: var(--ws-flow-avatar-sm); height: var(--ws-flow-avatar-sm); font-size: var(--ws-type-flow-note-size); font-weight: var(--ws-weight-semibold); }
-.ws-flow-avatar--organisation { background: var(--ws-color-daylight-soft); color: var(--ws-color-daylight-canvas); }
+/* A face's own colour (`faceTone`), the same for the same account in every app: the accent, then these three. */
+.ws-flow-avatar[data-tone='1'] { background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-link); }
+.ws-flow-avatar[data-tone='2'] { background: var(--ws-color-daylight-face-pale); color: var(--ws-color-daylight-on-face-pale); }
+.ws-flow-avatar[data-tone='3'] { background: var(--ws-color-daylight-face-mid); color: var(--ws-color-daylight-on-face-mid); }
 .ws-flow-avatar--outline { background: transparent; box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line-strong); color: var(--ws-color-daylight-accent); }
 .ws-flow-chip { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--ws-space-8); box-sizing: border-box; max-width: 100%; min-height: var(--ws-target-touch); padding: var(--ws-space-4) var(--ws-space-16) var(--ws-space-4) var(--ws-space-4); padding-inline: var(--ws-space-4) var(--ws-space-16); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); font-size: var(--ws-type-flow-link-size); line-height: var(--ws-type-flow-link-line); font-weight: var(--ws-weight-medium); }
 .ws-flow-chip__email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -26,7 +29,6 @@
 .ws-flow-accounts__problem { flex-basis: 100%; display: flex; align-items: flex-start; gap: var(--ws-space-8); padding-inline: var(--ws-space-16); color: var(--ws-color-daylight-danger); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); font-weight: var(--ws-weight-semibold); }
 .ws-flow-accounts__problem .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); margin-block-start: var(--ws-space-2); }
 .ws-flow-accounts__detail { flex-shrink: 0; max-width: 40%; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); text-align: end; }
-.ws-flow-avatar--large { width: var(--ws-flow-avatar-lg); height: var(--ws-flow-avatar-lg); font-family: var(--ws-font-display); font-size: var(--ws-type-title-2-size); font-weight: var(--ws-type-flow-display-weight); }
 .ws-flow-avatar--tint { background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-accent); }
 .ws-flow-avatar { overflow: hidden; }
 .ws-flow-avatar__image { width: 100%; height: 100%; object-fit: cover; }
@@ -98,22 +100,22 @@ a.ws-flow-menu__row { text-decoration: none; }
 
 /* The header every app shares (AppHeader): the mark and the app's name, then Help and the account's avatar. */
 .ws-app-header { position: sticky; inset-block-start: 0; z-index: var(--ws-z-bar); display: flex; align-items: center; gap: var(--ws-space-12); padding: max(var(--ws-space-12), env(safe-area-inset-top)) var(--ws-space-24) var(--ws-space-12) var(--ws-space-16); border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); background: var(--ws-color-daylight-canvas); }
-.ws-app-header__home { display: flex; min-width: 0; min-height: var(--ws-target-touch); border-radius: var(--ws-radius-sm); text-decoration: none; }
+.ws-app-header__home { display: flex; align-items: center; min-width: 0; min-height: var(--ws-target-touch); border-radius: var(--ws-radius-sm); text-decoration: none; }
 /* The Yahel mark with an app's name (AdminMark), in every app's header and Admin's drawer. */
 .ws-console-mark { display: inline-flex; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-border-hairline)); color: var(--ws-color-daylight-ink); }
 .ws-console-mark svg { flex-shrink: 0; width: calc(var(--ws-space-24) + var(--ws-space-4) + var(--ws-border-hairline)); }
 .ws-console-mark__roof { fill: var(--ws-color-daylight-mark-pale); }
 .ws-console-mark__body { fill: var(--ws-color-daylight-accent); }
 .ws-console-mark__word { display: inline-flex; align-items: baseline; gap: calc(var(--ws-space-4) + var(--ws-space-2) + var(--ws-border-hairline)); font-family: var(--ws-font-display); font-size: calc(var(--ws-type-flow-input-size) + var(--ws-space-4) + var(--ws-border-hairline)); line-height: 1; letter-spacing: -0.035em; white-space: nowrap; }
-.ws-console-mark__product { letter-spacing: -0.02em; color: var(--ws-color-daylight-mute); }
+.ws-console-mark__word b { font-weight: var(--ws-weight-bold); }
+.ws-console-mark__product { font-weight: var(--ws-weight-regular); letter-spacing: -0.02em; color: var(--ws-color-daylight-mute); }
 .ws-app-header__middle { display: flex; flex: 1; justify-content: center; min-width: 0; }
 .ws-app-header__icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: var(--ws-target-touch); height: var(--ws-target-touch); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: transparent; color: var(--ws-color-daylight-soft); cursor: pointer; }
-.ws-app-header__icon:hover { background: var(--ws-color-daylight-selected); }
+.ws-app-header__icon:hover, .ws-app-header__icon[data-hovered] { background: var(--ws-color-daylight-selected); color: var(--ws-color-daylight-ink); }
 .ws-app-header__icon .ws-flow-icon { stroke-width: 1.8; }
-.ws-app-header .ws-flow-menu__trigger .ws-flow-avatar { width: calc(var(--ws-space-32) + var(--ws-space-4)); height: calc(var(--ws-space-32) + var(--ws-space-4)); }
+.ws-app-header .ws-flow-menu__trigger .ws-flow-avatar { width: calc(var(--ws-space-32) + var(--ws-space-4)); height: calc(var(--ws-space-32) + var(--ws-space-4)); font-weight: var(--ws-weight-bold); }
 @media (max-width: 899.98px) {
   .ws-app-header { gap: var(--ws-space-8); padding-inline: var(--ws-space-12); }
-  .ws-app-header__middle > * { display: none; }
 }
 @media (max-width: 400px) {
   .ws-app-header > a.ws-app-header__icon { display: none; }

@@ -3,8 +3,6 @@ import { useId } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { FlowIcon } from './flow-icon';
 
-export type AccountKind = 'person' | 'organisation';
-
 export const personInitials = (name: string) =>
   name
     .trim()
@@ -13,9 +11,8 @@ export const personInitials = (name: string) =>
     .map((part) => part.charAt(0).toUpperCase())
     .join('');
 
-// An organisation account is marked by its domain's initial in a rounded square: shape, not colour alone.
-const initialsFor = (kind: AccountKind, name: string, email: string) =>
-  kind === 'organisation' ? (email.split('@')[1] ?? email).charAt(0).toUpperCase() : personInitials(name) || email.charAt(0).toUpperCase();
+/** The letters on a face: the server's initials, or ones made from the name, or the address's first letter. */
+const lettersFor = (name: string, email: string, initials?: string | null) => initials?.trim().slice(0, 2).toUpperCase() || personInitials(name) || email.charAt(0).toUpperCase();
 
 /** Only a web address may become an image source: anything else from data is ignored (rulebook 4.3). */
 const imageAddress = (url: string | null | undefined) => {
@@ -27,11 +24,11 @@ const imageAddress = (url: string | null | undefined) => {
   }
 };
 
-/** How many colours a person's face can take in the Admin console (`console.css`, `.ws-flow-avatar[data-tone]`). */
+/** How many colours a face can take (`accounts.css`, `.ws-flow-avatar[data-tone]`). */
 const FACE_TONES = 4;
 
 /**
- * Which of the console's face colours a person takes: 0 to 3, the same for the same key on every screen and device.
+ * Which of the face colours a person takes: 0 to 3, the same for the same key on every screen, app and device.
  * The boards give each person a colour of their own; with no colour stored for anyone, it is worked out from a stable
  * id (FNV-1a 32-bit, then the remainder), so it never changes with a rename. `tones` picks from another set of colours.
  */
@@ -47,28 +44,27 @@ export function faceTone(key: string, tones = FACE_TONES): number {
 export interface AccountFaceProps {
   name: string;
   email: string;
-  kind?: AccountKind;
-  /** The server's initials, used for a person in place of ones made from the name. */
+  /** The server's initials, used in place of ones made from the name. */
   initials?: string | null;
   avatarUrl?: string | null;
   size?: 'small' | 'regular' | 'medium' | 'large';
   /** A green dot for an account that is signed in; a dimmed face for one that is not. */
   presence?: 'signed-in' | 'signed-out';
-  /**
-   * The Admin console's: a stable id (a member's) that picks this person's own face colour, as the console's boards
-   * draw a list of people. Without it the face takes the accent, as everywhere else.
-   */
+  /** What picks the face's colour (`faceTone`). The address, unless a list keys people by another stable id. */
   toneKey?: string;
 }
 
-/** An account's picture, or its initials: a person's in a circle, an organisation's domain letter in a rounded square. */
-export function AccountFace({ name, email, kind = 'person', initials, avatarUrl, size = 'regular', presence, toneKey }: AccountFaceProps) {
+/**
+ * Every account's face, in every app: a circle with its picture, or its initials on its own colour. The same account
+ * gets the same face whatever kind it is and wherever it is shown; the line beside it says what kind it is.
+ */
+export function AccountFace({ name, email, initials, avatarUrl, size = 'regular', presence, toneKey }: AccountFaceProps) {
   const image = imageAddress(avatarUrl);
-  const letters = kind === 'person' && initials?.trim() ? initials.trim().slice(0, 2).toUpperCase() : initialsFor(kind, name, email);
+  const key = (toneKey ?? email).trim().toLowerCase();
   return (
     <span className={`ws-flow-face${presence === 'signed-out' ? ' ws-flow-face--away' : ''}`} aria-hidden="true">
-      <span className={`ws-flow-avatar ws-flow-avatar--${kind}${size === 'regular' ? '' : ` ws-flow-avatar--${size}`}`} data-tone={toneKey && kind === 'person' ? faceTone(toneKey) : undefined} translate="no">
-        {image ? <img className="ws-flow-avatar__image" src={image} alt="" referrerPolicy="no-referrer" /> : letters}
+      <span className={`ws-flow-avatar${size === 'regular' ? '' : ` ws-flow-avatar--${size}`}`} data-tone={key ? faceTone(key) : undefined} translate="no">
+        {image ? <img className="ws-flow-avatar__image" src={image} alt="" referrerPolicy="no-referrer" /> : lettersFor(name, email, initials)}
       </span>
       {presence === 'signed-in' ? <span className="ws-flow-face__presence" /> : null}
     </span>
@@ -79,7 +75,6 @@ export interface AccountChipProps {
   email: string;
   /** The account's initials; the first letter of the address without them. */
   initials?: string | null;
-  kind?: AccountKind;
   /** Makes the chip a button with a chevron, such as one that opens the chooser. Give it `label`. */
   onPress?: () => void;
   /** Read around the address when it is a button, so the name holds what is seen: "Signed in as" … ". Choose another account". */
@@ -87,13 +82,8 @@ export interface AccountChipProps {
 }
 
 /** Shows which account the current step is about; pressed, it lets the person pick another. */
-export function AccountChip({ email, initials, kind = 'person', onPress, label }: AccountChipProps) {
-  const letters = kind === 'person' && initials?.trim() ? initials.trim().slice(0, 2).toUpperCase() : initialsFor(kind, '', email);
-  const face = (
-    <span className={`ws-flow-avatar ws-flow-avatar--small${kind === 'organisation' ? ' ws-flow-avatar--organisation' : ''}`} aria-hidden="true" translate="no">
-      {letters}
-    </span>
-  );
+export function AccountChip({ email, initials, onPress, label }: AccountChipProps) {
+  const face = <AccountFace name="" email={email} initials={initials} size="small" />;
   const address = (
     <span className="ws-flow-chip__email" translate="no" data-blurtext>
       {email}
@@ -151,7 +141,6 @@ function AccountListRoot({ label, children }: AccountListProps) {
 interface AccountListAccountProps {
   name: string;
   email: string;
-  kind?: AccountKind;
   initials?: string | null;
   avatarUrl?: string | null;
   presence?: 'signed-in' | 'signed-out';
@@ -167,13 +156,13 @@ interface AccountListAccountProps {
   children?: ReactNode;
 }
 
-function AccountListAccount({ name, email, kind = 'person', initials, avatarUrl, presence, detail, actionPrefix, onPress, isDisabled, problem, children }: AccountListAccountProps) {
+function AccountListAccount({ name, email, initials, avatarUrl, presence, detail, actionPrefix, onPress, isDisabled, problem, children }: AccountListAccountProps) {
   const problemId = useId();
   return (
     <li className="ws-flow-accounts__item">
       <Button className="ws-flow-accounts__row" onPress={onPress} isDisabled={isDisabled} aria-describedby={problem ? problemId : undefined}>
         <span className="ws-flow-hidden">{actionPrefix} </span>
-        <AccountFace name={name} email={email} kind={kind} initials={initials} avatarUrl={avatarUrl} presence={presence} />
+        <AccountFace name={name} email={email} initials={initials} avatarUrl={avatarUrl} presence={presence} />
         <span className="ws-flow-accounts__who">
           <span className="ws-flow-accounts__name">{name}</span>
           <span className="ws-flow-accounts__email" translate="no" data-blurtext>

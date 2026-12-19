@@ -23,7 +23,7 @@ export type { FlowPasswordFieldProps, FlowTextFieldProps, UsernameHintProps } fr
 export { CodeInput } from './components/flow/code-input';
 export type { CodeInputProps } from './components/flow/code-input';
 export { AccountAvatar, AccountChip, AccountFace, AccountList } from './components/flow/account';
-export type { AccountAvatarProps, AccountChipProps, AccountFaceProps, AccountKind, AccountListAccountProps, AccountListProps } from './components/flow/account';
+export type { AccountAvatarProps, AccountChipProps, AccountFaceProps, AccountListAccountProps, AccountListProps } from './components/flow/account';
 export { AccountMenu } from './components/flow/account-menu';
 export { AppHeader } from './components/app-header';
 export type { AppHeaderProps } from './components/app-header';

@@ -103,13 +103,13 @@ export function AccountMenu({ current, others, labels, manageHref, privacyHref, 
     <div className="ws-flow-menu" ref={root}>
       <Button ref={trigger} className="ws-flow-menu__trigger" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} onPress={() => setOpen(!open)}>
         <span className="ws-flow-hidden">{labels.trigger(current.email)}</span>
-        <AccountFace name={current.name} email={current.email} kind="person" initials={current.initials} avatarUrl={current.avatarUrl} size="small" />
+        <AccountFace name={current.name} email={current.email} initials={current.initials} avatarUrl={current.avatarUrl} size="small" />
       </Button>
       {open ? (
         <div id={panelId} className="ws-flow-menu__panel" role="dialog" aria-label={labels.panel}>
           <section className="ws-flow-menu__current" aria-label={labels.signedInAs}>
             <div className="ws-flow-menu__who">
-              <AccountFace name={current.name} email={current.email} kind="person" initials={current.initials} avatarUrl={current.avatarUrl} size="medium" />
+              <AccountFace name={current.name} email={current.email} initials={current.initials} avatarUrl={current.avatarUrl} size="medium" />
               <span className="ws-flow-menu__names">
                 <span className="ws-flow-menu__name">{current.name}</span>
                 <span className="ws-flow-menu__email" translate="no" data-blurtext>
@@ -142,7 +142,7 @@ export function AccountMenu({ current, others, labels, manageHref, privacyHref, 
                 <li key={account.id} className="ws-flow-menu__account">
                   <Button className="ws-flow-menu__row ws-flow-menu__row--account" onPress={then(() => onPick(account.id))} isDisabled={isBusy}>
                     <span className="ws-flow-hidden">{account.signedIn ? labels.switchTo : labels.signInTo} </span>
-                    <AccountFace name={account.name} email={account.email} kind="person" initials={account.initials} avatarUrl={account.avatarUrl} size="small" presence={account.signedIn ? 'signed-in' : 'signed-out'} />
+                    <AccountFace name={account.name} email={account.email} initials={account.initials} avatarUrl={account.avatarUrl} size="small" presence={account.signedIn ? 'signed-in' : 'signed-out'} />
                     <span className="ws-flow-menu__names">
                       <span className="ws-flow-menu__row-name">{account.name}</span>
                       <span className="ws-flow-menu__line">

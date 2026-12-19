@@ -447,7 +447,7 @@ describe('AccountChip and AccountList', () => {
     render(
       <AccountList label="Accounts on this device">
         <AccountList.Account name="Amara Okafor" email="amara.okafor@yahel.example" detail="Personal" actionPrefix="Continue as" onPress={pick} />
-        <AccountList.Account name="Amara Okafor" email="amara@northwind.example" kind="organisation" detail="Northwind Studio" actionPrefix="Continue as" onPress={pick} />
+        <AccountList.Account name="Amara Okafor" email="amara@northwind.example" detail="Northwind Studio" actionPrefix="Continue as" onPress={pick} />
         <AccountList.Action onPress={another}>Use another account</AccountList.Action>
       </AccountList>,
     );
@@ -464,14 +464,14 @@ describe('AccountChip and AccountList', () => {
     expect(another).toHaveBeenCalledTimes(1);
   });
 
-  it('marks an organisation by its domain initial', () => {
+  it('gives a work account the same round face with the person’s initials as any other', () => {
     render(
       <AccountList label="Accounts">
-        <AccountList.Account name="Amara Okafor" email="amara@northwind.example" kind="organisation" actionPrefix="Continue as" onPress={() => undefined} />
+        <AccountList.Account name="Amara Okafor" email="amara@northwind.example" actionPrefix="Continue as" onPress={() => undefined} />
       </AccountList>,
     );
 
-    expect(screen.getByRole('button', { name: /^Continue as/ })).toHaveTextContent(/N\s*Amara Okafor/);
+    expect(screen.getByRole('button', { name: /^Continue as/ })).toHaveTextContent(/AO\s*Amara Okafor/);
   });
 
   it('keeps a row from being chosen while disabled, and places extra controls after it', async () => {
