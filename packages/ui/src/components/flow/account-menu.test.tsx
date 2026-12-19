@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { AccountFace, AccountList, faceTone } from './account';
+import { AccountChip, AccountFace, AccountList, faceTone } from './account';
 import { AccountMenu } from './account-menu';
 import type { AccountMenuProps } from './account-menu';
 
@@ -198,6 +198,20 @@ describe('AccountFace', () => {
     const faces = [...document.querySelectorAll('.ws-flow-face .ws-flow-avatar')];
     expect(faces.length).toBe(4);
     expect(faces.map((face) => face.getAttribute('data-tone'))).toEqual([tone, tone, tone, tone]);
+  });
+
+  it('gives the chip the same face as the header for the same account: letters and colour', () => {
+    render(
+      <>
+        <AccountFace name="Amara Okafor" email="amara@northwind.example" initials="AO" size="small" />
+        <AccountChip name="Amara Okafor" email="amara@northwind.example" initials="AO" />
+      </>,
+    );
+    const faces = [...document.querySelectorAll('.ws-flow-avatar')];
+    expect(faces.map((face) => [face.textContent, face.getAttribute('data-tone')])).toEqual([
+      ['AO', String(faceTone('amara@northwind.example'))],
+      ['AO', String(faceTone('amara@northwind.example'))],
+    ]);
   });
 
   it('keys the colour by another stable id where a list asks, as Admin’s people lists do', () => {

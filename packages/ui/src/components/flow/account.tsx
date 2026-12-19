@@ -72,9 +72,11 @@ export function AccountFace({ name, email, initials, avatarUrl, size = 'regular'
 }
 
 export interface AccountChipProps {
+  /** The account as `AccountFace` draws it everywhere else: give the same name, initials and picture. */
+  name?: string;
   email: string;
-  /** The account's initials; the first letter of the address without them. */
   initials?: string | null;
+  avatarUrl?: string | null;
   /** Makes the chip a button with a chevron, such as one that opens the chooser. Give it `label`. */
   onPress?: () => void;
   /** Read around the address when it is a button, so the name holds what is seen: "Signed in as" … ". Choose another account". */
@@ -82,8 +84,8 @@ export interface AccountChipProps {
 }
 
 /** Shows which account the current step is about; pressed, it lets the person pick another. */
-export function AccountChip({ email, initials, onPress, label }: AccountChipProps) {
-  const face = <AccountFace name="" email={email} initials={initials} size="small" />;
+export function AccountChip({ name = '', email, initials, avatarUrl, onPress, label }: AccountChipProps) {
+  const face = <AccountFace name={name} email={email} initials={initials} avatarUrl={avatarUrl} size="small" />;
   const address = (
     <span className="ws-flow-chip__email" translate="no" data-blurtext>
       {email}

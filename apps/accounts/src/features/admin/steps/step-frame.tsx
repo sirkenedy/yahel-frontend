@@ -1,5 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
+import type { ClientAccount } from '@yahel/api-client';
+import { ACCOUNTS_KEY } from '@yahel/auth';
 import { AccountChip } from '@yahel/ui';
 import type { ReactNode } from 'react';
+import { faceOf } from '../../../flow/accounts';
 import type { Feedback } from '../../../flow/feedback';
 import { FlowStepFrame } from '../../../flow/step-frame';
 import type { FeedbackNext } from '../../../flow/step-frame';
@@ -22,6 +26,8 @@ interface StepFrameProps {
 
 /** The shared step frame, given what the admin flow knows: whose account it is, the way back, and where its feedback can lead. */
 export function StepFrame({ title, lede, requests, feedback, toFix, next, children }: StepFrameProps) {
+  // This browser's accounts, as the header's menu read them, so the chip shows the same face.
+  const known = useQueryClient().getQueryData<ClientAccount[]>(ACCOUNTS_KEY) ?? [];
   const { state, meta } = useAdminFlow();
   const { links } = meta;
 
@@ -42,7 +48,7 @@ export function StepFrame({ title, lede, requests, feedback, toFix, next, childr
       screens={meta.screens}
       direction={meta.direction}
       back={meta.backHref ? { href: meta.backHref, label: m.back } : null}
-      lead={state.address ? <AccountChip email={state.address} /> : null}
+      lead={state.address ? <AccountChip {...faceOf(state.address, known)} /> : null}
     >
       {children}
     </FlowStepFrame>

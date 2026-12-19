@@ -19,7 +19,7 @@ export interface AccountKindWords {
   admin: (organisation: string) => string;
 }
 
-/** "Admin · {organisation}", the organisation, "Work account" or "Personal account". */
+/** The line under the account in use, the same in every app (F-105): "Admin · {organisation}" for an administrator, the organisation, "Work account" or "Personal account". */
 export const accountKindLabel = (standing: AccountStanding, words: AccountKindWords) => {
   if (standing.type === 'admin') return words.admin(standing.organisation);
   if (standing.type === 'member') return standing.organisation;

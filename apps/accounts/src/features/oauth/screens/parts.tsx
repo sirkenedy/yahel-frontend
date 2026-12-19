@@ -13,7 +13,9 @@ export interface AppFacts {
 /** Whose account the screens are about, and the way to pick another. */
 export interface AccountFacts {
   email: string;
+  name: string;
   initials: string | null;
+  avatarUrl: string | null;
   /** The account's organisation, for a work account. */
   organisation: string | null;
   /** The account's own settings, where an app's access can be removed. */
@@ -34,7 +36,7 @@ export function AppTag({ verified }: { verified: boolean }) {
 }
 
 export function AccountButton({ account }: { account: AccountFacts }) {
-  return <AccountChip email={account.email} initials={account.initials} onPress={account.chooseAnother} label={m.chipLabel} />;
+  return <AccountChip name={account.name} email={account.email} initials={account.initials} avatarUrl={account.avatarUrl} onPress={account.chooseAnother} label={m.chipLabel} />;
 }
 
 /** The app's name as a link that opens its details. */
