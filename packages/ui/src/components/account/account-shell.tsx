@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { useCompactConsole } from '../console/console-shell';
 import { FlowIcon } from '../flow/flow-icon';
 import type { FlowIconName } from '../flow/flow-icon';
+import { AppHeader } from '../app-header';
+import type { AppHeaderProps } from '../app-header';
 
 const MAIN_ID = 'ws-acct-main';
 
@@ -34,10 +36,8 @@ export interface AccountShellLabels {
 
 export interface AccountShellProps {
   labels: AccountShellLabels;
-  /** The mark, as a link to the account's first section. */
-  brand: ReactNode;
-  /** Help, the theme switch and the account menu, at the end of the bar. */
-  actions: ReactNode;
+  /** The header every app shares: the mark, Help and the account menu. The side menu's toggle goes before the mark. */
+  header: Omit<AppHeaderProps, 'start' | 'children'>;
   sections: readonly AccountSection[];
   /** The section shown now. */
   currentId: string | null;
@@ -53,7 +53,7 @@ export interface AccountShellProps {
  * narrows the menu to its icons; at 900 pixels and below the menu slides in over the page as a modal dialog,
  * which keeps focus inside it and closes with Escape, a press outside or a choice.
  */
-export function AccountShell({ labels, brand, actions, sections, currentId, footer, toast, children }: AccountShellProps) {
+export function AccountShell({ labels, header, sections, currentId, footer, toast, children }: AccountShellProps) {
   const navId = useId();
   const compact = useCompactConsole();
   const [collapsed, setCollapsed] = useState(false);
@@ -93,13 +93,14 @@ export function AccountShell({ labels, brand, actions, sections, currentId, foot
       <a className="ws-flow__skip" href={`#${MAIN_ID}`}>
         {labels.skip}
       </a>
-      <header className="ws-acct__bar">
-        <button type="button" className="ws-acct__icon" aria-controls={navId} aria-expanded={shown} aria-label={toggleLabel} title={toggleLabel} onClick={() => (compact ? setOpen(!open) : setCollapsed(!collapsed))}>
-          <FlowIcon name="menu" />
-        </button>
-        {brand}
-        <span className="ws-acct__actions">{actions}</span>
-      </header>
+      <AppHeader
+        {...header}
+        start={
+          <button type="button" className="ws-app-header__icon" aria-controls={navId} aria-expanded={shown} aria-label={toggleLabel} title={toggleLabel} onClick={() => (compact ? setOpen(!open) : setCollapsed(!collapsed))}>
+            <FlowIcon name="menu" />
+          </button>
+        }
+      />
       <div className="ws-acct__body">
         {compact ? (
           // A press on the backdrop lands on the dialog itself.

@@ -31,8 +31,6 @@ export const statusOf = (account: Pick<ClientAccount, 'signedIn' | 'organisation
   return account.organisation ?? (account.kind === 'business' ? words.work : words.personal);
 };
 
-/** The face for an account whose standing is known: an organisation square for any work account. */
-export const kindOfStanding = (standing: AccountStanding | null): AccountKind => (standing && standing.type !== 'personal' ? 'organisation' : 'person');
 
 /** The line under the account in use: "Admin · {organisation}", the organisation, "Work account" or "Personal account". */
 export const badgeOf = (standing: AccountStanding, words: { personalAccount: string; workAccount: string; admin: (organisation: string) => string }) => {

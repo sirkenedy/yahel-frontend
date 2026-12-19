@@ -1,7 +1,6 @@
 export const accountAreaMessages = {
   pageTitle: (page: string) => `${page} · Yahel Account`,
   brand: 'Yahel Account',
-  brandWord: 'yahel',
   brandProduct: 'account',
   skip: 'Skip to content',
   showMenu: 'Show menu',
@@ -13,8 +12,6 @@ export const accountAreaMessages = {
   help: 'Help',
   privacy: 'Privacy',
   terms: 'Terms',
-  switchToDark: 'Switch to dark mode',
-  switchToLight: 'Switch to light mode',
   dismiss: 'Dismiss',
   sections: {
     linkedApps: 'Linked apps',

@@ -7,6 +7,7 @@ import { dismissToast, say } from '../../flow/toasts';
 import { AppFrame } from './app-frame';
 import { chromeMessages as m } from './messages';
 
+const menu = { current: { name: 'Amara Okafor', email: 'amara.okafor@yahel.example', badge: m.personalAccount }, others: [], manageHref: null, onSignOut: vi.fn(), onPick: vi.fn(), onSignOutOf: vi.fn(), onAdd: vi.fn(), onSignOutAll: vi.fn() };
 const links = { home: '/signin', signUp: 'https://yahel.example/create', help: 'https://yahel.example/help', privacy: 'https://yahel.example/privacy', terms: null };
 
 afterEach(() => {
@@ -41,14 +42,9 @@ describe('AppFrame', () => {
     expect(navigate).toHaveBeenCalledWith('/signin', undefined);
   });
 
-  it('keeps the browser chrome the colour of the page when the theme is switched', async () => {
-    document.documentElement.style.setProperty('--ws-color-daylight-canvas', '#0B0D1F');
+  it('offers no light or dark switch', () => {
     render(<AppFrame links={links}>q</AppFrame>);
-
-    await userEvent.click(screen.getByRole('button', { name: m.switchToDark }));
-
-    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#0B0D1F');
-    document.documentElement.style.removeProperty('--ws-color-daylight-canvas');
+    expect(screen.queryByRole('button', { name: /mode$/ })).not.toBeInTheDocument();
   });
 
   it('offers account creation only when there is somewhere to send people', () => {
@@ -95,7 +91,6 @@ describe('AppFrame', () => {
   });
 
   it('shows the account menu for whoever is signed in, and nothing when nobody is', () => {
-    const menu = { current: { name: 'Amara Okafor', email: 'amara.okafor@yahel.example', kind: 'person' as const, badge: m.personalAccount }, others: [], manageHref: null, onSignOut: vi.fn(), onPick: vi.fn(), onSignOutOf: vi.fn(), onAdd: vi.fn(), onSignOutAll: vi.fn() };
     const { rerender } = render(
       <AppFrame links={links} menu={menu}>
         q
@@ -107,14 +102,15 @@ describe('AppFrame', () => {
     expect(screen.queryByRole('button', { name: /^Account:/ })).not.toBeInTheDocument();
   });
 
-  it('switches between light and dark, naming the control for what it will do', async () => {
-    render(<AppFrame links={links}>q</AppFrame>);
-
-    await userEvent.click(screen.getByRole('button', { name: m.switchToDark }));
-    expect(document.documentElement.dataset.theme).toBe('dark');
-
-    await userEvent.click(screen.getByRole('button', { name: m.switchToLight }));
-    expect(document.documentElement.dataset.theme).toBe('light');
+  it('signed in, shows the header every app shares: the mark and "account", Help, then the avatar', () => {
+    render(
+      <AppFrame links={links} menu={menu}>
+        q
+      </AppFrame>,
+    );
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('link', { name: m.brandAccount })).toBeInTheDocument();
+    expect(within(header).getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual([m.brandAccount, m.help]);
   });
 
   it('says across the top when the device is offline, takes it away when the connection is back, and says so', () => {

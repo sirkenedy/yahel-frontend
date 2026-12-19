@@ -15,17 +15,6 @@
 .ws-acct button { font-family: inherit; font-size: inherit; line-height: inherit; }
 
 /* Frame */
-.ws-acct__bar { position: sticky; inset-block-start: 0; z-index: var(--ws-z-bar); display: flex; align-items: center; gap: var(--ws-space-12); box-sizing: border-box; min-height: var(--acct-bar); padding: var(--ws-space-12) var(--ws-space-24) var(--ws-space-12) var(--ws-space-16); border-block-end: var(--ws-border-hairline) solid var(--ws-color-daylight-line); background: var(--ws-color-daylight-canvas); }
-.ws-acct__bar .ws-flow__brand-link { min-width: 0; text-decoration: none; }
-.ws-acct__bar .ws-console-mark { min-width: 0; color: var(--ws-color-daylight-ink); text-decoration: none; border-radius: var(--ws-radius-sm); }
-.ws-acct .ws-console-mark { display: inline-flex; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-border-hairline)); }
-.ws-acct .ws-console-mark svg { display: block; flex-shrink: 0; width: calc(var(--ws-space-24) + var(--ws-space-4) + var(--ws-border-hairline)); height: auto; }
-.ws-acct .ws-console-mark__roof { fill: var(--ws-color-daylight-mark-pale); }
-.ws-acct .ws-console-mark__body { fill: var(--ws-color-daylight-accent); }
-.ws-acct .ws-console-mark__word { display: inline-flex; align-items: baseline; gap: calc(var(--ws-space-4) + var(--ws-space-2) + var(--ws-border-hairline)); font-family: var(--ws-font-display); font-size: calc(var(--ws-type-flow-input-size) + var(--ws-space-4) + var(--ws-border-hairline)); line-height: 1; letter-spacing: -0.035em; white-space: nowrap; }
-.ws-acct .ws-console-mark__word b { font-weight: var(--ws-weight-bold); }
-.ws-acct .ws-console-mark__product { font-weight: var(--ws-weight-regular); letter-spacing: -0.02em; color: var(--ws-color-daylight-mute); }
-.ws-acct__actions { display: flex; align-items: center; gap: var(--ws-space-4); margin-inline-start: auto; }
 .ws-acct__icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: var(--ws-target-touch); height: var(--ws-target-touch); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: transparent; color: var(--ws-color-daylight-soft); cursor: pointer; }
 .ws-acct__icon:hover, .ws-acct__icon[data-hovered] { background: var(--ws-color-daylight-selected); }
 .ws-acct__icon .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); }
@@ -154,8 +143,6 @@
   .ws-acct__main { padding: var(--ws-space-24) var(--ws-space-20) var(--ws-space-64); }
 }
 @media (max-width: 640px) {
-  .ws-acct__bar { gap: var(--ws-space-8); padding-inline: var(--ws-space-12); }
-  .ws-acct__actions { gap: 0; }
   .ws-acct__main { padding: var(--ws-space-20) var(--ws-space-16) var(--ws-space-64); }
   .ws-acct { --acct-title: var(--ws-type-flow-digit-size); }
   .ws-acct-page__head[data-back] h1 { font-size: calc(var(--ws-type-flow-input-size) + var(--ws-space-4) + var(--ws-space-2)); }
@@ -170,10 +157,6 @@
 /* A finger needs the full target. */
 @media (pointer: coarse) {
   .ws-acct-tabs button, .ws-acct-filter button { min-height: var(--ws-target-touch); }
-}
-/* Help is also at the foot of the menu: on the narrowest phones the bar keeps room for the mark. */
-@media (max-width: 400px) {
-  .ws-acct__actions > a.ws-acct__icon { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ws-acct-page, .ws-acct__drawer { animation: none; }

@@ -6,19 +6,6 @@ import { FlowButton } from '../flow/flow-button';
 import { FlowIcon } from '../flow/flow-icon';
 import type { FlowIconName } from '../flow/flow-icon';
 
-/** An icon in the account's bar: a link when it has `href` (opened beside the page), a button otherwise. */
-export function AccountIconAction({ label, icon, href, onPress }: { label: string; icon: FlowIconName; href?: string; onPress?: () => void }) {
-  return href ? (
-    <a className="ws-acct__icon" href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
-      <FlowIcon name={icon} />
-    </a>
-  ) : (
-    <button type="button" className="ws-acct__icon" aria-label={label} title={label} onClick={onPress}>
-      <FlowIcon name={icon} />
-    </button>
-  );
-}
-
 export interface AccountPageProps {
   title: string;
   /** Under the title. */

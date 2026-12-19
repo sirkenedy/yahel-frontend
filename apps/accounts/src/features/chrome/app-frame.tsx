@@ -1,4 +1,4 @@
-import { AccountMenu, BrandMark, FlowButton, FlowConnectionBar, FlowIcon, FlowLink, FlowShell, FlowToast } from '@yahel/ui';
+import { AccountMenu, AppHeader, BrandMark, FlowButton, FlowConnectionBar, FlowIcon, FlowLink, FlowShell, FlowToast } from '@yahel/ui';
 import { useEffect } from 'react';
 import type { AccountMenuProps } from '@yahel/ui';
 import type { ReactNode } from 'react';
@@ -6,7 +6,6 @@ import { flowMessages } from '../../flow/messages';
 import { dismissToast, say, useToast } from '../../flow/toasts';
 import { useOnline } from '../../flow/use-waits';
 import { chromeMessages as m } from './messages';
-import { useTheme } from './use-theme';
 
 export interface AppFrameLinks {
   home: string;
@@ -32,7 +31,6 @@ export interface AppFrameProps {
 
 /** The frame around every account screen: brand, theme control, the question, and the footer. */
 export function AppFrame({ links, privacy, menu, children }: AppFrameProps) {
-  const { theme, toggle } = useTheme();
   const online = useOnline();
   const toast = useToast();
 
@@ -55,35 +53,34 @@ export function AppFrame({ links, privacy, menu, children }: AppFrameProps) {
         ) : null
       }
     >
-      <FlowShell.Header
-        brand={
-          <FlowShell.BrandLink href={links.home} label={links.homeLabel ?? m.brandHome}>
-            <BrandMark label={m.brand} />
-          </FlowShell.BrandLink>
-        }
-      >
-        {links.signUp ? (
-          <>
-            <span className="ws-flow__prompt">{m.newHere}</span>
-            <FlowLink href={links.signUp}>{m.createAccount}</FlowLink>
-          </>
-        ) : null}
-        {links.signIn ? (
-          <>
-            <span className="ws-flow__prompt">{m.haveAccount}</span>
-            <FlowLink href={links.signIn}>{m.signIn}</FlowLink>
-          </>
-        ) : null}
-        {privacy ? (
-          <FlowButton variant="round" aria-pressed={privacy.isOn} aria-label={privacy.isOn ? m.showDetails : m.hideDetails} onPress={privacy.onToggle}>
-            <FlowIcon name={privacy.isOn ? 'eye' : 'eye-off'} />
-          </FlowButton>
-        ) : null}
-        <FlowButton variant="round" aria-label={theme === 'dark' ? m.switchToLight : m.switchToDark} onPress={toggle}>
-          <FlowIcon name={theme === 'dark' ? 'sun' : 'moon'} />
-        </FlowButton>
-        {menu ? <AccountMenu {...menu} labels={m.menu} /> : null}
-      </FlowShell.Header>
+      {menu ? (
+        // Signed in: the header every app shares, with whatever this screen adds in its middle.
+        <AppHeader homeHref={links.home} label={m.brandAccount} product={m.product} help={links.help ? { href: links.help, label: m.help } : null} menu={<AccountMenu {...menu} labels={m.menu} />}>
+          {privacy ? <PrivacyToggle privacy={privacy} /> : null}
+        </AppHeader>
+      ) : (
+        <FlowShell.Header
+          brand={
+            <FlowShell.BrandLink href={links.home} label={links.homeLabel ?? m.brandHome}>
+              <BrandMark label={m.brand} />
+            </FlowShell.BrandLink>
+          }
+        >
+          {links.signUp ? (
+            <>
+              <span className="ws-flow__prompt">{m.newHere}</span>
+              <FlowLink href={links.signUp}>{m.createAccount}</FlowLink>
+            </>
+          ) : null}
+          {links.signIn ? (
+            <>
+              <span className="ws-flow__prompt">{m.haveAccount}</span>
+              <FlowLink href={links.signIn}>{m.signIn}</FlowLink>
+            </>
+          ) : null}
+          {privacy ? <PrivacyToggle privacy={privacy} /> : null}
+        </FlowShell.Header>
+      )}
       <FlowShell.Main>
         <FlowShell.Question>{children}</FlowShell.Question>
       </FlowShell.Main>
@@ -94,5 +91,14 @@ export function AppFrame({ links, privacy, menu, children }: AppFrameProps) {
         {links.terms ? <FlowShell.FooterLink href={links.terms}>{m.terms}</FlowShell.FooterLink> : null}
       </FlowShell.Footer>
     </FlowShell>
+  );
+}
+
+/** Blurs personal details for a screen share or a call, on screens that ask for it. */
+function PrivacyToggle({ privacy }: { privacy: { isOn: boolean; onToggle: () => void } }) {
+  return (
+    <FlowButton variant="round" aria-pressed={privacy.isOn} aria-label={privacy.isOn ? m.showDetails : m.hideDetails} onPress={privacy.onToggle}>
+      <FlowIcon name={privacy.isOn ? 'eye' : 'eye-off'} />
+    </FlowButton>
   );
 }

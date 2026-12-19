@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionState } from '@yahel/auth';
-import { badgeOf, isSignedInAs, kindOfStanding, statusOf } from './accounts';
+import { badgeOf, isSignedInAs, statusOf } from './accounts';
 
 const words = { personal: 'Personal', work: 'Work account', signedOut: 'Signed out', personalAccount: 'Personal account', workAccount: 'Work account', admin: (organisation: string) => `Admin · ${organisation}` };
 
@@ -19,14 +19,6 @@ describe('badgeOf', () => {
     expect(badgeOf({ type: 'member', organisation: 'Northwind Studio' }, words)).toBe('Northwind Studio');
     expect(badgeOf({ type: 'work' }, words)).toBe('Work account');
     expect(badgeOf({ type: 'personal' }, words)).toBe('Personal account');
-  });
-});
-
-describe('kindOfStanding', () => {
-  it('shows an organisation face for any work account, and a person until known', () => {
-    expect(kindOfStanding({ type: 'work' })).toBe('organisation');
-    expect(kindOfStanding({ type: 'personal' })).toBe('person');
-    expect(kindOfStanding(null)).toBe('person');
   });
 });
 

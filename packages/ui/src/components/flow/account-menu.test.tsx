@@ -23,15 +23,14 @@ const labels = {
   signOutAll: 'Sign out of all accounts',
   privacy: 'Privacy',
   terms: 'Terms',
-  admin: 'Admin console',
 };
 
 const setup = (overrides: Partial<AccountMenuProps> = {}) => {
   const props: AccountMenuProps = {
-    current: { name: 'Amara Okafor', email: 'amara.okafor@yahel.example', kind: 'person', badge: 'Personal account' },
+    current: { name: 'Amara Okafor', email: 'amara.okafor@yahel.example', badge: 'Personal account' },
     others: [
-      { id: 'h-1', name: 'Amara Okafor', email: 'amara@northwind.example', kind: 'organisation', signedIn: true },
-      { id: 'h-2', name: 'Tunde Bakare', email: 'tunde@yahel.example', kind: 'person', signedIn: false },
+      { id: 'h-1', name: 'Amara Okafor', email: 'amara@northwind.example', initials: 'AO', signedIn: true },
+      { id: 'h-2', name: 'Tunde Bakare', email: 'tunde@yahel.example', signedIn: false },
     ],
     labels,
     manageHref: 'https://app.yahel.example/u/0/account',
@@ -146,17 +145,25 @@ describe('AccountMenu', () => {
   });
 });
 
-describe('AccountMenu for an administrator', () => {
-  it('links to Admin only when given its address', async () => {
-    setup({ adminHref: 'https://admin.yahel.example/u/0/' });
-    await open();
-    expect(screen.getByRole('link', { name: 'Admin console' })).toHaveAttribute('href', 'https://admin.yahel.example/u/0/');
-  });
-
-  it('offers no Admin link to anyone else', async () => {
+describe('AccountMenu, the same in every app', () => {
+  it('has no Admin entry, and every face is a circle with the person’s initials', async () => {
     setup();
     await open();
-    expect(screen.queryByRole('link', { name: 'Admin console' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Admin/ })).not.toBeInTheDocument();
+    const faces = [...document.querySelectorAll('.ws-flow-menu .ws-flow-avatar')].filter((face) => !face.querySelector('svg'));
+    expect(faces.length).toBeGreaterThan(0);
+    expect(faces.every((face) => face.classList.contains('ws-flow-avatar--person'))).toBe(true);
+  });
+
+  it('lists the account in use, then Manage and Sign out, the other accounts, Add, and Sign out of all, in that order', async () => {
+    setup();
+    await open();
+    const panel = screen.getByRole('dialog', { name: 'Accounts' });
+    const text = panel.textContent ?? '';
+    const at = (words: string) => text.indexOf(words);
+    const order = ['amara.okafor@yahel.example', 'Manage your account', 'Sign out', 'tunde@yahel.example', 'Add another account', 'Sign out of all accounts'].map(at);
+    expect(order.every((place) => place >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 });
 

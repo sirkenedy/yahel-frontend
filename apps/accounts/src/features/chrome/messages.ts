@@ -1,5 +1,7 @@
 export const chromeMessages = {
   brand: 'Yahel',
+  brandAccount: 'Yahel Account',
+  product: 'account',
   brandHome: 'Yahel sign in',
   brandSignUp: 'Yahel account creation',
   brandBusinessSignUp: 'Yahel workspace creation',
@@ -11,8 +13,6 @@ export const chromeMessages = {
   signIn: 'Sign in',
   hideDetails: 'Hide my details',
   showDetails: 'Show my details',
-  switchToDark: 'Switch to dark mode',
-  switchToLight: 'Switch to light mode',
   dataLocation: 'Your data stays in Africa.',
   language: 'Language',
   currentLanguage: 'English (Nigeria)',

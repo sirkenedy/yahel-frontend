@@ -1,26 +1,29 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { currentAccountOf, standingOf } from '@yahel/api-client';
 import type { AccountStanding, ClientAccount } from '@yahel/api-client';
-import { ACCOUNTS_KEY, forgetAccountData, refreshAccounts } from '@yahel/auth';
-import type { Session } from '@yahel/auth';
-import type { AccountMenuProps } from '@yahel/ui';
 import { useEffect, useRef } from 'react';
 import { useStore } from 'zustand';
-import { accountWords as w } from './messages';
+import { ACCOUNTS_KEY, forgetAccountData, refreshAccounts } from './account-cache';
+import type { AccountsApp } from './accounts-app';
+import type { Session } from './session';
 
 /** The accounts this browser remembers. They belong to the browser, so the key carries no account. */
 export const accountsQuery = (session: Pick<Session, 'accounts'>) => queryOptions({ queryKey: ACCOUNTS_KEY, queryFn: () => session.accounts(), staleTime: Infinity, retry: false });
 
-/** The person's initials, from their first and last name: "AO". */
-const initialsOf = (profile: { firstName?: string | null; lastName?: string | null }) => [profile.firstName, profile.lastName].map((part) => part?.trim()[0]).filter(Boolean).join('').toUpperCase() || undefined;
-
 const nameOf = (account: Pick<ClientAccount, 'displayName' | 'email'>) => account.displayName?.trim() || account.email;
 
-/** "Admin · {organisation}", the organisation, "Work account", or `personal` for a personal account. */
-export const labelOf = (standing: AccountStanding, personal: string) => {
-  if (standing.type === 'admin') return w.admin(standing.organisation);
+/** The line under the account in use, in the app's own words. */
+export interface AccountKindWords {
+  personalAccount: string;
+  workAccount: string;
+  admin: (organisation: string) => string;
+}
+
+/** "Admin · {organisation}", the organisation, "Work account" or "Personal account". */
+export const accountKindLabel = (standing: AccountStanding, words: AccountKindWords) => {
+  if (standing.type === 'admin') return words.admin(standing.organisation);
   if (standing.type === 'member') return standing.organisation;
-  return standing.type === 'work' ? w.workAccount : personal;
+  return standing.type === 'work' ? words.workAccount : words.personalAccount;
 };
 
 /**
@@ -44,10 +47,10 @@ export function useCurrentAccount(session: Session) {
   return { accounts, current, standing };
 }
 
-export interface ConsoleMenuRoutes {
-  /** Admin as the account in `slot`. */
+export interface AccountMenuRoutes {
+  /** The app as the account in `slot`. */
   home: (slot: number) => void;
-  /** Account settings, in the main app, for the account in `slot`. */
+  /** "Manage your account": Yahel Account, the shell's `/u/<slot>/`. */
   manage: (slot: number) => string;
   /** The accounts app's sign-in, when no account is left to use. */
   signIn: () => void;
@@ -57,8 +60,37 @@ export interface ConsoleMenuRoutes {
   signInTo: (handle: string) => void;
 }
 
-/** The account menu in Admin's header, for the account in this tab; `null` when nobody is signed in. */
-export function useAccountMenu(session: Session, go: ConsoleMenuRoutes): Omit<AccountMenuProps, 'labels'> | null {
+/** Where an app's account menu leads: the app as another account, Yahel Account, or the accounts app a full page away. */
+export const accountMenuRoutes = (accountsApp: AccountsApp, home: (slot: number) => void, manage: (slot: number) => string): AccountMenuRoutes => ({
+  home,
+  manage,
+  signIn: () => window.location.assign(accountsApp.signIn()),
+  addAccount: () => window.location.assign(accountsApp.addAccount()),
+  signInTo: (handle) => window.location.assign(accountsApp.signInTo(handle)),
+});
+
+interface MenuAccount {
+  name: string;
+  email: string;
+  initials?: string | null;
+  avatarUrl?: string | null;
+}
+
+/** What `@yahel/ui`'s `AccountMenu` shows and does, less its words and links. */
+export interface AccountMenuState {
+  current: MenuAccount & { badge: string | null };
+  others: (MenuAccount & { id: string; signedIn: boolean })[];
+  manageHref: string;
+  isBusy: boolean;
+  onSignOut: () => void;
+  onPick: (id: string) => void;
+  onSignOutOf: (id: string) => void;
+  onAdd: () => void;
+  onSignOutAll: () => void;
+}
+
+/** The account menu in an app's header, for the account in this tab; `null` when nobody is signed in. */
+export function useAccountMenu(session: Session, go: AccountMenuRoutes, words: AccountKindWords): AccountMenuState | null {
   const queryClient = useQueryClient();
   const { profile, slot } = useStore(session.store);
   const { accounts, current, standing } = useCurrentAccount(session);
@@ -71,8 +103,8 @@ export function useAccountMenu(session: Session, go: ConsoleMenuRoutes): Omit<Ac
   };
 
   return {
-    current: { name: current ? nameOf(current) : profile.displayName?.trim() || profile.email, email: profile.email, kind: 'person', initials: current?.initials ?? initialsOf(profile), avatarUrl: current?.avatarUrl ?? profile.photo?.urls?.thumbnail ?? profile.photo?.url, badge: standing && labelOf(standing, w.personalAccount) },
-    others: others.map((account) => ({ id: account.handle, name: nameOf(account), email: account.email, kind: account.kind === 'business' ? 'organisation' : 'person', initials: account.initials, avatarUrl: account.avatarUrl, signedIn: account.signedIn })),
+    current: { name: current ? nameOf(current) : profile.displayName?.trim() || profile.email, email: profile.email, initials: current?.initials, avatarUrl: current?.avatarUrl ?? profile.photo?.urls?.thumbnail ?? profile.photo?.url, badge: standing && accountKindLabel(standing, words) },
+    others: others.map((account) => ({ id: account.handle, name: nameOf(account), email: account.email, initials: account.initials, avatarUrl: account.avatarUrl, signedIn: account.signedIn })),
     manageHref: go.manage(slot),
     isBusy: action.isPending,
     onSignOut: () =>

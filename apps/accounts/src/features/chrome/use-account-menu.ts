@@ -6,7 +6,7 @@ import type { Session } from '@yahel/auth';
 import type { AccountMenuProps } from '@yahel/ui';
 import { useEffect, useRef } from 'react';
 import { useStore } from 'zustand';
-import { accountsQuery, badgeOf, kindOf, kindOfStanding, nameOf, nextSignedIn } from '../../flow/accounts';
+import { accountsQuery, badgeOf, nameOf, nextSignedIn } from '../../flow/accounts';
 import { say } from '../../flow/toasts';
 import { chromeMessages as m } from './messages';
 
@@ -70,8 +70,8 @@ export function useAccountMenu({ session, directory, manageUrl, privacyUrl, term
   };
 
   return {
-    current: { name: current ? nameOf(current) : profile.displayName?.trim() || [profile.firstName, profile.lastName].filter(Boolean).join(' ') || profile.email, email: profile.email, kind: kindOfStanding(standing), initials: current?.initials, avatarUrl: current?.avatarUrl ?? profile.photo?.urls?.thumbnail ?? profile.photo?.url, badge: standing && badgeOf(standing, m) },
-    others: others.map((account) => ({ id: account.handle, name: nameOf(account), email: account.email, kind: kindOf(account), initials: account.initials, avatarUrl: account.avatarUrl, signedIn: account.signedIn })),
+    current: { name: current ? nameOf(current) : profile.displayName?.trim() || [profile.firstName, profile.lastName].filter(Boolean).join(' ') || profile.email, email: profile.email, initials: current?.initials, avatarUrl: current?.avatarUrl ?? profile.photo?.urls?.thumbnail ?? profile.photo?.url, badge: standing && badgeOf(standing, m) },
+    others: others.map((account) => ({ id: account.handle, name: nameOf(account), email: account.email, initials: account.initials, avatarUrl: account.avatarUrl, signedIn: account.signedIn })),
     manageHref: manageUrl(slot),
     privacyHref: privacyUrl,
     termsHref: termsUrl,

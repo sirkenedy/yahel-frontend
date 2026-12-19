@@ -1,10 +1,9 @@
 import { Outlet, createFileRoute, redirect, useLocation, useNavigate, useRouter } from '@tanstack/react-router';
-import { keepAccountDataFor, slotOf } from '@yahel/auth';
+import { accountMenuRoutes, keepAccountDataFor, slotOf, useAccountMenu } from '@yahel/auth';
 import { AccountMenu } from '@yahel/ui';
 import { AccountFrame } from '../../features/account/account-frame';
-import { menuMessages } from '../../features/account/messages';
+import { accountWords, menuMessages } from '../../features/account/messages';
 import { sameSectionFor } from '../../features/account/sections';
-import { shellMenuRoutes, useAccountMenu } from '../../features/account/use-account-menu';
 import { config } from '../../config';
 
 export const Route = createFileRoute('/u/$slot')({
@@ -28,14 +27,18 @@ function AccountLayout() {
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   // Another account opens in the same section of its own Yahel Account.
-  const menu = useAccountMenu(session, shellMenuRoutes(accountsApp, (next) => void navigate({ href: sameSectionFor(slot, String(next), pathname) }), config.adminHome));
+  const menu = useAccountMenu(
+    session,
+    accountMenuRoutes(accountsApp, (next) => void navigate({ href: sameSectionFor(slot, String(next), pathname) }), (next) => `/u/${next}/`),
+    accountWords,
+  );
   return (
     <AccountFrame
       slot={slot}
       pathname={pathname}
       links={{ help: config.helpUrl, privacy: config.privacyUrl, terms: config.termsUrl }}
       navigate={(href) => void router.navigate({ href })}
-      menu={menu ? <AccountMenu {...menu} labels={menuMessages} /> : null}
+      menu={menu ? <AccountMenu {...menu} privacyHref={config.privacyUrl} termsHref={config.termsUrl} labels={menuMessages} /> : null}
     >
       <Outlet />
     </AccountFrame>

@@ -3,6 +3,8 @@ import { moveFocus } from '../focus-modality';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
+import { AppHeader } from '../app-header';
+import type { AppHeaderProps } from '../app-header';
 
 const MAIN_ID = 'ws-console-main';
 const COMPACT = '(max-width: 899.98px)';
@@ -42,12 +44,12 @@ export interface ConsoleNavState {
 
 export interface ConsoleShellProps {
   labels: ConsoleShellLabels;
-  /** The mark, as a link home. */
+  /** The header every app shares: the mark, Help and the account menu. */
+  header: Omit<AppHeaderProps, 'start' | 'children'>;
+  /** The mark at the head of the drawer on a narrow screen. */
   brand: ReactNode;
-  /** The search field in the middle of the bar. Hidden on a narrow screen. */
+  /** The search field in the header's middle. Hidden on a narrow screen. */
   search?: ReactNode;
-  /** Help, the theme switch and the account menu. */
-  actions?: ReactNode;
   /** The side menu, told whether it is narrowed to icons. */
   nav: (state: ConsoleNavState) => ReactNode;
   /** One passing confirmation at a time. */
@@ -59,7 +61,7 @@ export interface ConsoleShellProps {
  * The console's frame: a bar across the top, the side menu and the page. On a wide screen the menu button
  * narrows the menu to its icons; on a narrow one the menu is out of view and the button opens it over the page.
  */
-export function ConsoleShell({ labels, brand, search, actions, nav, toast, children }: ConsoleShellProps) {
+export function ConsoleShell({ labels, header, brand, search, nav, toast, children }: ConsoleShellProps) {
   const navId = useId();
   const compact = useCompactConsole();
   const [collapsed, setCollapsed] = useState(false);
@@ -109,16 +111,18 @@ export function ConsoleShell({ labels, brand, search, actions, nav, toast, child
       <a className="ws-console__skip" href={`#${MAIN_ID}`}>
         {labels.skip}
       </a>
-      <header className="ws-console__bar" inert={overlay ? true : undefined}>
-        <span className="ws-console__start">
-          <Button ref={toggleRef} className="ws-console-iconbutton" aria-controls={navId} aria-expanded={shown} aria-label={shown ? labels.hideMenu : labels.showMenu} onPress={() => (compact ? setOpen(!open) : setCollapsed(!collapsed))}>
-            <FlowIcon name="menu" />
-          </Button>
-          {brand}
-        </span>
-        {search ? <div className="ws-console__search-slot">{search}</div> : null}
-        <span className="ws-console__actions">{actions}</span>
-      </header>
+      <div className="ws-console__head" inert={overlay ? true : undefined}>
+        <AppHeader
+          {...header}
+          start={
+            <Button ref={toggleRef} className="ws-app-header__icon" aria-controls={navId} aria-expanded={shown} aria-label={shown ? labels.hideMenu : labels.showMenu} onPress={() => (compact ? setOpen(!open) : setCollapsed(!collapsed))}>
+              <FlowIcon name="menu" />
+            </Button>
+          }
+        >
+          {search}
+        </AppHeader>
+      </div>
       <div className="ws-console__shell">
         {overlay ? <button type="button" className="ws-console__scrim" data-open tabIndex={-1} aria-label={labels.hideMenu} onClick={closeDrawer} /> : null}
         <aside ref={navRef} className="ws-console-nav-host" aria-label={labels.menu} role={overlay ? 'dialog' : undefined} aria-modal={overlay || undefined} data-open={overlay || undefined} inert={compact && !open ? true : undefined}>

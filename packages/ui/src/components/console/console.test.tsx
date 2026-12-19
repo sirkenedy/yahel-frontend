@@ -97,7 +97,7 @@ describe('ConsoleShell', () => {
     window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
     try {
       render(
-        <ConsoleShell labels={labels} brand="Brand" nav={({ collapsed, id }) => <ConsoleNav id={id} label="Admin console" items={items} currentId="home" collapsed={collapsed} />}>
+        <ConsoleShell labels={labels} header={{ homeHref: "/", label: "Yahel Admin", product: "admin", help: null, menu: null }} brand="Brand" nav={({ collapsed, id }) => <ConsoleNav id={id} label="Admin console" items={items} currentId="home" collapsed={collapsed} />}>
           Page
         </ConsoleShell>,
       );
@@ -113,7 +113,7 @@ describe('ConsoleShell', () => {
 
   it('narrows and widens the side menu from the menu button', async () => {
     render(
-      <ConsoleShell labels={labels} brand="Brand" nav={({ collapsed, id }) => <ConsoleNav id={id} label="Admin console" items={items} currentId="home" collapsed={collapsed} />}>
+      <ConsoleShell labels={labels} header={{ homeHref: "/", label: "Yahel Admin", product: "admin", help: null, menu: null }} brand="Brand" nav={({ collapsed, id }) => <ConsoleNav id={id} label="Admin console" items={items} currentId="home" collapsed={collapsed} />}>
         Page
       </ConsoleShell>,
     );
