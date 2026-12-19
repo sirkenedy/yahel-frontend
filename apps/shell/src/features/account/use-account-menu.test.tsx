@@ -31,6 +31,15 @@ describe('useAccountMenu', () => {
     await waitFor(() => expect(result.current?.adminHref).toBe('https://admin.yahel.example/u/0/'));
   });
 
+  it('links "Manage your Yahel Account" to the accounts app as the same account', async () => {
+    const session = { store: createStore(() => ({ status: 'signed-in', profile, slot: 0, handle: 'h-0' })), accounts: vi.fn(async () => [entry('MEMBER')]) } as unknown as Session;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const manage = (handle: string) => `https://accounts.yahel.example/account?account=${handle}`;
+    const { result } = renderHook(() => useAccountMenu(session, { home: vi.fn(), signIn: vi.fn(), addAccount: vi.fn(), signInTo: vi.fn(), manage }), { wrapper });
+    await waitFor(() => expect(result.current?.manageHref).toBe('https://accounts.yahel.example/account?account=h-0'));
+  });
+
   it('gives a member no Admin link, and nobody one while Admin has no address', async () => {
     const member = menuFor('MEMBER', (slot) => `https://admin.yahel.example/u/${slot}/`);
     await waitFor(() => expect(member.result.current?.current.badge).toBe('Northwind Studio'));

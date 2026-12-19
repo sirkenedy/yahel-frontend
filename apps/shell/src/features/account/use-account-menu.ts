@@ -52,12 +52,14 @@ export interface ShellMenuRoutes {
   signInTo: (handle: string) => void;
   /** Admin as the account in `slot`, or `null` where there is no Admin to go to. */
   admin?: (slot: number) => string | null;
+  /** The accounts app's account area for this browser's account `handle`: "Manage your Yahel Account". */
+  manage?: (handle: string) => string;
 }
 
 /** The account menu in the app's header, for the account in this tab; `null` when nobody is signed in. */
 export function useAccountMenu(session: Session, go: ShellMenuRoutes): Omit<AccountMenuProps, 'labels'> | null {
   const queryClient = useQueryClient();
-  const { profile, slot } = useStore(session.store);
+  const { profile, slot, handle } = useStore(session.store);
   const { accounts, current, standing } = useCurrentAccount(session);
   const action = useMutation({ mutationFn: (run: () => Promise<void>) => run() });
   if (profile === null || slot === null) return null;
@@ -70,7 +72,7 @@ export function useAccountMenu(session: Session, go: ShellMenuRoutes): Omit<Acco
   return {
     current: { name: current ? nameOf(current) : profile.displayName?.trim() || profile.email, email: profile.email, kind: standing && standing.type !== 'personal' ? 'organisation' : 'person', initials: current?.initials, avatarUrl: current?.avatarUrl ?? profile.photo?.urls?.thumbnail ?? profile.photo?.url, badge: standing && labelOf(standing, w.personalAccount) },
     others: others.map((account) => ({ id: account.handle, name: nameOf(account), email: account.email, kind: account.kind === 'business' ? 'organisation' : 'person', initials: account.initials, avatarUrl: account.avatarUrl, signedIn: account.signedIn })),
-    manageHref: `/u/${slot}/account`,
+    manageHref: handle && go.manage ? go.manage(handle) : `/u/${slot}/account`,
     // As in Google's account menu: an administrator of the workspace gets a way into Admin. Admin checks again.
     adminHref: standing?.type === 'admin' ? (go.admin?.(slot) ?? null) : null,
     isBusy: action.isPending,

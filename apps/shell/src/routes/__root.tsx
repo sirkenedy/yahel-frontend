@@ -22,6 +22,7 @@ function Root() {
     addAccount: () => window.location.assign(accountsApp.addAccount()),
     signInTo: (handle) => window.location.assign(accountsApp.signInTo(handle)),
     admin: config.adminHome,
+    manage: accountsApp.manage,
   });
 
   // Another tab signed this account out, or gave its slot to another account: drop what it cached and let the guard decide.

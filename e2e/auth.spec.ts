@@ -98,11 +98,21 @@ test.describe('account menu, in the shell', () => {
     await signIn(page);
 
     await page.getByRole('button', { name: `Account: ${credentials.email}` }).click();
-    await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toBeFocused();
+    await expect(menu(page).getByRole('link', { name: 'Manage your Yahel Account' })).toBeFocused();
     await menu(page).getByRole('button', { name: new RegExp(`^Switch to.*${takenAddress}`) }).click();
 
     await expect(page).toHaveURL(/\/u\/1\/?$/);
     await expect(page.getByRole('button', { name: `Account: ${takenAddress}` })).toBeVisible();
+  });
+
+  test('“Manage your Yahel Account” opens the account area in the accounts app as the same account, named by its handle', async ({ page }) => {
+    const api = await mockApi(page);
+    await signIn(page);
+    const handle = api.remembered().find((account) => account.email === credentials.email)!.handle;
+
+    await page.getByRole('button', { name: `Account: ${credentials.email}` }).click();
+
+    await expect(menu(page).getByRole('link', { name: 'Manage your Yahel Account' })).toHaveAttribute('href', `${shellAccountsUrl}/account?account=${handle}`);
   });
 
   test('a signed-out account opens its password in the accounts app, named by its handle and never its address', async ({ page }) => {

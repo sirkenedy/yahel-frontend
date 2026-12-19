@@ -30,6 +30,12 @@ export function accountsAppAddresses({ accountsUrl, home, purpose }: AccountsApp
     addAccount: () => at('signin/email'),
     /** The password step for a signed-out account of this browser, or the chooser if the handle is not one. */
     signInTo: (handle: string) => (HANDLE.test(handle) ? at('signin', { account: handle }) : at('signin')),
+    /** The account area, "Manage your Yahel Account", for this browser's account `handle`. It needs no way back. */
+    manage: (handle: string) => {
+      const url = new URL('account', accountsUrl);
+      if (HANDLE.test(handle)) url.searchParams.set('account', handle);
+      return url.href;
+    },
   };
 }
 
