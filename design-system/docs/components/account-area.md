@@ -1,0 +1,82 @@
+# Account area: Yahel Account
+
+Status: Specified
+
+Built in `@yahel/ui` as `AccountShell` and the parts `AccountPage`, `AccountCard`, `AccountRows` with `AccountRow`, `AccountFacts`, `AccountIconAction`, `AccountExternalLink`, `AccountAlert`, `AccountEmpty`, `AccountSearch`, `AccountTabs`, `AccountFilter` and `AccountDialog`. Styles: `account.css`, loaded only with the account's pages. Boards: `canvas/project/accounts/account/` (the "Yahel Account" canvas). Decision: `../../docs/decisions.md` F-141.
+
+It reuses the system's parts wherever they fit: `FlowButton` for every action (primary, quiet, `destructive` for a red-text action, `danger` for the filled red one), `FlowTag` for tags (without its icon where the words say it, as on the boards), `AppTile` for an app's initials (with `toneKey` for its colour and `size="row"` in a list), `FlowWaiting`, `FlowLink` and `FlowToast`. `account.css` only sets their sizes inside the area: 44-pixel actions with no trailing arrow and 24-pixel tags, as the boards draw them.
+
+New parts, and why an existing one could not do: the frame and menu (`FlowShell` is a one-question page with no menu; `ConsoleShell` is Admin's, styled by `console.css`, which the shell does not load); cards, rows, facts, tabs, filter, search, alert and empty state (no Daylight part draws a list page); and the dialog (`AppDetailsDialog` shows an app's details with one Close; `ConsoleDialog` is styled by `console.css`).
+
+## Purpose
+
+Where a signed-in person sees and changes their own account, in the shell at `/u/<slot>/account`, on a page of its own without the app's bar. It opens with Linked apps; Home, Personal info and Security and sign-in join as they are built.
+
+## Anatomy
+
+- **Bar.** The menu button, the "yahel account" mark (a link to the first section), then Help, the theme switch and the account menu.
+- **Side menu.** "Your account", one row per section that exists (icon and label; the current one tinted), and Privacy, Terms and Help at its foot.
+- **Page.** A title (focused when the page opens), optionally a way back and an app's tile before it, an optional lede, then cards.
+- **Card.** A heading with an optional note at the end of its line; text, facts, scope rows, one action.
+- **Rows.** A card of links: tile, title, one detail line, tags, chevron.
+- **Tabs.** Pills in a row; the panel under them. **Filter.** Pressed buttons in a pill, one at a time.
+- **Alert.** A warning card: icon, heading, text, two actions at the end.
+- **Empty state.** An icon tile, a heading, a line, an optional action, in a card.
+- **Dialog.** Heading and close, text, an error when the last try failed, Cancel and the red action.
+
+## Variants and sizes
+
+| Part | Variant | When |
+|---|---|---|
+| Side menu | Full (252 px) | Wide screens, by default |
+| | Narrowed (76 px, icons only) | Wide screens, chosen with "Collapse menu" |
+| | Drawer (280 px, over the page) | 900 px and below |
+| Row | Tags beside the text | Above 640 px |
+| | Tags under the text | 640 px and below, so a long name keeps its width |
+| Facts | Columns that wrap (at least 200 px each) | Always; a `wide` fact (an email address) takes the whole row |
+| Dialog | Centred, 520 px | Above 640 px |
+| | Sheet from the bottom | 640 px and below |
+| Tabs, filter | 38 and 34 px tall | Pointer |
+| | 44 px tall | Touch |
+
+## States
+
+| Part | Hover | Pressed or selected | Focus | Disabled | Busy | Error |
+|---|---|---|---|---|---|---|
+| Menu section | Selected tint | Current: tint and link colour, `aria-current="page"` | Ring | — | — | — |
+| Row | Tint across the row | — | Ring round the row | — | — | — |
+| Tab | Selected tint | Chosen: tint, 1.5 px accent ring, `aria-selected` | Ring | Tab with nothing in it, faded | — | — |
+| Filter | — | Pressed: tint and link colour, `aria-pressed` | Ring inside | — | — | — |
+| Dialog action | Lighter | — | Ring | Cancel and close while busy | Spinner and "Removing…", further presses ignored | The error inside the dialog; the action reads "Try again" |
+| Page | — | — | — | — | `FlowWaiting` while it loads | An empty state with "Try again"; for an app not linked, "Back to Linked apps" |
+
+## Tokens
+
+Daylight colours (`color.daylight.*`) in all four themes; type from `type.flow-*`; radii `radius.md` (tiles), `radius.xl` (cards); widths `size.sidebar` less 12 (menu), `size.pane-min` (drawer); app tile colours `avatar.*` with white initials.
+
+## Behaviour
+
+- The menu button narrows the menu on a wide screen ("Collapse menu", then "Expand menu"); at 900 pixels and below it opens the drawer ("Show menu", "Hide menu"), a modal dialog: focus stays inside, Escape, a press outside or a choice closes it.
+- Tabs: arrow keys and Home and End move and choose; only the chosen tab is a tab stop.
+- Dialog: opens with focus on Cancel; Tab goes round its controls; Escape closes it and gives focus back to what opened it; a press outside does nothing. Confirming runs the action at once; while it runs nothing in the dialog can be pressed, and for the length of a double press after it presses anywhere are dropped, so a second press cannot land on what was under the dialog. When the action has removed the control that opened the dialog, focus goes to the page's title.
+- Links to an app's own pages open beside the page with `noopener noreferrer`, and only for a web address.
+
+### Deliberate departures
+
+- **The dialog's action is filled red, and it has a close button.** `button.md` says a destructive action is never filled and `dialog.md` says a question has no close control. The account's boards draw both, as the console's dialog does, so the account area follows them.
+- **On an app that can read email, the warning's "Remove access" is the filled accent action**, as the board draws it: removing the access is what the warning recommends. A second "Remove access" in red text sits on the access card.
+
+## Accessibility
+
+- The menu is a `nav` named "Your Yahel Account"; on a narrow screen it is the drawer dialog that carries the name. In the narrowed menu each section keeps its name as its accessible name and shows it as a tooltip.
+- The page title is the only `h1` and takes focus on arrival; cards use `h2`.
+- The dialog is an `alertdialog` labelled by its title and described by its text; its error is `role="alert"`.
+- A removal's success is told in the polite status region; its failure stays in the dialog.
+- Every target is at least 44 px on touch; tags are text, never colour alone.
+- One focus ring per control, and only for the keyboard (`:focus-visible`). The search bar draws its rounded ring itself (`:has(input:focus-visible)`) and its field draws none. React Aria's parts show theirs only with `data-focus-visible`. Focus moved by script after a pointer press (into the account menu, onto the dialog's Cancel) draws no ring until a key is pressed (`moveFocus`, `[data-quiet-focus]`).
+
+## Content
+
+- Titles and actions in sentence case; an action repeats its title's verb ("Stop using Sign in with Yahel?" → "Stop using").
+- No "we": say what happened to the person's account ("Market Ledger keeps its access.").
+- A failure says what is still true and what to do ("That didn't go through, so Lagos Rides still has what it had. Check your connection and try again.").

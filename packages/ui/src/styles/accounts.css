@@ -37,6 +37,8 @@
 /* Account menu: the avatar at the top of a signed-in screen and the accounts panel it opens. */
 .ws-flow-menu { position: relative; display: flex; color: var(--ws-color-daylight-ink); font-family: var(--ws-font-text); }
 .ws-flow-menu :focus-visible { outline: var(--ws-border-focus-strong) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
+/* Focus moved there by script after a pointer press, and React Aria's parts outside keyboard use: no ring (focus-modality.ts). */
+.ws-flow-menu [data-quiet-focus]:focus-visible, .ws-flow-menu [data-rac]:focus-visible:not([data-focus-visible]) { outline: none; }
 .ws-flow-menu__trigger { display: inline-flex; align-items: center; justify-content: center; width: var(--ws-target-touch); height: var(--ws-target-touch); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: transparent; cursor: pointer; }
 .ws-flow-menu__trigger .ws-flow-avatar { transition: box-shadow var(--ws-duration-quick) var(--ws-easing-standard); }
 .ws-flow-menu__trigger[data-hovered] .ws-flow-avatar { box-shadow: 0 0 0 var(--ws-border-ring) var(--ws-color-daylight-tint); }

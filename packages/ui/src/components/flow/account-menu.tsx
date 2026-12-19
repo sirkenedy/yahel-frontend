@@ -1,5 +1,6 @@
 import { Button } from 'react-aria-components';
 import { useEffect, useId, useRef, useState } from 'react';
+import { moveFocus } from '../focus-modality';
 import { AccountFace } from './account';
 import type { AccountKind } from './account';
 import { FlowIcon } from './flow-icon';
@@ -78,7 +79,7 @@ export function AccountMenu({ current, others, labels, manageHref, adminHref, pr
 
   useEffect(() => {
     if (!open) return;
-    first.current?.focus({ preventScroll: true });
+    moveFocus(first.current);
     const outside = (event: PointerEvent | FocusEvent) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
     };

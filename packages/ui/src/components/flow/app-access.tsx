@@ -1,7 +1,7 @@
 import { Button } from 'react-aria-components';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { personInitials } from './account';
+import { faceTone } from './account';
 import { BrandEmblem } from './brand-mark';
 import { FlowButton } from './flow-button';
 import { FlowIcon } from './flow-icon';
@@ -10,14 +10,27 @@ import type { FlowTone } from './feedback';
 
 export interface AppTileProps {
   name: string;
-  size?: 'regular' | 'small';
+  /** `row`: the size of a list row's tile. */
+  size?: 'regular' | 'small' | 'row';
+  /** Picks one of six colours for the tile, the same for the same key everywhere: the app's client id. Without it the tile is ink. */
+  toneKey?: string;
 }
 
+/** How many colours an app's tile can take (`app-access.css`, `.ws-flow-app[data-tone]`). */
+const APP_TONES = 6;
+
+/** Two letters for an app: its first two words' first letters, or the capitals of a single word ("StudyHub" is SH). */
+export const appInitials = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  const letters = words.length > 1 ? words.map((word) => word.charAt(0)) : (words[0]?.match(/\p{Lu}/gu) ?? [words[0]?.charAt(0) ?? '']);
+  return letters.slice(0, 2).join('').toUpperCase();
+};
+
 /** An outside app's initials in a rounded square. Decorative: its name is always written beside it. */
-export function AppTile({ name, size = 'regular' }: AppTileProps) {
+export function AppTile({ name, size = 'regular', toneKey }: AppTileProps) {
   return (
-    <span className={`ws-flow-app${size === 'small' ? ' ws-flow-app--small' : ''}`} aria-hidden="true" translate="no">
-      {personInitials(name)}
+    <span className={`ws-flow-app${size === 'regular' ? '' : ` ws-flow-app--${size}`}`} data-tone={toneKey === undefined ? undefined : faceTone(toneKey, APP_TONES)} aria-hidden="true" translate="no">
+      {appInitials(name)}
     </span>
   );
 }
@@ -67,7 +80,8 @@ export function AppNameButton({ onPress, children }: AppNameButtonProps) {
 
 export interface FlowTagProps {
   tone: Extract<FlowTone, 'success' | 'warning' | 'danger'>;
-  icon: FlowIconName;
+  /** Repeats the tone without colour; left out where the words alone say it ("Not verified"). */
+  icon?: FlowIconName;
   children: ReactNode;
 }
 
@@ -75,7 +89,7 @@ export interface FlowTagProps {
 export function FlowTag({ tone, icon, children }: FlowTagProps) {
   return (
     <span className="ws-flow-tag" data-tone={tone}>
-      <FlowIcon name={icon} />
+      {icon ? <FlowIcon name={icon} /> : null}
       {children}
     </span>
   );
