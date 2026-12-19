@@ -528,13 +528,13 @@ describe('createApiClient', () => {
 
     await expect(api.linkedApps.list()).resolves.toEqual([app]);
     await expect(api.linkedApps.get('kanban cloud')).resolves.toMatchObject({ about: { website: 'https://kanbancloud.example' } });
-    await expect(api.linkedApps.remove('kanban-cloud', 'signIn', { keepalive: true })).resolves.toBeNull();
+    await expect(api.linkedApps.remove('kanban-cloud', 'signIn')).resolves.toBeNull();
 
-    const calls = fetchMock.mock.calls.map(([url, init]) => [url, init.method, init.headers.Authorization, init.keepalive]);
+    const calls = fetchMock.mock.calls.map(([url, init]) => [url, init.method, init.headers.Authorization]);
     expect(calls).toEqual([
-      ['http://api.test/api/v1/me/linked-apps', 'GET', 'Bearer token-1', undefined],
-      ['http://api.test/api/v1/me/linked-apps/kanban%20cloud', 'GET', 'Bearer token-1', undefined],
-      ['http://api.test/api/v1/me/linked-apps/kanban-cloud?part=signIn', 'DELETE', 'Bearer token-1', true],
+      ['http://api.test/api/v1/me/linked-apps', 'GET', 'Bearer token-1'],
+      ['http://api.test/api/v1/me/linked-apps/kanban%20cloud', 'GET', 'Bearer token-1'],
+      ['http://api.test/api/v1/me/linked-apps/kanban-cloud?part=signIn', 'DELETE', 'Bearer token-1'],
     ]);
   });
 

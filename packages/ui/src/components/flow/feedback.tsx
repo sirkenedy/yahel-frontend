@@ -50,8 +50,6 @@ export interface FlowToastProps {
   closeLabel: string;
   /** Called when its time is up or it is closed. */
   onClose: () => void;
-  /** A way to take back what just happened: "Undo". The toast then keeps no time of its own; whoever shows it removes it. */
-  action?: { label: string; onPress: () => void };
 }
 
 /**
@@ -59,22 +57,17 @@ export interface FlowToastProps {
  * which pauses while the pointer or focus is on it. Render it inside a region that is already on the page
  * (`FlowShell` has one), so assistive technology hears it arrive.
  */
-export function FlowToast({ tone = 'success', children, closeLabel, onClose, action }: FlowToastProps) {
+export function FlowToast({ tone = 'success', children, closeLabel, onClose }: FlowToastProps) {
   return (
     <div className="ws-flow-toast" data-tone={tone}>
       <span className="ws-flow-toast__icon">
         <FlowIcon name={toneIcons[tone]} />
       </span>
       <span className="ws-flow-toast__text">{children}</span>
-      {action ? (
-        <AriaButton className="ws-flow-toast__action" onPress={action.onPress}>
-          {action.label}
-        </AriaButton>
-      ) : null}
       <AriaButton className="ws-flow-toast__close" aria-label={closeLabel} onPress={onClose}>
         <FlowIcon name="close" />
       </AriaButton>
-      {action ? null : <span className="ws-flow-toast__bar" aria-hidden="true" onAnimationEnd={onClose} />}
+      <span className="ws-flow-toast__bar" aria-hidden="true" onAnimationEnd={onClose} />
     </div>
   );
 }

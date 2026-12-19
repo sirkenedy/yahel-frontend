@@ -170,7 +170,6 @@
 .ws-flow-toast__text { flex: 1 1 auto; min-width: 0; }
 .ws-flow-toast__close { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: var(--ws-target-touch); height: var(--ws-target-touch); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: transparent; color: inherit; cursor: pointer; }
 .ws-flow-toast__close .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
-.ws-flow-toast__action { flex-shrink: 0; min-height: var(--ws-target-touch); padding: 0 var(--ws-space-8); border: 0; border-radius: var(--ws-radius-sm); background: transparent; color: inherit; font: inherit; font-weight: var(--ws-weight-bold); text-decoration: underline; text-underline-offset: var(--ws-space-4); cursor: pointer; }
 .ws-flow-toast__bar { position: absolute; inset-inline: 0; inset-block-end: 0; height: var(--ws-space-2); background: currentColor; opacity: var(--ws-opacity-disabled); transform-origin: 0 50%; animation: ws-flow-toast-time var(--ws-duration-flow-toast) var(--ws-easing-linear) both; }
 .ws-flow-toast:hover .ws-flow-toast__bar, .ws-flow-toast:focus-within .ws-flow-toast__bar { animation-play-state: paused; }
 @keyframes ws-flow-toast-time { to { transform: scaleX(0); } }
