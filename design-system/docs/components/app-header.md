@@ -20,7 +20,8 @@ The same header in every app (Yahel Account in the shell, Admin, and the account
 
 - Each app passes only its routes: where the mark leads, Help's address, and where the menu's actions go. The menu's contents are the same everywhere. The shell and Admin build them with `useAccountMenu` from `@yahel/auth`; the accounts app, which switches accounts in place, has its own actions behind the same `AccountMenu`.
 - There is no light or dark switch for now: the theme follows the system.
-- Focus follows `../foundations/accessibility.md` (Focus rings): opening the menu with the mouse leaves no ring on its first link; from the keyboard it shows one.
+- Focus follows `../foundations/accessibility.md` (Focus rings): opening the menu with the mouse leaves no ring on its first link; from the keyboard it shows one. The avatar draws no ring while the menu is open, in any app; it shows only the keyboard focus ring when focused from the keyboard (owner's decision).
+- At 200% text the initials stay the size of the face and the mark may end in an ellipsis; both keep their full accessible names ("Account: <address>", "Yahel Account").
 
 ## Accessibility
 

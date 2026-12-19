@@ -80,6 +80,9 @@ test.describe('one header and one account menu', () => {
       // The same entries, in the same order, in every app.
       expect(actions.filter((name) => !/^Sign out of …$|more accounts$|^(Privacy|Terms)$/.test(name))).toEqual(['Manage your account', 'Sign out', 'Add another account', 'Sign out of all accounts']);
       expect(actions.some((name) => /Admin/.test(name))).toBe(false);
+      // No ring around the avatar while the menu is open.
+      const face = page.getByRole('banner').first().locator('.ws-flow-menu__trigger .ws-flow-avatar');
+      expect(await face.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none');
       // The line under the name, and the legal links, read the same in every app for the same account.
       await expect(page.locator('.ws-flow-menu__badge')).toHaveText('Admin · Northwind Studio');
     });
