@@ -2,7 +2,7 @@
 
 Status: Specified
 
-Built in `@yahel/ui` as `AccountShell` and the parts `AccountPage`, `AccountCard`, `AccountRows` with `AccountRow`, `AccountFacts`, `AccountIconAction`, `AccountExternalLink`, `AccountAlert`, `AccountEmpty`, `AccountSearch`, `AccountTabs`, `AccountFilter` and `AccountDialog`. Styles: `account.css`, loaded only with the account's pages. Boards: `canvas/project/accounts/account/` (the "Yahel Account" canvas). Decision: `../../docs/decisions.md` F-141.
+Built in `@yahel/ui` as `AccountShell` and the parts `AccountPage`, `AccountCard`, `AccountRows` with `AccountRow`, `AccountFacts`, `AccountIconAction`, `AccountExternalLink`, `AccountAlert`, `AccountEmpty`, `AccountSearch`, `AccountTabs`, `AccountFilter` and `AccountDialog`, and for Security and sign-in `AccountGroup`, `AccountItem`, `AccountNote`, `AccountChecks`, `AccountCodes`, `AccountHero`, `AccountSteps`, `QrCode` and `ConfirmIdentityDialog` with `ConfirmPersonRow`. Styles: `account.css`, loaded only with the account's pages. Boards: `canvas/project/accounts/account/` (the "Yahel Account" canvas). Decision: `../../docs/decisions.md` F-141.
 
 It reuses the system's parts wherever they fit: `FlowButton` for every action (primary, quiet, `destructive` for a red-text action, `danger` for the filled red one), `FlowTag` for tags (without its icon where the words say it, as on the boards), `AppTile` for an app's initials (with `toneKey` for its colour and `size="row"` in a list), `FlowWaiting`, `FlowLink` and `FlowToast`. `account.css` only sets their sizes inside the area: 44-pixel actions with no trailing arrow and 24-pixel tags, as the boards draw them.
 
@@ -10,7 +10,7 @@ New parts, and why an existing one could not do: the frame and menu (`FlowShell`
 
 ## Purpose
 
-Where a signed-in person sees and changes their own account: the shell itself, whose home is `/u/<slot>/`. It opens with Linked apps; Home, Personal info and Security and sign-in join as they are built.
+Where a signed-in person sees and changes their own account: the shell itself, whose home is `/u/<slot>/`. It opens with Security and sign-in, then Linked apps; Home and Personal info join as they are built.
 
 ## Anatomy
 
@@ -23,6 +23,14 @@ Where a signed-in person sees and changes their own account: the shell itself, w
 - **Alert.** A warning card: icon, heading, text, two actions at the end.
 - **Empty state.** An icon tile, a heading, a line, an optional action, in a card.
 - **Dialog.** Heading and close, text, an error when the last try failed, Cancel and the red action.
+
+- **Group.** A heading outside the cards, with a note at the end of its line or a line under it, then its cards (the Security overview).
+- **Item.** A line in a card: an icon, a title and a detail line, and one action at the end (a passkey with Remove, a recovery address with Change).
+- **Steps.** A set-up's numbered steps in a row: done ones ticked (and read as "done"), the current one filled and `aria-current="step"`.
+- **QR code.** Dark on white in every theme, drawn on the page from the value; nothing is fetched.
+- **Codes.** One-time codes in two columns of monospaced text on a grey panel; printing shows only them.
+- **Confirm it's you.** The dialog with the account's face, name and address, the password field (or, for an account without a password, a passkey) and the accent action. Focus starts in the field; Enter confirms; a wrong password is told at the field.
+- **Dialog with fields.** `AccountDialog` takes `fields` (focus starts in the first; Enter confirms) and `tone="primary"` for an action that takes nothing away; a dialog with fields is a `dialog`, one without an `alertdialog`.
 
 ## Variants and sizes
 
