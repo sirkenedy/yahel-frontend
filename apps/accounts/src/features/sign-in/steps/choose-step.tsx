@@ -31,7 +31,13 @@ export function ChooseStep() {
   }, [accounts]);
 
   return (
-    <StepFrame title={m.chooseTitle} lede={state.continueTo ? m.continueTo(state.continueTo) : state.adminOnly ? m.chooseAdminLede : m.chooseLede} requests={[removeAccount, switchAccount]} next={{ retry: null }}>
+    <StepFrame
+      title={state.forApp ? m.chooseTitleForApp : m.chooseTitle}
+      lede={state.forApp?.lede ?? (state.continueTo ? m.continueTo(state.continueTo) : state.adminOnly ? m.chooseAdminLede : m.chooseLede)}
+      lead={state.forApp?.handshake}
+      requests={[removeAccount, switchAccount]}
+      next={{ retry: null }}
+    >
       <FlowStep.Body>
         <AdminNotice />
         {state.accountsStatus === 'pending' ? <FlowWaiting title={m.accountsLoading}>{null}</FlowWaiting> : null}
@@ -84,6 +90,7 @@ export function ChooseStep() {
             {m.useAnother}
           </AccountList.Action>
         </AccountList>
+        {state.forApp?.note}
       </FlowStep.Body>
       {accounts.length > 0 ? (
         <FlowStep.Links>

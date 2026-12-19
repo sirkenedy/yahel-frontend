@@ -149,4 +149,5 @@ The components of the account flows drawn in `canvas/project/accounts/`. They us
 | Flow field, password field, code input, username hint | 56 px field; six-box code that is one input | `flow-field.md` | Specified |
 | Flow actions and divider | Primary, quiet, field, link, round and destructive actions; links for navigation | `flow-actions.md` | Specified |
 | Flow notice, waiting card, success mark, password strength | Feedback inside a step | `flow-feedback.md` | Specified |
-| Account chip, account list, choices | The chooser and one-of-a-few options | `flow-account.md` | Specified |
+| Account chip, account list, choices | The chooser and one-of-a-few options; the chip can open the chooser | `flow-account.md` | Specified |
+| App access | Sign in with Yahel: the app and Yahel side by side, scopes to tick, tags, the app's details | `flow-app-access.md` | Specified |

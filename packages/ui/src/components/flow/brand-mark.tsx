@@ -63,3 +63,13 @@ export function BrandMoment() {
     </span>
   );
 }
+
+/** The brand's emblem alone, for a tile beside an app's. Decorative: the words around it name Yahel. */
+export function BrandEmblem() {
+  const id = useId();
+  return (
+    <svg className="ws-flow-emblem" viewBox="4 4 40 43" aria-hidden="true">
+      <Emblem id={id} />
+    </svg>
+  );
+}

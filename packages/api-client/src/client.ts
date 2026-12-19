@@ -1,6 +1,6 @@
 import { ApiError } from './errors';
 import type { paths } from './schema';
-import type { Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, OAuthApproval, OAuthRequest, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
+import type { Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, OAuthApproval, OAuthApprovalBody, OAuthDecision, OAuthRequest, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Path = keyof paths;
@@ -238,8 +238,12 @@ export function createApiClient(options: ApiClientOptions) {
     oauth: {
       /** Public: which app the sign-in is for. */
       request: (requestId: string, signal?: AbortSignal) => request<OAuthRequest>('GET', '/api/v1/oauth2/requests/{requestId}', { params: { requestId }, signal }),
-      /** Lets the app in as the signed-in account; the browser then goes to `redirectTo`. */
-      approve: (requestId: string) => request<OAuthApproval>('POST', '/api/v1/oauth2/requests/{requestId}/approve', { auth: true, params: { requestId } }),
+      /** What the signed-in account must see before the app is let in: blocked, a warning, consent, or nothing. */
+      decision: (requestId: string) => request<OAuthDecision>('GET', '/api/v1/oauth2/requests/{requestId}/decision', { auth: true, params: { requestId } }),
+      /** Lets the app in as the signed-in account, with the `scopes` ticked from `toGrant`; the browser then goes to `redirectTo`. */
+      approve: (requestId: string, body: OAuthApprovalBody = {}) => request<OAuthApproval>('POST', '/api/v1/oauth2/requests/{requestId}/approve', { auth: true, params: { requestId }, body }),
+      /** Public: refuses the sign-in; `redirectTo` is the app's address carrying `access_denied`. */
+      deny: (requestId: string) => request<OAuthApproval>('POST', '/api/v1/oauth2/requests/{requestId}/deny', { params: { requestId } }),
     },
     tenants: {
       /** Whether a domain a business says it owns can still be claimed by a new workspace. Advice: registering decides. */

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as BusinessRouteRouteImport } from './routes/business/route'
+import { Route as OauthRouteRouteImport } from './routes/oauth/route'
 import { Route as PersonalRouteRouteImport } from './routes/personal/route'
 import { Route as SigninRouteRouteImport } from './routes/signin/route'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -37,6 +38,8 @@ import { Route as BusinessReadyRouteImport } from './routes/business/ready'
 import { Route as BusinessRegistrantRouteImport } from './routes/business/registrant'
 import { Route as BusinessStartRouteImport } from './routes/business/start'
 import { Route as BusinessYouRouteImport } from './routes/business/you'
+import { Route as OauthConsentRouteImport } from './routes/oauth/consent'
+import { Route as OauthErrorRouteImport } from './routes/oauth/error'
 import { Route as PersonalIndexRouteImport } from './routes/personal/index'
 import { Route as PersonalAddPasskeyRouteImport } from './routes/personal/add-passkey'
 import { Route as PersonalAddressRouteImport } from './routes/personal/address'
@@ -81,6 +84,11 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
 const BusinessRouteRoute = BusinessRouteRouteImport.update({
   id: '/business',
   path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthRouteRoute = OauthRouteRouteImport.update({
+  id: '/oauth',
+  path: '/oauth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalRouteRoute = PersonalRouteRouteImport.update({
@@ -207,6 +215,16 @@ const BusinessYouRoute = BusinessYouRouteImport.update({
   id: '/you',
   path: '/you',
   getParentRoute: () => BusinessRouteRoute,
+} as any)
+const OauthConsentRoute = OauthConsentRouteImport.update({
+  id: '/consent',
+  path: '/consent',
+  getParentRoute: () => OauthRouteRoute,
+} as any)
+const OauthErrorRoute = OauthErrorRouteImport.update({
+  id: '/error',
+  path: '/error',
+  getParentRoute: () => OauthRouteRoute,
 } as any)
 const PersonalIndexRoute = PersonalIndexRouteImport.update({
   id: '/',
@@ -363,6 +381,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/business': typeof BusinessRouteRouteWithChildren
+  '/oauth': typeof OauthRouteRouteWithChildren
   '/personal': typeof PersonalRouteRouteWithChildren
   '/signin': typeof SigninRouteRouteWithChildren
   '/admin/add-passkey': typeof AdminAddPasskeyRoute
@@ -386,6 +405,8 @@ export interface FileRoutesByFullPath {
   '/business/registrant': typeof BusinessRegistrantRoute
   '/business/start': typeof BusinessStartRoute
   '/business/you': typeof BusinessYouRoute
+  '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/error': typeof OauthErrorRoute
   '/personal/add-passkey': typeof PersonalAddPasskeyRoute
   '/personal/address': typeof PersonalAddressRoute
   '/personal/birth': typeof PersonalBirthRoute
@@ -421,6 +442,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/oauth': typeof OauthRouteRouteWithChildren
   '/admin/add-passkey': typeof AdminAddPasskeyRoute
   '/admin/code': typeof AdminCodeRoute
   '/admin/passkey': typeof AdminPasskeyRoute
@@ -442,6 +464,8 @@ export interface FileRoutesByTo {
   '/business/registrant': typeof BusinessRegistrantRoute
   '/business/start': typeof BusinessStartRoute
   '/business/you': typeof BusinessYouRoute
+  '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/error': typeof OauthErrorRoute
   '/personal/add-passkey': typeof PersonalAddPasskeyRoute
   '/personal/address': typeof PersonalAddressRoute
   '/personal/birth': typeof PersonalBirthRoute
@@ -480,6 +504,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/business': typeof BusinessRouteRouteWithChildren
+  '/oauth': typeof OauthRouteRouteWithChildren
   '/personal': typeof PersonalRouteRouteWithChildren
   '/signin': typeof SigninRouteRouteWithChildren
   '/admin/add-passkey': typeof AdminAddPasskeyRoute
@@ -503,6 +528,8 @@ export interface FileRoutesById {
   '/business/registrant': typeof BusinessRegistrantRoute
   '/business/start': typeof BusinessStartRoute
   '/business/you': typeof BusinessYouRoute
+  '/oauth/consent': typeof OauthConsentRoute
+  '/oauth/error': typeof OauthErrorRoute
   '/personal/add-passkey': typeof PersonalAddPasskeyRoute
   '/personal/address': typeof PersonalAddressRoute
   '/personal/birth': typeof PersonalBirthRoute
@@ -542,6 +569,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/business'
+    | '/oauth'
     | '/personal'
     | '/signin'
     | '/admin/add-passkey'
@@ -565,6 +593,8 @@ export interface FileRouteTypes {
     | '/business/registrant'
     | '/business/start'
     | '/business/you'
+    | '/oauth/consent'
+    | '/oauth/error'
     | '/personal/add-passkey'
     | '/personal/address'
     | '/personal/birth'
@@ -600,6 +630,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/oauth'
     | '/admin/add-passkey'
     | '/admin/code'
     | '/admin/passkey'
@@ -621,6 +652,8 @@ export interface FileRouteTypes {
     | '/business/registrant'
     | '/business/start'
     | '/business/you'
+    | '/oauth/consent'
+    | '/oauth/error'
     | '/personal/add-passkey'
     | '/personal/address'
     | '/personal/birth'
@@ -658,6 +691,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/business'
+    | '/oauth'
     | '/personal'
     | '/signin'
     | '/admin/add-passkey'
@@ -681,6 +715,8 @@ export interface FileRouteTypes {
     | '/business/registrant'
     | '/business/start'
     | '/business/you'
+    | '/oauth/consent'
+    | '/oauth/error'
     | '/personal/add-passkey'
     | '/personal/address'
     | '/personal/birth'
@@ -719,6 +755,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   BusinessRouteRoute: typeof BusinessRouteRouteWithChildren
+  OauthRouteRoute: typeof OauthRouteRouteWithChildren
   PersonalRouteRoute: typeof PersonalRouteRouteWithChildren
   SigninRouteRoute: typeof SigninRouteRouteWithChildren
 }
@@ -744,6 +781,13 @@ declare module '@tanstack/react-router' {
       path: '/business'
       fullPath: '/business'
       preLoaderRoute: typeof BusinessRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth': {
+      id: '/oauth'
+      path: '/oauth'
+      fullPath: '/oauth'
+      preLoaderRoute: typeof OauthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personal': {
@@ -920,6 +964,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/business/you'
       preLoaderRoute: typeof BusinessYouRouteImport
       parentRoute: typeof BusinessRouteRoute
+    }
+    '/oauth/consent': {
+      id: '/oauth/consent'
+      path: '/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof OauthRouteRoute
+    }
+    '/oauth/error': {
+      id: '/oauth/error'
+      path: '/error'
+      fullPath: '/oauth/error'
+      preLoaderRoute: typeof OauthErrorRouteImport
+      parentRoute: typeof OauthRouteRoute
     }
     '/personal/': {
       id: '/personal/'
@@ -1200,6 +1258,20 @@ const BusinessRouteRouteWithChildren = BusinessRouteRoute._addFileChildren(
   BusinessRouteRouteChildren,
 )
 
+interface OauthRouteRouteChildren {
+  OauthConsentRoute: typeof OauthConsentRoute
+  OauthErrorRoute: typeof OauthErrorRoute
+}
+
+const OauthRouteRouteChildren: OauthRouteRouteChildren = {
+  OauthConsentRoute: OauthConsentRoute,
+  OauthErrorRoute: OauthErrorRoute,
+}
+
+const OauthRouteRouteWithChildren = OauthRouteRoute._addFileChildren(
+  OauthRouteRouteChildren,
+)
+
 interface PersonalRouteRouteChildren {
   PersonalAddPasskeyRoute: typeof PersonalAddPasskeyRoute
   PersonalAddressRoute: typeof PersonalAddressRoute
@@ -1284,6 +1356,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   BusinessRouteRoute: BusinessRouteRouteWithChildren,
+  OauthRouteRoute: OauthRouteRouteWithChildren,
   PersonalRouteRoute: PersonalRouteRouteWithChildren,
   SigninRouteRoute: SigninRouteRouteWithChildren,
 }

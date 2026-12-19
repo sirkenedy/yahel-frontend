@@ -33,6 +33,8 @@ export interface SignInFlowValue {
     adminOnly: boolean;
     /** The app an OAuth sign-in is for, by name, once known. */
     continueTo: string | null;
+    /** An outside app's tile, name and policies, for the chooser and the password step (`SignInApp`). */
+    forApp: SignInApp | null;
     /** Why leaving for the app failed, told on whichever step is showing. */
     leaveFeedback: Feedback | null;
     recoveryOptions: RecoveryOption[] | null;
@@ -82,6 +84,16 @@ export interface SignInFlowValue {
   };
 }
 
+/** An outside app, as the sign-in steps show it while the person picks an account. */
+export interface SignInApp {
+  /** Above the heading: the app's tile beside Yahel's. */
+  handshake: ReactNode;
+  /** In place of the lede: "to continue to" the app, its name opening its details. */
+  lede: ReactNode;
+  /** Under the accounts: the app's privacy policy and terms. */
+  note: ReactNode;
+}
+
 export const SignInFlowContext = createContext<SignInFlowValue | null>(null);
 
 export const useSignInFlow = () => {
@@ -107,6 +119,8 @@ export interface SignInFlowProviderProps {
   adminOnly?: boolean;
   /** The app an OAuth sign-in is for: the chooser and the email step say "to continue to" it. */
   continueTo?: string | null;
+  /** An outside app the sign-in is for, drawn by the route: its tile, its name opening its details, its policies. */
+  forApp?: SignInApp | null;
   /** Why leaving for the app failed, if it did. */
   leaveFeedback?: Feedback | null;
   /** Takes a phone check sign-in answered with (an administrator whose phone is unverified) to the phone step. */
@@ -121,7 +135,7 @@ export interface SignInFlowProviderProps {
  * (`machine.ts`), the requests from `requests.ts`; this component only joins them. Steps know nothing
  * about the session, the API or the router.
  */
-export function SignInFlowProvider({ step, session, capabilities, passkeys, store, navigate, isShown, leave, returning = false, adminOnly = false, continueTo = null, leaveFeedback = null, checkPhone = () => undefined, links, children }: SignInFlowProviderProps) {
+export function SignInFlowProvider({ step, session, capabilities, passkeys, store, navigate, isShown, leave, returning = false, adminOnly = false, continueTo = null, forApp = null, leaveFeedback = null, checkPhone = () => undefined, links, children }: SignInFlowProviderProps) {
   const queryClient = useQueryClient();
   const { provenPassword, passwordChangeToken, ...flow } = useStore(store);
   const profile = useStore(session.store, (snapshot) => snapshot.profile);
@@ -148,6 +162,7 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
       accountsStatus: accountList.status,
       adminOnly,
       continueTo,
+      forApp,
       leaveFeedback,
       recoveryOptions: recoveryOptions.data ?? null,
       textedTo: requests.textCode.outcome ?? null,

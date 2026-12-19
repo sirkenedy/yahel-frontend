@@ -13,10 +13,11 @@ import { SignInFlowProvider } from '../../features/sign-in/sign-in-flow';
 import { describeSignInFailure } from '../../features/sign-in/feedback';
 import { signInMessages as m } from '../../features/sign-in/messages';
 import { oauthRequestQuery } from '../../features/sign-in/queries';
+import { followAppAddress } from '../../features/oauth/redirect';
+import { useAppIntro } from '../../features/oauth/use-app-intro';
 
 const isOAuthExpired = (error: unknown) => isApiError(error) && error.code === 'OAUTH_REQUEST_EXPIRED';
 const oauthExpired: Feedback = { place: 'banner', tone: 'danger', text: m.oauthExpired };
-const SAFE_REDIRECT_SCHEMES = ['https:', 'http:'];
 
 export const Route = createFileRoute('/signin')({
   validateSearch: validateSignInSearch,
@@ -38,19 +39,19 @@ function SignInLayout() {
   const entry = step === 'choose' || step === 'email';
   const oauthRequest = search.for === 'oauth' ? search.request : undefined;
   const oauthApp = useQuery(oauthRequestQuery(session.api, oauthRequest));
-  // The app's sign-in is approved as the account now signed in, and the server names where to go: the app, with its code.
+  const appIntro = useAppIntro(oauthApp.data);
+  // One of our own apps is approved as the account now signed in, and the server names where to go: the app, with its code.
   // A second press while it runs is ignored. The address is followed only with a web scheme (rulebook 4.3; F-138).
   const approval = useFlowRequest({
     visit: 0,
     scope: 'flow',
     describe: (error) => (isOAuthExpired(error) ? oauthExpired : describeSignInFailure(error, 'other')),
-    run: async (requestId: string) => {
-      const { redirectTo } = await session.api.oauth.approve(requestId);
-      const target = new URL(redirectTo);
-      if (!SAFE_REDIRECT_SCHEMES.includes(target.protocol)) throw new Error('The app’s address is not a web address.');
-      window.location.assign(target.href);
-    },
+    run: async (requestId: string) => followAppAddress((await session.api.oauth.approve(requestId)).redirectTo),
   });
+  // Only an app known to be one of ours skips consent. Any other, or one whose request is still loading or could not be
+  // read, goes to the consent screens, which read the request themselves and decide as the account now signed in.
+  const leaveForApp = (requestId: string) =>
+    oauthApp.data?.app.firstParty === true ? void approval.start(requestId) : void navigate({ to: '/oauth/consent', search: { request: requestId } });
   const toStep = (to: Parameters<typeof stepPath>[0], options?: { replace?: boolean }) => void navigate({ to: stepPath(to), replace: options?.replace });
   const menu = useAccountMenu({
     session,
@@ -72,7 +73,7 @@ function SignInLayout() {
   });
 
   return (
-    <AppFrame links={{ home: '/signin', signUp: entry ? config.signUpUrl : null, help: config.helpUrl, privacy: config.privacyUrl, terms: config.termsUrl }} menu={step === 'done' ? menu : null}>
+    <AppFrame links={{ home: '/signin', signUp: entry && !oauthRequest ? config.signUpUrl : null, help: config.helpUrl, privacy: config.privacyUrl, terms: config.termsUrl }} menu={step === 'done' ? menu : null}>
       <SignInFlowProvider
         step={step}
         session={session}
@@ -82,12 +83,13 @@ function SignInLayout() {
         navigate={toStep}
         isShown={(to) => stepOfPath(router.latestLocation.pathname) === to}
         // The app opens as the account just signed in to: its slot is in the address.
-        leave={() => (oauthRequest ? void approval.start(oauthRequest) : window.location.assign(config.afterSignIn(search.return, session.store.getState().slot ?? 0)))}
+        leave={() => (oauthRequest ? leaveForApp(oauthRequest) : window.location.assign(config.afterSignIn(search.return, session.store.getState().slot ?? 0)))}
         // Sent here by the app (or another allowed address): it goes straight back once signed in, with no Done to press.
         returning={search.return !== undefined || oauthRequest !== undefined}
         // Sent by Admin: only an administrator account goes back to it; anyone else stays on the chooser.
         adminOnly={search.for === 'admin'}
         continueTo={oauthApp.data?.app.name ?? null}
+        forApp={appIntro}
         leaveFeedback={isOAuthExpired(oauthApp.error) ? oauthExpired : approval.feedback}
         // An administrator whose phone is still unverified is signed in by the phone check, in Admin's first steps.
         checkPhone={(email, challengeToken) => {
@@ -98,6 +100,7 @@ function SignInLayout() {
       >
         <Outlet />
       </SignInFlowProvider>
+      {appIntro?.details}
     </AppFrame>
   );
 }

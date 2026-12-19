@@ -11,7 +11,9 @@ import { useSignInFlow } from '../sign-in-flow';
 
 interface StepFrameProps {
   title: string;
-  lede?: string;
+  lede?: ReactNode;
+  /** What sits above the heading in place of the account's chip. */
+  lead?: ReactNode;
   requests?: readonly FlowRequest[];
   feedback?: Feedback | null;
   toFix?: readonly string[];
@@ -21,7 +23,7 @@ interface StepFrameProps {
 }
 
 /** The shared step frame, given what sign-in knows: the way back, whose account it is, and where its feedback can lead. */
-export function StepFrame({ title, lede, requests, feedback, toFix, next, children }: StepFrameProps) {
+export function StepFrame({ title, lede, lead, requests, feedback, toFix, next, children }: StepFrameProps) {
   const { state, actions, meta } = useSignInFlow();
   const showsAccount = state.email !== null && state.step !== 'choose' && state.step !== 'email' && state.step !== 'help' && state.step !== 'help-sent';
 
@@ -38,7 +40,7 @@ export function StepFrame({ title, lede, requests, feedback, toFix, next, childr
       direction={meta.direction}
       back={meta.backHref ? { href: meta.backHref, label: m.back } : null}
       // Done names the account signed in; every other step the one being signed in to, which may be another.
-      lead={showsAccount ? <AccountChip email={(state.step === 'done' ? (state.profile?.email ?? state.email) : (state.email ?? state.profile?.email)) ?? ''} /> : null}
+      lead={lead ?? (showsAccount ? <AccountChip email={(state.step === 'done' ? (state.profile?.email ?? state.email) : (state.email ?? state.profile?.email)) ?? ''} /> : null)}
     >
       {children}
     </FlowStepFrame>

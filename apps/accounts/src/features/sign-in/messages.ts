@@ -6,6 +6,7 @@ export const signInMessages = {
   or: 'or',
 
   chooseTitle: 'Choose an account.',
+  chooseTitleForApp: 'Choose an account',
   chooseLede: 'to continue to Yahel',
   chooseAdminLede: 'to continue to Admin',
   continueTo: (app: string) => `to continue to ${app}`,
@@ -43,6 +44,8 @@ export const signInMessages = {
   forgotEmail: 'Forgot your email?',
 
   passwordTitle: 'Enter your password.',
+  passwordTitleForApp: 'Enter your password',
+  next: 'Next',
   passwordLabel: 'Password',
   passwordRequired: 'Enter your password.',
   show: 'Show',
