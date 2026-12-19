@@ -96,7 +96,7 @@ apps/accounts/src/
     email-confirmation.ts       signing in with a password still to be confirmed, and confirming it with the emailed code (F-50, F-68)
     phone-country-select.tsx    a phone number's country
     step-frame.tsx              the way back, the question, the page title, and whatever a request has to tell
-  features/chrome/              the frame around every flow: brand, theme control, footer
+  features/chrome/              the frame around every flow: brand, the shared header once signed in, footer
   config.ts                     every outbound address, from `VITE_*` settings; nothing is derived from the host
 ```
 

@@ -14,7 +14,7 @@ Where a signed-in person sees and changes their own account: the shell itself, w
 
 ## Anatomy
 
-- **Bar.** The menu button, the "yahel account" mark (a link to the first section), then Help, the theme switch and the account menu.
+- **Bar.** The header every app shares (`app-header.md`): the menu button, the "yahel account" mark (a link to the first section), then Help and the account menu.
 - **Side menu.** "Your account", one row per section that exists (icon and label; the current one tinted), and Privacy, Terms and Help at its foot.
 - **Page.** A title (focused when the page opens), optionally a way back and an app's tile before it, an optional lede, then cards.
 - **Card.** A heading with an optional note at the end of its line; text, facts, scope rows, one action.
