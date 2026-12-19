@@ -4,9 +4,11 @@ import { signInWithPassword } from './support/accounts';
 import { openAdminConsole } from './support/admin-console';
 import { mockApi } from './support/api';
 import { openAccountPage } from './support/linked-apps';
+import { signUpTo } from './support/personal';
 
-// One header and one account menu in every app (F-144): the mark and the app's name; Help; a round avatar that opens the
-// same menu. No light or dark switch, and no way into Admin from the menu.
+// One header and one account menu in every app (F-144): the mark and the app's name; Help; a round avatar, the same
+// colour for the same account everywhere, that opens the same menu. No light or dark switch, and no way into Admin
+// from the menu.
 
 /** The header's controls, in order, by accessible name, with the avatar's name made general. */
 const headerParts = (page: Page) =>
@@ -77,4 +79,32 @@ test.describe('one header and one account menu', () => {
       expect(actions.some((name) => /Admin/.test(name))).toBe(false);
     });
   }
+
+  test('the same account has the same face colour in every app, in the header and in the menu', async ({ page }) => {
+    const colours: Record<string, string[]> = {};
+    for (const [app, open] of Object.entries(opened)) {
+      await page.context().clearCookies();
+      await open(page);
+      const header = page.getByRole('banner').first().locator('.ws-flow-menu__trigger .ws-flow-avatar');
+      await page.getByRole('button', { name: /^Account: / }).click();
+      const menu = page.getByRole('dialog', { name: 'Accounts' }).locator('.ws-flow-menu__who .ws-flow-avatar');
+      colours[app] = await Promise.all([header, menu].map((face) => face.evaluate((el) => `${el.getAttribute('data-tone')} ${getComputedStyle(el).backgroundColor} ${getComputedStyle(el).color}`)));
+    }
+    const [first] = Object.values(colours);
+    expect(first![0]).toMatch(/^\d /);
+    for (const faces of Object.values(colours)) expect(faces).toEqual([first![0], first![0]]);
+  });
+});
+
+
+test('signed in on a phone, the accounts app keeps "Hide my details" in the header, without sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await mockApi(page, { remembered: [] });
+  await signInWithPassword(page);
+  await page.getByRole('heading', { name: 'Welcome back, Amara.' }).waitFor();
+  await signUpTo(page, 'birth');
+  const header = page.getByRole('banner').first();
+  await expect(header.getByRole('button', { name: /^Account: / })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Hide my details' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });

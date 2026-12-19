@@ -10,7 +10,7 @@ The account chip shows which account a step is about; on the app access screens 
 
 ## Anatomy
 
-- **Chip.** A small avatar with the account's initials (an organisation's domain letter in a square), then the address. Pressable: a chevron after the address.
+- **Chip.** The account's small face (`AccountFace`, the same in every app: `app-header.md`), then the address. Pressable: a chevron after the address.
 - **Account row.** Avatar, name, address, and a detail at the trailing end ("Personal", an organisation's name, "Signed out"). An optional control after the row ("Remove").
 - **Action row.** An outlined plus and a label ("Use another account").
 - **Choice.** An icon tile, a title, an optional second line, and a radio mark at the trailing end.
