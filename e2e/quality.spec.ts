@@ -29,14 +29,6 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
-    name: 'account',
-    open: async (page) => {
-      await signIn(page);
-      await page.getByRole('link', { name: 'Manage account' }).click();
-      await page.getByRole('heading', { name: 'Account' }).waitFor();
-    },
-  },
-  {
     name: 'business start with the country list open',
     open: async (page) => {
       await createWorkspaceTo(page, 'start');

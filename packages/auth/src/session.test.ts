@@ -265,6 +265,17 @@ describe('createSession: restoring and refreshing by slot', () => {
     expect(session.store.getState()).toMatchObject({ status: 'signed-in', handle: 'h-0' });
   });
 
+  it('names a restored slot by the browser’s list when its refresh carries no handle, and keeps none when the list has none', async () => {
+    const listed = { handle: 'h-4', slot: 4, displayName: 'Amara Okafor', initials: 'AO', avatarUrl: null, email: profile.email, kind: 'personal', organisation: null, role: null, signedIn: true };
+    const restored = make({ '/api/v1/auth/refresh': () => ok({ ...tokens(4), handle: null }), '/api/v1/me': () => ok(profile), '/api/v1/auth/accounts': () => ok([listed]) });
+    await restored.session.init(4);
+    expect(restored.session.store.getState()).toMatchObject({ status: 'signed-in', slot: 4, handle: 'h-4' });
+
+    const unlisted = make({ '/api/v1/auth/refresh': () => ok({ ...tokens(4), handle: null }), '/api/v1/me': () => ok(profile), '/api/v1/auth/accounts': () => fail(503, 'SERVICE_UNAVAILABLE') });
+    await unlisted.session.init(4);
+    expect(unlisted.session.store.getState()).toMatchObject({ status: 'signed-in', slot: 4, handle: null });
+  });
+
   it('refreshes a slot once for many refused requests at the same time', async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));

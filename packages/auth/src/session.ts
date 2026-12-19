@@ -201,11 +201,23 @@ export function createSession(options: SessionOptions) {
     emit({ type: 'accounts-changed' });
   });
 
+  /**
+   * A refresh of a session made before handles carries none, and a tab that has just opened has none of its own to keep:
+   * the browser's list of accounts still names the slot's account, so other apps can be told which account is meant.
+   */
+  const learnHandle = async (slot: number) => {
+    const held = slots.get(slot);
+    if (!held || held.handle) return;
+    const listed = (await directory.list().catch(() => [])).find((account) => account.slot === slot);
+    if (listed?.handle && slots.get(slot) === held) slots.set(slot, { ...held, handle: listed.handle });
+  };
+
   /** Makes `slot` this tab's account, refreshing it unless this tab already holds a token for it. */
   const enter = async (slot: number, handle?: string) => {
     const held = slots.get(slot);
     if (!held || (handle && held.handle !== handle)) {
       if (!settle(slot, await refreshSlot(slot))) return false;
+      await learnHandle(slot);
       if (handle && slots.get(slot)?.handle !== handle) return false;
     }
     const before = { current, state: store.getState() };

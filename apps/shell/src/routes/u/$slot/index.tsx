@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { Button, Card } from '@yahel/ui';
 import { useState } from 'react';
 import { useStore } from 'zustand';
@@ -9,9 +9,9 @@ export const Route = createFileRoute('/u/$slot/')({ component: HomePage });
 
 function HomePage() {
   const { session, accountsApp } = Route.useRouteContext();
-  const { slot } = Route.useParams();
   const profile = useStore(session.store, (state) => state.profile);
-  const { standing } = useCurrentAccount(session);
+  const { current, standing } = useCurrentAccount(session);
+  const handle = useStore(session.store, (state) => state.handle);
   const [signingOut, setSigningOut] = useState(false);
 
   const signOut = async () => {
@@ -27,9 +27,9 @@ function HomePage() {
       <Card className="stack">
         <ProfileSummary profile={profile} tag={standing && labelOf(standing, m.personal)} />
         <div className="row">
-          <Link to="/u/$slot/account" params={{ slot }} className="link">
+          <a href={accountsApp.manage(handle ?? current?.handle)} className="link">
             {m.manage}
-          </Link>
+          </a>
           <span className="grow" />
           <Button onPress={() => void signOut()} isPending={signingOut} pendingLabel={m.signingOut}>
             {m.signOut}

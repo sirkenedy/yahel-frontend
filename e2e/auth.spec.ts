@@ -16,7 +16,7 @@ test.describe('signing in, from the shell', () => {
     await expect(page).toHaveURL(`${shellAccountsUrl}/signin?return=${shellHome}`);
   });
 
-  test('view the account, then sign out with nobody left: the accounts app’s sign-in', async ({ page }) => {
+  test('the home links to Yahel Account, an old account link lands there, and signing out with nobody left goes to the accounts app’s sign-in', async ({ page }) => {
     const api = await mockApi(page);
     await standInForAccountsApp(page);
     await signIn(page);
@@ -27,12 +27,13 @@ test.describe('signing in, from the shell', () => {
     await expect(page.getByRole('main').getByText('Northwind Studio')).toBeVisible();
     await expect(page.getByRole('main').getByText('Personal')).toHaveCount(0);
 
-    await page.getByRole('link', { name: 'Manage account' }).click();
-    await expect(page).toHaveURL(/\/u\/0\/account$/);
-    await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible();
-    await expect(page.getByText(profile.globalId)).toBeVisible();
+    const handle = api.remembered().find((account) => account.slot === 0)!.handle;
+    await expect(page.getByRole('main').getByRole('link', { name: 'Manage your Yahel Account' })).toHaveAttribute('href', `${shellAccountsUrl}/account?account=${handle}`);
+    // An old link to the shell's own account page lands in Yahel Account, as the same account.
+    await page.goto('/u/0/account');
+    await expect(page).toHaveURL(`${shellAccountsUrl}/account?account=${handle}`);
 
-    await page.getByRole('link', { name: 'Back to home' }).click();
+    await page.goto('/u/0/');
     await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(`${shellAccountsUrl}/signin?return=${shellHome}`);
     expect(api.calls.filter((c) => c.path === '/v1/auth/logout').map((c) => c.body)).toEqual([{ slot: 0 }]);

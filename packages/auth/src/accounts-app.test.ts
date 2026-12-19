@@ -18,6 +18,7 @@ describe('accountsAppAddresses', () => {
   it('opens the account area as the account a handle names, with no way back and no handle of the wrong shape', () => {
     expect(app.manage('k7Qd3rLm0pA2bXyZw9TcVe')).toBe('https://accounts.yahel.example/account?account=k7Qd3rLm0pA2bXyZw9TcVe');
     expect(app.manage('amara@yahel.example')).toBe('https://accounts.yahel.example/account');
+    expect(app.manage(null)).toBe('https://accounts.yahel.example/account');
   });
 
   it('asks for an administrator account on every address when Admin is the one asking', () => {

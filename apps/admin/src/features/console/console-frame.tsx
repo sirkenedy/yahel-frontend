@@ -44,7 +44,7 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
   const pages = useMemo(() => navPages(slot), [slot]);
   const menu = useAccountMenu(session, {
     home: (next) => void navigate({ to: '/u/$slot', params: { slot: String(next) } }),
-    manage: (next) => new URL('account', links.appHome(next)).href,
+    manage: accountsApp.manage,
     signIn: () => window.location.assign(accountsApp.signIn()),
     addAccount: () => window.location.assign(accountsApp.addAccount()),
     signInTo: (handle) => window.location.assign(accountsApp.signInTo(handle)),

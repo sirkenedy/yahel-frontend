@@ -47,8 +47,8 @@ export function useCurrentAccount(session: Session) {
 export interface ConsoleMenuRoutes {
   /** Admin as the account in `slot`. */
   home: (slot: number) => void;
-  /** Account settings, in the main app, for the account in `slot`. */
-  manage: (slot: number) => string;
+  /** Yahel Account in the accounts app, for this browser's account `handle`; with no handle, the accounts app decides. */
+  manage: (handle: string | null) => string;
   /** The accounts app's sign-in, when no account is left to use. */
   signIn: () => void;
   /** The accounts app's email step, empty. */
@@ -60,7 +60,7 @@ export interface ConsoleMenuRoutes {
 /** The account menu in Admin's header, for the account in this tab; `null` when nobody is signed in. */
 export function useAccountMenu(session: Session, go: ConsoleMenuRoutes): Omit<AccountMenuProps, 'labels'> | null {
   const queryClient = useQueryClient();
-  const { profile, slot } = useStore(session.store);
+  const { profile, slot, handle } = useStore(session.store);
   const { accounts, current, standing } = useCurrentAccount(session);
   const action = useMutation({ mutationFn: (run: () => Promise<void>) => run() });
   if (profile === null || slot === null) return null;
@@ -73,7 +73,7 @@ export function useAccountMenu(session: Session, go: ConsoleMenuRoutes): Omit<Ac
   return {
     current: { name: current ? nameOf(current) : profile.displayName?.trim() || profile.email, email: profile.email, kind: 'person', initials: current?.initials ?? initialsOf(profile), avatarUrl: current?.avatarUrl ?? profile.photo?.urls?.thumbnail ?? profile.photo?.url, badge: standing && labelOf(standing, w.personalAccount) },
     others: others.map((account) => ({ id: account.handle, name: nameOf(account), email: account.email, kind: account.kind === 'business' ? 'organisation' : 'person', initials: account.initials, avatarUrl: account.avatarUrl, signedIn: account.signedIn })),
-    manageHref: go.manage(slot),
+    manageHref: go.manage(handle ?? current?.handle ?? null),
     isBusy: action.isPending,
     onSignOut: () =>
       start(async () => {

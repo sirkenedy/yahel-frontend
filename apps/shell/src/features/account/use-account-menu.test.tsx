@@ -23,7 +23,7 @@ describe('useAccountMenu', () => {
     const session = { store: createStore(() => ({ status: 'signed-in', profile, slot: 0, handle: 'h-0' })), accounts: vi.fn(async () => [entry(role)]) } as unknown as Session;
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-    return renderHook(() => useAccountMenu(session, { home: vi.fn(), signIn: vi.fn(), addAccount: vi.fn(), signInTo: vi.fn(), admin }), { wrapper });
+    return renderHook(() => useAccountMenu(session, { home: vi.fn(), signIn: vi.fn(), addAccount: vi.fn(), signInTo: vi.fn(), manage: vi.fn(() => ''), admin }), { wrapper });
   };
 
   it('links an owner or admin to Admin as the same account', async () => {
@@ -31,13 +31,22 @@ describe('useAccountMenu', () => {
     await waitFor(() => expect(result.current?.adminHref).toBe('https://admin.yahel.example/u/0/'));
   });
 
-  it('links "Manage your Yahel Account" to the accounts app as the same account', async () => {
-    const session = { store: createStore(() => ({ status: 'signed-in', profile, slot: 0, handle: 'h-0' })), accounts: vi.fn(async () => [entry('MEMBER')]) } as unknown as Session;
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-    const manage = (handle: string) => `https://accounts.yahel.example/account?account=${handle}`;
-    const { result } = renderHook(() => useAccountMenu(session, { home: vi.fn(), signIn: vi.fn(), addAccount: vi.fn(), signInTo: vi.fn(), manage }), { wrapper });
-    await waitFor(() => expect(result.current?.manageHref).toBe('https://accounts.yahel.example/account?account=h-0'));
+  it('links "Manage your Yahel Account" to the accounts app: by the tab’s handle, else the list’s for the slot, else bare', async () => {
+    const manage = (handle: string | null) => `https://accounts.yahel.example/account${handle ? `?account=${handle}` : ''}`;
+    const menuWith = (handle: string | null, listed: ClientAccount[]) => {
+      const session = { store: createStore(() => ({ status: 'signed-in', profile, slot: 0, handle })), accounts: vi.fn(async () => listed) } as unknown as Session;
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+      return renderHook(() => useAccountMenu(session, { home: vi.fn(), signIn: vi.fn(), addAccount: vi.fn(), signInTo: vi.fn(), manage }), { wrapper }).result;
+    };
+
+    const known = menuWith('h-0', [entry('MEMBER')]);
+    await waitFor(() => expect(known.current?.manageHref).toBe('https://accounts.yahel.example/account?account=h-0'));
+    const fromList = menuWith(null, [entry('MEMBER')]);
+    await waitFor(() => expect(fromList.current?.manageHref).toBe('https://accounts.yahel.example/account?account=h-0'));
+    const unknown = menuWith(null, []);
+    await waitFor(() => expect(unknown.current?.current.badge).toBeTruthy());
+    expect(unknown.current?.manageHref).toBe('https://accounts.yahel.example/account');
   });
 
   it('gives a member no Admin link, and nobody one while Admin has no address', async () => {
