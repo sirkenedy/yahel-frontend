@@ -517,6 +517,27 @@ describe('createApiClient', () => {
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ scopes: ['calendar.read'] });
   });
 
+  it('linkedApps lists, reads and removes an app as the signed-in account', async () => {
+    const app = { clientId: 'kanban-cloud', name: 'Kanban Cloud', verified: true, signIn: { scopes: ['openid'], since: '2026-12-03T09:00:00.000Z' }, dataAccess: [], lastUsedAt: null };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(200, { success: true, data: [app] }))
+      .mockResolvedValueOnce(json(200, { success: true, data: { ...app, about: { website: 'https://kanbancloud.example' } } }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(api.linkedApps.list()).resolves.toEqual([app]);
+    await expect(api.linkedApps.get('kanban cloud')).resolves.toMatchObject({ about: { website: 'https://kanbancloud.example' } });
+    await expect(api.linkedApps.remove('kanban-cloud', 'signIn', { keepalive: true })).resolves.toBeNull();
+
+    const calls = fetchMock.mock.calls.map(([url, init]) => [url, init.method, init.headers.Authorization, init.keepalive]);
+    expect(calls).toEqual([
+      ['http://api.test/api/v1/me/linked-apps', 'GET', 'Bearer token-1', undefined],
+      ['http://api.test/api/v1/me/linked-apps/kanban%20cloud', 'GET', 'Bearer token-1', undefined],
+      ['http://api.test/api/v1/me/linked-apps/kanban-cloud?part=signIn', 'DELETE', 'Bearer token-1', true],
+    ]);
+  });
+
   it('keeps the one-time token a sign-in refused with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED carries', async () => {
     const fetchMock = vi.fn().mockResolvedValue(json(403, { success: false, error: { code: 'FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED', message: 'Choose a new password' }, meta: { passwordChangeToken: 'pct-1', requestId: 'r-1' } }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', fetch: fetchMock });
