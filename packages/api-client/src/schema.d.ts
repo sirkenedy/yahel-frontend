@@ -5830,6 +5830,11 @@ export interface components {
             set: boolean;
         };
         SecurityRecoveryContactDto: {
+            /**
+             * @description Usable for recovery: set and past its 7-day wait, and for a phone, confirmed by a code
+             * @example true
+             */
+            active: boolean;
             /** @description A staged change waiting out its 7 days, as GET /v1/me/recovery returns it */
             pending: Record<string, never> | null;
             /** @example true */
@@ -5839,8 +5844,6 @@ export interface components {
              * @example k***@gmail.com
              */
             value: Record<string, never> | null;
-            /** @example true */
-            verified: boolean;
         };
         SecurityResponseDto: {
             /**
@@ -10141,7 +10144,8 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10162,7 +10166,8 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10324,7 +10329,8 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10833,7 +10839,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11250,6 +11257,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RecoveryResponseDto"];
                 };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

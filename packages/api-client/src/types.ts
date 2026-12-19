@@ -914,10 +914,10 @@ export interface RecoveryMethods {
   phone: { configured: boolean; verified: boolean; value: string | null; lastUpdatedAt: string | null; pending: (PendingRecoveryContact & { verified: boolean }) | null };
 }
 
-/** A recovery email or phone as the security summary gives it. A recovery email has no check of its own, so its `verified` follows `set`. */
+/** A recovery email or phone as the security summary gives it. `active`: usable for recovery, set and past its 7-day wait (and for a phone, confirmed by a code). */
 export interface SecurityContact {
   set: boolean;
-  verified: boolean;
+  active: boolean;
   value: string | null;
   pending: (PendingRecoveryContact & { verified?: boolean }) | null;
 }

@@ -726,7 +726,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     if (path === '/v1/me/security') {
       const recovery = recoveryOf(signedIn.email);
       const others = mine.devices.filter((device) => !device.current).length;
-      const contact = (configured: boolean, value: string | null, pending: unknown) => ({ set: configured, verified: configured, value, pending });
+      const contact = (configured: boolean, value: string | null, pending: unknown) => ({ set: configured, active: configured, value, pending });
       return ok(route, {
         password: { set: hasPassword, changedAt: hasPassword ? mine.changedAt : null },
         twoStep: { on: mine.app.on || passkeysOf(signedIn.email).length > 0, methods: [...(mine.app.on ? ['totp'] : []), ...(passkeysOf(signedIn.email).length ? ['passkey'] : [])], backupCodesLeft: mine.app.codes.length, onSince: mine.app.since },

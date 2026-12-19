@@ -6252,6 +6252,11 @@
       },
       "SecurityRecoveryContactDto": {
         "properties": {
+          "active": {
+            "description": "Usable for recovery: set and past its 7-day wait, and for a phone, confirmed by a code",
+            "example": true,
+            "type": "boolean"
+          },
           "pending": {
             "description": "A staged change waiting out its 7 days, as GET /v1/me/recovery returns it",
             "nullable": true,
@@ -6266,15 +6271,11 @@
             "example": "k***@gmail.com",
             "nullable": true,
             "type": "object"
-          },
-          "verified": {
-            "example": true,
-            "type": "boolean"
           }
         },
         "required": [
           "set",
-          "verified",
+          "active",
           "value",
           "pending"
         ],
@@ -15179,8 +15180,8 @@
           "required": true
         },
         "responses": {
-          "201": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -15209,8 +15210,8 @@
           "required": true
         },
         "responses": {
-          "201": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -15424,8 +15425,8 @@
           "required": true
         },
         "responses": {
-          "201": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -16446,8 +16447,8 @@
         "operationId": "MeController_deleteMe",
         "parameters": [],
         "responses": {
-          "200": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -17067,6 +17068,9 @@
               }
             },
             "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
