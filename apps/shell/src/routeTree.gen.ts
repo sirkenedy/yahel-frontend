@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as USlotRouteImport } from './routes/u/$slot'
 import { Route as USlotIndexRouteImport } from './routes/u/$slot/index'
-import { Route as USlotAccountRouteImport } from './routes/u/$slot/account'
+import { Route as USlotAccountRouteRouteImport } from './routes/u/$slot/account/route'
+import { Route as USlotAccountIndexRouteImport } from './routes/u/$slot/account/index'
+import { Route as USlotAccountLinkedAppsIndexRouteImport } from './routes/u/$slot/account/linked-apps/index'
+import { Route as USlotAccountLinkedAppsClientIdRouteImport } from './routes/u/$slot/account/linked-apps/$clientId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,36 +32,81 @@ const USlotIndexRoute = USlotIndexRouteImport.update({
   path: '/',
   getParentRoute: () => USlotRoute,
 } as any)
-const USlotAccountRoute = USlotAccountRouteImport.update({
+const USlotAccountRouteRoute = USlotAccountRouteRouteImport.update({
   id: '/account',
   path: '/account',
   getParentRoute: () => USlotRoute,
 } as any)
+const USlotAccountIndexRoute = USlotAccountIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => USlotAccountRouteRoute,
+} as any)
+const USlotAccountLinkedAppsIndexRoute =
+  USlotAccountLinkedAppsIndexRouteImport.update({
+    id: '/linked-apps/',
+    path: '/linked-apps/',
+    getParentRoute: () => USlotAccountRouteRoute,
+  } as any)
+const USlotAccountLinkedAppsClientIdRoute =
+  USlotAccountLinkedAppsClientIdRouteImport.update({
+    id: '/linked-apps/$clientId',
+    path: '/linked-apps/$clientId',
+    getParentRoute: () => USlotAccountRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/u/$slot': typeof USlotRouteWithChildren
-  '/u/$slot/account': typeof USlotAccountRoute
+  '/u/$slot/account': typeof USlotAccountRouteRouteWithChildren
   '/u/$slot/': typeof USlotIndexRoute
+  '/u/$slot/account/': typeof USlotAccountIndexRoute
+  '/u/$slot/account/linked-apps/$clientId': typeof USlotAccountLinkedAppsClientIdRoute
+  '/u/$slot/account/linked-apps/': typeof USlotAccountLinkedAppsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/u/$slot/account': typeof USlotAccountRoute
   '/u/$slot': typeof USlotIndexRoute
+  '/u/$slot/account': typeof USlotAccountIndexRoute
+  '/u/$slot/account/linked-apps/$clientId': typeof USlotAccountLinkedAppsClientIdRoute
+  '/u/$slot/account/linked-apps': typeof USlotAccountLinkedAppsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/u/$slot': typeof USlotRouteWithChildren
-  '/u/$slot/account': typeof USlotAccountRoute
+  '/u/$slot/account': typeof USlotAccountRouteRouteWithChildren
   '/u/$slot/': typeof USlotIndexRoute
+  '/u/$slot/account/': typeof USlotAccountIndexRoute
+  '/u/$slot/account/linked-apps/$clientId': typeof USlotAccountLinkedAppsClientIdRoute
+  '/u/$slot/account/linked-apps/': typeof USlotAccountLinkedAppsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/u/$slot' | '/u/$slot/account' | '/u/$slot/'
+  fullPaths:
+    | '/'
+    | '/u/$slot'
+    | '/u/$slot/account'
+    | '/u/$slot/'
+    | '/u/$slot/account/'
+    | '/u/$slot/account/linked-apps/$clientId'
+    | '/u/$slot/account/linked-apps/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/u/$slot/account' | '/u/$slot'
-  id: '__root__' | '/' | '/u/$slot' | '/u/$slot/account' | '/u/$slot/'
+  to:
+    | '/'
+    | '/u/$slot'
+    | '/u/$slot/account'
+    | '/u/$slot/account/linked-apps/$clientId'
+    | '/u/$slot/account/linked-apps'
+  id:
+    | '__root__'
+    | '/'
+    | '/u/$slot'
+    | '/u/$slot/account'
+    | '/u/$slot/'
+    | '/u/$slot/account/'
+    | '/u/$slot/account/linked-apps/$clientId'
+    | '/u/$slot/account/linked-apps/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -93,19 +141,55 @@ declare module '@tanstack/react-router' {
       id: '/u/$slot/account'
       path: '/account'
       fullPath: '/u/$slot/account'
-      preLoaderRoute: typeof USlotAccountRouteImport
+      preLoaderRoute: typeof USlotAccountRouteRouteImport
       parentRoute: typeof USlotRoute
+    }
+    '/u/$slot/account/': {
+      id: '/u/$slot/account/'
+      path: '/'
+      fullPath: '/u/$slot/account/'
+      preLoaderRoute: typeof USlotAccountIndexRouteImport
+      parentRoute: typeof USlotAccountRouteRoute
+    }
+    '/u/$slot/account/linked-apps/': {
+      id: '/u/$slot/account/linked-apps/'
+      path: '/linked-apps'
+      fullPath: '/u/$slot/account/linked-apps/'
+      preLoaderRoute: typeof USlotAccountLinkedAppsIndexRouteImport
+      parentRoute: typeof USlotAccountRouteRoute
+    }
+    '/u/$slot/account/linked-apps/$clientId': {
+      id: '/u/$slot/account/linked-apps/$clientId'
+      path: '/linked-apps/$clientId'
+      fullPath: '/u/$slot/account/linked-apps/$clientId'
+      preLoaderRoute: typeof USlotAccountLinkedAppsClientIdRouteImport
+      parentRoute: typeof USlotAccountRouteRoute
     }
   }
 }
 
+interface USlotAccountRouteRouteChildren {
+  USlotAccountIndexRoute: typeof USlotAccountIndexRoute
+  USlotAccountLinkedAppsClientIdRoute: typeof USlotAccountLinkedAppsClientIdRoute
+  USlotAccountLinkedAppsIndexRoute: typeof USlotAccountLinkedAppsIndexRoute
+}
+
+const USlotAccountRouteRouteChildren: USlotAccountRouteRouteChildren = {
+  USlotAccountIndexRoute: USlotAccountIndexRoute,
+  USlotAccountLinkedAppsClientIdRoute: USlotAccountLinkedAppsClientIdRoute,
+  USlotAccountLinkedAppsIndexRoute: USlotAccountLinkedAppsIndexRoute,
+}
+
+const USlotAccountRouteRouteWithChildren =
+  USlotAccountRouteRoute._addFileChildren(USlotAccountRouteRouteChildren)
+
 interface USlotRouteChildren {
-  USlotAccountRoute: typeof USlotAccountRoute
+  USlotAccountRouteRoute: typeof USlotAccountRouteRouteWithChildren
   USlotIndexRoute: typeof USlotIndexRoute
 }
 
 const USlotRouteChildren: USlotRouteChildren = {
-  USlotAccountRoute: USlotAccountRoute,
+  USlotAccountRouteRoute: USlotAccountRouteRouteWithChildren,
   USlotIndexRoute: USlotIndexRoute,
 }
 

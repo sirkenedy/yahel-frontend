@@ -6,6 +6,7 @@ import { openAdminConsole } from './support/admin-console';
 import { adminConsoleScreens, directorySettingsLayoutScreens } from './support/admin-console-screens';
 import { mockApi, signIn } from './support/api';
 import { createWorkspaceTo } from './support/business';
+import { linkedAppsScreens } from './support/linked-apps';
 import { smallTargets } from './support/touch-targets';
 
 // Every screen is checked in each theme the design system ships.
@@ -28,14 +29,6 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   {
-    name: 'account',
-    open: async (page) => {
-      await signIn(page);
-      await page.getByRole('link', { name: 'Manage account' }).click();
-      await page.getByRole('heading', { name: 'Account' }).waitFor();
-    },
-  },
-  {
     name: 'business start with the country list open',
     open: async (page) => {
       await createWorkspaceTo(page, 'start');
@@ -45,6 +38,7 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
     },
   },
   ...accountsScreens,
+  ...linkedAppsScreens,
   ...adminConsoleScreens,
 ];
 
@@ -131,6 +125,40 @@ for (const screen of accountsScreens) {
     const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
     const question = await page.getByRole('main').locator('section').boundingBox();
     expect(Math.abs(heading!.x + heading!.width - (question!.x + question!.width))).toBeLessThan(1);
+  });
+}
+
+// The account area: a frame with a side menu, so its title sits after the way back and the app's initials.
+for (const screen of linkedAppsScreens) {
+  test(`layout holds at 200% text size: ${screen.name}`, async ({ page }) => {
+    await screen.open(page);
+    await page.addStyleTag({ content: '* { letter-spacing: 0.06em !important; }' });
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const clipped = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('main button, main a[href]')]
+        .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible')
+        .map((el) => el.textContent),
+    );
+    expect(clipped).toEqual([]);
+  });
+
+  test(`layout mirrors for right-to-left without overflow: ${screen.name}`, async ({ page }) => {
+    await screen.open(page);
+    await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    const viewport = page.viewportSize()!;
+    const brand = await page.getByRole('img', { name: 'Yahel Account' }).boundingBox();
+    expect(brand!.x + brand!.width / 2).toBeGreaterThan(viewport.width / 2);
+    const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+    const page_ = await page.getByRole('main').locator('section').first().boundingBox();
+    expect(heading!.x + heading!.width).toBeLessThanOrEqual(page_!.x + page_!.width + 1);
+    expect(heading!.x + heading!.width / 2).toBeGreaterThan(page_!.x + page_!.width / 2 - heading!.width);
   });
 }
 

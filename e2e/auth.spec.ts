@@ -16,7 +16,7 @@ test.describe('signing in, from the shell', () => {
     await expect(page).toHaveURL(`${shellAccountsUrl}/signin?return=${shellHome}`);
   });
 
-  test('view the account, then sign out with nobody left: the accounts app’s sign-in', async ({ page }) => {
+  test('open Yahel Account, then sign out with nobody left: the accounts app’s sign-in', async ({ page }) => {
     const api = await mockApi(page);
     await standInForAccountsApp(page);
     await signIn(page);
@@ -27,12 +27,11 @@ test.describe('signing in, from the shell', () => {
     await expect(page.getByRole('main').getByText('Northwind Studio')).toBeVisible();
     await expect(page.getByRole('main').getByText('Personal')).toHaveCount(0);
 
-    await page.getByRole('link', { name: 'Manage account' }).click();
-    await expect(page).toHaveURL(/\/u\/0\/account$/);
-    await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible();
-    await expect(page.getByText(profile.globalId)).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name: 'Manage your Yahel Account' }).click();
+    await expect(page).toHaveURL(/\/u\/0\/account\/linked-apps$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Back to home' }).click();
+    await page.goBack();
     await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(`${shellAccountsUrl}/signin?return=${shellHome}`);
     expect(api.calls.filter((c) => c.path === '/v1/auth/logout').map((c) => c.body)).toEqual([{ slot: 0 }]);
@@ -98,7 +97,8 @@ test.describe('account menu, in the shell', () => {
     await signIn(page);
 
     await page.getByRole('button', { name: `Account: ${credentials.email}` }).click();
-    await expect(menu(page).getByRole('link', { name: 'Manage your account' })).toBeFocused();
+    await expect(menu(page).getByRole('link', { name: 'Manage your Yahel Account' })).toBeFocused();
+    await expect(menu(page).getByRole('link', { name: 'Manage your Yahel Account' })).toHaveAttribute('href', '/u/0/account');
     await menu(page).getByRole('button', { name: new RegExp(`^Switch to.*${takenAddress}`) }).click();
 
     await expect(page).toHaveURL(/\/u\/1\/?$/);

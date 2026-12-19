@@ -20,4 +20,7 @@ export const config = {
     const admin = webAddress(env.VITE_ADMIN_URL);
     return admin ? new URL(`u/${slot}/`, admin).href : null;
   },
+  helpUrl: webAddress(env.VITE_HELP_URL),
+  privacyUrl: webAddress(env.VITE_PRIVACY_URL),
+  termsUrl: webAddress(env.VITE_TERMS_URL),
 } as const;

@@ -1,20 +1,12 @@
 import type { Profile } from '@yahel/api-client';
-import { Avatar, Card } from '@yahel/ui';
+import { Avatar } from '@yahel/ui';
 
 export const accountMessages = {
   homeTitle: 'Home',
-  accountTitle: 'Account',
   personal: 'Personal',
-  manage: 'Manage account',
-  back: 'Back to home',
+  manage: 'Manage your Yahel Account',
   signOut: 'Sign out',
   signingOut: 'Signing out',
-  name: 'Name',
-  email: 'Email',
-  accountId: 'Account ID',
-  notSet: 'Not set',
-  loadFailed: 'Unable to load account details. Try again in a moment.',
-  loading: 'Loading account',
 } as const;
 
 export const displayName = (profile: Profile) =>
@@ -32,27 +24,5 @@ export function ProfileSummary({ profile, tag }: { profile: Profile; tag: string
       </div>
       {tag ? <span className="ws-tag ws-tag--accent">{tag}</span> : null}
     </div>
-  );
-}
-
-export function ProfileDetails({ profile }: { profile: Profile }) {
-  const m = accountMessages;
-  return (
-    <Card>
-      <dl className="details">
-        <div>
-          <dt>{m.name}</dt>
-          <dd>{profile.displayName?.trim() || [profile.firstName, profile.lastName].filter(Boolean).join(' ') || m.notSet}</dd>
-        </div>
-        <div>
-          <dt>{m.email}</dt>
-          <dd>{profile.email}</dd>
-        </div>
-        <div>
-          <dt>{m.accountId}</dt>
-          <dd>{profile.globalId}</dd>
-        </div>
-      </dl>
-    </Card>
   );
 }

@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { currentAccountOf, standingOf } from '@yahel/api-client';
 import type { AccountStanding, ClientAccount } from '@yahel/api-client';
 import { ACCOUNTS_KEY, forgetAccountData, refreshAccounts } from '@yahel/auth';
-import type { Session } from '@yahel/auth';
+import type { AccountsApp, Session } from '@yahel/auth';
 import type { AccountMenuProps } from '@yahel/ui';
 import { useEffect, useRef } from 'react';
 import { useStore } from 'zustand';
@@ -53,6 +53,15 @@ export interface ShellMenuRoutes {
   /** Admin as the account in `slot`, or `null` where there is no Admin to go to. */
   admin?: (slot: number) => string | null;
 }
+
+/** Where the shell's account menu leads: the app as another account, or the accounts app a full page away. */
+export const shellMenuRoutes = (accountsApp: AccountsApp, home: (slot: number) => void, admin: (slot: number) => string | null): ShellMenuRoutes => ({
+  home,
+  signIn: () => window.location.assign(accountsApp.signIn()),
+  addAccount: () => window.location.assign(accountsApp.addAccount()),
+  signInTo: (handle) => window.location.assign(accountsApp.signInTo(handle)),
+  admin,
+});
 
 /** The account menu in the app's header, for the account in this tab; `null` when nobody is signed in. */
 export function useAccountMenu(session: Session, go: ShellMenuRoutes): Omit<AccountMenuProps, 'labels'> | null {
