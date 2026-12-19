@@ -86,7 +86,8 @@ const setup = ({ step = 'gateway' as BusinessStep, standIns = true, signedIn = t
   const view = render(tree(step));
   const flow = () => latest!;
   /** Everything the query client is holding on to, as text, to search for things that must not be kept. */
-  const retained = () => JSON.stringify([queryClient.getMutationCache().getAll().map((mutation) => mutation.state), queryClient.getQueryCache().getAll().map((query) => [query.queryKey, query.state.data])]);
+  // The time a request was sent is left out: its digits can contain a short code such as "737" by chance.
+  const retained = () => JSON.stringify([queryClient.getMutationCache().getAll().map((mutation) => mutation.state), queryClient.getQueryCache().getAll().map((query) => [query.queryKey, query.state.data])], (key, value: unknown) => (key === 'submittedAt' ? undefined : value));
   const priced = () => waitFor(() => expect(flow().state.quote.status).toBe('ready'));
   return { session, capabilities, billing: capabilities.workspaceBilling!, store, navigate, checkPhone, goToAdmin, flow, retained, priced, toast: () => said, goTo: (next: BusinessStep) => view.rerender(tree(next)) };
 };
