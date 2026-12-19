@@ -315,6 +315,22 @@ test.describe('shell: Yahel Account frame', () => {
     await expect(page.getByRole('link', { name: /^Kanban Cloud/ })).toHaveCount(0);
   });
 
+  test('the old bare /account address lands on Linked apps', async ({ page }) => {
+    const api = await mockApi(page);
+    await signInTo(page, api, '/account');
+    await expect(page).toHaveURL(/\/u\/0\/linked-apps$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
+  });
+
+  test('an address that names no page says so inside Yahel Account, with a way back', async ({ page }) => {
+    const api = await mockApi(page);
+    await signInTo(page, api, '/nowhere');
+    await expect(page.getByRole('heading', { level: 1, name: 'This page isn’t here' })).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Yahel Account' })).toBeVisible();
+    await page.getByRole('link', { name: 'Go to Yahel Account' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
+  });
+
   test('an old address under /account lands on the same page', async ({ page }) => {
     const api = await mockApi(page);
     await signInTo(page, api, '/account/linked-apps/kanban-cloud');

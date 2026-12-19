@@ -42,9 +42,12 @@ const menuActions = async (page: Page) => {
   );
 };
 
+// The same account everywhere: Amara, owner of Northwind Studio, as Admin's stand-in has her.
+const owner = { memberships: { 'amara@northwind.example': { organisation: 'Northwind Studio', role: 'OWNER' as const } } };
+
 const opened: Record<string, (page: Page) => Promise<string>> = {
   shell: async (page) => {
-    await openAccountPage(page);
+    await openAccountPage(page, '/linked-apps', { ...owner, remembered: [{ email: 'amara@northwind.example', displayName: 'Amara Okafor', kind: 'business', organisation: 'Northwind Studio', role: 'OWNER' }] });
     return 'Yahel Account';
   },
   admin: async (page) => {
@@ -52,7 +55,7 @@ const opened: Record<string, (page: Page) => Promise<string>> = {
     return 'Yahel Admin';
   },
   accounts: async (page) => {
-    await mockApi(page, { remembered: [] });
+    await mockApi(page, { remembered: [], ...owner });
     await signInWithPassword(page);
     await page.getByRole('heading', { name: 'Welcome back, Amara.' }).waitFor();
     return 'Yahel Account';
@@ -77,6 +80,8 @@ test.describe('one header and one account menu', () => {
       // The same entries, in the same order, in every app.
       expect(actions.filter((name) => !/^Sign out of …$|more accounts$|^(Privacy|Terms)$/.test(name))).toEqual(['Manage your account', 'Sign out', 'Add another account', 'Sign out of all accounts']);
       expect(actions.some((name) => /Admin/.test(name))).toBe(false);
+      // The line under the name, and the legal links, read the same in every app for the same account.
+      await expect(page.locator('.ws-flow-menu__badge')).toHaveText('Admin · Northwind Studio');
     });
   }
 

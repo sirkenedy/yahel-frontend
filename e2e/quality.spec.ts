@@ -85,6 +85,7 @@ test('layout holds at 200% text size', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
+  expect(await headerFaults(page)).toEqual([]);
 });
 
 test('layout mirrors for right-to-left without overflow', async ({ page }) => {
@@ -99,6 +100,26 @@ test('layout mirrors for right-to-left without overflow', async ({ page }) => {
   expect(brand!.x + brand!.width / 2).toBeGreaterThan(viewport.width / 2);
 });
 
+/**
+ * What the header gets wrong at a large text size, by name: initials that wrap or spill out of their face, and header
+ * parts that overlap (the mark running under the avatar). Clipping by `overflow: hidden` counts too, unlike the
+ * check on `main`, which skips what is allowed to overflow.
+ */
+const headerFaults = (page: Page) =>
+  page.evaluate(() => {
+    const banner = document.querySelector<HTMLElement>('header');
+    if (!banner) return [];
+    const shown = (el: Element) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const faces = [...banner.querySelectorAll<HTMLElement>('.ws-flow-avatar')].filter((face) => shown(face) && !face.querySelector('img, svg'));
+    const spilt = faces.filter((face) => face.scrollWidth > face.clientWidth + 1 || face.scrollHeight > face.clientHeight + 1).map((face) => `initials ${face.textContent} spill`);
+    const parts = [...banner.querySelectorAll<HTMLElement>(':scope > a, :scope > button, :scope > .ws-flow-menu, .ws-app-header__middle > *')].filter(shown);
+    const boxes = parts.map((part) => ({ name: part.getAttribute('aria-label') ?? part.className, box: part.getBoundingClientRect() }));
+    const overlaps = boxes.flatMap((one, i) => boxes.slice(i + 1).filter((two) => one.box.right > two.box.left + 1 && two.box.right > one.box.left + 1).map((two) => `${one.name} overlaps ${two.name}`));
+    // A part whose content runs past its own box (the mark's words under the avatar) overlaps whatever is there.
+    const running = parts.filter((part) => part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).overflowX === 'visible').map((part) => `${part.getAttribute('aria-label') ?? part.className} runs past its box`);
+    return [...spilt, ...overlaps, ...running];
+  });
+
 // The account flows are checked screen by screen: each step lays out differently and none is behind sign-in.
 for (const screen of accountsScreens) {
   test(`layout holds at 200% text size: ${screen.name}`, async ({ page }) => {
@@ -110,6 +131,7 @@ for (const screen of accountsScreens) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await headerFaults(page)).toEqual([]);
     const clipped = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main button, main a[href]')]
         .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible')
@@ -144,6 +166,7 @@ for (const screen of linkedAppsScreens) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await headerFaults(page)).toEqual([]);
     const clipped = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('main button, main a[href]')]
         .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible')
@@ -343,6 +366,7 @@ for (const screen of directorySettingsLayoutScreens) {
 
     expect(await pastTheEdge(page)).toEqual([]);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await headerFaults(page)).toEqual([]);
   });
 
   test(`layout mirrors for right-to-left without overflow: ${screen.name}`, async ({ page }) => {
