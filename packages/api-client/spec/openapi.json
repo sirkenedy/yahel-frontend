@@ -1339,9 +1339,9 @@
             "type": "string"
           },
           "revokeOtherSessions": {
-            "default": true,
-            "description": "Sign out every other session after the password changes. This session stays signed in; outside apps' access is managed under Linked apps",
-            "example": true,
+            "default": false,
+            "description": "When true, also sign out every other web and device session (Yahel's own apps included). This session stays signed in, and outside apps are left to Linked apps. Left out or false, only the password changes",
+            "example": false,
             "type": "boolean"
           }
         },
@@ -15210,8 +15210,8 @@
           "required": true
         },
         "responses": {
-          "403": {
-            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+          "201": {
+            "description": ""
           }
         },
         "security": [
@@ -16875,7 +16875,7 @@
             "bearer": []
           }
         ],
-        "summary": "Change the current password and, by default, sign out every other session (this one stays signed in)",
+        "summary": "Change the current password; with revokeOtherSessions: true, also sign out every other session (this one stays signed in)",
         "tags": [
           "Me"
         ]

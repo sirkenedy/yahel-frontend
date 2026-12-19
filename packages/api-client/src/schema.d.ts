@@ -2702,7 +2702,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Change the current password and, by default, sign out every other session (this one stays signed in) */
+        /** Change the current password; with revokeOtherSessions: true, also sign out every other session (this one stays signed in) */
         put: operations["MeController_changePassword"];
         post?: never;
         delete?: never;
@@ -3838,9 +3838,9 @@ export interface components {
              */
             newPassword: string;
             /**
-             * @description Sign out every other session after the password changes. This session stays signed in; outside apps' access is managed under Linked apps
-             * @default true
-             * @example true
+             * @description When true, also sign out every other web and device session (Yahel's own apps included). This session stays signed in, and outside apps are left to Linked apps. Left out or false, only the password changes
+             * @default false
+             * @example false
              */
             revokeOtherSessions: boolean;
         };
@@ -10166,8 +10166,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
-            403: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
