@@ -20,7 +20,7 @@ Names the current account context on every screen and lets the person switch bet
 | Compact | Avatar only, in a `target.touch` button | Sheet from the bottom |
 | Regular and wide | Avatar, plus the context name in wide | Popover anchored to the control |
 
-Control avatar: `space.32`. Header avatar: `space.64`. Row avatars: `space.40` on touch, `space.32` on pointer. Rows are two-line list rows. A personal account is a circle and an organisation a rounded square, as `avatar.md` specifies.
+Control avatar: `space.32`. Header avatar: `space.64`. Row avatars: `space.40` on touch, `space.32` on pointer. Rows are two-line list rows. Every account is a circle, as `avatar.md` specifies; the line under the name says the kind of account (F-144).
 
 ## States
 

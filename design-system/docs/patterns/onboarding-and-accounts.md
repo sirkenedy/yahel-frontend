@@ -35,7 +35,7 @@ Canvas: `canvas/project/accounts/`.
 
 ## Personal and organisation context
 
-- One identity can hold a personal account and memberships in organisations. The account switcher lists them; people are circles, organisations rounded squares.
+- One identity can hold a personal account and memberships in organisations. The account switcher lists them; every account is a circle, and the line under its name says whether it is personal or which organisation it belongs to (F-144).
 - The current context is visible on every screen and changes nothing else about the layout.
 - Switching context is instant, keeps the current app, and never signs the person out of the other.
 - A managed account says so: "Managed by Northwind Studio". Settings an administrator controls are shown as locked with that explanation, not hidden.

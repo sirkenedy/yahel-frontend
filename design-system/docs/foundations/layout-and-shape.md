@@ -46,4 +46,4 @@ Rules:
 - **Concentric nesting.** A shape inside a padded container uses the container radius minus the padding. This produces derived values (for example 10 inside a 12 container with 2 padding); they are correct and are not added to the scale.
 - **Icon tiles** use 25% of their size (a 40 tile has radius 10).
 - **Continuous curvature.** iOS uses the continuous corner style natively. On web, apply `corner-shape: squircle` as progressive enhancement where supported; plain `border-radius` is the baseline.
-- **People are circles, organisations are rounded squares.** Avatars carry the account context by shape.
+- **Every account is a circle.** A personal or work account's face is the same shape; the line under its name carries the account context (`docs/decisions.md` F-144). Groups and apps keep rounded squares.

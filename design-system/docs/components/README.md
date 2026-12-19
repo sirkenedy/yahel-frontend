@@ -8,7 +8,7 @@ Status: **Specified** (spec written; file named after the component, for example
 
 | Component | Notes | Status |
 |---|---|---|
-| Avatar | Person (circle), organisation (rounded square), group stack; initials fallback | Specified |
+| Avatar | Every account a circle (F-144), group stack; initials fallback | Specified |
 | File tile and thumbnail | Type tile in app hue; image and document previews | Specified |
 | Chart | Bar, line, donut, meter; needs the data visualisation guideline | Specified |
 | Image view | Aspect-preserving, zoomable | Specified |

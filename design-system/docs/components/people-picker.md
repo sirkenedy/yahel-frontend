@@ -27,7 +27,7 @@ The people picker chooses people, groups or addresses: mail recipients, event gu
 
 - Field: minimum `target.touch` on touch, `target.pointer` on pointer; grows by wrapping.
 - Suggestion rows: `target.touch` on touch; `target.pointer` on pointer.
-- People are circles; organisations and groups are rounded squares, as in the Avatar spec.
+- People are circles; groups are rounded squares, as in the Avatar spec.
 - Compact: suggestions fill the width under the field; in sharing they sit in the sheet's body.
 
 ## States

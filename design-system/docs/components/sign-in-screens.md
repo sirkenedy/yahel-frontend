@@ -10,7 +10,7 @@ These screens identify the person, hand off to an organisation's single sign-on,
 
 - **Product mark.** Small, at the top.
 - **Title.** Names the step.
-- **Context line.** Which account or organisation this step is for, by name, with avatar (circle for a person, rounded square for an organisation).
+- **Context line.** Which account or organisation this step is for, by name, with the account's face (a circle for every kind of account, F-144).
 - **Body.** One field, or one list of choices, or the consent list.
 - **Primary button.** One per screen.
 - **Secondary actions.** Plain buttons: "Use another account", "Try another way", "Cancel".

@@ -19,9 +19,8 @@ The account chip shows which account a step is about; on the app access screens 
 
 | Variant | Notes |
 |---|---|
-| Person | Circular avatar with the name's initials, `flow.avatar` |
-| Person, in the Admin console | The person's own colour, chosen from their member id (`toneKey`): the accent, `tint` with `link`, `face-pale` with `on-face-pale`, or `face-mid` with `on-face-mid`, as the console's boards give each person one. Everywhere else a face takes the accent |
-| Organisation | Rounded-square avatar with the domain's initial: shape, not colour alone |
+| Account | `AccountFace`: a circle with the photo or initials, `flow.avatar`, for every kind of account (F-144). Its colour is worked out from the address (`faceTone`): the accent, `tint` with `link`, `face-pale` with `on-face-pale`, or `face-mid` with `on-face-mid`, the same in every app |
+| Account, in Admin's people lists | The same face, its colour keyed by member id (`toneKey`) |
 | Chip | `target.touch` high, pill, avatar `flow.avatar-sm` |
 | Chip, pressable | The same, with a `chevron-down` in `color.daylight.mute`; a hairline in `color.daylight.accent` on hover. Opens the chooser for the same request (`flow-app-access.md`) |
 | Choice | At least `flow.choice` high, `radius.xl` |

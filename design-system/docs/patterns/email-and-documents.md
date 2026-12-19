@@ -15,7 +15,7 @@ Every transactional email has the same parts, in this order.
 | From name | The product name. For organisation mail, "<Organisation> via <product>" |
 | Subject | Who, what, where, in sentence case, with no prefix in brackets and no exclamation mark: "Lena shared 'Brand refresh' with you" |
 | Preview line | Completes the subject; never repeats it |
-| Context header | Which account this is about: avatar (circle for personal, rounded square for an organisation) and its name |
+| Context header | Which account this is about: the account's face (a circle, for every kind of account) and its name, with the kind of account under it |
 | Message | One or two short sentences: what happened, and what to do |
 | Action | One filled button, labelled with a verb. The same link in full, as text, under it |
 | Detail | Only what helps the person decide: time, device, place, role, expiry |
