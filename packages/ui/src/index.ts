@@ -8,7 +8,7 @@ export { PasswordField } from './components/password-field';
 export type { PasswordFieldProps } from './components/password-field';
 export { Avatar, Banner, Card } from './components/surfaces';
 export type { AvatarProps, BannerProps, BannerTone } from './components/surfaces';
-export { BrandMark, BrandMoment } from './components/flow/brand-mark';
+export { BrandEmblem, BrandMark, BrandMoment } from './components/flow/brand-mark';
 export type { BrandMarkProps } from './components/flow/brand-mark';
 export { FlowShell } from './components/flow/flow-shell';
 export type { FlowShellFooterProps, FlowShellHeaderProps, FlowShellLanguageProps, FlowShellProps, FlowShellSummaryProps } from './components/flow/flow-shell';
@@ -35,6 +35,8 @@ export type { OrderSummaryChargeProps, OrderSummaryItemProps, OrderSummaryProps,
 export { DemoMarker, FlowCallout, FlowConnectionBar, FlowDivider, FlowFacts, FlowNotice, FlowPreview, FlowSlowHint, FlowToast, FlowWaiting, PasswordStrength, SuccessMark } from './components/flow/feedback';
 export type { FlowCalloutProps, FlowConnectionBarProps, FlowNoticeProps, FlowPreviewProps, FlowNoticeTone, FlowToastProps, FlowTone, FlowWaitingProps, PasswordStrengthProps, PasswordStrengthScore } from './components/flow/feedback';
 export { FlowReference, FlowState } from './components/flow/flow-state';
+export { AppDetailsDialog, AppHandshake, AppNameButton, AppTile, FlowAside, FlowDisclosure, FlowEndActions, FlowFinePrint, FlowErrorCode, FlowFactList, FlowHint, FlowIdentityRow, FlowShareList, FlowStateIcon, FlowTag, ScopeList } from './components/flow/app-access';
+export type { AppDetailsDialogProps, AppHandshakeProps, AppNameButtonProps, AppTileProps, FlowDisclosureProps, FlowFactListProps, FlowHintProps, FlowShareListProps, FlowTagProps, ScopeItem, ScopeListProps } from './components/flow/app-access';
 export type { FlowStateProps } from './components/flow/flow-state';
 export { FlowProgress, Receipt } from './components/flow/progress';
 export type { FlowProgressProps, ReceiptProps, ReceiptRowProps, ReceiptRowState } from './components/flow/progress';

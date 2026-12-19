@@ -77,19 +77,42 @@ export function AccountFace({ name, email, kind = 'person', initials, avatarUrl,
 
 export interface AccountChipProps {
   email: string;
+  /** The account's initials; the first letter of the address without them. */
+  initials?: string | null;
+  kind?: AccountKind;
+  /** Makes the chip a button with a chevron, such as one that opens the chooser. Give it `label`. */
+  onPress?: () => void;
+  /** Read in place of the chip's text when it is a button: "Signed in as amara@yahel.com. Choose another account". */
+  label?: string;
 }
 
-/** Shows which account the current step is about. */
-export function AccountChip({ email }: AccountChipProps) {
+/** Shows which account the current step is about; pressed, it lets the person pick another. */
+export function AccountChip({ email, initials, kind = 'person', onPress, label }: AccountChipProps) {
+  const letters = kind === 'person' && initials?.trim() ? initials.trim().slice(0, 2).toUpperCase() : initialsFor(kind, '', email);
+  const face = (
+    <span className={`ws-flow-avatar ws-flow-avatar--small${kind === 'organisation' ? ' ws-flow-avatar--organisation' : ''}`} aria-hidden="true" translate="no">
+      {letters}
+    </span>
+  );
+  const address = (
+    <span className="ws-flow-chip__email" translate="no" data-blurtext>
+      {email}
+    </span>
+  );
+  if (!onPress) {
+    return (
+      <div className="ws-flow-chip">
+        {face}
+        {address}
+      </div>
+    );
+  }
   return (
-    <div className="ws-flow-chip">
-      <span className="ws-flow-avatar ws-flow-avatar--small" aria-hidden="true">
-        {email.charAt(0).toUpperCase()}
-      </span>
-      <span className="ws-flow-chip__email" translate="no" data-blurtext>
-        {email}
-      </span>
-    </div>
+    <Button className="ws-flow-chip ws-flow-chip--button" onPress={onPress} aria-label={label}>
+      {face}
+      {address}
+      <FlowIcon name="chevron-down" />
+    </Button>
   );
 }
 

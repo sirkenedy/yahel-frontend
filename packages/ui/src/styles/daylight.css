@@ -2,6 +2,7 @@
    Loaded only by apps that show these flows. Every value is a --ws-* token (check-css-tokens.mjs). */
 @import '../../assets/fonts/bricolage-grotesque.css';
 @import './accounts.css';
+@import './app-access.css';
 
 .ws-flow {
   display: flex;

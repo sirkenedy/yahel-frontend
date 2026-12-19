@@ -1,0 +1,132 @@
+/* App access: "Sign in with Yahel" for an outside app. The app's tile beside Yahel's, what it asks for as boxes to
+   tick, and the screens that stop it. Every value is a --ws-* token (check-css-tokens.mjs). */
+
+.ws-flow-app { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; width: var(--ws-flow-avatar-lg); height: var(--ws-flow-avatar-lg); border-radius: var(--ws-radius-lg); background: var(--ws-color-daylight-soft); color: var(--ws-color-daylight-canvas); font-size: var(--ws-type-flow-input-size); font-weight: var(--ws-weight-bold); letter-spacing: var(--ws-type-flow-display-tracking); }
+.ws-flow-app--small { width: var(--ws-flow-avatar-md); height: var(--ws-flow-avatar-md); border-radius: var(--ws-radius-md); font-size: var(--ws-type-flow-label-size); }
+.ws-flow-app__image { width: 100%; height: 100%; object-fit: cover; }
+.ws-flow-app--yahel { background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.ws-flow-emblem { width: calc(var(--ws-flow-avatar-lg) * 0.6); height: auto; }
+
+.ws-flow-handshake { display: flex; align-items: center; gap: var(--ws-space-12); }
+.ws-flow-handshake__dots { display: flex; gap: calc(var(--ws-space-4) + var(--ws-border-hairline)); }
+.ws-flow-handshake__dots > span { width: calc(var(--ws-space-4) + var(--ws-border-hairline)); height: calc(var(--ws-space-4) + var(--ws-border-hairline)); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-line-strong); }
+.ws-flow-handshake__spinner { box-sizing: border-box; width: var(--ws-space-24); height: var(--ws-space-24); border: var(--ws-border-focus-strong) solid var(--ws-color-daylight-track); border-block-start-color: var(--ws-color-daylight-accent); border-radius: var(--ws-radius-full); animation: ws-flow-spin var(--ws-duration-spin) linear infinite; }
+
+/* The app's name, written as a link inside the heading or the lede, opens its details. */
+.ws-flow-app-name { display: inline; padding: 0; border: 0; border-radius: var(--ws-radius-xs); background: transparent; color: var(--ws-color-daylight-link); font: inherit; text-align: inherit; text-decoration: underline; text-decoration-thickness: var(--ws-border-control); text-underline-offset: var(--ws-space-4); cursor: pointer; overflow-wrap: anywhere; }
+
+.ws-flow-identity { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-8) var(--ws-space-12); min-width: 0; }
+.ws-flow-chip--button { border: 0; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-flow-link-size); font-weight: var(--ws-weight-medium); cursor: pointer; padding-inline-end: var(--ws-space-12); }
+.ws-flow-chip--button > .ws-flow-icon { flex-shrink: 0; width: var(--ws-icon-sm); height: var(--ws-icon-sm); color: var(--ws-color-daylight-mute); }
+.ws-flow-chip--button:hover { box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-accent); }
+
+.ws-flow-tag { display: inline-flex; align-items: center; gap: var(--ws-space-4); min-height: calc(var(--ws-space-24) + var(--ws-space-2)); padding: 0 var(--ws-space-12); border-radius: var(--ws-radius-full); background: var(--tone-bg); color: var(--tone); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); font-weight: var(--ws-weight-semibold); white-space: nowrap; }
+.ws-flow-tag .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+
+/* What the app asks for */
+.ws-flow-scopes-block { display: flex; flex-direction: column; gap: var(--ws-space-12); }
+.ws-flow-scopes-block > h2 { margin: 0; font-size: var(--ws-type-flow-input-size); line-height: var(--ws-type-flow-input-line); font-weight: var(--ws-weight-semibold); }
+.ws-flow-scopes { margin: 0; padding: 0; list-style: none; overflow: hidden; border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.ws-flow-scopes > li + li { border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
+.ws-flow-scope { display: flex; align-items: flex-start; gap: var(--ws-space-16); padding: var(--ws-space-16) var(--ws-space-20); color: var(--ws-color-daylight-ink); cursor: default; }
+/* The whole row is the box: the native input is stretched over it, as FlowCheckbox's is. */
+label.ws-flow-scope { position: relative; cursor: pointer; transition: background var(--ws-duration-quick) var(--ws-easing-standard); }
+label.ws-flow-scope input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+label.ws-flow-scope:hover { background: var(--ws-color-daylight-selected); }
+label.ws-flow-scope:has(:focus-visible) { outline: var(--ws-border-focus-strong) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus-strong) * -1); }
+.ws-flow-scope--all { align-items: center; min-height: var(--ws-target-touch); padding-block: 0; border-radius: var(--ws-radius-md); }
+.ws-flow-scope--all .ws-flow-scope__title { flex: 1 1 0; }
+.ws-flow-scope__icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--ws-flow-avatar); height: var(--ws-flow-avatar); border-radius: var(--ws-radius-md); background: var(--ws-color-daylight-tint); color: var(--ws-color-daylight-accent); }
+.ws-flow-scope__icon .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); }
+.ws-flow-scope__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--ws-space-4); }
+.ws-flow-scope__title { font-size: var(--ws-type-flow-link-size); line-height: var(--ws-type-flow-link-line); font-weight: var(--ws-weight-semibold); }
+.ws-flow-scope__text .ws-flow-scope__title { padding-block-start: var(--ws-space-2); }
+.ws-flow-scope__detail { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); }
+.ws-flow-scope__box { position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--ws-size-indicator); height: var(--ws-size-indicator); margin-block-start: var(--ws-border-hairline); border: var(--ws-border-control) solid var(--ws-color-daylight-control-line); border-radius: var(--ws-radius-xs); color: var(--ws-color-daylight-on-accent); }
+.ws-flow-scope--all .ws-flow-scope__box { margin-block-start: 0; }
+.ws-flow-scope__box .ws-flow-icon { width: 100%; height: 100%; stroke-width: calc(var(--ws-border-focus) * 1.5); opacity: 0; }
+.ws-flow-scope__dash { display: none; width: calc(var(--ws-space-12) - var(--ws-border-hairline)); height: var(--ws-border-focus); border-radius: var(--ws-border-focus); background: var(--ws-color-daylight-on-accent); }
+.ws-flow-scope:has(:checked) .ws-flow-scope__box, .ws-flow-scope:has(:indeterminate) .ws-flow-scope__box { border-color: var(--ws-color-daylight-accent); background: var(--ws-color-daylight-accent); }
+.ws-flow-scope:has(:checked:not(:indeterminate)) .ws-flow-scope__box .ws-flow-icon { opacity: 1; }
+.ws-flow-scope:has(:indeterminate) .ws-flow-scope__box .ws-flow-icon { display: none; }
+.ws-flow-scope:has(:indeterminate) .ws-flow-scope__dash { display: block; }
+
+.ws-flow-hint { display: flex; align-items: flex-start; gap: var(--ws-space-8); margin: 0; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-label-size); line-height: var(--ws-type-flow-label-line); font-weight: var(--ws-weight-regular); }
+.ws-flow-hint > .ws-flow-icon { flex-shrink: 0; width: var(--ws-icon-sm); height: var(--ws-icon-sm); margin-block-start: var(--ws-space-2); }
+
+/* What a sign-in shares, in a card */
+.ws-flow-share { display: flex; flex-direction: column; gap: var(--ws-space-12); padding: var(--ws-space-20); border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.ws-flow-share__intro { margin: 0; color: var(--ws-color-daylight-soft); }
+.ws-flow-share__list { display: flex; flex-direction: column; gap: var(--ws-space-8); margin: 0; padding: 0; list-style: none; }
+.ws-flow-share__list > li { display: flex; align-items: flex-start; gap: var(--ws-space-12); min-width: 0; }
+.ws-flow-share__list .ws-flow-icon { flex-shrink: 0; width: var(--ws-icon-sm); height: var(--ws-icon-sm); margin-block-start: var(--ws-space-4); color: var(--ws-color-daylight-accent); }
+.ws-flow-share__list > li > span { min-width: 0; overflow-wrap: anywhere; }
+
+.ws-flow-fineprint { margin: 0; color: var(--ws-color-daylight-soft); font-size: var(--ws-type-flow-label-size); line-height: var(--ws-type-flow-label-line); font-weight: var(--ws-weight-regular); }
+.ws-flow-fineprint a, .ws-flow-fineprint .ws-flow-app-name { color: var(--ws-color-daylight-link); font-weight: var(--ws-weight-semibold); text-decoration: underline; text-underline-offset: var(--ws-space-2); }
+.ws-flow-trust { display: flex; flex-direction: column; gap: var(--ws-space-4); }
+.ws-flow-trust > h2 { margin: 0; font-size: var(--ws-type-flow-input-size); line-height: var(--ws-type-flow-input-line); font-weight: var(--ws-weight-semibold); overflow-wrap: anywhere; }
+
+.ws-flow-error-code { margin: 0; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); }
+.ws-flow-error-code > span { font-family: var(--ws-font-mono); }
+
+/* A card that opens */
+.ws-flow-disclosure { border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.ws-flow-disclosure__heading { margin: 0; font: inherit; }
+.ws-flow-disclosure__trigger { display: flex; align-items: center; gap: var(--ws-space-12); width: 100%; min-height: var(--ws-target-touch); padding: var(--ws-space-12) var(--ws-space-20); border: 0; border-radius: var(--ws-radius-xl); background: transparent; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-flow-link-size); font-weight: var(--ws-weight-semibold); text-align: start; cursor: pointer; }
+.ws-flow-disclosure__trigger:focus-visible { outline: var(--ws-border-focus-strong) solid var(--ws-color-daylight-accent); outline-offset: calc(var(--ws-border-focus-strong) * -1); }
+.ws-flow-disclosure__icon { display: inline-flex; flex-shrink: 0; color: var(--tone); }
+.ws-flow-disclosure__icon .ws-flow-icon, .ws-flow-disclosure__chevron .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); }
+.ws-flow-disclosure__title { flex: 1 1 0; min-width: 0; }
+.ws-flow-disclosure__chevron { display: inline-flex; flex-shrink: 0; color: var(--ws-color-daylight-mute); transition: transform var(--ws-duration-quick) var(--ws-easing-standard); }
+.ws-flow-disclosure[data-expanded] .ws-flow-disclosure__chevron { transform: rotate(180deg); }
+.ws-flow-disclosure__panel { display: flex; flex-direction: column; gap: var(--ws-space-12); padding: 0 var(--ws-space-20) var(--ws-space-16); color: var(--ws-color-daylight-soft); font-size: var(--ws-type-flow-label-size); line-height: var(--ws-type-flow-label-line); }
+.ws-flow-disclosure__panel[hidden] { display: none; }
+.ws-flow-disclosure__panel[data-icon] { padding-inline-start: calc(var(--ws-space-20) + var(--ws-icon-md) + var(--ws-space-12)); }
+.ws-flow-disclosure__panel p, .ws-flow-disclosure__panel ul { margin: 0; }
+.ws-flow-disclosure__panel ul { display: flex; flex-direction: column; gap: var(--ws-space-4); padding: 0; list-style: none; }
+.ws-flow-disclosure__note { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); }
+
+.ws-flow-factlist { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--ws-space-8) var(--ws-space-16); margin: 0; }
+.ws-flow-factlist > div { display: contents; }
+.ws-flow-factlist dt { color: var(--ws-color-daylight-mute); }
+.ws-flow-factlist dd { min-width: 0; margin: 0; color: var(--ws-color-daylight-ink); overflow-wrap: anywhere; }
+.ws-flow-factlist dd[data-code] { font-family: var(--ws-font-mono); }
+
+.ws-flow-state__icon.ws-flow-state__icon--tile { width: var(--ws-space-64); height: var(--ws-space-64); border-radius: var(--ws-radius-lg); }
+.ws-flow-state__icon.ws-flow-state__icon--tile .ws-flow-icon { width: var(--ws-icon-lg); height: var(--ws-icon-lg); }
+
+/* Cancel and Continue sit at the end of the line; the primary needs no arrow here */
+.ws-flow-app-actions { justify-content: flex-end; }
+.ws-flow-app-actions .ws-flow-button__arrow { display: none; }
+.ws-flow-app-actions .ws-flow-button--quiet, .ws-flow-app-actions .ws-flow-button--primary { min-width: calc(var(--ws-space-64) * 2 - var(--ws-space-8)); }
+.ws-flow-app-actions[data-spread] { justify-content: space-between; }
+.ws-flow-app-actions .ws-flow-button--link { align-self: center; }
+
+/* The app's details */
+.ws-flow-dialog { box-sizing: border-box; width: calc(100% - var(--ws-space-48)); max-width: calc(var(--ws-flow-column) - var(--ws-space-48) * 2 - var(--ws-space-4)); max-height: calc(100dvh - var(--ws-space-48)); margin: auto; padding: 0; border: 0; overflow-y: auto; border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: var(--ws-elevation-daylight-dialog); color: var(--ws-color-daylight-ink); outline: 0; font-family: var(--ws-font-text); font-size: var(--ws-type-flow-label-size); line-height: var(--ws-type-flow-label-line); overflow-wrap: anywhere; }
+.ws-flow-dialog::backdrop { background: var(--ws-color-daylight-scrim); }
+.ws-flow-dialog__body { display: flex; flex-direction: column; gap: var(--ws-space-16); padding: var(--ws-space-24); }
+.ws-flow-dialog :focus-visible { outline: var(--ws-border-focus-strong) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
+.ws-flow-dialog__head { display: flex; align-items: flex-start; gap: var(--ws-space-12); }
+.ws-flow-dialog__title { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--ws-space-4); }
+.ws-flow-dialog__title h2 { margin: 0; font-family: var(--ws-font-display); font-size: var(--ws-type-title-2-size); line-height: var(--ws-type-title-2-line); font-weight: var(--ws-type-flow-display-weight); letter-spacing: var(--ws-type-flow-display-tracking); }
+.ws-flow-dialog__head > .ws-flow-button--round { flex-shrink: 0; margin-block-start: calc(var(--ws-space-8) * -1); margin-inline-end: calc(var(--ws-space-8) * -1); background: transparent; box-shadow: none; }
+.ws-flow-dialog__note { margin: 0; color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); }
+.ws-flow-dialog__actions { display: flex; justify-content: flex-end; }
+
+@media (max-width: 599.98px) {
+  .ws-flow-app-actions { flex-direction: column-reverse; }
+  .ws-flow-app-actions .ws-flow-button--quiet, .ws-flow-app-actions .ws-flow-button--primary { width: 100%; }
+  .ws-flow-app-actions[data-spread] .ws-flow-button--link { align-self: center; }
+  .ws-flow-dialog { width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; border-radius: var(--ws-radius-xl) var(--ws-radius-xl) 0 0; }
+  .ws-flow-dialog__body { padding: var(--ws-space-24) var(--ws-space-20) max(var(--ws-space-24), env(safe-area-inset-bottom)); }
+  .ws-flow-dialog__actions .ws-flow-button { flex: 1 1 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-flow-handshake__spinner { animation-duration: calc(var(--ws-duration-spin) * 3); }
+  .ws-flow-disclosure__chevron, label.ws-flow-scope { transition: none; }
+}
+@media (prefers-contrast: more) {
+  .ws-flow-tag { box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--tone); }
+}
