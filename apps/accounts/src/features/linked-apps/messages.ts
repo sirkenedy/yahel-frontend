@@ -41,7 +41,7 @@ export const linkedAppsMessages = {
   review: (app: string, idle: string | null) =>
     idle ? `${app} hasn’t been verified by Yahel and hasn’t been used for ${idle}. If you don’t need it, remove its access.` : `${app} hasn’t been verified by Yahel. If you don’t need it, remove its access.`,
   keepAccess: 'Keep access',
-  kept: (app: string) => `Okay. We won’t flag ${app} again unless something changes.`,
+  kept: (app: string) => `${app} keeps its access.`,
   signInTitle: 'Sign in with Yahel',
   signInText: (app: string) => `You sign in to ${app} with your Yahel Account. It can see your name, email address and profile picture.`,
   since: 'Since',
@@ -61,7 +61,9 @@ export const linkedAppsMessages = {
 
   close: 'Close',
   cancel: 'Cancel',
-  confirm: 'Confirm',
+  stopConfirm: 'Stop using',
+  stopping: 'Stopping…',
+  removing: 'Removing…',
   stopTitle: 'Stop using Sign in with Yahel?',
   stopText: (app: string) => `You won’t be able to sign in to ${app} with Yahel. To keep your account there, set a password in ${app} first. Your account and data in ${app} aren’t deleted.`,
   accessTitle: (app: string) => `Remove ${app}’s access?`,
@@ -75,8 +77,7 @@ export const linkedAppsMessages = {
     data: (app: string) => `${app} can no longer use your data.`,
     all: (app: string) => `${app} no longer has any connection to your account.`,
   } satisfies Record<LinkedAppPart, (app: string) => string>,
-  undo: 'Undo',
-  removeFailed: (app: string) => `${app} couldn’t be removed, so nothing has changed. Try again.`,
+  removeFailed: (app: string) => `That didn’t go through, so ${app} still has what it had. Check your connection and try again.`,
 
   /** What each scope lets an app do, as the boards word it. A scope not listed here is shown by its name. */
   scopes: {

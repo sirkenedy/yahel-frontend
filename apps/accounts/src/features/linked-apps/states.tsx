@@ -1,4 +1,4 @@
-import { AccountButton, AccountEmpty, FlowLink, FlowWaiting } from '@yahel/ui';
+import { AccountEmpty, FlowButton, FlowLink, FlowWaiting } from '@yahel/ui';
 import { linkedAppsMessages as m } from './messages';
 
 export const Loading = () => <FlowWaiting title={m.loading}>{null}</FlowWaiting>;
@@ -6,7 +6,15 @@ export const Loading = () => <FlowWaiting title={m.loading}>{null}</FlowWaiting>
 /** A read that failed: what happened, and a way to try again. */
 export function LoadFailed({ title, onRetry }: { title: string; onRetry: () => void }) {
   return (
-    <AccountEmpty icon="alert" title={title} action={<AccountButton variant="primary" onPress={onRetry}>{m.tryAgain}</AccountButton>}>
+    <AccountEmpty
+      icon="alert"
+      title={title}
+      action={
+        <FlowButton variant="primary" onPress={onRetry}>
+          {m.tryAgain}
+        </FlowButton>
+      }
+    >
       {m.loadFailedLede}
     </AccountEmpty>
   );

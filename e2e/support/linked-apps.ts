@@ -49,7 +49,7 @@ const linkedAppsPages: Screen[] = [
     open: async (page) => {
       await openApp(page, 'Market Ledger');
       await page.getByRole('button', { name: 'Remove access' }).first().click();
-      await page.getByRole('dialog', { name: 'Remove Market Ledger’s access?' }).waitFor();
+      await page.getByRole('alertdialog', { name: 'Remove Market Ledger’s access?' }).waitFor();
     },
   },
   {
@@ -57,7 +57,17 @@ const linkedAppsPages: Screen[] = [
     open: async (page) => {
       await openApp(page, 'Lagos Rides');
       await page.getByRole('button', { name: 'Stop using Sign in with Yahel' }).click();
-      await page.getByRole('dialog', { name: 'Stop using Sign in with Yahel?' }).waitFor();
+      await page.getByRole('alertdialog', { name: 'Stop using Sign in with Yahel?' }).waitFor();
+    },
+  },
+  {
+    name: 'linked apps: remove all, failed',
+    open: async (page) => {
+      const api = await openApp(page, 'Kanban Cloud');
+      api.failNext('/v1/me/linked-apps/kanban-cloud', 503);
+      await page.getByRole('button', { name: 'Remove all connections' }).click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Remove all' }).click();
+      await page.getByRole('alertdialog').getByRole('alert').waitFor();
     },
   },
   { name: 'linked apps: none yet', open: (page) => openAccountPage(page, '/account/linked-apps', { linkedApps: [] }).then(() => page.getByRole('heading', { name: 'You haven’t linked any apps yet' }).waitFor()) },

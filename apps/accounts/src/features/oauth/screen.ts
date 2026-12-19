@@ -4,8 +4,6 @@ import { productNouns } from './messages';
 import type { AppFacts } from './screens/parts';
 import { webAddressOf } from '../../flow/web-address';
 
-export { webAddressOf };
-
 /**
  * What the signed-in account sees before an app is let in:
  * - `approve`: nothing; one of our own apps, or an app that already has everything it asks for, is let in at once;

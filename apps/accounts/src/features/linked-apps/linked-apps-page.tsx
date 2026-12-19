@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ApiClient, LinkedApp } from '@yahel/api-client';
-import { AccountEmpty, AccountFilter, AccountPage, AccountRow, AccountRows, AccountSearch, AccountTabs, AccountTag, AppInitials, FlowButton } from '@yahel/ui';
+import { AccountEmpty, AccountFilter, AccountPage, AccountRow, AccountRows, AccountSearch, AccountTabs, AppTile, FlowButton, FlowTag } from '@yahel/ui';
 import { useEffect, useState } from 'react';
 import { appsShown, countsOf, firstTabOf, listOf, productsInUse, productsOf, readsMail, relativeDay } from './linked-apps';
 import type { LinkedAppsTab, ProductFilter } from './linked-apps';
@@ -68,14 +68,14 @@ function AppLists({ apps, locale, appHref }: { apps: readonly LinkedApp[]; local
               <AccountRow
                 key={app.clientId}
                 href={appHref(app.clientId)}
-                tile={<AppInitials name={app.name} id={app.clientId} />}
+                tile={<AppTile name={app.name} toneKey={app.clientId} size="row" />}
                 title={app.name}
                 detail={tab === 'data' ? m.accessTo(listOf(productsOf(app).map((id) => m.products[id]), locale)) : app.lastUsedAt ? m.lastUsed(relativeDay(app.lastUsedAt, now, locale)) : m.notUsedYet}
                 tags={
                   readsMail(app) || !app.verified ? (
                     <>
-                      {readsMail(app) ? <AccountTag tone="danger">{m.readsEmail}</AccountTag> : null}
-                      {app.verified ? null : <AccountTag tone="warning">{m.notVerified}</AccountTag>}
+                      {readsMail(app) ? <FlowTag tone="danger">{m.readsEmail}</FlowTag> : null}
+                      {app.verified ? null : <FlowTag tone="warning">{m.notVerified}</FlowTag>}
                     </>
                   ) : null
                 }

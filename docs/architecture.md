@@ -98,7 +98,7 @@ apps/accounts/src/
     step-frame.tsx              the way back, the question, the page title, and whatever a request has to tell
   features/chrome/              the frame around every flow: brand, theme control, footer
   features/account/             Yahel Account's frame (`/account`): the bar, the menu of sections (`sections.ts`) and whose account it shows (F-141)
-  features/linked-apps/         Linked apps, the account's first section: the list, an app's page, removals with Undo
+  features/linked-apps/         Linked apps, the account's first section: the list, an app's page, removing an app's access
   config.ts                     every outbound address, from `VITE_*` settings; nothing is derived from the host
 ```
 
@@ -164,7 +164,7 @@ Every pull request must pass all of these. They are what makes unattended mergin
 | Lint | Accessibility rules, no `fetch`, storage or raw React Aria in apps, no `any` | `eslint.config.mjs` |
 | Types | Strict TypeScript across every package | `tsc` |
 | Unit tests | Behaviour of the client, session, components and features | Vitest |
-| Build and budget | It builds; bundles stay within size budgets | `scripts/check-bundle-budget.mjs` |
+| Build and budget | It builds; the first load and each later file stay within size budgets (F-142) | `scripts/check-bundle-budget.mjs` |
 | Browser tests | Each flow works on desktop, mobile and mobile Safari. The accounts app is tested as a demo build (stand-ins on) served on its own port | Playwright |
 | Accessibility and layout | Every screen in four themes; no sideways scroll; touch targets; 200% text; right to left | `e2e/quality.spec.ts` |
 | Security | No known-vulnerable shipped dependency, no secret in history, static analysis clean | CI `security`, `codeql` |

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ApiClient, LinkedAppDetail, LinkedAppPart } from '@yahel/api-client';
-import { AccountAlert, AccountButton, AccountCard, AccountDialog, AccountExternalLink, AccountFacts, AccountPage, AccountTag, AppInitials } from '@yahel/ui';
+import { AccountAlert, AccountCard, AccountDialog, AccountExternalLink, AccountFacts, AccountPage, AppTile, FlowButton, FlowTag } from '@yahel/ui';
 import { useEffect, useState } from 'react';
 import { say } from '../../flow/toasts';
 import { webAddressOf } from '../../flow/web-address';
@@ -16,74 +16,93 @@ export interface LinkedAppPageProps {
   locale: string | null;
   clientId: string;
   listHref: string;
-  /** Back to the list, when nothing of the app is left. */
+  /** Back to the list, once nothing of the app is left. */
   toList: () => void;
   pageTitle: (title: string) => string;
 }
 
-// Kept for this page session only: the backend has nowhere to keep it yet.
+// "Keep access", by account and app, for this page session only: the backend has nowhere to keep it yet.
 const kept = new Set<string>();
+const keptKey = (handle: string | null, clientId: string) => `${handle ?? ''} ${clientId}`;
 
 /** One linked app: when it was let in, what it can do, who makes it, and the ways to take its access away. */
 export function LinkedAppPage({ api, handle, locale, clientId, listHref, toList, pageTitle }: LinkedAppPageProps) {
   const app = useQuery(linkedAppQuery(api, handle, clientId));
-  const remove = useRemoveLinkedApp(api, handle, toList);
   const name = app.data?.name;
   useEffect(() => {
     if (name) document.title = pageTitle(name);
   }, [name, pageTitle]);
 
-  if (app.data) return <AppDetails app={app.data} locale={locale} listHref={listHref} onRemove={(part) => remove(app.data, part)} />;
+  // An app the server no longer knows for this account is gone, whatever an earlier answer said.
+  if (isNotLinked(app.error)) {
+    return (
+      <AccountPage title={m.title} back={{ href: listHref, label: m.back }}>
+        <NotLinked listHref={listHref} />
+      </AccountPage>
+    );
+  }
+  if (app.data) return <AppDetails api={api} handle={handle} app={app.data} locale={locale} listHref={listHref} toList={toList} />;
   return (
     <AccountPage title={m.title} back={{ href: listHref, label: m.back }}>
-      {app.isPending ? <Loading /> : isNotLinked(app.error) ? <NotLinked listHref={listHref} /> : <LoadFailed title={m.appFailedTitle} onRetry={() => void app.refetch()} />}
+      {app.isPending ? <Loading /> : <LoadFailed title={m.appFailedTitle} onRetry={() => void app.refetch()} />}
     </AccountPage>
   );
 }
 
 interface AppDetailsProps {
+  api: ApiClient;
+  handle: string | null;
   app: LinkedAppDetail;
   locale: string | null;
   listHref: string;
-  onRemove: (part: LinkedAppPart) => void;
+  toList: () => void;
 }
 
-function AppDetails({ app, locale, listHref, onRemove }: AppDetailsProps) {
+function AppDetails({ api, handle, app, locale, listHref, toList }: AppDetailsProps) {
   const [asking, setAsking] = useState<LinkedAppPart | null>(null);
-  const [review, setReview] = useState(() => needsReview(app) && !kept.has(app.clientId));
+  // Bumped when the control that had focus goes away, so focus moves to the page's title rather than the page body.
+  const [refocus, setRefocus] = useState(0);
+  const [review, setReview] = useState(() => needsReview(app) && !kept.has(keptKey(handle, app.clientId)));
+  const remove = useRemoveLinkedApp(api, handle, (anythingLeft) => {
+    setAsking(null);
+    if (anythingLeft) setRefocus((count) => count + 1);
+    else toList();
+  });
   const now = new Date();
   const website = webAddressOf(app.about.website);
   const privacy = webAddressOf(app.about.privacyPolicyUrl);
-  const confirm = (part: LinkedAppPart) => {
-    setAsking(null);
-    onRemove(part);
+  const ask = (part: LinkedAppPart) => {
+    remove.reset();
+    setAsking(part);
   };
-  const dialogs: Record<LinkedAppPart, { title: string; text: string; confirm: string }> = {
-    signIn: { title: m.stopTitle, text: m.stopText(app.name), confirm: m.confirm },
-    data: { title: m.accessTitle(app.name), text: m.accessText(app.name), confirm: m.removeAccess },
-    all: { title: m.allTitle(app.name), text: m.allText, confirm: m.removeAllConfirm },
+  const dialogs: Record<LinkedAppPart, { title: string; text: string; confirm: string; pending: string }> = {
+    signIn: { title: m.stopTitle, text: m.stopText(app.name), confirm: m.stopConfirm, pending: m.stopping },
+    data: { title: m.accessTitle(app.name), text: m.accessText(app.name), confirm: m.removeAccess, pending: m.removing },
+    all: { title: m.allTitle(app.name), text: m.allText, confirm: m.removeAllConfirm, pending: m.removing },
   };
   const dialog = dialogs[asking ?? 'all'];
 
   return (
-    <AccountPage title={app.name} back={{ href: listHref, label: m.back }} tile={<AppInitials name={app.name} id={app.clientId} size="large" />}>
+    <AccountPage title={app.name} back={{ href: listHref, label: m.back }} tile={<AppTile name={app.name} toneKey={app.clientId} size="small" />} focusKey={refocus}>
       {review && app.dataAccess.length ? (
         <AccountAlert
           title={m.reviewTitle}
           actions={
             <>
-              <AccountButton
+              <FlowButton
+                variant="quiet"
                 onPress={() => {
-                  kept.add(app.clientId);
+                  kept.add(keptKey(handle, app.clientId));
                   setReview(false);
+                  setRefocus((count) => count + 1);
                   say(m.kept(app.name));
                 }}
               >
                 {m.keepAccess}
-              </AccountButton>
-              <AccountButton variant="primary" onPress={() => setAsking('data')}>
+              </FlowButton>
+              <FlowButton variant="primary" onPress={() => ask('data')}>
                 {m.removeAccess}
-              </AccountButton>
+              </FlowButton>
             </>
           }
         >
@@ -99,9 +118,9 @@ function AppDetails({ app, locale, listHref, onRemove }: AppDetailsProps) {
               { term: m.lastUsedTerm, value: app.lastUsedAt ? capitalised(relativeDay(app.lastUsedAt, now, locale), locale) : m.notUsedYet },
             ]}
           />
-          <AccountButton icon="leave" onPress={() => setAsking('signIn')}>
+          <FlowButton variant="quiet" icon="leave" onPress={() => ask('signIn')}>
             {m.stopSignIn}
-          </AccountButton>
+          </FlowButton>
         </AccountCard>
       ) : null}
       {app.dataAccess.length ? (
@@ -114,22 +133,22 @@ function AppDetails({ app, locale, listHref, onRemove }: AppDetailsProps) {
                     <b>{m.scopes[scope] ?? scope}</b>
                     <span className="ws-acct-note">{m.products[access.product]}</span>
                   </span>
-                  {access.product === 'mail' ? <AccountTag tone="danger">{m.restricted}</AccountTag> : null}
+                  {access.product === 'mail' ? <FlowTag tone="danger">{m.restricted}</FlowTag> : null}
                 </div>
               )),
             )}
           </div>
-          <AccountButton variant="danger" icon="close" onPress={() => setAsking('data')}>
+          <FlowButton variant="destructive" icon="close" onPress={() => ask('data')}>
             {m.removeAccess}
-          </AccountButton>
+          </FlowButton>
         </AccountCard>
       ) : null}
       <AccountCard title={m.aboutTitle}>
         <AccountFacts
           items={[
-            ...(app.about.developerEmail ? [{ term: m.madeBy, value: app.about.developerEmail }] : []),
+            ...(app.about.developerEmail ? [{ term: m.madeBy, value: app.about.developerEmail, wide: true }] : []),
             ...(website ? [{ term: m.website, value: new URL(website).host, mono: true }] : []),
-            { term: m.verifiedBy, value: app.verified ? <AccountTag tone="success">{m.verified}</AccountTag> : <AccountTag tone="warning">{m.notVerified}</AccountTag> },
+            { term: m.verifiedBy, value: app.verified ? <FlowTag tone="success">{m.verified}</FlowTag> : <FlowTag tone="warning">{m.notVerified}</FlowTag> },
           ]}
         />
         {privacy ? (
@@ -141,13 +160,25 @@ function AppDetails({ app, locale, listHref, onRemove }: AppDetailsProps) {
         ) : null}
       </AccountCard>
       {app.signIn && app.dataAccess.length ? (
-        <div>
-          <AccountButton variant="danger" icon="trash" onPress={() => setAsking('all')}>
+        <div className="ws-acct-foot">
+          <FlowButton variant="destructive" icon="trash" onPress={() => ask('all')}>
             {m.removeAll}
-          </AccountButton>
+          </FlowButton>
         </div>
       ) : null}
-      <AccountDialog isOpen={asking !== null} onClose={() => setAsking(null)} title={dialog.title} closeLabel={m.close} cancelLabel={m.cancel} confirmLabel={dialog.confirm} onConfirm={() => asking && confirm(asking)}>
+      <AccountDialog
+        isOpen={asking !== null}
+        onClose={() => setAsking(null)}
+        title={dialog.title}
+        closeLabel={m.close}
+        cancelLabel={m.cancel}
+        confirmLabel={dialog.confirm}
+        pendingLabel={dialog.pending}
+        isPending={remove.isPending}
+        error={remove.isError ? m.removeFailed(app.name) : null}
+        retryLabel={m.tryAgain}
+        onConfirm={() => asking && remove.mutate({ app, part: asking })}
+      >
         {dialog.text}
       </AccountDialog>
     </AccountPage>

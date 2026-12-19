@@ -6,6 +6,8 @@ export const accountMessages = {
   skip: 'Skip to content',
   showMenu: 'Show menu',
   hideMenu: 'Hide menu',
+  expandMenu: 'Expand menu',
+  collapseMenu: 'Collapse menu',
   menu: 'Your Yahel Account',
   heading: 'Your account',
   help: 'Help',

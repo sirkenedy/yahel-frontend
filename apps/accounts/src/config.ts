@@ -69,8 +69,8 @@ export const config = {
     if (address === appUrl) return appHome(slot);
     return adminSetting && address === adminSetting ? adminHome(slot) : address;
   },
-  /** Account settings for the account in `slot`, behind "Manage your account". Unset, the app's own. */
-  accountSettings: (slot: number) => new URL(`u/${slot}/account`, webAddress(env.VITE_ACCOUNT_URL) ?? appUrl).href,
+  /** Yahel Account, behind "Manage your account": this app's own area, for the account the tab is using (F-141). */
+  accountSettings: () => '/account',
   businessTermsUrl: webAddress(env.VITE_BUSINESS_TERMS_URL),
   trialTermsUrl: webAddress(env.VITE_TRIAL_TERMS_URL),
   domainTermsUrl: webAddress(env.VITE_DOMAIN_TERMS_URL),

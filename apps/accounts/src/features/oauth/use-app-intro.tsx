@@ -4,7 +4,8 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppDetails } from './app-details';
 import { appAccessMessages as m } from './messages';
-import { appFactsOf, monthOf, webAddressOf } from './screen';
+import { appFactsOf, monthOf } from './screen';
+import { webAddressOf } from '../../flow/web-address';
 import { AppName, AppPolicies } from './screens/parts';
 
 /** What sign-in shows of an outside app while the person picks an account (screens 01 and 02). */

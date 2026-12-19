@@ -31,7 +31,7 @@ export function AccountFrame({ pathname, links, theme, menu, children }: Account
   );
   return (
     <AccountShell
-      labels={{ skip: m.skip, showMenu: m.showMenu, hideMenu: m.hideMenu, menu: m.menu, heading: m.heading }}
+      labels={{ skip: m.skip, showMenu: m.showMenu, hideMenu: m.hideMenu, expandMenu: m.expandMenu, collapseMenu: m.collapseMenu, menu: m.menu, heading: m.heading }}
       brand={
         <FlowShell.BrandLink href={firstSection.href} label={m.brand}>
           <AdminMark label={m.brand} word={m.brandWord} product={m.brandProduct} />
@@ -49,7 +49,7 @@ export function AccountFrame({ pathname, links, theme, menu, children }: Account
       footer={footer}
       toast={
         toast ? (
-          <FlowToast key={toast.id} tone={toast.tone} closeLabel={flowMessages.dismiss} onClose={() => (toast.action?.onDismiss ? toast.action.onDismiss() : dismissToast())} action={toast.action}>
+          <FlowToast key={toast.id} tone={toast.tone} closeLabel={flowMessages.dismiss} onClose={dismissToast}>
             {toast.text}
           </FlowToast>
         ) : null
