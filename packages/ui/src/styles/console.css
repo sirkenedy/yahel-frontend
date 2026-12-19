@@ -49,7 +49,7 @@
   overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
 }
-.ws-console :where(:focus-visible) { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
+.ws-console :where(:focus-visible:not([tabindex='-1'], [data-quiet-focus])) { outline: var(--ws-border-focus) solid var(--ws-color-daylight-accent); outline-offset: var(--ws-border-focus-offset); }
 .ws-console h1, .ws-console h2, .ws-console h3, .ws-console p { margin: 0; }
 .ws-console__skip { position: absolute; inset-block-start: var(--ws-space-8); inset-inline-start: var(--ws-space-8); z-index: var(--ws-z-toast); display: inline-flex; align-items: center; min-height: var(--ws-target-touch); padding: 0 var(--ws-space-16); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-accent); color: var(--ws-color-daylight-on-accent); font-weight: var(--ws-weight-semibold); text-decoration: none; transform: translateY(-200%); }
 .ws-console__skip:focus-visible { transform: none; }

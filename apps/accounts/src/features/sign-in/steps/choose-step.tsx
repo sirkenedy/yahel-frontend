@@ -1,4 +1,4 @@
-import { AccountList, FlowButton, FlowNotice, FlowStep, FlowWaiting } from '@yahel/ui';
+import { AccountList, FlowButton, FlowNotice, FlowStep, FlowWaiting, moveFocus } from '@yahel/ui';
 import type { ClientAccount } from '@yahel/api-client';
 import { useEffect, useRef } from 'react';
 import { kindOf, nameOf, statusOf } from '../../../flow/accounts';
@@ -27,7 +27,7 @@ export function ChooseStep() {
     const pending = focusAfterRemoval.current;
     if (!pending || accounts.some((account) => account.handle === pending.removed)) return;
     focusAfterRemoval.current = null;
-    ((pending.next ? removeButtons.current.get(pending.next) : null) ?? anotherAccount.current)?.focus();
+    moveFocus((pending.next ? removeButtons.current.get(pending.next) : null) ?? anotherAccount.current);
   }, [accounts]);
 
   return (

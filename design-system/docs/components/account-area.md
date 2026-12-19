@@ -10,7 +10,7 @@ New parts, and why an existing one could not do: the frame and menu (`FlowShell`
 
 ## Purpose
 
-Where a signed-in person sees and changes their own account, in the shell at `/u/<slot>/account`, on a page of its own without the app's bar. It opens with Linked apps; Home, Personal info and Security and sign-in join as they are built.
+Where a signed-in person sees and changes their own account: the shell itself, whose home is `/u/<slot>/`. It opens with Linked apps; Home, Personal info and Security and sign-in join as they are built.
 
 ## Anatomy
 
@@ -73,7 +73,7 @@ Daylight colours (`color.daylight.*`) in all four themes; type from `type.flow-*
 - The dialog is an `alertdialog` labelled by its title and described by its text; its error is `role="alert"`.
 - A removal's success is told in the polite status region; its failure stays in the dialog.
 - Every target is at least 44 px on touch; tags are text, never colour alone.
-- One focus ring per control, and only for the keyboard (`:focus-visible`). The search bar draws its rounded ring itself (`:has(input:focus-visible)`) and its field draws none. React Aria's parts show theirs only with `data-focus-visible`. Focus moved by script after a pointer press (into the account menu, onto the dialog's Cancel) draws no ring until a key is pressed (`moveFocus`, `[data-quiet-focus]`).
+- Focus rings follow `../foundations/accessibility.md` (Focus rings): one per control, keyboard only; the title, focused on arrival and after a removal, draws none; the search bar draws its own rounded ring; focus moved by script after a pointer press (the account menu, the dialog's Cancel) uses `moveFocus`.
 
 ## Content
 

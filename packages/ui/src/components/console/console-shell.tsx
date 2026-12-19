@@ -1,4 +1,5 @@
 import { Button } from 'react-aria-components';
+import { moveFocus } from '../focus-modality';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { FlowIcon } from '../flow/flow-icon';
@@ -71,12 +72,12 @@ export function ConsoleShell({ labels, brand, search, actions, nav, toast, child
 
   const closeDrawer = () => {
     setOpen(false);
-    toggleRef.current?.focus();
+    moveFocus(toggleRef.current);
   };
 
   useEffect(() => {
     if (!overlay) return;
-    const frame = requestAnimationFrame(() => navRef.current?.querySelector<HTMLElement>('.ws-console-drawer-head button, .ws-console-nav a, .ws-console-nav button')?.focus());
+    const frame = requestAnimationFrame(() => moveFocus(navRef.current?.querySelector<HTMLElement>('.ws-console-drawer-head button, .ws-console-nav a, .ws-console-nav button')));
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false);

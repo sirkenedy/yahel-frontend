@@ -36,7 +36,7 @@ export interface AccountPageProps {
 export function AccountPage({ title, lede, tile, back, focusKey, children }: AccountPageProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
-  useEffect(() => heading.current?.focus({ preventScroll: true }), [title, focusKey]);
+  useEffect(() => moveFocus(heading.current), [title, focusKey]);
   return (
     <section className="ws-acct-page" aria-labelledby={titleId}>
       <div className="ws-acct-page__head" data-back={back ? true : undefined}>

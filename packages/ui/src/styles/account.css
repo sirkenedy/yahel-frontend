@@ -10,7 +10,6 @@
   font-size: var(--ws-type-flow-label-size);
   line-height: var(--ws-type-flow-label-line);
 }
-.ws-acct [data-quiet-focus]:focus-visible, .ws-acct [data-rac]:not(input, textarea):focus-visible:not([data-focus-visible]) { outline: none; }
 .ws-acct h1, .ws-acct h2 { margin: 0; font-family: var(--ws-font-display); font-weight: var(--ws-type-flow-display-weight); }
 .ws-acct p { margin: 0; }
 .ws-acct button { font-family: inherit; font-size: inherit; line-height: inherit; }
@@ -96,6 +95,7 @@
 
 .ws-acct-nomatch { align-items: center; gap: var(--ws-space-4); padding-block: var(--ws-space-20); text-align: center; }
 .ws-acct-card.ws-acct-nomatch > .ws-flow-button--link { align-self: center; min-height: var(--ws-space-32); }
+@media (pointer: coarse) { .ws-acct-card.ws-acct-nomatch > .ws-flow-button--link { min-height: var(--ws-target-touch); } }
 
 /* Buttons */
 

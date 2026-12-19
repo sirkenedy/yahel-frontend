@@ -19,3 +19,11 @@ Target: WCAG 2.2 AA on web, and full support for the platform accessibility sett
 | Cognitive | Consistent placement, plain language, one primary action, no forced time pressure. |
 | Screen readers | Every icon-only control has a name; live regions announce new mail, chat messages and save state without stealing focus. |
 | Language | Layouts mirror for right-to-left scripts; no text baked into images. |
+
+## Focus rings
+
+One system for every app (shell, accounts, Admin), in `@yahel/ui`'s styles; decision F-143.
+
+1. **A control shows exactly one ring, and only for keyboard focus.** The ring is `:focus-visible` (React Aria's parts: `data-focus-visible`), drawn on the control itself, or on the visible container that looks like the control (a search bar draws its rounded ring with `:has(input:focus-visible)`, and its field draws none). A child never draws a second outline.
+2. **What is focused by script so a screen reader starts there is not a control and never draws a ring**: a page or step title on arrival or after a change, `main`, a skip link's target, a region focused after an action. Such an element has `tabindex="-1"`, and that is the rule: every stylesheet's ring is written `:focus-visible:where(:not([tabindex='-1'], [data-quiet-focus]))` (the `:where` adds no weight, so a control's own rule still decides), and `[tabindex='-1']:focus` has no outline. A new stylesheet that draws a ring for everything inside it follows the same form; no page patches its own title.
+3. **A control focused by script after a pointer press shows no ring** (into a menu or dialog when it opens, back to a trigger, to the next button after a removal). Use `moveFocus(element)` from `@yahel/ui`, never `element.focus()`: after a pointer press it marks the element `data-quiet-focus` until a key is pressed or focus leaves; after a key it shows the ring as usual. Text fields keep the browser's rule and always show where typing goes.

@@ -13,7 +13,7 @@ if (typeof document !== 'undefined') {
 export function moveFocus(element: HTMLElement | null | undefined) {
   if (!element) return;
   element.focus({ preventScroll: true });
-  if (!byPointer) return;
+  if (!byPointer || element.hasAttribute('data-quiet-focus')) return;
   element.setAttribute('data-quiet-focus', '');
   const clear = () => {
     element.removeAttribute('data-quiet-focus');

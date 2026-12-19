@@ -1,8 +1,8 @@
 import type { Page, Route } from '@playwright/test';
 import { credentials, resetCode, temporaryCredentials, twoStepCredentials } from './api';
 
-/** The accounts app is served by its own preview server (see playwright.config.ts). */
-export const accountsUrl = 'http://localhost:4175';
+/** The accounts app is served by its own preview server (see playwright.config.ts); `ACCOUNTS_URL` points the tests at another, as when :4175 is taken. */
+export const accountsUrl = process.env.ACCOUNTS_URL ?? 'http://localhost:4175';
 export const at = (path: string) => `${accountsUrl}${path}`;
 
 /** Opens a country list, searches it for the country and picks it, as a person does (F-114). `field` is the label. */

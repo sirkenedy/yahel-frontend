@@ -16,15 +16,22 @@
   box-sizing: border-box;
 }
 
-.ws-root :focus-visible {
+/* Focus rings: one per control, for keyboard focus only (design-system/docs/foundations/accessibility.md, Focus rings).
+   A ring is drawn by each stylesheet's own `:focus-visible:where(:not([tabindex='-1'], [data-quiet-focus]))` (no added weight): an element focused
+   by script only so a screen reader starts there (a page title, `main`, a skip link's target, all `tabindex="-1"`) is not
+   a control and draws none, nor does a control focused by script after a pointer press (`moveFocus`). */
+.ws-root :focus-visible:where(:not([tabindex='-1'], [data-quiet-focus])) {
   outline: var(--ws-border-focus) solid var(--ws-color-accent-default);
   outline-offset: var(--ws-border-focus-offset);
+}
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 /* React Aria moves focus by script: into a menu when it opens, onto the item under the pointer, back to the button
    that opened it. The browser counts that focus as visible even after a click, so for React Aria's parts its own
    data-focus-visible decides, and a ring follows the keyboard only. Text inputs keep the browser's rule. */
-.ws-root [data-rac]:not(input, textarea):focus-visible:not([data-focus-visible]) {
+[data-rac]:not(input, textarea):focus-visible:not([data-focus-visible]) {
   outline: none;
 }
 

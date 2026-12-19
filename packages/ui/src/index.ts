@@ -25,6 +25,7 @@ export type { CodeInputProps } from './components/flow/code-input';
 export { AccountAvatar, AccountChip, AccountFace, AccountList } from './components/flow/account';
 export type { AccountAvatarProps, AccountChipProps, AccountFaceProps, AccountKind, AccountListAccountProps, AccountListProps } from './components/flow/account';
 export { AccountMenu } from './components/flow/account-menu';
+export { moveFocus } from './components/focus-modality';
 export { AccountShell } from './components/account/account-shell';
 export type { AccountSection, AccountShellLabels, AccountShellProps } from './components/account/account-shell';
 export { AccountAlert, AccountCard, AccountDialog, AccountEmpty, AccountExternalLink, AccountFacts, AccountFilter, AccountIconAction, AccountPage, AccountRow, AccountRows, AccountSearch, AccountTabs } from './components/account/account-parts';
