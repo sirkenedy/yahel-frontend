@@ -1760,9 +1760,34 @@
       },
       "CreateOAuthAppDto": {
         "properties": {
+          "allowedScopes": {
+            "description": "The most the app may ask for beyond basic sign-in",
+            "items": {
+              "enum": [
+                "openid",
+                "email",
+                "profile"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
           "clientId": {
             "example": "yahel-mail-ios",
             "type": "string"
+          },
+          "consentScreen": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OAuthConsentScreenDto"
+              }
+            ],
+            "description": "Replaced as a whole on update"
+          },
+          "firstParty": {
+            "default": true,
+            "description": "False for an outside app; an outside web app gets a client secret, shown once",
+            "type": "boolean"
           },
           "name": {
             "example": "Yahel Mail for iPhone",
@@ -1783,6 +1808,10 @@
               "native"
             ],
             "type": "string"
+          },
+          "verified": {
+            "description": "Set once our team has reviewed it",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2651,6 +2680,59 @@
         },
         "required": [
           "sendTo"
+        ],
+        "type": "object"
+      },
+      "ExternalMeResponseDto": {
+        "properties": {
+          "email": {
+            "description": "With the email scope",
+            "example": "ada@example.com",
+            "type": "string"
+          },
+          "emailVerified": {
+            "description": "With the email scope",
+            "example": true,
+            "type": "boolean"
+          },
+          "familyName": {
+            "description": "With the profile scope",
+            "example": "Obi",
+            "nullable": true,
+            "type": "object"
+          },
+          "givenName": {
+            "description": "With the profile scope",
+            "example": "Ada",
+            "nullable": true,
+            "type": "object"
+          },
+          "id": {
+            "description": "The person's permanent id",
+            "example": "6650f1c2a1b2c3d4e5f60718",
+            "type": "string"
+          },
+          "locale": {
+            "description": "Preferred language. With the profile scope",
+            "example": "en-GB",
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "description": "With the profile scope",
+            "example": "Ada Obi",
+            "nullable": true,
+            "type": "object"
+          },
+          "picture": {
+            "description": "Profile photo address. With the profile scope",
+            "example": "https://files.yahel.com/photos/ada.jpg",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       },
@@ -3991,6 +4073,18 @@
         ],
         "type": "object"
       },
+      "OAuthApproveRequestDto": {
+        "properties": {
+          "scopes": {
+            "description": "The scopes the person ticked, from toGrant",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "OAuthApproveResponseDto": {
         "properties": {
           "redirectTo": {
@@ -4003,15 +4097,118 @@
         ],
         "type": "object"
       },
+      "OAuthConsentScreenDto": {
+        "properties": {
+          "developerEmail": {
+            "example": "developers@acme.example",
+            "type": "string"
+          },
+          "logoUrl": {
+            "example": "https://acme.example/logo.png",
+            "type": "string"
+          },
+          "privacyPolicyUrl": {
+            "example": "https://acme.example/privacy",
+            "type": "string"
+          },
+          "termsUrl": {
+            "example": "https://acme.example/terms",
+            "type": "string"
+          },
+          "website": {
+            "example": "https://acme.example",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OAuthDecisionResponseDto": {
+        "properties": {
+          "alreadyGranted": {
+            "example": [
+              "openid",
+              "email"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "blocked": {
+            "description": "A work account asked for more than basic sign-in by an app its organisation hasn't reviewed",
+            "type": "boolean"
+          },
+          "needsConsent": {
+            "type": "boolean"
+          },
+          "toGrant": {
+            "example": [
+              "profile"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "unverifiedWarning": {
+            "description": "The app is not verified and asks for more than basic access",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "blocked",
+          "alreadyGranted",
+          "toGrant",
+          "needsConsent",
+          "unverifiedWarning"
+        ],
+        "type": "object"
+      },
       "OAuthRequestAppDto": {
         "properties": {
+          "developerEmail": {
+            "example": "developers@acme.example",
+            "type": "string"
+          },
+          "firstParty": {
+            "description": "One of our own apps",
+            "type": "boolean"
+          },
+          "logoUrl": {
+            "example": "https://acme.example/logo.png",
+            "type": "string"
+          },
           "name": {
-            "example": "Yahel Mail for iPhone",
+            "example": "Acme CRM",
+            "type": "string"
+          },
+          "privacyPolicyUrl": {
+            "example": "https://acme.example/privacy",
+            "type": "string"
+          },
+          "since": {
+            "description": "When the app was registered",
+            "format": "date-time",
+            "type": "string"
+          },
+          "termsUrl": {
+            "example": "https://acme.example/terms",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Reviewed by Yahel",
+            "type": "boolean"
+          },
+          "website": {
+            "example": "https://acme.example",
             "type": "string"
           }
         },
         "required": [
-          "name"
+          "name",
+          "verified",
+          "firstParty",
+          "since"
         ],
         "type": "object"
       },
@@ -4019,10 +4216,42 @@
         "properties": {
           "app": {
             "$ref": "#/components/schemas/OAuthRequestAppDto"
+          },
+          "scopes": {
+            "items": {
+              "$ref": "#/components/schemas/OAuthRequestScopeDto"
+            },
+            "type": "array"
           }
         },
         "required": [
-          "app"
+          "app",
+          "scopes"
+        ],
+        "type": "object"
+      },
+      "OAuthRequestScopeDto": {
+        "properties": {
+          "description": {
+            "example": "See your email address",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "basic",
+              "sensitive"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "example": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "level",
+          "description"
         ],
         "type": "object"
       },
@@ -5646,6 +5875,27 @@
         ],
         "type": "object"
       },
+      "RevokeRequestDto": {
+        "properties": {
+          "client_id": {
+            "example": "yahel-mail-ios",
+            "type": "string"
+          },
+          "token": {
+            "description": "A refresh token",
+            "type": "string"
+          },
+          "token_type_hint": {
+            "example": "refresh_token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "client_id"
+        ],
+        "type": "object"
+      },
       "RoomBookingLimitsResponseDto": {
         "properties": {
           "horizon": {
@@ -6328,6 +6578,75 @@
         ],
         "type": "object"
       },
+      "TokenRequestDto": {
+        "properties": {
+          "client_id": {
+            "example": "yahel-mail-ios",
+            "type": "string"
+          },
+          "client_secret": {
+            "description": "Outside server apps only; may be sent as HTTP Basic credentials instead",
+            "type": "string"
+          },
+          "code": {
+            "description": "authorization_code only",
+            "type": "string"
+          },
+          "code_verifier": {
+            "description": "authorization_code only, 43–128 characters",
+            "type": "string"
+          },
+          "grant_type": {
+            "enum": [
+              "authorization_code",
+              "refresh_token"
+            ],
+            "type": "string"
+          },
+          "redirect_uri": {
+            "description": "authorization_code only",
+            "type": "string"
+          },
+          "refresh_token": {
+            "description": "refresh_token only",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grant_type",
+          "client_id"
+        ],
+        "type": "object"
+      },
+      "TokenResponseDto": {
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "expires_in": {
+            "example": 900,
+            "type": "number"
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "scope": {
+            "example": "openid email",
+            "type": "string"
+          },
+          "token_type": {
+            "example": "Bearer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in",
+          "refresh_token"
+        ],
+        "type": "object"
+      },
       "TrustedContactConsentDto": {
         "properties": {
           "token": {
@@ -6618,6 +6937,26 @@
       },
       "UpdateOAuthAppDto": {
         "properties": {
+          "allowedScopes": {
+            "description": "The most the app may ask for beyond basic sign-in",
+            "items": {
+              "enum": [
+                "openid",
+                "email",
+                "profile"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "consentScreen": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OAuthConsentScreenDto"
+              }
+            ],
+            "description": "Replaced as a whole on update"
+          },
           "name": {
             "type": "string"
           },
@@ -6633,6 +6972,10 @@
               "suspended"
             ],
             "type": "string"
+          },
+          "verified": {
+            "description": "Set once our team has reviewed it",
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -16764,7 +17107,7 @@
             "description": ""
           }
         },
-        "summary": "Start sign-in for one of our apps; redirects to the accounts sign-in page",
+        "summary": "Start sign-in for an app; redirects to the accounts sign-in page, or to its error page for an unknown app or address",
         "tags": [
           "OAuth"
         ]
@@ -16795,7 +17138,7 @@
             "description": ""
           }
         },
-        "summary": "The app a pending sign-in request is for",
+        "summary": "The app a pending sign-in request is for, and what it asks for",
         "tags": [
           "OAuth"
         ]
@@ -16804,6 +17147,88 @@
     "/api/v1/oauth2/requests/{requestId}/approve": {
       "post": {
         "operationId": "OAuthController_approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthApproveRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthApproveResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Finish a sign-in request as the signed-in account and get the return address",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/v1/oauth2/requests/{requestId}/decision": {
+      "get": {
+        "operationId": "OAuthController_decide",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthDecisionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether the signed-in account is blocked, or must consent, for a sign-in request",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/v1/oauth2/requests/{requestId}/deny": {
+      "post": {
+        "operationId": "OAuthController_deny",
         "parameters": [
           {
             "in": "path",
@@ -16826,12 +17251,74 @@
             "description": ""
           }
         },
-        "security": [
-          {
-            "bearer": []
+        "summary": "Refuse a sign-in request and get the return address with access_denied",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/v1/oauth2/revoke": {
+      "post": {
+        "operationId": "OAuthController_revoke",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeRequestDto"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
           }
-        ],
-        "summary": "Finish a sign-in request as the signed-in account and get the return address",
+        },
+        "summary": "End an app's session by its refresh token (RFC 7009); always 200",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
+    "/api/v1/oauth2/token": {
+      "post": {
+        "operationId": "OAuthController_token",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequestDto"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Swap a sign-in code or a refresh token for tokens (OAuth 2.0 token endpoint)",
         "tags": [
           "OAuth"
         ]

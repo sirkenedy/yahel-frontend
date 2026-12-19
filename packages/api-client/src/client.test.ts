@@ -493,8 +493,10 @@ describe('createApiClient', () => {
 
   it.each([
     ['request', (api: ReturnType<typeof createApiClient>) => api.oauth.request('a3f9'.repeat(16)), 'GET', `/api/v1/oauth2/requests/${'a3f9'.repeat(16)}`, undefined, { app: { name: 'Yahel Mail' } }],
+    ['decision', (api: ReturnType<typeof createApiClient>) => api.oauth.decision('a3f9'.repeat(16)), 'GET', `/api/v1/oauth2/requests/${'a3f9'.repeat(16)}/decision`, 'Bearer token-1', { blocked: false, alreadyGranted: [], toGrant: ['openid'], needsConsent: true, unverifiedWarning: false }],
     ['approve', (api: ReturnType<typeof createApiClient>) => api.oauth.approve('a3f9'.repeat(16)), 'POST', `/api/v1/oauth2/requests/${'a3f9'.repeat(16)}/approve`, 'Bearer token-1', { redirectTo: 'https://mail.yahel.example/cb?code=c&state=s' }],
-  ] as const)('oauth.%s sends %s to the request, with the bearer token only to approve', async (_, call, method, path, authorization, data) => {
+    ['deny', (api: ReturnType<typeof createApiClient>) => api.oauth.deny('a3f9'.repeat(16)), 'POST', `/api/v1/oauth2/requests/${'a3f9'.repeat(16)}/deny`, undefined, { redirectTo: 'https://mail.yahel.example/cb?error=access_denied' }],
+  ] as const)('oauth.%s sends %s to the request, with the bearer token only once signed in', async (_, call, method, path, authorization, data) => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
 
@@ -504,6 +506,15 @@ describe('createApiClient', () => {
     expect(url).toBe(`http://api.test${path}`);
     expect(init.method).toBe(method);
     expect(init.headers.Authorization).toBe(authorization);
+  });
+
+  it('oauth.approve sends the ticked scopes', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: { redirectTo: 'https://app.example/cb?code=c' } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await api.oauth.approve('a3f9'.repeat(16), { scopes: ['calendar.read'] });
+
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ scopes: ['calendar.read'] });
   });
 
   it('keeps the one-time token a sign-in refused with FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED carries', async () => {

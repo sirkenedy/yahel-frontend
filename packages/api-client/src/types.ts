@@ -138,6 +138,15 @@ export type OAuthRequest = Schemas['OAuthRequestResponseDto'];
 /** `POST /oauth2/requests/:requestId/approve`: where the browser goes next, the app's own address with its code. */
 export type OAuthApproval = Schemas['OAuthApproveResponseDto'];
 
+/** `POST /oauth2/requests/:requestId/approve`: the boxes ticked, from the decision's `toGrant`. Basic scopes and earlier grants are kept without them. */
+export type OAuthApprovalBody = Schemas['OAuthApproveRequestDto'];
+
+/** `GET /oauth2/requests/:requestId/decision`: for the signed-in account, whether it is blocked, warned, asked, or let straight in. */
+export type OAuthDecision = Schemas['OAuthDecisionResponseDto'];
+
+/** One scope a request asks for, with its level and the words the consent screen shows. */
+export type OAuthScope = Schemas['OAuthRequestScopeDto'];
+
 /** `GET /admin/dashboard`: everything Home shows, in one answer. A setup item with `available: false` is not built yet. */
 export type AdminDashboard = Schemas['AdminDashboardResponseDto'];
 

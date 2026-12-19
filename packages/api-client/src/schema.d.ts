@@ -2877,7 +2877,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Start sign-in for one of our apps; redirects to the accounts sign-in page */
+        /** Start sign-in for an app; redirects to the accounts sign-in page, or to its error page for an unknown app or address */
         get: operations["OAuthController_authorize"];
         put?: never;
         post?: never;
@@ -2894,7 +2894,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The app a pending sign-in request is for */
+        /** The app a pending sign-in request is for, and what it asks for */
         get: operations["OAuthController_findRequest"];
         put?: never;
         post?: never;
@@ -2915,6 +2915,74 @@ export interface paths {
         put?: never;
         /** Finish a sign-in request as the signed-in account and get the return address */
         post: operations["OAuthController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/oauth2/requests/{requestId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the signed-in account is blocked, or must consent, for a sign-in request */
+        get: operations["OAuthController_decide"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/oauth2/requests/{requestId}/deny": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse a sign-in request and get the return address with access_denied */
+        post: operations["OAuthController_deny"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/oauth2/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End an app's session by its refresh token (RFC 7009); always 200 */
+        post: operations["OAuthController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/oauth2/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Swap a sign-in code or a refresh token for tokens (OAuth 2.0 token endpoint) */
+        post: operations["OAuthController_token"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3819,8 +3887,17 @@ export interface components {
             items: components["schemas"]["CreatedMemberItemDto"][];
         };
         CreateOAuthAppDto: {
+            /** @description The most the app may ask for beyond basic sign-in */
+            allowedScopes?: ("openid" | "email" | "profile")[];
             /** @example yahel-mail-ios */
             clientId: string;
+            /** @description Replaced as a whole on update */
+            consentScreen?: components["schemas"]["OAuthConsentScreenDto"];
+            /**
+             * @description False for an outside app; an outside web app gets a client secret, shown once
+             * @default true
+             */
+            firstParty: boolean;
             /** @example Yahel Mail for iPhone */
             name: string;
             /**
@@ -3831,6 +3908,8 @@ export interface components {
             redirectUris: string[];
             /** @enum {string} */
             type: "web" | "native";
+            /** @description Set once our team has reviewed it */
+            verified?: boolean;
         };
         CreateOuDto: {
             /** @example The platform engineering team */
@@ -4125,6 +4204,48 @@ export interface components {
         EmailTemporaryPasswordDto: {
             /** @enum {string} */
             sendTo: "personal_email" | "me";
+        };
+        ExternalMeResponseDto: {
+            /**
+             * @description With the email scope
+             * @example ada@example.com
+             */
+            email?: string;
+            /**
+             * @description With the email scope
+             * @example true
+             */
+            emailVerified?: boolean;
+            /**
+             * @description With the profile scope
+             * @example Obi
+             */
+            familyName?: Record<string, never> | null;
+            /**
+             * @description With the profile scope
+             * @example Ada
+             */
+            givenName?: Record<string, never> | null;
+            /**
+             * @description The person's permanent id
+             * @example 6650f1c2a1b2c3d4e5f60718
+             */
+            id: string;
+            /**
+             * @description Preferred language. With the profile scope
+             * @example en-GB
+             */
+            locale?: Record<string, never> | null;
+            /**
+             * @description With the profile scope
+             * @example Ada Obi
+             */
+            name?: Record<string, never> | null;
+            /**
+             * @description Profile photo address. With the profile scope
+             * @example https://files.yahel.com/photos/ada.jpg
+             */
+            picture?: Record<string, never> | null;
         };
         FindableGroupResponseDto: {
             can: components["schemas"]["GroupPermissionsResponseDto"];
@@ -4625,16 +4746,80 @@ export interface components {
             /** @example Lagoon */
             name: string;
         };
+        OAuthApproveRequestDto: {
+            /** @description The scopes the person ticked, from toGrant */
+            scopes?: string[];
+        };
         OAuthApproveResponseDto: {
             /** @example https://mail.yahel.com/oauth/callback?code=…&state=…&iss=… */
             redirectTo: string;
         };
+        OAuthConsentScreenDto: {
+            /** @example developers@acme.example */
+            developerEmail?: string;
+            /** @example https://acme.example/logo.png */
+            logoUrl?: string;
+            /** @example https://acme.example/privacy */
+            privacyPolicyUrl?: string;
+            /** @example https://acme.example/terms */
+            termsUrl?: string;
+            /** @example https://acme.example */
+            website?: string;
+        };
+        OAuthDecisionResponseDto: {
+            /**
+             * @example [
+             *       "openid",
+             *       "email"
+             *     ]
+             */
+            alreadyGranted: string[];
+            /** @description A work account asked for more than basic sign-in by an app its organisation hasn't reviewed */
+            blocked: boolean;
+            needsConsent: boolean;
+            /**
+             * @example [
+             *       "profile"
+             *     ]
+             */
+            toGrant: string[];
+            /** @description The app is not verified and asks for more than basic access */
+            unverifiedWarning: boolean;
+        };
         OAuthRequestAppDto: {
-            /** @example Yahel Mail for iPhone */
+            /** @example developers@acme.example */
+            developerEmail?: string;
+            /** @description One of our own apps */
+            firstParty: boolean;
+            /** @example https://acme.example/logo.png */
+            logoUrl?: string;
+            /** @example Acme CRM */
             name: string;
+            /** @example https://acme.example/privacy */
+            privacyPolicyUrl?: string;
+            /**
+             * Format: date-time
+             * @description When the app was registered
+             */
+            since: string;
+            /** @example https://acme.example/terms */
+            termsUrl?: string;
+            /** @description Reviewed by Yahel */
+            verified: boolean;
+            /** @example https://acme.example */
+            website?: string;
         };
         OAuthRequestResponseDto: {
             app: components["schemas"]["OAuthRequestAppDto"];
+            scopes: components["schemas"]["OAuthRequestScopeDto"][];
+        };
+        OAuthRequestScopeDto: {
+            /** @example See your email address */
+            description: string;
+            /** @enum {string} */
+            level: "basic" | "sensitive";
+            /** @example email */
+            scope: string;
         };
         OuPoliciesDto: {
             inheritFromParent?: boolean;
@@ -5353,6 +5538,14 @@ export interface components {
             /** @example East wing */
             section: string | null;
         };
+        RevokeRequestDto: {
+            /** @example yahel-mail-ios */
+            client_id: string;
+            /** @description A refresh token */
+            token: string;
+            /** @example refresh_token */
+            token_type_hint?: string;
+        };
         RoomBookingLimitsResponseDto: {
             /**
              * @description How far ahead people can book
@@ -5617,6 +5810,32 @@ export interface components {
             /** Format: date-time */
             startedAt: string | null;
         };
+        TokenRequestDto: {
+            /** @example yahel-mail-ios */
+            client_id: string;
+            /** @description Outside server apps only; may be sent as HTTP Basic credentials instead */
+            client_secret?: string;
+            /** @description authorization_code only */
+            code?: string;
+            /** @description authorization_code only, 43–128 characters */
+            code_verifier?: string;
+            /** @enum {string} */
+            grant_type: "authorization_code" | "refresh_token";
+            /** @description authorization_code only */
+            redirect_uri?: string;
+            /** @description refresh_token only */
+            refresh_token?: string;
+        };
+        TokenResponseDto: {
+            access_token: string;
+            /** @example 900 */
+            expires_in: number;
+            refresh_token: string;
+            /** @example openid email */
+            scope?: string;
+            /** @example Bearer */
+            token_type: string;
+        };
         TrustedContactConsentDto: {
             /**
              * @description Token embedded in the invitation link sent to the trusted contact
@@ -5744,10 +5963,16 @@ export interface components {
             delivery: "each" | "digest" | "none";
         };
         UpdateOAuthAppDto: {
+            /** @description The most the app may ask for beyond basic sign-in */
+            allowedScopes?: ("openid" | "email" | "profile")[];
+            /** @description Replaced as a whole on update */
+            consentScreen?: components["schemas"]["OAuthConsentScreenDto"];
             name?: string;
             redirectUris?: string[];
             /** @enum {string} */
             status?: "active" | "suspended";
+            /** @description Set once our team has reviewed it */
+            verified?: boolean;
         };
         UpdateOuDto: {
             /** @example The platform engineering team */
@@ -10938,6 +11163,52 @@ export interface operations {
             };
             cookie?: never;
         };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OAuthApproveRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OAuthApproveResponseDto"];
+                };
+            };
+        };
+    };
+    OAuthController_decide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OAuthDecisionResponseDto"];
+                };
+            };
+        };
+    };
+    OAuthController_deny: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
         requestBody?: never;
         responses: {
             200: {
@@ -10946,6 +11217,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OAuthApproveResponseDto"];
+                };
+            };
+        };
+    };
+    OAuthController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeRequestDto"];
+                "application/x-www-form-urlencoded": components["schemas"]["RevokeRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OAuthController_token: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenRequestDto"];
+                "application/x-www-form-urlencoded": components["schemas"]["TokenRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponseDto"];
                 };
             };
         };
