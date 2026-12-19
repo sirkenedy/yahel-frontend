@@ -12,6 +12,7 @@
     "./daylight.css": "./src/styles/daylight.css",
     "./assets/*": "./assets/*",
     "./accounts.css": "./src/styles/accounts.css",
+    "./account.css": "./src/styles/account.css",
     "./console.css": "./src/styles/console.css"
   },
   "scripts": {

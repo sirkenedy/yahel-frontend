@@ -33,15 +33,15 @@ const FACE_TONES = 4;
 /**
  * Which of the console's face colours a person takes: 0 to 3, the same for the same key on every screen and device.
  * The boards give each person a colour of their own; with no colour stored for anyone, it is worked out from a stable
- * id (FNV-1a 32-bit, then the remainder), so it never changes with a rename.
+ * id (FNV-1a 32-bit, then the remainder), so it never changes with a rename. `tones` picks from another set of colours.
  */
-export function faceTone(key: string): number {
+export function faceTone(key: string, tones = FACE_TONES): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < key.length; i += 1) {
     hash ^= key.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193);
   }
-  return (hash >>> 0) % FACE_TONES;
+  return (hash >>> 0) % tones;
 }
 
 export interface AccountFaceProps {
