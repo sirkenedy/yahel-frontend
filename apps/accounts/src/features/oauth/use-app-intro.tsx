@@ -25,7 +25,7 @@ export function useAppIntro(request: OAuthRequest | undefined): AppIntro | null 
   if (!request || request.app.firstParty) return null;
   const app = appFactsOf(request);
   return {
-    handshake: <AppHandshake app={{ name: app.name, logoUrl: app.logoUrl }} />,
+    handshake: <AppHandshake app={{ name: app.name }} />,
     lede: (
       <>
         {m.continueTo}

@@ -13,6 +13,8 @@ export type Leaving = 'approve' | 'deny' | null;
  */
 export function useAppAccess(api: ApiClient, requestId: string) {
   const [leaving, setLeaving] = useState<Leaving>(null);
+  // Which was pressed last, so its failure is the one told.
+  const [last, setLast] = useState<Exclude<Leaving, null>>('approve');
 
   const approve = useFlowRequest({
     visit: 0,
@@ -32,12 +34,16 @@ export function useAppAccess(api: ApiClient, requestId: string) {
 
   return {
     leaving,
-    feedback: approve.feedback ?? deny.feedback,
+    feedback: last === 'approve' ? approve.feedback : deny.feedback,
     approve: (scopes: string[]) => {
-      if (approve.start(scopes)) setLeaving('approve');
+      if (!approve.start(scopes)) return;
+      setLast('approve');
+      setLeaving('approve');
     },
     deny: () => {
-      if (deny.start()) setLeaving('deny');
+      if (!deny.start()) return;
+      setLast('deny');
+      setLeaving('deny');
     },
   };
 }

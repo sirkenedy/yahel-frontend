@@ -3,10 +3,9 @@ import type { AccountKind } from '@yahel/ui';
 import type { Feedback } from '../../../flow/feedback';
 import { appAccessMessages as m } from '../messages';
 
-/** The app as the screens show it: its name, its tile, whether Yahel checked it, and its own pages. */
+/** The app as the screens show it: its name, whether Yahel checked it, and its own pages. */
 export interface AppFacts {
   name: string;
-  logoUrl: string | null;
   verified: boolean;
   privacyUrl: string | null;
   termsUrl: string | null;

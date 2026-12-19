@@ -3,7 +3,6 @@
 
 .ws-flow-app { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; width: var(--ws-flow-avatar-lg); height: var(--ws-flow-avatar-lg); border-radius: var(--ws-radius-lg); background: var(--ws-color-daylight-soft); color: var(--ws-color-daylight-canvas); font-size: var(--ws-type-flow-input-size); font-weight: var(--ws-weight-bold); letter-spacing: var(--ws-type-flow-display-tracking); }
 .ws-flow-app--small { width: var(--ws-flow-avatar-md); height: var(--ws-flow-avatar-md); border-radius: var(--ws-radius-md); font-size: var(--ws-type-flow-label-size); }
-.ws-flow-app__image { width: 100%; height: 100%; object-fit: cover; }
 .ws-flow-app--yahel { background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
 .ws-flow-emblem { width: calc(var(--ws-flow-avatar-lg) * 0.6); height: auto; }
 

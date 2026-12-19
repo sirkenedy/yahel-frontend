@@ -25,7 +25,7 @@ export function SignInScreen({ app, account, shares, openDetails, onCancel, onCo
   ];
   return (
     <FlowStep>
-      <AppHandshake app={{ name: app.name, logoUrl: app.logoUrl }} />
+      <AppHandshake app={{ name: app.name }} />
       <FlowStep.Intro>
         <FlowStep.Heading>
           {m.signInHeading}

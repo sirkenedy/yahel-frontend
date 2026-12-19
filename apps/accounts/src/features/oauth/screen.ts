@@ -93,10 +93,12 @@ export const siteName = (href: string) => {
   return `${url.host}${url.pathname === '/' ? '' : url.pathname}`;
 };
 
-/** The app as the screens show it, with every address it gave checked for a web scheme. */
+/**
+ * The app as the screens show it, with every address it gave checked for a web scheme. Its `logoUrl` is not shown:
+ * loading it would tell the developer's server who looks at the screen (rulebook 4.6). Logos come back once Yahel hosts them.
+ */
 export const appFactsOf = (request: OAuthRequest): AppFacts => ({
   name: request.app.name,
-  logoUrl: webAddressOf(request.app.logoUrl),
   verified: request.app.verified,
   privacyUrl: webAddressOf(request.app.privacyPolicyUrl),
   termsUrl: webAddressOf(request.app.termsUrl),

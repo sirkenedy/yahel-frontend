@@ -18,7 +18,7 @@ const initialsFor = (kind: AccountKind, name: string, email: string) =>
   kind === 'organisation' ? (email.split('@')[1] ?? email).charAt(0).toUpperCase() : personInitials(name) || email.charAt(0).toUpperCase();
 
 /** Only a web address may become an image source: anything else from data is ignored (rulebook 4.3). */
-export const imageAddress = (url: string | null | undefined) => {
+const imageAddress = (url: string | null | undefined) => {
   if (!url) return null;
   try {
     return ['https:', 'http:'].includes(new URL(url).protocol) ? url : null;

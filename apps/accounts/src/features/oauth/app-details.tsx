@@ -33,7 +33,7 @@ export function AppDetails({ app, developer, website, since, isOpen, onOpenChang
     { label: m.usingSince, value: since },
   ];
   return (
-    <AppDetailsDialog isOpen={isOpen} onOpenChange={onOpenChange} app={{ name: app.name, logoUrl: app.logoUrl }} tag={<AppTag verified={app.verified} />} closeLabel={m.close} note={app.verified ? m.checkedNote : m.notCheckedNote}>
+    <AppDetailsDialog isOpen={isOpen} onOpenChange={onOpenChange} app={{ name: app.name }} tag={<AppTag verified={app.verified} />} closeLabel={m.close} note={app.verified ? m.checkedNote : m.notCheckedNote}>
       <FlowFactList items={facts} />
     </AppDetailsDialog>
   );

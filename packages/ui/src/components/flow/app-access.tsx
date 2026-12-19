@@ -1,7 +1,7 @@
 import { Button } from 'react-aria-components';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { imageAddress, personInitials } from './account';
+import { personInitials } from './account';
 import { BrandEmblem } from './brand-mark';
 import { FlowButton } from './flow-button';
 import { FlowIcon } from './flow-icon';
@@ -10,16 +10,14 @@ import type { FlowTone } from './feedback';
 
 export interface AppTileProps {
   name: string;
-  logoUrl?: string | null;
   size?: 'regular' | 'small';
 }
 
-/** An outside app's logo, or its initials in a rounded square. Decorative: its name is always written beside it. */
-export function AppTile({ name, logoUrl, size = 'regular' }: AppTileProps) {
-  const image = imageAddress(logoUrl);
+/** An outside app's initials in a rounded square. Decorative: its name is always written beside it. */
+export function AppTile({ name, size = 'regular' }: AppTileProps) {
   return (
     <span className={`ws-flow-app${size === 'small' ? ' ws-flow-app--small' : ''}`} aria-hidden="true" translate="no">
-      {image ? <img className="ws-flow-app__image" src={image} alt="" referrerPolicy="no-referrer" /> : personInitials(name)}
+      {personInitials(name)}
     </span>
   );
 }

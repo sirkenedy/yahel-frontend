@@ -18,7 +18,6 @@ import { BlockedScreen } from './screens/blocked-screen';
 import { ConsentScreen } from './screens/consent-screen';
 import { LeavingScreen } from './screens/leaving-screen';
 import type { AccountFacts } from './screens/parts';
-import { LeaveFeedback } from './screens/parts';
 import { SignInScreen } from './screens/sign-in-screen';
 import { UnverifiedScreen } from './screens/unverified-screen';
 import { useAppAccess } from './use-app-access';
@@ -89,13 +88,27 @@ function AppAccessScreens({ request, decision, account, language, access }: AppA
     document.title = m.pageTitle(request.app.name);
   }, [request.app.name]);
 
-  if (access.leaving || first === 'approve') {
+  // Let in at once, but the server refused or did not answer: the spinner stops, and the person can try again or pick another account.
+  if (first === 'approve' && !access.leaving && access.feedback?.place === 'banner') {
     return (
-      <LeavingScreen app={app} denied={access.leaving === 'deny'}>
-        {first === 'approve' && access.feedback ? <LeaveFeedback feedback={access.feedback} /> : null}
-      </LeavingScreen>
+      <FlowState
+        tone={access.feedback.tone}
+        title={m.notSignedIn(app.name)}
+        lede={access.feedback.text}
+        actions={
+          <>
+            <FlowButton variant="primary" onPress={() => approve([])}>
+              {m.tryAgain}
+            </FlowButton>
+            <FlowButton variant="quiet" onPress={account.chooseAnother}>
+              {m.useAnotherAccount}
+            </FlowButton>
+          </>
+        }
+      />
     );
   }
+  if (access.leaving || first === 'approve') return <LeavingScreen app={app} denied={access.leaving === 'deny'} />;
 
   const openDetails = () => setDetailsOpen(true);
   const details = (

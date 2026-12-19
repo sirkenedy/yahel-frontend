@@ -5,7 +5,8 @@ export const appAccessMessages = {
   expired: 'This sign-in link has expired. Go back to the app and try again.',
   expiredTitle: 'This sign-in link has expired',
   expiredLede: 'Go back to the app and try again.',
-  unavailableTitle: 'We couldn’t open this sign-in',
+  unavailableTitle: 'This sign-in can’t open right now',
+  notSignedIn: (app: string) => `You’re not signed in to ${app} yet`,
   tryAgain: 'Try again',
   blockedByAdmin: 'Your organisation hasn’t approved this app, so it can’t use your account.',
 

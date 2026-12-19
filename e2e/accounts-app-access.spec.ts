@@ -179,4 +179,100 @@ test.describe('accounts: signing in to an outside app', () => {
     await expect(page.getByText(evil)).toBeVisible();
     await expect(page.getByRole('main').getByRole('link')).toHaveCount(0);
   });
+
+  test('a request that could not be read when signing in is never let in without the consent screens', async ({ page }) => {
+    const api = await mockApi(page);
+    const app = outsideApps.signInOnly;
+    let readFails = true;
+    await page.route(`**/api/v1/oauth2/requests/${app.id}`, (route) => (readFails ? route.abort('connectionreset') : route.fallback()));
+    await visit(page, forApp(app));
+    await page.getByRole('button', { name: 'Use another account' }).click();
+    readFails = false;
+    await page.getByLabel('Email').fill(personalAccount.email);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByLabel('Password', { exact: true }).fill(personalAccount.password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Sign in to Kanban Cloud' })).toBeVisible();
+    expect(callsTo(api, app, 'approve')).toHaveLength(0);
+    expect(callsTo(api, app, 'decision')).toHaveLength(1);
+  });
+
+  test('an approval the server refuses says why, and the screen can be used again', async ({ page }) => {
+    const api = await mockApi(page);
+    const app = outsideApps.signInOnly;
+    await openAppAccess(page, app, 'Sign in to Kanban Cloud');
+
+    api.failNext(`/v1/oauth2/requests/${app.id}/approve`, 404, 'OAUTH_REQUEST_EXPIRED');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByText('This sign-in link has expired. Go back to the app and try again.')).toBeVisible();
+
+    api.failNext(`/v1/oauth2/requests/${app.id}/approve`, 403, 'OAUTH_ACCESS_BLOCKED');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByText('Your organisation hasn’t approved this app, so it can’t use your account.')).toBeVisible();
+    expect(page.url().startsWith(accountsUrl)).toBe(true);
+    expect(callsTo(api, app, 'approve')).toHaveLength(2);
+  });
+
+  test('a refusal that fails says so and stays here', async ({ page }) => {
+    const api = await mockApi(page);
+    const app = outsideApps.signInOnly;
+    await openAppAccess(page, app, 'Sign in to Kanban Cloud');
+
+    api.failNext(`/v1/oauth2/requests/${app.id}/deny`, 500);
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByText('Something went wrong on our side')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    expect(page.url().startsWith(accountsUrl)).toBe(true);
+  });
+
+  test('a decision that cannot be read offers to try again', async ({ page }) => {
+    const api = await mockApi(page);
+    const app = outsideApps.several;
+    api.failNext(`/v1/oauth2/requests/${app.id}/decision`, 500);
+    await signInForApp(page, app);
+
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Kanban Cloud wants access to your Yahel Account' })).toBeVisible();
+  });
+
+  test('a request that has expired by the time the consent screens read it says so, and lets nothing in', async ({ page }) => {
+    const api = await mockApi(page);
+    const app = outsideApps.several;
+    let reads = 0;
+    await page.route(`**/api/v1/oauth2/requests/${app.id}`, (route) =>
+      ++reads === 1 ? route.fallback() : route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'OAUTH_REQUEST_EXPIRED', message: 'expired' } }) }),
+    );
+    await signInForApp(page, app);
+
+    await expect(page.getByRole('heading', { name: 'This sign-in link has expired' })).toBeVisible();
+    await expect(page.getByText('Go back to the app and try again.')).toBeVisible();
+    expect(callsTo(api, app, 'approve')).toHaveLength(0);
+  });
+
+  test('pressing Continue twice approves once', async ({ page }) => {
+    const api = await mockApi(page);
+    const app = outsideApps.signInOnly;
+    await openAppAccess(page, app, 'Sign in to Kanban Cloud');
+    await page.route(`**/api/v1/oauth2/requests/${app.id}/approve`, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await route.fallback();
+    });
+
+    await page.getByRole('button', { name: 'Continue' }).dblclick();
+    await page.waitForURL((url) => url.origin !== accountsUrl);
+    expect(callsTo(api, app, 'approve')).toHaveLength(1);
+  });
+
+  test('when letting an app straight in fails, the spinner stops and offers a way on', async ({ page }) => {
+    const app = outsideApps.signInOnly;
+    const api = await mockApi(page, { oauthGrants: { [personalAccount.email]: { [app.clientId]: ['openid', 'email', 'profile'] } } });
+    api.failNext(`/v1/oauth2/requests/${app.id}/approve`, 500);
+    await signInForApp(page, app);
+
+    await expect(page.getByRole('heading', { name: 'You’re not signed in to Kanban Cloud yet' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Use another account' })).toBeVisible();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await leftFor(page, appCallback(app, 'code=e2e-code&state=e2e-state&iss=yahel'));
+  });
 });

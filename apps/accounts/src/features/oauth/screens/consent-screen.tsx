@@ -30,7 +30,7 @@ export function ConsentScreen({ app, account, asked, held, sharesBasics, ticked,
   const noneTicked = several && !asked.some((scope) => ticked.includes(scope.scope));
   return (
     <FlowStep>
-      <AppHandshake app={{ name: app.name, logoUrl: app.logoUrl }} />
+      <AppHandshake app={{ name: app.name }} />
       <FlowStep.Intro>
         <FlowStep.Heading>
           <AppName app={app} onOpen={openDetails} />
