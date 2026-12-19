@@ -123,7 +123,10 @@ test.describe('shell: Security and sign-in', () => {
     expect((await download).suggestedFilename()).toBe('yahel-backup-codes.txt');
     await page.getByRole('button', { name: 'Turn on 2-Step Verification' }).click();
     await expect(page.getByText('Tick the box once you’ve saved your codes somewhere safe.')).toBeVisible();
-    await page.getByRole('checkbox', { name: 'I’ve saved my backup codes' }).check();
+    // By keyboard: a press where the dialog's actions were, within half a second of it closing, is taken for the second
+    // half of a double press and dropped (AccountDialog), and this test moves faster than that.
+    await page.getByRole('checkbox', { name: 'I’ve saved my backup codes' }).focus();
+    await page.keyboard.press('Space');
     await page.getByRole('button', { name: 'Turn on 2-Step Verification' }).click();
     await expect(page.getByRole('heading', { name: '2-Step Verification is on' })).toBeVisible();
     await expect(page.getByText('Next time you sign in on a new device, we’ll use: Authenticator app.')).toBeVisible();
@@ -136,7 +139,8 @@ test.describe('shell: Security and sign-in', () => {
     await fresh.getByLabel('Enter the 6-digit code from the app').fill(appCode);
     await fresh.getByRole('button', { name: 'Get codes' }).click();
     await expect(page.getByRole('heading', { name: 'Save your backup codes' })).toBeVisible();
-    await page.getByRole('checkbox', { name: 'I’ve saved my backup codes' }).check();
+    await page.getByRole('checkbox', { name: 'I’ve saved my backup codes' }).focus();
+    await page.keyboard.press('Space');
     await page.getByRole('button', { name: 'Done' }).click();
 
     await page.getByRole('button', { name: 'Turn off' }).click();

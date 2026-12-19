@@ -3,7 +3,7 @@ import type { AccountDevice, ApiClient } from '@yahel/api-client';
 import { AccountAlert, AccountCard, AccountChecks, AccountDialog, AccountEmpty, AccountFacts, AccountHero, AccountItem, AccountNote, AccountPage, AccountRow, AccountRows, FlowButton, FlowIcon, FlowLink, FlowTag } from '@yahel/ui';
 import { useEffect, useState } from 'react';
 import { say } from '../toasts';
-import { capitalised, relativeDay } from '../linked-apps/linked-apps';
+import { dayOf, relativeDay } from '../linked-apps/linked-apps';
 import { securityMessages as m } from './messages';
 import { devicesQuery, securityKey } from './queries';
 import { deviceIconOf, devicesInOrder, isNewDevice, placeOf } from './security';
@@ -166,7 +166,6 @@ export function DevicePage({ api, account, locale, clientId, listHref, toList, t
   const now = new Date();
   const name = nameOf(device);
   const place = placeOf(device, locale);
-  const lastActive = lastActiveOf(device, now, locale);
   const open = (which: 'sign-out' | 'secure') => {
     signOut.reset();
     setAsking(which);
@@ -195,7 +194,7 @@ export function DevicePage({ api, account, locale, clientId, listHref, toList, t
             </>
           }
         >
-          {m.device.someone(device.os ?? m.device.unknown, place ?? m.device.unknown, lastActive ?? m.device.unknown)}
+          {m.device.someone(device.os ?? m.device.unknown, place ?? m.device.unknown, device.firstSeenAt ? dayOf(device.firstSeenAt, locale) : m.device.unknown)}
         </AccountAlert>
       ) : null}
       <AccountCard>
@@ -209,7 +208,7 @@ export function DevicePage({ api, account, locale, clientId, listHref, toList, t
         </div>
         <AccountFacts
           items={[
-            { term: m.device.lastActive, value: device.current ? d.thisDevice : lastActive ? capitalised(lastActive, locale) : m.device.unknown },
+            { term: m.device.lastActive, value: device.current ? d.thisDevice : device.lastSeenAt ? dayOf(device.lastSeenAt, locale) : m.device.unknown },
             { term: m.device.location, value: place ?? m.device.unknown },
           ]}
         />
