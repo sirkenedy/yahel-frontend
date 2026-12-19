@@ -178,7 +178,7 @@
 .ws-acct-qr rect { fill: var(--ws-palette-daylight-white); }
 .ws-acct-qr path { fill: var(--ws-palette-daylight-ink); }
 .ws-acct-key { align-self: flex-start; max-width: 100%; padding: var(--ws-space-8) var(--ws-space-12); border-radius: var(--ws-radius-sm); background: var(--ws-color-daylight-track); font-family: var(--ws-font-mono); font-size: var(--ws-type-flow-link-size); letter-spacing: 0.04em; overflow-wrap: anywhere; user-select: all; }
-.ws-acct-codes { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--ws-space-64) * 2), 1fr)); gap: var(--ws-space-8) var(--ws-space-24); margin: 0; padding: var(--ws-space-16) var(--ws-space-20); border-radius: var(--ws-radius-md); background: var(--ws-color-daylight-track); font-family: var(--ws-font-mono); list-style: none; }
+.ws-acct-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ws-space-8) var(--ws-space-24); margin: 0; padding: var(--ws-space-16) var(--ws-space-20); border-radius: var(--ws-radius-md); background: var(--ws-color-daylight-track); font-family: var(--ws-font-mono); list-style: none; }
 .ws-acct-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(var(--ws-space-8) + var(--ws-space-2)); }
 .ws-acct-actions[data-start] { justify-content: flex-start; }
 .ws-acct-device { display: flex; align-items: center; gap: var(--ws-space-16); min-width: 0; }
@@ -187,6 +187,7 @@
 .ws-acct-device .ws-acct-hero { width: var(--ws-flow-avatar-md); height: var(--ws-flow-avatar-md); border-radius: var(--ws-radius-md); }
 .ws-acct-device .ws-acct-hero .ws-flow-icon { width: var(--ws-icon-md); height: var(--ws-icon-md); }
 .ws-acct-dialog__fields { display: flex; flex-direction: column; gap: var(--ws-space-12); padding: var(--ws-space-8) var(--ws-space-24) 0; }
+.ws-acct-dialog__body:has(> .ws-acct-person) { display: flex; flex-direction: column; gap: var(--ws-space-16); }
 .ws-acct-dialog__body ul { margin: var(--ws-space-8) 0 0; }
 .ws-acct .ws-acct-soft { color: var(--ws-color-daylight-soft); line-height: 1.55; }
 .ws-acct-label { color: var(--ws-color-daylight-mute); font-size: var(--acct-small); font-weight: var(--ws-weight-bold); letter-spacing: 0.06em; text-transform: uppercase; }
