@@ -1,6 +1,6 @@
 import type { LinkedApp } from '@yahel/api-client';
 import { describe, expect, it } from 'vitest';
-import { appsShown, countsOf, dayOf, firstTabOf, idleFor, listOf, needsReview, productsInUse, relativeDay, without } from './linked-apps';
+import { appsShown, countsOf, dayOf, firstTabOf, idleFor, isAppPage, listOf, needsReview, productsInUse, relativeDay, without } from './linked-apps';
 
 const app = (clientId: string, overrides: Partial<LinkedApp> = {}): LinkedApp => ({
   clientId,
@@ -45,6 +45,15 @@ describe('grouping', () => {
     expect(needsReview(ledger)).toBe(true);
     expect(needsReview({ ...ledger, verified: true })).toBe(false);
     expect(needsReview(app('Unverified', { verified: false }))).toBe(false);
+  });
+
+  it('knows whether the person is still on an app’s page, so a removal ending later moves nobody who left', () => {
+    expect(isAppPage('/account/linked-apps/kanban-cloud', 'kanban-cloud')).toBe(true);
+    expect(isAppPage('/account/linked-apps/kanban-cloud/', 'kanban-cloud')).toBe(true);
+    expect(isAppPage('/account/linked-apps/acme%20crm', 'acme crm')).toBe(true);
+    expect(isAppPage('/account/linked-apps', 'kanban-cloud')).toBe(false);
+    expect(isAppPage('/account/linked-apps/lagos-rides', 'kanban-cloud')).toBe(false);
+    expect(isAppPage('/signin/choose', 'kanban-cloud')).toBe(false);
   });
 
   it('works out what is left once a part is taken away, and nothing once all of it is', () => {

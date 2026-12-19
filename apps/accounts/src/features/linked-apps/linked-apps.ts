@@ -7,6 +7,8 @@ export type ProductFilter = Product | 'all';
 /** Where the list is, and one app's page. */
 export const linkedAppsPath = '/account/linked-apps';
 export const linkedAppPath = (clientId: string) => `${linkedAppsPath}/${encodeURIComponent(clientId)}`;
+/** Whether `pathname` is still the page of the app `clientId`, so a removal that ends later does not move someone who left. */
+export const isAppPage = (pathname: string, clientId: string) => pathname.replace(/\/$/, '') === linkedAppPath(clientId);
 
 const PRODUCTS: readonly Product[] = ['calendar', 'drive', 'mail', 'chat', 'meet', 'platform'];
 const DAY = 86_400_000;

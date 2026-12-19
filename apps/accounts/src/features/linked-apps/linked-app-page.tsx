@@ -16,7 +16,7 @@ export interface LinkedAppPageProps {
   locale: string | null;
   clientId: string;
   listHref: string;
-  /** Back to the list, once nothing of the app is left. */
+  /** Back to the list, once nothing of the app is left, if the person is still on the app's page. */
   toList: () => void;
   pageTitle: (title: string) => string;
 }
