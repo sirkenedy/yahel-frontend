@@ -267,11 +267,12 @@ export function AccountFilter<Id extends string>({ label, choices, selected, onS
 const DOUBLE_PRESS = 500;
 
 /**
- * Drops presses on the spot of `button` for the length of a double press, once its dialog has gone: the second press of
- * a double press lands where the first did, and must not reach what was drawn under it. Presses elsewhere go through.
+ * Drops presses on the spot of the dialog's row of actions for the length of a double press, once the dialog has gone:
+ * the second press of a double press lands where the first did, and must not reach what was drawn under it. The whole
+ * row is covered, since the sheet on a phone moves as it closes. Presses elsewhere go through.
  */
-const swallowSecondPress = (button: Element | null) => {
-  const spot = button?.getBoundingClientRect();
+const swallowSecondPress = (actions: Element | null) => {
+  const spot = actions?.getBoundingClientRect();
   if (!spot) return;
   const drop = (event: Event) => {
     if (!(event instanceof MouseEvent) || document.querySelector('.ws-acct-dialog[open]')) return;
@@ -338,7 +339,7 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
   const confirm = () => {
     if (ran.current) return;
     ran.current = true;
-    swallowSecondPress(dialog.current?.querySelector('[data-confirm]') ?? null);
+    swallowSecondPress(dialog.current?.querySelector('.ws-acct-dialog__actions') ?? null);
     onConfirm();
   };
   useEffect(() => {
@@ -381,7 +382,7 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
               {error}
             </p>
           ) : null}
-          <div className="ws-acct-dialog__actions" data-confirm>
+          <div className="ws-acct-dialog__actions">
             <FlowButton variant="quiet" onPress={close} isDisabled={isPending}>
               {cancelLabel}
             </FlowButton>
