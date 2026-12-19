@@ -8,13 +8,12 @@ const removals = (api: MockApi) => api.calls.filter((call) => call.method === 'D
 const row = (page: Page, name: string) => page.getByRole('link', { name: new RegExp(`^${name}`) });
 
 test.describe('shell: Yahel Account, linked apps', () => {
-  test('the shell opens on Yahel Account’s Linked apps, each tab with its count', async ({ page, isMobile }) => {
-    await openAccountPage(page, '/');
-    await expect(page).toHaveURL(/\/u\/\d\/linked-apps$/);
+  test('Linked apps lists each tab with its count', async ({ page, isMobile }) => {
+    await openAccountPage(page);
     await expect(page.getByRole('link', { name: 'Yahel', exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeFocused();
     // The menu lists only the sections that exist. On a phone it is out of view until opened.
-    if (!isMobile) await expect(page.getByRole('navigation', { name: 'Your Yahel Account' }).getByRole('listitem')).toHaveText(['Linked apps']);
+    if (!isMobile) await expect(page.getByRole('navigation', { name: 'Your Yahel Account' }).getByRole('listitem')).toHaveText(['Security and sign-in', 'Linked apps']);
     await expect(page.getByRole('tab', { name: 'Sign in with Yahel (6)' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tab', { name: 'Access to your data (3)' })).toBeVisible();
     await expect(page.getByRole('tab', { name: /Linked accounts/ })).toHaveCount(0);
@@ -315,11 +314,11 @@ test.describe('shell: Yahel Account frame', () => {
     await expect(page.getByRole('link', { name: /^Kanban Cloud/ })).toHaveCount(0);
   });
 
-  test('the old bare /account address lands on Linked apps', async ({ page }) => {
+  test('the old bare /account address lands on Yahel Account’s first section, Security and sign-in', async ({ page }) => {
     const api = await mockApi(page);
     await signInTo(page, api, '/account');
-    await expect(page).toHaveURL(/\/u\/0\/linked-apps$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
+    await expect(page).toHaveURL(/\/u\/0\/security$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Security and sign-in' })).toBeVisible();
   });
 
   test('an address that names no page says so inside Yahel Account, with a way back', async ({ page }) => {
@@ -328,7 +327,7 @@ test.describe('shell: Yahel Account frame', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'This page isn’t here' })).toBeVisible();
     await expect(page.getByRole('banner').getByRole('link', { name: 'Yahel Account' })).toBeVisible();
     await page.getByRole('link', { name: 'Go to Yahel Account' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Security and sign-in' })).toBeVisible();
   });
 
   test('an old address under /account lands on the same page', async ({ page }) => {
