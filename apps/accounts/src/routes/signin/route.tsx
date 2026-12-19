@@ -48,9 +48,10 @@ function SignInLayout() {
     describe: (error) => (isOAuthExpired(error) ? oauthExpired : describeSignInFailure(error, 'other')),
     run: async (requestId: string) => followAppAddress((await session.api.oauth.approve(requestId)).redirectTo),
   });
-  // An outside app asks first: the consent screens decide, as the account now signed in.
+  // Only an app known to be one of ours skips consent. Any other, or one whose request is still loading or could not be
+  // read, goes to the consent screens, which read the request themselves and decide as the account now signed in.
   const leaveForApp = (requestId: string) =>
-    oauthApp.data?.app.firstParty === false ? void navigate({ to: '/oauth/consent', search: { request: requestId } }) : void approval.start(requestId);
+    oauthApp.data?.app.firstParty === true ? void approval.start(requestId) : void navigate({ to: '/oauth/consent', search: { request: requestId } });
   const toStep = (to: Parameters<typeof stepPath>[0], options?: { replace?: boolean }) => void navigate({ to: stepPath(to), replace: options?.replace });
   const menu = useAccountMenu({
     session,

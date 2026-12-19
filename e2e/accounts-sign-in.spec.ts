@@ -880,7 +880,7 @@ test.describe('accounts: signing in for an app', () => {
     expect(page.url().startsWith(accountsUrl)).toBe(true);
   });
 
-  test('an expired request says so, and signing in stays here', async ({ page }) => {
+  test('an expired request says so, and signing in stays here without letting anything in', async ({ page }) => {
     const api = await mockApi(page, { remembered: [] });
     await visit(page, forApp('e'.repeat(64)));
 
@@ -890,8 +890,9 @@ test.describe('accounts: signing in for an app', () => {
     await password(page).fill(credentials.password);
     await page.getByRole('button', { name: 'Sign in' }).click();
 
-    await expect.poll(() => api.calls.filter((call) => call.path.endsWith('/approve')).length).toBe(1);
-    await expect(page.getByText('This sign-in link has expired. Go back to the app and try again.')).toBeVisible();
+    // A request that could not be read is never approved here: the consent screens read it again and say it has expired.
+    await expect(page.getByRole('heading', { name: 'This sign-in link has expired' })).toBeVisible();
+    expect(api.calls.filter((call) => call.path.endsWith('/approve'))).toHaveLength(0);
     expect(page.url().startsWith(accountsUrl)).toBe(true);
   });
 });
