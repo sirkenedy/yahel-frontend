@@ -47,7 +47,7 @@ const productOf = (scope: string) => scope.split(/[.:/_-]/)[0]?.toLowerCase() ??
 /** The icon for a scope, by the product its name starts with. */
 export function scopeIcon(scope: string): FlowIconName {
   const product = productOf(scope);
-  if (product === 'calendar') return /write|edit|events$/.test(scope) ? 'calendar-edit' : 'calendar';
+  if (product === 'calendar') return /write|edit/.test(scope) || scope.endsWith('events') ? 'calendar-edit' : 'calendar';
   if (product === 'drive') return 'drive';
   if (product === 'mail') return 'mail';
   if (product === 'contacts') return 'people';
