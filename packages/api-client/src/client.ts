@@ -23,8 +23,6 @@ interface RequestOptions {
   signal?: AbortSignal;
   /** A success is answered with the response itself, unread: a file. A failure is read as any other. */
   raw?: boolean;
-  /** Sent even if the page is closing. */
-  keepalive?: boolean;
 }
 
 interface Envelope {
@@ -96,7 +94,6 @@ export function createApiClient(options: ApiClientOptions) {
         },
         body: form ? (request.body as FormData) : request.body === undefined ? undefined : JSON.stringify(request.body),
         signal: request.signal,
-        ...(request.keepalive ? { keepalive: true } : {}),
       });
     } catch (cause) {
       if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
@@ -252,9 +249,8 @@ export function createApiClient(options: ApiClientOptions) {
     linkedApps: {
       list: () => request<LinkedApp[]>('GET', '/api/v1/me/linked-apps', { auth: true }),
       get: (clientId: string) => request<LinkedAppDetail>('GET', '/api/v1/me/linked-apps/{clientId}', { auth: true, params: { clientId } }),
-      /** Takes away `part` and ends the app's sessions. `keepalive` lets it finish while the page closes. */
-      remove: (clientId: string, part: LinkedAppPart, options: { keepalive?: boolean } = {}) =>
-        request<null>('DELETE', '/api/v1/me/linked-apps/{clientId}', { auth: true, params: { clientId }, query: { part }, keepalive: options.keepalive }),
+      /** Takes away `part` and ends the app's sessions. */
+      remove: (clientId: string, part: LinkedAppPart) => request<null>('DELETE', '/api/v1/me/linked-apps/{clientId}', { auth: true, params: { clientId }, query: { part } }),
     },
     tenants: {
       /** Whether a domain a business says it owns can still be claimed by a new workspace. Advice: registering decides. */
