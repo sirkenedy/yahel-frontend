@@ -21,13 +21,13 @@ const HANDLE = /^[A-Za-z0-9_-]{8,64}$/;
 const OAUTH_REQUEST = /^[A-Za-z0-9_-]{20,100}$/;
 
 /** Who an app may ask for. Anything else is ignored, never shown. */
-const PURPOSES = ['admin', 'oauth'] as const;
+const PURPOSES = ['admin', 'oauth', 'account'] as const;
 export type SignInPurpose = (typeof PURPOSES)[number];
 
 export interface SignInSearch {
   /** One of this browser's accounts, by its handle, for which the app asks the password step. */
   account?: string;
-  /** `admin`: Admin sent the person here, and only an administrator account may go back to it. `oauth`: an app's sign-in, named by `request`. */
+  /** `admin`: Admin sent the person here, and only an administrator account may go back to it. `oauth`: an app's sign-in, named by `request`. `account`: the account area, which `return` names by its path. */
   for?: SignInPurpose;
   /** The app's sign-in request, approved as the account signed in to. */
   request?: string;

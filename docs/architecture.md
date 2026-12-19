@@ -9,7 +9,7 @@ A pnpm monorepo. Nx runs tasks and caches them. Apps are client-rendered React a
 ```
 apps/
   shell/            home, account, the account menu; addresses carry the account's slot (/u/<slot>/); signing in is the accounts app's (VITE_ACCOUNTS_URL). Later: app launcher
-  accounts/         sign in, account recovery, personal sign-up, workspace sign-up, an administrator's first sign-in
+  accounts/         sign in, account recovery, personal sign-up, workspace sign-up, an administrator's first sign-in, Yahel Account (`/account`)
   admin/            Admin (admin.yahel.com): the console (Home, Users, Domains, Domain setup, later pages) for an owner or admin of the session's workspace (from /auth/contexts);
                     addresses carry the slot (/u/<slot>/); signing in, and anyone who is not an administrator, go to the accounts app's chooser with for=admin (F-110)
   <product>/        one app per product (mail, drive, calendar, …), added when its backend exists
@@ -97,6 +97,8 @@ apps/accounts/src/
     phone-country-select.tsx    a phone number's country
     step-frame.tsx              the way back, the question, the page title, and whatever a request has to tell
   features/chrome/              the frame around every flow: brand, theme control, footer
+  features/account/             Yahel Account's frame (`/account`): the bar, the menu of sections (`sections.ts`) and whose account it shows (F-141)
+  features/linked-apps/         Linked apps, the account's first section: the list, an app's page, removals with Undo
   config.ts                     every outbound address, from `VITE_*` settings; nothing is derived from the host
 ```
 

@@ -49,7 +49,7 @@ export function AppFrame({ links, privacy, menu, children }: AppFrameProps) {
       banner={online ? null : <FlowConnectionBar lead={flowMessages.offlineLead}>{flowMessages.offlineBar}</FlowConnectionBar>}
       toast={
         toast ? (
-          <FlowToast key={toast.id} tone={toast.tone} closeLabel={flowMessages.dismiss} onClose={dismissToast}>
+          <FlowToast key={toast.id} tone={toast.tone} closeLabel={flowMessages.dismiss} onClose={() => dismissToast()} action={toast.action}>
             {toast.text}
           </FlowToast>
         ) : null

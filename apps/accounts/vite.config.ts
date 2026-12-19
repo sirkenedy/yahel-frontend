@@ -33,6 +33,8 @@ export default defineConfig(({ command, mode }) => {
               { name: 'business-steps', test: /features\/business\/steps\/|routes\/business\/.*tsr-split=component|ui\/src\/components\/flow\/(chips|order)\./ },
               // With the provider and its requests: they are used by nothing else.
               { name: 'admin-steps', test: /features\/admin\/(steps\/|admin-flow|requests|feedback|messages|validation)|routes\/admin\/.*tsr-split=component/ },
+              // The account area: its frame, its pages and their parts, loaded once someone opens it.
+              { name: 'account', test: /features\/account\/account-frame|features\/linked-apps\/|routes\/account\/.*tsr-split=component|ui\/src\/components\/account\// },
               // What only steps are built from, the whole-screen states among them: one file beside the first flow shown, not a dozen.
               { name: 'step-kit', test: /src\/flow\/(email-confirmation|step-frame|state-screen|resend-link|use-step-field|credentials|use-debounced-value|emailed-code-form|country-select|list-unavailable|birth-fields|birth-date|countries|dates)|ui\/src\/components\/flow\/(flow-field|code-input|choice|flow-select|flow-search-select|progress|suggestions)\./ },
             ],

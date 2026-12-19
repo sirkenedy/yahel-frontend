@@ -10,11 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteRouteImport } from './routes/account/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as BusinessRouteRouteImport } from './routes/business/route'
 import { Route as OauthRouteRouteImport } from './routes/oauth/route'
 import { Route as PersonalRouteRouteImport } from './routes/personal/route'
 import { Route as SigninRouteRouteImport } from './routes/signin/route'
+import { Route as AccountIndexRouteImport } from './routes/account/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAddPasskeyRouteImport } from './routes/admin/add-passkey'
 import { Route as AdminCodeRouteImport } from './routes/admin/code'
@@ -70,10 +72,17 @@ import { Route as SigninPasskeyRouteImport } from './routes/signin/passkey'
 import { Route as SigninPasswordRouteImport } from './routes/signin/password'
 import { Route as SigninRecoverRouteImport } from './routes/signin/recover'
 import { Route as SigninRecoverCodeRouteImport } from './routes/signin/recover-code'
+import { Route as AccountLinkedAppsIndexRouteImport } from './routes/account/linked-apps/index'
+import { Route as AccountLinkedAppsClientIdRouteImport } from './routes/account/linked-apps/$clientId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRouteRoute = AccountRouteRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRouteRoute = AdminRouteRouteImport.update({
@@ -100,6 +109,11 @@ const SigninRouteRoute = SigninRouteRouteImport.update({
   id: '/signin',
   path: '/signin',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AccountIndexRoute = AccountIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
@@ -376,9 +390,21 @@ const SigninRecoverCodeRoute = SigninRecoverCodeRouteImport.update({
   path: '/recover-code',
   getParentRoute: () => SigninRouteRoute,
 } as any)
+const AccountLinkedAppsIndexRoute = AccountLinkedAppsIndexRouteImport.update({
+  id: '/linked-apps/',
+  path: '/linked-apps/',
+  getParentRoute: () => AccountRouteRoute,
+} as any)
+const AccountLinkedAppsClientIdRoute =
+  AccountLinkedAppsClientIdRouteImport.update({
+    id: '/linked-apps/$clientId',
+    path: '/linked-apps/$clientId',
+    getParentRoute: () => AccountRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/business': typeof BusinessRouteRouteWithChildren
   '/oauth': typeof OauthRouteRouteWithChildren
@@ -435,10 +461,13 @@ export interface FileRoutesByFullPath {
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/business/': typeof BusinessIndexRoute
   '/personal/': typeof PersonalIndexRoute
   '/signin/': typeof SigninIndexRoute
+  '/account/linked-apps/$clientId': typeof AccountLinkedAppsClientIdRoute
+  '/account/linked-apps/': typeof AccountLinkedAppsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -494,14 +523,18 @@ export interface FileRoutesByTo {
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
+  '/account': typeof AccountIndexRoute
   '/admin': typeof AdminIndexRoute
   '/business': typeof BusinessIndexRoute
   '/personal': typeof PersonalIndexRoute
   '/signin': typeof SigninIndexRoute
+  '/account/linked-apps/$clientId': typeof AccountLinkedAppsClientIdRoute
+  '/account/linked-apps': typeof AccountLinkedAppsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/business': typeof BusinessRouteRouteWithChildren
   '/oauth': typeof OauthRouteRouteWithChildren
@@ -558,15 +591,19 @@ export interface FileRoutesById {
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/business/': typeof BusinessIndexRoute
   '/personal/': typeof PersonalIndexRoute
   '/signin/': typeof SigninIndexRoute
+  '/account/linked-apps/$clientId': typeof AccountLinkedAppsClientIdRoute
+  '/account/linked-apps/': typeof AccountLinkedAppsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/admin'
     | '/business'
     | '/oauth'
@@ -623,10 +660,13 @@ export interface FileRouteTypes {
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
+    | '/account/'
     | '/admin/'
     | '/business/'
     | '/personal/'
     | '/signin/'
+    | '/account/linked-apps/$clientId'
+    | '/account/linked-apps/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -682,13 +722,17 @@ export interface FileRouteTypes {
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
+    | '/account'
     | '/admin'
     | '/business'
     | '/personal'
     | '/signin'
+    | '/account/linked-apps/$clientId'
+    | '/account/linked-apps'
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/admin'
     | '/business'
     | '/oauth'
@@ -745,14 +789,18 @@ export interface FileRouteTypes {
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
+    | '/account/'
     | '/admin/'
     | '/business/'
     | '/personal/'
     | '/signin/'
+    | '/account/linked-apps/$clientId'
+    | '/account/linked-apps/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRouteRoute: typeof AccountRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   BusinessRouteRoute: typeof BusinessRouteRouteWithChildren
   OauthRouteRoute: typeof OauthRouteRouteWithChildren
@@ -767,6 +815,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -803,6 +858,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/signin'
       preLoaderRoute: typeof SigninRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/account/': {
+      id: '/account/'
+      path: '/'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -1189,8 +1251,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SigninRecoverCodeRouteImport
       parentRoute: typeof SigninRouteRoute
     }
+    '/account/linked-apps/': {
+      id: '/account/linked-apps/'
+      path: '/linked-apps'
+      fullPath: '/account/linked-apps/'
+      preLoaderRoute: typeof AccountLinkedAppsIndexRouteImport
+      parentRoute: typeof AccountRouteRoute
+    }
+    '/account/linked-apps/$clientId': {
+      id: '/account/linked-apps/$clientId'
+      path: '/linked-apps/$clientId'
+      fullPath: '/account/linked-apps/$clientId'
+      preLoaderRoute: typeof AccountLinkedAppsClientIdRouteImport
+      parentRoute: typeof AccountRouteRoute
+    }
   }
 }
+
+interface AccountRouteRouteChildren {
+  AccountIndexRoute: typeof AccountIndexRoute
+  AccountLinkedAppsClientIdRoute: typeof AccountLinkedAppsClientIdRoute
+  AccountLinkedAppsIndexRoute: typeof AccountLinkedAppsIndexRoute
+}
+
+const AccountRouteRouteChildren: AccountRouteRouteChildren = {
+  AccountIndexRoute: AccountIndexRoute,
+  AccountLinkedAppsClientIdRoute: AccountLinkedAppsClientIdRoute,
+  AccountLinkedAppsIndexRoute: AccountLinkedAppsIndexRoute,
+}
+
+const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
+  AccountRouteRouteChildren,
+)
 
 interface AdminRouteRouteChildren {
   AdminAddPasskeyRoute: typeof AdminAddPasskeyRoute
@@ -1354,6 +1446,7 @@ const SigninRouteRouteWithChildren = SigninRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRouteRoute: AccountRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   BusinessRouteRoute: BusinessRouteRouteWithChildren,
   OauthRouteRoute: OauthRouteRouteWithChildren,

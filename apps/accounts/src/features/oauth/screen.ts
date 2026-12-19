@@ -2,6 +2,9 @@ import type { OAuthDecision, OAuthRequest, OAuthScope } from '@yahel/api-client'
 import type { FlowIconName } from '@yahel/ui';
 import { productNouns } from './messages';
 import type { AppFacts } from './screens/parts';
+import { webAddressOf } from '../../flow/web-address';
+
+export { webAddressOf };
 
 /**
  * What the signed-in account sees before an app is let in:
@@ -76,16 +79,6 @@ export const sharedBasics = (request: OAuthRequest) => {
 /** Month and year an app joined, such as "March 2026", in the reader's language. */
 export const monthOf = (date: string, locale?: string) => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(date));
 
-/** Only a web address an app gave may become a link (rulebook 4.3). */
-export function webAddressOf(value: string | null | undefined): string | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
-  } catch {
-    return null;
-  }
-}
 
 /** A website without its scheme or trailing slash, as people write it: "kanbancloud.example". */
 export const siteName = (href: string) => {

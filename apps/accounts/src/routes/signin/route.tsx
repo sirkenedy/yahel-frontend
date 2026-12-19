@@ -13,6 +13,7 @@ import { SignInFlowProvider } from '../../features/sign-in/sign-in-flow';
 import { describeSignInFailure } from '../../features/sign-in/feedback';
 import { signInMessages as m } from '../../features/sign-in/messages';
 import { oauthRequestQuery } from '../../features/sign-in/queries';
+import { accountPathOf } from '../../features/account/route-guard';
 import { followAppAddress } from '../../features/oauth/redirect';
 import { useAppIntro } from '../../features/oauth/use-app-intro';
 
@@ -38,6 +39,8 @@ function SignInLayout() {
   const step = stepOfPath(useLocation({ select: (location) => location.pathname })) ?? 'email';
   const entry = step === 'choose' || step === 'email';
   const oauthRequest = search.for === 'oauth' ? search.request : undefined;
+  // Sent by the account area: once signed in, back to the page of it that was asked for.
+  const accountPage = search.for === 'account' ? accountPathOf(search.return) : null;
   const oauthApp = useQuery(oauthRequestQuery(session.api, oauthRequest));
   const appIntro = useAppIntro(oauthApp.data);
   // One of our own apps is approved as the account now signed in, and the server names where to go: the app, with its code.
@@ -83,9 +86,9 @@ function SignInLayout() {
         navigate={toStep}
         isShown={(to) => stepOfPath(router.latestLocation.pathname) === to}
         // The app opens as the account just signed in to: its slot is in the address.
-        leave={() => (oauthRequest ? leaveForApp(oauthRequest) : window.location.assign(config.afterSignIn(search.return, session.store.getState().slot ?? 0)))}
+        leave={() => (oauthRequest ? leaveForApp(oauthRequest) : accountPage ? router.history.replace(accountPage) : window.location.assign(config.afterSignIn(search.return, session.store.getState().slot ?? 0)))}
         // Sent here by the app (or another allowed address): it goes straight back once signed in, with no Done to press.
-        returning={search.return !== undefined || oauthRequest !== undefined}
+        returning={search.return !== undefined || oauthRequest !== undefined || accountPage !== null}
         // Sent by Admin: only an administrator account goes back to it; anyone else stays on the chooser.
         adminOnly={search.for === 'admin'}
         continueTo={oauthApp.data?.app.name ?? null}

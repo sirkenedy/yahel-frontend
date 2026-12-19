@@ -45,4 +45,16 @@ describe('toasts', () => {
     act(() => say('Copied.'));
     expect(result.current).toBeNull();
   });
+
+  it('keeps an action with the toast, and a dismissal for an older toast leaves the newer one', () => {
+    const { result } = renderHook(() => useToast());
+    const undo = () => undefined;
+    let first = 0;
+    act(() => void (first = say('Kanban Cloud can no longer use your data.', 'success', { label: 'Undo', onPress: undo })));
+    expect(result.current?.action).toEqual({ label: 'Undo', onPress: undo });
+
+    act(() => void say('You no longer sign in to Lagos Rides with Yahel.'));
+    act(() => dismissToast(first));
+    expect(result.current?.text).toBe('You no longer sign in to Lagos Rides with Yahel.');
+  });
 });
