@@ -5,16 +5,21 @@ import { browserRegion, deviceIconOf, devicesInOrder, displayNumber, firstTwoSte
 import type { TwoStepState } from './security';
 
 describe('password strength preview', () => {
-  it('says too short under 8, then rates mostly by length: a phrase of plain words is strong, a short mix never is', () => {
+  it('rates by length alone, as the accounts app and Admin do: too weak under 8, fair to 11, good to 13, strong from 14', () => {
     expect(strengthOf('')).toBeNull();
-    expect(strengthOf('Ab1!xyz')).toEqual({ label: 'short', score: 1 });
-    expect(strengthOf('abcdefgh')).toEqual({ label: 'weak', score: 2 });
-    expect(strengthOf('Ab1!efgh')).toEqual({ label: 'fair', score: 3 });
-    expect(strengthOf('Ab1!efghijk')).toEqual({ label: 'fair', score: 3 });
-    expect(strengthOf('abcdefghijkl')).toEqual({ label: 'fair', score: 3 });
-    expect(strengthOf('MangoRiverSunny')).toEqual({ label: 'fair', score: 3 });
+    expect(strengthOf('Ab1!xyz')).toEqual({ label: 'tooWeak', score: 1 });
+    expect(strengthOf('abcdefgh')).toEqual({ label: 'fair', score: 2 });
+    expect(strengthOf('Ab1!efghijk')).toEqual({ label: 'fair', score: 2 });
+    expect(strengthOf('abcdefghijkl')).toEqual({ label: 'good', score: 3 });
+    expect(strengthOf('abcdefghijklm')).toEqual({ label: 'good', score: 3 });
+    expect(strengthOf('abcdefghijklmn')).toEqual({ label: 'strong', score: 4 });
+    expect(strengthOf('MangoRiverSunny')).toEqual({ label: 'strong', score: 4 });
     expect(strengthOf('sunny mango river 42')).toEqual({ label: 'strong', score: 4 });
-    expect(strengthOf('correcthorsebatterystaple')).toEqual({ label: 'strong', score: 4 });
+  });
+
+  it('holds a long password with the first name in it at good', () => {
+    expect(strengthOf('Amara loves Lekki 94!', 'amara')).toEqual({ label: 'good', score: 3 });
+    expect(strengthOf('sunny mango river 42', 'Amara')).toEqual({ label: 'strong', score: 4 });
   });
 
   it('finds a password too short or too long, and a repeat that does not match, before asking the server', () => {

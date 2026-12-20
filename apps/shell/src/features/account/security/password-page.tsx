@@ -15,6 +15,8 @@ export interface PasswordPageProps {
   account: string;
   locale: string | null;
   person: Person;
+  /** The strength meter rates a password holding it no higher than Good. */
+  firstName: string;
   backHref: string;
   twoStepHref: string;
   passkeysHref: string;
@@ -28,7 +30,7 @@ export interface PasswordPageProps {
 const reveal = { showText: m.confirm.show, hideText: m.confirm.hide, showLabel: m.confirm.showPassword, hideLabel: m.confirm.hidePassword };
 
 /** Change password (board 22): the new password twice with a strength preview, then the current one to confirm. */
-export function PasswordPage({ api, account, locale, person, backHref, twoStepHref, passkeysHref, afterNotMe, go, pageTitle }: PasswordPageProps) {
+export function PasswordPage({ api, account, locale, person, firstName, backHref, twoStepHref, passkeysHref, afterNotMe, go, pageTitle }: PasswordPageProps) {
   const p = m.password;
   const summary = useQuery(summaryQuery(api, account));
   useEffect(() => {
@@ -44,7 +46,7 @@ export function PasswordPage({ api, account, locale, person, backHref, twoStepHr
     <AccountPage title={p.title} lede={summary.data?.password.set === false ? undefined : p.lede(changedAt ? dayOf(changedAt, locale, new Date()) : null)} back={{ href: backHref, label: m.back }}>
       {summary.data ? (
         summary.data.password.set ? (
-          <PasswordForm api={api} account={account} person={person} otherSessions={summary.data.otherSessions} signOutFirst={afterNotMe} backHref={backHref} onChanged={onChanged} />
+          <PasswordForm api={api} account={account} person={person} firstName={firstName} otherSessions={summary.data.otherSessions} signOutFirst={afterNotMe} backHref={backHref} onChanged={onChanged} />
         ) : (
           <AccountEmpty
             icon="passkey"
@@ -71,6 +73,7 @@ interface PasswordFormProps {
   api: ApiClient;
   account: string;
   person: Person;
+  firstName: string;
   otherSessions: number;
   /** "Sign out of other devices" starts ticked (after "No, secure my account"); the person can untick it. */
   signOutFirst: boolean;
@@ -78,7 +81,7 @@ interface PasswordFormProps {
   onChanged: () => void;
 }
 
-function PasswordForm({ api, account, person, otherSessions, signOutFirst, backHref, onChanged }: PasswordFormProps) {
+function PasswordForm({ api, account, person, firstName, otherSessions, signOutFirst, backHref, onChanged }: PasswordFormProps) {
   const p = m.password;
   const queryClient = useQueryClient();
   const [password, setPassword] = useState('');
@@ -89,7 +92,7 @@ function PasswordForm({ api, account, person, otherSessions, signOutFirst, backH
   const [current, setCurrent] = useState('');
   const [currentError, setCurrentError] = useState<string | null>(null);
   const problems = newPasswordProblems(password, repeat);
-  const strength = strengthOf(password);
+  const strength = strengthOf(password, firstName);
 
   // Both passwords are read from the form when sent, never the request's input, and the request is dropped once done.
   const change = useMutation({

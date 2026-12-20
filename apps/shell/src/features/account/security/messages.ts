@@ -71,7 +71,7 @@ export const securityMessages = {
     newPassword: 'New password',
     confirmPassword: 'Confirm new password',
     strength: 'Strength:',
-    strengthLabels: { short: 'Too short', weak: 'Weak', fair: 'Fair', strong: 'Strong' },
+    strengthLabels: { tooWeak: 'Too weak', fair: 'Fair', good: 'Good', strong: 'Strong' },
     hint: '8 characters or more. A short phrase like “sunny mango river 42” is easy to remember and hard to guess.',
     signOut: (count: number) => `Sign out of ${plural(count, 'other device', 'other devices')}`,
     signOutNote: 'Recommended if you think someone else knows your password',

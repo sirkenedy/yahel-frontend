@@ -15,7 +15,7 @@ function PasswordRoute() {
   const { slot } = Route.useParams();
   const { after } = Route.useSearch();
   const navigate = useNavigate();
-  const { api, account, locale, person } = useSecurityAccount(session, slot);
+  const { api, account, locale, person, firstName } = useSecurityAccount(session, slot);
   return (
     <PasswordPage
       key={account}
@@ -23,6 +23,7 @@ function PasswordRoute() {
       account={account}
       locale={locale}
       person={person}
+      firstName={firstName}
       backHref={securityPath(slot)}
       twoStepHref={securityPath(slot, 'two-step')}
       passkeysHref={securityPath(slot, 'passkeys')}

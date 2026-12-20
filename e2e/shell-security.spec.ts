@@ -61,11 +61,16 @@ test.describe('shell: Security and sign-in', () => {
     await expect(page.getByText(/^Choose a strong password you don’t use anywhere else\. Last changed 20 Nov( 2026)?\.$/)).toBeVisible();
     await expect(page.getByText('8 characters or more. A short phrase like “sunny mango river 42” is easy to remember and hard to guess.')).toBeVisible();
 
+    // By length alone, the same scale as the accounts app and Admin.
     await page.getByLabel('New password', { exact: true }).fill('short');
-    await expect(page.getByText('Strength: Too short')).toBeVisible();
-    // Length counts most: a short mix of every kind of character is never strong.
+    await expect(page.getByText('Strength: Too weak')).toBeVisible();
     await page.getByLabel('New password', { exact: true }).fill('Ab1!efgh');
     await expect(page.getByText('Strength: Fair')).toBeVisible();
+    await page.getByLabel('New password', { exact: true }).fill('abcdefghijkl');
+    await expect(page.getByText('Strength: Good')).toBeVisible();
+    // A long password holding the first name stays at Good.
+    await page.getByLabel('New password', { exact: true }).fill('Amara loves Lekki 94!');
+    await expect(page.getByText('Strength: Good')).toBeVisible();
     await page.getByLabel('New password', { exact: true }).fill(newPassword);
     await expect(page.getByText('Strength: Strong')).toBeVisible();
     await page.getByLabel('Confirm new password').fill(`${newPassword}x`);
@@ -341,7 +346,13 @@ test.describe('shell: Security and sign-in', () => {
 
   test('the last passkey: with a password, the dialog warns it turns 2-Step Verification off; a refusal from the server is told', async ({ page }) => {
     const api = await openSecurity(page, 'passkeys');
-    await page.route('**/api/v1/auth/passkey/*', (route) => (route.request().method() === 'DELETE' ? route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'PASSKEY_LAST_SIGN_IN_METHOD', message: 'Last' } }) }) : route.fallback()), { times: 1 });
+    // The first removal is refused as the server refuses an account's last way in; other requests pass to the mock.
+    let refused = false;
+    await page.route('**/api/v1/auth/passkey/*', (route) => {
+      if (refused || route.request().method() !== 'DELETE') return route.fallback();
+      refused = true;
+      return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'PASSKEY_LAST_SIGN_IN_METHOD', message: 'Last' } }) });
+    });
     await page.getByRole('button', { name: 'Remove Passkey' }).click();
     const dialog = page.getByRole('alertdialog', { name: 'Remove this passkey?' });
     await expect(dialog).toContainText('It’s your last passkey, so 2-Step Verification turns off.');

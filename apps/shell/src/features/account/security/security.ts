@@ -10,21 +10,27 @@ export const devicePath = (slot: string, clientId: string) => securityPath(slot,
 
 export const PASSWORD_LENGTH = { min: 8, max: 128 } as const;
 
-export type StrengthLabel = 'short' | 'weak' | 'fair' | 'strong';
+export type StrengthLabel = 'tooWeak' | 'fair' | 'good' | 'strong';
+
+const STRENGTH = [
+  { label: 'tooWeak', score: 1 },
+  { label: 'fair', score: 2 },
+  { label: 'good', score: 3 },
+  { label: 'strong', score: 4 },
+] as const;
 
 /**
- * How strong a new password looks, as the boards' meter shows it. Length counts most, so a phrase of plain words is
- * strong; mixing kinds of character (capitals, digits, symbols, spaces) adds a little. Never strong under 12 characters,
- * and too short under 8. `null` for nothing typed.
+ * How strong a new password looks, by length alone: under 8 too weak, 8 to 11 fair, 12 to 13 good, 14 or more strong,
+ * but good when it holds the person's first name. The same scale as the accounts app's and Admin's meters
+ * (`passwordStrength` in `apps/accounts/src/flow/credentials.ts`, decision F-147): the three must stay in step.
+ * `null` for nothing typed.
  */
-export function strengthOf(password: string): { label: StrengthLabel; score: 1 | 2 | 3 | 4 } | null {
+export function strengthOf(password: string, firstName = ''): (typeof STRENGTH)[number] | null {
   if (!password) return null;
-  if (password.length < PASSWORD_LENGTH.min) return { label: 'short', score: 1 };
-  const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z\d]/].filter((kind) => kind.test(password)).length;
-  const points = (password.length >= 16 ? 3 : password.length >= 12 ? 2 : 1) + (kinds >= 3 ? 1 : 0);
-  if (points < 2) return { label: 'weak', score: 2 };
-  if (points < 3 || password.length < 12) return { label: 'fair', score: 3 };
-  return { label: 'strong', score: 4 };
+  if (password.length < PASSWORD_LENGTH.min) return STRENGTH[0];
+  if (password.length < 12) return STRENGTH[1];
+  const named = firstName !== '' && password.toLowerCase().includes(firstName.toLowerCase());
+  return password.length >= 14 && !named ? STRENGTH[3] : STRENGTH[2];
 }
 
 /** What is wrong with a new password and its repeat, before the server is asked: `null` when nothing is. */
