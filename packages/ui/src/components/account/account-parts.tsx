@@ -258,7 +258,8 @@ const DOUBLE_PRESS = 500;
 /**
  * Drops presses on the spot of the dialog's row of actions for the length of a double press, once the dialog has gone:
  * the second press of a double press lands where the first did, and must not reach what was drawn under it. The whole
- * row is covered, since the sheet on a phone moves as it closes. Presses elsewhere go through.
+ * row is covered, since the sheet on a phone moves as it closes. Presses elsewhere go through, and so does every press
+ * once the person types: a press after typing is a new one, such as the page's own button under a phone's sheet.
  */
 const swallowSecondPress = (actions: Element | null) => {
   const spot = actions?.getBoundingClientRect();
@@ -271,10 +272,17 @@ const swallowSecondPress = (actions: Element | null) => {
     event.stopPropagation();
   };
   const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'];
-  for (const type of types) document.addEventListener(type, drop, true);
-  setTimeout(() => {
+  const stop = () => {
+    clearTimeout(timer);
     for (const type of types) document.removeEventListener(type, drop, true);
-  }, DOUBLE_PRESS);
+    for (const type of ['input', 'keydown']) document.removeEventListener(type, typed, true);
+  };
+  const typed = () => {
+    if (!document.querySelector('.ws-acct-dialog[open]')) stop();
+  };
+  for (const type of types) document.addEventListener(type, drop, true);
+  for (const type of ['input', 'keydown']) document.addEventListener(type, typed, true);
+  const timer = setTimeout(stop, DOUBLE_PRESS);
 };
 
 /** Tab and Shift+Tab go round the dialog's controls rather than out to the browser. */

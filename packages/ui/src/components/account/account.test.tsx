@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -92,6 +92,39 @@ describe('AccountDialog with fields', () => {
     expect(field).toHaveFocus();
     await userEvent.keyboard('secret{Enter}');
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AccountDialog once it has gone', () => {
+  it('drops the second press of a double press on the spot of its actions, but not a press after typing', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+    const onPagePress = vi.fn();
+    const page = (isOpen: boolean) => (
+      <>
+        <input aria-label="Code" />
+        <button type="button" onClick={onPagePress}>
+          Next on the page
+        </button>
+        <AccountDialog isOpen={isOpen} tone="primary" title="Confirm it’s you" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Next" onConfirm={vi.fn()} onClose={vi.fn()}>
+          To continue, first confirm it’s you.
+        </AccountDialog>
+      </>
+    );
+    const { rerender } = render(page(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Next', hidden: true }));
+    rerender(page(false));
+    const pageButton = screen.getByRole('button', { name: 'Next on the page' });
+    fireEvent.click(pageButton);
+    expect(onPagePress).not.toHaveBeenCalled();
+
+    fireEvent.input(screen.getByRole('textbox', { name: 'Code' }), { target: { value: '135791' } });
+    fireEvent.click(pageButton);
+    expect(onPagePress).toHaveBeenCalledOnce();
   });
 });
 
