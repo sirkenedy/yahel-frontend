@@ -40,7 +40,7 @@
    "page": "prototype",
    "expand": "fill",
    "is_interactive": true,
-   "title": "Account / Prototype / Amara\u2019s account \u00b7 light"
+   "title": "Account / Prototype / Amara’s account · light"
   },
   "account/PrototypeNew.dc.html": {
    "x": 1520,
@@ -50,7 +50,7 @@
    "page": "prototype",
    "expand": "fill",
    "is_interactive": true,
-   "title": "Account / Prototype / New account \u00b7 light"
+   "title": "Account / Prototype / New account · light"
   },
   "account/PrototypeDark.dc.html": {
    "x": 3040,
@@ -60,7 +60,7 @@
    "page": "prototype",
    "expand": "fill",
    "is_interactive": true,
-   "title": "Account / Prototype / Amara\u2019s account \u00b7 dark"
+   "title": "Account / Prototype / Amara’s account · dark"
   },
   "account/PrototypePhone.dc.html": {
    "x": 4560,
@@ -70,7 +70,7 @@
    "page": "prototype",
    "expand": "fill",
    "is_interactive": true,
-   "title": "Account / Prototype / Amara\u2019s account \u00b7 phone"
+   "title": "Account / Prototype / Amara’s account · phone"
   },
   "account/Account.dc.html": {
    "x": 0,
@@ -86,7 +86,7 @@
    "x": 0,
    "y": 300,
    "w": 1440,
-   "h": 1034,
+   "h": 1039,
    "page": "web",
    "title": "Account / 01 Home with the lock-out prompt"
   },
@@ -94,7 +94,7 @@
    "x": 1520,
    "y": 300,
    "w": 1440,
-   "h": 1304,
+   "h": 1309,
    "page": "web",
    "title": "Account / 02 More recommendations"
   },
@@ -102,7 +102,7 @@
    "x": 3040,
    "y": 300,
    "w": 1440,
-   "h": 1034,
+   "h": 1039,
    "page": "web",
    "title": "Account / 03 Search anything in your account"
   },
@@ -110,7 +110,7 @@
    "x": 4560,
    "y": 300,
    "w": 1440,
-   "h": 906,
+   "h": 911,
    "page": "web",
    "title": "Account / 04 Everything protected"
   },
@@ -118,335 +118,671 @@
    "x": 6080,
    "y": 300,
    "w": 1440,
-   "h": 1034,
+   "h": 1039,
    "page": "web",
    "title": "Account / 05 A new account"
   },
   "screens/PersonalWeb.dc.html": {
    "x": 0,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 991,
+   "h": 996,
    "page": "web",
    "title": "Account / 06 Personal info"
   },
   "screens/PhotoWeb.dc.html": {
    "x": 1520,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 07 Profile picture"
   },
   "screens/PhotoUploadWeb.dc.html": {
    "x": 3040,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 08 Profile picture: photo"
   },
   "screens/NameWeb.dc.html": {
    "x": 4560,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 09 Name, with a problem"
   },
   "screens/GenderWeb.dc.html": {
    "x": 6080,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 10 Gender, custom"
   },
   "screens/BirthdayWeb.dc.html": {
    "x": 7600,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 11 Birthday, checks the date"
   },
   "screens/EmailWeb.dc.html": {
    "x": 9120,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 12 Email: add another"
   },
   "screens/EmailCodeWeb.dc.html": {
    "x": 10640,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 13 Email: enter the code"
   },
   "screens/LanguageWeb.dc.html": {
    "x": 12160,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 14 Language: add one"
   },
   "screens/AddressWeb.dc.html": {
    "x": 13680,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
    "title": "Account / 15 Home address with suggestions"
   },
   "screens/PhoneEnterWeb.dc.html": {
    "x": 15200,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 16 Phone: add a number"
+   "title": "Account / 16 Recovery phone: none yet"
   },
   "screens/PhoneCodeWeb.dc.html": {
    "x": 16720,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 17 Phone: wrong code"
+   "title": "Account / 17 Add recovery phone: pick a country"
   },
   "screens/PhoneDoneWeb.dc.html": {
    "x": 18240,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 18 Phone: added"
+   "title": "Account / 18 Recovery phone added"
   },
   "screens/SecurityWeb.dc.html": {
    "x": 0,
-   "y": 3675,
+   "y": 3685,
    "w": 1440,
-   "h": 1612,
+   "h": 2297,
    "page": "web",
    "title": "Account / 19 Security and sign-in"
   },
   "screens/CheckupWeb.dc.html": {
    "x": 1520,
-   "y": 3675,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 1032,
    "page": "web",
-   "title": "Account / 20 Security checkup"
+   "title": "Account / 20 Security checkup: sign-in & recovery"
+  },
+  "screens/CheckupDevicesWeb.dc.html": {
+   "x": 3040,
+   "y": 3685,
+   "w": 1440,
+   "h": 1400,
+   "page": "web",
+   "title": "Account / 21 Checkup: your devices"
+  },
+  "screens/CheckupActivityWeb.dc.html": {
+   "x": 4560,
+   "y": 3685,
+   "w": 1440,
+   "h": 1078,
+   "page": "web",
+   "title": "Account / 22 Checkup: recent activity"
+  },
+  "screens/CheckupAppsWeb.dc.html": {
+   "x": 6080,
+   "y": 3685,
+   "w": 1440,
+   "h": 1139,
+   "page": "web",
+   "title": "Account / 23 Checkup: linked apps"
+  },
+  "screens/CheckupDoneWeb.dc.html": {
+   "x": 7600,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 24 Checkup: no issues found"
   },
   "screens/ActivityWeb.dc.html": {
-   "x": 3040,
-   "y": 3675,
+   "x": 9120,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 1318,
    "page": "web",
-   "title": "Account / 21 Recent security activity"
+   "title": "Account / 25 Recent security activity"
+  },
+  "screens/ActivityUnfamWeb.dc.html": {
+   "x": 10640,
+   "y": 3685,
+   "w": 1440,
+   "h": 1318,
+   "page": "web",
+   "title": "Account / 26 See unfamiliar activity?"
+  },
+  "screens/EventWeb.dc.html": {
+   "x": 12160,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 27 Event: new sign-in, was this you?"
+  },
+  "screens/EventNotMeWeb.dc.html": {
+   "x": 13680,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 28 Event: not me, sign that device out"
+  },
+  "screens/EventPasskeyWeb.dc.html": {
+   "x": 15200,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 29 Event: new passkey on this device"
+  },
+  "screens/EventSecureWeb.dc.html": {
+   "x": 16720,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 30 Event: secure your account"
+  },
+  "screens/EventConfirmedWeb.dc.html": {
+   "x": 18240,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 31 Event: confirmed"
   },
   "screens/PasswordWeb.dc.html": {
-   "x": 4560,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 22 Change password"
-  },
-  "screens/TwoIntroWeb.dc.html": {
-   "x": 6080,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 23 2-Step: why"
-  },
-  "screens/TwoPassWeb.dc.html": {
-   "x": 7600,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 24 2-Step: confirm it\u2019s you"
-  },
-  "screens/TwoMethodWeb.dc.html": {
-   "x": 9120,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 25 2-Step: choose a second step"
-  },
-  "screens/TwoPromptWeb.dc.html": {
-   "x": 10640,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 26 2-Step: tap Yes on your phone"
-  },
-  "screens/TwoAppWeb.dc.html": {
-   "x": 12160,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 27 2-Step: authenticator app"
-  },
-  "screens/TwoCodesWeb.dc.html": {
-   "x": 13680,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 28 2-Step: backup codes"
-  },
-  "screens/TwoDoneWeb.dc.html": {
-   "x": 15200,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 29 2-Step: on"
-  },
-  "screens/TwoManageWeb.dc.html": {
-   "x": 16720,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 30 2-Step: manage"
-  },
-  "screens/PasskeysWeb.dc.html": {
-   "x": 18240,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "web",
-   "title": "Account / 31 Passkeys"
-  },
-  "screens/PasskeyCreateWeb.dc.html": {
    "x": 19760,
-   "y": 3675,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 32 Create a passkey"
+   "title": "Account / 32 Change password"
+  },
+  "screens/PasswordStayWeb.dc.html": {
+   "x": 21280,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 33 Where you’ll stay signed in"
+  },
+  "screens/PasswordVerifyWeb.dc.html": {
+   "x": 22800,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 34 Verify it’s you, then change password"
   },
   "screens/RecEmailWeb.dc.html": {
-   "x": 21280,
-   "y": 3675,
+   "x": 24320,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 33 Recovery email: verify"
+   "title": "Account / 35 Recovery email: enter the code"
   },
   "screens/DevicesWeb.dc.html": {
-   "x": 22800,
-   "y": 3675,
+   "x": 25840,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 1129,
    "page": "web",
-   "title": "Account / 34 Your devices"
+   "title": "Account / 36 Your devices, grouped by device"
   },
   "screens/DeviceWeb.dc.html": {
-   "x": 24320,
-   "y": 3675,
+   "x": 27360,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 35 Was this you?"
+   "title": "Account / 37 Session: new sign-in, was this you?"
+  },
+  "screens/SessionWeb.dc.html": {
+   "x": 28880,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 38 Session on iPhone"
   },
   "screens/NotMeWeb.dc.html": {
-   "x": 25840,
-   "y": 3675,
+   "x": 30400,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 36 Not you: secure your account"
+   "title": "Account / 39 Not you: secure your account"
   },
   "screens/FindWeb.dc.html": {
-   "x": 27360,
-   "y": 3675,
+   "x": 31920,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 37 Find a lost phone"
+   "title": "Account / 40 Find your phone: pick one"
+  },
+  "screens/FindCheckWeb.dc.html": {
+   "x": 33440,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 41 Find your phone: check activity"
+  },
+  "screens/FindLockWeb.dc.html": {
+   "x": 34960,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 42 Find your phone: find and lock"
+  },
+  "screens/FindCallWeb.dc.html": {
+   "x": 36480,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 43 Find your phone: try calling"
+  },
+  "screens/FindOutWeb.dc.html": {
+   "x": 38000,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 44 Find your phone: sign out"
+  },
+  "screens/FindOpWeb.dc.html": {
+   "x": 39520,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 45 Find your phone: contact your network"
+  },
+  "screens/TwoHubWeb.dc.html": {
+   "x": 0,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 46 2-Step Verification: off"
+  },
+  "screens/TwoNeedWeb.dc.html": {
+   "x": 1520,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 47 2-Step: add a second step first"
+  },
+  "screens/TwoReauthWeb.dc.html": {
+   "x": 3040,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 48 Verify it’s you: password"
+  },
+  "screens/TwoOnDlgWeb.dc.html": {
+   "x": 4560,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 49 2-Step Verification is on"
+  },
+  "screens/TwoHubOnWeb.dc.html": {
+   "x": 6080,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 50 2-Step Verification: on, all set up"
+  },
+  "screens/PasskeysWeb.dc.html": {
+   "x": 7600,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 51 Passkeys: none yet"
+  },
+  "screens/PasskeyCreateWeb.dc.html": {
+   "x": 9120,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 52 Create a passkey"
+  },
+  "screens/PasskeyTouchWeb.dc.html": {
+   "x": 10640,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 53 Create a passkey: Touch ID"
+  },
+  "screens/PasskeyOtherWeb.dc.html": {
+   "x": 12160,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 54 Use another device: QR code"
+  },
+  "screens/PasskeyKeyWeb.dc.html": {
+   "x": 13680,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 55 Use a security key"
+  },
+  "screens/PasskeyMadeWeb.dc.html": {
+   "x": 15200,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 56 Passkey created"
+  },
+  "screens/PasskeysSetWeb.dc.html": {
+   "x": 16720,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 57 Passkeys: you’re all set"
+  },
+  "screens/PasskeyTryWeb.dc.html": {
+   "x": 18240,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 58 Try your passkey"
+  },
+  "screens/PasskeyRenameWeb.dc.html": {
+   "x": 19760,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 59 Rename a passkey"
+  },
+  "screens/PasskeyExistsWeb.dc.html": {
+   "x": 21280,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 60 Already a passkey on this device"
+  },
+  "screens/ReauthChooseWeb.dc.html": {
+   "x": 22800,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 61 Verify it’s you: try another way"
+  },
+  "screens/ReauthPasskeyWeb.dc.html": {
+   "x": 24320,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 62 Verify it’s you: passkey"
+  },
+  "screens/ReauthCodeWeb.dc.html": {
+   "x": 25840,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 63 Verify it’s you: backup code"
+  },
+  "screens/PromptWeb.dc.html": {
+   "x": 27360,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 64 Yahel prompt: your phones"
+  },
+  "screens/PromptNoneWeb.dc.html": {
+   "x": 28880,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 65 Yahel prompt: no phones yet"
+  },
+  "screens/AuthWeb.dc.html": {
+   "x": 30400,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 66 Authenticator app"
+  },
+  "screens/AuthScanWeb.dc.html": {
+   "x": 31920,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 67 Authenticator: scan the QR code"
+  },
+  "screens/AuthKeyWeb.dc.html": {
+   "x": 33440,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 68 Authenticator: can’t scan it?"
+  },
+  "screens/AuthCodeWeb.dc.html": {
+   "x": 34960,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 69 Authenticator: enter the code"
+  },
+  "screens/AuthWrongWeb.dc.html": {
+   "x": 36480,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 70 Authenticator: wrong code"
+  },
+  "screens/AuthAddedWeb.dc.html": {
+   "x": 38000,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 71 Authenticator added"
+  },
+  "screens/PhonesWeb.dc.html": {
+   "x": 39520,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 72 2-Step phones: none yet"
+  },
+  "screens/PhoneAddWeb.dc.html": {
+   "x": 41040,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 73 Add a phone number"
+  },
+  "screens/PhoneCountryWeb.dc.html": {
+   "x": 42560,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 74 Add a phone: pick a country"
+  },
+  "screens/PhoneConfirmWeb.dc.html": {
+   "x": 44080,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 75 Confirm your phone number"
+  },
+  "screens/PhonesListWeb.dc.html": {
+   "x": 45600,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 76 2-Step phones: first and backup"
+  },
+  "screens/CodesWeb.dc.html": {
+   "x": 47120,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 77 Backup codes: none yet"
+  },
+  "screens/CodesListWeb.dc.html": {
+   "x": 48640,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 78 Backup codes"
+  },
+  "screens/CodesNewWeb.dc.html": {
+   "x": 50160,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "web",
+   "title": "Account / 79 Get new backup codes?"
   },
   "screens/LinkedWeb.dc.html": {
    "x": 0,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 38 Linked apps"
+   "title": "Account / 80 Linked apps"
   },
   "screens/LinkedAccessWeb.dc.html": {
    "x": 1520,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 39 Apps with access to your mail"
+   "title": "Account / 81 Apps with access to your mail"
   },
   "screens/AppWeb.dc.html": {
    "x": 3040,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 1083,
+   "h": 1088,
    "page": "web",
-   "title": "Account / 40 An app that reads your email"
+   "title": "Account / 82 An app that reads your email"
   },
   "screens/AppSafeWeb.dc.html": {
    "x": 4560,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 965,
+   "h": 905,
    "page": "web",
-   "title": "Account / 41 An app you sign in to"
+   "title": "Account / 83 An app you sign in to"
   },
   "screens/AppRemoveWeb.dc.html": {
    "x": 6080,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 1088,
    "page": "web",
-   "title": "Account / 42 Remove access"
+   "title": "Account / 84 Remove access"
   },
   "screens/AppStopWeb.dc.html": {
    "x": 7600,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 43 Stop using Sign in with Yahel"
+   "title": "Account / 85 Stop using Sign in with Yahel"
   },
   "screens/LinkedSettingsWeb.dc.html": {
    "x": 9120,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 44 Sign in with Yahel prompts"
+   "title": "Account / 86 Sign in with Yahel prompts"
   },
   "screens/LinkedEmptyWeb.dc.html": {
    "x": 10640,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "web",
-   "title": "Account / 45 No linked apps"
+   "title": "Account / 87 No linked apps"
   },
   "screens/HomeWebDark.dc.html": {
    "x": 0,
    "y": 300,
    "w": 1440,
-   "h": 1034,
+   "h": 1039,
    "page": "dark",
    "title": "Account / 01 Home with the lock-out prompt"
   },
@@ -454,7 +790,7 @@
    "x": 1520,
    "y": 300,
    "w": 1440,
-   "h": 1304,
+   "h": 1309,
    "page": "dark",
    "title": "Account / 02 More recommendations"
   },
@@ -462,7 +798,7 @@
    "x": 3040,
    "y": 300,
    "w": 1440,
-   "h": 1034,
+   "h": 1039,
    "page": "dark",
    "title": "Account / 03 Search anything in your account"
   },
@@ -470,7 +806,7 @@
    "x": 4560,
    "y": 300,
    "w": 1440,
-   "h": 906,
+   "h": 911,
    "page": "dark",
    "title": "Account / 04 Everything protected"
   },
@@ -478,335 +814,671 @@
    "x": 6080,
    "y": 300,
    "w": 1440,
-   "h": 1034,
+   "h": 1039,
    "page": "dark",
    "title": "Account / 05 A new account"
   },
   "screens/PersonalWebDark.dc.html": {
    "x": 0,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 991,
+   "h": 996,
    "page": "dark",
    "title": "Account / 06 Personal info"
   },
   "screens/PhotoWebDark.dc.html": {
    "x": 1520,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 07 Profile picture"
   },
   "screens/PhotoUploadWebDark.dc.html": {
    "x": 3040,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 08 Profile picture: photo"
   },
   "screens/NameWebDark.dc.html": {
    "x": 4560,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 09 Name, with a problem"
   },
   "screens/GenderWebDark.dc.html": {
    "x": 6080,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 10 Gender, custom"
   },
   "screens/BirthdayWebDark.dc.html": {
    "x": 7600,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 11 Birthday, checks the date"
   },
   "screens/EmailWebDark.dc.html": {
    "x": 9120,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 12 Email: add another"
   },
   "screens/EmailCodeWebDark.dc.html": {
    "x": 10640,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 13 Email: enter the code"
   },
   "screens/LanguageWebDark.dc.html": {
    "x": 12160,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 14 Language: add one"
   },
   "screens/AddressWebDark.dc.html": {
    "x": 13680,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
    "title": "Account / 15 Home address with suggestions"
   },
   "screens/PhoneEnterWebDark.dc.html": {
    "x": 15200,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 16 Phone: add a number"
+   "title": "Account / 16 Recovery phone: none yet"
   },
   "screens/PhoneCodeWebDark.dc.html": {
    "x": 16720,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 17 Phone: wrong code"
+   "title": "Account / 17 Add recovery phone: pick a country"
   },
   "screens/PhoneDoneWebDark.dc.html": {
    "x": 18240,
-   "y": 2144,
+   "y": 2149,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 18 Phone: added"
+   "title": "Account / 18 Recovery phone added"
   },
   "screens/SecurityWebDark.dc.html": {
    "x": 0,
-   "y": 3675,
+   "y": 3685,
    "w": 1440,
-   "h": 1612,
+   "h": 2297,
    "page": "dark",
    "title": "Account / 19 Security and sign-in"
   },
   "screens/CheckupWebDark.dc.html": {
    "x": 1520,
-   "y": 3675,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 1032,
    "page": "dark",
-   "title": "Account / 20 Security checkup"
+   "title": "Account / 20 Security checkup: sign-in & recovery"
+  },
+  "screens/CheckupDevicesWebDark.dc.html": {
+   "x": 3040,
+   "y": 3685,
+   "w": 1440,
+   "h": 1400,
+   "page": "dark",
+   "title": "Account / 21 Checkup: your devices"
+  },
+  "screens/CheckupActivityWebDark.dc.html": {
+   "x": 4560,
+   "y": 3685,
+   "w": 1440,
+   "h": 1078,
+   "page": "dark",
+   "title": "Account / 22 Checkup: recent activity"
+  },
+  "screens/CheckupAppsWebDark.dc.html": {
+   "x": 6080,
+   "y": 3685,
+   "w": 1440,
+   "h": 1139,
+   "page": "dark",
+   "title": "Account / 23 Checkup: linked apps"
+  },
+  "screens/CheckupDoneWebDark.dc.html": {
+   "x": 7600,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 24 Checkup: no issues found"
   },
   "screens/ActivityWebDark.dc.html": {
-   "x": 3040,
-   "y": 3675,
+   "x": 9120,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 1318,
    "page": "dark",
-   "title": "Account / 21 Recent security activity"
+   "title": "Account / 25 Recent security activity"
+  },
+  "screens/ActivityUnfamWebDark.dc.html": {
+   "x": 10640,
+   "y": 3685,
+   "w": 1440,
+   "h": 1318,
+   "page": "dark",
+   "title": "Account / 26 See unfamiliar activity?"
+  },
+  "screens/EventWebDark.dc.html": {
+   "x": 12160,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 27 Event: new sign-in, was this you?"
+  },
+  "screens/EventNotMeWebDark.dc.html": {
+   "x": 13680,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 28 Event: not me, sign that device out"
+  },
+  "screens/EventPasskeyWebDark.dc.html": {
+   "x": 15200,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 29 Event: new passkey on this device"
+  },
+  "screens/EventSecureWebDark.dc.html": {
+   "x": 16720,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 30 Event: secure your account"
+  },
+  "screens/EventConfirmedWebDark.dc.html": {
+   "x": 18240,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 31 Event: confirmed"
   },
   "screens/PasswordWebDark.dc.html": {
-   "x": 4560,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 22 Change password"
-  },
-  "screens/TwoIntroWebDark.dc.html": {
-   "x": 6080,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 23 2-Step: why"
-  },
-  "screens/TwoPassWebDark.dc.html": {
-   "x": 7600,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 24 2-Step: confirm it\u2019s you"
-  },
-  "screens/TwoMethodWebDark.dc.html": {
-   "x": 9120,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 25 2-Step: choose a second step"
-  },
-  "screens/TwoPromptWebDark.dc.html": {
-   "x": 10640,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 26 2-Step: tap Yes on your phone"
-  },
-  "screens/TwoAppWebDark.dc.html": {
-   "x": 12160,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 27 2-Step: authenticator app"
-  },
-  "screens/TwoCodesWebDark.dc.html": {
-   "x": 13680,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 28 2-Step: backup codes"
-  },
-  "screens/TwoDoneWebDark.dc.html": {
-   "x": 15200,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 29 2-Step: on"
-  },
-  "screens/TwoManageWebDark.dc.html": {
-   "x": 16720,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 30 2-Step: manage"
-  },
-  "screens/PasskeysWebDark.dc.html": {
-   "x": 18240,
-   "y": 3675,
-   "w": 1440,
-   "h": 900,
-   "page": "dark",
-   "title": "Account / 31 Passkeys"
-  },
-  "screens/PasskeyCreateWebDark.dc.html": {
    "x": 19760,
-   "y": 3675,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 32 Create a passkey"
+   "title": "Account / 32 Change password"
+  },
+  "screens/PasswordStayWebDark.dc.html": {
+   "x": 21280,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 33 Where you’ll stay signed in"
+  },
+  "screens/PasswordVerifyWebDark.dc.html": {
+   "x": 22800,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 34 Verify it’s you, then change password"
   },
   "screens/RecEmailWebDark.dc.html": {
-   "x": 21280,
-   "y": 3675,
+   "x": 24320,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 33 Recovery email: verify"
+   "title": "Account / 35 Recovery email: enter the code"
   },
   "screens/DevicesWebDark.dc.html": {
-   "x": 22800,
-   "y": 3675,
+   "x": 25840,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 1129,
    "page": "dark",
-   "title": "Account / 34 Your devices"
+   "title": "Account / 36 Your devices, grouped by device"
   },
   "screens/DeviceWebDark.dc.html": {
-   "x": 24320,
-   "y": 3675,
+   "x": 27360,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 35 Was this you?"
+   "title": "Account / 37 Session: new sign-in, was this you?"
+  },
+  "screens/SessionWebDark.dc.html": {
+   "x": 28880,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 38 Session on iPhone"
   },
   "screens/NotMeWebDark.dc.html": {
-   "x": 25840,
-   "y": 3675,
+   "x": 30400,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 36 Not you: secure your account"
+   "title": "Account / 39 Not you: secure your account"
   },
   "screens/FindWebDark.dc.html": {
-   "x": 27360,
-   "y": 3675,
+   "x": 31920,
+   "y": 3685,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 37 Find a lost phone"
+   "title": "Account / 40 Find your phone: pick one"
+  },
+  "screens/FindCheckWebDark.dc.html": {
+   "x": 33440,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 41 Find your phone: check activity"
+  },
+  "screens/FindLockWebDark.dc.html": {
+   "x": 34960,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 42 Find your phone: find and lock"
+  },
+  "screens/FindCallWebDark.dc.html": {
+   "x": 36480,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 43 Find your phone: try calling"
+  },
+  "screens/FindOutWebDark.dc.html": {
+   "x": 38000,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 44 Find your phone: sign out"
+  },
+  "screens/FindOpWebDark.dc.html": {
+   "x": 39520,
+   "y": 3685,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 45 Find your phone: contact your network"
+  },
+  "screens/TwoHubWebDark.dc.html": {
+   "x": 0,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 46 2-Step Verification: off"
+  },
+  "screens/TwoNeedWebDark.dc.html": {
+   "x": 1520,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 47 2-Step: add a second step first"
+  },
+  "screens/TwoReauthWebDark.dc.html": {
+   "x": 3040,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 48 Verify it’s you: password"
+  },
+  "screens/TwoOnDlgWebDark.dc.html": {
+   "x": 4560,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 49 2-Step Verification is on"
+  },
+  "screens/TwoHubOnWebDark.dc.html": {
+   "x": 6080,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 50 2-Step Verification: on, all set up"
+  },
+  "screens/PasskeysWebDark.dc.html": {
+   "x": 7600,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 51 Passkeys: none yet"
+  },
+  "screens/PasskeyCreateWebDark.dc.html": {
+   "x": 9120,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 52 Create a passkey"
+  },
+  "screens/PasskeyTouchWebDark.dc.html": {
+   "x": 10640,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 53 Create a passkey: Touch ID"
+  },
+  "screens/PasskeyOtherWebDark.dc.html": {
+   "x": 12160,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 54 Use another device: QR code"
+  },
+  "screens/PasskeyKeyWebDark.dc.html": {
+   "x": 13680,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 55 Use a security key"
+  },
+  "screens/PasskeyMadeWebDark.dc.html": {
+   "x": 15200,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 56 Passkey created"
+  },
+  "screens/PasskeysSetWebDark.dc.html": {
+   "x": 16720,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 57 Passkeys: you’re all set"
+  },
+  "screens/PasskeyTryWebDark.dc.html": {
+   "x": 18240,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 58 Try your passkey"
+  },
+  "screens/PasskeyRenameWebDark.dc.html": {
+   "x": 19760,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 59 Rename a passkey"
+  },
+  "screens/PasskeyExistsWebDark.dc.html": {
+   "x": 21280,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 60 Already a passkey on this device"
+  },
+  "screens/ReauthChooseWebDark.dc.html": {
+   "x": 22800,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 61 Verify it’s you: try another way"
+  },
+  "screens/ReauthPasskeyWebDark.dc.html": {
+   "x": 24320,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 62 Verify it’s you: passkey"
+  },
+  "screens/ReauthCodeWebDark.dc.html": {
+   "x": 25840,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 63 Verify it’s you: backup code"
+  },
+  "screens/PromptWebDark.dc.html": {
+   "x": 27360,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 64 Yahel prompt: your phones"
+  },
+  "screens/PromptNoneWebDark.dc.html": {
+   "x": 28880,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 65 Yahel prompt: no phones yet"
+  },
+  "screens/AuthWebDark.dc.html": {
+   "x": 30400,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 66 Authenticator app"
+  },
+  "screens/AuthScanWebDark.dc.html": {
+   "x": 31920,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 67 Authenticator: scan the QR code"
+  },
+  "screens/AuthKeyWebDark.dc.html": {
+   "x": 33440,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 68 Authenticator: can’t scan it?"
+  },
+  "screens/AuthCodeWebDark.dc.html": {
+   "x": 34960,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 69 Authenticator: enter the code"
+  },
+  "screens/AuthWrongWebDark.dc.html": {
+   "x": 36480,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 70 Authenticator: wrong code"
+  },
+  "screens/AuthAddedWebDark.dc.html": {
+   "x": 38000,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 71 Authenticator added"
+  },
+  "screens/PhonesWebDark.dc.html": {
+   "x": 39520,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 72 2-Step phones: none yet"
+  },
+  "screens/PhoneAddWebDark.dc.html": {
+   "x": 41040,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 73 Add a phone number"
+  },
+  "screens/PhoneCountryWebDark.dc.html": {
+   "x": 42560,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 74 Add a phone: pick a country"
+  },
+  "screens/PhoneConfirmWebDark.dc.html": {
+   "x": 44080,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 75 Confirm your phone number"
+  },
+  "screens/PhonesListWebDark.dc.html": {
+   "x": 45600,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 76 2-Step phones: first and backup"
+  },
+  "screens/CodesWebDark.dc.html": {
+   "x": 47120,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 77 Backup codes: none yet"
+  },
+  "screens/CodesListWebDark.dc.html": {
+   "x": 48640,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 78 Backup codes"
+  },
+  "screens/CodesNewWebDark.dc.html": {
+   "x": 50160,
+   "y": 6522,
+   "w": 1440,
+   "h": 905,
+   "page": "dark",
+   "title": "Account / 79 Get new backup codes?"
   },
   "screens/LinkedWebDark.dc.html": {
    "x": 0,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 38 Linked apps"
+   "title": "Account / 80 Linked apps"
   },
   "screens/LinkedAccessWebDark.dc.html": {
    "x": 1520,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 39 Apps with access to your mail"
+   "title": "Account / 81 Apps with access to your mail"
   },
   "screens/AppWebDark.dc.html": {
    "x": 3040,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 1083,
+   "h": 1088,
    "page": "dark",
-   "title": "Account / 40 An app that reads your email"
+   "title": "Account / 82 An app that reads your email"
   },
   "screens/AppSafeWebDark.dc.html": {
    "x": 4560,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 965,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 41 An app you sign in to"
+   "title": "Account / 83 An app you sign in to"
   },
   "screens/AppRemoveWebDark.dc.html": {
    "x": 6080,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 1088,
    "page": "dark",
-   "title": "Account / 42 Remove access"
+   "title": "Account / 84 Remove access"
   },
   "screens/AppStopWebDark.dc.html": {
    "x": 7600,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 43 Stop using Sign in with Yahel"
+   "title": "Account / 85 Stop using Sign in with Yahel"
   },
   "screens/LinkedSettingsWebDark.dc.html": {
    "x": 9120,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 44 Sign in with Yahel prompts"
+   "title": "Account / 86 Sign in with Yahel prompts"
   },
   "screens/LinkedEmptyWebDark.dc.html": {
    "x": 10640,
-   "y": 5827,
+   "y": 7967,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "page": "dark",
-   "title": "Account / 45 No linked apps"
+   "title": "Account / 87 No linked apps"
   },
   "screens/HomeMobile.dc.html": {
    "x": 0,
    "y": 300,
    "w": 390,
-   "h": 1147,
+   "h": 1152,
    "page": "phone",
    "title": "Account / 01 Home with the lock-out prompt"
   },
@@ -814,7 +1486,7 @@
    "x": 470,
    "y": 300,
    "w": 390,
-   "h": 1529,
+   "h": 1534,
    "page": "phone",
    "title": "Account / 02 More recommendations"
   },
@@ -822,7 +1494,7 @@
    "x": 940,
    "y": 300,
    "w": 390,
-   "h": 1147,
+   "h": 1152,
    "page": "phone",
    "title": "Account / 03 Search anything in your account"
   },
@@ -830,7 +1502,7 @@
    "x": 1410,
    "y": 300,
    "w": 390,
-   "h": 963,
+   "h": 968,
    "page": "phone",
    "title": "Account / 04 Everything protected"
   },
@@ -838,329 +1510,665 @@
    "x": 1880,
    "y": 300,
    "w": 390,
-   "h": 1147,
+   "h": 1152,
    "page": "phone",
    "title": "Account / 05 A new account"
   },
   "screens/PersonalMobile.dc.html": {
    "x": 0,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 1013,
+   "h": 1018,
    "page": "phone",
    "title": "Account / 06 Personal info"
   },
   "screens/PhotoMobile.dc.html": {
    "x": 470,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
    "title": "Account / 07 Profile picture"
   },
   "screens/PhotoUploadMobile.dc.html": {
    "x": 940,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
    "title": "Account / 08 Profile picture: photo"
   },
   "screens/NameMobile.dc.html": {
    "x": 1410,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
    "title": "Account / 09 Name, with a problem"
   },
   "screens/GenderMobile.dc.html": {
    "x": 1880,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
    "title": "Account / 10 Gender, custom"
   },
   "screens/BirthdayMobile.dc.html": {
    "x": 2350,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 859,
+   "h": 864,
    "page": "phone",
    "title": "Account / 11 Birthday, checks the date"
   },
   "screens/EmailMobile.dc.html": {
    "x": 2820,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 853,
+   "h": 858,
    "page": "phone",
    "title": "Account / 12 Email: add another"
   },
   "screens/EmailCodeMobile.dc.html": {
    "x": 3290,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
    "title": "Account / 13 Email: enter the code"
   },
   "screens/LanguageMobile.dc.html": {
    "x": 3760,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 906,
+   "h": 911,
    "page": "phone",
    "title": "Account / 14 Language: add one"
   },
   "screens/AddressMobile.dc.html": {
    "x": 4230,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
    "title": "Account / 15 Home address with suggestions"
   },
   "screens/PhoneEnterMobile.dc.html": {
    "x": 4700,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 16 Phone: add a number"
+   "title": "Account / 16 Recovery phone: none yet"
   },
   "screens/PhoneCodeMobile.dc.html": {
    "x": 5170,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 17 Phone: wrong code"
+   "title": "Account / 17 Add recovery phone: pick a country"
   },
   "screens/PhoneDoneMobile.dc.html": {
    "x": 5640,
-   "y": 2369,
+   "y": 2374,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 18 Phone: added"
+   "title": "Account / 18 Recovery phone added"
   },
   "screens/SecurityMobile.dc.html": {
    "x": 0,
-   "y": 3922,
+   "y": 3932,
    "w": 390,
-   "h": 1740,
+   "h": 2462,
    "page": "phone",
    "title": "Account / 19 Security and sign-in"
   },
   "screens/CheckupMobile.dc.html": {
    "x": 470,
-   "y": 3922,
+   "y": 3932,
    "w": 390,
-   "h": 844,
+   "h": 1214,
    "page": "phone",
-   "title": "Account / 20 Security checkup"
+   "title": "Account / 20 Security checkup: sign-in & recovery"
+  },
+  "screens/CheckupDevicesMobile.dc.html": {
+   "x": 940,
+   "y": 3932,
+   "w": 390,
+   "h": 1733,
+   "page": "phone",
+   "title": "Account / 21 Checkup: your devices"
+  },
+  "screens/CheckupActivityMobile.dc.html": {
+   "x": 1410,
+   "y": 3932,
+   "w": 390,
+   "h": 1107,
+   "page": "phone",
+   "title": "Account / 22 Checkup: recent activity"
+  },
+  "screens/CheckupAppsMobile.dc.html": {
+   "x": 1880,
+   "y": 3932,
+   "w": 390,
+   "h": 1315,
+   "page": "phone",
+   "title": "Account / 23 Checkup: linked apps"
+  },
+  "screens/CheckupDoneMobile.dc.html": {
+   "x": 2350,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 24 Checkup: no issues found"
   },
   "screens/ActivityMobile.dc.html": {
-   "x": 940,
-   "y": 3922,
+   "x": 2820,
+   "y": 3932,
    "w": 390,
-   "h": 844,
+   "h": 1335,
    "page": "phone",
-   "title": "Account / 21 Recent security activity"
+   "title": "Account / 25 Recent security activity"
+  },
+  "screens/ActivityUnfamMobile.dc.html": {
+   "x": 3290,
+   "y": 3932,
+   "w": 390,
+   "h": 1335,
+   "page": "phone",
+   "title": "Account / 26 See unfamiliar activity?"
+  },
+  "screens/EventMobile.dc.html": {
+   "x": 3760,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 27 Event: new sign-in, was this you?"
+  },
+  "screens/EventNotMeMobile.dc.html": {
+   "x": 4230,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 28 Event: not me, sign that device out"
+  },
+  "screens/EventPasskeyMobile.dc.html": {
+   "x": 4700,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 29 Event: new passkey on this device"
+  },
+  "screens/EventSecureMobile.dc.html": {
+   "x": 5170,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 30 Event: secure your account"
+  },
+  "screens/EventConfirmedMobile.dc.html": {
+   "x": 5640,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 31 Event: confirmed"
   },
   "screens/PasswordMobile.dc.html": {
-   "x": 1410,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 22 Change password"
-  },
-  "screens/TwoIntroMobile.dc.html": {
-   "x": 1880,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 23 2-Step: why"
-  },
-  "screens/TwoPassMobile.dc.html": {
-   "x": 2350,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 24 2-Step: confirm it\u2019s you"
-  },
-  "screens/TwoMethodMobile.dc.html": {
-   "x": 2820,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 25 2-Step: choose a second step"
-  },
-  "screens/TwoPromptMobile.dc.html": {
-   "x": 3290,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 26 2-Step: tap Yes on your phone"
-  },
-  "screens/TwoAppMobile.dc.html": {
-   "x": 3760,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 27 2-Step: authenticator app"
-  },
-  "screens/TwoCodesMobile.dc.html": {
-   "x": 4230,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 28 2-Step: backup codes"
-  },
-  "screens/TwoDoneMobile.dc.html": {
-   "x": 4700,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 29 2-Step: on"
-  },
-  "screens/TwoManageMobile.dc.html": {
-   "x": 5170,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 30 2-Step: manage"
-  },
-  "screens/PasskeysMobile.dc.html": {
-   "x": 5640,
-   "y": 3922,
-   "w": 390,
-   "h": 844,
-   "page": "phone",
-   "title": "Account / 31 Passkeys"
-  },
-  "screens/PasskeyCreateMobile.dc.html": {
    "x": 6110,
-   "y": 3922,
+   "y": 3932,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 32 Create a passkey"
+   "title": "Account / 32 Change password"
+  },
+  "screens/PasswordStayMobile.dc.html": {
+   "x": 6580,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 33 Where you’ll stay signed in"
+  },
+  "screens/PasswordVerifyMobile.dc.html": {
+   "x": 7050,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 34 Verify it’s you, then change password"
   },
   "screens/RecEmailMobile.dc.html": {
-   "x": 6580,
-   "y": 3922,
+   "x": 7520,
+   "y": 3932,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 33 Recovery email: verify"
+   "title": "Account / 35 Recovery email: enter the code"
   },
   "screens/DevicesMobile.dc.html": {
-   "x": 7050,
-   "y": 3922,
+   "x": 7990,
+   "y": 3932,
    "w": 390,
-   "h": 844,
+   "h": 1368,
    "page": "phone",
-   "title": "Account / 34 Your devices"
+   "title": "Account / 36 Your devices, grouped by device"
   },
   "screens/DeviceMobile.dc.html": {
-   "x": 7520,
-   "y": 3922,
+   "x": 8460,
+   "y": 3932,
    "w": 390,
-   "h": 887,
+   "h": 993,
    "page": "phone",
-   "title": "Account / 35 Was this you?"
+   "title": "Account / 37 Session: new sign-in, was this you?"
+  },
+  "screens/SessionMobile.dc.html": {
+   "x": 8930,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 38 Session on iPhone"
   },
   "screens/NotMeMobile.dc.html": {
-   "x": 7990,
-   "y": 3922,
+   "x": 9400,
+   "y": 3932,
    "w": 390,
-   "h": 844,
+   "h": 993,
    "page": "phone",
-   "title": "Account / 36 Not you: secure your account"
+   "title": "Account / 39 Not you: secure your account"
   },
   "screens/FindMobile.dc.html": {
-   "x": 8460,
-   "y": 3922,
+   "x": 9870,
+   "y": 3932,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 37 Find a lost phone"
+   "title": "Account / 40 Find your phone: pick one"
+  },
+  "screens/FindCheckMobile.dc.html": {
+   "x": 10340,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 41 Find your phone: check activity"
+  },
+  "screens/FindLockMobile.dc.html": {
+   "x": 10810,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 42 Find your phone: find and lock"
+  },
+  "screens/FindCallMobile.dc.html": {
+   "x": 11280,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 43 Find your phone: try calling"
+  },
+  "screens/FindOutMobile.dc.html": {
+   "x": 11750,
+   "y": 3932,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 44 Find your phone: sign out"
+  },
+  "screens/FindOpMobile.dc.html": {
+   "x": 12220,
+   "y": 3932,
+   "w": 390,
+   "h": 950,
+   "page": "phone",
+   "title": "Account / 45 Find your phone: contact your network"
+  },
+  "screens/TwoHubMobile.dc.html": {
+   "x": 0,
+   "y": 6934,
+   "w": 390,
+   "h": 970,
+   "page": "phone",
+   "title": "Account / 46 2-Step Verification: off"
+  },
+  "screens/TwoNeedMobile.dc.html": {
+   "x": 470,
+   "y": 6934,
+   "w": 390,
+   "h": 970,
+   "page": "phone",
+   "title": "Account / 47 2-Step: add a second step first"
+  },
+  "screens/TwoReauthMobile.dc.html": {
+   "x": 940,
+   "y": 6934,
+   "w": 390,
+   "h": 970,
+   "page": "phone",
+   "title": "Account / 48 Verify it’s you: password"
+  },
+  "screens/TwoOnDlgMobile.dc.html": {
+   "x": 1410,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 49 2-Step Verification is on"
+  },
+  "screens/TwoHubOnMobile.dc.html": {
+   "x": 1880,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 50 2-Step Verification: on, all set up"
+  },
+  "screens/PasskeysMobile.dc.html": {
+   "x": 2350,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 51 Passkeys: none yet"
+  },
+  "screens/PasskeyCreateMobile.dc.html": {
+   "x": 2820,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 52 Create a passkey"
+  },
+  "screens/PasskeyTouchMobile.dc.html": {
+   "x": 3290,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 53 Create a passkey: Touch ID"
+  },
+  "screens/PasskeyOtherMobile.dc.html": {
+   "x": 3760,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 54 Use another device: QR code"
+  },
+  "screens/PasskeyKeyMobile.dc.html": {
+   "x": 4230,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 55 Use a security key"
+  },
+  "screens/PasskeyMadeMobile.dc.html": {
+   "x": 4700,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 56 Passkey created"
+  },
+  "screens/PasskeysSetMobile.dc.html": {
+   "x": 5170,
+   "y": 6934,
+   "w": 390,
+   "h": 1177,
+   "page": "phone",
+   "title": "Account / 57 Passkeys: you’re all set"
+  },
+  "screens/PasskeyTryMobile.dc.html": {
+   "x": 5640,
+   "y": 6934,
+   "w": 390,
+   "h": 1177,
+   "page": "phone",
+   "title": "Account / 58 Try your passkey"
+  },
+  "screens/PasskeyRenameMobile.dc.html": {
+   "x": 6110,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 59 Rename a passkey"
+  },
+  "screens/PasskeyExistsMobile.dc.html": {
+   "x": 6580,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 60 Already a passkey on this device"
+  },
+  "screens/ReauthChooseMobile.dc.html": {
+   "x": 7050,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 61 Verify it’s you: try another way"
+  },
+  "screens/ReauthPasskeyMobile.dc.html": {
+   "x": 7520,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 62 Verify it’s you: passkey"
+  },
+  "screens/ReauthCodeMobile.dc.html": {
+   "x": 7990,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 63 Verify it’s you: backup code"
+  },
+  "screens/PromptMobile.dc.html": {
+   "x": 8460,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 64 Yahel prompt: your phones"
+  },
+  "screens/PromptNoneMobile.dc.html": {
+   "x": 8930,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 65 Yahel prompt: no phones yet"
+  },
+  "screens/AuthMobile.dc.html": {
+   "x": 9400,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 66 Authenticator app"
+  },
+  "screens/AuthScanMobile.dc.html": {
+   "x": 9870,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 67 Authenticator: scan the QR code"
+  },
+  "screens/AuthKeyMobile.dc.html": {
+   "x": 10340,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 68 Authenticator: can’t scan it?"
+  },
+  "screens/AuthCodeMobile.dc.html": {
+   "x": 10810,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 69 Authenticator: enter the code"
+  },
+  "screens/AuthWrongMobile.dc.html": {
+   "x": 11280,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 70 Authenticator: wrong code"
+  },
+  "screens/AuthAddedMobile.dc.html": {
+   "x": 11750,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 71 Authenticator added"
+  },
+  "screens/PhonesMobile.dc.html": {
+   "x": 12220,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 72 2-Step phones: none yet"
+  },
+  "screens/PhoneAddMobile.dc.html": {
+   "x": 12690,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 73 Add a phone number"
+  },
+  "screens/PhoneCountryMobile.dc.html": {
+   "x": 13160,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 74 Add a phone: pick a country"
+  },
+  "screens/PhoneConfirmMobile.dc.html": {
+   "x": 13630,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 75 Confirm your phone number"
+  },
+  "screens/PhonesListMobile.dc.html": {
+   "x": 14100,
+   "y": 6934,
+   "w": 390,
+   "h": 934,
+   "page": "phone",
+   "title": "Account / 76 2-Step phones: first and backup"
+  },
+  "screens/CodesMobile.dc.html": {
+   "x": 14570,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 77 Backup codes: none yet"
+  },
+  "screens/CodesListMobile.dc.html": {
+   "x": 15040,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 78 Backup codes"
+  },
+  "screens/CodesNewMobile.dc.html": {
+   "x": 15510,
+   "y": 6934,
+   "w": 390,
+   "h": 849,
+   "page": "phone",
+   "title": "Account / 79 Get new backup codes?"
   },
   "screens/LinkedMobile.dc.html": {
    "x": 0,
-   "y": 6202,
+   "y": 8651,
    "w": 390,
-   "h": 992,
+   "h": 997,
    "page": "phone",
-   "title": "Account / 38 Linked apps"
+   "title": "Account / 80 Linked apps"
   },
   "screens/LinkedAccessMobile.dc.html": {
    "x": 470,
-   "y": 6202,
+   "y": 8651,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 39 Apps with access to your mail"
+   "title": "Account / 81 Apps with access to your mail"
   },
   "screens/AppMobile.dc.html": {
    "x": 940,
-   "y": 6202,
+   "y": 8651,
    "w": 390,
-   "h": 1399,
+   "h": 1404,
    "page": "phone",
-   "title": "Account / 40 An app that reads your email"
+   "title": "Account / 82 An app that reads your email"
   },
   "screens/AppSafeMobile.dc.html": {
    "x": 1410,
-   "y": 6202,
+   "y": 8651,
    "w": 390,
-   "h": 1173,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 41 An app you sign in to"
+   "title": "Account / 83 An app you sign in to"
   },
   "screens/AppRemoveMobile.dc.html": {
    "x": 1880,
-   "y": 6202,
+   "y": 8651,
    "w": 390,
-   "h": 844,
+   "h": 1404,
    "page": "phone",
-   "title": "Account / 42 Remove access"
+   "title": "Account / 84 Remove access"
   },
   "screens/AppStopMobile.dc.html": {
    "x": 2350,
-   "y": 6202,
+   "y": 8651,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 43 Stop using Sign in with Yahel"
+   "title": "Account / 85 Stop using Sign in with Yahel"
   },
   "screens/LinkedSettingsMobile.dc.html": {
    "x": 2820,
-   "y": 6202,
+   "y": 8651,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 44 Sign in with Yahel prompts"
+   "title": "Account / 86 Sign in with Yahel prompts"
   },
   "screens/LinkedEmptyMobile.dc.html": {
    "x": 3290,
-   "y": 6202,
+   "y": 8651,
    "w": 390,
-   "h": 844,
+   "h": 849,
    "page": "phone",
-   "title": "Account / 45 No linked apps"
+   "title": "Account / 87 No linked apps"
   }
  },
  "order": [
@@ -1189,23 +2197,65 @@
   "screens/PhoneDoneWeb.dc.html",
   "screens/SecurityWeb.dc.html",
   "screens/CheckupWeb.dc.html",
+  "screens/CheckupDevicesWeb.dc.html",
+  "screens/CheckupActivityWeb.dc.html",
+  "screens/CheckupAppsWeb.dc.html",
+  "screens/CheckupDoneWeb.dc.html",
   "screens/ActivityWeb.dc.html",
+  "screens/ActivityUnfamWeb.dc.html",
+  "screens/EventWeb.dc.html",
+  "screens/EventNotMeWeb.dc.html",
+  "screens/EventPasskeyWeb.dc.html",
+  "screens/EventSecureWeb.dc.html",
+  "screens/EventConfirmedWeb.dc.html",
   "screens/PasswordWeb.dc.html",
-  "screens/TwoIntroWeb.dc.html",
-  "screens/TwoPassWeb.dc.html",
-  "screens/TwoMethodWeb.dc.html",
-  "screens/TwoPromptWeb.dc.html",
-  "screens/TwoAppWeb.dc.html",
-  "screens/TwoCodesWeb.dc.html",
-  "screens/TwoDoneWeb.dc.html",
-  "screens/TwoManageWeb.dc.html",
-  "screens/PasskeysWeb.dc.html",
-  "screens/PasskeyCreateWeb.dc.html",
+  "screens/PasswordStayWeb.dc.html",
+  "screens/PasswordVerifyWeb.dc.html",
   "screens/RecEmailWeb.dc.html",
   "screens/DevicesWeb.dc.html",
   "screens/DeviceWeb.dc.html",
+  "screens/SessionWeb.dc.html",
   "screens/NotMeWeb.dc.html",
   "screens/FindWeb.dc.html",
+  "screens/FindCheckWeb.dc.html",
+  "screens/FindLockWeb.dc.html",
+  "screens/FindCallWeb.dc.html",
+  "screens/FindOutWeb.dc.html",
+  "screens/FindOpWeb.dc.html",
+  "screens/TwoHubWeb.dc.html",
+  "screens/TwoNeedWeb.dc.html",
+  "screens/TwoReauthWeb.dc.html",
+  "screens/TwoOnDlgWeb.dc.html",
+  "screens/TwoHubOnWeb.dc.html",
+  "screens/PasskeysWeb.dc.html",
+  "screens/PasskeyCreateWeb.dc.html",
+  "screens/PasskeyTouchWeb.dc.html",
+  "screens/PasskeyOtherWeb.dc.html",
+  "screens/PasskeyKeyWeb.dc.html",
+  "screens/PasskeyMadeWeb.dc.html",
+  "screens/PasskeysSetWeb.dc.html",
+  "screens/PasskeyTryWeb.dc.html",
+  "screens/PasskeyRenameWeb.dc.html",
+  "screens/PasskeyExistsWeb.dc.html",
+  "screens/ReauthChooseWeb.dc.html",
+  "screens/ReauthPasskeyWeb.dc.html",
+  "screens/ReauthCodeWeb.dc.html",
+  "screens/PromptWeb.dc.html",
+  "screens/PromptNoneWeb.dc.html",
+  "screens/AuthWeb.dc.html",
+  "screens/AuthScanWeb.dc.html",
+  "screens/AuthKeyWeb.dc.html",
+  "screens/AuthCodeWeb.dc.html",
+  "screens/AuthWrongWeb.dc.html",
+  "screens/AuthAddedWeb.dc.html",
+  "screens/PhonesWeb.dc.html",
+  "screens/PhoneAddWeb.dc.html",
+  "screens/PhoneCountryWeb.dc.html",
+  "screens/PhoneConfirmWeb.dc.html",
+  "screens/PhonesListWeb.dc.html",
+  "screens/CodesWeb.dc.html",
+  "screens/CodesListWeb.dc.html",
+  "screens/CodesNewWeb.dc.html",
   "screens/LinkedWeb.dc.html",
   "screens/LinkedAccessWeb.dc.html",
   "screens/AppWeb.dc.html",
@@ -1234,23 +2284,65 @@
   "screens/PhoneDoneWebDark.dc.html",
   "screens/SecurityWebDark.dc.html",
   "screens/CheckupWebDark.dc.html",
+  "screens/CheckupDevicesWebDark.dc.html",
+  "screens/CheckupActivityWebDark.dc.html",
+  "screens/CheckupAppsWebDark.dc.html",
+  "screens/CheckupDoneWebDark.dc.html",
   "screens/ActivityWebDark.dc.html",
+  "screens/ActivityUnfamWebDark.dc.html",
+  "screens/EventWebDark.dc.html",
+  "screens/EventNotMeWebDark.dc.html",
+  "screens/EventPasskeyWebDark.dc.html",
+  "screens/EventSecureWebDark.dc.html",
+  "screens/EventConfirmedWebDark.dc.html",
   "screens/PasswordWebDark.dc.html",
-  "screens/TwoIntroWebDark.dc.html",
-  "screens/TwoPassWebDark.dc.html",
-  "screens/TwoMethodWebDark.dc.html",
-  "screens/TwoPromptWebDark.dc.html",
-  "screens/TwoAppWebDark.dc.html",
-  "screens/TwoCodesWebDark.dc.html",
-  "screens/TwoDoneWebDark.dc.html",
-  "screens/TwoManageWebDark.dc.html",
-  "screens/PasskeysWebDark.dc.html",
-  "screens/PasskeyCreateWebDark.dc.html",
+  "screens/PasswordStayWebDark.dc.html",
+  "screens/PasswordVerifyWebDark.dc.html",
   "screens/RecEmailWebDark.dc.html",
   "screens/DevicesWebDark.dc.html",
   "screens/DeviceWebDark.dc.html",
+  "screens/SessionWebDark.dc.html",
   "screens/NotMeWebDark.dc.html",
   "screens/FindWebDark.dc.html",
+  "screens/FindCheckWebDark.dc.html",
+  "screens/FindLockWebDark.dc.html",
+  "screens/FindCallWebDark.dc.html",
+  "screens/FindOutWebDark.dc.html",
+  "screens/FindOpWebDark.dc.html",
+  "screens/TwoHubWebDark.dc.html",
+  "screens/TwoNeedWebDark.dc.html",
+  "screens/TwoReauthWebDark.dc.html",
+  "screens/TwoOnDlgWebDark.dc.html",
+  "screens/TwoHubOnWebDark.dc.html",
+  "screens/PasskeysWebDark.dc.html",
+  "screens/PasskeyCreateWebDark.dc.html",
+  "screens/PasskeyTouchWebDark.dc.html",
+  "screens/PasskeyOtherWebDark.dc.html",
+  "screens/PasskeyKeyWebDark.dc.html",
+  "screens/PasskeyMadeWebDark.dc.html",
+  "screens/PasskeysSetWebDark.dc.html",
+  "screens/PasskeyTryWebDark.dc.html",
+  "screens/PasskeyRenameWebDark.dc.html",
+  "screens/PasskeyExistsWebDark.dc.html",
+  "screens/ReauthChooseWebDark.dc.html",
+  "screens/ReauthPasskeyWebDark.dc.html",
+  "screens/ReauthCodeWebDark.dc.html",
+  "screens/PromptWebDark.dc.html",
+  "screens/PromptNoneWebDark.dc.html",
+  "screens/AuthWebDark.dc.html",
+  "screens/AuthScanWebDark.dc.html",
+  "screens/AuthKeyWebDark.dc.html",
+  "screens/AuthCodeWebDark.dc.html",
+  "screens/AuthWrongWebDark.dc.html",
+  "screens/AuthAddedWebDark.dc.html",
+  "screens/PhonesWebDark.dc.html",
+  "screens/PhoneAddWebDark.dc.html",
+  "screens/PhoneCountryWebDark.dc.html",
+  "screens/PhoneConfirmWebDark.dc.html",
+  "screens/PhonesListWebDark.dc.html",
+  "screens/CodesWebDark.dc.html",
+  "screens/CodesListWebDark.dc.html",
+  "screens/CodesNewWebDark.dc.html",
   "screens/LinkedWebDark.dc.html",
   "screens/LinkedAccessWebDark.dc.html",
   "screens/AppWebDark.dc.html",
@@ -1279,23 +2371,65 @@
   "screens/PhoneDoneMobile.dc.html",
   "screens/SecurityMobile.dc.html",
   "screens/CheckupMobile.dc.html",
+  "screens/CheckupDevicesMobile.dc.html",
+  "screens/CheckupActivityMobile.dc.html",
+  "screens/CheckupAppsMobile.dc.html",
+  "screens/CheckupDoneMobile.dc.html",
   "screens/ActivityMobile.dc.html",
+  "screens/ActivityUnfamMobile.dc.html",
+  "screens/EventMobile.dc.html",
+  "screens/EventNotMeMobile.dc.html",
+  "screens/EventPasskeyMobile.dc.html",
+  "screens/EventSecureMobile.dc.html",
+  "screens/EventConfirmedMobile.dc.html",
   "screens/PasswordMobile.dc.html",
-  "screens/TwoIntroMobile.dc.html",
-  "screens/TwoPassMobile.dc.html",
-  "screens/TwoMethodMobile.dc.html",
-  "screens/TwoPromptMobile.dc.html",
-  "screens/TwoAppMobile.dc.html",
-  "screens/TwoCodesMobile.dc.html",
-  "screens/TwoDoneMobile.dc.html",
-  "screens/TwoManageMobile.dc.html",
-  "screens/PasskeysMobile.dc.html",
-  "screens/PasskeyCreateMobile.dc.html",
+  "screens/PasswordStayMobile.dc.html",
+  "screens/PasswordVerifyMobile.dc.html",
   "screens/RecEmailMobile.dc.html",
   "screens/DevicesMobile.dc.html",
   "screens/DeviceMobile.dc.html",
+  "screens/SessionMobile.dc.html",
   "screens/NotMeMobile.dc.html",
   "screens/FindMobile.dc.html",
+  "screens/FindCheckMobile.dc.html",
+  "screens/FindLockMobile.dc.html",
+  "screens/FindCallMobile.dc.html",
+  "screens/FindOutMobile.dc.html",
+  "screens/FindOpMobile.dc.html",
+  "screens/TwoHubMobile.dc.html",
+  "screens/TwoNeedMobile.dc.html",
+  "screens/TwoReauthMobile.dc.html",
+  "screens/TwoOnDlgMobile.dc.html",
+  "screens/TwoHubOnMobile.dc.html",
+  "screens/PasskeysMobile.dc.html",
+  "screens/PasskeyCreateMobile.dc.html",
+  "screens/PasskeyTouchMobile.dc.html",
+  "screens/PasskeyOtherMobile.dc.html",
+  "screens/PasskeyKeyMobile.dc.html",
+  "screens/PasskeyMadeMobile.dc.html",
+  "screens/PasskeysSetMobile.dc.html",
+  "screens/PasskeyTryMobile.dc.html",
+  "screens/PasskeyRenameMobile.dc.html",
+  "screens/PasskeyExistsMobile.dc.html",
+  "screens/ReauthChooseMobile.dc.html",
+  "screens/ReauthPasskeyMobile.dc.html",
+  "screens/ReauthCodeMobile.dc.html",
+  "screens/PromptMobile.dc.html",
+  "screens/PromptNoneMobile.dc.html",
+  "screens/AuthMobile.dc.html",
+  "screens/AuthScanMobile.dc.html",
+  "screens/AuthKeyMobile.dc.html",
+  "screens/AuthCodeMobile.dc.html",
+  "screens/AuthWrongMobile.dc.html",
+  "screens/AuthAddedMobile.dc.html",
+  "screens/PhonesMobile.dc.html",
+  "screens/PhoneAddMobile.dc.html",
+  "screens/PhoneCountryMobile.dc.html",
+  "screens/PhoneConfirmMobile.dc.html",
+  "screens/PhonesListMobile.dc.html",
+  "screens/CodesMobile.dc.html",
+  "screens/CodesListMobile.dc.html",
+  "screens/CodesNewMobile.dc.html",
   "screens/LinkedMobile.dc.html",
   "screens/LinkedAccessMobile.dc.html",
   "screens/AppMobile.dc.html",
@@ -1309,106 +2443,10 @@
   "proto-t": {
    "x": 0,
    "y": -320,
-   "text": "Yahel Account \u00b7 Clickable prototype",
+   "text": "Yahel Account · Clickable prototype",
    "kind": "title1",
    "maxW": 5030,
    "page": "prototype"
-  },
-  "web-s0": {
-   "x": 0,
-   "y": 0,
-   "text": "Account \u00b7 1 Home",
-   "kind": "title1",
-   "maxW": 7520,
-   "page": "web"
-  },
-  "web-s1": {
-   "x": 0,
-   "y": 1844,
-   "text": "Account \u00b7 2 Personal info",
-   "kind": "title1",
-   "maxW": 19680,
-   "page": "web"
-  },
-  "web-s2": {
-   "x": 0,
-   "y": 3375,
-   "text": "Account \u00b7 3 Security and sign-in",
-   "kind": "title1",
-   "maxW": 28800,
-   "page": "web"
-  },
-  "web-s3": {
-   "x": 0,
-   "y": 5527,
-   "text": "Account \u00b7 4 Linked apps",
-   "kind": "title1",
-   "maxW": 12080,
-   "page": "web"
-  },
-  "dark-s0": {
-   "x": 0,
-   "y": 0,
-   "text": "Account \u00b7 1 Home",
-   "kind": "title1",
-   "maxW": 7520,
-   "page": "dark"
-  },
-  "dark-s1": {
-   "x": 0,
-   "y": 1844,
-   "text": "Account \u00b7 2 Personal info",
-   "kind": "title1",
-   "maxW": 19680,
-   "page": "dark"
-  },
-  "dark-s2": {
-   "x": 0,
-   "y": 3375,
-   "text": "Account \u00b7 3 Security and sign-in",
-   "kind": "title1",
-   "maxW": 28800,
-   "page": "dark"
-  },
-  "dark-s3": {
-   "x": 0,
-   "y": 5527,
-   "text": "Account \u00b7 4 Linked apps",
-   "kind": "title1",
-   "maxW": 12080,
-   "page": "dark"
-  },
-  "phone-s0": {
-   "x": 0,
-   "y": 0,
-   "text": "Account \u00b7 1 Home",
-   "kind": "title1",
-   "maxW": 2270,
-   "page": "phone"
-  },
-  "phone-s1": {
-   "x": 0,
-   "y": 2069,
-   "text": "Account \u00b7 2 Personal info",
-   "kind": "title1",
-   "maxW": 6030,
-   "page": "phone"
-  },
-  "phone-s2": {
-   "x": 0,
-   "y": 3622,
-   "text": "Account \u00b7 3 Security and sign-in",
-   "kind": "title1",
-   "maxW": 8850,
-   "page": "phone"
-  },
-  "phone-s3": {
-   "x": 0,
-   "y": 5902,
-   "text": "Account \u00b7 4 Linked apps",
-   "kind": "title1",
-   "maxW": 3680,
-   "page": "phone"
   },
   "ov-guide": {
    "x": 0,
@@ -1417,7 +2455,7 @@
    "page": "overview",
    "size": "l",
    "fill": "blue",
-   "text": "Yahel Account: Home, Personal info, Security and sign-in, Linked apps\n\nWhere people manage their own Yahel Account (myaccount.yahel.com). Same structure people know from Google, in Yahel\u2019s own look.\n\n\u2022 Home: your name and photo, one search for every setting, shortcuts, and the most important thing to fix (for example \u201cDon\u2019t get locked out\u201d \u2192 add a recovery phone), with more recommendations behind \u201cShow more\u201d.\n\u2022 Personal info: profile picture (initials colour or photo), name, gender (incl. custom), birthday (checks the date, visibility), emails (Yahel email, recovery email, extra emails verified by code), phone (country, number, 6-digit code), languages, home and work address with suggestions.\n\u2022 Security and sign-in: security checkup, recent activity, 2-Step Verification wizard (confirm password \u2192 Yahel prompt, authenticator app or text \u2192 check it works \u2192 backup codes), password change with strength meter and \u201csign out other devices\u201d, passkeys, recovery phone and email, devices with \u201cWas this you?\u201d and sign out, find a lost phone.\n\u2022 Linked apps: search, view by Sign in with Yahel / Access to your data (Calendar, Drive, Mail) / Linked accounts, app detail with exactly what it can do, stop using Sign in with Yahel, remove access (with Undo), and the Sign in with Yahel prompts setting.\n\nPress Play on a prototype board. The bar at the bottom switches between Amara\u2019s account (things to fix), a brand-new account, and a lost phone."
+   "text": "Yahel Account: Home, Personal info, Security and sign-in, Linked apps\n\nWhere people manage their own Yahel Account (myaccount.yahel.com). Same structure people know from Google, in Yahel’s own look.\n\n• Home: your name and photo, one search for every setting, shortcuts, and the most important thing to fix (for example “Don’t get locked out” → add a recovery phone), with more recommendations behind “Show more”.\n• Personal info: profile picture (initials colour or photo), name, gender (incl. custom), birthday (checks the date, visibility), emails (Yahel email, recovery email, extra emails verified by code), phone (country, number, 6-digit code), languages, home and work address with suggestions.\n• Security and sign-in: security checkup with sections that open in place (sign-in & recovery, devices and sessions, recent activity, linked apps) and fixes right there; recent security activity grouped by day, where every event opens a page that asks “Do you recognise this activity?” and “No, secure account” signs that device out; password change (Google style, show/hide eye icon, strength, where you’ll stay signed in); recovery phone and email; your devices grouped by kind with every session, each session showing recent activity and the apps using it, sign out and “Don’t recognise something?”; find your phone: pick a phone, verify it’s you, then five steps (check activity, find and lock, try calling, sign out, contact your network).\n• 2-Step Verification: a hub of second steps, each with its own page. Passkeys and security keys (create here with Touch ID, on another device by QR code, or with a security key; rename, remove, “You’re all set” and Try it out), Yahel prompt (phones you’re signed in on), authenticator app (QR code or setup key, then a 6-box code), 2-Step Verification phones (text or voice call, confirm, code check, first and backup numbers), backup codes (print, download, get new). Sensitive changes ask you to confirm it’s you first, with your passkey or password.\n• Linked apps: search, view by Sign in with Yahel / Access to your data (Calendar, Drive, Mail) / Linked accounts, app detail with exactly what it can do, stop using Sign in with Yahel, remove access (with Undo), and the Sign in with Yahel prompts setting.\n\nPress Play on a prototype board. The bar at the bottom switches between Amara’s account (things to fix), a brand-new account, and a lost phone."
   },
   "ov-diff": {
    "x": 1060,
@@ -1426,7 +2464,127 @@
    "page": "overview",
    "size": "m",
    "fill": "green",
-   "text": "Decisions that differ from Google\n\n1. Passwords stay required (Yahel rule), so there\u2019s no \u201cskip password\u201d. Passkeys replace the second step instead of the password.\n2. Recommendations are one list everywhere: Home, the Security badge and the checkup always agree.\n3. Risky apps are flagged where you see them: an unverified app that reads all your email shows a warning on its page and in the checkup.\n4. Removing an app\u2019s access can be undone for a few seconds.\n5. Country codes start with Nigeria, Ghana, Kenya and South Africa; lost-phone help mentions blocking your SIM with your network."
+   "text": "Decisions that differ from Google\n\n1. Passwords stay required (Yahel rule), so there’s no “skip password”. Passkeys replace the second step instead of the password.\n2. Recommendations are one list everywhere: Home, the Security badge and the checkup always agree.\n3. Risky apps are flagged where you see them: an unverified app that reads all your email shows a warning on its page and in the checkup.\n4. Removing an app’s access can be undone for a few seconds.\n5. Lost-phone help mentions blocking your SIM with your network.\n6. Sensitive changes (password, second steps, backup codes, phones) open the Yahel sign-in page once per session: “Verify it’s you” with your password, or “Try another way” for a passkey, Yahel prompt, authenticator code or backup code.\n7. “No, secure account” on an event from this device signs out every other device, undoes the change (for example removes the new passkey) and takes you to change your password.\n8. Removing your last second step warns you first that 2-Step Verification will turn off.\n9. The checkup leaves out Safe Browsing and saved passwords, as Yahel doesn’t have them yet.\n10. Codes go into 6 separate boxes everywhere (authenticator and email).\n11. Phone numbers work like Google: pick the country from a searchable flag list (the country you’re in is picked first), confirm the number, confirm it’s you, and it’s saved. No code is sent.\n12. Copy is written for a global audience: no country-specific networks or providers are named, so Yahel can launch anywhere without rewriting text."
+  },
+  "web-s0": {
+   "x": 0,
+   "y": 0,
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "web",
+   "text": "Account · 1 Home"
+  },
+  "web-s1": {
+   "x": 0,
+   "y": 1849,
+   "kind": "title1",
+   "maxW": 19680,
+   "page": "web",
+   "text": "Account · 2 Personal info"
+  },
+  "web-s2": {
+   "x": 0,
+   "y": 3385,
+   "kind": "title1",
+   "maxW": 40960,
+   "page": "web",
+   "text": "Account · 3 Security and sign-in"
+  },
+  "web-s3": {
+   "x": 0,
+   "y": 6222,
+   "kind": "title1",
+   "maxW": 51600,
+   "page": "web",
+   "text": "Account · 4 2-Step Verification and second steps"
+  },
+  "web-s4": {
+   "x": 0,
+   "y": 7667,
+   "kind": "title1",
+   "maxW": 12080,
+   "page": "web",
+   "text": "Account · 5 Linked apps"
+  },
+  "dark-s0": {
+   "x": 0,
+   "y": 0,
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "dark",
+   "text": "Account · 1 Home"
+  },
+  "dark-s1": {
+   "x": 0,
+   "y": 1849,
+   "kind": "title1",
+   "maxW": 19680,
+   "page": "dark",
+   "text": "Account · 2 Personal info"
+  },
+  "dark-s2": {
+   "x": 0,
+   "y": 3385,
+   "kind": "title1",
+   "maxW": 40960,
+   "page": "dark",
+   "text": "Account · 3 Security and sign-in"
+  },
+  "dark-s3": {
+   "x": 0,
+   "y": 6222,
+   "kind": "title1",
+   "maxW": 51600,
+   "page": "dark",
+   "text": "Account · 4 2-Step Verification and second steps"
+  },
+  "dark-s4": {
+   "x": 0,
+   "y": 7667,
+   "kind": "title1",
+   "maxW": 12080,
+   "page": "dark",
+   "text": "Account · 5 Linked apps"
+  },
+  "phone-s0": {
+   "x": 0,
+   "y": 0,
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "phone",
+   "text": "Account · 1 Home"
+  },
+  "phone-s1": {
+   "x": 0,
+   "y": 2074,
+   "kind": "title1",
+   "maxW": 6030,
+   "page": "phone",
+   "text": "Account · 2 Personal info"
+  },
+  "phone-s2": {
+   "x": 0,
+   "y": 3632,
+   "kind": "title1",
+   "maxW": 12610,
+   "page": "phone",
+   "text": "Account · 3 Security and sign-in"
+  },
+  "phone-s3": {
+   "x": 0,
+   "y": 6634,
+   "kind": "title1",
+   "maxW": 15900,
+   "page": "phone",
+   "text": "Account · 4 2-Step Verification and second steps"
+  },
+  "phone-s4": {
+   "x": 0,
+   "y": 8351,
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "phone",
+   "text": "Account · 5 Linked apps"
   }
  },
  "designSystems": []
