@@ -1,17 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AccountDevice, ApiClient } from '@yahel/api-client';
 import { AccountAlert, AccountCard, AccountChecks, AccountDialog, AccountEmpty, AccountFacts, AccountHero, AccountItem, AccountNote, AccountPage, AccountRow, AccountRows, FlowButton, FlowIcon, FlowLink, FlowTag } from '@yahel/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { say } from '../toasts';
-import { dayOf, relativeDay } from '../linked-apps/linked-apps';
+import { dayOf } from '../linked-apps/linked-apps';
+import { useWithConfirm } from './confirm';
 import { securityMessages as m } from './messages';
-import { devicesQuery, securityKey } from './queries';
-import { deviceIconOf, devicesInOrder, isNewDevice, placeOf } from './security';
+import { devicesQuery, securityKey, summaryQuery } from './queries';
+import { deviceIconOf, devicesInOrder, isConfirmCancelled, isNewDevice, lastActiveOf, placeOf } from './security';
 import { LoadFailed, Loading } from './states';
 
 const d = m.devices;
 const nameOf = (device: AccountDevice) => device.deviceName ?? d.unknown;
-const lastActiveOf = (device: AccountDevice, now: Date, locale: string | null) => (device.lastSeenAt ? relativeDay(device.lastSeenAt, now, locale) : null);
 
 export interface DevicesPageProps {
   api: ApiClient;
@@ -25,17 +25,21 @@ export interface DevicesPageProps {
 /** Your devices (board 34): where the account is signed in, newest first, and signing every other one out. */
 export function DevicesPage({ api, account, locale, backHref, deviceHref, pageTitle }: DevicesPageProps) {
   const queryClient = useQueryClient();
+  const withConfirm = useWithConfirm();
   const devices = useQuery(devicesQuery(api, account));
   const [asking, setAsking] = useState(false);
   useEffect(() => {
     document.title = pageTitle(d.title);
   }, [pageTitle]);
   const signOutOthers = useMutation({
-    mutationFn: () => api.auth.revokeOtherSessions(),
+    mutationFn: () => withConfirm(() => api.auth.revokeOtherSessions()),
     onSuccess: async ({ revokedCount }) => {
       await queryClient.invalidateQueries({ queryKey: securityKey(account) });
       setAsking(false);
       say(d.signedOutOthers(revokedCount));
+    },
+    onError: (error) => {
+      if (isConfirmCancelled(error)) signOutOthers.reset();
     },
   });
   const now = new Date();
@@ -47,7 +51,7 @@ export function DevicesPage({ api, account, locale, backHref, deviceHref, pageTi
           <>
             <AccountRows label={d.title}>
               {list.map((device) => {
-                const when = device.current ? d.thisDevice : lastActiveOf(device, now, locale);
+                const when = device.current ? d.thisDevice : device.lastSeenAt ? lastActiveOf(device.lastSeenAt, now, locale) : null;
                 return (
                   <AccountRow
                     key={device.clientId}
@@ -70,7 +74,7 @@ export function DevicesPage({ api, account, locale, backHref, deviceHref, pageTi
             ) : null}
           </>
         ) : (
-          <AccountEmpty icon="dashboard" title={d.emptyTitle}>
+          <AccountEmpty icon="computer" title={d.emptyTitle}>
             {d.emptyLede}
           </AccountEmpty>
         )
@@ -104,9 +108,11 @@ export interface DevicePageProps {
   locale: string | null;
   clientId: string;
   listHref: string;
-  /** Once the device is signed out: back to the list, or on to the password after "No, secure my account". */
-  toList: () => void;
-  toPassword: () => void;
+  /** Where "No, secure my account" goes next: the password, or for an account without one its passkeys. */
+  passwordHref: string;
+  passkeysHref: string;
+  /** Goes to `href`, in place of this page when `replace`. */
+  go: (href: string, replace: boolean) => Promise<void>;
   pageTitle: (title: string) => string;
 }
 
@@ -114,30 +120,44 @@ export interface DevicePageProps {
 const recognised = new Set<string>();
 
 /** One device (boards 35 and 36): "Was this you?", what is known of it, and signing it out. */
-export function DevicePage({ api, account, locale, clientId, listHref, toList, toPassword, pageTitle }: DevicePageProps) {
+export function DevicePage({ api, account, locale, clientId, listHref, passwordHref, passkeysHref, go, pageTitle }: DevicePageProps) {
   const queryClient = useQueryClient();
+  const withConfirm = useWithConfirm();
   const devices = useQuery(devicesQuery(api, account));
+  const summary = useQuery(summaryQuery(api, account));
+  const passwordless = summary.data?.password.set === false;
   const device = devices.data?.find((one) => one.clientId === clientId);
   const [asking, setAsking] = useState<'sign-out' | 'secure' | null>(null);
   const [checked, setChecked] = useState(() => recognised.has(`${account} ${clientId}`));
   const [refocus, setRefocus] = useState(0);
+  // A sign-out that ends later moves only someone still on this page.
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   useEffect(() => {
     if (device) document.title = pageTitle(nameOf(device));
   }, [device, pageTitle]);
   const signOut = useMutation({
-    mutationFn: () => api.auth.devices.remove(clientId),
+    mutationFn: () => withConfirm(() => api.auth.devices.remove(clientId)),
     onSuccess: async () => {
       const name = device ? nameOf(device) : d.unknown;
-      const securing = asking === 'secure';
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) });
-      setAsking(null);
-      if (securing) {
-        say(m.device.secured(name));
-        toPassword();
+      // Leave first, then read the list again, so the page never shows the device as gone before it moves on.
+      if (asking === 'secure') {
+        say(passwordless ? m.device.securedNoPassword(name) : m.device.secured(name));
+        if (here.current) await go(passwordless ? passkeysHref : `${passwordHref}?after=not-me`, false);
       } else {
         say(m.device.signedOut(name));
-        toList();
+        if (here.current) await go(listHref, true);
       }
+      setAsking(null);
+      await queryClient.invalidateQueries({ queryKey: securityKey(account) });
+    },
+    onError: (error) => {
+      if (isConfirmCancelled(error)) signOut.reset();
     },
   });
   if (!device) {
@@ -145,7 +165,7 @@ export function DevicePage({ api, account, locale, clientId, listHref, toList, t
       <AccountPage title={d.title} back={{ href: listHref, label: m.back }}>
         {devices.data ? (
           <AccountEmpty
-            icon="dashboard"
+            icon="computer"
             title={d.notFoundTitle}
             action={
               <FlowLink href={listHref} variant="quiet">
@@ -194,7 +214,7 @@ export function DevicePage({ api, account, locale, clientId, listHref, toList, t
             </>
           }
         >
-          {m.device.someone(device.os ?? m.device.unknown, place ?? m.device.unknown, device.firstSeenAt ? dayOf(device.firstSeenAt, locale) : m.device.unknown)}
+          {m.device.someone(device.os ?? m.device.unknown, place ?? m.device.unknown, device.firstSeenAt ? dayOf(device.firstSeenAt, locale, now) : m.device.unknown)}
         </AccountAlert>
       ) : null}
       <AccountCard>
@@ -208,7 +228,7 @@ export function DevicePage({ api, account, locale, clientId, listHref, toList, t
         </div>
         <AccountFacts
           items={[
-            { term: m.device.lastActive, value: device.current ? d.thisDevice : device.lastSeenAt ? dayOf(device.lastSeenAt, locale) : m.device.unknown },
+            { term: m.device.lastActive, value: device.current ? d.thisDevice : device.lastSeenAt ? dayOf(device.lastSeenAt, locale, now) : m.device.unknown },
             { term: m.device.location, value: place ?? m.device.unknown },
           ]}
         />
@@ -241,7 +261,7 @@ export function DevicePage({ api, account, locale, clientId, listHref, toList, t
         retryLabel={m.tryAgain}
         onConfirm={() => signOut.mutate()}
       >
-        {asking === 'secure' ? <AccountChecks items={m.device.securePoints(name)} /> : m.device.signOutText}
+        {asking === 'secure' ? <AccountChecks items={passwordless ? m.device.securePointsNoPassword(name) : m.device.securePoints(name)} /> : m.device.signOutText}
       </AccountDialog>
     </AccountPage>
   );

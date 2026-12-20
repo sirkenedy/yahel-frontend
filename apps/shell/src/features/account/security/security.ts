@@ -1,28 +1,40 @@
 import type { AccountDevice, Country, TotpEnrolment } from '@yahel/api-client';
 import { isApiError } from '@yahel/api-client';
+import { dayOf, sinceToday } from '../linked-apps/linked-apps';
 
 /** Where each page of Security and sign-in is, for the account in `slot`. */
 export const securityPath = (slot: string, page = '') => `/u/${slot}/security${page ? `/${page}` : ''}`;
 export const devicePath = (slot: string, clientId: string) => securityPath(slot, `devices/${encodeURIComponent(clientId)}`);
 
-// ---- Password strength: a preview while typing. The server's own rule decides. ----
+// ---- Password strength: a preview while typing. The server's rule is length only: 8 to 128 characters. ----
+
+export const PASSWORD_LENGTH = { min: 8, max: 128 } as const;
 
 export type StrengthLabel = 'short' | 'weak' | 'fair' | 'strong';
 
-/** How strong a new password looks, as the boards' meter shows it: length, mixed case, a digit, a symbol. `null` for nothing typed. */
+/**
+ * How strong a new password looks, as the boards' meter shows it. Length counts most, so a phrase of plain words is
+ * strong; mixing kinds of character (capitals, digits, symbols, spaces) adds a little. Never strong under 12 characters,
+ * and too short under 8. `null` for nothing typed.
+ */
 export function strengthOf(password: string): { label: StrengthLabel; score: 1 | 2 | 3 | 4 } | null {
   if (!password) return null;
-  if (password.length < 8) return { label: 'short', score: 1 };
-  const points = 1 + (password.length >= 12 ? 1 : 0) + (/[A-Z]/.test(password) && /[a-z]/.test(password) ? 1 : 0) + (/\d/.test(password) ? 0.5 : 0) + (/[^A-Za-z0-9]/.test(password) ? 0.5 : 0);
+  if (password.length < PASSWORD_LENGTH.min) return { label: 'short', score: 1 };
+  const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z\d]/].filter((kind) => kind.test(password)).length;
+  const points = (password.length >= 16 ? 3 : password.length >= 12 ? 2 : 1) + (kinds >= 3 ? 1 : 0);
   if (points < 2) return { label: 'weak', score: 2 };
-  if (points < 3) return { label: 'fair', score: 3 };
+  if (points < 3 || password.length < 12) return { label: 'fair', score: 3 };
   return { label: 'strong', score: 4 };
 }
 
 /** What is wrong with a new password and its repeat, before the server is asked: `null` when nothing is. */
 export function newPasswordProblems(password: string, repeat: string) {
-  return { password: password.length < 8 ? ('short' as const) : null, repeat: repeat !== password ? ('mismatch' as const) : null };
+  const length = password.length < PASSWORD_LENGTH.min ? ('short' as const) : password.length > PASSWORD_LENGTH.max ? ('long' as const) : null;
+  return { password: length, repeat: repeat !== password ? ('mismatch' as const) : null };
 }
+
+/** The server turned the new password down for its own rule (a 400 about `newPassword`), not for anything else. */
+export const isPasswordRefused = (error: unknown) => isApiError(error) && error.status === 400 && (error.validationErrors ?? [error.message]).some((reason) => /newPassword|password/i.test(reason));
 
 /** Six digits, ignoring spaces, as an authenticator app shows them. */
 export const sixDigitsOf = (code: string) => {
@@ -40,9 +52,16 @@ export type TwoStepState =
   | { step: 'confirm' }
   | { step: 'choose' }
   | { step: 'check'; enrolment: TotpEnrolment }
-  | { step: 'codes'; codes: readonly string[]; saved: boolean; then: 'done' | 'manage' }
+  | { step: 'codes'; codes: readonly string[]; saved: boolean; then: 'done' | 'manage'; held?: boolean }
   | { step: 'done' }
-  | { step: 'manage' };
+  | { step: 'manage'; lostCodes?: boolean };
+
+/** The steps of the set-up that have an address (`?step=`), so Back, Forward and a reload find them. */
+export const WIZARD_STEPS = ['confirm', 'choose', 'check', 'codes'] as const;
+export type WizardStep = (typeof WIZARD_STEPS)[number];
+
+/** Where the page starts without a set-up under way: managing it when 2-Step Verification is on, else why to turn it on. */
+type Home = 'intro' | 'manage';
 
 export type TwoStepEvent =
   | { type: 'start' }
@@ -52,17 +71,39 @@ export type TwoStepEvent =
   | { type: 'regenerated'; codes: readonly string[] }
   | { type: 'saved'; saved: boolean }
   | { type: 'finish' }
-  | { type: 'back' }
-  | { type: 'turned-off' };
+  | { type: 'back'; home: Home }
+  | { type: 'go'; step: WizardStep | null; home: Home }
+  | { type: 'turned-off'; home: Home };
 
-/** Where the page opens: managing it when the authenticator app is on, otherwise why to turn it on. */
-export const firstTwoStep = (methods: readonly string[]): TwoStepState => (methods.includes('totp') ? { step: 'manage' } : { step: 'intro' });
+/**
+ * Where the page opens. With nothing under way: managing it when any second step is on (a passkey counts, as the backend
+ * reports it), otherwise why to turn it on. A reload in the middle of the set-up (`step` in the address) starts it again
+ * at Confirm it's you; one on the backup codes, which can't be shown again, opens managing it and says so.
+ */
+export function firstTwoStep(methods: readonly string[], step?: WizardStep): TwoStepState {
+  if (step === 'codes' && methods.includes('totp')) return { step: 'manage', lostCodes: true };
+  if (step && !methods.includes('totp')) return { step: 'confirm' };
+  return methods.length ? { step: 'manage' } : { step: 'intro' };
+}
+
+/** The address of a state: its step of the set-up, or none. */
+export const wizardStepOf = (state: TwoStepState): WizardStep | undefined => (state.step === 'codes' ? (state.then === 'done' ? 'codes' : undefined) : WIZARD_STEPS.find((step) => step === state.step));
+
+/** Where Back or Forward may take the set-up: only to a step before this one, while nothing is on yet. */
+function goTo(state: TwoStepState, step: WizardStep | null, home: Home): TwoStepState {
+  const from = WIZARD_STEPS.indexOf(state.step as WizardStep);
+  if (state.step === 'codes') return state.held ? state : { ...state, held: true };
+  if (from < 0) return state;
+  if (step === null) return { step: home };
+  if (WIZARD_STEPS.indexOf(step) >= from) return state;
+  return step === 'confirm' ? { step: 'confirm' } : { step: 'choose' };
+}
 
 /** The next state of the set-up. An event a step does not expect leaves it where it is. */
 export function reduceTwoStep(state: TwoStepState, event: TwoStepEvent): TwoStepState {
   switch (event.type) {
     case 'start':
-      return state.step === 'intro' ? { step: 'confirm' } : state;
+      return state.step === 'intro' || state.step === 'manage' ? { step: 'confirm' } : state;
     case 'confirmed':
       return state.step === 'confirm' ? { step: 'choose' } : state;
     case 'enrolled':
@@ -76,11 +117,13 @@ export function reduceTwoStep(state: TwoStepState, event: TwoStepEvent): TwoStep
     case 'finish':
       return state.step === 'codes' && state.saved ? { step: state.then } : state;
     case 'back':
-      if (state.step === 'confirm' || state.step === 'choose') return { step: 'intro' };
+      if (state.step === 'confirm' || state.step === 'choose') return { step: event.home };
       if (state.step === 'check') return { step: 'choose' };
       return state;
+    case 'go':
+      return goTo(state, event.step, event.home);
     case 'turned-off':
-      return state.step === 'manage' ? { step: 'intro' } : state;
+      return state.step === 'manage' ? { step: event.home } : state;
   }
 }
 
@@ -122,8 +165,8 @@ export function browserRegion(countries: readonly Country[], place: { timeZone?:
   return region && countries.some((country) => country.isoCode === region) ? region : null;
 }
 
-/** The calling code: "+1-876" calls +1, and its 876 is part of the national number. */
-export const dialCodeOf = (country: Pick<Country, 'phonecode'>) => `+${/\d+/.exec(country.phonecode)?.[0] ?? ''}`;
+/** The calling code as the list shows it, whole: "+44", or "+1-876" for Jamaica, whose 876 the number then leaves out. */
+export const dialCodeOf = (country: Pick<Country, 'phonecode'>) => `+${country.phonecode.replace(/^\+/, '').trim()}`;
 
 /** Every country by its name in the reader's language: the browser's own region first, then A to Z. No other country is put first. */
 export function phoneCountries(countries: readonly Country[], locale: string, region: string | null): PhoneCountry[] {
@@ -140,15 +183,21 @@ export function phoneCountries(countries: readonly Country[], locale: string, re
   return own ? [own, ...listed.filter((country) => country !== own)] : listed;
 }
 
-/** The number as the backend takes it: the calling code, then the digits without a leading zero. */
-export const internationalNumber = (dial: string, national: string) => `${dial}${national.replace(/\D/g, '').replace(/^0+/, '')}`;
+/** The number as the backend takes it: the calling code's digits, then the number's without a leading zero. */
+export const internationalNumber = (dial: string, national: string) => `+${dial.replace(/\D/g, '')}${national.replace(/\D/g, '').replace(/^0+/, '')}`;
+
+/** The number as it is written once its calling code is in front: "+44 7700 900123", the leading 0 dropped. */
+export const displayNumber = (dial: string, national: string) => `${dial} ${national.trim().replace(/^0+\s*/, '')}`;
 
 // ---- Devices ----
 
 const DAY = 86_400_000;
 
 /** Phones and tablets by their system; everything else is a computer. */
-export const deviceIconOf = (device: Pick<AccountDevice, 'os'>) => (/ios|iphone|ipad|android/i.test(device.os ?? '') ? ('phone' as const) : ('dashboard' as const));
+export const deviceIconOf = (device: Pick<AccountDevice, 'os'>) => (/ios|iphone|ipad|android/i.test(device.os ?? '') ? ('phone' as const) : ('computer' as const));
+
+/** When a device was last used, as board 34 says it: "2 hours ago" today, otherwise the day ("12 Dec"). */
+export const lastActiveOf = (iso: string, now: Date, locale: string | null) => sinceToday(iso, now, locale) ?? dayOf(iso, locale, now);
 
 /** The place as "Lagos, Nigeria", the country named in the reader's language when it comes as a code. */
 export function placeOf(device: Pick<AccountDevice, 'lastKnownLocation'>, locale?: string | null) {

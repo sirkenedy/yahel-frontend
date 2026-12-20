@@ -699,7 +699,8 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       ['DELETE', '/v1/me/mfa/totp'],
       ['PATCH', '/v1/me/recovery/email'],
       ['PATCH', '/v1/me/recovery/phone'],
-    ].some(([method, guarded]) => method === request.method() && guarded === path) || (request.method() === 'DELETE' && path.startsWith('/v1/auth/passkey/'));
+      ['POST', '/v1/auth/sessions/revoke-others'],
+    ].some(([method, guarded]) => method === request.method() && guarded === path) || (request.method() === 'DELETE' && /^\/v1\/auth\/(passkey|devices|sessions)\//.test(path));
     if (sensitive && unconfirmed()) return fail(route, 403, 'CONFIRM_REQUIRED');
     const me = accounts.find((known) => known.profile === signedIn)!;
     const hasPassword = !(options.passwordless ?? []).includes(signedIn.email);
@@ -743,7 +744,9 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       const sent = request.postDataJSON() as { currentPassword?: string; newPassword?: string; revokeOtherSessions?: boolean } | null;
       if (sent?.currentPassword !== me.password) return fail(route, 401, 'INVALID_CREDENTIALS');
       confirmTries.delete(signedIn.email);
-      if (!/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(sent?.newPassword ?? '')) return fail(route, 400, 'VALIDATION_ERROR');
+      // The backend's rule is length only: 8 to 128 characters, passphrases welcome.
+      const length = (sent?.newPassword ?? '').length;
+      if (length < 8 || length > 128) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Validation failed' }, meta: { requestId, validationErrors: ['newPassword must be between 8 and 128 characters'] } }) });
       me.password = sent!.newPassword!;
       mine.changedAt = new Date().toISOString();
       if (sent?.revokeOtherSessions === true) mine.devices = mine.devices.filter((device) => device.current);
@@ -774,6 +777,8 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     if (path === '/v1/auth/devices') return ok(route, mine.devices.map((device) => ({ ...device, lastKnownIp: null, trusted: false, trustedUntil: null })));
     const devicePath = /^\/v1\/auth\/devices\/([^/]+)$/.exec(path);
     if (devicePath && request.method() === 'DELETE') {
+      // This device signs out from the account menu, never from here.
+      if (mine.devices.some((device) => device.current && device.clientId === decodeURIComponent(devicePath[1]!))) return fail(route, 400, 'BAD_REQUEST');
       mine.devices = mine.devices.filter((device) => device.clientId !== decodeURIComponent(devicePath[1]!));
       return ok(route, null);
     }
@@ -787,6 +792,8 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       const list = passkeysOf(signedIn.email);
       const at = list.findIndex((passkey) => passkey.credentialId === decodeURIComponent(passkeyPath[1]!));
       if (at < 0) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      // An account without a password keeps its last way to sign in.
+      if (!hasPassword && list.length === 1) return fail(route, 409, 'PASSKEY_LAST_SIGN_IN_METHOD');
       list.splice(at, 1);
       return ok(route, { revoked: true });
     }

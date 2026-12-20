@@ -159,7 +159,7 @@ for (const screen of accountsScreens) {
 }
 
 // The account area: a frame with a side menu, so its title sits after the way back and the app's initials.
-for (const screen of linkedAppsScreens) {
+for (const screen of [...linkedAppsScreens, ...securityScreens]) {
   test(`layout holds at 200% text size: ${screen.name}`, async ({ page }) => {
     await screen.open(page);
     await page.addStyleTag({ content: '* { letter-spacing: 0.06em !important; }' });

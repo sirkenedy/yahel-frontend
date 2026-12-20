@@ -28,16 +28,19 @@ export async function setUpApp(page: Page) {
   await page.getByRole('heading', { name: 'Save your backup codes' }).waitFor();
 }
 
+/** Amara with no passkey, so 2-Step Verification is off and its page opens on why to turn it on. */
+const twoStepOff = { withoutPasskey: true };
+
 /** Every screen of Security and sign-in, named by its board, for the accessibility and layout checks and the screenshots. */
 export const securityPages: (Screen & { board: string })[] = [
   { board: '19-security', name: 'security: overview', open: (page) => openSecurity(page, '', { withoutPasskey: true }).then(() => page.getByRole('link', { name: /^iPhone 15/ }).waitFor()) },
   { board: '22-password', name: 'security: change password', open: (page) => openSecurity(page, 'password').then(() => page.getByLabel('New password', { exact: true }).fill('sunny mango river 42')) },
-  { board: '23-two-step-why', name: 'security: 2-Step Verification, why', open: (page) => openSecurity(page, 'two-step').then(() => page.getByRole('button', { name: 'Get started' }).waitFor()) },
+  { board: '23-two-step-why', name: 'security: 2-Step Verification, why', open: (page) => openSecurity(page, 'two-step', twoStepOff).then(() => page.getByRole('button', { name: 'Get started' }).waitFor()) },
   {
     board: '24-two-step-confirm',
     name: 'security: 2-Step Verification, confirm it’s you',
     open: async (page) => {
-      await openSecurity(page, 'two-step');
+      await openSecurity(page, 'two-step', twoStepOff);
       await page.getByRole('button', { name: 'Get started' }).click();
       await page.getByLabel('Enter your password').waitFor();
     },
@@ -46,7 +49,7 @@ export const securityPages: (Screen & { board: string })[] = [
     board: '25-two-step-choose',
     name: 'security: 2-Step Verification, choose',
     open: async (page) => {
-      await openSecurity(page, 'two-step');
+      await openSecurity(page, 'two-step', twoStepOff);
       await page.getByRole('button', { name: 'Get started' }).click();
       await page.getByLabel('Enter your password').fill(credentials.password);
       await page.getByRole('button', { name: 'Next' }).click();
@@ -57,7 +60,7 @@ export const securityPages: (Screen & { board: string })[] = [
     board: '27-two-step-app',
     name: 'security: 2-Step Verification, authenticator app with a short code',
     open: async (page) => {
-      await openSecurity(page, 'two-step');
+      await openSecurity(page, 'two-step', twoStepOff);
       await page.getByRole('button', { name: 'Get started' }).click();
       await page.getByLabel('Enter your password').fill(credentials.password);
       await page.getByRole('button', { name: 'Next' }).click();
@@ -71,7 +74,7 @@ export const securityPages: (Screen & { board: string })[] = [
     board: '28-two-step-codes',
     name: 'security: 2-Step Verification, backup codes',
     open: async (page) => {
-      await openSecurity(page, 'two-step');
+      await openSecurity(page, 'two-step', twoStepOff);
       await setUpApp(page);
     },
   },
@@ -79,10 +82,10 @@ export const securityPages: (Screen & { board: string })[] = [
     board: '29-two-step-on',
     name: 'security: 2-Step Verification, on',
     open: async (page) => {
-      await openSecurity(page, 'two-step');
+      await openSecurity(page, 'two-step', twoStepOff);
       await setUpApp(page);
       await page.getByRole('checkbox', { name: 'I’ve saved my backup codes' }).check();
-      await page.getByRole('button', { name: 'Turn on 2-Step Verification' }).click();
+      await page.getByRole('button', { name: 'Done' }).click();
       await page.getByRole('heading', { name: '2-Step Verification is on' }).waitFor();
     },
   },

@@ -1,23 +1,35 @@
 import type { Country } from '@yahel/api-client';
 import { describe, expect, it } from 'vitest';
-import { browserRegion, devicesInOrder, firstTwoStep, groupedKey, internationalNumber, isNewDevice, newPasswordProblems, phoneCountries, placeOf, reduceTwoStep, sixDigitsOf, stepNumberOf, strengthOf } from './security';
+import { ApiError } from '@yahel/api-client';
+import { browserRegion, deviceIconOf, devicesInOrder, displayNumber, firstTwoStep, groupedKey, internationalNumber, isNewDevice, isPasswordRefused, lastActiveOf, newPasswordProblems, phoneCountries, placeOf, reduceTwoStep, sixDigitsOf, stepNumberOf, strengthOf, wizardStepOf } from './security';
 import type { TwoStepState } from './security';
 
 describe('password strength preview', () => {
-  it('says too short under 8, then weak, fair or strong by length, mixed case, digits and symbols', () => {
+  it('says too short under 8, then rates mostly by length: a phrase of plain words is strong, a short mix never is', () => {
     expect(strengthOf('')).toBeNull();
-    expect(strengthOf('abc1')).toEqual({ label: 'short', score: 1 });
+    expect(strengthOf('Ab1!xyz')).toEqual({ label: 'short', score: 1 });
     expect(strengthOf('abcdefgh')).toEqual({ label: 'weak', score: 2 });
-    expect(strengthOf('abcdefgh1')).toEqual({ label: 'weak', score: 2 });
-    expect(strengthOf('Abcdefgh')).toEqual({ label: 'fair', score: 3 });
+    expect(strengthOf('Ab1!efgh')).toEqual({ label: 'fair', score: 3 });
+    expect(strengthOf('Ab1!efghijk')).toEqual({ label: 'fair', score: 3 });
+    expect(strengthOf('abcdefghijkl')).toEqual({ label: 'fair', score: 3 });
+    expect(strengthOf('MangoRiverSunny')).toEqual({ label: 'fair', score: 3 });
     expect(strengthOf('sunny mango river 42')).toEqual({ label: 'strong', score: 4 });
-    expect(strengthOf('abcdefgh!')).toEqual({ label: 'weak', score: 2 });
+    expect(strengthOf('correcthorsebatterystaple')).toEqual({ label: 'strong', score: 4 });
   });
 
-  it('finds a short password and a repeat that does not match before asking the server', () => {
+  it('finds a password too short or too long, and a repeat that does not match, before asking the server', () => {
     expect(newPasswordProblems('short', 'short')).toEqual({ password: 'short', repeat: null });
+    expect(newPasswordProblems('x'.repeat(129), 'x'.repeat(129))).toEqual({ password: 'long', repeat: null });
+    expect(newPasswordProblems('x'.repeat(128), 'x'.repeat(128))).toEqual({ password: null, repeat: null });
     expect(newPasswordProblems('long enough', 'long enoug')).toEqual({ password: null, repeat: 'mismatch' });
     expect(newPasswordProblems('long enough', 'long enough')).toEqual({ password: null, repeat: null });
+  });
+
+  it('takes only a 400 about the new password for the password rule', () => {
+    expect(isPasswordRefused(new ApiError({ status: 400, code: 'VALIDATION_ERROR', message: 'Bad request', validationErrors: ['newPassword must be longer than or equal to 8 characters'] }))).toBe(true);
+    expect(isPasswordRefused(new ApiError({ status: 400, code: 'VALIDATION_ERROR', message: 'Bad request', validationErrors: ['revokeOtherSessions must be a boolean value'] }))).toBe(false);
+    expect(isPasswordRefused(new ApiError({ status: 400, code: 'BAD_REQUEST', message: 'Bad request' }))).toBe(false);
+    expect(isPasswordRefused(new ApiError({ status: 401, code: 'INVALID_CREDENTIALS', message: 'password' }))).toBe(false);
   });
 
   it('reads a six-digit code with spaces, and groups a key for typing', () => {
@@ -32,10 +44,31 @@ describe('the 2-Step Verification set-up', () => {
   const enrolment = { secret: 'JBSWY3DPEHPK3PXP', otpAuthUrl: 'otpauth://totp/Yahel:amara?secret=JBSWY3DPEHPK3PXP' };
   const run = (state: TwoStepState, ...events: Parameters<typeof reduceTwoStep>[1][]) => events.reduce(reduceTwoStep, state);
 
-  it('opens on managing it when the authenticator app is on, otherwise on why to turn it on', () => {
+  it('opens on managing it when any second step is on, a passkey too, otherwise on why to turn it on', () => {
     expect(firstTwoStep(['totp', 'passkey'])).toEqual({ step: 'manage' });
-    expect(firstTwoStep(['passkey'])).toEqual({ step: 'intro' });
+    expect(firstTwoStep(['passkey'])).toEqual({ step: 'manage' });
     expect(firstTwoStep([])).toEqual({ step: 'intro' });
+  });
+
+  it('after a reload in the set-up, starts it again; on the backup codes, which can’t be shown again, says so', () => {
+    expect(firstTwoStep([], 'check')).toEqual({ step: 'confirm' });
+    expect(firstTwoStep(['passkey'], 'choose')).toEqual({ step: 'confirm' });
+    expect(firstTwoStep(['totp'], 'codes')).toEqual({ step: 'manage', lostCodes: true });
+    expect(firstTwoStep(['totp'], 'check')).toEqual({ step: 'manage' });
+  });
+
+  it('Back goes a step back while nothing is on; on the backup codes it holds them; Forward never skips a step', () => {
+    const home = 'intro' as const;
+    expect(run({ step: 'check', enrolment }, { type: 'go', step: 'choose', home })).toEqual({ step: 'choose' });
+    expect(run({ step: 'check', enrolment }, { type: 'go', step: 'confirm', home })).toEqual({ step: 'confirm' });
+    expect(run({ step: 'choose' }, { type: 'go', step: null, home: 'manage' })).toEqual({ step: 'manage' });
+    const choose: TwoStepState = { step: 'choose' };
+    expect(run(choose, { type: 'go', step: 'check', home })).toBe(choose);
+    const codes: TwoStepState = { step: 'codes', codes: ['1'], saved: false, then: 'done' };
+    expect(run(codes, { type: 'go', step: 'check', home })).toEqual({ ...codes, held: true });
+    expect(wizardStepOf(codes)).toBe('codes');
+    expect(wizardStepOf({ step: 'codes', codes: ['1'], saved: false, then: 'manage' })).toBeUndefined();
+    expect(wizardStepOf({ step: 'done' })).toBeUndefined();
   });
 
   it('goes why → confirm it’s you → choose → check it works → save backup codes → on, numbering the four steps', () => {
@@ -60,10 +93,12 @@ describe('the 2-Step Verification set-up', () => {
   });
 
   it('goes back a step, and ignores what a step does not expect', () => {
-    expect(run({ step: 'check', enrolment }, { type: 'back' })).toEqual({ step: 'choose' });
-    expect(run({ step: 'choose' }, { type: 'back' })).toEqual({ step: 'intro' });
+    expect(run({ step: 'check', enrolment }, { type: 'back', home: 'intro' })).toEqual({ step: 'choose' });
+    expect(run({ step: 'choose' }, { type: 'back', home: 'intro' })).toEqual({ step: 'intro' });
     expect(run({ step: 'intro' }, { type: 'verified', codes: [] })).toEqual({ step: 'intro' });
-    expect(run({ step: 'manage' }, { type: 'turned-off' })).toEqual({ step: 'intro' });
+    expect(run({ step: 'manage' }, { type: 'turned-off', home: 'intro' })).toEqual({ step: 'intro' });
+    expect(run({ step: 'manage' }, { type: 'turned-off', home: 'manage' })).toEqual({ step: 'manage' });
+    expect(run({ step: 'manage' }, { type: 'start' })).toEqual({ step: 'confirm' });
   });
 });
 
@@ -75,7 +110,7 @@ describe('the recovery phone’s countries', () => {
     expect(phoneCountries(countries, 'en', 'DE').map((one) => one.iso)).toEqual(['DE', 'BR', 'GH', 'JM', 'KE', 'NG', 'ZA']);
     expect(phoneCountries(countries, 'en', null).map((one) => one.iso)).toEqual(['BR', 'DE', 'GH', 'JM', 'KE', 'NG', 'ZA']);
     expect(phoneCountries(countries, 'de', null).map((one) => one.name)).toContain('Deutschland');
-    expect(phoneCountries(countries, 'en', null).find((one) => one.iso === 'JM')?.dial).toBe('+1');
+    expect(phoneCountries(countries, 'en', null).find((one) => one.iso === 'JM')?.dial).toBe('+1-876');
   });
 
   it('finds the browser’s region from its time zone, else its language, and none when neither says', () => {
@@ -86,6 +121,8 @@ describe('the recovery phone’s countries', () => {
 
   it('writes the number as the backend takes it', () => {
     expect(internationalNumber('+44', '07700 900123')).toBe('+447700900123');
+    expect(internationalNumber('+1-876', '555 0199')).toBe('+18765550199');
+    expect(displayNumber('+44', '07700 900123')).toBe('+44 7700 900123');
   });
 });
 
@@ -105,5 +142,13 @@ describe('devices', () => {
     expect(placeOf({ lastKnownLocation: { city: 'Abuja', country: 'NG' } }, 'en')).toBe('Abuja, Nigeria');
     expect(placeOf({ lastKnownLocation: { city: 'Lyon', country: 'France' } }, 'en')).toBe('Lyon, France');
     expect(placeOf({ lastKnownLocation: null })).toBeNull();
+  });
+
+  it('draws a computer for anything but a phone or tablet, and says when it was last used as board 34 does', () => {
+    expect(deviceIconOf({ os: 'Windows 11' })).toBe('computer');
+    expect(deviceIconOf({ os: 'iOS 18' })).toBe('phone');
+    expect(lastActiveOf('2026-12-19T07:00:00.000Z', now, 'en-GB')).toBe('2 hours ago');
+    expect(lastActiveOf('2026-12-12T07:00:00.000Z', now, 'en-GB')).toBe('12 Dec');
+    expect(lastActiveOf('2025-12-12T07:00:00.000Z', now, 'en-GB')).toBe('12 Dec 2025');
   });
 });

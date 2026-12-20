@@ -10,5 +10,5 @@ function DevicesRoute() {
   const { session } = Route.useRouteContext();
   const { slot } = Route.useParams();
   const { api, account, locale } = useSecurityAccount(session, slot);
-  return <DevicesPage api={api} account={account} locale={locale} backHref={securityPath(slot)} deviceHref={(clientId) => devicePath(slot, clientId)} pageTitle={accountAreaMessages.pageTitle} />;
+  return <DevicesPage key={account} api={api} account={account} locale={locale} backHref={securityPath(slot)} deviceHref={(clientId) => devicePath(slot, clientId)} pageTitle={accountAreaMessages.pageTitle} />;
 }

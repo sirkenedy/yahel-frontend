@@ -9,8 +9,8 @@ import { dayOf } from '../linked-apps/linked-apps';
 import { useWithConfirm } from './confirm';
 import { securityMessages as m } from './messages';
 import { countriesQuery, securityKey, summaryQuery } from './queries';
-import { browserRegion, internationalNumber, isConfirmCancelled, isTooMany, phoneCountries } from './security';
-import { LoadFailed, Loading } from './states';
+import { browserRegion, displayNumber, internationalNumber, isConfirmCancelled, isTooMany, phoneCountries } from './security';
+import { LoadFailed, Loading, useOnePress } from './states';
 
 export interface RecoveryPageProps {
   api: ApiClient;
@@ -55,9 +55,13 @@ function RecoveryEmail({ api, account, locale, email, backHref }: { api: ApiClie
   useEffect(() => {
     if (editing) moveFocus(field.current);
   }, [editing]);
+  const press = useOnePress();
+  // The new address is the request's input: the request is dropped once done.
   const save = useMutation({
+    gcTime: 0,
     mutationFn: (recoveryEmail: string) => withConfirm(() => api.me.recovery.updateEmail({ recoveryEmail })),
     onSuccess: async () => {
+      save.reset();
       await queryClient.invalidateQueries({ queryKey: securityKey(account) });
       setEditing(false);
       setValue('');
@@ -69,7 +73,7 @@ function RecoveryEmail({ api, account, locale, email, backHref }: { api: ApiClie
   });
   const pending = email.pending;
   const title = email.set && email.value ? email.value : (pending?.value ?? e.none);
-  const detail = pending?.usableAt ? [email.set ? e.pendingFor(pending.value ?? '') : null, e.pending(dayOf(pending.usableAt, locale))].filter(Boolean).join(' · ') : undefined;
+  const detail = pending?.usableAt ? [email.set ? e.pendingFor(pending.value ?? '') : null, e.pending(dayOf(pending.usableAt, locale, new Date()))].filter(Boolean).join(' · ') : undefined;
   const failure = save.isError && !problem ? failureOf(save.error) : null;
   return (
     <>
@@ -81,7 +85,7 @@ function RecoveryEmail({ api, account, locale, email, backHref }: { api: ApiClie
             event.preventDefault();
             const typed = value.trim();
             if (!/^\S+@\S+\.\S+$/.test(typed)) return setProblem(e.badEmail);
-            if (!save.isPending) save.mutate(typed);
+            press(() => save.mutateAsync(typed));
           }}
         >
           <FlowTextField
@@ -91,6 +95,7 @@ function RecoveryEmail({ api, account, locale, email, backHref }: { api: ApiClie
             onChange={(typed) => {
               setValue(typed);
               setProblem(null);
+              if (save.isError) save.reset();
             }}
             placeholder={e.placeholder}
             autoComplete="email"
@@ -166,7 +171,7 @@ function PhoneView({ phone, locale, backHref, onChange, onEnterCode }: { phone: 
         <AccountItem
           icon="phone"
           title={phone.set && phone.value ? phone.value : (pending?.value ?? p.none)}
-          detail={waiting ? p.pendingCheck : pending?.usableAt ? p.pending(dayOf(pending.usableAt, locale)) : undefined}
+          detail={waiting ? p.pendingCheck : pending?.usableAt ? p.pending(dayOf(pending.usableAt, locale, new Date())) : undefined}
           action={
             <FlowButton variant="quiet" size="small" onPress={onChange}>
               {phone.set || pending ? p.change : p.add}
@@ -182,7 +187,7 @@ function PhoneView({ phone, locale, backHref, onChange, onEnterCode }: { phone: 
         ) : null}
       </AccountCard>
       <div className="ws-acct-actions">
-        <FlowLink href={backHref} variant="primary">
+        <FlowLink href={backHref} variant={waiting ? 'quiet' : 'primary'}>
           {m.done}
         </FlowLink>
       </div>
@@ -206,11 +211,15 @@ function PhoneEnter({ api, account, locale, onCancel, onSent }: { api: ApiClient
   const country = listed.find((one) => one.iso === iso);
   const [number, setNumber] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
+  const press = useOnePress();
+  // The new number is the request's input: the request is dropped once done.
   const send = useMutation({
+    gcTime: 0,
     mutationFn: (phone: string) => withConfirm(() => api.me.recovery.updatePhone({ phone })),
     onSuccess: async () => {
+      send.reset();
       await queryClient.invalidateQueries({ queryKey: securityKey(account) });
-      onSent(`${country?.dial ?? ''} ${number.trim()}`);
+      onSent(displayNumber(country?.dial ?? '', number));
     },
     onError: (error) => {
       if (isApiError(error) && (error.status === 400 || error.status === 422)) setProblem(p.badNumber);
@@ -225,7 +234,7 @@ function PhoneEnter({ api, account, locale, onCancel, onSent }: { api: ApiClient
       onSubmit={(event) => {
         event.preventDefault();
         if (!country || number.replace(/\D/g, '').length < 6) return setProblem(p.badNumber);
-        if (!send.isPending) send.mutate(internationalNumber(country.dial, number));
+        press(() => send.mutateAsync(internationalNumber(country.dial, number)));
       }}
     >
       <h2>{p.addTitle}</h2>
@@ -233,7 +242,10 @@ function PhoneEnter({ api, account, locale, onCancel, onSent }: { api: ApiClient
         label={p.country}
         items={listed.map((one) => ({ id: one.iso, label: one.name, leading: one.flag, detail: one.dial, display: `${one.name} (${one.dial})`, textValue: `${one.name} ${one.iso} ${one.dial}` }))}
         value={iso}
-        onChange={setChosen}
+        onChange={(chosenIso) => {
+          setChosen(chosenIso);
+          if (send.isError) send.reset();
+        }}
         placeholder={p.chooseCountry}
         searchLabel={p.searchCountry}
         searchPlaceholder={p.search}
@@ -246,6 +258,7 @@ function PhoneEnter({ api, account, locale, onCancel, onSent }: { api: ApiClient
         onChange={(typed) => {
           setNumber(typed);
           setProblem(null);
+          if (send.isError) send.reset();
         }}
         autoComplete="tel-national"
         help={p.numberHint}
@@ -256,7 +269,7 @@ function PhoneEnter({ api, account, locale, onCancel, onSent }: { api: ApiClient
         <FlowButton variant="quiet" onPress={onCancel}>
           {m.cancel}
         </FlowButton>
-        <FlowButton type="submit" variant="primary" icon="mail" isPending={send.isPending} pendingLabel={p.sending}>
+        <FlowButton type="submit" variant="primary" icon="send" isPending={send.isPending} pendingLabel={p.sending}>
           {p.sendCode}
         </FlowButton>
       </div>
@@ -269,9 +282,12 @@ function PhoneCode({ api, account, sentTo, onWrongNumber, onDone }: { api: ApiCl
   const queryClient = useQueryClient();
   const [code, setCode] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
+  const press = useOnePress();
   const verify = useMutation({
+    gcTime: 0,
     mutationFn: (typed: string) => api.me.recovery.verifyPhone({ code: typed }),
     onSuccess: async () => {
+      verify.reset();
       await queryClient.invalidateQueries({ queryKey: securityKey(account) });
       say(p.added);
       onDone();
@@ -288,7 +304,7 @@ function PhoneCode({ api, account, sentTo, onWrongNumber, onDone }: { api: ApiCl
       onSubmit={(event) => {
         event.preventDefault();
         if (code.trim().length !== 6) return setProblem(p.wrongCode);
-        if (!verify.isPending) verify.mutate(code.trim());
+        press(() => verify.mutateAsync(code.trim()));
       }}
     >
       <h2>{p.checkTitle}</h2>
@@ -304,6 +320,7 @@ function PhoneCode({ api, account, sentTo, onWrongNumber, onDone }: { api: ApiCl
         onChange={(typed) => {
           setCode(typed);
           setProblem(null);
+          if (verify.isError) verify.reset();
         }}
         autoComplete="one-time-code"
         placeholder="••••••"

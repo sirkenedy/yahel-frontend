@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ApiClient, SecurityContact } from '@yahel/api-client';
-import { AccountGroup, AccountPage, AccountRow, AccountRows, FlowIcon, FlowLink, FlowTag } from '@yahel/ui';
+import { AccountGroup, AccountPage, AccountRow, AccountRows, FlowButton, FlowIcon, FlowLink, FlowNotice, FlowTag } from '@yahel/ui';
 import { useEffect } from 'react';
 import { dayOf } from '../linked-apps/linked-apps';
 import { linkedAppsQuery } from '../linked-apps/queries';
@@ -34,8 +34,24 @@ export function SecurityPage({ api, account, slot, locale, pageTitle }: Security
   );
 }
 
+/** A read of the overview that failed: what happened, and a way to try again. */
+function ReadFailed({ text, onRetry }: { text: string; onRetry: () => void }) {
+  return (
+    <FlowNotice
+      tone="danger"
+      actions={
+        <FlowButton variant="quiet" size="small" onPress={onRetry}>
+          {m.tryAgain}
+        </FlowButton>
+      }
+    >
+      {text}
+    </FlowNotice>
+  );
+}
+
 const contactDetail = (contact: SecurityContact, locale: string | null, add: string) => {
-  if (contact.pending?.value && contact.pending.usableAt) return m.overview.pendingUntil(contact.pending.value, dayOf(contact.pending.usableAt, locale));
+  if (contact.pending?.value && contact.pending.usableAt) return m.overview.pendingUntil(contact.pending.value, dayOf(contact.pending.usableAt, locale, new Date()));
   if (contact.set && contact.value) return contact.value;
   return (
     <FlowTag tone="warning" icon="warning">
@@ -61,7 +77,7 @@ function Overview({ api, account, slot, locale }: Omit<SecurityPageProps, 'pageT
             title={o.twoStep}
             detail={twoStep.on ? <FlowTag tone="success">{o.twoStepOn}</FlowTag> : <FlowTag tone="neutral">{o.twoStepOff}</FlowTag>}
           />
-          <AccountRow href={securityPath(slot, 'password')} tile={<FlowIcon name="key" />} title={o.password} detail={password.set ? (password.changedAt ? o.lastChanged(dayOf(password.changedAt, locale)) : undefined) : o.noPassword} />
+          <AccountRow href={securityPath(slot, 'password')} tile={<FlowIcon name="key" />} title={o.password} detail={password.set ? (password.changedAt ? o.lastChanged(dayOf(password.changedAt, locale, new Date())) : undefined) : o.noPassword} />
           <AccountRow href={securityPath(slot, 'passkeys')} tile={<FlowIcon name="passkey" />} title={o.passkeys} detail={passkeys.count ? o.passkeysCount(passkeys.count) : o.passkeysNone} />
           <AccountRow href={securityPath(slot, 'recovery-phone')} tile={<FlowIcon name="phone" />} title={o.recoveryPhone} detail={contactDetail(recoveryPhone, locale, o.addPhone)} />
           <AccountRow href={securityPath(slot, 'recovery-email')} tile={<FlowIcon name="mail" />} title={o.recoveryEmail} detail={contactDetail(recoveryEmail, locale, o.addEmail)} />
@@ -85,6 +101,7 @@ function Overview({ api, account, slot, locale }: Omit<SecurityPageProps, 'pageT
         ) : null}
       </AccountGroup>
       <AccountGroup title={o.devicesTitle} aside={o.devicesAside}>
+        {devices.isError ? <ReadFailed text={o.devicesFailed} onRetry={() => void devices.refetch()} /> : null}
         <AccountRows label={o.devicesTitle}>
           {shown.map((device) => (
             <AccountRow
@@ -96,10 +113,11 @@ function Overview({ api, account, slot, locale }: Omit<SecurityPageProps, 'pageT
               tags={device.current ? <FlowTag tone="success">{o.thisDevice}</FlowTag> : null}
             />
           ))}
-          <AccountRow href={securityPath(slot, 'devices')} tile={<FlowIcon name="grid" />} title={o.manageDevices} tags={devices.data ? <FlowTag tone="neutral">{String(devices.data.length)}</FlowTag> : null} />
+          <AccountRow href={securityPath(slot, 'devices')} title={o.manageDevices} tags={devices.data ? <FlowTag tone="neutral">{String(devices.data.length)}</FlowTag> : null} />
         </AccountRows>
       </AccountGroup>
       <AccountGroup title={o.appsTitle} aside={o.appsAside}>
+        {apps.isError ? <ReadFailed text={o.appsFailed} onRetry={() => void apps.refetch()} /> : null}
         <AccountRows label={o.appsTitle}>
           <AccountRow href={`/u/${slot}/linked-apps`} tile={<FlowIcon name="apps" />} title={o.seeApps} detail={apps.data ? o.appsCount(apps.data.length) : undefined} />
         </AccountRows>

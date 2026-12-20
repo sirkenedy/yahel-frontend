@@ -10,5 +10,5 @@ function PasskeysRoute() {
   const { session } = Route.useRouteContext();
   const { slot } = Route.useParams();
   const { api, account, locale, person } = useSecurityAccount(session, slot);
-  return <PasskeysPage api={api} account={account} locale={locale} person={person} backHref={securityPath(slot)} pageTitle={accountAreaMessages.pageTitle} />;
+  return <PasskeysPage key={account} api={api} account={account} locale={locale} person={person} backHref={securityPath(slot)} pageTitle={accountAreaMessages.pageTitle} />;
 }

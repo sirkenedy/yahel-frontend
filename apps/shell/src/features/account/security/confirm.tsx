@@ -4,7 +4,7 @@ import type { ConfirmFailure, ConfirmProblem, WithConfirm } from '@yahel/auth';
 import { ConfirmIdentityDialog, FlowPasswordField } from '@yahel/ui';
 import type { ConfirmPerson } from '@yahel/ui';
 import { useQuery } from '@tanstack/react-query';
-import { createContext, use } from 'react';
+import { createContext, use, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { securityMessages as m } from './messages';
 import { summaryQuery } from './queries';
@@ -44,12 +44,31 @@ export const useWithConfirm = () => {
   return withConfirm;
 };
 
-/** The one "Confirm it's you" dialog of Security and sign-in, for every request that needs it. */
-export function ConfirmProvider({ api, account, person, children }: { api: ApiClient; account: string; person: Person; children: ReactNode }) {
+/**
+ * The one "Confirm it's you" dialog of Security and sign-in, for every request that needs it. Render it keyed by the
+ * account, so nothing held for one account is answered by another. `place` is the address shown: when it changes
+ * (Back, a link), whatever is held is ended, so a confirm never makes a change on a page that is no longer showing.
+ */
+export function ConfirmProvider({ api, account, person, place, children }: { api: ApiClient; account: string; person: Person; place: string; children: ReactNode }) {
   const summary = useQuery(summaryQuery(api, account));
-  const withPasskey = summary.data?.password.set === false;
+  // Until the summary says, the password is asked for; the server's answer that there is none turns the dialog to the passkey.
+  const [noPassword, setNoPassword] = useState(false);
+  const withPasskey = summary.data ? summary.data.password.set === false : noPassword;
   const gate = useConfirmGate();
-  const identity = useConfirmIdentity(api, { withPasskey, onConfirmed: gate.confirmed });
+  const identity = useConfirmIdentity(api, { withPasskey, active: gate.isOpen, onConfirmed: gate.confirmed, onNoPassword: () => setNoPassword(true) });
+  const { cancel } = gate;
+  const { reset } = identity;
+  useEffect(
+    () => () => {
+      cancel();
+      reset();
+    },
+    [place, cancel, reset],
+  );
+  const { isError: summaryFailed, refetch } = summary;
+  useEffect(() => {
+    if (gate.isOpen && summaryFailed) void refetch();
+  }, [gate.isOpen, summaryFailed, refetch]);
   const wrongPasskey = withPasskey ? problemWords(identity.problem, true) : null;
   return (
     <ConfirmContext value={gate.withConfirm}>

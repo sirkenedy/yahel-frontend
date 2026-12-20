@@ -9,5 +9,5 @@ function SecurityRoute() {
   const { session } = Route.useRouteContext();
   const { slot } = Route.useParams();
   const { api, account, locale } = useSecurityAccount(session, slot);
-  return <SecurityPage api={api} account={account} slot={slot} locale={locale} pageTitle={accountAreaMessages.pageTitle} />;
+  return <SecurityPage key={account} api={api} account={account} slot={slot} locale={locale} pageTitle={accountAreaMessages.pageTitle} />;
 }
