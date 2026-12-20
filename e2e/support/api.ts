@@ -22,7 +22,7 @@ export const appCode = '246810';
 /** The authenticator app's secret the mock hands out, and what the QR code carries. */
 export const appSecret = 'JBSWY3DPEHPK3PXP';
 /** A new password that meets the backend's rule (upper and lower case, a digit, a symbol). */
-export const newPassword = 'Sunny-mango-river-42';
+export const newPassword = 'Sunny-mango-river-42'; // gitleaks:allow
 
 /** A device the account signed in from, as `GET /v1/auth/devices` lists it. */
 export interface MockDevice {
