@@ -27,9 +27,10 @@ Where a signed-in person sees and changes their own account: the shell itself, w
 - **Group.** A heading outside the cards, with a note at the end of its line or a line under it, then its cards (the Security overview).
 - **Item.** A line in a card: an icon, a title and a detail line, and one action at the end (a passkey with Remove, a recovery address with Change).
 - **Steps.** A set-up's numbered steps in a row: done ones ticked (and read as "done"), the current one filled and `aria-current="step"`.
-- **QR code.** Dark on white in every theme, drawn on the page from the value; nothing is fetched.
+- **QR code.** Dark on white in every theme, drawn on the page from the value; nothing is fetched. Its colours are the palette's own `palette.daylight.white` and `palette.daylight.ink`, not theme colours, so a camera reads it in dark mode too. This exception is the QR code's alone; nothing else in the account area takes palette tokens.
 - **Codes.** One-time codes in two columns of monospaced text on a grey panel; printing shows only them.
-- **Confirm it's you.** The dialog with the account's face, name and address, the password field (or, for an account without a password, a passkey) and the accent action. Focus starts in the field; Enter confirms; a wrong password is told at the field.
+- **Confirm it's you.** The dialog with the account's face, name and address, the password field (or, for an account without a password, a passkey) and the accent action. Focus starts in the field; Enter confirms; a wrong password is told at the field. Every dialog titled "Confirm it's you" has this layout, the current-password dialog of Change password too. A passkey's challenge is fetched when the dialog opens, so the device's prompt opens inside the press.
+- **Row without a tile.** `AccountRow` without `tile` keeps the tile's space, so its title lines up with its neighbours' ("Manage all devices"). A row with nothing under its title keeps its count on the title's line at every width.
 - **Dialog with fields.** `AccountDialog` takes `fields` (focus starts in the first; Enter confirms) and `tone="primary"` for an action that takes nothing away; a dialog with fields is a `dialog`, one without an `alertdialog`.
 
 ## Variants and sizes
