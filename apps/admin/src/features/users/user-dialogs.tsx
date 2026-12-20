@@ -3,6 +3,7 @@ import { isApiError } from '@yahel/api-client';
 import type { AdminSession } from '../../shared/admin-session';
 import { useNavigate } from '@tanstack/react-router';
 import { Choice, ChoiceGroup, ConsoleDialog, ConsoleIcon, ConsolePoints, FlowButton, FlowCheckbox, FlowIcon, FlowNotice, FlowPasswordField, FlowSwitch, PasswordStrength, StatusTag } from '@yahel/ui';
+import type { PasswordStrengthScore } from '@yahel/ui';
 import { useId, useState } from 'react';
 import { notify } from '../../toast';
 import { actionMessages as m, userMessages as u } from './messages';
@@ -227,8 +228,19 @@ export function CancelInviteDialog({ isOpen, onClose, name, run }: DialogProps &
   );
 }
 
-const strengthOf = (password: string) => [password.length >= 8, /[A-Z]/.test(password), /[a-z]/.test(password), /\d/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
-const BARS = [0, 1, 1, 2, 3, 4] as const;
+// The backend's rule for a password, the same as the accounts app's: 8 to 128 characters of any kind. The meter rates length only.
+const MIN_PASSWORD = 8;
+const MAX_PASSWORD = 128;
+const strengthOf = (password: string): PasswordStrengthScore => {
+  if (password === '') return 0;
+  if (password.length < MIN_PASSWORD) return 1;
+  if (password.length < 12) return 2;
+  return password.length < 14 ? 3 : 4;
+};
+const passwordProblemOf = (password: string) => {
+  if (password.length < MIN_PASSWORD) return m.reset.tooShort;
+  return password.length > MAX_PASSWORD ? m.reset.tooLong : null;
+};
 
 const resetFailureOf = (error: unknown, name: string) => {
   if (isApiError(error) && error.code === 'MEMBER_INVITE_PENDING') return m.whyNot.resetInvited(name);
@@ -300,8 +312,9 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
   const score = strengthOf(password);
   const submit = () => {
     if (busy) return;
-    if (mode === 'set' && score < 5) {
-      setError(r.tooWeak);
+    const problem = mode === 'set' ? passwordProblemOf(password) : null;
+    if (problem) {
+      setError(problem);
       return;
     }
     setError(null);
@@ -397,7 +410,7 @@ export function ResetPasswordDialog({ isOpen, onClose, name, session, memberId, 
                 help={password ? undefined : r.hint}
                 isDisabled={busy}
               />
-              {password && !error ? <PasswordStrength score={BARS[score] ?? 0}>{r.strength(score, password.length)}</PasswordStrength> : null}
+              {password && !error ? <PasswordStrength score={score}>{r.strength(score, password.length)}</PasswordStrength> : null}
             </div>
           ) : null}
           <ul className="ws-console-switches">

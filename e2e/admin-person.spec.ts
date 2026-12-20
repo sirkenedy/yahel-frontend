@@ -443,24 +443,25 @@ test.describe('Admin console: a person’s page', () => {
     expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/password-reset/reset-${people.kofi._id}/email`)).toEqual([{ sendTo: 'personal_email' }]);
   });
 
-  test('reset password: typed, with the strength meter, and only when strong', async ({ page }) => {
+  test('reset password: typed, with the strength meter, and only with 8 or more characters', async ({ page }) => {
     const api = await openAdminConsole(page, kofi);
 
     await quick(page, 'Reset password').click();
     const dialog = page.getByRole('dialog', { name: 'Reset Kofi’s password' });
     await dialog.getByRole('radio', { name: /I’ll set it myself/ }).click();
     const field = dialog.getByRole('textbox', { name: 'New password' });
-    await field.fill('Lagos2026');
-    await expect(dialog.getByText('Almost · 9 characters')).toBeVisible();
+    await expect(dialog.getByText('8 characters or more. A short phrase like “sunny mango river 42” is easy to remember and hard to guess.')).toBeVisible();
+    await field.fill('lagos26');
+    await expect(dialog.getByText('Too weak · 7 characters')).toBeVisible();
     await dialog.getByRole('button', { name: 'Reset password' }).click();
-    await expect(dialog.getByText('Use at least 8 characters with a capital, a lowercase letter, a number and a symbol.')).toBeVisible();
-    await field.fill('Lagos2026!');
-    await expect(dialog.getByText('Strong · 10 characters')).toBeVisible();
+    await expect(dialog.getByText('Use 8 or more characters.')).toBeVisible();
+    await field.fill('sunny mango river 42');
+    await expect(dialog.getByText('Strong · 20 characters')).toBeVisible();
     await dialog.getByRole('button', { name: 'Reset password' }).click();
 
     await expect(dialog.getByText('Password reset. Kofi will choose their own when they next sign in. Share it with them privately.')).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Email it to them' })).toHaveCount(0);
-    expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/password-reset`)).toEqual([{ mode: 'set', password: 'Lagos2026!', requireChangeAtNextSignIn: true, signOutEverywhere: false }]);
+    expect(bodyOf(api, 'POST', `/v1/admin/members/${people.kofi._id}/password-reset`)).toEqual([{ mode: 'set', password: 'sunny mango river 42', requireChangeAtNextSignIn: true, signOutEverywhere: false }]);
   });
 
   test('reset password and sign out stay off for yourself, with the reason', async ({ page }) => {
