@@ -1,4 +1,5 @@
 import type { PasskeyAttestation, PasskeyCreationOptions, PasskeyRegistration } from '@yahel/api-client';
+import { CHALLENGE_FRESH_FOR } from './passkeys';
 import type { PasskeyEnvironment } from './passkeys';
 import { isDismissal, toBase64Url, toBytes } from './webauthn';
 
@@ -23,9 +24,6 @@ export interface PasskeyOwner {
   address: string;
   name: string;
 }
-
-/** The server keeps a challenge 60 seconds; one fetched ahead is used only while it has time left for the prompt. */
-const CHALLENGE_FRESH_FOR = 50_000;
 
 const describeAttestation = (credential: PublicKeyCredential): PasskeyAttestation => {
   const response = credential.response as AuthenticatorAttestationResponse;

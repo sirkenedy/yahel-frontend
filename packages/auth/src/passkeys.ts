@@ -16,8 +16,7 @@ export interface PasskeyEnvironment {
 export type PasskeyResult = { status: 'signed-in'; tokens: AuthTokens } | { status: 'phone-required'; challengeToken: string } | { status: 'cancelled' };
 
 /** The server keeps a challenge 60 seconds; one fetched ahead is used only while it has time left for the prompt. */
-const CHALLENGE_FRESH_FOR = 50_000;
-
+export const CHALLENGE_FRESH_FOR = 50_000;
 
 const describeAssertion = (credential: PublicKeyCredential): PasskeyAssertion => {
   const response = credential.response as AuthenticatorAssertionResponse;
