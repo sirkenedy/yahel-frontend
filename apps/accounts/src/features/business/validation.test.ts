@@ -56,8 +56,10 @@ describe('the administrator', () => {
 
   it('applies the new-password rule and asks for the same password twice', () => {
     expect(passwordProblem('')).toBe(m.newPasswordRequired);
-    expect(passwordProblem('short')).toBe(m.newPasswordTooShort('a capital letter, a number and a symbol'));
-    expect(passwordProblem('Northwind Lagos 2026!')).toBeNull();
+    expect(passwordProblem('shortie')).toBe(m.newPasswordTooShort);
+    expect(passwordProblem('a'.repeat(129))).toBe(m.newPasswordTooLong);
+    expect(passwordProblem('sunny mango river 42')).toBeNull();
+    expect(passwordProblem('northwind')).toBeNull();
     expect(confirmProblem('', 'x')).toBe(m.confirmRequired);
     expect(confirmProblem('y', 'x')).toBe(m.confirmMismatch);
     expect(confirmProblem('x', 'x')).toBeNull();

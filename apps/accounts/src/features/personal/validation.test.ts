@@ -70,26 +70,13 @@ describe('existing email and password', () => {
     expect(ownEmailProblem('amara@mail.example')).toBeNull();
   });
 
-  it('asks for 8 characters with a capital, a lowercase letter, a number and a symbol, naming exactly what is missing', () => {
+  it('asks for 8 to 128 characters of any kind, spaces included', () => {
     expect(passwordProblem('')).toBe(m.newPasswordRequired);
     expect(passwordProblem('Short-1')).toBe('Use 8 or more characters.');
-    expect(passwordProblem('short')).toBe('Use 8 or more characters, with a capital letter, a number and a symbol.');
-    expect(passwordProblem('SHORT1!')).toBe('Use 8 or more characters, with a lowercase letter.');
-    // A space counts as a symbol, as it does for the backend.
-    expect(passwordProblem('sunrise over lekki 94')).toBe('Add a capital letter.');
-    expect(passwordProblem('sunriseoverlekki')).toBe('Add a capital letter, a number and a symbol.');
-    expect(passwordProblem('Sunriseoverlekki9')).toBe('Add a symbol.');
-    expect(passwordProblem('Sunrise1!')).toBeNull();
-    expect(passwordProblem('Sunrise over Lekki 94')).toBeNull();
-  });
-
-  it('puts what is missing into the flow’s own words', () => {
-    expect(m.listOf([])).toBe('');
-    expect(m.listOf(['a number'])).toBe('a number');
-    expect(m.listOf(['a number', 'a symbol'])).toBe('a number and a symbol');
-    expect(m.newPasswordTooShort('')).toBe('Use 8 or more characters.');
-    expect(m.newPasswordTooPlain(m.listOf([m.passwordParts.upper, m.passwordParts.digit]))).toBe('Add a capital letter and a number.');
-    expect(m.passwordHelp).toBe('At least 8 characters, with a capital letter, a lowercase letter, a number and a symbol.');
+    expect(passwordProblem('a'.repeat(129))).toBe('Use 128 characters or fewer.');
+    expect(passwordProblem('sunny mango river 42')).toBeNull();
+    expect(passwordProblem('sunshine')).toBeNull();
+    expect(m.passwordHelp).toBe('8 characters or more.');
   });
 });
 

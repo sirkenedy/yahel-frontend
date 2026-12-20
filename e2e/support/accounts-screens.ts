@@ -272,7 +272,7 @@ const screens: Screen[] = [
       await openNewPasswordStep(page);
       await page.getByLabel('New password', { exact: true }).fill('short');
       await page.getByRole('button', { name: 'Save and sign in' }).click();
-      await page.getByText('Use 8 or more characters, with a capital letter, a number and a symbol.').waitFor();
+      await page.getByText('Use 8 or more characters.').waitFor();
     },
   },
   {

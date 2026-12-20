@@ -800,9 +800,8 @@ describe('NewPasswordStep', () => {
   });
 
   it.each([
-    ['Sh-1a', 'Use 8 or more characters.'],
-    ['sunrise', 'Use 8 or more characters, with a capital letter, a number and a symbol.'],
-    ['sunrise over lekki', 'Add a capital letter and a number.'],
+    ['Sh-1abc', 'Use 8 or more characters.'],
+    ['a'.repeat(129), 'Use 128 characters or fewer.'],
   ])('turns down %j with the reason and keeps the rule in view', async (typed, problem) => {
     const { actions, user } = setup(<NewPasswordStep />, { state });
     await user.type(screen.getByLabelText(m.newPasswordLabel), typed);
@@ -822,11 +821,10 @@ describe('NewPasswordStep', () => {
     await user.type(screen.getByLabelText(m.newPasswordLabel), 'abc');
     expect(screen.getByText('Too weak · 3 characters')).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(m.newPasswordLabel), 'defghijklmnop1');
-    expect(screen.getByText('Too weak · 17 characters')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(m.newPasswordLabel), 'defg');
+    expect(screen.getByText('Too weak · 7 characters')).toBeInTheDocument();
 
-    await user.clear(screen.getByLabelText(m.newPasswordLabel));
-    await user.type(screen.getByLabelText(m.newPasswordLabel), 'Abcdef1!');
+    await user.type(screen.getByLabelText(m.newPasswordLabel), 'h');
     expect(screen.getByText('Fair · 8 characters')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(m.newPasswordLabel), 'ghij');
@@ -882,14 +880,14 @@ describe('ChangePasswordStep', () => {
     expect(actions.saveNewPassword).not.toHaveBeenCalled();
   });
 
-  it('turns down a weak password with the reason, and rates it as it is typed', async () => {
+  it('turns down a short password with the reason, and rates it as it is typed', async () => {
     const { actions, user } = setup(<ChangePasswordStep />, { state });
     await user.type(screen.getByLabelText(m.newPasswordLabel), 'sunrise');
     expect(screen.getByText('Too weak · 7 characters')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: m.saveAndSignIn }));
 
-    expect(screen.getByLabelText(m.newPasswordLabel)).toHaveAccessibleDescription(expect.stringContaining('Use 8 or more characters, with a capital letter, a number and a symbol.'));
+    expect(screen.getByLabelText(m.newPasswordLabel)).toHaveAccessibleDescription(expect.stringContaining('Use 8 or more characters.'));
     expect(actions.changePassword).not.toHaveBeenCalled();
   });
 

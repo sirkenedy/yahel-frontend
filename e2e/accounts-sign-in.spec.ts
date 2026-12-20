@@ -148,7 +148,7 @@ test.describe('accounts: a new password an administrator asked for', () => {
     await expect(field(page)).toHaveAttribute('autocomplete', 'new-password');
     await field(page).fill('sunrise');
     await page.getByRole('button', { name: 'Save and sign in' }).click();
-    await expect(field(page)).toHaveAccessibleDescription(/Use 8 or more characters, with a capital letter, a number and a symbol\./);
+    await expect(field(page)).toHaveAccessibleDescription(/Use 8 or more characters\./);
     expect(changeCalls(api)).toHaveLength(0);
 
     await field(page).fill(newPassword);
@@ -635,20 +635,20 @@ test.describe('accounts: recovery', () => {
     expect(api.calls.filter((call) => call.path === '/v1/auth/forgot-password')).toHaveLength(2);
   });
 
-  test('a new password that breaks the rules is explained before anything is sent', async ({ page }) => {
+  test('a new password that breaks the rule is explained before anything is sent', async ({ page }) => {
     const api = await mockApi(page);
     await openNewPasswordStep(page);
 
-    await expect(page.getByText('At least 8 characters, with a capital letter, a lowercase letter, a number and a symbol.')).toBeVisible();
+    await expect(page.getByText('8 characters or more. A short phrase like “sunny mango river 42” is easy to remember and hard to guess.')).toBeVisible();
     await page.getByRole('button', { name: 'Save and sign in' }).click();
     await expect(page.getByText('Create a password.')).toBeVisible();
 
     await page.getByLabel('New password', { exact: true }).fill('short');
-    await expect(page.getByText('Use 8 or more characters, with a capital letter, a number and a symbol.')).toBeVisible();
+    await expect(page.getByText('Use 8 or more characters.')).toBeVisible();
 
-    await page.getByLabel('New password', { exact: true }).fill('sunrise over lekki');
+    await page.getByLabel('New password', { exact: true }).fill('a'.repeat(129));
     await page.getByRole('button', { name: 'Save and sign in' }).click();
-    await expect(page.getByText('Add a capital letter and a number.')).toBeVisible();
+    await expect(page.getByText('Use 128 characters or fewer.')).toBeVisible();
     expect(api.calls.filter((call) => call.path === '/v1/auth/reset-password')).toHaveLength(0);
   });
 });
