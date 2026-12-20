@@ -1,10 +1,10 @@
 export { createBrowserSession, createSession } from './session';
 export type { BrowserSessionOptions, KeyValueStorage, Session, SessionChannel, SessionEvent, SessionLocks, SessionOptions, SessionState, SessionStatus, SignedInAccount, SignInResult } from './session';
-export { browserPasskeyEnvironment, createPasskeyClient } from './passkeys';
+export { CHALLENGE_FRESH_FOR, assertWithPasskey, browserPasskeyEnvironment, createPasskeyClient } from './passkeys';
 export type { PasskeyClient, PasskeyEnvironment, PasskeyResult } from './passkeys';
 export { resolveReturnAddress } from './return-address';
 export type { ReturnAddressPolicy } from './return-address';
-export { createPasskeyRegistrar } from './passkey-registration';
+export { createPasskey, createPasskeyRegistrar } from './passkey-registration';
 export type { NewPasskey, NewPasskeyResult, PasskeyCreationEnvironment, PasskeyOwner, PasskeyRegistrar } from './passkey-registration';
 export { slotInPath, slotOf } from './slot';
 export { accountsAppAddresses } from './accounts-app';
@@ -12,3 +12,5 @@ export type { AccountsApp, AccountsAppAddresses } from './accounts-app';
 export { ACCOUNTS_KEY, forgetAccountData, keepAccountDataFor, refreshAccounts } from './account-cache';
 export { accountKindLabel, accountMenuRoutes, accountsQuery, useAccountMenu, useCurrentAccount } from './account-menu';
 export type { AccountKindWords, AccountMenuRoutes, AccountMenuState } from './account-menu';
+export { ConfirmCancelled, confirmAndRetry, createPasskeyConfirmer, isConfirmCancelled, isConfirmRequired, useConfirmGate, useConfirmIdentity } from './confirm-identity';
+export type { ConfirmFailure, ConfirmIdentityOptions, ConfirmProblem, WithConfirm } from './confirm-identity';

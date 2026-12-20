@@ -17,6 +17,31 @@ export const profile = {
 export const signInCredentialId = 'AQID';
 
 export const credentials = { email: profile.email, password: 'correct horse battery staple' };
+/** What Amara's authenticator app shows while she sets it up, and the code that turns it off. */
+export const appCode = '246810';
+/** The authenticator app's secret the mock hands out, and what the QR code carries. */
+export const appSecret = 'JBSWY3DPEHPK3PXP';
+/** A new password that meets the backend's rule (upper and lower case, a digit, a symbol). */
+export const newPassword = 'Sunny-mango-river-42'; // gitleaks:allow
+
+/** A device the account signed in from, as `GET /v1/auth/devices` lists it. */
+export interface MockDevice {
+  clientId: string;
+  deviceName: string | null;
+  os: string | null;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  lastKnownLocation: { city: string; country: string } | null;
+  current: boolean;
+}
+
+const hoursAgo = (days: number, hours = 0) => new Date(Date.now() - days * 86_400_000 - hours * 3_600_000).toISOString();
+/** The boards' three devices: this MacBook, an iPhone, and a Windows PC first seen a week ago that the board asks about. */
+export const boardDevices = (): MockDevice[] => [
+  { clientId: 'client-macbook', deviceName: 'MacBook Pro', os: 'macOS', firstSeenAt: hoursAgo(200), lastSeenAt: hoursAgo(0), lastKnownLocation: { city: 'Lagos', country: 'NG' }, current: true },
+  { clientId: 'client-iphone', deviceName: 'iPhone 15', os: 'iOS 18', firstSeenAt: hoursAgo(120), lastSeenAt: hoursAgo(0, 2), lastKnownLocation: { city: 'Lagos', country: 'NG' }, current: false },
+  { clientId: 'client-windows', deviceName: 'Windows PC', os: 'Windows 11', firstSeenAt: hoursAgo(7), lastSeenAt: hoursAgo(7), lastKnownLocation: { city: 'Abuja', country: 'NG' }, current: false },
+];
 
 /** An account with two-step sign-in turned on. */
 export const twoStepProfile = { ...profile, id: '64f000000000000000000002', globalId: 'g-kofi-001', email: 'kofi@northwind.example', firstName: 'Kofi', lastName: 'Mensah', displayName: 'Kofi Mensah' };
@@ -161,6 +186,8 @@ export interface MockApi {
    * `lost` does what was asked and then drops the answer, as when a connection dies after the server has acted.
    */
   failNext(path: string, how: number | 'lost', code?: string, retry?: { retryAfter: number; exposed: boolean }): void;
+  /** Lets this account's last "Confirm it's you" run out, as ten minutes would. */
+  forgetConfirm(email?: string): void;
 }
 
 interface Account {
@@ -261,6 +288,16 @@ export interface MockApiOptions {
   linkedApps?: MockLinkedApp[];
   /** One account's own linked apps, by address, in place of `linkedApps`. */
   linkedAppsByAccount?: Record<string, MockLinkedApp[]>;
+  /** Every account's devices, for Security and sign-in. The boards' three unless said. */
+  devices?: MockDevice[];
+  /** Accounts, by address, with the authenticator app already on. */
+  authenticatorOn?: string[];
+  /** Accounts, by address, with no password: they confirm it's them with a passkey. */
+  passwordless?: string[];
+  /** Amara starts with no passkey, so 2-Step Verification is off, as board 19 draws it. */
+  withoutPasskey?: boolean;
+  /** Amara's recovery email, set and past its wait. */
+  recoveryEmail?: string;
 }
 
 /** Stands in for the backend. Tokens rotate on every refresh so tests can tell them apart. */
@@ -284,7 +321,23 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       return seat.slot;
     },
     failNext: (path, how, code, retry) => void failures.set(path, { how, code, retry }),
+    forgetConfirm: (email = profile.email) => void confirmedAt.delete(email),
   };
+  // "Confirm it's you", by account: when it last confirmed, and wrong passwords since. A sign-in within ten minutes counts as one.
+  const confirmedAt = new Map<string, number>();
+  const confirmTries = new Map<string, number>();
+  const CONFIRM_FOR = 10 * 60_000;
+  // Each account's security, as the backend keeps it.
+  const security = new Map<string, { changedAt: string | null; app: { on: boolean; enrolling: boolean; codes: string[]; since: string | null }; devices: MockDevice[] }>();
+  const securityOf = (email: string) => {
+    const known = security.get(email);
+    if (known) return known;
+    const on = (options.authenticatorOn ?? []).includes(email);
+    const fresh = { changedAt: '2026-11-20T10:00:00.000Z', app: { on, enrolling: false, codes: on ? ['1111 2222', '3333 4444'] : [], since: on ? '2026-10-01T10:00:00.000Z' : null }, devices: structuredClone(options.devices ?? boardDevices()) };
+    security.set(email, fresh);
+    return fresh;
+  };
+  const newBackupCodes = () => Array.from({ length: 10 }, (_, index) => [4821 + index * 731, 9073 + index * 517].map((part) => String(part % 10_000).padStart(4, '0')).join(' '));
   let issued = 0;
   // Which account each live access token belongs to. A slot signed out takes its tokens with it.
   const access = new Map<string, string>();
@@ -308,7 +361,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   const passkeys = new Map<string, { credentialId: string; deviceName: string | null; createdAt: string }[]>();
   const passkeysOf = (email: string) => passkeys.get(email) ?? passkeys.set(email, []).get(email)!;
   // Amara has one already: the credential the stubbed device signs in with (`stubPasskeys`).
-  passkeysOf(profile.email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' });
+  if (!options.withoutPasskey) passkeysOf(profile.email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' });
   // Challenges the server handed out and has not yet consumed, by token. Each is used once.
   const webauthnChallenges = new Map<string, { kind: 'authentication' | 'registration'; email?: string }>();
   const webauthnChallengeFor = (kind: 'authentication' | 'registration', email?: string) => {
@@ -321,6 +374,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   const recovery = new Map<string, ReturnType<typeof emptyRecovery>>();
   const recoveryOf = (email: string) => recovery.get(email) ?? recovery.set(email, emptyRecovery()).get(email)!;
   for (const email of options.verifiedPhones ?? []) recoveryOf(email).phone = { ...emptyRecovery().phone, configured: true, verified: true, value: '***0199' };
+  if (options.recoveryEmail) recoveryOf(profile.email).recoveryEmail = { ...emptyRecovery().recoveryEmail, configured: true, value: options.recoveryEmail };
   const challenges = new Map<string, { account: (typeof accounts)[number]; attempts: number }>();
   // One-time tokens of sign-ins refused until a new password is chosen, by token.
   const passwordChanges = new Map<string, (typeof accounts)[number]>();
@@ -368,6 +422,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
         seats = [...seats, seat].sort((a, b) => a.slot - b.slot);
       }
       seat.signedIn = true;
+      confirmedAt.set(seat.email, Date.now());
       return accessFor(seat);
     };
     const tokensFor = (account: (typeof accounts)[number]) => {
@@ -635,6 +690,113 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       const personal = { type: 'personal', tenantId: null, displayName: null, logoUrl: null, role: null, isCurrent: !membership };
       return ok(route, membership ? [personal, { type: 'tenant', tenantId: '64f000000000000000000200', displayName: membership.organisation, logoUrl: null, role: membership.role, isCurrent: true }] : [personal]);
     }
+    // As the backend's RecentConfirmGuard: a sensitive change needs "Confirm it's you" in the last ten minutes, from any route.
+    const unconfirmed = () => Date.now() - (confirmedAt.get(signedIn.email) ?? 0) > CONFIRM_FOR;
+    const sensitive = [
+      ['POST', '/v1/auth/passkey/register/begin'],
+      ['POST', '/v1/me/mfa/totp/enrol'],
+      ['POST', '/v1/me/mfa/backup-codes/regenerate'],
+      ['DELETE', '/v1/me/mfa/totp'],
+      ['PATCH', '/v1/me/recovery/email'],
+      ['PATCH', '/v1/me/recovery/phone'],
+      ['POST', '/v1/auth/sessions/revoke-others'],
+    ].some(([method, guarded]) => method === request.method() && guarded === path) || (request.method() === 'DELETE' && /^\/v1\/auth\/(passkey|devices|sessions)\//.test(path));
+    if (sensitive && unconfirmed()) return fail(route, 403, 'CONFIRM_REQUIRED');
+    const me = accounts.find((known) => known.profile === signedIn)!;
+    const hasPassword = !(options.passwordless ?? []).includes(signedIn.email);
+    const mine = securityOf(signedIn.email);
+    if (path === '/v1/me/confirm' && request.method() === 'POST') {
+      if (!hasPassword) return fail(route, 403, 'FORBIDDEN');
+      const tries = (confirmTries.get(signedIn.email) ?? 0) + 1;
+      confirmTries.set(signedIn.email, tries);
+      if (tries > 5) return fail(route, 429, 'TOO_MANY_REQUESTS');
+      if (body?.password !== me.password) return fail(route, 401, 'INVALID_CREDENTIALS');
+      confirmTries.delete(signedIn.email);
+      confirmedAt.set(signedIn.email, Date.now());
+      return ok(route, { confirmedUntil: new Date(Date.now() + CONFIRM_FOR).toISOString() });
+    }
+    if (path === '/v1/me/confirm/passkey/begin') return ok(route, { options: { challenge: 'Y29uZmlybQ', timeout: 60000, rpId: 'localhost', userVerification: 'required' }, challengeToken: webauthnChallengeFor('authentication', signedIn.email) });
+    if (path === '/v1/me/confirm/passkey/finish') {
+      const sent = request.postDataJSON() as { challengeToken?: string; response?: { id?: string } } | null;
+      const challenge = webauthnChallenges.get(sent?.challengeToken ?? '');
+      webauthnChallenges.delete(sent?.challengeToken ?? '');
+      if (challenge?.email !== signedIn.email || !passkeysOf(signedIn.email).some((passkey) => passkey.credentialId === sent?.response?.id)) return fail(route, 401, 'INVALID_CREDENTIALS');
+      confirmedAt.set(signedIn.email, Date.now());
+      return ok(route, { confirmedUntil: new Date(Date.now() + CONFIRM_FOR).toISOString() });
+    }
+    if (path === '/v1/me/security') {
+      const recovery = recoveryOf(signedIn.email);
+      const others = mine.devices.filter((device) => !device.current).length;
+      const contact = (configured: boolean, value: string | null, pending: unknown) => ({ set: configured, active: configured, value, pending });
+      return ok(route, {
+        password: { set: hasPassword, changedAt: hasPassword ? mine.changedAt : null },
+        twoStep: { on: mine.app.on || passkeysOf(signedIn.email).length > 0, methods: [...(mine.app.on ? ['totp'] : []), ...(passkeysOf(signedIn.email).length ? ['passkey'] : [])], backupCodesLeft: mine.app.codes.length, onSince: mine.app.since },
+        passkeys: { count: passkeysOf(signedIn.email).length },
+        recoveryEmail: contact(recovery.recoveryEmail.configured, recovery.recoveryEmail.value, recovery.recoveryEmail.pending),
+        recoveryPhone: contact(recovery.phone.configured, recovery.phone.value, recovery.phone.pending),
+        otherSessions: others,
+      });
+    }
+    if (path === '/v1/me/password' && request.method() === 'PUT') {
+      const tries = (confirmTries.get(signedIn.email) ?? 0) + 1;
+      confirmTries.set(signedIn.email, tries);
+      if (tries > 5) return fail(route, 429, 'TOO_MANY_REQUESTS');
+      const sent = request.postDataJSON() as { currentPassword?: string; newPassword?: string; revokeOtherSessions?: boolean } | null;
+      if (sent?.currentPassword !== me.password) return fail(route, 401, 'INVALID_CREDENTIALS');
+      confirmTries.delete(signedIn.email);
+      // The backend's rule is length only: 8 to 128 characters, passphrases welcome.
+      const length = (sent?.newPassword ?? '').length;
+      if (length < 8 || length > 128) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Validation failed' }, meta: { requestId, validationErrors: ['newPassword must be between 8 and 128 characters'] } }) });
+      me.password = sent!.newPassword!;
+      mine.changedAt = new Date().toISOString();
+      if (sent?.revokeOtherSessions === true) mine.devices = mine.devices.filter((device) => device.current);
+      return ok(route, null);
+    }
+    if (path === '/v1/me/mfa/totp/enrol') {
+      mine.app.enrolling = true;
+      return ok(route, { secret: appSecret, otpAuthUrl: `otpauth://totp/Yahel:${encodeURIComponent(signedIn.email)}?secret=${appSecret}&issuer=Yahel` });
+    }
+    if (path === '/v1/me/mfa/totp/confirm') {
+      if (!mine.app.enrolling) return fail(route, 401, 'INVALID_TOKEN');
+      if (body?.code !== appCode) return fail(route, 401, 'MFA_INVALID');
+      mine.app = { on: true, enrolling: false, codes: newBackupCodes(), since: new Date().toISOString() };
+      me.twoStep = true;
+      return ok(route, { backupCodes: mine.app.codes });
+    }
+    if (path === '/v1/me/mfa/backup-codes/regenerate') {
+      if (body?.code !== appCode) return fail(route, 401, 'MFA_INVALID');
+      mine.app.codes = newBackupCodes().reverse();
+      return ok(route, { backupCodes: mine.app.codes });
+    }
+    if (path === '/v1/me/mfa/totp' && request.method() === 'DELETE') {
+      if (body?.code !== appCode) return fail(route, 401, 'MFA_INVALID');
+      mine.app = { on: false, enrolling: false, codes: [], since: null };
+      me.twoStep = false;
+      return ok(route, null);
+    }
+    if (path === '/v1/auth/devices') return ok(route, mine.devices.map((device) => ({ ...device, lastKnownIp: null, trusted: false, trustedUntil: null })));
+    const devicePath = /^\/v1\/auth\/devices\/([^/]+)$/.exec(path);
+    if (devicePath && request.method() === 'DELETE') {
+      // This device signs out from the account menu, never from here.
+      if (mine.devices.some((device) => device.current && device.clientId === decodeURIComponent(devicePath[1]!))) return fail(route, 400, 'BAD_REQUEST');
+      mine.devices = mine.devices.filter((device) => device.clientId !== decodeURIComponent(devicePath[1]!));
+      return ok(route, null);
+    }
+    if (path === '/v1/auth/sessions/revoke-others') {
+      const revokedCount = mine.devices.filter((device) => !device.current).length;
+      mine.devices = mine.devices.filter((device) => device.current);
+      return ok(route, { revokedCount });
+    }
+    const passkeyPath = /^\/v1\/auth\/passkey\/([^/]+)$/.exec(path);
+    if (passkeyPath && request.method() === 'DELETE' && !['list'].includes(passkeyPath[1]!)) {
+      const list = passkeysOf(signedIn.email);
+      const at = list.findIndex((passkey) => passkey.credentialId === decodeURIComponent(passkeyPath[1]!));
+      if (at < 0) return fail(route, 404, 'RESOURCE_NOT_FOUND');
+      // An account without a password keeps its last way to sign in.
+      if (!hasPassword && list.length === 1) return fail(route, 409, 'PASSKEY_LAST_SIGN_IN_METHOD');
+      list.splice(at, 1);
+      return ok(route, { revoked: true });
+    }
     if (path === '/v1/auth/passkey/register/begin') {
       const excludeCredentials = passkeysOf(signedIn.email).map(({ credentialId }) => ({ id: credentialId, type: 'public-key', transports: ['internal'] }));
       const options = { challenge: 'cmVnaXN0ZXItY2hhbGxlbmdl', rp: { name: 'Yahel', id: 'localhost' }, user: { id: base64urlOf(signedIn.id), name: signedIn.email, displayName: signedIn.displayName }, pubKeyCredParams: [{ alg: -8, type: 'public-key' }, { alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }], timeout: 60000, attestation: 'none', excludeCredentials, authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' } };
@@ -707,5 +869,5 @@ export const shellAccountsUrl = 'http://localhost:5175';
 export async function signIn(page: Page, account = credentials) {
   const slot = mocks.get(page)!.signInAs(account.email);
   await page.goto(`/u/${slot}/`);
-  await page.getByRole('heading', { level: 1, name: 'Linked apps' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: 'Security and sign-in' }).waitFor();
 }

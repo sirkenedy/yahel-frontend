@@ -1,5 +1,6 @@
-import type { AccountCapabilities, AccountDirectory, AdminAccess, AccountHelpDesk, AddressAvailability, DomainClaims, DomainMarket, PasskeyCeremony, PasskeyRegistration, RecoveryChannels, ServiceStatus, ServiceWindow, SignUpPreferences, StandInName, TextCodeSender, TrustedContacts, WorkspaceBilling } from './capabilities';
+import type { AccountCapabilities, AccountDirectory, AdminAccess, AccountHelpDesk, AddressAvailability, DomainClaims, DomainMarket, PasskeyAssertion, PasskeyAssertionOptions, PasskeyCeremony, PasskeyConfirmation, PasskeyRegistration, RecoveryChannels, ServiceStatus, ServiceWindow, SignUpPreferences, StandInName, TextCodeSender, TrustedContacts, WorkspaceBilling } from './capabilities';
 import type { ApiClient } from './client';
+import type { PasskeyChallenge, WebAuthnRequestOptions } from './types';
 
 /** The stand-in implementations, as `@yahel/api-client/standins` builds them. */
 export interface StandIns {
@@ -71,29 +72,35 @@ const domainClaimsOf = (api: Pick<ApiClient, 'tenants'>): DomainClaims => ({
  * Passkey sign-in through `/auth/passkey/authenticate/*`. The server's options are those of `@simplewebauthn/server`,
  * and it verifies an `AuthenticationResponseJSON`: `id` and `rawId` the same base64url text.
  */
-export const passkeySignInOf = (api: Pick<ApiClient, 'auth'>): PasskeyCeremony => ({
-  async begin({ email }) {
-    const { options, challengeToken } = await api.auth.passkeys.authenticateBegin(email ? { email } : {});
-    return {
-      challengeToken,
-      challenge: options.challenge,
-      rpId: options.rpId,
-      timeoutMs: options.timeout ?? 60_000,
-      allowCredentials: (options.allowCredentials ?? []).map(({ id }) => ({ id })),
-      userVerification: options.userVerification === 'required' ? 'required' : 'preferred',
-    };
+const assertionOptionsOf = ({ options, challengeToken }: PasskeyChallenge<WebAuthnRequestOptions>): PasskeyAssertionOptions => ({
+  challengeToken,
+  challenge: options.challenge,
+  rpId: options.rpId,
+  timeoutMs: options.timeout ?? 60_000,
+  allowCredentials: (options.allowCredentials ?? []).map(({ id }) => ({ id })),
+  userVerification: options.userVerification === 'required' ? 'required' : 'preferred',
+});
+
+const assertionBodyOf = (challengeToken: string, assertion: PasskeyAssertion) => ({
+  challengeToken,
+  response: {
+    id: assertion.credentialId,
+    rawId: assertion.credentialId,
+    type: 'public-key' as const,
+    response: { clientDataJSON: assertion.clientDataJSON, authenticatorData: assertion.authenticatorData, signature: assertion.signature, ...(assertion.userHandle ? { userHandle: assertion.userHandle } : {}) },
+    clientExtensionResults: {},
   },
-  finish: (challengeToken, assertion) =>
-    api.auth.passkeys.authenticateFinish({
-      challengeToken,
-      response: {
-        id: assertion.credentialId,
-        rawId: assertion.credentialId,
-        type: 'public-key',
-        response: { clientDataJSON: assertion.clientDataJSON, authenticatorData: assertion.authenticatorData, signature: assertion.signature, ...(assertion.userHandle ? { userHandle: assertion.userHandle } : {}) },
-        clientExtensionResults: {},
-      },
-    }),
+});
+
+export const passkeySignInOf = (api: Pick<ApiClient, 'auth'>): PasskeyCeremony => ({
+  begin: async ({ email }) => assertionOptionsOf(await api.auth.passkeys.authenticateBegin(email ? { email } : {})),
+  finish: (challengeToken, assertion) => api.auth.passkeys.authenticateFinish(assertionBodyOf(challengeToken, assertion)),
+});
+
+/** "Confirm it's you" with a passkey of the signed-in account (`/me/confirm/passkey/*`): the same ceremony as signing in, ending in a confirm. */
+export const passkeyConfirmationOf = (api: Pick<ApiClient, 'me'>): PasskeyConfirmation => ({
+  begin: async () => assertionOptionsOf(await api.me.confirm.passkeyBegin()),
+  finish: (challengeToken, assertion) => api.me.confirm.passkeyFinish(assertionBodyOf(challengeToken, assertion)),
 });
 
 /** Passkey creation for the signed-in account through `/auth/passkey/register/*`; the server verifies a `RegistrationResponseJSON`. */

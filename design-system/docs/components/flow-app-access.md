@@ -25,7 +25,7 @@ When an outside app asks to use a Yahel account, these parts say who is asking, 
 |---|---|
 | Scope list, several | Boxes and Select all; "mixed" when some are ticked |
 | Scope list, one | No boxes: there is nothing to choose |
-| Tag | `success` with `shield-check`; `danger` with `warning` |
+| Tag | `success` with `shield-check`; `danger` with `warning`; `neutral` for a plain property or a count, no icon needed (`tag.md`) |
 | Dialog | Centred, `flow.column` less two `space.48`; a bottom sheet under 600 px |
 | End actions | In one line, at the end; stacked, primary on top, under 600 px |
 

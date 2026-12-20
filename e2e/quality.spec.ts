@@ -7,6 +7,7 @@ import { adminConsoleScreens, directorySettingsLayoutScreens } from './support/a
 import { mockApi, signIn } from './support/api';
 import { createWorkspaceTo } from './support/business';
 import { linkedAppsScreens } from './support/linked-apps';
+import { securityScreens } from './support/security';
 import { smallTargets } from './support/touch-targets';
 
 // Every screen is checked in each theme the design system ships.
@@ -45,6 +46,7 @@ const screens: { name: string; open: (page: Page) => Promise<void> }[] = [
   },
   ...accountsScreens,
   ...linkedAppsScreens,
+  ...securityScreens,
   ...adminConsoleScreens,
 ];
 
@@ -84,7 +86,7 @@ test('layout holds at 200% text size', async ({ page }) => {
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Security and sign-in' })).toBeVisible();
   expect(await headerFaults(page)).toEqual([]);
 });
 
@@ -157,7 +159,7 @@ for (const screen of accountsScreens) {
 }
 
 // The account area: a frame with a side menu, so its title sits after the way back and the app's initials.
-for (const screen of linkedAppsScreens) {
+for (const screen of [...linkedAppsScreens, ...securityScreens]) {
   test(`layout holds at 200% text size: ${screen.name}`, async ({ page }) => {
     await screen.open(page);
     await page.addStyleTag({ content: '* { letter-spacing: 0.06em !important; }' });

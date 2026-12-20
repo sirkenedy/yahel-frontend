@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { AccountDialog, AccountTabs, appInitials } from '../../index';
+import { encode } from 'uqr';
+import { AccountDialog, AccountSteps, AccountTabs, ConfirmIdentityDialog, QrCode, appInitials } from '../../index';
 
 describe('AccountTabs', () => {
   function Tabs() {
@@ -71,6 +72,99 @@ describe('AccountDialog', () => {
     );
     expect(screen.getByRole('alert', { hidden: true })).toHaveTextContent('Lagos Rides couldn’t be removed.');
     await userEvent.click(screen.getByRole('button', { name: 'Try again', hidden: true }));
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AccountDialog with fields', () => {
+  it('starts in its field, confirms on Enter with the primary action, and keeps Tab inside', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const onConfirm = vi.fn();
+    render(
+      <AccountDialog isOpen tone="primary" title="Confirm it’s you" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Next" onConfirm={onConfirm} onClose={vi.fn()} fields={<input aria-label="Enter your password" />}>
+        To continue, first confirm it’s you.
+      </AccountDialog>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Confirm it’s you', hidden: true })).toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: 'Enter your password', hidden: true });
+    expect(field).toHaveFocus();
+    await userEvent.keyboard('secret{Enter}');
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AccountDialog once it has gone', () => {
+  it('drops the second press of a double press on the spot of its actions, but not a press after typing', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+    const onPagePress = vi.fn();
+    const page = (isOpen: boolean) => (
+      <>
+        <input aria-label="Code" />
+        <button type="button" onClick={onPagePress}>
+          Next on the page
+        </button>
+        <AccountDialog isOpen={isOpen} tone="primary" title="Confirm it’s you" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Next" onConfirm={vi.fn()} onClose={vi.fn()}>
+          To continue, first confirm it’s you.
+        </AccountDialog>
+      </>
+    );
+    const { rerender } = render(page(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Next', hidden: true }));
+    rerender(page(false));
+    const pageButton = screen.getByRole('button', { name: 'Next on the page' });
+    fireEvent.click(pageButton);
+    expect(onPagePress).not.toHaveBeenCalled();
+
+    fireEvent.input(screen.getByRole('textbox', { name: 'Code' }), { target: { value: '135791' } });
+    fireEvent.click(pageButton);
+    expect(onPagePress).toHaveBeenCalledOnce();
+  });
+});
+
+describe('QrCode and AccountSteps', () => {
+  it('draws on the page the QR code of its value, named for a screen reader', () => {
+    const value = 'otpauth://totp/Yahel:amara@example.com?secret=JBSWY3DPEHPK3PXP';
+    render(<QrCode value={value} label="QR code for your authenticator app" />);
+    const code = screen.getByRole('img', { name: 'QR code for your authenticator app' });
+    const drawn = [...(code.querySelector('path')?.getAttribute('d') ?? '').matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map(([, x, y]) => `${x},${y}`);
+    const cellsOf = (text: string) => encode(text, { ecc: 'M', border: 2 }).data.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`${x},${y}`] : [])));
+    expect(drawn).toEqual(cellsOf(value));
+    expect(drawn).not.toEqual(cellsOf(value.replace('JBSW', 'KBSW')));
+  });
+
+  it('marks the current step and says which are done', () => {
+    render(<AccountSteps label="Steps" steps={['Confirm it’s you', 'Choose a second step', 'Check it works']} current={1} doneLabel="done" />);
+    const steps = screen.getAllByRole('listitem');
+    expect(steps[0]).toHaveTextContent('Confirm it’s you (done)');
+    expect(steps[1]).toHaveAttribute('aria-current', 'step');
+    expect(steps[2]).not.toHaveAttribute('aria-current');
+  });
+});
+
+describe('ConfirmIdentityDialog', () => {
+  const labels = { title: 'Confirm it’s you', text: 'To continue, first confirm it’s you.', passkeyText: 'Use your passkey.', password: 'Enter your password', next: 'Next', usePasskey: 'Use your passkey', checking: 'Checking…', cancel: 'Cancel', close: 'Close', tryAgain: 'Try again', show: 'Show', hide: 'Hide', showPassword: 'Show password', hidePassword: 'Hide password' };
+  const person = { name: 'Amara Okafor', email: 'amara@northwind.example' };
+
+  it('asks for the password, telling a wrong one at the field, or for a passkey with no field at all', async () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const onConfirm = vi.fn();
+    const { rerender } = render(<ConfirmIdentityDialog isOpen withPasskey={false} person={person} password="" onPasswordChange={vi.fn()} fieldError="That password isn’t right." isPending={false} onConfirm={onConfirm} onClose={vi.fn()} labels={labels} />);
+    const dialog = screen.getByRole('dialog', { name: 'Confirm it’s you', hidden: true });
+    expect(dialog).toHaveTextContent('Amara Okafor');
+    expect(screen.getByLabelText('Enter your password', { selector: 'input' })).toHaveAccessibleDescription(/That password isn’t right\./);
+
+    rerender(<ConfirmIdentityDialog isOpen withPasskey person={person} password="" onPasswordChange={vi.fn()} isPending={false} onConfirm={onConfirm} onClose={vi.fn()} labels={labels} />);
+    expect(screen.queryByLabelText('Enter your password')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Use your passkey', hidden: true }));
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 });

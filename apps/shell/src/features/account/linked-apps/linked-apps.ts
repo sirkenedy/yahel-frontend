@@ -86,8 +86,19 @@ export function idleFor(iso: string | null, now: Date, locale?: string | null) {
   return new Intl.NumberFormat(localeOrDefault(locale), { style: 'unit', unit, unitDisplay: 'long' }).format(count);
 }
 
-/** A day as the account's language writes it: "9 Jul 2026". */
-export const dayOf = (iso: string, locale?: string | null) => new Intl.DateTimeFormat(localeOrDefault(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+/** A day as the account's language writes it: "9 Jul 2026", or "9 Jul" when it falls in the year of `now`, if given. */
+export const dayOf = (iso: string, locale?: string | null, now?: Date) => {
+  const date = new Date(iso);
+  return new Intl.DateTimeFormat(localeOrDefault(locale), { day: 'numeric', month: 'short', year: now?.getFullYear() === date.getFullYear() ? undefined : 'numeric' }).format(date);
+};
+
+/** A moment in the last day as "2 hours ago" or "5 minutes ago", in the account's language; `null` for anything older. */
+export function sinceToday(iso: string, now: Date, locale?: string | null) {
+  const minutes = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000));
+  if (minutes >= 24 * 60) return null;
+  const format = new Intl.RelativeTimeFormat(localeOrDefault(locale), { numeric: 'auto' });
+  return minutes < 60 ? format.format(-minutes, 'minute') : format.format(-Math.floor(minutes / 60), 'hour');
+}
 
 /** Names joined as the account's language lists them: "Calendar, Drive". */
 export const listOf = (names: readonly string[], locale?: string | null) => new Intl.ListFormat(localeOrDefault(locale), { style: 'short', type: 'unit' }).format(names);

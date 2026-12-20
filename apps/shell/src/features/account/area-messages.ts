@@ -19,6 +19,7 @@ export const accountAreaMessages = {
     back: 'Go to Yahel Account',
   },
   sections: {
+    security: 'Security and sign-in',
     linkedApps: 'Linked apps',
   },
 };

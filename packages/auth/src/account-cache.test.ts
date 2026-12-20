@@ -37,9 +37,11 @@ describe('keepAccountDataFor', () => {
 });
 
 describe('forgetAccountData', () => {
-  it('drops everything but the accounts list, and reads the list again', () => {
+  it('drops everything but the accounts list, and reads the list again', async () => {
     const queryClient = setup();
+    await queryClient.getMutationCache().build(queryClient, { mutationFn: async () => ({ backupCodes: ['1111 2222'] }) }).execute(undefined);
     forgetAccountData(queryClient);
+    expect(queryClient.getMutationCache().getAll()).toEqual([]);
     expect(queryClient.getQueryData(['tenant', 't-1'])).toBeUndefined();
     expect(queryClient.getQueryData(ACCOUNTS_KEY)).toEqual(['h-0']);
     expect(queryClient.getQueryState(ACCOUNTS_KEY)?.isInvalidated).toBe(true);

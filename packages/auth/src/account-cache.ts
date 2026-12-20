@@ -16,6 +16,8 @@ export const refreshAccounts = (queryClient: QueryClient) => queryClient.invalid
 export const forgetAccountData = (queryClient: QueryClient) => {
   loadedFor.delete(queryClient);
   queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ACCOUNTS_KEY[0] });
+  // What one account sent or was sent (a password, a second step's secret, backup codes) goes with it.
+  queryClient.getMutationCache().clear();
   void refreshAccounts(queryClient);
 };
 

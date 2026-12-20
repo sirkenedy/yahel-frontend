@@ -66,9 +66,10 @@ export function AccountCard({ title, aside, children }: AccountCardProps) {
 
 export interface AccountRowProps {
   href: string;
-  tile: ReactNode;
+  /** The app tile or icon before the title. Left out, the space stays, so the title lines up with its neighbours'. */
+  tile?: ReactNode;
   title: string;
-  detail: string;
+  detail?: ReactNode;
   tags?: ReactNode;
 }
 
@@ -79,7 +80,7 @@ export function AccountRow({ href, tile, title, detail, tags }: AccountRowProps)
       <Link className="ws-acct-row" href={href}>
         <span className="ws-acct-row__tile">{tile}</span>
         <span className="ws-acct-row__title">{title}</span>
-        <span className="ws-acct-row__detail">{detail}</span>
+        {detail ? <span className="ws-acct-row__detail">{detail}</span> : null}
         {tags ? <span className="ws-acct-row__tags">{tags}</span> : null}
         <FlowIcon name="chevron-forward" />
       </Link>
@@ -257,7 +258,8 @@ const DOUBLE_PRESS = 500;
 /**
  * Drops presses on the spot of the dialog's row of actions for the length of a double press, once the dialog has gone:
  * the second press of a double press lands where the first did, and must not reach what was drawn under it. The whole
- * row is covered, since the sheet on a phone moves as it closes. Presses elsewhere go through.
+ * row is covered, since the sheet on a phone moves as it closes. Presses elsewhere go through, and so does every press
+ * once the person types: a press after typing is a new one, such as the page's own button under a phone's sheet.
  */
 const swallowSecondPress = (actions: Element | null) => {
   const spot = actions?.getBoundingClientRect();
@@ -270,16 +272,23 @@ const swallowSecondPress = (actions: Element | null) => {
     event.stopPropagation();
   };
   const types = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'];
-  for (const type of types) document.addEventListener(type, drop, true);
-  setTimeout(() => {
+  const stop = () => {
+    clearTimeout(timer);
     for (const type of types) document.removeEventListener(type, drop, true);
-  }, DOUBLE_PRESS);
+    for (const type of ['input', 'keydown']) document.removeEventListener(type, typed, true);
+  };
+  const typed = () => {
+    if (!document.querySelector('.ws-acct-dialog[open]')) stop();
+  };
+  for (const type of types) document.addEventListener(type, drop, true);
+  for (const type of ['input', 'keydown']) document.addEventListener(type, typed, true);
+  const timer = setTimeout(stop, DOUBLE_PRESS);
 };
 
 /** Tab and Shift+Tab go round the dialog's controls rather than out to the browser. */
 const keepFocusIn = (event: KeyboardEvent<HTMLDialogElement>) => {
   if (event.key !== 'Tab') return;
-  const stops = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')];
+  const stops = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled])')];
   const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
   if (!edge || document.activeElement !== edge) return;
   event.preventDefault();
@@ -302,6 +311,10 @@ export interface AccountDialogProps {
   /** What went wrong the last time, told inside the dialog; the action then reads `retryLabel`. */
   error?: string | null;
   retryLabel?: string;
+  /** `danger` (the default) for an action that takes something away; `primary` for one that does not. */
+  tone?: 'danger' | 'primary';
+  /** Fields the action needs, such as a password: focus starts in the first, and Enter in one confirms. */
+  fields?: ReactNode;
 }
 
 /**
@@ -309,7 +322,7 @@ export interface AccountDialogProps {
  * inside, Escape closes it and gives focus back to what opened it, and a press outside does nothing. A sheet on a phone.
  * The red action is filled and there is a close button, as the account's boards and the console's dialog draw them.
  */
-export function AccountDialog({ isOpen, onClose, title, children, closeLabel, cancelLabel, confirmLabel, onConfirm, isPending = false, pendingLabel, error, retryLabel }: AccountDialogProps) {
+export function AccountDialog({ isOpen, onClose, title, children, closeLabel, cancelLabel, confirmLabel, onConfirm, isPending = false, pendingLabel, error, retryLabel, tone = 'danger', fields }: AccountDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const textId = useId();
@@ -329,6 +342,10 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
     ran.current = true;
     swallowSecondPress(dialog.current?.querySelector('.ws-acct-dialog__actions') ?? null);
     onConfirm();
+    // A press the caller turned down without starting (a field left empty) leaves the action ready for the next one.
+    setTimeout(() => {
+      if (!wasPending.current) ran.current = false;
+    }, DOUBLE_PRESS);
   };
   useEffect(() => {
     const element = dialog.current;
@@ -336,7 +353,7 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
     if (isOpen && !element.open) {
       ran.current = false;
       element.showModal();
-      moveFocus(element.querySelector<HTMLButtonElement>('.ws-acct-dialog__actions button'));
+      moveFocus(element.querySelector<HTMLElement>('.ws-acct-dialog__fields input') ?? element.querySelector<HTMLButtonElement>('.ws-acct-dialog__actions button'));
     }
     if (!isOpen && element.open) element.close();
   }, [isOpen]);
@@ -344,7 +361,7 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
     <dialog
       ref={dialog}
       className="ws-acct-dialog"
-      role="alertdialog"
+      role={fields ? 'dialog' : 'alertdialog'}
       aria-labelledby={titleId}
       aria-describedby={textId}
       onKeyDown={keepFocusIn}
@@ -361,9 +378,22 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
               <FlowIcon name="close" />
             </button>
           </div>
-          <p id={textId} className="ws-acct-dialog__body">
+          <div id={textId} className="ws-acct-dialog__body">
             {children}
-          </p>
+          </div>
+          {fields ? (
+            <form
+              className="ws-acct-dialog__fields"
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!isPending) confirm();
+              }}
+            >
+              {fields}
+              <button type="submit" hidden tabIndex={-1} />
+            </form>
+          ) : null}
           {error ? (
             <p className="ws-acct-dialog__error" role="alert">
               <FlowIcon name="alert" />
@@ -374,7 +404,7 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
             <FlowButton variant="quiet" onPress={close} isDisabled={isPending}>
               {cancelLabel}
             </FlowButton>
-            <FlowButton variant="danger" onPress={confirm} isPending={isPending} pendingLabel={pendingLabel}>
+            <FlowButton variant={tone} onPress={confirm} isPending={isPending} pendingLabel={pendingLabel}>
               {error && retryLabel ? retryLabel : confirmLabel}
             </FlowButton>
           </div>

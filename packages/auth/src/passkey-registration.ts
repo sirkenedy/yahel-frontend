@@ -1,4 +1,5 @@
 import type { PasskeyAttestation, PasskeyCreationOptions, PasskeyRegistration } from '@yahel/api-client';
+import { CHALLENGE_FRESH_FOR } from './passkeys';
 import type { PasskeyEnvironment } from './passkeys';
 import { isDismissal, toBase64Url, toBytes } from './webauthn';
 
@@ -24,9 +25,6 @@ export interface PasskeyOwner {
   name: string;
 }
 
-/** The server keeps a challenge 60 seconds; one fetched ahead is used only while it has time left for the prompt. */
-const CHALLENGE_FRESH_FOR = 50_000;
-
 const describeAttestation = (credential: PublicKeyCredential): PasskeyAttestation => {
   const response = credential.response as AuthenticatorAttestationResponse;
   return {
@@ -36,6 +34,34 @@ const describeAttestation = (credential: PublicKeyCredential): PasskeyAttestatio
     transports: response.getTransports?.() ?? [],
   };
 };
+
+/**
+ * Asks the device to make a passkey answering `options`, already fetched (`beginForAccount`). Resolves `cancelled` when
+ * the person dismisses the prompt or it times out. Call from a press handler.
+ */
+export async function createPasskey(options: PasskeyCreationOptions, owner: PasskeyOwner, environment: PasskeyCreationEnvironment): Promise<NewPasskeyResult> {
+  if (!environment.credentials) return { status: 'cancelled' };
+  let credential: Credential | null;
+  try {
+    credential = await environment.credentials.create({
+      publicKey: {
+        challenge: toBytes(options.challenge),
+        rp: options.rp,
+        user: { id: toBytes(options.userHandle), name: owner.address, displayName: owner.name },
+        pubKeyCredParams: options.algorithms.map((alg) => ({ type: 'public-key' as const, alg })),
+        excludeCredentials: options.excludeCredentials?.map((id) => ({ type: 'public-key' as const, id: toBytes(id) })),
+        timeout: options.timeoutMs,
+        authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+        attestation: 'none',
+      },
+    });
+  } catch (error) {
+    if (isDismissal(error)) return { status: 'cancelled' };
+    throw error;
+  }
+  if (!credential) return { status: 'cancelled' };
+  return { status: 'created', attestation: describeAttestation(credential as PublicKeyCredential), challengeToken: options.challengeToken };
+}
 
 /**
  * The browser half of creating a passkey for the signed-in account (WebAuthn). The server binds each challenge
@@ -75,26 +101,7 @@ export function createPasskeyRegistrar(registration: PasskeyRegistration, enviro
       const options = ready && Date.now() - ready.at < CHALLENGE_FRESH_FOR ? ready.options : null;
       void registrar.prepare();
       if (!options) return { status: 'unprepared' };
-      let credential: Credential | null;
-      try {
-        credential = await environment.credentials.create({
-          publicKey: {
-            challenge: toBytes(options.challenge),
-            rp: options.rp,
-            user: { id: toBytes(options.userHandle), name: owner.address, displayName: owner.name },
-            pubKeyCredParams: options.algorithms.map((alg) => ({ type: 'public-key' as const, alg })),
-            excludeCredentials: options.excludeCredentials?.map((id) => ({ type: 'public-key' as const, id: toBytes(id) })),
-            timeout: options.timeoutMs,
-            authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
-            attestation: 'none',
-          },
-        });
-      } catch (error) {
-        if (isDismissal(error)) return { status: 'cancelled' };
-        throw error;
-      }
-      if (!credential) return { status: 'cancelled' };
-      return { status: 'created', attestation: describeAttestation(credential as PublicKeyCredential), challengeToken: options.challengeToken };
+      return createPasskey(options, owner, environment);
     },
     /** Attaches a passkey made by `create` to the signed-in account. */
     save({ attestation, challengeToken }: NewPasskey) {

@@ -914,6 +914,59 @@ export interface RecoveryMethods {
   phone: { configured: boolean; verified: boolean; value: string | null; lastUpdatedAt: string | null; pending: (PendingRecoveryContact & { verified: boolean }) | null };
 }
 
+/** A recovery email or phone as the security summary gives it. `active`: usable for recovery, set and past its 7-day wait (and for a phone, confirmed by a code). */
+export interface SecurityContact {
+  set: boolean;
+  active: boolean;
+  value: string | null;
+  pending: (PendingRecoveryContact & { verified?: boolean }) | null;
+}
+
+/**
+ * `GET /me/security` (backend: `buildSecuritySummary`). Written by hand: the generated schema types its dates and
+ * nullable strings as objects.
+ */
+export interface SecuritySummary {
+  password: { set: boolean; changedAt: string | null };
+  twoStep: { on: boolean; methods: Schemas['SecurityTwoStepDto']['methods']; backupCodesLeft: number; onSince: string | null };
+  passkeys: { count: number };
+  recoveryEmail: SecurityContact;
+  recoveryPhone: SecurityContact;
+  /** Sessions signed in besides this one, outside apps' excluded. */
+  otherSessions: number;
+}
+
+/** `POST /me/confirm` and `/me/confirm/passkey/finish`: until when this session may make sensitive changes. */
+export interface ConfirmedIdentity {
+  confirmedUntil: string;
+}
+
+/** `POST /me/mfa/totp/enrol`: the authenticator app's secret, as text and as an `otpauth://` address for a QR code. */
+export interface TotpEnrolment {
+  secret: string;
+  otpAuthUrl: string;
+}
+
+/** `POST /me/mfa/totp/confirm` and `/me/mfa/backup-codes/regenerate`: one-time codes, shown once. */
+export interface NewBackupCodes {
+  backupCodes: string[];
+}
+
+/** One device the account signed in from, as `GET /auth/devices` lists it (backend: `AuthService.listDevices`). */
+export interface AccountDevice {
+  clientId: string;
+  deviceName: string | null;
+  os: string | null;
+  firstSeenAt: string | null;
+  lastSeenAt: string | null;
+  lastKnownIp: string | null;
+  lastKnownLocation: { country?: string; city?: string } | null;
+  trusted: boolean;
+  trustedUntil: string | null;
+  /** The device this request came from. */
+  current: boolean;
+}
+
 export const isMfaRequired = (result: LoginResult): result is MfaRequired => 'mfaRequired' in result && result.mfaRequired === true;
 
 export const isPhoneRequired = (result: object): result is PhoneRequired => 'phoneRequired' in result && (result as PhoneRequired).phoneRequired === true;

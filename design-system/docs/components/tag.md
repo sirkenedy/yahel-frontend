@@ -87,3 +87,7 @@ Apple reference: none (no equivalent)
 ## Toggle chip (`ToggleChip`)
 
 When each of several things is on or off, such as the features a room has or the groups that may book it, they are toggle chips: a pill with a round tick that fills with the accent when on (`aria-pressed`), the words, and an optional quieter detail ("Group"). Unlike a tag it is pressed; unlike a chip in a token field it is not removed. 40 px tall, 44 under a coarse pointer; disabled at `opacity.disabled`.
+
+## In the sign-in and account screens (`FlowTag`)
+
+`FlowTag` in `@yahel/ui` (`app-access.css`) takes `success`, `warning`, `danger` and `neutral`. Neutral is a plain property or a count, such as "2-Step Verification is off" or the number of devices on "Manage all devices": `color.daylight.soft` on `color.daylight.track`, the same in every app that loads `daylight.css`.

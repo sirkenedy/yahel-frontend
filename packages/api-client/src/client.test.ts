@@ -621,6 +621,34 @@ describe('createApiClient', () => {
     expect(init.headers.Authorization).toBe(signedIn ? 'Bearer token-1' : undefined);
   });
 
+  type Client = ReturnType<typeof createApiClient>;
+  it.each([
+    ['me.security', (api: Client) => api.me.security(), 'GET', '/api/v1/me/security', undefined],
+    ['me.changePassword', (api: Client) => api.me.changePassword({ currentPassword: 'old', newPassword: 'New-one-42!', revokeOtherSessions: true }), 'PUT', '/api/v1/me/password', { currentPassword: 'old', newPassword: 'New-one-42!', revokeOtherSessions: true }],
+    ['me.confirm.password', (api: Client) => api.me.confirm.password({ password: 'secret' }), 'POST', '/api/v1/me/confirm', { password: 'secret' }],
+    ['me.confirm.passkeyBegin', (api: Client) => api.me.confirm.passkeyBegin(), 'POST', '/api/v1/me/confirm/passkey/begin', undefined],
+    ['me.confirm.passkeyFinish', (api: Client) => api.me.confirm.passkeyFinish({ challengeToken: 'c-1', response: assertion }), 'POST', '/api/v1/me/confirm/passkey/finish', { challengeToken: 'c-1', response: assertion }],
+    ['me.mfa.totpEnrol', (api: Client) => api.me.mfa.totpEnrol(), 'POST', '/api/v1/me/mfa/totp/enrol', undefined],
+    ['me.mfa.totpConfirm', (api: Client) => api.me.mfa.totpConfirm({ code: '123456' }), 'POST', '/api/v1/me/mfa/totp/confirm', { code: '123456' }],
+    ['me.mfa.regenerateBackupCodes', (api: Client) => api.me.mfa.regenerateBackupCodes({ code: '123456' }), 'POST', '/api/v1/me/mfa/backup-codes/regenerate', { code: '123456' }],
+    ['me.mfa.disableTotp', (api: Client) => api.me.mfa.disableTotp({ code: '123456' }), 'DELETE', '/api/v1/me/mfa/totp', { code: '123456' }],
+    ['auth.passkeys.remove', (api: Client) => api.auth.passkeys.remove('cred/1'), 'DELETE', '/api/v1/auth/passkey/cred%2F1', undefined],
+    ['auth.revokeOtherSessions', (api: Client) => api.auth.revokeOtherSessions(), 'POST', '/api/v1/auth/sessions/revoke-others', undefined],
+    ['auth.devices.list', (api: Client) => api.auth.devices.list(), 'GET', '/api/v1/auth/devices', undefined],
+    ['auth.devices.remove', (api: Client) => api.auth.devices.remove('client-1'), 'DELETE', '/api/v1/auth/devices/client-1', undefined],
+  ] as const)('%s calls its security route as the signed-in person', async (_, call, method, path, body) => {
+    const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: { ok: true } }));
+    const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
+
+    await expect(call(api)).resolves.toEqual({ ok: true });
+
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe(`http://api.test${path}`);
+    expect(init.method).toBe(method);
+    expect(init.body === undefined ? undefined : JSON.parse(init.body)).toEqual(body);
+    expect(init.headers.Authorization).toBe('Bearer token-1');
+  });
+
   it('does not refresh or resend when a signed-in request is refused for its own reasons, such as a wrong code', async () => {
     const fetchMock = vi.fn().mockResolvedValue(json(401, { success: false, code: 'INVALID_TOKEN', message: 'Invalid or expired phone verification code' }));
     const refreshSession = vi.fn().mockResolvedValue(true);

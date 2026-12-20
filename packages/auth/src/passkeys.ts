@@ -16,8 +16,7 @@ export interface PasskeyEnvironment {
 export type PasskeyResult = { status: 'signed-in'; tokens: AuthTokens } | { status: 'phone-required'; challengeToken: string } | { status: 'cancelled' };
 
 /** The server keeps a challenge 60 seconds; one fetched ahead is used only while it has time left for the prompt. */
-const CHALLENGE_FRESH_FOR = 50_000;
-
+export const CHALLENGE_FRESH_FOR = 50_000;
 
 const describeAssertion = (credential: PublicKeyCredential): PasskeyAssertion => {
   const response = credential.response as AuthenticatorAssertionResponse;
@@ -29,6 +28,30 @@ const describeAssertion = (credential: PublicKeyCredential): PasskeyAssertion =>
     userHandle: response.userHandle ? toBase64Url(response.userHandle) : null,
   };
 };
+
+/**
+ * Asks the device for a passkey answering `options`. Resolves `null` when the person dismisses the prompt, it times out
+ * or the device has no passkey for this site. Call from a press handler.
+ */
+export async function assertWithPasskey(options: PasskeyAssertionOptions, environment: PasskeyEnvironment): Promise<PasskeyAssertion | null> {
+  if (!environment.credentials) return null;
+  let credential: Credential | null;
+  try {
+    credential = await environment.credentials.get({
+      publicKey: {
+        challenge: toBytes(options.challenge),
+        rpId: options.rpId,
+        timeout: options.timeoutMs,
+        userVerification: options.userVerification,
+        allowCredentials: options.allowCredentials.map(({ id }) => ({ type: 'public-key' as const, id: toBytes(id) })),
+      },
+    });
+  } catch (error) {
+    if (isDismissal(error)) return null;
+    throw error;
+  }
+  return credential ? describeAssertion(credential as PublicKeyCredential) : null;
+}
 
 /** The browser half of signing in with a passkey (WebAuthn). The server half is the ceremony. */
 export function createPasskeyClient(ceremony: PasskeyCeremony, environment: PasskeyEnvironment) {
@@ -60,23 +83,9 @@ export function createPasskeyClient(ceremony: PasskeyCeremony, environment: Pass
       const ready = prepared && prepared.email === email && Date.now() - prepared.at < CHALLENGE_FRESH_FOR ? prepared.options : null;
       prepared = null;
       const options = await (ready ? ready.catch(() => begin(email)) : begin(email));
-      let credential: Credential | null;
-      try {
-        credential = await environment.credentials.get({
-          publicKey: {
-            challenge: toBytes(options.challenge),
-            rpId: options.rpId,
-            timeout: options.timeoutMs,
-            userVerification: options.userVerification,
-            allowCredentials: options.allowCredentials.map(({ id }) => ({ type: 'public-key' as const, id: toBytes(id) })),
-          },
-        });
-      } catch (error) {
-        if (isDismissal(error)) return { status: 'cancelled' };
-        throw error;
-      }
-      if (!credential) return { status: 'cancelled' };
-      const result = await ceremony.finish(options.challengeToken, describeAssertion(credential as PublicKeyCredential));
+      const assertion = await assertWithPasskey(options, environment);
+      if (!assertion) return { status: 'cancelled' };
+      const result = await ceremony.finish(options.challengeToken, assertion);
       return isPhoneRequired(result) ? { status: 'phone-required', challengeToken: result.challengeToken } : { status: 'signed-in', tokens: result };
     },
   };

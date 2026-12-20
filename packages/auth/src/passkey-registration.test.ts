@@ -1,6 +1,6 @@
 import type { PasskeyRegistration } from '@yahel/api-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createPasskeyRegistrar } from './passkey-registration';
+import { createPasskey, createPasskeyRegistrar } from './passkey-registration';
 
 const options = { challengeToken: 'pk-1', challenge: 'AQID', rp: { id: 'accounts.yahel.example', name: 'Yahel' }, userHandle: 'BAUG', timeoutMs: 60_000, algorithms: [-7, -257], excludeCredentials: ['AQID'] };
 const bytes = (...values: number[]) => new Uint8Array(values).buffer;
@@ -136,5 +136,14 @@ describe('createPasskeyRegistrar', () => {
     await registrar.save({ attestation, challengeToken: 'pk-1' });
 
     expect(registration.finish).toHaveBeenCalledWith('pk-1', attestation);
+  });
+});
+
+describe('createPasskey', () => {
+  it('makes a passkey from options already fetched, and treats a dismissed prompt as cancelled', async () => {
+    const create = vi.fn().mockResolvedValue(credential);
+    await expect(createPasskey(options, owner, { credentials: { create }, supported: true })).resolves.toMatchObject({ status: 'created', challengeToken: 'pk-1', attestation: { credentialId: 'AQID', transports: ['internal'] } });
+    const dismissed = vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError'));
+    await expect(createPasskey(options, owner, { credentials: { create: dismissed }, supported: true })).resolves.toEqual({ status: 'cancelled' });
   });
 });
