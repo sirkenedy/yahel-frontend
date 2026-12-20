@@ -29,6 +29,7 @@
 
 .ws-flow-tag { display: inline-flex; align-items: center; gap: var(--ws-space-4); min-height: calc(var(--ws-space-24) + var(--ws-space-2)); padding: 0 var(--ws-space-12); border-radius: var(--ws-radius-full); background: var(--tone-bg); color: var(--tone); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); font-weight: var(--ws-weight-semibold); white-space: nowrap; }
 .ws-flow-tag .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }
+.ws-flow-tag[data-tone='neutral'] { --tone: var(--ws-color-daylight-soft); --tone-bg: var(--ws-color-daylight-track); }
 
 /* Shared by the cards and the small print below */
 .ws-flow-scopes, .ws-flow-share, .ws-flow-disclosure { border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }

@@ -66,7 +66,8 @@ export function AccountCard({ title, aside, children }: AccountCardProps) {
 
 export interface AccountRowProps {
   href: string;
-  tile: ReactNode;
+  /** The app tile or icon before the title. Left out, the space stays, so the title lines up with its neighbours'. */
+  tile?: ReactNode;
   title: string;
   detail?: ReactNode;
   tags?: ReactNode;

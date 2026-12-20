@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { encode } from 'uqr';
 import { AccountDialog, AccountSteps, AccountTabs, ConfirmIdentityDialog, QrCode, appInitials } from '../../index';
 
 describe('AccountTabs', () => {
@@ -95,10 +96,14 @@ describe('AccountDialog with fields', () => {
 });
 
 describe('QrCode and AccountSteps', () => {
-  it('draws a QR code on the page, named for a screen reader', () => {
-    render(<QrCode value="otpauth://totp/Yahel:amara@example.com?secret=JBSWY3DPEHPK3PXP" label="QR code for your authenticator app" />);
+  it('draws on the page the QR code of its value, named for a screen reader', () => {
+    const value = 'otpauth://totp/Yahel:amara@example.com?secret=JBSWY3DPEHPK3PXP';
+    render(<QrCode value={value} label="QR code for your authenticator app" />);
     const code = screen.getByRole('img', { name: 'QR code for your authenticator app' });
-    expect(code.querySelector('path')?.getAttribute('d')).toMatch(/^M\d+ \d+h1v1h-1z/);
+    const drawn = [...(code.querySelector('path')?.getAttribute('d') ?? '').matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map(([, x, y]) => `${x},${y}`);
+    const cellsOf = (text: string) => encode(text, { ecc: 'M', border: 2 }).data.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`${x},${y}`] : [])));
+    expect(drawn).toEqual(cellsOf(value));
+    expect(drawn).not.toEqual(cellsOf(value.replace('JBSW', 'KBSW')));
   });
 
   it('marks the current step and says which are done', () => {
