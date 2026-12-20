@@ -92,20 +92,28 @@ describe('reset password', () => {
     expect(await screen.findByText(a.reset.emailed('Kofi'))).toBeInTheDocument();
   });
 
-  it('takes a typed password only when it is strong, with the meter, and offers no email for it', async () => {
+  it('takes a typed password of 8 to 128 characters of any kind, with the meter, and offers no email for it', async () => {
     const api = show('m-6', { resetPassword: vi.fn(async () => ({ resetId: null, requireChangeAtNextSignIn: false })) });
     await userEvent.click(await screen.findByRole('button', { name: a.resetPassword }));
     const dialog = screen.getByRole('dialog', { name: a.reset.title('Kofi') });
     await userEvent.click(within(dialog).getByRole('radio', { name: new RegExp(a.reset.own) }));
-    await userEvent.type(within(dialog).getByLabelText(a.reset.password, { selector: 'input' }), 'Lagos2026');
-    expect(within(dialog).getByText(a.reset.strength(4, 9))).toBeInTheDocument();
+    const field = () => within(dialog).getByLabelText(a.reset.password, { selector: 'input' });
+    await userEvent.type(field(), 'lagos26');
+    expect(within(dialog).getByText(a.reset.strength(1, 7))).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: a.resetPassword }));
-    expect(within(dialog).getByText(a.reset.tooWeak)).toBeInTheDocument();
+    expect(within(dialog).getByText(a.reset.tooShort)).toBeInTheDocument();
+    await userEvent.clear(field());
+    await userEvent.click(field());
+    await userEvent.paste('a'.repeat(129));
+    await userEvent.click(within(dialog).getByRole('button', { name: a.resetPassword }));
+    expect(within(dialog).getByText(a.reset.tooLong)).toBeInTheDocument();
     expect(api.resetPassword).not.toHaveBeenCalled();
-    await userEvent.type(within(dialog).getByLabelText(a.reset.password, { selector: 'input' }), '!');
+    await userEvent.clear(field());
+    await userEvent.type(field(), 'lagos lagoon');
+    expect(within(dialog).getByText(a.reset.strength(3, 12))).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('switch', { name: a.reset.askChange }));
     await userEvent.click(within(dialog).getByRole('button', { name: a.resetPassword }));
-    expect(api.resetPassword).toHaveBeenCalledWith('m-6', { mode: 'set', password: 'Lagos2026!', requireChangeAtNextSignIn: false, signOutEverywhere: false });
+    expect(api.resetPassword).toHaveBeenCalledWith('m-6', { mode: 'set', password: 'lagos lagoon', requireChangeAtNextSignIn: false, signOutEverywhere: false });
     expect(await within(dialog).findByRole('button', { name: a.done })).toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: a.reset.emailIt })).not.toBeInTheDocument();
   });

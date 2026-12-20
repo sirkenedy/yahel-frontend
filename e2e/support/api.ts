@@ -49,8 +49,8 @@ const MAX_SECOND_STEP_ATTEMPTS = 5;
 const MIN_AGE = 13;
 /** A country whose age of consent the backend sets higher than its default (16, in its `ageOfConsentByCountry`). */
 export const strictCountry = 'DE';
-// The backend's rule for a new password: at least 8 characters with upper case, lower case, a number and a symbol.
-const meetsPasswordPolicy = (password: string) => password.length >= 8 && [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].every((pattern) => pattern.test(password));
+// The backend's rule for a new password: 8 to 128 characters of any kind.
+const meetsPasswordPolicy = (password: string) => password.length >= 8 && password.length <= 128;
 
 /** The id every answer carries, as the backend's `meta.requestId` does; a failure shows it as the reference to quote. */
 /** A domain a workspace already holds: the one the seeded accounts' addresses are on. */

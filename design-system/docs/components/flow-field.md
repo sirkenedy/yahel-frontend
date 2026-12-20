@@ -84,5 +84,5 @@ Field `flow.field` high, radius `radius.field`. Code box `flow.code-box` high, u
 
 | Good | Bad |
 |---|---|
-| "At least 12 characters, with upper and lower case letters, a number and a symbol." | "Password must meet complexity requirements" |
+| "8 characters or more. A short phrase like “sunny mango river 42” is easy to remember and hard to guess." | "Password must meet complexity requirements" |
 | "That doesn't look like an email address." | "Invalid" |

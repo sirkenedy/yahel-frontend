@@ -6,3 +6,5 @@ ef75c8929df580fe2d5bc952fc200593d54f6376:packages/api-client/src/standins/passke
 79ab1dd86e7d3157c7b7b30adc98e2a9651aad77:apps/admin/src/features/workspace/domain-setup.test.tsx:generic-api-key:12
 # A test fixture, not a secret: a made-up domain verification TXT value in the admin browser-test fixtures (now replaced by an obviously fake value).
 5a3603fc622b06fe0cbd5006ecbfed07c4fa3838:e2e/support/admin-console-fixtures.ts:generic-api-key:101
+# A mock password in the Security pages' browser-test mock, not a secret.
+c9120166c93e6d966aba6cb4fc3886efff56e9b6:e2e/support/api.ts:generic-api-key:25

@@ -4,10 +4,8 @@ import type { NewPasswordWords } from './credentials';
 
 const words: NewPasswordWords = {
   newPasswordRequired: 'Create a password.',
-  passwordParts: { upper: 'a capital letter', lower: 'a lowercase letter', digit: 'a number', symbol: 'a symbol' },
-  listOf: (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : (parts[0] ?? '')),
-  newPasswordTooShort: (missing) => `Use 8 or more characters${missing ? `, with ${missing}` : ''}.`,
-  newPasswordTooPlain: (missing) => `Add ${missing}.`,
+  newPasswordTooShort: 'Use 8 or more characters.',
+  newPasswordTooLong: 'Use 128 characters or fewer.',
 };
 
 describe('isEmailShaped', () => {
@@ -16,25 +14,16 @@ describe('isEmailShaped', () => {
 });
 
 describe('newPasswordProblem', () => {
-  it('asks for length first, then for the variety the backend requires', () => {
-    expect(newPasswordProblem('Short-1', words)).toBe('Use 8 or more characters.');
-    expect(newPasswordProblem('sunrise over lekki 94', words)).toBe('Add a capital letter.');
-    expect(newPasswordProblem('Sunrise over Lekki 94!', words)).toBeNull();
+  it('asks only for 8 to 128 characters of any kind, spaces included', () => {
+    expect(newPasswordProblem('sunny mango river 42', words)).toBeNull();
+    expect(newPasswordProblem('abcdefgh', words)).toBeNull();
+    expect(newPasswordProblem('abcdefg', words)).toBe('Use 8 or more characters.');
+    expect(newPasswordProblem('a'.repeat(128), words)).toBeNull();
+    expect(newPasswordProblem('a'.repeat(129), words)).toBe('Use 128 characters or fewer.');
   });
 
   it('asks for a password when there is none', () => {
     expect(newPasswordProblem('', words)).toBe('Create a password.');
-  });
-
-  it('names exactly what a short password still lacks', () => {
-    expect(newPasswordProblem('abc', words)).toBe('Use 8 or more characters, with a capital letter, a number and a symbol.');
-    expect(newPasswordProblem('Abc1', words)).toBe('Use 8 or more characters, with a symbol.');
-  });
-
-  it('names exactly what a long enough password still lacks', () => {
-    expect(newPasswordProblem('SUNRISE-OVER-1', words)).toBe('Add a lowercase letter.');
-    expect(newPasswordProblem('sunriseoverlekki', words)).toBe('Add a capital letter, a number and a symbol.');
-    expect(newPasswordProblem('Sunrise1!', words)).toBeNull();
   });
 });
 
@@ -44,15 +33,14 @@ describe('passwordStrength', () => {
     expect(passwordStrength('a')).toBe(1);
   });
 
-  it('rewards length and variety, and marks down a password that contains the person’s name', () => {
-    expect(passwordStrength('Sunrise over Lekki 94!')).toBe(4);
+  it('rewards length, and marks down a password that contains the person’s name', () => {
+    expect(passwordStrength('sunny mango river 42')).toBe(4);
     expect(passwordStrength('Sunrise-Lek1')).toBe(3);
     expect(passwordStrength('Amara loves Lekki 94!', 'amara')).toBe(3);
   });
 
-  it('scores a password the rule turns down as weak however long it is, and one that only just passes as fair', () => {
-    expect(passwordStrength('sunrise over lekki 94')).toBe(1);
-    expect(passwordStrength('Short-1')).toBe(1);
-    expect(passwordStrength('Sunrise1!')).toBe(2);
+  it('scores anything under 8 characters as weak whatever it mixes, and one that only just passes as fair', () => {
+    expect(passwordStrength('Sh0rt-1')).toBe(1);
+    expect(passwordStrength('abcdefgh')).toBe(2);
   });
 });

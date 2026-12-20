@@ -429,32 +429,30 @@ describe('OwnEmailStep', () => {
 describe('PasswordStep', () => {
   const field = () => screen.getByLabelText(m.passwordLabel, { selector: 'input' });
 
-  it('states the rule, and holds back a password that is too short or too plain', async () => {
+  it('states the rule, holds back a password that is too short, and takes any 8 characters or more', async () => {
     const { actions, user } = setup(<PasswordStep />, { state: answered });
     expect(field()).toHaveAccessibleDescription(m.passwordHelp);
     expect(field()).toHaveAttribute('autocomplete', 'new-password');
 
     await user.type(field(), 'short{Enter}');
-    expect(screen.getByText('Use 8 or more characters, with a capital letter, a number and a symbol.')).toBeInTheDocument();
+    expect(screen.getByText('Use 8 or more characters.')).toBeInTheDocument();
 
     await user.clear(field());
     // Once checked, the field is checked again on every key: emptied, it asks for a password (the words are also the step's heading).
     expect(field()).toBeInvalid();
     expect(screen.getAllByText(m.newPasswordRequired)).toHaveLength(2);
-    await user.type(field(), 'sunrise over lekki 94{Enter}');
-    // A space is a symbol, as the backend counts it.
-    expect(screen.getByText('Add a capital letter.')).toBeInTheDocument();
-    expect(actions.choosePassword).not.toHaveBeenCalled();
+    await user.type(field(), 'sunny mango river 4{Enter}');
+    expect(actions.choosePassword).toHaveBeenCalledWith('sunny mango river 4');
   });
 
   it('shows the strength in words as it is typed, and passes a good password on', async () => {
     const { actions, user } = setup(<PasswordStep />, { state: answered });
 
-    await user.type(field(), 'Sunrise over Lekki 94');
-    expect(screen.getByText(m.strength('Strong', 21))).toBeInTheDocument();
+    await user.type(field(), 'sunny mango river 42');
+    expect(screen.getByText(m.strength('Strong', 20))).toBeInTheDocument();
     await press(m.continue);
 
-    expect(actions.choosePassword).toHaveBeenCalledWith('Sunrise over Lekki 94');
+    expect(actions.choosePassword).toHaveBeenCalledWith('sunny mango river 42');
   });
 
   it('never puts a password already chosen back on screen: the field is empty, and leaving it empty keeps the password', async () => {
@@ -472,7 +470,7 @@ describe('PasswordStep', () => {
     const { actions, user } = setup(<PasswordStep />, { state: { ...answered, hasPassword: true } });
 
     await user.type(field(), 'short{Enter}');
-    expect(screen.getByText(m.newPasswordTooShort('a capital letter, a number and a symbol'))).toBeInTheDocument();
+    expect(screen.getByText(m.newPasswordTooShort)).toBeInTheDocument();
     await user.clear(field());
     await user.type(field(), 'Harmattan in Jos 2026!{Enter}');
 

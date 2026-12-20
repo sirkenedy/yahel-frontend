@@ -146,7 +146,7 @@ export const personalScreens: Screen[] = [
       await signUpTo(page, 'password');
       await page.getByLabel('Password', { exact: true }).fill('short');
       await proceed(page);
-      await page.getByText('Use 8 or more characters, with a capital letter, a number and a symbol.').waitFor();
+      await page.getByText('Use 8 or more characters.').waitFor();
       await page.getByRole('button', { name: 'Show password' }).click();
     },
   },

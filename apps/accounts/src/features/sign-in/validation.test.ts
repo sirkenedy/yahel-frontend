@@ -19,13 +19,11 @@ describe('emailProblem', () => {
 });
 
 describe('newPasswordProblem', () => {
-  it('asks for length first, then for the mix the backend requires', () => {
-    expect(newPasswordProblem('Sh-1a')).toBe('Use 8 or more characters.');
-    expect(newPasswordProblem('short')).toBe('Use 8 or more characters, with a capital letter, a number and a symbol.');
-    expect(newPasswordProblem('sunrise over lekki')).toBe('Add a capital letter and a number.');
-    expect(newPasswordProblem('Sunrise over lekki')).toBe('Add a number.');
-    expect(newPasswordProblem('Short-1a')).toBeNull();
-    expect(newPasswordProblem('Sunrise over Lekki 94!')).toBeNull();
+  it('asks only for 8 to 128 characters, of any kind', () => {
+    expect(newPasswordProblem('Sh-1abc')).toBe('Use 8 or more characters.');
+    expect(newPasswordProblem('a'.repeat(129))).toBe('Use 128 characters or fewer.');
+    expect(newPasswordProblem('sunny mango river 42')).toBeNull();
+    expect(newPasswordProblem('lowercase')).toBeNull();
   });
 
   it('asks for a password when there is none', () => {
@@ -33,8 +31,8 @@ describe('newPasswordProblem', () => {
   });
 
   it('builds its words from the messages', () => {
-    expect(newPasswordProblem('SHORT')).toBe(m.newPasswordTooShort(m.listOf([m.passwordParts.lower, m.passwordParts.digit, m.passwordParts.symbol])));
-    expect(newPasswordProblem('longenough1!')).toBe(m.newPasswordTooPlain(m.passwordParts.upper));
+    expect(newPasswordProblem('SHORT')).toBe(m.newPasswordTooShort);
+    expect(newPasswordProblem('x'.repeat(200))).toBe(m.newPasswordTooLong);
   });
 });
 
@@ -42,7 +40,8 @@ describe('passwordStrength', () => {
   it.each([
     ['', 0],
     ['abc', 1],
-    ['abcdefghijklmnop', 1],
+    ['Abc1!-x', 1],
+    ['abcdefgh', 2],
     ['Abcdef1!', 2],
     ['Abcdefghij1!', 3],
     ['Abcdefghijkl1!', 4],
