@@ -205,4 +205,16 @@ describe('the new password an administrator asked for', () => {
     expect(reduce(signedIn, { type: 'signed-in' }).passwordChangeToken).toBeNull();
     expect(reduce(signedIn, { type: 'another-account-wanted' }).passwordChangeToken).toBeNull();
   });
+
+});
+
+describe('Simplify your sign-in', () => {
+  it('offers a passkey only to someone signed in who has just been offered one', () => {
+    const offered = reduce(reduce(initialSignInState, { type: 'signed-in' }), { type: 'passkey-offered' });
+    expect(resumeStep('passkey-offer', offered, facts({ signedIn: true }))).toBe('passkey-offer');
+    expect(resumeStep('passkey-offer', initialSignInState, facts({ signedIn: true }))).toBe('done');
+    expect(resumeStep('passkey-offer', offered, facts({ signedIn: false }))).not.toBe('passkey-offer');
+    expect(backOf('passkey-offer', offered, facts())).toBeNull();
+    expect(reduce(offered, { type: 'signed-in' }).passkeyOffer).toBe(false);
+  });
 });

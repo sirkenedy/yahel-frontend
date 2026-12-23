@@ -14,6 +14,7 @@ import { SignInFlowContext } from '../sign-in-flow';
 import type { SignInFlowValue } from '../sign-in-flow';
 import { ChooseStep } from './choose-step';
 import { CodeStep } from './code-step';
+import { PasskeyOfferStep } from './passkey-offer-step';
 import { ConfirmEmailStep } from './confirm-email-step';
 import { DoneStep } from './done-step';
 import { EmailStep } from './email-step';
@@ -49,6 +50,8 @@ const fakeActions = () => ({
     startPasskey: vi.fn(),
     verifyCode: vi.fn(),
     answerWithPasskey: vi.fn(),
+    createPasskey: vi.fn(),
+    declinePasskey: vi.fn(),
     sendTextCode: vi.fn(),
     sendResetCode: vi.fn(),
     resendResetCode: vi.fn(),
@@ -60,13 +63,13 @@ const fakeActions = () => ({
 });
 
 const flowValue = (actions: SignInFlowValue['actions'], { state, offers, requests, backHref = null, screens }: Overrides = {}): SignInFlowValue => ({
-  state: { ...initialSignInState, step: 'email', profile: null, accounts: [], accountsStatus: 'success', adminOnly: false, continueTo: null, forApp: null, leaveFeedback: null, recoveryOptions: null, textedTo: null, passkeyCancelled: false, resetCodeResent: false, secondStep: { ways: ['app', 'text', 'backup'], first: 'app', passkeyCancelled: false }, ...state },
+  state: { ...initialSignInState, step: 'email', profile: null, accounts: [], accountsStatus: 'success', adminOnly: false, continueTo: null, forApp: null, leaveFeedback: null, recoveryOptions: null, textedTo: null, passkeyCancelled: false, resetCodeResent: false, passkeyOfferCancelled: false, secondStep: { ways: ['app', 'text', 'backup'], first: 'app', passkeyCancelled: false }, ...state },
   actions,
   meta: {
     direction: 'forward',
     backHref,
       offers: { passkey: true, textCode: true, help: true, ...offers },
-      requests: { password: idle, confirmEmail: idle, resendEmailCode: idle, passkey: idle, code: idle, passkeyCode: idle, textCode: idle, sendResetCode: idle, resendResetCode: idle, newPassword: idle, changePassword: idle, help: idle, switchAccount: idle, removeAccount: idle, recoveryOptions: idle, ...requests },
+      requests: { password: idle, confirmEmail: idle, resendEmailCode: idle, passkey: idle, code: idle, passkeyCode: idle, createPasskey: idle, textCode: idle, sendResetCode: idle, resendResetCode: idle, newPassword: idle, changePassword: idle, help: idle, switchAccount: idle, removeAccount: idle, recoveryOptions: idle, ...requests },
       screens: { account: state?.email ?? null, exits: { signIn: '/signin/email', resetPassword: '/signin/recover' }, serviceStatus: null, ...screens },
     },
 });
@@ -622,6 +625,36 @@ describe('CodeStep', () => {
     expect(banner).toHaveTextContent(m.codeDeadTitle);
     expect(banner).toHaveTextContent(m.tooManyCodes);
     expect(within(banner).getByRole('link', { name: m.signInAgain })).toHaveAttribute('href', '/signin/password');
+  });
+});
+
+describe('PasskeyOfferStep', () => {
+  const state = { step: 'passkey-offer' as const, email, profile };
+
+  it('offers a passkey for this device, with Not now beside it', async () => {
+    const { actions, user } = setup(<PasskeyOfferStep />, { state });
+
+    expect(screen.getByRole('heading', { name: m.offerTitle })).toBeInTheDocument();
+    expect(screen.getByText(m.offerOwnDevice)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: m.offerContinue }));
+    expect(actions.createPasskey).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: m.offerNotNow }));
+    expect(actions.declinePasskey).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the device while the passkey is made, with nothing else to press', () => {
+    setup(<PasskeyOfferStep />, { state, requests: { createPasskey: pending } });
+
+    expect(screen.getByText(m.offerCreatingLede)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(m.offerCreating);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('says when the prompt was closed, and keeps both choices', () => {
+    setup(<PasskeyOfferStep />, { state: { ...state, passkeyOfferCancelled: true } });
+
+    expect(screen.getByText(m.offerCancelled)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.offerContinue })).toBeInTheDocument();
   });
 });
 

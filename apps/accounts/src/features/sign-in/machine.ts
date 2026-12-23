@@ -1,6 +1,6 @@
 import type { RecoveryMethod, SecondStep } from '@yahel/api-client';
 
-export const signInSteps = ['choose', 'email', 'password', 'passkey', 'code', 'change-password', 'confirm-email', 'recover', 'recover-code', 'new-password', 'help', 'help-sent', 'done'] as const;
+export const signInSteps = ['choose', 'email', 'password', 'passkey', 'code', 'change-password', 'confirm-email', 'recover', 'recover-code', 'new-password', 'help', 'help-sent', 'passkey-offer', 'done'] as const;
 export type SignInStep = (typeof signInSteps)[number];
 
 /**
@@ -45,6 +45,8 @@ export interface SignInState {
   removing: boolean;
   /** Asked for an administrator account (Admin sent the person here): the address of the one just refused. */
   notAdmin: string | null;
+  /** Signed in with a password on a device with no passkey of the account: "Simplify your sign-in" is offered first. */
+  passkeyOffer: boolean;
 }
 
 export const initialSignInState: SignInState = {
@@ -63,6 +65,7 @@ export const initialSignInState: SignInState = {
   passwordPrompt: null,
   removing: false,
   notAdmin: null,
+  passkeyOffer: false,
 };
 
 export type SignInEvent =
@@ -83,6 +86,7 @@ export type SignInEvent =
   | { type: 'reset-code-rejected'; spent?: boolean }
   | { type: 'help-requested' }
   | { type: 'signed-in' }
+  | { type: 'passkey-offered' }
   | { type: 'signed-out' }
   | { type: 'removing'; on: boolean }
   | { type: 'not-admin'; email: string };
@@ -128,6 +132,8 @@ export function reduce(state: SignInState, event: SignInEvent): SignInState {
     case 'signed-in':
       // Keep only who signed in; every credential-like value is dropped the moment it has been used.
       return { ...initialSignInState, email: state.email };
+    case 'passkey-offered':
+      return { ...state, passkeyOffer: true };
     case 'removing':
       return { ...state, removing: event.on };
     case 'not-admin':
@@ -158,6 +164,8 @@ export function resumeStep(step: SignInStep, state: SignInState, facts: SignInFa
   switch (step) {
     case 'done':
       return facts.signedIn ? 'done' : entry;
+    case 'passkey-offer':
+      return facts.signedIn && state.passkeyOffer ? 'passkey-offer' : resumeStep('done', state, facts);
     case 'choose':
       return entry;
     case 'email':
@@ -191,6 +199,7 @@ export function backOf(step: SignInStep, state: SignInState, facts: SignInFacts)
     case 'choose':
     case 'done':
     case 'help-sent':
+    case 'passkey-offer':
       return null;
     case 'email':
       return facts.knownAccounts === 0 ? null : 'choose';

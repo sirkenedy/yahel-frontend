@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { ApiClient, RecoveryChannels } from '@yahel/api-client';
-import type { PasskeyClient } from '@yahel/auth';
+import type { PasskeyClient, PasskeyRegistrar } from '@yahel/auth';
 
 // These run before anyone is signed in, so the keys carry the feature and no account context;
 // they are cleared with everything else on sign-out.
@@ -44,6 +44,19 @@ export const secondStepPasskeyQuery = (prepare: () => void, challengeToken: stri
     queryKey: ['sign-in', 'second-step-passkey', challengeToken],
     queryFn: () => {
       prepare();
+      return true;
+    },
+    staleTime: CHALLENGE_LIFETIME,
+    refetchInterval: CHALLENGE_LIFETIME,
+    gcTime: 0,
+  });
+
+/** Asks for a passkey creation challenge while "Simplify your sign-in" is open, so Continue opens the prompt inside the press. */
+export const passkeyCreationQuery = (registrar: PasskeyRegistrar | null) =>
+  queryOptions({
+    queryKey: ['sign-in', 'passkey-creation'],
+    queryFn: async () => {
+      await registrar?.prepare();
       return true;
     },
     staleTime: CHALLENGE_LIFETIME,

@@ -68,6 +68,7 @@ import { Route as SigninHelpRouteImport } from './routes/signin/help'
 import { Route as SigninHelpSentRouteImport } from './routes/signin/help-sent'
 import { Route as SigninNewPasswordRouteImport } from './routes/signin/new-password'
 import { Route as SigninPasskeyRouteImport } from './routes/signin/passkey'
+import { Route as SigninPasskeyOfferRouteImport } from './routes/signin/passkey-offer'
 import { Route as SigninPasswordRouteImport } from './routes/signin/password'
 import { Route as SigninRecoverRouteImport } from './routes/signin/recover'
 import { Route as SigninRecoverCodeRouteImport } from './routes/signin/recover-code'
@@ -367,6 +368,11 @@ const SigninPasskeyRoute = SigninPasskeyRouteImport.update({
   path: '/passkey',
   getParentRoute: () => SigninRouteRoute,
 } as any)
+const SigninPasskeyOfferRoute = SigninPasskeyOfferRouteImport.update({
+  id: '/passkey-offer',
+  path: '/passkey-offer',
+  getParentRoute: () => SigninRouteRoute,
+} as any)
 const SigninPasswordRoute = SigninPasswordRouteImport.update({
   id: '/password',
   path: '/password',
@@ -439,6 +445,7 @@ export interface FileRoutesByFullPath {
   '/signin/help-sent': typeof SigninHelpSentRoute
   '/signin/new-password': typeof SigninNewPasswordRoute
   '/signin/passkey': typeof SigninPasskeyRoute
+  '/signin/passkey-offer': typeof SigninPasskeyOfferRoute
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
@@ -499,6 +506,7 @@ export interface FileRoutesByTo {
   '/signin/help-sent': typeof SigninHelpSentRoute
   '/signin/new-password': typeof SigninNewPasswordRoute
   '/signin/passkey': typeof SigninPasskeyRoute
+  '/signin/passkey-offer': typeof SigninPasskeyOfferRoute
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
@@ -564,6 +572,7 @@ export interface FileRoutesById {
   '/signin/help-sent': typeof SigninHelpSentRoute
   '/signin/new-password': typeof SigninNewPasswordRoute
   '/signin/passkey': typeof SigninPasskeyRoute
+  '/signin/passkey-offer': typeof SigninPasskeyOfferRoute
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
@@ -630,6 +639,7 @@ export interface FileRouteTypes {
     | '/signin/help-sent'
     | '/signin/new-password'
     | '/signin/passkey'
+    | '/signin/passkey-offer'
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
@@ -690,6 +700,7 @@ export interface FileRouteTypes {
     | '/signin/help-sent'
     | '/signin/new-password'
     | '/signin/passkey'
+    | '/signin/passkey-offer'
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
@@ -754,6 +765,7 @@ export interface FileRouteTypes {
     | '/signin/help-sent'
     | '/signin/new-password'
     | '/signin/passkey'
+    | '/signin/passkey-offer'
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
@@ -1188,6 +1200,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SigninPasskeyRouteImport
       parentRoute: typeof SigninRouteRoute
     }
+    '/signin/passkey-offer': {
+      id: '/signin/passkey-offer'
+      path: '/passkey-offer'
+      fullPath: '/signin/passkey-offer'
+      preLoaderRoute: typeof SigninPasskeyOfferRouteImport
+      parentRoute: typeof SigninRouteRoute
+    }
     '/signin/password': {
       id: '/signin/password'
       path: '/password'
@@ -1345,6 +1364,7 @@ interface SigninRouteRouteChildren {
   SigninHelpSentRoute: typeof SigninHelpSentRoute
   SigninNewPasswordRoute: typeof SigninNewPasswordRoute
   SigninPasskeyRoute: typeof SigninPasskeyRoute
+  SigninPasskeyOfferRoute: typeof SigninPasskeyOfferRoute
   SigninPasswordRoute: typeof SigninPasswordRoute
   SigninRecoverRoute: typeof SigninRecoverRoute
   SigninRecoverCodeRoute: typeof SigninRecoverCodeRoute
@@ -1362,6 +1382,7 @@ const SigninRouteRouteChildren: SigninRouteRouteChildren = {
   SigninHelpSentRoute: SigninHelpSentRoute,
   SigninNewPasswordRoute: SigninNewPasswordRoute,
   SigninPasskeyRoute: SigninPasskeyRoute,
+  SigninPasskeyOfferRoute: SigninPasskeyOfferRoute,
   SigninPasswordRoute: SigninPasswordRoute,
   SigninRecoverRoute: SigninRecoverRoute,
   SigninRecoverCodeRoute: SigninRecoverCodeRoute,

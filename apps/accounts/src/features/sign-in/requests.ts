@@ -1,8 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { currentAccountOf, isApiError, isWorkspaceAdmin, passkeyCheckOf } from '@yahel/api-client';
 import type { AccountCapabilities, RecoveryMethod, RecoveryOption } from '@yahel/api-client';
-import { createPasskeyChecker, forgetAccountData } from '@yahel/auth';
-import type { PasskeyClient, PasskeyEnvironment, Session, SignInResult } from '@yahel/auth';
+import { createPasskeyChecker, forgetAccountData, passkeyOfferSnoozed, snoozePasskeyOffer } from '@yahel/auth';
+import type { PasskeyClient, PasskeyEnvironment, PasskeyRegistrar, Session, SignInResult } from '@yahel/auth';
 import { useState } from 'react';
 import { accountsQuery } from '../../flow/accounts';
 import { confirmAndSignIn, resendConfirmation, signInOrConfirm } from '../../flow/email-confirmation';
@@ -11,6 +11,7 @@ import { say } from '../../flow/toasts';
 import { describeSignInFailure, passwordChangeTokenOf, refusedPasswordChange, rejectedResetCode } from './feedback';
 import type { FailureContext } from './feedback';
 import { signInMessages as m } from './messages';
+import { hasPasskeyHere } from './passkey-offer';
 import type { SignInStep } from './machine';
 import type { SignInStore } from './store';
 
@@ -35,9 +36,11 @@ export interface SignInRequestDeps {
   recoveryOptions: () => RecoveryOption[];
   /** The browser's passkey prompt, for a passkey as the second step. */
   passkeyEnvironment: PasskeyEnvironment;
+  /** Makes a passkey for the account now signed in, for "Simplify your sign-in"; `null` where this browser can't. */
+  registrar: PasskeyRegistrar | null;
 }
 
-type SignInOutcome = 'signed-in' | 'second-step' | 'phone-check' | 'change-password';
+type SignInOutcome = 'signed-in' | 'offer' | 'second-step' | 'phone-check' | 'change-password';
 
 const isExpiredChallenge = (error: unknown) => isApiError(error) && error.code === 'INVALID_TOKEN';
 
@@ -45,7 +48,7 @@ const isExpiredChallenge = (error: unknown) => isApiError(error) && error.code =
  * Every request the sign-in flow makes and where each outcome leads. Nothing here renders; the provider
  * turns these into `actions` and `meta.requests`. A new flow gets its own file of this shape.
  */
-export function useSignInRequests({ visit, session, capabilities, passkeys, store, queryClient, navigate, isShown, leave = null, adminOnly = false, checkPhone, recoveryOptions, passkeyEnvironment }: SignInRequestDeps) {
+export function useSignInRequests({ visit, session, capabilities, passkeys, store, queryClient, navigate, isShown, leave = null, adminOnly = false, checkPhone, recoveryOptions, passkeyEnvironment, registrar }: SignInRequestDeps) {
   const email = () => store.getState().email ?? '';
   const describe = (context: FailureContext) => (error: unknown) => describeSignInFailure(error, context);
 
@@ -88,8 +91,30 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     store.dispatch({ type: 'second-step-required', challengeToken: result.challengeToken, methods: result.methods ?? ['totp'], backupCodes: result.backupCodes ?? true });
     return 'second-step';
   };
+  /**
+   * After a password, "Simplify your sign-in" first, where this browser can make a passkey, this device holds none of
+   * the account's, and "Not now" wasn't pressed here in the last 30 days. Anything that can't be read skips the offer.
+   */
+  const offersPasskey = async () => {
+    const { handle } = session.store.getState();
+    if (!registrar?.isSupported() || !handle || passkeyOfferSnoozed(handle)) return false;
+    try {
+      const { createSecurityClient } = await import('@yahel/api-client/security');
+      const security = createSecurityClient(session.api);
+      const [devices, passkeysOfAccount] = await Promise.all([security.devices.list(), security.passkeys.list()]);
+      return !hasPasskeyHere(devices, passkeysOfAccount);
+    } catch {
+      return false;
+    }
+  };
+  const orOffer = async (outcome: SignInOutcome): Promise<SignInOutcome> => (outcome === 'signed-in' && (await offersPasskey()) ? 'offer' : outcome);
+
   const afterSignIn = (outcome: SignInOutcome) => {
-    if (outcome === 'signed-in') finish();
+    if (outcome === 'offer') {
+      store.dispatch({ type: 'signed-in' });
+      store.dispatch({ type: 'passkey-offered' });
+      navigate('passkey-offer', { replace: true });
+    } else if (outcome === 'signed-in') finish();
     else if (outcome === 'second-step') navigate('code');
     else if (outcome === 'change-password') navigate('change-password');
   };
@@ -117,7 +142,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
       } catch (error) {
         return orChangePassword(error, () => isCurrent() && isShown('password'));
       }
-      if (result.ok || result.reason !== 'unconfirmed') return settle(result);
+      if (result.ok || result.reason !== 'unconfirmed') return orOffer(settle(result));
       // The proof is held only for the confirm step, and only if the person is still where they asked for it:
       // not left, and not on the way somewhere else while that page loads.
       if (!isCurrent() || !isShown('password')) return 'left' as const;
@@ -135,7 +160,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     describe: describe('email-code'),
     run: async (value: string) => {
       const result = await confirmAndSignIn(session, email(), value, store.getState().provenPassword, () => store.dispatch({ type: 'email-confirmed' }));
-      return result.ok || result.reason !== 'sign-in-failed' ? settle(result) : ('sign-in-failed' as const);
+      return result.ok || result.reason !== 'sign-in-failed' ? orOffer(settle(result)) : ('sign-in-failed' as const);
     },
     onDone: (outcome) => (outcome === 'sign-in-failed' ? navigate('password', { replace: true }) : afterSignIn(outcome)),
   });
@@ -181,7 +206,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
       const challengeToken = store.getState().challengeToken ?? '';
       const signingIn = texted ? session.api.auth.mfaChallenge({ challengeToken, code: value, method: 'sms' }).then((tokens) => session.establish(tokens)) : session.completeSecondStep(challengeToken, value);
       return signingIn.then(
-        () => 'signed-in' as const,
+        () => orOffer('signed-in'),
         (error: unknown) => orChangePassword(error, () => isCurrent() && isShown('code')),
       );
     },
@@ -258,7 +283,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
       // From here the reset is final and the code is spent, whatever happens to the sign-in that follows.
       store.dispatch({ type: 'password-reset' });
       try {
-        return settle(await session.signIn(email(), value));
+        return await orOffer(settle(await session.signIn(email(), value)));
       } catch {
         return 'sign-in-failed' as const;
       }
@@ -279,9 +304,9 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     run: async (value: string) => {
       const tokens = await session.api.auth.completePasswordChange({ passwordChangeToken: store.getState().passwordChangeToken ?? '', newPassword: value });
       await session.establish(tokens);
-      return 'signed-in' as const;
+      return orOffer('signed-in');
     },
-    onDone: finish,
+    onDone: afterSignIn,
     onFailed: (error) => {
       // A spent or expired token, or a temporary password that ran out, can't be retried here.
       const why = refusedPasswordChange(error);
@@ -349,7 +374,34 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     },
   });
 
-  return { password, confirmEmail, resendEmailCode, passkey, code, passkeyCode, prepareSecondStepPasskey: () => secondStepPasskey.prepare(), textCode, sendResetCode, resendResetCode, newPassword, changePassword, help, switchAccount, removeAccount };
+  /** "Continue" on the offer: the device's prompt opens from the press, the passkey is saved, then on as without one. */
+  const createPasskey = useFlowRequest({
+    visit,
+    scope: 'flow',
+    describe: describe('passkey-offer'),
+    run: async () => {
+      const profile = session.store.getState().profile;
+      if (!registrar || !profile) return 'skipped' as const;
+      const made = await registrar.create({ address: profile.email, name: profile.displayName?.trim() || profile.email });
+      if (made.status !== 'created') return made.status;
+      await registrar.save(made);
+      return 'saved' as const;
+    },
+    onDone: (outcome) => {
+      if (outcome === 'cancelled' || outcome === 'unprepared') return;
+      if (outcome === 'saved') say(m.passkeySaved);
+      finish();
+    },
+  });
+
+  /** "Not now": not offered again on this browser for this account for 30 days. */
+  const declinePasskey = () => {
+    const { handle } = session.store.getState();
+    if (handle) snoozePasskeyOffer(handle);
+    finish();
+  };
+
+  return { password, confirmEmail, resendEmailCode, passkey, code, passkeyCode, prepareSecondStepPasskey: () => secondStepPasskey.prepare(), createPasskey, declinePasskey, textCode, sendResetCode, resendResetCode, newPassword, changePassword, help, switchAccount, removeAccount };
 }
 
 export type SignInRequests = ReturnType<typeof useSignInRequests>;
