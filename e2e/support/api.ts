@@ -267,6 +267,8 @@ export interface MockApiOptions {
   memberships?: Record<string, { organisation: string; role: 'OWNER' | 'ADMIN' | 'MEMBER' }>;
   /** Sign-in attempts are refused by the rate limiter, which answers 429 under the general code `BAD_REQUEST`. */
   rateLimited?: boolean | { retryAfter: number; exposed: boolean };
+  /** The 2-Step challenge a sign-in opens starts with its wrong tries used up, as on another tab: its passkey begin and its answer refuse with 429 `MFA_MAX_ATTEMPTS`. */
+  secondStepTriesUsedUp?: boolean;
   /** Accounts, by address, whose phone is already confirmed. */
   verifiedPhones?: string[];
   /** Where approving `oauthRequest` sends the browser, in place of its own `redirectTo`. */
@@ -620,7 +622,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       if (account.phoneRequired) return ok(route, { phoneRequired: true, challengeToken: phoneCheckFor(account) }, 201);
       if (!account.twoStep) return signedInWithPassword(account);
       const challengeToken = `challenge-${challenges.size + 1}`;
-      challenges.set(challengeToken, { account, attempts: 0, texted: false });
+      challenges.set(challengeToken, { account, attempts: options.secondStepTriesUsedUp ? MAX_SECOND_STEP_ATTEMPTS : 0, texted: false });
       const { methods, backupCodes } = securityMock.secondStepsOf(securityAccountOf(account));
       return ok(route, { mfaRequired: true, challengeToken, methods, backupCodes }, 201);
     }
@@ -645,6 +647,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     if (path === '/v1/auth/mfa/challenge/passkey/begin') {
       const challenge = challenges.get(body?.challengeToken ?? '');
       if (!challenge) return fail(route, 401, 'INVALID_TOKEN');
+      if (challenge.attempts >= MAX_SECOND_STEP_ATTEMPTS) return fail(route, 429, 'MFA_MAX_ATTEMPTS');
       const email = challenge.account.profile.email;
       const own = passkeysOf(email);
       if (!own.length) return fail(route, 404, 'PASSKEY_NOT_FOUND');
@@ -662,6 +665,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     if (path === '/v1/auth/mfa/challenge') {
       const challenge = challenges.get(body?.challengeToken ?? '');
       if (!challenge) return fail(route, 401, 'INVALID_TOKEN');
+      if (challenge.attempts >= MAX_SECOND_STEP_ATTEMPTS) return fail(route, 429, 'MFA_MAX_ATTEMPTS');
       const sent = request.postDataJSON() as { method?: string; passkeyChallengeToken?: string; passkeyResponse?: { id?: string } } | null;
       // A passkey of the account answers the second step, from `mfa/challenge/passkey/begin`.
       const passkeyAnswer = sent?.passkeyChallengeToken ? webauthnChallenges.get(sent.passkeyChallengeToken) : undefined;

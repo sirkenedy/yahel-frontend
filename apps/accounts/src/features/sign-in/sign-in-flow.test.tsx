@@ -371,6 +371,46 @@ describe('SignInFlowProvider', () => {
     expect(passkeys.signIn).not.toHaveBeenCalled();
   });
 
+  const refusedPasskeyBegin = (answer: ApiError) => {
+    const credentials = { get: vi.fn() };
+    const passkeys = { isSupported: () => true, prepare: vi.fn(), signIn: vi.fn() };
+    const flowSetup = setup({ step: 'code', passkeys, passkeyEnvironment: { credentials, supported: true } });
+    flowSetup.session.api.auth.mfaChallengePasskeyBegin.mockRejectedValue(answer);
+    act(() => flowSetup.store.dispatch({ type: 'second-step-required', challengeToken: 'c-1', methods: ['passkey', 'totp'], backupCodes: true }));
+    act(() => flowSetup.flow().actions.answerWithPasskey());
+    return { ...flowSetup, credentials };
+  };
+
+  it('sends the person back to sign in again when the passkey begin finds the second step expired', async () => {
+    const { navigate, store, credentials, session } = refusedPasskeyBegin(new ApiError({ status: 401, code: 'INVALID_TOKEN', message: 'Invalid or expired token' }));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('password', { replace: true }));
+    expect(store.getState()).toMatchObject({ challengeToken: null, passwordPrompt: 'challenge-expired' });
+    expect(credentials.get).not.toHaveBeenCalled();
+    expect(session.api.auth.mfaChallenge).not.toHaveBeenCalled();
+  });
+
+  it('says to sign in again when the passkey begin finds the second step’s tries used up', async () => {
+    const { flow, navigate, credentials } = refusedPasskeyBegin(new ApiError({ status: 429, code: 'MFA_MAX_ATTEMPTS', message: 'Too many attempts' }));
+
+    await waitFor(() => expect(flow().meta.requests.passkeyCode.feedback).toMatchObject({ place: 'banner', title: m.codeDeadTitle, text: m.tooManyCodes, next: 'sign-in-again' }));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(credentials.get).not.toHaveBeenCalled();
+  });
+
+  it('says the passkey didn’t work when the account has none at begin, and the code still signs in', async () => {
+    const { flow, navigate, credentials, session } = refusedPasskeyBegin(new ApiError({ status: 404, code: 'PASSKEY_NOT_FOUND', message: 'No passkey' }));
+
+    await waitFor(() => expect(flow().meta.requests.passkeyCode.feedback).toMatchObject({ place: 'banner', text: m.secondStepPasskeyFailed }));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(credentials.get).not.toHaveBeenCalled();
+    expect(flow().state.secondStep.ways).toEqual(expect.arrayContaining(['passkey', 'app']));
+
+    act(() => flow().actions.verifyCode('482910'));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
+    expect(session.completeSecondStep).toHaveBeenCalledWith('c-1', '482910', {});
+  });
+
   it('starts the passkey prompt from the press, shows the wait, and signs in when the device answers', async () => {
     const passkeys = { isSupported: () => true, prepare: vi.fn(), signIn: vi.fn().mockResolvedValue({ status: 'signed-in', tokens }) };
     const { flow, session, navigate, store } = setup({ passkeys });

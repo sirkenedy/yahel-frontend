@@ -292,6 +292,58 @@ test.describe('accounts: two-step sign-in', () => {
     await expect.poll(() => passkeysOffered(page)).toEqual([['AQID']]);
   });
 
+  // The step fetches the passkey challenge as it opens, and again from the press when that one failed: both are refused.
+  const passkeyBegin = '/v1/auth/mfa/challenge/passkey/begin';
+
+  test("a second step that ran out by the passkey's begin sends the person back to sign in again", async ({ page }) => {
+    await stubPasskeys(page, 'success');
+    const api = await mockApi(page, { passkeysFor: [twoStepCredentials.email] });
+    api.failNext(passkeyBegin, 401, 'INVALID_TOKEN', undefined, 2);
+    await openCodeStep(page);
+
+    await page.getByRole('button', { name: 'Use a passkey' }).click();
+    await page.getByRole('button', { name: 'Use your passkey' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Enter your password.' })).toBeVisible();
+    await expect(page.getByRole('alert')).toContainText('That took too long');
+    expect(await passkeysOffered(page)).toEqual([]);
+    expect(api.calls.some((call) => call.path === '/v1/auth/mfa/challenge')).toBe(false);
+  });
+
+  test("a second step with its tries used up says at the passkey's begin to sign in again", async ({ page }) => {
+    await stubPasskeys(page, 'success');
+    const api = await mockApi(page, { passkeysFor: [twoStepCredentials.email], secondStepTriesUsedUp: true });
+    await openCodeStep(page);
+
+    await page.getByRole('button', { name: 'Use a passkey' }).click();
+    await page.getByRole('button', { name: 'Use your passkey' }).click();
+
+    await expect(page.getByRole('alert')).toContainText('This code no longer works');
+    await expect(page.getByRole('alert')).toContainText('Sign in again to use a new one.');
+    expect(await passkeysOffered(page)).toEqual([]);
+    expect(api.calls.some((call) => call.path === '/v1/auth/mfa/challenge')).toBe(false);
+    await page.getByRole('alert').getByRole('link', { name: 'Sign in again' }).click();
+    await expect(page.getByRole('heading', { name: 'Enter your password.' })).toBeVisible();
+  });
+
+  test("an account with no passkey left at the passkey's begin is told so, and can still sign in another way", async ({ page }) => {
+    await stubPasskeys(page, 'success');
+    const api = await mockApi(page, { passkeysFor: [twoStepCredentials.email] });
+    api.failNext(passkeyBegin, 404, 'PASSKEY_NOT_FOUND', undefined, 2);
+    await openCodeStep(page);
+
+    await page.getByRole('button', { name: 'Use a passkey' }).click();
+    await page.getByRole('button', { name: 'Use your passkey' }).click();
+
+    await expect(page.getByRole('alert')).toContainText('That passkey didn’t work here. Try again, or use another way.');
+    expect(await passkeysOffered(page)).toEqual([]);
+    await expect(page.getByRole('button', { name: 'Use your passkey' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Use your authenticator app' }).click();
+    await page.getByLabel('6-digit code').fill(secondStepCode);
+
+    await expect(page.getByRole('heading', { name: 'Welcome back, Kofi.' })).toBeVisible();
+  });
+
   test('with no authenticator app, the second step opens on a passkey, and a text is there too', async ({ page }) => {
     await stubPasskeys(page, 'success');
     await mockApi(page, { passkeysFor: [twoStepCredentials.email], security: { [twoStepCredentials.email]: { twoStepOn: true, backupCodes: 0, phones: [readyPhone] } } });
