@@ -35,6 +35,10 @@ export default defineConfig(({ command, mode }) => {
               { name: 'admin-steps', test: /features\/admin\/(steps\/|admin-flow|requests|feedback|messages|validation)|routes\/admin\/.*tsr-split=component/ },
               // What only steps are built from, the whole-screen states among them: one file beside the first flow shown, not a dozen.
               { name: 'step-kit', test: /src\/flow\/(email-confirmation|step-frame|state-screen|resend-link|use-step-field|credentials|use-debounced-value|emailed-code-form|country-select|list-unavailable|birth-fields|birth-date|countries|dates)|ui\/src\/components\/flow\/(flow-field|code-input|choice|flow-select|flow-search-select|progress|suggestions)\./ },
+              // Everything the entry imports, in one file with it rather than a dozen small ones split by which lazy screens
+              // also use them: the same code, loaded at the same moment, compresses better whole. Lowest priority, so the
+              // groups above keep their own modules.
+              { name: 'first-load', tags: ['$initial'], priority: -1 },
             ],
           },
         },
