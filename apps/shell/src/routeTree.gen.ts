@@ -17,8 +17,12 @@ import { Route as USlotAccountSplatRouteImport } from './routes/u/$slot/account/
 import { Route as USlotLinkedAppsIndexRouteImport } from './routes/u/$slot/linked-apps/index'
 import { Route as USlotLinkedAppsClientIdRouteImport } from './routes/u/$slot/linked-apps/$clientId'
 import { Route as USlotSecurityIndexRouteImport } from './routes/u/$slot/security/index'
+import { Route as USlotSecurityPasskeysRouteImport } from './routes/u/$slot/security/passkeys'
 import { Route as USlotSecurityPasswordRouteImport } from './routes/u/$slot/security/password'
 import { Route as USlotSecurityTwoStepIndexRouteImport } from './routes/u/$slot/security/two-step/index'
+import { Route as USlotSecurityTwoStepAuthenticatorRouteImport } from './routes/u/$slot/security/two-step/authenticator'
+import { Route as USlotSecurityTwoStepBackupCodesRouteImport } from './routes/u/$slot/security/two-step/backup-codes'
+import { Route as USlotSecurityTwoStepPromptRouteImport } from './routes/u/$slot/security/two-step/prompt'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -60,6 +64,11 @@ const USlotSecurityIndexRoute = USlotSecurityIndexRouteImport.update({
   path: '/',
   getParentRoute: () => USlotSecurityRoute,
 } as any)
+const USlotSecurityPasskeysRoute = USlotSecurityPasskeysRouteImport.update({
+  id: '/passkeys',
+  path: '/passkeys',
+  getParentRoute: () => USlotSecurityRoute,
+} as any)
 const USlotSecurityPasswordRoute = USlotSecurityPasswordRouteImport.update({
   id: '/password',
   path: '/password',
@@ -71,6 +80,24 @@ const USlotSecurityTwoStepIndexRoute =
     path: '/two-step/',
     getParentRoute: () => USlotSecurityRoute,
   } as any)
+const USlotSecurityTwoStepAuthenticatorRoute =
+  USlotSecurityTwoStepAuthenticatorRouteImport.update({
+    id: '/two-step/authenticator',
+    path: '/two-step/authenticator',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
+const USlotSecurityTwoStepBackupCodesRoute =
+  USlotSecurityTwoStepBackupCodesRouteImport.update({
+    id: '/two-step/backup-codes',
+    path: '/two-step/backup-codes',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
+const USlotSecurityTwoStepPromptRoute =
+  USlotSecurityTwoStepPromptRouteImport.update({
+    id: '/two-step/prompt',
+    path: '/two-step/prompt',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -79,9 +106,13 @@ export interface FileRoutesByFullPath {
   '/u/$slot/': typeof USlotIndexRoute
   '/u/$slot/account/$': typeof USlotAccountSplatRoute
   '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/security/passkeys': typeof USlotSecurityPasskeysRoute
   '/u/$slot/security/password': typeof USlotSecurityPasswordRoute
   '/u/$slot/linked-apps/': typeof USlotLinkedAppsIndexRoute
   '/u/$slot/security/': typeof USlotSecurityIndexRoute
+  '/u/$slot/security/two-step/authenticator': typeof USlotSecurityTwoStepAuthenticatorRoute
+  '/u/$slot/security/two-step/backup-codes': typeof USlotSecurityTwoStepBackupCodesRoute
+  '/u/$slot/security/two-step/prompt': typeof USlotSecurityTwoStepPromptRoute
   '/u/$slot/security/two-step/': typeof USlotSecurityTwoStepIndexRoute
 }
 export interface FileRoutesByTo {
@@ -89,9 +120,13 @@ export interface FileRoutesByTo {
   '/u/$slot': typeof USlotIndexRoute
   '/u/$slot/account/$': typeof USlotAccountSplatRoute
   '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/security/passkeys': typeof USlotSecurityPasskeysRoute
   '/u/$slot/security/password': typeof USlotSecurityPasswordRoute
   '/u/$slot/linked-apps': typeof USlotLinkedAppsIndexRoute
   '/u/$slot/security': typeof USlotSecurityIndexRoute
+  '/u/$slot/security/two-step/authenticator': typeof USlotSecurityTwoStepAuthenticatorRoute
+  '/u/$slot/security/two-step/backup-codes': typeof USlotSecurityTwoStepBackupCodesRoute
+  '/u/$slot/security/two-step/prompt': typeof USlotSecurityTwoStepPromptRoute
   '/u/$slot/security/two-step': typeof USlotSecurityTwoStepIndexRoute
 }
 export interface FileRoutesById {
@@ -102,9 +137,13 @@ export interface FileRoutesById {
   '/u/$slot/': typeof USlotIndexRoute
   '/u/$slot/account/$': typeof USlotAccountSplatRoute
   '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/security/passkeys': typeof USlotSecurityPasskeysRoute
   '/u/$slot/security/password': typeof USlotSecurityPasswordRoute
   '/u/$slot/linked-apps/': typeof USlotLinkedAppsIndexRoute
   '/u/$slot/security/': typeof USlotSecurityIndexRoute
+  '/u/$slot/security/two-step/authenticator': typeof USlotSecurityTwoStepAuthenticatorRoute
+  '/u/$slot/security/two-step/backup-codes': typeof USlotSecurityTwoStepBackupCodesRoute
+  '/u/$slot/security/two-step/prompt': typeof USlotSecurityTwoStepPromptRoute
   '/u/$slot/security/two-step/': typeof USlotSecurityTwoStepIndexRoute
 }
 export interface FileRouteTypes {
@@ -116,9 +155,13 @@ export interface FileRouteTypes {
     | '/u/$slot/'
     | '/u/$slot/account/$'
     | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/security/passkeys'
     | '/u/$slot/security/password'
     | '/u/$slot/linked-apps/'
     | '/u/$slot/security/'
+    | '/u/$slot/security/two-step/authenticator'
+    | '/u/$slot/security/two-step/backup-codes'
+    | '/u/$slot/security/two-step/prompt'
     | '/u/$slot/security/two-step/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -126,9 +169,13 @@ export interface FileRouteTypes {
     | '/u/$slot'
     | '/u/$slot/account/$'
     | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/security/passkeys'
     | '/u/$slot/security/password'
     | '/u/$slot/linked-apps'
     | '/u/$slot/security'
+    | '/u/$slot/security/two-step/authenticator'
+    | '/u/$slot/security/two-step/backup-codes'
+    | '/u/$slot/security/two-step/prompt'
     | '/u/$slot/security/two-step'
   id:
     | '__root__'
@@ -138,9 +185,13 @@ export interface FileRouteTypes {
     | '/u/$slot/'
     | '/u/$slot/account/$'
     | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/security/passkeys'
     | '/u/$slot/security/password'
     | '/u/$slot/linked-apps/'
     | '/u/$slot/security/'
+    | '/u/$slot/security/two-step/authenticator'
+    | '/u/$slot/security/two-step/backup-codes'
+    | '/u/$slot/security/two-step/prompt'
     | '/u/$slot/security/two-step/'
   fileRoutesById: FileRoutesById
 }
@@ -207,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USlotSecurityIndexRouteImport
       parentRoute: typeof USlotSecurityRoute
     }
+    '/u/$slot/security/passkeys': {
+      id: '/u/$slot/security/passkeys'
+      path: '/passkeys'
+      fullPath: '/u/$slot/security/passkeys'
+      preLoaderRoute: typeof USlotSecurityPasskeysRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
     '/u/$slot/security/password': {
       id: '/u/$slot/security/password'
       path: '/password'
@@ -221,18 +279,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USlotSecurityTwoStepIndexRouteImport
       parentRoute: typeof USlotSecurityRoute
     }
+    '/u/$slot/security/two-step/authenticator': {
+      id: '/u/$slot/security/two-step/authenticator'
+      path: '/two-step/authenticator'
+      fullPath: '/u/$slot/security/two-step/authenticator'
+      preLoaderRoute: typeof USlotSecurityTwoStepAuthenticatorRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/two-step/backup-codes': {
+      id: '/u/$slot/security/two-step/backup-codes'
+      path: '/two-step/backup-codes'
+      fullPath: '/u/$slot/security/two-step/backup-codes'
+      preLoaderRoute: typeof USlotSecurityTwoStepBackupCodesRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/two-step/prompt': {
+      id: '/u/$slot/security/two-step/prompt'
+      path: '/two-step/prompt'
+      fullPath: '/u/$slot/security/two-step/prompt'
+      preLoaderRoute: typeof USlotSecurityTwoStepPromptRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
   }
 }
 
 interface USlotSecurityRouteChildren {
+  USlotSecurityPasskeysRoute: typeof USlotSecurityPasskeysRoute
   USlotSecurityPasswordRoute: typeof USlotSecurityPasswordRoute
   USlotSecurityIndexRoute: typeof USlotSecurityIndexRoute
+  USlotSecurityTwoStepAuthenticatorRoute: typeof USlotSecurityTwoStepAuthenticatorRoute
+  USlotSecurityTwoStepBackupCodesRoute: typeof USlotSecurityTwoStepBackupCodesRoute
+  USlotSecurityTwoStepPromptRoute: typeof USlotSecurityTwoStepPromptRoute
   USlotSecurityTwoStepIndexRoute: typeof USlotSecurityTwoStepIndexRoute
 }
 
 const USlotSecurityRouteChildren: USlotSecurityRouteChildren = {
+  USlotSecurityPasskeysRoute: USlotSecurityPasskeysRoute,
   USlotSecurityPasswordRoute: USlotSecurityPasswordRoute,
   USlotSecurityIndexRoute: USlotSecurityIndexRoute,
+  USlotSecurityTwoStepAuthenticatorRoute:
+    USlotSecurityTwoStepAuthenticatorRoute,
+  USlotSecurityTwoStepBackupCodesRoute: USlotSecurityTwoStepBackupCodesRoute,
+  USlotSecurityTwoStepPromptRoute: USlotSecurityTwoStepPromptRoute,
   USlotSecurityTwoStepIndexRoute: USlotSecurityTwoStepIndexRoute,
 }
 
