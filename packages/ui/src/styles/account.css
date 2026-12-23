@@ -259,3 +259,5 @@
   .ws-acct-intro { grid-template-columns: minmax(0, 1fr); }
   .ws-acct-intro > .ws-acct-art { grid-row: 1; justify-self: center; }
 }
+.ws-acct-row[data-flush] { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'title tags chevron' 'detail tags chevron'; }
+.ws-acct-row:not(:has(.ws-acct-row__detail)) .ws-acct-row__title { grid-row: 1 / span 2; align-self: center; }

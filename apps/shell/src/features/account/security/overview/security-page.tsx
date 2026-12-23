@@ -65,12 +65,13 @@ function RecentActivity({ events, newCount }: { events: readonly SecurityEvent[]
           <AccountRow
             key={event.id}
             href={eventPath(event.id)}
+            flush
             title={m.events.title(event.kind, event.deviceName)}
             detail={m.events.when(dayOf(event.createdAt, locale, now), placeName(event.location, locale))}
             tags={needsChecking(event) ? <FlowTag tone="warning">{m.checkThis}</FlowTag> : null}
           />
         ))}
-        <AccountRow href={path('activity')} title={o.reviewActivity} detail={events.length ? undefined : o.noActivity} tags={newCount ? <CountTag count={newCount} label={o.newEvents(newCount)} /> : null} />
+        <AccountRow href={path('activity')} flush title={o.reviewActivity} detail={events.length ? undefined : o.noActivity} tags={newCount ? <CountTag count={newCount} label={o.newEvents(newCount)} /> : null} />
       </AccountRows>
     </AccountGroup>
   );

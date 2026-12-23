@@ -75,16 +75,20 @@ export interface AccountRowProps {
   tags?: ReactNode;
   /** `add` ends the row with a round plus, for something not set up yet; a chevron otherwise. */
   trailing?: 'chevron' | 'add';
+  /** No tile and no space for one: for a list where no row has one, such as recent activity. */
+  flush?: boolean;
 }
 
 /** A row of a list that opens what it names. */
-export function AccountRow({ href, tile, tone, title, detail, tags, trailing = 'chevron' }: AccountRowProps) {
+export function AccountRow({ href, tile, tone, title, detail, tags, trailing = 'chevron', flush = false }: AccountRowProps) {
   return (
     <li>
-      <Link className="ws-acct-row" href={href}>
-        <span className="ws-acct-row__tile" data-tone={tone}>
-          {tile}
-        </span>
+      <Link className="ws-acct-row" href={href} data-flush={flush || undefined}>
+        {flush ? null : (
+          <span className="ws-acct-row__tile" data-tone={tone}>
+            {tile}
+          </span>
+        )}
         <span className="ws-acct-row__title">{title}</span>
         {detail ? <span className="ws-acct-row__detail">{detail}</span> : null}
         {tags ? <span className="ws-acct-row__tags">{tags}</span> : null}
