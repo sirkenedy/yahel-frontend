@@ -47,6 +47,18 @@ describe('ConfirmFlowProvider', () => {
     expect(go).toHaveBeenCalledWith('https://myaccount.yahel.example/u/0/security/password');
   });
 
+  it('keeps Back to Yahel Account the same across renders, so the automatic return isn’t put off', async () => {
+    const { confirm, flow } = setup();
+    confirm.password.mockResolvedValue({ returnPath: '/u/0/security/password' });
+    act(() => flow().actions.checkPassword('secret'));
+    await waitFor(() => expect(flow().state.returnTo.address).toContain('/security/password'));
+
+    const returnNow = flow().actions.returnNow;
+    act(() => flow().actions.checkPassword('again'));
+    await waitFor(() => expect(confirm.password).toHaveBeenCalledTimes(2));
+    expect(flow().actions.returnNow).toBe(returnNow);
+  });
+
   it('goes back to Yahel Account’s home when the path it is given isn’t one of its own', async () => {
     const { confirm, flow } = setup();
     confirm.password.mockResolvedValue({ returnPath: 'https://evil.example/' });

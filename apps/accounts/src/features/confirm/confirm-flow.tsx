@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { ClientAccount, Profile } from '@yahel/api-client';
 import type { ConfirmChange } from '@yahel/auth';
 import type { FlowDirection } from '@yahel/ui';
-import { createContext, use } from 'react';
+import { createContext, use, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { useStore } from 'zustand';
 import type { ScreenFacts } from '../../flow/step-frame';
@@ -86,7 +86,7 @@ export interface ConfirmFlowProviderProps {
   accountHome: string;
   /** Where Back from the first step leads: the address the shell sent the person from, once checked. */
   cancelTo: string;
-  /** Sends the browser to an address in Yahel Account. */
+  /** Sends the browser to an address in Yahel Account. Kept the same across renders. */
   go: (address: string) => void;
   /** "Get help": where it leads, if anywhere. */
   helpHref: string | null;
@@ -103,6 +103,8 @@ export function ConfirmFlowProvider({ step, flow, facts, challenge, account, pro
   useQuery({ ...passkeyChallengeQuery(flow), enabled: step === 'passkey' });
 
   const address = shellAddressOf(returnPath, accountHome) ?? accountHome;
+  // Kept the same across renders, so the verified step's automatic return isn't put off by each one.
+  const returnNow = useCallback(() => go(address), [go, address]);
   const back = backOf(step, facts);
   const hrefOf = (to: ConfirmStep) => `/challenge?step=${to}`;
 
@@ -128,7 +130,7 @@ export function ConfirmFlowProvider({ step, flow, facts, challenge, account, pro
       resendTextCode: () => void requests.resendText.start(),
       checkTextCode: requests.textCode.start,
       checkBackupCode: requests.backupCode.start,
-      returnNow: () => go(address),
+      returnNow,
       forgotPassword,
     },
     meta: {
