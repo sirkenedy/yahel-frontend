@@ -1,4 +1,4 @@
-import type { AccountDevice, Country, SecurityPlace } from '@yahel/api-client';
+import type { AccountDevice, Country, SecurityPlace, SecuritySummary, TwoStepPhone } from '@yahel/api-client';
 import { isApiError } from '@yahel/api-client';
 import { dayOf, sinceToday } from '../linked-apps/linked-apps';
 
@@ -120,6 +120,27 @@ export const internationalNumber = (dial: string, national: string) => `+${dial.
 
 /** The number as it is written once its calling code is in front: "+44 7700 900123", the leading 0 dropped. */
 export const displayNumber = (dial: string, national: string) => `${dial} ${national.trim().replace(/^0+\s*/, '')}`;
+
+/** Whether a number can be sent as typed: a country chosen, and digits (spaces, brackets and dashes allowed) making an E.164 number. */
+export function phoneNumberProblem(dial: string | undefined, national: string): 'country' | 'number' | null {
+  if (!dial) return 'country';
+  if (!/^[\d\s().-]+$/.test(national.trim())) return 'number';
+  return /^\+\d{8,15}$/.test(internationalNumber(dial, national)) ? null : 'number';
+}
+
+/** When a new 2-Step phone is ready, as board 76 says it: "21 Dec, 10:00". */
+export const readyFromOf = (iso: string, locale: string | null) =>
+  new Intl.DateTimeFormat(locale ?? undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+
+/** When something was added: `null` in the last minute ("just now"), "5 minutes ago" today, else the day ("12 Dec"). */
+export const addedWhen = (iso: string, now: Date, locale: string | null) => (now.getTime() - new Date(iso).getTime() < 60_000 ? null : lastActiveOf(iso, now, locale));
+
+/** Removing `phone` turns 2-Step Verification off: it is on, and this ready phone is its only second step. */
+export const isLastStep = (summary: Pick<SecuritySummary, 'twoStep'>, phone: Pick<TwoStepPhone, 'usable'>) =>
+  summary.twoStep.on && phone.usable && summary.twoStep.methods.every((method) => method === 'sms') && summary.twoStep.phones.filter((one) => one.usable).length === 1;
+
+/** An address that can be sent: something, an @, and a domain with a dot. The server has the last word. */
+export const isEmailAddress = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 
 // ---- Devices ----
 
