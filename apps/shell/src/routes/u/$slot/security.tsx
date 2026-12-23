@@ -1,4 +1,5 @@
 import { Outlet, createFileRoute, useLocation, useNavigate } from '@tanstack/react-router';
+import '@yahel/ui/account-security.css';
 import { useCallback } from 'react';
 import { ConfirmProvider } from '../../../features/account/security/confirm';
 import { confirmReturnOf } from '../../../features/account/security/confirm-return';
