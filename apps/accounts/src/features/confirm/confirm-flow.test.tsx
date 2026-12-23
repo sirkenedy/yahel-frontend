@@ -14,7 +14,7 @@ const setup = (step: ConfirmStep = 'password') => {
   const store = createConfirmStore();
   const confirm = { password: vi.fn(), totp: vi.fn(), sms: vi.fn(), smsSend: vi.fn(), backupCode: vi.fn() };
   const checker = { prepare: vi.fn(), check: vi.fn() };
-  const flow = { id: 'challenge-1', store, security: { confirm }, checker } as unknown as ConfirmSession;
+  const flow = { id: 'challenge-1', handle: 'handle-0-amara', store, security: { confirm }, checker } as unknown as ConfirmSession;
   const navigate = vi.fn();
   const go = vi.fn();
   let latest: ConfirmFlowValue | undefined;
@@ -45,6 +45,18 @@ describe('ConfirmFlowProvider', () => {
     expect(flow().state.returnTo).toEqual({ address: 'https://myaccount.yahel.example/u/0/security/password', host: 'myaccount.yahel.example' });
     act(() => flow().actions.returnNow());
     expect(go).toHaveBeenCalledWith('https://myaccount.yahel.example/u/0/security/password');
+  });
+
+  it('keeps Back to Yahel Account the same across renders, so the automatic return isn’t put off', async () => {
+    const { confirm, flow } = setup();
+    confirm.password.mockResolvedValue({ returnPath: '/u/0/security/password' });
+    act(() => flow().actions.checkPassword('secret'));
+    await waitFor(() => expect(flow().state.returnTo.address).toContain('/security/password'));
+
+    const returnNow = flow().actions.returnNow;
+    act(() => flow().actions.checkPassword('again'));
+    await waitFor(() => expect(confirm.password).toHaveBeenCalledTimes(2));
+    expect(flow().actions.returnNow).toBe(returnNow);
   });
 
   it('goes back to Yahel Account’s home when the path it is given isn’t one of its own', async () => {

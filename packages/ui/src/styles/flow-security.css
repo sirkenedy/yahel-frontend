@@ -1,0 +1,27 @@
+/*
+ * "Confirm it's you" and "Simplify your sign-in" (FlowWays, FlowArtCard). Imported only by the code of those steps,
+ * which is loaded lazily, so none of it is in the accounts app's first load.
+ */
+
+/* Try another way: the ways as rows of one card */
+.ws-flow-ways { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.ws-flow-ways__item + .ws-flow-ways__item { border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
+.ws-flow-way { display: flex; align-items: center; gap: var(--ws-space-16); min-height: var(--ws-flow-choice); padding: var(--ws-space-16) var(--ws-space-20); color: inherit; text-decoration: none; cursor: pointer; transition: background-color var(--ws-duration-field) var(--ws-easing-standard); }
+.ws-flow-ways__item:first-child > .ws-flow-way { border-start-start-radius: var(--ws-radius-xl); border-start-end-radius: var(--ws-radius-xl); }
+.ws-flow-ways__item:last-child > .ws-flow-way { border-end-start-radius: var(--ws-radius-xl); border-end-end-radius: var(--ws-radius-xl); }
+.ws-flow-way[data-hovered] { background: var(--ws-color-daylight-selected); }
+.ws-flow .ws-flow-way:focus-visible { outline-offset: calc(var(--ws-border-focus-strong) * -1); }
+.ws-flow-way > .ws-flow-icon { flex-shrink: 0; width: var(--ws-icon-sm); height: var(--ws-icon-sm); color: var(--ws-color-daylight-mute); }
+[dir='rtl'] .ws-flow-way > .ws-flow-icon { transform: scaleX(-1); }
+
+/* A drawing beside the words, above them when the card is narrow */
+.ws-flow-art-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ws-space-20); padding: var(--ws-space-20) var(--ws-space-24); border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); }
+.ws-flow-art-card > .ws-acct-art { flex-shrink: 0; width: calc(var(--ws-space-64) * 2 + var(--ws-space-20)); height: auto; }
+.ws-flow-art-card__text { flex: 1 1 calc(var(--ws-space-64) * 3 + var(--ws-space-8)); min-width: 0; display: flex; flex-direction: column; gap: var(--ws-space-4); }
+
+/* The drawing's colours, as Yahel Account's stylesheets give them */
+.ws-acct-art__tint { fill: var(--ws-color-daylight-tint); }
+.ws-acct-art__accent { fill: var(--ws-color-daylight-accent); }
+.ws-acct-art__paper { fill: var(--ws-color-daylight-on-accent); }
+.ws-acct-art__spark { fill: var(--ws-color-daylight-link); }
+.ws-acct-art__tick { fill: none; stroke: var(--ws-color-daylight-on-accent); stroke-linecap: round; stroke-linejoin: round; }

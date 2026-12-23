@@ -1,3 +1,4 @@
+import '@yahel/ui/flow-security.css';
 import type { ComponentType } from 'react';
 import { useConfirmFlow } from './confirm-flow';
 import type { ConfirmStep } from './machine';

@@ -1,5 +1,5 @@
 import { accountDirectoryOf, createApiClient, isApiError, isMfaRequired, isPhoneRequired } from '@yahel/api-client';
-import type { ApiClient, AuthTokens, PhoneChallengeSendBody, Profile, RegisterBusinessBody, SecondStep } from '@yahel/api-client';
+import type { ApiClient, AuthTokens, PhoneChallengeSendBody, Profile, RegisterBusinessBody, Schemas, SecondStep } from '@yahel/api-client';
 import { createStore } from 'zustand/vanilla';
 
 export type SessionStatus = 'unknown' | 'signed-out' | 'signed-in';
@@ -10,6 +10,12 @@ export interface SessionState {
   /** The account this tab is using: its slot in this browser (`/u/<slot>/`), and the handle that names it. */
   slot: number | null;
   handle: string | null;
+}
+
+/** How a second-step code is sent: whether to trust this browser, and `sms` for a texted code. */
+export interface SecondStepAnswer {
+  trustDevice?: boolean;
+  method?: Schemas['MfaChallengeSubmitDto']['method'];
 }
 
 export interface SignedInAccount {
@@ -252,6 +258,21 @@ export function createSession(options: SessionOptions) {
      */
     switchTo: (slot: number, handle?: string) => enter(slot, handle).catch(() => false),
 
+    /**
+     * A client that calls as another signed-in account of this browser while the tab stays on its own: for a read that
+     * decides whether to switch at all. Resolves null when the slot no longer holds that account, signed in.
+     */
+    async clientFor(slot: number, handle: string): Promise<ApiClient | null> {
+      const holds = () => slots.get(slot)?.handle === handle;
+      if (!holds() && !(settle(slot, await refreshSlot(slot).catch(() => 'unreachable' as const)) && holds())) return null;
+      return createApiClient({
+        baseUrl: options.baseUrl,
+        getAccessToken: () => (holds() ? (slots.get(slot)?.accessToken ?? null) : null),
+        refreshSession: async () => settle(slot, await refreshSlot(slot)) && holds(),
+        fetch: options.fetch,
+      });
+    },
+
     /** Signs an account in and makes it this tab's. The others in this browser stay signed in. */
     async signIn(email: string, password: string): Promise<SignInResult> {
       const result = await api.auth.login({ email, password });
@@ -271,8 +292,12 @@ export function createSession(options: SessionOptions) {
     /** Checks a texted code for a phone challenge. A right one signs the account in, as a password sign-in does. */
     completePhoneCheck: async (challengeToken: string, code: string) => signedIn(await api.auth.phoneChallengeVerify({ challengeToken, code })),
 
-    /** Finishes a sign-in that stopped for a second step. `trustDevice` skips that step in this browser for 30 days. */
-    completeSecondStep: async (challengeToken: string, code: string, trustDevice = false) => signedIn(await api.auth.mfaChallenge({ challengeToken, code, trustDevice })),
+    /**
+     * Finishes a sign-in that stopped for a second step. `trustDevice` skips that step in this browser for 30 days;
+     * `method: 'sms'` says the code is one texted to a 2-Step phone, not the app's or a backup code.
+     */
+    completeSecondStep: async (challengeToken: string, code: string, { trustDevice = false, method }: SecondStepAnswer = {}) =>
+      signedIn(await api.auth.mfaChallenge({ challengeToken, code, trustDevice, ...(method ? { method } : {}) })),
 
     /** Starts a session from a sign-in that happened outside the password endpoint, such as a passkey, and loads its profile. */
     establish: (tokens: AuthTokens) => signedIn(tokens),

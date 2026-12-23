@@ -14,6 +14,7 @@
     "./accounts.css": "./src/styles/accounts.css",
     "./account.css": "./src/styles/account.css",
     "./account-security.css": "./src/styles/account-security.css",
+    "./flow-security.css": "./src/styles/flow-security.css",
     "./console.css": "./src/styles/console.css"
   },
   "scripts": {

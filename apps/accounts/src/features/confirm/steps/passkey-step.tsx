@@ -1,4 +1,4 @@
-import { FlowButton, FlowCallout, FlowIcon, FlowNotice, FlowStep, FlowWaiting } from '@yahel/ui';
+import { FlowArtCard, FlowButton, FlowNotice, FlowStep, FlowWaiting } from '@yahel/ui';
 import { useConfirmFlow } from '../confirm-flow';
 import { confirmMessages as m } from '../messages';
 import { StepFrame } from './step-frame';
@@ -15,9 +15,9 @@ export function PasskeyStep() {
         {request.isPending ? (
           <FlowWaiting title={m.passkeyWaiting}>{m.passkeyWaitingDetail}</FlowWaiting>
         ) : (
-          <FlowCallout icon={<FlowIcon name="passkey" />} title={m.passkeyAsks}>
+          <FlowArtCard illustration="passkey" title={m.passkeyAsks}>
             {state.passkeyOnThisDevice ? m.passkeyHere : m.passkeyAnywhere}
-          </FlowCallout>
+          </FlowArtCard>
         )}
         {state.passkeyCancelled && !request.isPending ? <FlowNotice>{m.passkeyCancelled}</FlowNotice> : null}
       </FlowStep.Body>

@@ -16,6 +16,8 @@ export const Route = createFileRoute('/challenge')({
   errorComponent: PageRouteError,
 });
 
+const goTo = (address: string) => window.location.assign(address);
+
 function ChallengeLayout() {
   const { session, queryClient, capabilities, passkeys, signIn, config } = Route.useRouteContext();
   const search = Route.useSearch();
@@ -38,7 +40,7 @@ function ChallengeLayout() {
           void navigate({ to: '/signin/recover' });
         }}
         navigate={(step, options) => void navigate({ to: '/challenge', search: (previous) => ({ ...previous, step }), replace: options?.replace })}
-        go={(address) => window.location.assign(address)}
+        go={goTo}
         screens={{ account: profile?.email ?? null, exits: { signIn: '/signin', support: config.helpUrl }, serviceStatus: capabilities.serviceStatus }}
       >
         <ConfirmStepScreen />

@@ -1,16 +1,15 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { PasskeyChecker } from '@yahel/auth';
-import { enterChallenge } from './challenge-entry';
-import type { ConfirmEntryContext } from './challenge-entry';
+import { readChallenge } from './challenge-entry';
+import type { ConfirmEntryContext, ConfirmSession } from './challenge-entry';
 import type { ConfirmSearch } from './search';
 
 // The server keeps a passkey challenge 60 seconds; a fresh one is fetched before that while the step is open.
 const PASSKEY_CHALLENGE_LIFETIME = 50_000;
 
 /** Asks for the passkey challenge ahead of the press, so the prompt opens inside it. The challenge stays in the checker. */
-export const passkeyChallengeQuery = (checker: PasskeyChecker<unknown>, id: string) =>
+export const passkeyChallengeQuery = ({ checker, handle, id }: Pick<ConfirmSession, 'checker' | 'handle' | 'id'>) =>
   queryOptions({
-    queryKey: ['confirm', 'passkey-challenge', id],
+    queryKey: ['confirm', handle, 'passkey-challenge', id],
     queryFn: () => {
       checker.prepare();
       return true;
@@ -21,13 +20,13 @@ export const passkeyChallengeQuery = (checker: PasskeyChecker<unknown>, id: stri
   });
 
 /**
- * The challenge entered as the account the link names: this tab is switched to it (as choosing it in sign-in does)
- * and the challenge read. Read once per challenge; what it holds lasts as long as the page.
+ * The challenge, read as the account the link names, and where it stands. Only data: the tab is switched to the account
+ * after a ready read, outside the query. Read once per challenge, since an answered one can't be read again.
  */
 export const challengeEntryQuery = (context: ConfirmEntryContext, search: ConfirmSearch) =>
   queryOptions({
     queryKey: ['confirm', search.account, 'entry', search.c],
-    queryFn: () => enterChallenge(context, search),
+    queryFn: () => readChallenge(context, search),
     staleTime: Infinity,
     gcTime: Infinity,
     retry: false,

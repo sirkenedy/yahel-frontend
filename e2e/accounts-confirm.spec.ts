@@ -1,7 +1,7 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
 import { at } from './support/accounts';
-import { appCode, credentials, firstBackupCode, textedCode } from './support/api';
+import { appCode, boardDevices, credentials, firstBackupCode, textedCode } from './support/api';
 import { everyWay, openChallenge } from './support/confirm';
 
 const password = (page: Page) => page.getByLabel('Password', { exact: true });
@@ -56,6 +56,13 @@ test.describe('accounts: Confirm it’s you', () => {
     expect(confirmCalls(api, 'finish')).toHaveLength(1);
   });
 
+  test('a passkey made on another device doesn’t count as this device’s', async ({ page }) => {
+    const elsewhere = boardDevices().map((device) => ({ ...device, current: device.clientId === 'client-windows' }));
+    await openChallenge(page, { passkeyOnThisDevice: true, security: { [credentials.email]: { devices: elsewhere } } });
+
+    await expect(page.getByRole('heading', { name: 'Enter your password.' })).toBeVisible();
+  });
+
   test('a closed passkey prompt is no failure: it says so, and another way can be tried', async ({ page }) => {
     await openChallenge(page, { passkeyOnThisDevice: true, passkeys: 'cancelled' });
     await page.getByRole('button', { name: 'Continue' }).click();
@@ -70,6 +77,8 @@ test.describe('accounts: Confirm it’s you', () => {
     await openChallenge(page, everyWay);
     await page.getByRole('link', { name: 'Try another way' }).click();
 
+    // One list, so its length is announced: each way, then help.
+    await expect(page.getByRole('main').getByRole('list').getByRole('listitem')).toHaveCount(6);
     const ways = page.getByRole('main').getByRole('link', { name: /^(?!Back$)/ });
     await expect(ways).toHaveText([/^Use your passkey/, /^Enter your password/, /^Get a code from your authenticator app/, /^Get a code by text message/, /^Enter a backup code/, /^Get help/]);
     await expect(page.getByRole('link', { name: /^Enter your password/ })).toContainText(`The password for ${credentials.email}`);

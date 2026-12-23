@@ -4,7 +4,7 @@ import type { AccountCapabilities, ClientAccount, Profile, RecoveryMethod, Recov
 import { browserPasskeyEnvironment } from '@yahel/auth';
 import type { PasskeyClient, PasskeyEnvironment, PasskeyRegistrar, Session } from '@yahel/auth';
 import type { FlowDirection } from '@yahel/ui';
-import { createContext, use } from 'react';
+import { createContext, use, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useStore } from 'zustand';
 import { requestStatus as status } from '../../flow/use-flow-request';
@@ -20,7 +20,7 @@ import { accountsQuery } from '../../flow/accounts';
 import { passkeyChallengeQuery, passkeyCreationQuery, recoveryOptionsQuery, secondStepPasskeyQuery } from './queries';
 import { firstSecondStepWay, secondStepWays } from './second-step';
 import type { SecondStepWay } from './second-step';
-import { useSignInRequests } from './requests';
+import { preloadPasskeyOfferCheck, useSignInRequests } from './requests';
 import type { SignInRequests } from './requests';
 import type { SignInStore } from './store';
 
@@ -168,6 +168,7 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
 
   const requests = useSignInRequests({ visit: travel.visit, session, capabilities, passkeys, store, queryClient, navigate, isShown, leave: returning ? leave : null, adminOnly, checkPhone, recoveryOptions: () => recoveryOptions.data ?? [], passkeyEnvironment, registrar });
   useQuery({ ...passkeyCreationQuery(registrar), enabled: step === 'passkey-offer' && (registrar?.isSupported() ?? false) });
+  useEffect(() => preloadPasskeyOfferCheck(step, registrar), [step, registrar]);
   const secondStep = secondStepWays(flow.secondSteps, { textCodes: capabilities.textCodes !== null, passkeys: passkeyOffered });
   // Fetched when the step opens, so the device's prompt can open inside the press.
   useQuery({ ...secondStepPasskeyQuery(requests.prepareSecondStepPasskey, flow.challengeToken), enabled: step === 'code' && secondStep.includes('passkey') });

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type { Profile } from '@yahel/api-client';
 import type { ConfirmChange } from '@yahel/auth';
 import { FlowWaiting } from '@yahel/ui';
@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useStore } from 'zustand';
 import type { ScreenFacts } from '../../flow/step-frame';
+import { confirmSessionFor, enterAccount } from './challenge-entry';
 import type { ConfirmEntry, ConfirmEntryContext } from './challenge-entry';
 import { ConfirmFlowProvider } from './confirm-flow';
 import { ConfirmStates } from './confirm-states';
@@ -43,11 +44,28 @@ export function ChallengeScreens(props: ChallengeScreensProps) {
   const account = known.status === 'ready' || known.status === 'signed-out' ? known.account : null;
   const signInHref = account ? `/signin?account=${account.handle}` : '/signin';
   if (known.status !== 'ready') return <ConfirmStates kind={known.status} accountHref={props.cancelTo} signInHref={signInHref} onRetry={() => void entry.refetch()} />;
-  return <ReadyChallenge {...props} entry={known} />;
+  return <AsAccount {...props} entry={known} signInHref={signInHref} />;
 }
 
-function ReadyChallenge({ entry, search, change, profile, accountHome, cancelTo, helpHref, forgotPassword, navigate, go, screens, children }: ChallengeScreensProps & { entry: ReadyEntry }) {
-  const state = useStore(entry.flow.store);
+/** A challenge known to be real: only now does this tab become the account it is for, as choosing it in sign-in does. */
+function AsAccount(props: ChallengeScreensProps & { entry: ReadyEntry; signInHref: string }) {
+  const { session } = props.context;
+  const handle = props.search.account ?? '';
+  const isAccount = useStore(session.store, (snapshot) => snapshot.handle === handle);
+  const entering = useMutation({ mutationFn: () => enterAccount(session, handle, props.entry.account) });
+  const { isIdle, mutate } = entering;
+  useEffect(() => {
+    if (!isAccount && isIdle) mutate();
+  }, [isAccount, isIdle, mutate]);
+
+  if (isAccount) return <ReadyChallenge {...props} />;
+  if (isIdle || entering.isPending) return <FlowWaiting title={m.loading}>{null}</FlowWaiting>;
+  return <ConfirmStates kind="signed-out" accountHref={props.cancelTo} signInHref={props.signInHref} onRetry={() => undefined} />;
+}
+
+function ReadyChallenge({ context, entry, search, change, profile, accountHome, cancelTo, helpHref, forgotPassword, navigate, go, screens, children }: ChallengeScreensProps & { entry: ReadyEntry }) {
+  const flow = confirmSessionFor(search.c ?? '', search.account ?? '', context.session);
+  const state = useStore(flow.store);
   const asked = stepNamed(search.step);
   // A reload, a pasted address or Forward may name a step that can't be shown yet: the nearest one that can is.
   const step = resumeStep(asked, state, entry.facts);
@@ -61,7 +79,7 @@ function ReadyChallenge({ entry, search, change, profile, accountHome, cancelTo,
   return (
     <ConfirmFlowProvider
       step={step}
-      flow={entry.flow}
+      flow={flow}
       facts={entry.facts}
       challenge={entry.challenge}
       account={entry.account}
