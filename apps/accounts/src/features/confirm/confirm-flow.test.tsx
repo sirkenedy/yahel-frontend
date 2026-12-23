@@ -14,7 +14,7 @@ const setup = (step: ConfirmStep = 'password') => {
   const store = createConfirmStore();
   const confirm = { password: vi.fn(), totp: vi.fn(), sms: vi.fn(), smsSend: vi.fn(), backupCode: vi.fn() };
   const checker = { prepare: vi.fn(), check: vi.fn() };
-  const flow = { id: 'challenge-1', store, security: { confirm }, checker } as unknown as ConfirmSession;
+  const flow = { id: 'challenge-1', handle: 'handle-0-amara', store, security: { confirm }, checker } as unknown as ConfirmSession;
   const navigate = vi.fn();
   const go = vi.fn();
   let latest: ConfirmFlowValue | undefined;

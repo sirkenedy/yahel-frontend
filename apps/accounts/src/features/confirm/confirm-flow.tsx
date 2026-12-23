@@ -100,7 +100,7 @@ export function ConfirmFlowProvider({ step, flow, facts, challenge, account, pro
   const { returnPath } = useStore(flow.store);
   const travel = useStepTravel(step, directionOf);
   const requests = useConfirmRequests({ visit: travel.visit, flow, navigate });
-  useQuery({ ...passkeyChallengeQuery(flow.checker, flow.id), enabled: step === 'passkey' });
+  useQuery({ ...passkeyChallengeQuery(flow), enabled: step === 'passkey' });
 
   const address = shellAddressOf(returnPath, accountHome) ?? accountHome;
   const back = backOf(step, facts);

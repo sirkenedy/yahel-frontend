@@ -258,6 +258,21 @@ export function createSession(options: SessionOptions) {
      */
     switchTo: (slot: number, handle?: string) => enter(slot, handle).catch(() => false),
 
+    /**
+     * A client that calls as another signed-in account of this browser while the tab stays on its own: for a read that
+     * decides whether to switch at all. Resolves null when the slot no longer holds that account, signed in.
+     */
+    async clientFor(slot: number, handle: string): Promise<ApiClient | null> {
+      const holds = () => slots.get(slot)?.handle === handle;
+      if (!holds() && !(settle(slot, await refreshSlot(slot).catch(() => 'unreachable' as const)) && holds())) return null;
+      return createApiClient({
+        baseUrl: options.baseUrl,
+        getAccessToken: () => (holds() ? (slots.get(slot)?.accessToken ?? null) : null),
+        refreshSession: async () => settle(slot, await refreshSlot(slot)) && holds(),
+        fetch: options.fetch,
+      });
+    },
+
     /** Signs an account in and makes it this tab's. The others in this browser stay signed in. */
     async signIn(email: string, password: string): Promise<SignInResult> {
       const result = await api.auth.login({ email, password });

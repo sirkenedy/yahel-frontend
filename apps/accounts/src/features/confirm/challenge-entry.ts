@@ -1,7 +1,6 @@
-import { queryOptions } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import { isApiError, passkeyCheckOf } from '@yahel/api-client';
-import type { AccountCapabilities, ClientAccount, ConfirmChallenge, ConfirmPassed } from '@yahel/api-client';
+import type { AccountCapabilities, ApiClient, ClientAccount, ConfirmChallenge, ConfirmPassed } from '@yahel/api-client';
 import { createSecurityClient } from '@yahel/api-client/security';
 import type { SecurityClient } from '@yahel/api-client/security';
 import { browserPasskeyEnvironment, createPasskeyChecker } from '@yahel/auth';
@@ -23,6 +22,8 @@ export interface ConfirmEntryContext {
 /** What one challenge's screens share for as long as it is open: its state, its client and its passkey check. */
 export interface ConfirmSession {
   id: string;
+  /** The account the challenge is for. */
+  handle: string;
   store: ConfirmStore;
   security: SecurityClient;
   checker: PasskeyChecker<ConfirmPassed>;
@@ -31,68 +32,68 @@ export interface ConfirmSession {
 /**
  * Where the challenge stands for this tab. `signed-out`: the account it names isn't signed in here (or isn't one of
  * this browser's at all), so no answer could reach the session that started it. `unavailable`: it could not be read.
+ * Plain data only: what a challenge's screens hold while it is open is `confirmSessionFor`'s.
  */
 export type ConfirmEntry =
-  | { status: 'ready'; account: ClientAccount | null; challenge: ConfirmChallenge; facts: ConfirmFacts; flow: ConfirmSession }
+  | { status: 'ready'; account: ClientAccount | null; challenge: ConfirmChallenge; facts: ConfirmFacts }
   | { status: 'expired' }
   | { status: 'signed-out'; account: ClientAccount | null }
   | { status: 'unavailable' };
 
-/**
- * The challenge, as its account sees it: the masked address, the ways set up and where a text would go. Keyed by the
- * account's handle, so another account's answer is never read. Read once: an answered challenge can't be read again.
- */
-const challengeQuery = (security: SecurityClient, handle: string, id: string) =>
-  queryOptions({
-    queryKey: ['confirm', handle, 'challenge', id],
-    queryFn: () => security.confirm.get(id),
-    staleTime: Infinity,
-    retry: false,
-  });
-
 let open: ConfirmSession | null = null;
 
-/** The challenge's own state, kept for as long as the page is open and started afresh for another challenge. */
-function sessionFor(id: string, session: Session, environment: PasskeyEnvironment): ConfirmSession {
-  if (open?.id === id) return open;
+/** The challenge's own state, kept for as long as the page is open and started afresh for another challenge or account. */
+export function confirmSessionFor(id: string, handle: string, session: Session, environment: PasskeyEnvironment = browserPasskeyEnvironment()): ConfirmSession {
+  if (open?.id === id && open.handle === handle) return open;
   const security = createSecurityClient(session.api);
   const check = passkeyCheckOf(
     () => security.confirm.passkeyBegin(id),
     (body) => security.confirm.passkeyFinish(id, body),
   );
-  open = { id, store: createConfirmStore(), security, checker: createPasskeyChecker(check, environment) };
+  open = { id, handle, store: createConfirmStore(), security, checker: createPasskeyChecker(check, environment) };
   return open;
 }
 
 /**
- * Makes the account the link names this tab's account, as choosing it in sign-in does. Resolves false when it isn't
- * signed in in this browser. Nothing of another account is cached to clear: the shell sends people here with a page
- * load, and the challenge itself is read under the account's handle.
+ * Who to read the challenge as: this tab's own client when it is already that account, else one for the account's
+ * slot that leaves this tab where it is. Null when the account isn't signed in in this browser.
  */
-async function beAccount({ session }: ConfirmEntryContext, handle: string, account: ClientAccount | null) {
-  if (session.store.getState().handle === handle) return true;
-  return Boolean(account?.signedIn) && (await session.switchTo(account!.slot, account!.handle));
+async function readerFor({ session }: ConfirmEntryContext, handle: string, account: ClientAccount | null): Promise<ApiClient | null> {
+  if (session.store.getState().handle === handle) return session.api;
+  return account?.signedIn ? session.clientFor(account.slot, handle) : null;
 }
 
 const isSignedOut = (error: unknown) => isApiError(error) && (error.status === 401 || error.code === 'SESSION_EXPIRED');
 
-/** Opens the challenge as the account it is for and reads it. The challenge's own screens never ask for another account. */
-export async function enterChallenge(context: ConfirmEntryContext, search: ConfirmSearch, environment: PasskeyEnvironment = browserPasskeyEnvironment()): Promise<ConfirmEntry> {
+/**
+ * Reads the challenge as the account the link names, without making it this tab's account: a link naming a challenge
+ * that isn't there switches nothing. The challenge's own screens never ask for another account.
+ */
+export async function readChallenge(context: ConfirmEntryContext, search: ConfirmSearch): Promise<ConfirmEntry> {
   const { c: id, account: handle } = search;
   if (!id || !handle) return { status: 'expired' };
   const accounts = await context.queryClient.ensureQueryData(accountsQuery(context.capabilities.directory)).catch(() => null);
   const account = accounts?.find((known) => known.handle === handle) ?? null;
-  if (!(await beAccount(context, handle, account))) return accounts ? { status: 'signed-out', account } : { status: 'unavailable' };
+  const reader = await readerFor(context, handle, account);
+  if (!reader) return accounts ? { status: 'signed-out', account } : { status: 'unavailable' };
 
-  const flow = sessionFor(id, context.session, environment);
-  if (flow.store.getState().expired) return { status: 'expired' };
   let challenge: ConfirmChallenge;
   try {
-    challenge = await context.queryClient.ensureQueryData(challengeQuery(flow.security, handle, id));
+    challenge = await createSecurityClient(reader).confirm.get(id);
   } catch (error) {
     if (isSpentChallenge(error)) return { status: 'expired' };
     return isSignedOut(error) ? { status: 'signed-out', account } : { status: 'unavailable' };
   }
   const facts: ConfirmFacts = { methods: challenge.methods, passkeyOnThisDevice: challenge.passkeyOnThisDevice, passkeysOffered: context.passkeys?.isSupported() ?? false };
-  return { status: 'ready', account, challenge, facts, flow };
+  return { status: 'ready', account, challenge, facts };
+}
+
+/**
+ * Makes the account a challenge was read as this tab's, as choosing it in sign-in does: only once the challenge is
+ * known to be real. Resolves false when it can no longer be used. Nothing of another account is cached to clear: the
+ * shell sends people here with a page load.
+ */
+export async function enterAccount(session: Session, handle: string, account: ClientAccount | null) {
+  if (session.store.getState().handle === handle) return true;
+  return Boolean(account?.signedIn) && (await session.switchTo(account!.slot, handle));
 }
