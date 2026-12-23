@@ -13,8 +13,11 @@ export const securityKey = (account: string) => ['security', account] as const;
  */
 export const summaryQuery = (security: SecurityClient, account: string) => queryOptions({ queryKey: [...securityKey(account), 'summary'], queryFn: () => security.summary() });
 export const checkupQuery = (security: SecurityClient, account: string) => queryOptions({ queryKey: [...securityKey(account), 'checkup'], queryFn: ({ signal }) => security.checkup(signal) });
-/** Devices by kind, as Your devices and the overview group them. */
-export const deviceGroupsQuery = (security: SecurityClient, account: string) => queryOptions({ queryKey: [...securityKey(account), 'devices'], queryFn: ({ signal }) => security.devices.groups(signal) });
+/**
+ * Devices by kind, as Your devices and the overview group them. Several pages read it, one after another as the person
+ * moves between them, so it is never aborted when one page goes: the next takes the same read.
+ */
+export const deviceGroupsQuery = (security: SecurityClient, account: string) => queryOptions({ queryKey: [...securityKey(account), 'devices'], queryFn: () => security.devices.groups() });
 export const passkeysQuery = (security: SecurityClient, account: string) => queryOptions({ queryKey: [...securityKey(account), 'passkeys'], queryFn: ({ signal }) => security.passkeys.list(signal) });
 export const phonesQuery = (security: SecurityClient, account: string) => queryOptions({ queryKey: [...securityKey(account), 'phones'], queryFn: async ({ signal }) => (await security.twoStep.phones.list(signal)).items });
 export const promptPhonesQuery = (security: SecurityClient, account: string) => queryOptions({ queryKey: [...securityKey(account), 'prompt-phones'], queryFn: async ({ signal }) => (await security.twoStep.promptPhones(signal)).items });
