@@ -1,5 +1,5 @@
 import { accountDirectoryOf, createApiClient, isApiError, isMfaRequired, isPhoneRequired } from '@yahel/api-client';
-import type { ApiClient, AuthTokens, PhoneChallengeSendBody, Profile, RegisterBusinessBody } from '@yahel/api-client';
+import type { ApiClient, AuthTokens, PhoneChallengeSendBody, Profile, RegisterBusinessBody, Schemas, SecondStep } from '@yahel/api-client';
 import { createStore } from 'zustand/vanilla';
 
 export type SessionStatus = 'unknown' | 'signed-out' | 'signed-in';
@@ -12,13 +12,25 @@ export interface SessionState {
   handle: string | null;
 }
 
+/** How a second-step code is sent: whether to trust this browser, and `sms` for a texted code. */
+export interface SecondStepAnswer {
+  trustDevice?: boolean;
+  method?: Schemas['MfaChallengeSubmitDto']['method'];
+}
+
 export interface SignedInAccount {
   slot: number;
   handle: string;
 }
 
-/** `phone-required`: no session until a code texted to the account's phone is checked (`completePhoneCheck`). */
-export type SignInResult = ({ ok: true } & SignedInAccount) | { ok: false; reason: 'mfa-required' | 'phone-required'; challengeToken: string };
+/**
+ * `phone-required`: no session until a code texted to the account's phone is checked (`completePhoneCheck`).
+ * `mfa-required` says which second steps are set up and whether backup codes are left, as the server does.
+ */
+export type SignInResult =
+  | ({ ok: true } & SignedInAccount)
+  | { ok: false; reason: 'mfa-required'; challengeToken: string; methods?: SecondStep[]; backupCodes?: boolean }
+  | { ok: false; reason: 'phone-required'; challengeToken: string };
 
 /**
  * What happened to the accounts that this tab did not do itself: in another tab, or on the server.
@@ -246,11 +258,26 @@ export function createSession(options: SessionOptions) {
      */
     switchTo: (slot: number, handle?: string) => enter(slot, handle).catch(() => false),
 
+    /**
+     * A client that calls as another signed-in account of this browser while the tab stays on its own: for a read that
+     * decides whether to switch at all. Resolves null when the slot no longer holds that account, signed in.
+     */
+    async clientFor(slot: number, handle: string): Promise<ApiClient | null> {
+      const holds = () => slots.get(slot)?.handle === handle;
+      if (!holds() && !(settle(slot, await refreshSlot(slot).catch(() => 'unreachable' as const)) && holds())) return null;
+      return createApiClient({
+        baseUrl: options.baseUrl,
+        getAccessToken: () => (holds() ? (slots.get(slot)?.accessToken ?? null) : null),
+        refreshSession: async () => settle(slot, await refreshSlot(slot)) && holds(),
+        fetch: options.fetch,
+      });
+    },
+
     /** Signs an account in and makes it this tab's. The others in this browser stay signed in. */
     async signIn(email: string, password: string): Promise<SignInResult> {
       const result = await api.auth.login({ email, password });
       if (isPhoneRequired(result)) return { ok: false, reason: 'phone-required', challengeToken: result.challengeToken };
-      if (isMfaRequired(result)) return { ok: false, reason: 'mfa-required', challengeToken: result.challengeToken };
+      if (isMfaRequired(result)) return { ok: false, reason: 'mfa-required', challengeToken: result.challengeToken, methods: result.methods, backupCodes: result.backupCodes };
       return { ok: true, ...(await signedIn(result)) };
     },
 
@@ -265,8 +292,12 @@ export function createSession(options: SessionOptions) {
     /** Checks a texted code for a phone challenge. A right one signs the account in, as a password sign-in does. */
     completePhoneCheck: async (challengeToken: string, code: string) => signedIn(await api.auth.phoneChallengeVerify({ challengeToken, code })),
 
-    /** Finishes a sign-in that stopped for a second step. `trustDevice` skips that step in this browser for 30 days. */
-    completeSecondStep: async (challengeToken: string, code: string, trustDevice = false) => signedIn(await api.auth.mfaChallenge({ challengeToken, code, trustDevice })),
+    /**
+     * Finishes a sign-in that stopped for a second step. `trustDevice` skips that step in this browser for 30 days;
+     * `method: 'sms'` says the code is one texted to a 2-Step phone, not the app's or a backup code.
+     */
+    completeSecondStep: async (challengeToken: string, code: string, { trustDevice = false, method }: SecondStepAnswer = {}) =>
+      signedIn(await api.auth.mfaChallenge({ challengeToken, code, trustDevice, ...(method ? { method } : {}) })),
 
     /** Starts a session from a sign-in that happened outside the password endpoint, such as a passkey, and loads its profile. */
     establish: (tokens: AuthTokens) => signedIn(tokens),
@@ -321,6 +352,24 @@ export interface BrowserSessionOptions {
   /** Keeps this tab's slot across a reload. An app whose addresses carry the slot (`/u/<slot>/`) does not need it. */
   rememberSlot?: boolean;
 }
+
+/** This browser's lasting storage, for the few things @yahel/auth keeps there; `null` where it can't be reached. */
+export const browserStorage = (): KeyValueStorage | null => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
+/** This tab's storage, for what must last only as long as the tab; `null` where it can't be reached. */
+export const tabStorage = (): KeyValueStorage | null => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+};
 
 export const createBrowserSession = (baseUrl: string, { rememberSlot = false }: BrowserSessionOptions = {}) =>
   createSession({

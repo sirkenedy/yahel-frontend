@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as BusinessRouteRouteImport } from './routes/business/route'
+import { Route as ChallengeRouteRouteImport } from './routes/challenge/route'
 import { Route as OauthRouteRouteImport } from './routes/oauth/route'
 import { Route as PersonalRouteRouteImport } from './routes/personal/route'
 import { Route as SigninRouteRouteImport } from './routes/signin/route'
@@ -67,6 +68,7 @@ import { Route as SigninHelpRouteImport } from './routes/signin/help'
 import { Route as SigninHelpSentRouteImport } from './routes/signin/help-sent'
 import { Route as SigninNewPasswordRouteImport } from './routes/signin/new-password'
 import { Route as SigninPasskeyRouteImport } from './routes/signin/passkey'
+import { Route as SigninPasskeyOfferRouteImport } from './routes/signin/passkey-offer'
 import { Route as SigninPasswordRouteImport } from './routes/signin/password'
 import { Route as SigninRecoverRouteImport } from './routes/signin/recover'
 import { Route as SigninRecoverCodeRouteImport } from './routes/signin/recover-code'
@@ -84,6 +86,11 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
 const BusinessRouteRoute = BusinessRouteRouteImport.update({
   id: '/business',
   path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengeRouteRoute = ChallengeRouteRouteImport.update({
+  id: '/challenge',
+  path: '/challenge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OauthRouteRoute = OauthRouteRouteImport.update({
@@ -361,6 +368,11 @@ const SigninPasskeyRoute = SigninPasskeyRouteImport.update({
   path: '/passkey',
   getParentRoute: () => SigninRouteRoute,
 } as any)
+const SigninPasskeyOfferRoute = SigninPasskeyOfferRouteImport.update({
+  id: '/passkey-offer',
+  path: '/passkey-offer',
+  getParentRoute: () => SigninRouteRoute,
+} as any)
 const SigninPasswordRoute = SigninPasswordRouteImport.update({
   id: '/password',
   path: '/password',
@@ -381,6 +393,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/business': typeof BusinessRouteRouteWithChildren
+  '/challenge': typeof ChallengeRouteRoute
   '/oauth': typeof OauthRouteRouteWithChildren
   '/personal': typeof PersonalRouteRouteWithChildren
   '/signin': typeof SigninRouteRouteWithChildren
@@ -432,6 +445,7 @@ export interface FileRoutesByFullPath {
   '/signin/help-sent': typeof SigninHelpSentRoute
   '/signin/new-password': typeof SigninNewPasswordRoute
   '/signin/passkey': typeof SigninPasskeyRoute
+  '/signin/passkey-offer': typeof SigninPasskeyOfferRoute
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
@@ -442,6 +456,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/challenge': typeof ChallengeRouteRoute
   '/oauth': typeof OauthRouteRouteWithChildren
   '/admin/add-passkey': typeof AdminAddPasskeyRoute
   '/admin/code': typeof AdminCodeRoute
@@ -491,6 +506,7 @@ export interface FileRoutesByTo {
   '/signin/help-sent': typeof SigninHelpSentRoute
   '/signin/new-password': typeof SigninNewPasswordRoute
   '/signin/passkey': typeof SigninPasskeyRoute
+  '/signin/passkey-offer': typeof SigninPasskeyOfferRoute
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
@@ -504,6 +520,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/business': typeof BusinessRouteRouteWithChildren
+  '/challenge': typeof ChallengeRouteRoute
   '/oauth': typeof OauthRouteRouteWithChildren
   '/personal': typeof PersonalRouteRouteWithChildren
   '/signin': typeof SigninRouteRouteWithChildren
@@ -555,6 +572,7 @@ export interface FileRoutesById {
   '/signin/help-sent': typeof SigninHelpSentRoute
   '/signin/new-password': typeof SigninNewPasswordRoute
   '/signin/passkey': typeof SigninPasskeyRoute
+  '/signin/passkey-offer': typeof SigninPasskeyOfferRoute
   '/signin/password': typeof SigninPasswordRoute
   '/signin/recover': typeof SigninRecoverRoute
   '/signin/recover-code': typeof SigninRecoverCodeRoute
@@ -569,6 +587,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/business'
+    | '/challenge'
     | '/oauth'
     | '/personal'
     | '/signin'
@@ -620,6 +639,7 @@ export interface FileRouteTypes {
     | '/signin/help-sent'
     | '/signin/new-password'
     | '/signin/passkey'
+    | '/signin/passkey-offer'
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
@@ -630,6 +650,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/challenge'
     | '/oauth'
     | '/admin/add-passkey'
     | '/admin/code'
@@ -679,6 +700,7 @@ export interface FileRouteTypes {
     | '/signin/help-sent'
     | '/signin/new-password'
     | '/signin/passkey'
+    | '/signin/passkey-offer'
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
@@ -691,6 +713,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/business'
+    | '/challenge'
     | '/oauth'
     | '/personal'
     | '/signin'
@@ -742,6 +765,7 @@ export interface FileRouteTypes {
     | '/signin/help-sent'
     | '/signin/new-password'
     | '/signin/passkey'
+    | '/signin/passkey-offer'
     | '/signin/password'
     | '/signin/recover'
     | '/signin/recover-code'
@@ -755,6 +779,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   BusinessRouteRoute: typeof BusinessRouteRouteWithChildren
+  ChallengeRouteRoute: typeof ChallengeRouteRoute
   OauthRouteRoute: typeof OauthRouteRouteWithChildren
   PersonalRouteRoute: typeof PersonalRouteRouteWithChildren
   SigninRouteRoute: typeof SigninRouteRouteWithChildren
@@ -781,6 +806,13 @@ declare module '@tanstack/react-router' {
       path: '/business'
       fullPath: '/business'
       preLoaderRoute: typeof BusinessRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/challenge': {
+      id: '/challenge'
+      path: '/challenge'
+      fullPath: '/challenge'
+      preLoaderRoute: typeof ChallengeRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oauth': {
@@ -1168,6 +1200,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SigninPasskeyRouteImport
       parentRoute: typeof SigninRouteRoute
     }
+    '/signin/passkey-offer': {
+      id: '/signin/passkey-offer'
+      path: '/passkey-offer'
+      fullPath: '/signin/passkey-offer'
+      preLoaderRoute: typeof SigninPasskeyOfferRouteImport
+      parentRoute: typeof SigninRouteRoute
+    }
     '/signin/password': {
       id: '/signin/password'
       path: '/password'
@@ -1325,6 +1364,7 @@ interface SigninRouteRouteChildren {
   SigninHelpSentRoute: typeof SigninHelpSentRoute
   SigninNewPasswordRoute: typeof SigninNewPasswordRoute
   SigninPasskeyRoute: typeof SigninPasskeyRoute
+  SigninPasskeyOfferRoute: typeof SigninPasskeyOfferRoute
   SigninPasswordRoute: typeof SigninPasswordRoute
   SigninRecoverRoute: typeof SigninRecoverRoute
   SigninRecoverCodeRoute: typeof SigninRecoverCodeRoute
@@ -1342,6 +1382,7 @@ const SigninRouteRouteChildren: SigninRouteRouteChildren = {
   SigninHelpSentRoute: SigninHelpSentRoute,
   SigninNewPasswordRoute: SigninNewPasswordRoute,
   SigninPasskeyRoute: SigninPasskeyRoute,
+  SigninPasskeyOfferRoute: SigninPasskeyOfferRoute,
   SigninPasswordRoute: SigninPasswordRoute,
   SigninRecoverRoute: SigninRecoverRoute,
   SigninRecoverCodeRoute: SigninRecoverCodeRoute,
@@ -1356,6 +1397,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   BusinessRouteRoute: BusinessRouteRouteWithChildren,
+  ChallengeRouteRoute: ChallengeRouteRoute,
   OauthRouteRoute: OauthRouteRouteWithChildren,
   PersonalRouteRoute: PersonalRouteRouteWithChildren,
   SigninRouteRoute: SigninRouteRouteWithChildren,

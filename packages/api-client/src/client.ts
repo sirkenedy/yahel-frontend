@@ -1,6 +1,6 @@
 import { ApiError } from './errors';
 import type { paths } from './schema';
-import type { AccountDevice, ConfirmedIdentity, NewBackupCodes, SecuritySummary, TotpEnrolment, Acknowledgement, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, LinkedApp, LinkedAppDetail, LinkedAppPart, OAuthApproval, OAuthApprovalBody, OAuthDecision, OAuthRequest, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
+import type { Acknowledgement, CodeSent, ListOf, ListQuery, AuthContext, AuthenticationResponseJSON, AuthTokens, BusinessRegistration, City, ClientAccount, Country, CountryState, LoginResult, PasskeyChallenge, PasskeyFinishBody, PasskeyItem, PasskeyRegistered, PasskeySignInResult, RegistrationResponseJSON, WebAuthnCreationOptions, WebAuthnRequestOptions, PhoneChallengeSendBody, PhoneChallengeSent, PhoneChallengeVerifyBody, LinkedApp, LinkedAppDetail, LinkedAppPart, OAuthApproval, OAuthApprovalBody, OAuthDecision, OAuthRequest, Profile, RecoveryMethods, RefreshedTokens, RegisterBusinessBody, Schemas, FindableGroup, FindableGroupListQuery, GroupDelivery, GroupDetail, GroupJoined, GroupJoinRequest, GroupJoinRequested, GroupMember, GroupMemberInput, GroupMemberList, GroupMemberListQuery, GroupMembersAdded, GroupMembersRemoved, MyGroup, MyGroupListQuery } from './types';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type Path = keyof paths;
@@ -157,7 +157,10 @@ export function createApiClient(options: ApiClientOptions) {
       removeAccount: (handle: string) => request<Schemas['ClientRemovedResponseDto']>('DELETE', '/api/v1/auth/accounts/{handle}', { params: { handle } }),
       /** Finishes a sign-in refused with `FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED`: the new password, with the token that refusal carried, signs in as login does. */
       completePasswordChange: (body: Schemas['PasswordChangeRequiredDto']) => request<AuthTokens>('POST', '/api/v1/auth/password-change-required', { body }),
-      mfaChallenge: (body: Schemas['MfaChallengeSubmitDto']) => request<AuthTokens>('POST', '/api/v1/auth/mfa/challenge', { body }),
+      /** The second step: a code (`method: 'sms'` for a texted one), or a passkey's answer to `passkeys.authenticateBegin`. */
+      mfaChallenge: (body: Omit<Schemas['MfaChallengeSubmitDto'], 'passkeyResponse'> & { passkeyResponse?: AuthenticationResponseJSON }) => request<AuthTokens>('POST', '/api/v1/auth/mfa/challenge', { body }),
+      /** Texts a sign-in code to the account's ready 2-Step phone; `mfaChallenge` takes it with `method: 'sms'`. */
+      mfaSmsSend: (challengeToken: string) => request<CodeSent>('POST', '/api/v1/auth/mfa/challenge/sms/send', { body: { challengeToken } }),
       forgotPassword: (body: Schemas['ForgotPasswordDto']) => request<Acknowledgement>('POST', '/api/v1/auth/forgot-password', { body }),
       resetPassword: (body: Schemas['ResetPasswordDto']) => request<Acknowledgement>('POST', '/api/v1/auth/reset-password', { body }),
       verifyEmail: (body: Schemas['VerifyEmailDto']) => request<Acknowledgement>('POST', '/api/v1/auth/verify-email', { body }),
@@ -175,39 +178,11 @@ export function createApiClient(options: ApiClientOptions) {
         /** A challenge to create a passkey for the signed-in account, bound to it. */
         registerBegin: () => request<PasskeyChallenge<WebAuthnCreationOptions>>('POST', '/api/v1/auth/passkey/register/begin', { auth: true }),
         registerFinish: (body: PasskeyFinishBody<RegistrationResponseJSON>) => request<PasskeyRegistered>('POST', '/api/v1/auth/passkey/register/finish', { auth: true, body }),
-        /** Needs a recent "Confirm it's you" (`CONFIRM_REQUIRED`). */
-        remove: (credentialId: string) => request<null>('DELETE', '/api/v1/auth/passkey/{credentialId}', { auth: true, params: { credentialId } }),
-      },
-      /** Signs out every other session of this account, keeping this one. Outside apps are left to Linked apps. */
-      revokeOtherSessions: () => request<Schemas['RevokeOtherSessionsResponseDto']>('POST', '/api/v1/auth/sessions/revoke-others', { auth: true }),
-      /** The devices the account signed in from; `current` marks this one. */
-      devices: {
-        list: () => request<AccountDevice[]>('GET', '/api/v1/auth/devices', { auth: true }),
-        /** Signs a device out: ends its sessions and clears its trust. */
-        remove: (clientId: string) => request<null>('DELETE', '/api/v1/auth/devices/{clientId}', { auth: true, params: { clientId } }),
       },
     },
     me: {
       get: (signal?: AbortSignal) => request<Profile>('GET', '/api/v1/me', { auth: true, signal }),
       update: (body: Schemas['UpdateProfileDto']) => request<Profile>('PATCH', '/api/v1/me', { auth: true, body }),
-      /** The Security page in one read: password, 2-Step Verification, passkeys, recovery contacts (masked) and other sessions. */
-      security: () => request<SecuritySummary>('GET', '/api/v1/me/security', { auth: true }),
-      /** Keeps this session signed in; `revokeOtherSessions` signs out the others. Asks for the current password, not a recent confirm. */
-      changePassword: (body: Schemas['ChangePasswordDto']) => request<null>('PUT', '/api/v1/me/password', { auth: true, body }),
-      /** "Confirm it's you": sensitive changes answer `CONFIRM_REQUIRED` without one in the last 10 minutes, on this session. */
-      confirm: {
-        password: (body: Schemas['ConfirmPasswordDto']) => request<ConfirmedIdentity>('POST', '/api/v1/me/confirm', { auth: true, body }),
-        passkeyBegin: () => request<PasskeyChallenge<WebAuthnRequestOptions>>('POST', '/api/v1/me/confirm/passkey/begin', { auth: true }),
-        passkeyFinish: (body: PasskeyFinishBody<AuthenticationResponseJSON>) => request<ConfirmedIdentity>('POST', '/api/v1/me/confirm/passkey/finish', { auth: true, body }),
-      },
-      /** The authenticator app. Starting, new backup codes and turning it off need a recent confirm; the last two also a code from the app. */
-      mfa: {
-        totpEnrol: () => request<TotpEnrolment>('POST', '/api/v1/me/mfa/totp/enrol', { auth: true }),
-        /** The first right code turns 2-Step Verification on and answers the backup codes, once. */
-        totpConfirm: (body: Schemas['MfaTotpCodeDto']) => request<NewBackupCodes>('POST', '/api/v1/me/mfa/totp/confirm', { auth: true, body }),
-        regenerateBackupCodes: (body: Schemas['MfaTotpCodeDto']) => request<NewBackupCodes>('POST', '/api/v1/me/mfa/backup-codes/regenerate', { auth: true, body }),
-        disableTotp: (body: Schemas['MfaTotpCodeDto']) => request<null>('DELETE', '/api/v1/me/mfa/totp', { auth: true, body }),
-      },
       recovery: {
         /** The ways back in as they stand, masked. */
         get: (signal?: AbortSignal) => request<RecoveryMethods>('GET', '/api/v1/me/recovery', { auth: true, signal }),

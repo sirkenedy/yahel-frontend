@@ -27,34 +27,36 @@ export interface PasskeyOwner {
 
 const describeAttestation = (credential: PublicKeyCredential): PasskeyAttestation => {
   const response = credential.response as AuthenticatorAttestationResponse;
+  const attachment = credential.authenticatorAttachment;
   return {
     credentialId: toBase64Url(credential.rawId),
     clientDataJSON: toBase64Url(response.clientDataJSON),
     attestationObject: toBase64Url(response.attestationObject),
     transports: response.getTransports?.() ?? [],
+    ...(attachment === 'platform' || attachment === 'cross-platform' ? { attachment } : {}),
   };
 };
 
 /**
  * Asks the device to make a passkey answering `options`, already fetched (`beginForAccount`). Resolves `cancelled` when
- * the person dismisses the prompt or it times out. Call from a press handler.
+ * the person dismisses the prompt or it times out. Rejects with an error `isExistingPasskey` names when the device
+ * already holds one of the account's passkeys. Call from a press handler; `passkeyPlaceOf` narrows where it is made.
  */
 export async function createPasskey(options: PasskeyCreationOptions, owner: PasskeyOwner, environment: PasskeyCreationEnvironment): Promise<NewPasskeyResult> {
   if (!environment.credentials) return { status: 'cancelled' };
+  const publicKey: PublicKeyCredentialCreationOptions = {
+    challenge: toBytes(options.challenge),
+    rp: options.rp,
+    user: { id: toBytes(options.userHandle), name: owner.address, displayName: owner.name },
+    pubKeyCredParams: options.algorithms.map((alg) => ({ type: 'public-key' as const, alg })),
+    excludeCredentials: options.excludeCredentials?.map((id) => ({ type: 'public-key' as const, id: toBytes(id) })),
+    timeout: options.timeoutMs,
+    authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+    attestation: 'none',
+  };
   let credential: Credential | null;
   try {
-    credential = await environment.credentials.create({
-      publicKey: {
-        challenge: toBytes(options.challenge),
-        rp: options.rp,
-        user: { id: toBytes(options.userHandle), name: owner.address, displayName: owner.name },
-        pubKeyCredParams: options.algorithms.map((alg) => ({ type: 'public-key' as const, alg })),
-        excludeCredentials: options.excludeCredentials?.map((id) => ({ type: 'public-key' as const, id: toBytes(id) })),
-        timeout: options.timeoutMs,
-        authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
-        attestation: 'none',
-      },
-    });
+    credential = await environment.credentials.create({ publicKey });
   } catch (error) {
     if (isDismissal(error)) return { status: 'cancelled' };
     throw error;

@@ -5,8 +5,8 @@ import { accountAreaMessages as m } from './area-messages';
  * The sections of the account for the account in `slot`, in the side menu's order. Only sections that exist are listed:
  * Home and Personal info join here when they are built. The first is where the account opens.
  */
-export const accountSections = (slot: string): AccountSection[] => [
-  { id: 'security', label: m.sections.security, icon: 'lock', href: `/u/${slot}/security` },
+export const accountSections = (slot: string, recommendations = 0): AccountSection[] => [
+  { id: 'security', label: m.sections.security, icon: 'lock', href: `/u/${slot}/security`, ...(recommendations ? { badge: { text: String(recommendations), label: m.recommendations(recommendations) } } : {}) },
   { id: 'linked-apps', label: m.sections.linkedApps, icon: 'apps', href: `/u/${slot}/linked-apps` },
 ];
 

@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./admin": "./src/admin.ts",
+    "./security": "./src/security.ts",
     "./standins": "./src/standins/index.ts"
   },
   "scripts": {

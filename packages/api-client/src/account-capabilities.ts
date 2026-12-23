@@ -1,10 +1,9 @@
-import type { AccountCapabilities, AccountDirectory, AdminAccess, AccountHelpDesk, AddressAvailability, DomainClaims, DomainMarket, PasskeyAssertion, PasskeyAssertionOptions, PasskeyCeremony, PasskeyConfirmation, PasskeyRegistration, RecoveryChannels, ServiceStatus, ServiceWindow, SignUpPreferences, StandInName, TextCodeSender, TrustedContacts, WorkspaceBilling } from './capabilities';
+import type { AccountCapabilities, AccountDirectory, AdminAccess, AccountHelpDesk, AddressAvailability, DomainClaims, DomainMarket, PasskeyAssertion, PasskeyAssertionOptions, PasskeyCeremony, PasskeyCheck, PasskeyRegistration, RecoveryChannels, ServiceStatus, ServiceWindow, SignUpPreferences, StandInName, TextCodeSender, TrustedContacts, WorkspaceBilling } from './capabilities';
 import type { ApiClient } from './client';
-import type { PasskeyChallenge, WebAuthnRequestOptions } from './types';
+import type { AuthenticationResponseJSON, PasskeyChallenge, PasskeyFinishBody, WebAuthnRequestOptions } from './types';
 
 /** The stand-in implementations, as `@yahel/api-client/standins` builds them. */
 export interface StandIns {
-  textCodes: TextCodeSender;
   recoveryByPhone: Pick<RecoveryChannels, 'options' | 'send'>;
   helpDesk: AccountHelpDesk;
   preferences: SignUpPreferences;
@@ -97,10 +96,16 @@ export const passkeySignInOf = (api: Pick<ApiClient, 'auth'>): PasskeyCeremony =
   finish: (challengeToken, assertion) => api.auth.passkeys.authenticateFinish(assertionBodyOf(challengeToken, assertion)),
 });
 
-/** "Confirm it's you" with a passkey of the signed-in account (`/me/confirm/passkey/*`): the same ceremony as signing in, ending in a confirm. */
-export const passkeyConfirmationOf = (api: Pick<ApiClient, 'me'>): PasskeyConfirmation => ({
-  begin: async () => assertionOptionsOf(await api.me.confirm.passkeyBegin()),
-  finish: (challengeToken, assertion) => api.me.confirm.passkeyFinish(assertionBodyOf(challengeToken, assertion)),
+/**
+ * A passkey check of the signed-in account that is not a sign-in: "Confirm it's you" on a challenge, or "Try it out".
+ * The same ceremony as signing in, through the `begin` and `finish` routes given, ending in what `finish` answers.
+ */
+export const passkeyCheckOf = <Result>(
+  begin: () => Promise<PasskeyChallenge<WebAuthnRequestOptions>>,
+  finish: (body: PasskeyFinishBody<AuthenticationResponseJSON>) => Promise<Result>,
+): PasskeyCheck<Result> => ({
+  begin: async () => assertionOptionsOf(await begin()),
+  finish: (challengeToken, assertion) => finish(assertionBodyOf(challengeToken, assertion)),
 });
 
 /** Passkey creation for the signed-in account through `/auth/passkey/register/*`; the server verifies a `RegistrationResponseJSON`. */
@@ -117,7 +122,7 @@ export const passkeyRegistrationOf = (api: Pick<ApiClient, 'auth'>): PasskeyRegi
       excludeCredentials: (options.excludeCredentials ?? []).map(({ id }) => id),
     };
   },
-  async finish(challengeToken, attestation) {
+  async finish(challengeToken, attestation, deviceName) {
     await api.auth.passkeys.registerFinish({
       challengeToken,
       response: {
@@ -125,8 +130,10 @@ export const passkeyRegistrationOf = (api: Pick<ApiClient, 'auth'>): PasskeyRegi
         rawId: attestation.credentialId,
         type: 'public-key',
         response: { clientDataJSON: attestation.clientDataJSON, attestationObject: attestation.attestationObject, transports: attestation.transports },
+        ...(attestation.attachment ? { authenticatorAttachment: attestation.attachment } : {}),
         clientExtensionResults: {},
       },
+      ...(deviceName ? { deviceName } : {}),
     });
   },
 });
@@ -146,6 +153,11 @@ export const adminAccessOf = (api: Pick<ApiClient, 'auth'>): AdminAccess => ({
   },
 });
 
+/** The second-step code by text, to the account's ready 2-Step phone (`/auth/mfa/challenge/sms/send`). */
+const textCodesOf = (api: Pick<ApiClient, 'auth'>): TextCodeSender => ({
+  send: async (challengeToken) => ({ destination: (await api.auth.mfaSmsSend(challengeToken)).sentTo }),
+});
+
 export function createAccountCapabilities(api: Pick<ApiClient, 'auth' | 'me' | 'tenants'>, standIns?: StandIns): AccountCapabilities {
   const byEmail = emailRecovery(api);
   const trustedContacts = trustedContactsOf(api);
@@ -155,7 +167,8 @@ export function createAccountCapabilities(api: Pick<ApiClient, 'auth' | 'me' | '
   const adminAccess = adminAccessOf(api);
   const passkeys = passkeySignInOf(api);
   const passkeyRegistration = passkeyRegistrationOf(api);
-  if (!standIns) return { passkeys, textCodes: null, directory, recovery: byEmail, helpDesk: null, passkeyRegistration, addresses, trustedContacts, preferences: null, serviceStatus: null, domainMarket: null, domainClaims, workspaceBilling: null, adminAccess, standIns: [] };
+  const textCodes = textCodesOf(api);
+  if (!standIns) return { passkeys, textCodes, directory, recovery: byEmail, helpDesk: null, passkeyRegistration, addresses, trustedContacts, preferences: null, serviceStatus: null, domainMarket: null, domainClaims, workspaceBilling: null, adminAccess, standIns: [] };
 
   const recovery: RecoveryChannels = {
     options: async (email) => [...(await standIns.recoveryByPhone.options(email)), ...(await byEmail.options(email))],
@@ -163,7 +176,7 @@ export function createAccountCapabilities(api: Pick<ApiClient, 'auth' | 'me' | '
   };
   return {
     passkeys,
-    textCodes: standIns.textCodes,
+    textCodes,
     directory,
     recovery,
     helpDesk: standIns.helpDesk,

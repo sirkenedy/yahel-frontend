@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { adminAccessOf, createAccountCapabilities, passkeyConfirmationOf, passkeyRegistrationOf, passkeySignInOf, maskEmail, usableWindow } from './account-capabilities';
+import { adminAccessOf, createAccountCapabilities, passkeyCheckOf, passkeyRegistrationOf, passkeySignInOf, maskEmail, usableWindow } from './account-capabilities';
 import type { ApiClient } from './client';
 import type { AuthContext } from './types';
 import { createStandIns } from './standins';
 
 const api = () =>
   ({
-    auth: { forgotPassword: vi.fn().mockResolvedValue({ message: 'ok' }), accounts: vi.fn().mockResolvedValue([]), removeAccount: vi.fn().mockResolvedValue({ handle: 'h-1' }) },
+    auth: { forgotPassword: vi.fn().mockResolvedValue({ message: 'ok' }), mfaSmsSend: vi.fn().mockResolvedValue({ message: 'sent', sentTo: '***0142', resendInSeconds: 30, sendsLeft: 4 }), accounts: vi.fn().mockResolvedValue([]), removeAccount: vi.fn().mockResolvedValue({ handle: 'h-1' }) },
     tenants: { checkDomainClaim: vi.fn().mockResolvedValue({ standing: 'claimed' }) },
   }) as unknown as Parameters<typeof createAccountCapabilities>[0] & {
-    auth: { forgotPassword: ReturnType<typeof vi.fn>; accounts: ReturnType<typeof vi.fn>; removeAccount: ReturnType<typeof vi.fn> };
+    auth: { forgotPassword: ReturnType<typeof vi.fn>; mfaSmsSend: ReturnType<typeof vi.fn>; accounts: ReturnType<typeof vi.fn>; removeAccount: ReturnType<typeof vi.fn> };
     tenants: { checkDomainClaim: ReturnType<typeof vi.fn> };
   };
 const instant = async () => undefined;
@@ -19,7 +19,7 @@ describe('createAccountCapabilities', () => {
     const client = api();
     const capabilities = createAccountCapabilities(client);
 
-    expect(capabilities).toMatchObject({ textCodes: null, helpDesk: null, preferences: null, serviceStatus: null, domainMarket: null, workspaceBilling: null, standIns: [] });
+    expect(capabilities).toMatchObject({ helpDesk: null, preferences: null, serviceStatus: null, domainMarket: null, workspaceBilling: null, standIns: [] });
     expect(capabilities.addresses).not.toBeNull();
     expect(capabilities.trustedContacts).not.toBeNull();
     expect(await capabilities.recovery.options('amara@northwind.example')).toEqual([{ method: 'email', destination: 'a•••@northwind.example' }]);
@@ -33,11 +33,10 @@ describe('createAccountCapabilities', () => {
     const standIns = createStandIns(instant);
     const capabilities = createAccountCapabilities(client, standIns);
 
-    expect(capabilities.textCodes).toBe(standIns.textCodes);
     expect(capabilities.helpDesk).toBe(standIns.helpDesk);
     expect(capabilities.preferences).toBe(standIns.preferences);
     await expect(capabilities.serviceStatus!.window()).resolves.toEqual(await standIns.serviceStatus.window());
-    expect([...capabilities.standIns].sort()).toEqual(['domainMarket', 'helpDesk', 'preferences', 'recoveryByPhone', 'serviceStatus', 'textCodes', 'workspaceBilling']);
+    expect([...capabilities.standIns].sort()).toEqual(['domainMarket', 'helpDesk', 'preferences', 'recoveryByPhone', 'serviceStatus', 'workspaceBilling']);
     expect(capabilities).toMatchObject({ domainMarket: standIns.domainMarket, workspaceBilling: standIns.workspaceBilling });
   });
 
@@ -125,18 +124,22 @@ describe('createAccountCapabilities', () => {
     });
   });
 
-  it('confirms it’s you with a passkey through /me/confirm/passkey, with the sign-in ceremony’s options and answer', async () => {
-    const me = {
-      confirm: {
-        passkeyBegin: vi.fn().mockResolvedValue({ challengeToken: 'cf-1', options: { challenge: 'Y2g', timeout: 30_000, rpId: 'localhost', userVerification: 'preferred', allowCredentials: [{ id: 'Y3JlZA', type: 'public-key' }] } }),
-        passkeyFinish: vi.fn().mockResolvedValue({ confirmedUntil: '2026-12-19T10:10:00.000Z' }),
-      },
-    };
-    const confirmation = passkeyConfirmationOf({ me } as unknown as Pick<ApiClient, 'me'>);
+  it('checks a passkey through the routes it is given, with the sign-in ceremony’s options and answer', async () => {
+    const begin = vi.fn().mockResolvedValue({ challengeToken: 'cf-1', options: { challenge: 'Y2g', timeout: 30_000, rpId: 'localhost', userVerification: 'preferred', allowCredentials: [{ id: 'Y3JlZA', type: 'public-key' }] } });
+    const finish = vi.fn().mockResolvedValue({ returnPath: '/u/0/security/password' });
+    const passkeyCheck = passkeyCheckOf(begin, finish);
 
-    await expect(confirmation.begin()).resolves.toEqual({ challengeToken: 'cf-1', challenge: 'Y2g', rpId: 'localhost', timeoutMs: 30_000, allowCredentials: [{ id: 'Y3JlZA' }], userVerification: 'preferred' });
-    await expect(confirmation.finish('cf-1', { credentialId: 'Y3JlZA', clientDataJSON: 'cd', authenticatorData: 'ad', signature: 'sig', userHandle: null })).resolves.toEqual({ confirmedUntil: '2026-12-19T10:10:00.000Z' });
-    expect(me.confirm.passkeyFinish).toHaveBeenCalledWith({ challengeToken: 'cf-1', response: { id: 'Y3JlZA', rawId: 'Y3JlZA', type: 'public-key', response: { clientDataJSON: 'cd', authenticatorData: 'ad', signature: 'sig' }, clientExtensionResults: {} } });
+    await expect(passkeyCheck.begin()).resolves.toEqual({ challengeToken: 'cf-1', challenge: 'Y2g', rpId: 'localhost', timeoutMs: 30_000, allowCredentials: [{ id: 'Y3JlZA' }], userVerification: 'preferred' });
+    await expect(passkeyCheck.finish('cf-1', { credentialId: 'Y3JlZA', clientDataJSON: 'cd', authenticatorData: 'ad', signature: 'sig', userHandle: null })).resolves.toEqual({ returnPath: '/u/0/security/password' });
+    expect(finish).toHaveBeenCalledWith({ challengeToken: 'cf-1', response: { id: 'Y3JlZA', rawId: 'Y3JlZA', type: 'public-key', response: { clientDataJSON: 'cd', authenticatorData: 'ad', signature: 'sig' }, clientExtensionResults: {} } });
+  });
+
+  it('texts a second-step code through the real route in every build, and names where it went', async () => {
+    for (const standIns of [undefined, createStandIns(instant)]) {
+      const client = api();
+      await expect(createAccountCapabilities(client, standIns).textCodes.send('challenge-1')).resolves.toEqual({ destination: '***0142' });
+      expect(client.auth.mfaSmsSend).toHaveBeenCalledWith('challenge-1');
+    }
   });
 
   describe('passkey creation for the signed-in account, through the real endpoints', () => {
@@ -155,6 +158,17 @@ describe('createAccountCapabilities', () => {
 
       await expect(passkeyRegistrationOf(client).finish('pk-9', { credentialId: 'bmV3', clientDataJSON: 'cd', attestationObject: 'ao', transports: ['internal'] })).resolves.toBeUndefined();
       expect(auth.passkeys.registerFinish).toHaveBeenCalledWith({ challengeToken: 'pk-9', response: { id: 'bmV3', rawId: 'bmV3', type: 'public-key', response: { clientDataJSON: 'cd', attestationObject: 'ao', transports: ['internal'] }, clientExtensionResults: {} } });
+    });
+
+    it('says where the passkey lives and names it when asked to', async () => {
+      const { client, auth } = registrationApi();
+
+      await passkeyRegistrationOf(client).finish('pk-9', { credentialId: 'bmV3', clientDataJSON: 'cd', attestationObject: 'ao', transports: ['usb'], attachment: 'cross-platform' }, 'Security key');
+      expect(auth.passkeys.registerFinish).toHaveBeenCalledWith({
+        challengeToken: 'pk-9',
+        deviceName: 'Security key',
+        response: { id: 'bmV3', rawId: 'bmV3', type: 'public-key', authenticatorAttachment: 'cross-platform', response: { clientDataJSON: 'cd', attestationObject: 'ao', transports: ['usb'] }, clientExtensionResults: {} },
+      });
     });
   });
 

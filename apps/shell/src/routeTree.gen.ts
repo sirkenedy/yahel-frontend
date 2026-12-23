@@ -17,13 +17,22 @@ import { Route as USlotAccountSplatRouteImport } from './routes/u/$slot/account/
 import { Route as USlotLinkedAppsIndexRouteImport } from './routes/u/$slot/linked-apps/index'
 import { Route as USlotLinkedAppsClientIdRouteImport } from './routes/u/$slot/linked-apps/$clientId'
 import { Route as USlotSecurityIndexRouteImport } from './routes/u/$slot/security/index'
+import { Route as USlotSecurityCheckupRouteImport } from './routes/u/$slot/security/checkup'
 import { Route as USlotSecurityPasskeysRouteImport } from './routes/u/$slot/security/passkeys'
 import { Route as USlotSecurityPasswordRouteImport } from './routes/u/$slot/security/password'
 import { Route as USlotSecurityRecoveryEmailRouteImport } from './routes/u/$slot/security/recovery-email'
 import { Route as USlotSecurityRecoveryPhoneRouteImport } from './routes/u/$slot/security/recovery-phone'
-import { Route as USlotSecurityTwoStepRouteImport } from './routes/u/$slot/security/two-step'
+import { Route as USlotSecurityActivityIndexRouteImport } from './routes/u/$slot/security/activity/index'
+import { Route as USlotSecurityActivityEventIdRouteImport } from './routes/u/$slot/security/activity/$eventId'
 import { Route as USlotSecurityDevicesIndexRouteImport } from './routes/u/$slot/security/devices/index'
 import { Route as USlotSecurityDevicesClientIdRouteImport } from './routes/u/$slot/security/devices/$clientId'
+import { Route as USlotSecurityFindIndexRouteImport } from './routes/u/$slot/security/find/index'
+import { Route as USlotSecurityFindClientIdRouteImport } from './routes/u/$slot/security/find/$clientId'
+import { Route as USlotSecurityTwoStepIndexRouteImport } from './routes/u/$slot/security/two-step/index'
+import { Route as USlotSecurityTwoStepAuthenticatorRouteImport } from './routes/u/$slot/security/two-step/authenticator'
+import { Route as USlotSecurityTwoStepBackupCodesRouteImport } from './routes/u/$slot/security/two-step/backup-codes'
+import { Route as USlotSecurityTwoStepPhonesRouteImport } from './routes/u/$slot/security/two-step/phones'
+import { Route as USlotSecurityTwoStepPromptRouteImport } from './routes/u/$slot/security/two-step/prompt'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -65,6 +74,11 @@ const USlotSecurityIndexRoute = USlotSecurityIndexRouteImport.update({
   path: '/',
   getParentRoute: () => USlotSecurityRoute,
 } as any)
+const USlotSecurityCheckupRoute = USlotSecurityCheckupRouteImport.update({
+  id: '/checkup',
+  path: '/checkup',
+  getParentRoute: () => USlotSecurityRoute,
+} as any)
 const USlotSecurityPasskeysRoute = USlotSecurityPasskeysRouteImport.update({
   id: '/passkeys',
   path: '/passkeys',
@@ -87,11 +101,18 @@ const USlotSecurityRecoveryPhoneRoute =
     path: '/recovery-phone',
     getParentRoute: () => USlotSecurityRoute,
   } as any)
-const USlotSecurityTwoStepRoute = USlotSecurityTwoStepRouteImport.update({
-  id: '/two-step',
-  path: '/two-step',
-  getParentRoute: () => USlotSecurityRoute,
-} as any)
+const USlotSecurityActivityIndexRoute =
+  USlotSecurityActivityIndexRouteImport.update({
+    id: '/activity/',
+    path: '/activity/',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
+const USlotSecurityActivityEventIdRoute =
+  USlotSecurityActivityEventIdRouteImport.update({
+    id: '/activity/$eventId',
+    path: '/activity/$eventId',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
 const USlotSecurityDevicesIndexRoute =
   USlotSecurityDevicesIndexRouteImport.update({
     id: '/devices/',
@@ -104,6 +125,47 @@ const USlotSecurityDevicesClientIdRoute =
     path: '/devices/$clientId',
     getParentRoute: () => USlotSecurityRoute,
   } as any)
+const USlotSecurityFindIndexRoute = USlotSecurityFindIndexRouteImport.update({
+  id: '/find/',
+  path: '/find/',
+  getParentRoute: () => USlotSecurityRoute,
+} as any)
+const USlotSecurityFindClientIdRoute =
+  USlotSecurityFindClientIdRouteImport.update({
+    id: '/find/$clientId',
+    path: '/find/$clientId',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
+const USlotSecurityTwoStepIndexRoute =
+  USlotSecurityTwoStepIndexRouteImport.update({
+    id: '/two-step/',
+    path: '/two-step/',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
+const USlotSecurityTwoStepAuthenticatorRoute =
+  USlotSecurityTwoStepAuthenticatorRouteImport.update({
+    id: '/two-step/authenticator',
+    path: '/two-step/authenticator',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
+const USlotSecurityTwoStepBackupCodesRoute =
+  USlotSecurityTwoStepBackupCodesRouteImport.update({
+    id: '/two-step/backup-codes',
+    path: '/two-step/backup-codes',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
+const USlotSecurityTwoStepPhonesRoute =
+  USlotSecurityTwoStepPhonesRouteImport.update({
+    id: '/two-step/phones',
+    path: '/two-step/phones',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
+const USlotSecurityTwoStepPromptRoute =
+  USlotSecurityTwoStepPromptRouteImport.update({
+    id: '/two-step/prompt',
+    path: '/two-step/prompt',
+    getParentRoute: () => USlotSecurityRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -112,30 +174,48 @@ export interface FileRoutesByFullPath {
   '/u/$slot/': typeof USlotIndexRoute
   '/u/$slot/account/$': typeof USlotAccountSplatRoute
   '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/security/checkup': typeof USlotSecurityCheckupRoute
   '/u/$slot/security/passkeys': typeof USlotSecurityPasskeysRoute
   '/u/$slot/security/password': typeof USlotSecurityPasswordRoute
   '/u/$slot/security/recovery-email': typeof USlotSecurityRecoveryEmailRoute
   '/u/$slot/security/recovery-phone': typeof USlotSecurityRecoveryPhoneRoute
-  '/u/$slot/security/two-step': typeof USlotSecurityTwoStepRoute
   '/u/$slot/linked-apps/': typeof USlotLinkedAppsIndexRoute
   '/u/$slot/security/': typeof USlotSecurityIndexRoute
+  '/u/$slot/security/activity/$eventId': typeof USlotSecurityActivityEventIdRoute
   '/u/$slot/security/devices/$clientId': typeof USlotSecurityDevicesClientIdRoute
+  '/u/$slot/security/find/$clientId': typeof USlotSecurityFindClientIdRoute
+  '/u/$slot/security/two-step/authenticator': typeof USlotSecurityTwoStepAuthenticatorRoute
+  '/u/$slot/security/two-step/backup-codes': typeof USlotSecurityTwoStepBackupCodesRoute
+  '/u/$slot/security/two-step/phones': typeof USlotSecurityTwoStepPhonesRoute
+  '/u/$slot/security/two-step/prompt': typeof USlotSecurityTwoStepPromptRoute
+  '/u/$slot/security/activity/': typeof USlotSecurityActivityIndexRoute
   '/u/$slot/security/devices/': typeof USlotSecurityDevicesIndexRoute
+  '/u/$slot/security/find/': typeof USlotSecurityFindIndexRoute
+  '/u/$slot/security/two-step/': typeof USlotSecurityTwoStepIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/u/$slot': typeof USlotIndexRoute
   '/u/$slot/account/$': typeof USlotAccountSplatRoute
   '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/security/checkup': typeof USlotSecurityCheckupRoute
   '/u/$slot/security/passkeys': typeof USlotSecurityPasskeysRoute
   '/u/$slot/security/password': typeof USlotSecurityPasswordRoute
   '/u/$slot/security/recovery-email': typeof USlotSecurityRecoveryEmailRoute
   '/u/$slot/security/recovery-phone': typeof USlotSecurityRecoveryPhoneRoute
-  '/u/$slot/security/two-step': typeof USlotSecurityTwoStepRoute
   '/u/$slot/linked-apps': typeof USlotLinkedAppsIndexRoute
   '/u/$slot/security': typeof USlotSecurityIndexRoute
+  '/u/$slot/security/activity/$eventId': typeof USlotSecurityActivityEventIdRoute
   '/u/$slot/security/devices/$clientId': typeof USlotSecurityDevicesClientIdRoute
+  '/u/$slot/security/find/$clientId': typeof USlotSecurityFindClientIdRoute
+  '/u/$slot/security/two-step/authenticator': typeof USlotSecurityTwoStepAuthenticatorRoute
+  '/u/$slot/security/two-step/backup-codes': typeof USlotSecurityTwoStepBackupCodesRoute
+  '/u/$slot/security/two-step/phones': typeof USlotSecurityTwoStepPhonesRoute
+  '/u/$slot/security/two-step/prompt': typeof USlotSecurityTwoStepPromptRoute
+  '/u/$slot/security/activity': typeof USlotSecurityActivityIndexRoute
   '/u/$slot/security/devices': typeof USlotSecurityDevicesIndexRoute
+  '/u/$slot/security/find': typeof USlotSecurityFindIndexRoute
+  '/u/$slot/security/two-step': typeof USlotSecurityTwoStepIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -145,15 +225,24 @@ export interface FileRoutesById {
   '/u/$slot/': typeof USlotIndexRoute
   '/u/$slot/account/$': typeof USlotAccountSplatRoute
   '/u/$slot/linked-apps/$clientId': typeof USlotLinkedAppsClientIdRoute
+  '/u/$slot/security/checkup': typeof USlotSecurityCheckupRoute
   '/u/$slot/security/passkeys': typeof USlotSecurityPasskeysRoute
   '/u/$slot/security/password': typeof USlotSecurityPasswordRoute
   '/u/$slot/security/recovery-email': typeof USlotSecurityRecoveryEmailRoute
   '/u/$slot/security/recovery-phone': typeof USlotSecurityRecoveryPhoneRoute
-  '/u/$slot/security/two-step': typeof USlotSecurityTwoStepRoute
   '/u/$slot/linked-apps/': typeof USlotLinkedAppsIndexRoute
   '/u/$slot/security/': typeof USlotSecurityIndexRoute
+  '/u/$slot/security/activity/$eventId': typeof USlotSecurityActivityEventIdRoute
   '/u/$slot/security/devices/$clientId': typeof USlotSecurityDevicesClientIdRoute
+  '/u/$slot/security/find/$clientId': typeof USlotSecurityFindClientIdRoute
+  '/u/$slot/security/two-step/authenticator': typeof USlotSecurityTwoStepAuthenticatorRoute
+  '/u/$slot/security/two-step/backup-codes': typeof USlotSecurityTwoStepBackupCodesRoute
+  '/u/$slot/security/two-step/phones': typeof USlotSecurityTwoStepPhonesRoute
+  '/u/$slot/security/two-step/prompt': typeof USlotSecurityTwoStepPromptRoute
+  '/u/$slot/security/activity/': typeof USlotSecurityActivityIndexRoute
   '/u/$slot/security/devices/': typeof USlotSecurityDevicesIndexRoute
+  '/u/$slot/security/find/': typeof USlotSecurityFindIndexRoute
+  '/u/$slot/security/two-step/': typeof USlotSecurityTwoStepIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -164,30 +253,48 @@ export interface FileRouteTypes {
     | '/u/$slot/'
     | '/u/$slot/account/$'
     | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/security/checkup'
     | '/u/$slot/security/passkeys'
     | '/u/$slot/security/password'
     | '/u/$slot/security/recovery-email'
     | '/u/$slot/security/recovery-phone'
-    | '/u/$slot/security/two-step'
     | '/u/$slot/linked-apps/'
     | '/u/$slot/security/'
+    | '/u/$slot/security/activity/$eventId'
     | '/u/$slot/security/devices/$clientId'
+    | '/u/$slot/security/find/$clientId'
+    | '/u/$slot/security/two-step/authenticator'
+    | '/u/$slot/security/two-step/backup-codes'
+    | '/u/$slot/security/two-step/phones'
+    | '/u/$slot/security/two-step/prompt'
+    | '/u/$slot/security/activity/'
     | '/u/$slot/security/devices/'
+    | '/u/$slot/security/find/'
+    | '/u/$slot/security/two-step/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/u/$slot'
     | '/u/$slot/account/$'
     | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/security/checkup'
     | '/u/$slot/security/passkeys'
     | '/u/$slot/security/password'
     | '/u/$slot/security/recovery-email'
     | '/u/$slot/security/recovery-phone'
-    | '/u/$slot/security/two-step'
     | '/u/$slot/linked-apps'
     | '/u/$slot/security'
+    | '/u/$slot/security/activity/$eventId'
     | '/u/$slot/security/devices/$clientId'
+    | '/u/$slot/security/find/$clientId'
+    | '/u/$slot/security/two-step/authenticator'
+    | '/u/$slot/security/two-step/backup-codes'
+    | '/u/$slot/security/two-step/phones'
+    | '/u/$slot/security/two-step/prompt'
+    | '/u/$slot/security/activity'
     | '/u/$slot/security/devices'
+    | '/u/$slot/security/find'
+    | '/u/$slot/security/two-step'
   id:
     | '__root__'
     | '/'
@@ -196,15 +303,24 @@ export interface FileRouteTypes {
     | '/u/$slot/'
     | '/u/$slot/account/$'
     | '/u/$slot/linked-apps/$clientId'
+    | '/u/$slot/security/checkup'
     | '/u/$slot/security/passkeys'
     | '/u/$slot/security/password'
     | '/u/$slot/security/recovery-email'
     | '/u/$slot/security/recovery-phone'
-    | '/u/$slot/security/two-step'
     | '/u/$slot/linked-apps/'
     | '/u/$slot/security/'
+    | '/u/$slot/security/activity/$eventId'
     | '/u/$slot/security/devices/$clientId'
+    | '/u/$slot/security/find/$clientId'
+    | '/u/$slot/security/two-step/authenticator'
+    | '/u/$slot/security/two-step/backup-codes'
+    | '/u/$slot/security/two-step/phones'
+    | '/u/$slot/security/two-step/prompt'
+    | '/u/$slot/security/activity/'
     | '/u/$slot/security/devices/'
+    | '/u/$slot/security/find/'
+    | '/u/$slot/security/two-step/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -270,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USlotSecurityIndexRouteImport
       parentRoute: typeof USlotSecurityRoute
     }
+    '/u/$slot/security/checkup': {
+      id: '/u/$slot/security/checkup'
+      path: '/checkup'
+      fullPath: '/u/$slot/security/checkup'
+      preLoaderRoute: typeof USlotSecurityCheckupRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
     '/u/$slot/security/passkeys': {
       id: '/u/$slot/security/passkeys'
       path: '/passkeys'
@@ -298,11 +421,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USlotSecurityRecoveryPhoneRouteImport
       parentRoute: typeof USlotSecurityRoute
     }
-    '/u/$slot/security/two-step': {
-      id: '/u/$slot/security/two-step'
-      path: '/two-step'
-      fullPath: '/u/$slot/security/two-step'
-      preLoaderRoute: typeof USlotSecurityTwoStepRouteImport
+    '/u/$slot/security/activity/': {
+      id: '/u/$slot/security/activity/'
+      path: '/activity'
+      fullPath: '/u/$slot/security/activity/'
+      preLoaderRoute: typeof USlotSecurityActivityIndexRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/activity/$eventId': {
+      id: '/u/$slot/security/activity/$eventId'
+      path: '/activity/$eventId'
+      fullPath: '/u/$slot/security/activity/$eventId'
+      preLoaderRoute: typeof USlotSecurityActivityEventIdRouteImport
       parentRoute: typeof USlotSecurityRoute
     }
     '/u/$slot/security/devices/': {
@@ -319,29 +449,97 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof USlotSecurityDevicesClientIdRouteImport
       parentRoute: typeof USlotSecurityRoute
     }
+    '/u/$slot/security/find/': {
+      id: '/u/$slot/security/find/'
+      path: '/find'
+      fullPath: '/u/$slot/security/find/'
+      preLoaderRoute: typeof USlotSecurityFindIndexRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/find/$clientId': {
+      id: '/u/$slot/security/find/$clientId'
+      path: '/find/$clientId'
+      fullPath: '/u/$slot/security/find/$clientId'
+      preLoaderRoute: typeof USlotSecurityFindClientIdRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/two-step/': {
+      id: '/u/$slot/security/two-step/'
+      path: '/two-step'
+      fullPath: '/u/$slot/security/two-step/'
+      preLoaderRoute: typeof USlotSecurityTwoStepIndexRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/two-step/authenticator': {
+      id: '/u/$slot/security/two-step/authenticator'
+      path: '/two-step/authenticator'
+      fullPath: '/u/$slot/security/two-step/authenticator'
+      preLoaderRoute: typeof USlotSecurityTwoStepAuthenticatorRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/two-step/backup-codes': {
+      id: '/u/$slot/security/two-step/backup-codes'
+      path: '/two-step/backup-codes'
+      fullPath: '/u/$slot/security/two-step/backup-codes'
+      preLoaderRoute: typeof USlotSecurityTwoStepBackupCodesRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/two-step/phones': {
+      id: '/u/$slot/security/two-step/phones'
+      path: '/two-step/phones'
+      fullPath: '/u/$slot/security/two-step/phones'
+      preLoaderRoute: typeof USlotSecurityTwoStepPhonesRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
+    '/u/$slot/security/two-step/prompt': {
+      id: '/u/$slot/security/two-step/prompt'
+      path: '/two-step/prompt'
+      fullPath: '/u/$slot/security/two-step/prompt'
+      preLoaderRoute: typeof USlotSecurityTwoStepPromptRouteImport
+      parentRoute: typeof USlotSecurityRoute
+    }
   }
 }
 
 interface USlotSecurityRouteChildren {
+  USlotSecurityCheckupRoute: typeof USlotSecurityCheckupRoute
   USlotSecurityPasskeysRoute: typeof USlotSecurityPasskeysRoute
   USlotSecurityPasswordRoute: typeof USlotSecurityPasswordRoute
   USlotSecurityRecoveryEmailRoute: typeof USlotSecurityRecoveryEmailRoute
   USlotSecurityRecoveryPhoneRoute: typeof USlotSecurityRecoveryPhoneRoute
-  USlotSecurityTwoStepRoute: typeof USlotSecurityTwoStepRoute
   USlotSecurityIndexRoute: typeof USlotSecurityIndexRoute
+  USlotSecurityActivityEventIdRoute: typeof USlotSecurityActivityEventIdRoute
   USlotSecurityDevicesClientIdRoute: typeof USlotSecurityDevicesClientIdRoute
+  USlotSecurityFindClientIdRoute: typeof USlotSecurityFindClientIdRoute
+  USlotSecurityTwoStepAuthenticatorRoute: typeof USlotSecurityTwoStepAuthenticatorRoute
+  USlotSecurityTwoStepBackupCodesRoute: typeof USlotSecurityTwoStepBackupCodesRoute
+  USlotSecurityTwoStepPhonesRoute: typeof USlotSecurityTwoStepPhonesRoute
+  USlotSecurityTwoStepPromptRoute: typeof USlotSecurityTwoStepPromptRoute
+  USlotSecurityActivityIndexRoute: typeof USlotSecurityActivityIndexRoute
   USlotSecurityDevicesIndexRoute: typeof USlotSecurityDevicesIndexRoute
+  USlotSecurityFindIndexRoute: typeof USlotSecurityFindIndexRoute
+  USlotSecurityTwoStepIndexRoute: typeof USlotSecurityTwoStepIndexRoute
 }
 
 const USlotSecurityRouteChildren: USlotSecurityRouteChildren = {
+  USlotSecurityCheckupRoute: USlotSecurityCheckupRoute,
   USlotSecurityPasskeysRoute: USlotSecurityPasskeysRoute,
   USlotSecurityPasswordRoute: USlotSecurityPasswordRoute,
   USlotSecurityRecoveryEmailRoute: USlotSecurityRecoveryEmailRoute,
   USlotSecurityRecoveryPhoneRoute: USlotSecurityRecoveryPhoneRoute,
-  USlotSecurityTwoStepRoute: USlotSecurityTwoStepRoute,
   USlotSecurityIndexRoute: USlotSecurityIndexRoute,
+  USlotSecurityActivityEventIdRoute: USlotSecurityActivityEventIdRoute,
   USlotSecurityDevicesClientIdRoute: USlotSecurityDevicesClientIdRoute,
+  USlotSecurityFindClientIdRoute: USlotSecurityFindClientIdRoute,
+  USlotSecurityTwoStepAuthenticatorRoute:
+    USlotSecurityTwoStepAuthenticatorRoute,
+  USlotSecurityTwoStepBackupCodesRoute: USlotSecurityTwoStepBackupCodesRoute,
+  USlotSecurityTwoStepPhonesRoute: USlotSecurityTwoStepPhonesRoute,
+  USlotSecurityTwoStepPromptRoute: USlotSecurityTwoStepPromptRoute,
+  USlotSecurityActivityIndexRoute: USlotSecurityActivityIndexRoute,
   USlotSecurityDevicesIndexRoute: USlotSecurityDevicesIndexRoute,
+  USlotSecurityFindIndexRoute: USlotSecurityFindIndexRoute,
+  USlotSecurityTwoStepIndexRoute: USlotSecurityTwoStepIndexRoute,
 }
 
 const USlotSecurityRouteWithChildren = USlotSecurityRoute._addFileChildren(

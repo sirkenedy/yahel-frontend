@@ -78,13 +78,28 @@ describe('createSession: signing in', () => {
     expect(session.store.getState().status).toBe('unknown');
   });
 
+  it('passes on which second steps are set up and whether backup codes are left', async () => {
+    const { session } = make({ '/api/v1/auth/login': () => ok({ mfaRequired: true, challengeToken: 'challenge-1', methods: ['passkey', 'sms'], backupCodes: true }) });
+
+    await expect(session.signIn('a@b.c', 'p')).resolves.toEqual({ ok: false, reason: 'mfa-required', challengeToken: 'challenge-1', methods: ['passkey', 'sms'], backupCodes: true });
+  });
+
   it('finishes a two-step sign-in with the challenge and the code, and nothing about the device', async () => {
     const { session, fetchMock } = make({ '/api/v1/auth/mfa/challenge': () => ok(tokens(1)), '/api/v1/me': () => ok(profile) });
 
-    await expect(session.completeSecondStep('challenge-1', '482910', true)).resolves.toEqual({ slot: 1, handle: 'h-1' });
+    await expect(session.completeSecondStep('challenge-1', '482910', { trustDevice: true })).resolves.toEqual({ slot: 1, handle: 'h-1' });
 
     expect(bodiesTo(fetchMock, '/api/v1/auth/mfa/challenge')).toEqual([{ challengeToken: 'challenge-1', code: '482910', trustDevice: true }]);
     expect(session.store.getState()).toEqual({ status: 'signed-in', profile, slot: 1, handle: 'h-1' });
+  });
+
+  it('sends a texted code as one, through the same second step', async () => {
+    const { session, fetchMock } = make({ '/api/v1/auth/mfa/challenge': () => ok(tokens(1)), '/api/v1/me': () => ok(profile) });
+
+    await expect(session.completeSecondStep('challenge-1', '135790', { method: 'sms' })).resolves.toEqual({ slot: 1, handle: 'h-1' });
+
+    expect(bodiesTo(fetchMock, '/api/v1/auth/mfa/challenge')).toEqual([{ challengeToken: 'challenge-1', code: '135790', trustDevice: false, method: 'sms' }]);
+    expect(session.store.getState()).toMatchObject({ status: 'signed-in', slot: 1 });
   });
 
   it('stays signed out when the second-step code is refused', async () => {
@@ -340,6 +355,35 @@ describe('createSession: several accounts', () => {
 
     await expect(session.switchTo(1)).resolves.toBe(false);
     await expect(session.switchTo(2, 'h-2')).resolves.toBe(false);
+    expect(session.store.getState()).toMatchObject({ status: 'signed-in', slot: 0, handle: 'h-0' });
+  });
+
+  it('reads as another signed-in account without switching the tab to it', async () => {
+    const { session, fetchMock } = make({
+      '/api/v1/auth/login': () => ok(tokens(0)),
+      '/api/v1/auth/refresh': (body) => ok(tokens(Number(body.slot))),
+      '/api/v1/me': (_, init) => ok(authOf(init) === 'Bearer access-1' ? kofi : profile),
+    });
+    await session.signIn(profile.email, 'p');
+
+    const asKofi = await session.clientFor(1, 'h-1');
+    await expect(asKofi!.me.get()).resolves.toEqual(kofi);
+    expect(session.store.getState()).toMatchObject({ profile, slot: 0, handle: 'h-0' });
+
+    await expect(session.switchTo(1, 'h-1')).resolves.toBe(true);
+    expect(bodiesTo(fetchMock, '/api/v1/auth/refresh')).toEqual([{ slot: 1 }]);
+  });
+
+  it('gives no client for a slot that is signed out or holds another account', async () => {
+    const { session } = make({
+      '/api/v1/auth/login': () => ok(tokens(0)),
+      '/api/v1/auth/refresh': (body) => (body.slot === 1 ? fail(401, 'SESSION_EXPIRED') : ok(tokens(2, 'h-someone-else'))),
+      '/api/v1/me': () => ok(profile),
+    });
+    await session.signIn(profile.email, 'p');
+
+    await expect(session.clientFor(1, 'h-1')).resolves.toBeNull();
+    await expect(session.clientFor(2, 'h-2')).resolves.toBeNull();
     expect(session.store.getState()).toMatchObject({ status: 'signed-in', slot: 0, handle: 'h-0' });
   });
 

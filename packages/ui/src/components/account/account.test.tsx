@@ -3,7 +3,22 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { encode } from 'uqr';
-import { AccountDialog, AccountSteps, AccountTabs, ConfirmIdentityDialog, QrCode, appInitials } from '../../index';
+import { AccountBanner, AccountDialog, AccountIllustration, AccountInlineButton, AccountInlineLink, AccountRow, AccountShell, AccountSteps, AccountTabs, LinkRouter, QrCode, appInitials } from '../../index';
+
+describe('AccountBanner', () => {
+  it('is a region named by its title, with its action and a way to put it away', () => {
+    const onClose = vi.fn();
+    render(
+      <AccountBanner title="You’re all set!" action={<button type="button">Try it out</button>} closeLabel="Close" onClose={onClose}>
+        Next time, use your fingerprint.
+      </AccountBanner>,
+    );
+    const banner = screen.getByRole('region', { name: 'You’re all set!' });
+    expect(banner).toHaveTextContent('Next time, use your fingerprint.');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});
 
 describe('AccountTabs', () => {
   function Tabs() {
@@ -148,23 +163,121 @@ describe('QrCode and AccountSteps', () => {
   });
 });
 
-describe('ConfirmIdentityDialog', () => {
-  const labels = { title: 'Confirm it’s you', text: 'To continue, first confirm it’s you.', passkeyText: 'Use your passkey.', password: 'Enter your password', next: 'Next', usePasskey: 'Use your passkey', checking: 'Checking…', cancel: 'Cancel', close: 'Close', tryAgain: 'Try again', show: 'Show', hide: 'Hide', showPassword: 'Show password', hidePassword: 'Hide password' };
-  const person = { name: 'Amara Okafor', email: 'amara@northwind.example' };
-
-  it('asks for the password, telling a wrong one at the field, or for a passkey with no field at all', async () => {
+describe('AccountDialog as a note', () => {
+  it('is a plain dialog with one action that closes it, and no Cancel', async () => {
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
       this.setAttribute('open', '');
     };
     const onConfirm = vi.fn();
-    const { rerender } = render(<ConfirmIdentityDialog isOpen withPasskey={false} person={person} password="" onPasswordChange={vi.fn()} fieldError="That password isn’t right." isPending={false} onConfirm={onConfirm} onClose={vi.fn()} labels={labels} />);
-    const dialog = screen.getByRole('dialog', { name: 'Confirm it’s you', hidden: true });
-    expect(dialog).toHaveTextContent('Amara Okafor');
-    expect(screen.getByLabelText('Enter your password', { selector: 'input' })).toHaveAccessibleDescription(/That password isn’t right\./);
-
-    rerender(<ConfirmIdentityDialog isOpen withPasskey person={person} password="" onPasswordChange={vi.fn()} isPending={false} onConfirm={onConfirm} onClose={vi.fn()} labels={labels} />);
-    expect(screen.queryByLabelText('Enter your password')).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Use your passkey', hidden: true }));
+    render(
+      <AccountDialog isOpen onClose={vi.fn()} title="Where you’ll stay signed in" closeLabel="Close" confirmLabel="Got it" tone="primary" onConfirm={onConfirm}>
+        <p>On this device.</p>
+      </AccountDialog>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Where you’ll stay signed in', hidden: true })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel', hidden: true })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Got it', hidden: true }));
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AccountDialog with a field fixed after a refused press', () => {
+  it('takes the next press at once once the field is changed', () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const onConfirm = vi.fn();
+    render(
+      <AccountDialog isOpen onClose={vi.fn()} title="Passkey name" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Save" tone="primary" onConfirm={onConfirm} fields={<input aria-label="Name" />}>
+        <p>Pick a name.</p>
+      </AccountDialog>,
+    );
+    const save = screen.getByRole('button', { name: 'Save', hidden: true });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    expect(onConfirm).toHaveBeenCalledOnce();
+    fireEvent.input(screen.getByRole('textbox', { name: 'Name', hidden: true }), { target: { value: 'Work laptop' } });
+    fireEvent.click(save);
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('AccountDialog of several steps', () => {
+  it('is a dialog, not a question, and puts the way a step back first on the actions’ line', () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    render(
+      <AccountDialog isOpen onClose={vi.fn()} title="Can’t scan it?" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Next" tone="primary" role="dialog" onConfirm={vi.fn()} leading={<button type="button">Back</button>}>
+        <p>Enter this key.</p>
+      </AccountDialog>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Can’t scan it?', hidden: true })).toBeInTheDocument();
+    const names = screen.getAllByRole('button', { hidden: true }).map((button) => button.textContent);
+    expect(names.slice(-3)).toEqual(['Back', 'Cancel', 'Next']);
+  });
+});
+
+describe('AccountIllustration', () => {
+  it.each(['shield', 'passkey', 'prompt', 'authenticator', 'codes'] as const)('draws %s for decoration only, hidden from assistive technology', (name) => {
+    const { container } = render(<AccountIllustration name={name} />);
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('AccountRow and AccountShell badges', () => {
+  it('ends a row for something not set up with a plus, and reads a section’s count with its name', () => {
+    render(
+      <LinkRouter navigate={vi.fn()}>
+        <ul>
+          <AccountRow href="/a" title="Authenticator" detail="Add authenticator app" trailing="add" />
+        </ul>
+        <AccountShell labels={{ skip: 'Skip', showMenu: 'Show menu', hideMenu: 'Hide menu', expandMenu: 'Expand', collapseMenu: 'Collapse', menu: 'Menu', heading: 'Your account' }} header={{ homeHref: '/', label: 'Yahel Account', product: 'account', help: null, menu: null }} sections={[{ id: 'security', label: 'Security and sign-in', icon: 'lock', href: '/security', badge: { text: '5', label: '5 recommendations' } }]} currentId="security" footer={null}>
+          <p>Page</p>
+        </AccountShell>
+      </LinkRouter>,
+    );
+    expect(screen.getByRole('link', { name: /^Authenticator/ }).querySelector('.ws-acct-row__add')).not.toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Security and sign-in, 5 recommendations' }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('AccountInlineLink and AccountInlineButton', () => {
+  // Pressed from the keyboard: AccountDialog's tests above leave its double-press guard over jsdom's one spot.
+  it('run inside a sentence: the link goes through the app’s router, the button presses', async () => {
+    const navigate = vi.fn();
+    const onPress = vi.fn();
+    render(
+      <LinkRouter navigate={navigate}>
+        <p>
+          To sign them out, <AccountInlineLink href="/u/0/linked-apps">remove the app’s access</AccountInlineLink>. Or{' '}
+          <AccountInlineButton onPress={onPress}>see where you’ll stay signed in</AccountInlineButton>
+        </p>
+      </LinkRouter>,
+    );
+    const link = screen.getByRole('link', { name: 'remove the app’s access' });
+    expect(link).toHaveClass('ws-acct-inline-link');
+    expect(link.closest('p')).toHaveTextContent('To sign them out, remove the app’s access. Or see where you’ll stay signed in');
+    link.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(navigate).toHaveBeenCalledWith('/u/0/linked-apps', undefined);
+    screen.getByRole('button', { name: 'see where you’ll stay signed in' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AccountRow with its tags beside the title', () => {
+  it('marks the row so a phone keeps the tags on the title’s line', () => {
+    render(
+      <LinkRouter navigate={vi.fn()}>
+        <ul>
+          <AccountRow href="/a" title="1 session on Windows computer" detail="Windows 11" tags={<span>Check this</span>} tagsBeside />
+          <AccountRow href="/b" title="Recovery phone" detail="Not set" />
+        </ul>
+      </LinkRouter>,
+    );
+    expect(screen.getByRole('link', { name: /^1 session on Windows computer/ })).toHaveAttribute('data-tags-beside');
+    expect(screen.getByRole('link', { name: /^Recovery phone/ })).not.toHaveAttribute('data-tags-beside');
   });
 });

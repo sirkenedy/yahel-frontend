@@ -3,6 +3,7 @@ import { expect, test } from './support/test';
 import { signInWithPassword, visit } from './support/accounts';
 import { openAdminConsole } from './support/admin-console';
 import { mockApi } from './support/api';
+import { openChallenge } from './support/confirm';
 import { openAccountPage, openApp } from './support/linked-apps';
 
 // One focus system for every app (F-143, design-system/docs/foundations/accessibility.md): a title or main region focused
@@ -84,6 +85,16 @@ test.describe('focus rings', () => {
       await quietOnArrival(page);
     });
   }
+  for (const path of ['/security', '/security/two-step', '/security/devices']) {
+    test(`no ring on arrival in the shell at ${path}`, async ({ page }) => {
+      await openAccountPage(page, path);
+      await quietOnArrival(page);
+    });
+  }
+  test('no ring on arrival at “Confirm it’s you” in the accounts app (/challenge)', async ({ page }) => {
+    await openChallenge(page);
+    await quietOnArrival(page);
+  });
   test('no ring on an app’s page in the shell', async ({ page }) => {
     await openApp(page, 'Lagos Rides');
     await quietOnArrival(page);

@@ -1,4 +1,4 @@
-import { Link } from 'react-aria-components';
+import { Button, Link } from 'react-aria-components';
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { moveFocus } from '../focus-modality';
@@ -68,21 +68,39 @@ export interface AccountRowProps {
   href: string;
   /** The app tile or icon before the title. Left out, the space stays, so the title lines up with its neighbours'. */
   tile?: ReactNode;
+  /** Draws the tile as a tinted square, for a row that stands out: `warning` for recommendations, `success` when all is well. */
+  tone?: 'warning' | 'success';
   title: string;
   detail?: ReactNode;
   tags?: ReactNode;
+  /** `add` ends the row with a round plus, for something not set up yet; a chevron otherwise. */
+  trailing?: 'chevron' | 'add';
+  /** No tile and no space for one: for a list where no row has one, such as recent activity. */
+  flush?: boolean;
+  /** Keeps the tags beside the title on a phone too, as a flush row does, rather than under the detail. */
+  tagsBeside?: boolean;
 }
 
 /** A row of a list that opens what it names. */
-export function AccountRow({ href, tile, title, detail, tags }: AccountRowProps) {
+export function AccountRow({ href, tile, tone, title, detail, tags, trailing = 'chevron', flush = false, tagsBeside = false }: AccountRowProps) {
   return (
     <li>
-      <Link className="ws-acct-row" href={href}>
-        <span className="ws-acct-row__tile">{tile}</span>
+      <Link className="ws-acct-row" href={href} data-flush={flush || undefined} data-tags-beside={tagsBeside || undefined}>
+        {flush ? null : (
+          <span className="ws-acct-row__tile" data-tone={tone}>
+            {tile}
+          </span>
+        )}
         <span className="ws-acct-row__title">{title}</span>
         {detail ? <span className="ws-acct-row__detail">{detail}</span> : null}
         {tags ? <span className="ws-acct-row__tags">{tags}</span> : null}
-        <FlowIcon name="chevron-forward" />
+        {trailing === 'add' ? (
+          <span className="ws-acct-row__add">
+            <FlowIcon name="plus" />
+          </span>
+        ) : (
+          <FlowIcon name="chevron-forward" />
+        )}
       </Link>
     </li>
   );
@@ -108,6 +126,24 @@ export function AccountFacts({ items }: { items: readonly { term: string; value:
         </div>
       ))}
     </dl>
+  );
+}
+
+/** A link inside a sentence: the words run with the text around them, in the link colour. Goes through the app's router. */
+export function AccountInlineLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link className="ws-acct-inline-link" href={href}>
+      {children}
+    </Link>
+  );
+}
+
+/** An action inside a sentence, drawn as `AccountInlineLink`: it opens something on this page, such as a dialog. */
+export function AccountInlineButton({ onPress, children }: { onPress: () => void; children: ReactNode }) {
+  return (
+    <Button className="ws-acct-inline-link" onPress={onPress}>
+      {children}
+    </Button>
   );
 }
 
@@ -301,7 +337,8 @@ export interface AccountDialogProps {
   title: string;
   children: ReactNode;
   closeLabel: string;
-  cancelLabel: string;
+  /** Left out for a dialog that only tells something: its one action then closes it ("Close"). */
+  cancelLabel?: string;
   /** Repeats the title's verb: "Stop using", "Remove access". */
   confirmLabel: string;
   onConfirm: () => void;
@@ -311,18 +348,25 @@ export interface AccountDialogProps {
   /** What went wrong the last time, told inside the dialog; the action then reads `retryLabel`. */
   error?: string | null;
   retryLabel?: string;
-  /** `danger` (the default) for an action that takes something away; `primary` for one that does not. */
-  tone?: 'danger' | 'primary';
+  /** `danger` (the default) for an action that takes something away; `primary` for one that does not; `quiet` for "Not now". */
+  tone?: 'danger' | 'primary' | 'quiet';
+  /** Another way on, beside the action where Cancel would be: a link such as "Get backup codes". */
+  secondary?: ReactNode;
   /** Fields the action needs, such as a password: focus starts in the first, and Enter in one confirms. */
   fields?: ReactNode;
+  /** A way a step back in a dialog of several steps ("Back"), at the start of the actions' line. */
+  leading?: ReactNode;
+  /** `dialog` for steps of a task (setting something up), which is not a question even with Cancel. */
+  role?: 'dialog';
 }
 
 /**
- * A question before something that takes access away. A native modal `alertdialog`: focus starts on Cancel and stays
+ * A question before something that takes access away, or (with no `cancelLabel`) a note with one action that closes it.
+ * A native modal `alertdialog` (a `dialog` for a note): focus starts on Cancel and stays
  * inside, Escape closes it and gives focus back to what opened it, and a press outside does nothing. A sheet on a phone.
  * The red action is filled and there is a close button, as the account's boards and the console's dialog draw them.
  */
-export function AccountDialog({ isOpen, onClose, title, children, closeLabel, cancelLabel, confirmLabel, onConfirm, isPending = false, pendingLabel, error, retryLabel, tone = 'danger', fields }: AccountDialogProps) {
+export function AccountDialog({ isOpen, onClose, title, children, closeLabel, cancelLabel, confirmLabel, onConfirm, isPending = false, pendingLabel, error, retryLabel, tone = 'danger', secondary, fields, leading, role }: AccountDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const textId = useId();
@@ -361,7 +405,7 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
     <dialog
       ref={dialog}
       className="ws-acct-dialog"
-      role={fields ? 'dialog' : 'alertdialog'}
+      role={role ?? (fields || !cancelLabel ? 'dialog' : 'alertdialog')}
       aria-labelledby={titleId}
       aria-describedby={textId}
       onKeyDown={keepFocusIn}
@@ -385,6 +429,10 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
             <form
               className="ws-acct-dialog__fields"
               noValidate
+              // A press turned down for what was typed (a field left empty) may come again as soon as it is fixed.
+              onInput={() => {
+                if (!isPending) ran.current = false;
+              }}
               onSubmit={(event) => {
                 event.preventDefault();
                 if (!isPending) confirm();
@@ -401,9 +449,13 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
             </p>
           ) : null}
           <div className="ws-acct-dialog__actions">
-            <FlowButton variant="quiet" onPress={close} isDisabled={isPending}>
-              {cancelLabel}
-            </FlowButton>
+            {leading ? <span className="ws-acct-dialog__leading">{leading}</span> : null}
+            {cancelLabel ? (
+              <FlowButton variant="quiet" onPress={close} isDisabled={isPending}>
+                {cancelLabel}
+              </FlowButton>
+            ) : null}
+            {secondary}
             <FlowButton variant={tone} onPress={confirm} isPending={isPending} pendingLabel={pendingLabel}>
               {error && retryLabel ? retryLabel : confirmLabel}
             </FlowButton>

@@ -1,10 +1,28 @@
-import type { AccountDevice, Country, TotpEnrolment } from '@yahel/api-client';
+import type { AccountDevice, Country, PasskeyItem, SecondStep, SecurityPlace, SecuritySummary, TwoStepPhone } from '@yahel/api-client';
 import { isApiError } from '@yahel/api-client';
 import { dayOf, sinceToday } from '../linked-apps/linked-apps';
 
+/** The pages of Security and sign-in, by the address under `/u/<slot>/security`. */
+export type SecurityPage =
+  | ''
+  | 'password'
+  | 'two-step'
+  | 'two-step/authenticator'
+  | 'two-step/backup-codes'
+  | 'two-step/prompt'
+  | 'two-step/phones'
+  | 'passkeys'
+  | 'recovery-phone'
+  | 'recovery-email'
+  | 'devices'
+  | 'find'
+  | 'activity'
+  | 'checkup';
+
 /** Where each page of Security and sign-in is, for the account in `slot`. */
-export const securityPath = (slot: string, page = '') => `/u/${slot}/security${page ? `/${page}` : ''}`;
-export const devicePath = (slot: string, clientId: string) => securityPath(slot, `devices/${encodeURIComponent(clientId)}`);
+export const securityPath = (slot: string, page: SecurityPage = '') => `/u/${slot}/security${page ? `/${page}` : ''}`;
+export const devicePath = (slot: string, clientId: string) => `${securityPath(slot, 'devices')}/${encodeURIComponent(clientId)}`;
+export const eventPath = (slot: string, id: string) => `${securityPath(slot, 'activity')}/${encodeURIComponent(id)}`;
 
 // ---- Password strength: a preview while typing. The server's rule is length only: 8 to 128 characters. ----
 
@@ -50,98 +68,6 @@ export const sixDigitsOf = (code: string) => {
 
 /** The authenticator app's secret in groups of four, easier to type: "ybhl 4kq7 xm2p 9tzr". */
 export const groupedKey = (secret: string) => secret.replace(/\s/g, '').toLowerCase().replace(/(.{4})(?=.)/g, '$1 ');
-
-// ---- The 2-Step Verification set-up (boards 23 to 30). ----
-
-export type TwoStepState =
-  | { step: 'intro' }
-  | { step: 'confirm' }
-  | { step: 'choose' }
-  | { step: 'check'; enrolment: TotpEnrolment }
-  | { step: 'codes'; codes: readonly string[]; saved: boolean; then: 'done' | 'manage'; held?: boolean }
-  | { step: 'done' }
-  | { step: 'manage'; lostCodes?: boolean };
-
-/** The steps of the set-up that have an address (`?step=`), so Back, Forward and a reload find them. */
-export const WIZARD_STEPS = ['confirm', 'choose', 'check', 'codes'] as const;
-export type WizardStep = (typeof WIZARD_STEPS)[number];
-
-/** Where the page starts without a set-up under way: managing it when 2-Step Verification is on, else why to turn it on. */
-type Home = 'intro' | 'manage';
-
-export type TwoStepEvent =
-  | { type: 'start' }
-  | { type: 'confirmed' }
-  | { type: 'enrolled'; enrolment: TotpEnrolment }
-  | { type: 'verified'; codes: readonly string[] }
-  | { type: 'regenerated'; codes: readonly string[] }
-  | { type: 'saved'; saved: boolean }
-  | { type: 'finish' }
-  | { type: 'back'; home: Home }
-  | { type: 'go'; step: WizardStep | null; home: Home }
-  | { type: 'turned-off'; home: Home };
-
-/**
- * Where the page opens. With nothing under way: managing it when any second step is on (a passkey counts, as the backend
- * reports it), otherwise why to turn it on. A reload in the middle of the set-up (`step` in the address) starts it again
- * at Confirm it's you; one on the backup codes, which can't be shown again, opens managing it and says so.
- */
-export function firstTwoStep(methods: readonly string[], step?: WizardStep): TwoStepState {
-  if (step === 'codes' && methods.includes('totp')) return { step: 'manage', lostCodes: true };
-  if (step && !methods.includes('totp')) return { step: 'confirm' };
-  return methods.length ? { step: 'manage' } : { step: 'intro' };
-}
-
-/** The address of a state: its step of the set-up, or none. */
-export const wizardStepOf = (state: TwoStepState): WizardStep | undefined => (state.step === 'codes' ? (state.then === 'done' ? 'codes' : undefined) : WIZARD_STEPS.find((step) => step === state.step));
-
-/** Where Back or Forward may take the set-up: only to a step before this one, while nothing is on yet. */
-function goTo(state: TwoStepState, step: WizardStep | null, home: Home): TwoStepState {
-  const from = WIZARD_STEPS.indexOf(state.step as WizardStep);
-  if (state.step === 'codes') return state.held ? state : { ...state, held: true };
-  if (from < 0) return state;
-  if (step === null) return { step: home };
-  if (WIZARD_STEPS.indexOf(step) >= from) return state;
-  return step === 'confirm' ? { step: 'confirm' } : { step: 'choose' };
-}
-
-/** The next state of the set-up. An event a step does not expect leaves it where it is. */
-export function reduceTwoStep(state: TwoStepState, event: TwoStepEvent): TwoStepState {
-  switch (event.type) {
-    case 'start':
-      return state.step === 'intro' || state.step === 'manage' ? { step: 'confirm' } : state;
-    case 'confirmed':
-      return state.step === 'confirm' ? { step: 'choose' } : state;
-    case 'enrolled':
-      return state.step === 'choose' ? { step: 'check', enrolment: event.enrolment } : state;
-    case 'verified':
-      return state.step === 'check' ? { step: 'codes', codes: event.codes, saved: false, then: 'done' } : state;
-    case 'regenerated':
-      return state.step === 'manage' ? { step: 'codes', codes: event.codes, saved: false, then: 'manage' } : state;
-    case 'saved':
-      return state.step === 'codes' ? { ...state, saved: event.saved } : state;
-    case 'finish':
-      return state.step === 'codes' && state.saved ? { step: state.then } : state;
-    case 'back':
-      if (state.step === 'confirm' || state.step === 'choose') return { step: event.home };
-      if (state.step === 'check') return { step: 'choose' };
-      return state;
-    case 'go':
-      return goTo(state, event.step, event.home);
-    case 'turned-off':
-      return state.step === 'manage' ? { step: event.home } : state;
-  }
-}
-
-/** Which of the four numbered steps a state is, or `null` outside them. */
-export function stepNumberOf(state: TwoStepState) {
-  if (state.step === 'confirm') return 0;
-  if (state.step === 'choose') return 1;
-  if (state.step === 'check') return 2;
-  return state.step === 'codes' && state.then === 'done' ? 3 : null;
-}
-
-export { ConfirmCancelled, confirmAndRetry, isConfirmCancelled } from '@yahel/auth';
 
 export const isTooMany = (error: unknown) => isApiError(error) && (error.status === 429 || error.code === 'TOO_MANY_REQUESTS');
 export const isWrongPassword = (error: unknown) => isApiError(error) && error.code === 'INVALID_CREDENTIALS';
@@ -195,19 +121,43 @@ export const internationalNumber = (dial: string, national: string) => `+${dial.
 /** The number as it is written once its calling code is in front: "+44 7700 900123", the leading 0 dropped. */
 export const displayNumber = (dial: string, national: string) => `${dial} ${national.trim().replace(/^0+\s*/, '')}`;
 
+/** Whether a number can be sent as typed: a country chosen, and digits (spaces, brackets and dashes allowed) making an E.164 number. */
+export function phoneNumberProblem(dial: string | undefined, national: string): 'country' | 'number' | null {
+  if (!dial) return 'country';
+  if (!/^[\d\s().-]+$/.test(national.trim())) return 'number';
+  return /^\+\d{8,15}$/.test(internationalNumber(dial, national)) ? null : 'number';
+}
+
+/** When a new 2-Step phone is ready, as board 76 says it: "21 Dec, 10:00". */
+export const readyFromOf = (iso: string, locale: string | null) =>
+  new Intl.DateTimeFormat(locale ?? undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+
+/** When something was added: `null` in the last minute ("just now"), "5 minutes ago" today, else the day ("12 Dec"). */
+export const addedWhen = (iso: string, now: Date, locale: string | null) => (now.getTime() - new Date(iso).getTime() < 60_000 ? null : lastActiveOf(iso, now, locale));
+
+/** Removing `phone` turns 2-Step Verification off: it is on, and this ready phone is its only second step. */
+export const isLastStep = (summary: Pick<SecuritySummary, 'twoStep'>, phone: Pick<TwoStepPhone, 'usable'>) =>
+  summary.twoStep.on && phone.usable && summary.twoStep.methods.every((method) => method === 'sms') && summary.twoStep.phones.filter((one) => one.usable).length === 1;
+
+/** An address that can be sent: something, an @, and a domain with a dot. The server has the last word. */
+export const isEmailAddress = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+
 // ---- Devices ----
 
-const DAY = 86_400_000;
-
-/** Phones and tablets by their system; everything else is a computer. */
-export const deviceIconOf = (device: Pick<AccountDevice, 'os'>) => (/ios|iphone|ipad|android/i.test(device.os ?? '') ? ('phone' as const) : ('computer' as const));
+/** A computer's icon, or a phone's for a phone or tablet. */
+export const deviceIconOf = (device: Pick<AccountDevice, 'kind'>) => (device.kind === 'computer' ? ('computer' as const) : ('phone' as const));
 
 /** When a device was last used, as board 34 says it: "2 hours ago" today, otherwise the day ("12 Dec"). */
 export const lastActiveOf = (iso: string, now: Date, locale: string | null) => sinceToday(iso, now, locale) ?? dayOf(iso, locale, now);
 
 /** The place as "Lagos, Nigeria", the country named in the reader's language when it comes as a code. */
 export function placeOf(device: Pick<AccountDevice, 'lastKnownLocation'>, locale?: string | null) {
-  const { city, country } = device.lastKnownLocation ?? {};
+  return placeName(device.lastKnownLocation, locale);
+}
+
+/** A place as "Lagos, Nigeria", or `null` when nothing of it is known. */
+export function placeName(place: Partial<SecurityPlace> | { city?: string; country?: string } | null | undefined, locale?: string | null) {
+  const { city, country } = place ?? {};
   let countryName = country;
   if (country && /^[A-Z]{2}$/.test(country)) {
     try {
@@ -219,9 +169,74 @@ export function placeOf(device: Pick<AccountDevice, 'lastKnownLocation'>, locale
   return [city, countryName].filter(Boolean).join(', ') || null;
 }
 
-/** A device other than this one first seen in the last 28 days: the board asks "Was this you?" about it. */
-export const isNewDevice = (device: Pick<AccountDevice, 'current' | 'firstSeenAt'>, now: Date) => !device.current && Boolean(device.firstSeenAt) && now.getTime() - new Date(device.firstSeenAt!).getTime() < 28 * DAY;
-
 /** This device first, then the most recently used. */
 export const devicesInOrder = (devices: readonly AccountDevice[]) =>
   [...devices].sort((a, b) => Number(b.current) - Number(a.current) || new Date(b.lastSeenAt ?? 0).getTime() - new Date(a.lastSeenAt ?? 0).getTime());
+
+/** What the overview calls a kind of device: a computer or phone, by its system's family where it is known. */
+export type DeviceFamily = 'mac' | 'windows' | 'computer' | 'iphone' | 'android' | 'phone' | 'tablet';
+
+export const familyOf = (device: Pick<AccountDevice, 'kind' | 'os'>): DeviceFamily => {
+  const os = device.os ?? '';
+  if (device.kind === 'computer') return /mac/i.test(os) ? 'mac' : /windows/i.test(os) ? 'windows' : 'computer';
+  if (device.kind === 'phone') return /ios|iphone/i.test(os) ? 'iphone' : /android/i.test(os) ? 'android' : 'phone';
+  return 'tablet';
+};
+
+/** One row of the overview's devices: every device of a family, its sessions counted, and whether one needs checking. */
+export interface DeviceFamilyRow {
+  family: DeviceFamily;
+  kind: AccountDevice['kind'];
+  devices: AccountDevice[];
+  sessionCount: number;
+  needsCheck: boolean;
+}
+
+/** The devices by family, in the order the backend groups them (computers, phones, tablets), the newest used first within. */
+export function deviceFamilies(groups: readonly { devices: readonly AccountDevice[] }[]): DeviceFamilyRow[] {
+  const rows = new Map<DeviceFamily, DeviceFamilyRow>();
+  for (const device of groups.flatMap((group) => group.devices)) {
+    const family = familyOf(device);
+    const row = rows.get(family) ?? rows.set(family, { family, kind: device.kind, devices: [], sessionCount: 0, needsCheck: false }).get(family)!;
+    row.devices.push(device);
+    row.sessionCount += Math.max(1, device.sessions.length);
+    row.needsCheck ||= device.needsCheck;
+  }
+  return [...rows.values()];
+}
+
+// ---- Second steps: the authenticator app, backup codes and passkeys ----
+
+/** When something happened, as the boards say it: `justNow` in its first minute, "2 hours ago" today, else its day. */
+export const momentOf = (iso: string, now: Date, locale: string | null, justNow: string) => (now.getTime() - new Date(iso).getTime() < 60_000 ? justNow : lastActiveOf(iso, now, locale));
+
+/**
+ * Removing `step` would leave 2-Step Verification on with no second step, so the server turns it off. A passkey is a
+ * step until the last one goes; backup codes are never one.
+ */
+export function turnsOffTwoStep(twoStep: { on: boolean; methods: readonly SecondStep[] }, step: 'totp' | 'passkey', passkeys = 0) {
+  if (!twoStep.on) return false;
+  const left = twoStep.methods.filter((method) => method !== step || (step === 'passkey' && passkeys > 1));
+  return left.length === 0;
+}
+
+/** Each passkey's name: its own, else `unnamed`, numbered when more than one has none, so each can be told apart. */
+export function passkeyNames(passkeys: readonly Pick<PasskeyItem, 'credentialId' | 'deviceName'>[], unnamed: string, numbered: (number: number) => string) {
+  const many = passkeys.filter((passkey) => !passkey.deviceName).length > 1;
+  let count = 0;
+  return new Map(passkeys.map((passkey) => [passkey.credentialId, passkey.deviceName ?? (many ? numbered((count += 1)) : unnamed)]));
+}
+
+/** What a passkey lives on, for its icon: the computer or phone it was made on, another device's phone, or a key. */
+export function passkeyIconOf(passkey: Pick<PasskeyItem, 'kind' | 'createdFromClientId'>, devices: readonly Pick<AccountDevice, 'clientId' | 'kind'>[]) {
+  if (passkey.kind === 'securityKey') return 'key' as const;
+  if (passkey.kind === 'hybrid') return 'phone' as const;
+  const madeOn = devices.find((device) => device.clientId === passkey.createdFromClientId);
+  return madeOn ? deviceIconOf(madeOn) : ('passkey' as const);
+}
+
+/** A passkey's name as the server takes it: trimmed, 1 to 20 characters. `null` when it isn't one. */
+export const passkeyNameOf = (typed: string) => {
+  const name = typed.trim();
+  return name.length >= 1 && name.length <= 20 ? name : null;
+};

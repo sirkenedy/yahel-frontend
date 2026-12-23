@@ -5,7 +5,7 @@ import { AdminMark } from './admin-mark';
 import { ConsoleNav, pathTo } from './console-nav';
 import type { ConsoleNavItem } from './console-nav';
 import { ConsoleCard, ConsoleColumns, ConsolePage, ConsolePlaceholder, StatusTag } from './console-page';
-import { ConsoleSearch } from './console-search';
+import { HeaderSearch } from '../header-search';
 import { ConsoleShell } from './console-shell';
 import { SetupRail } from './setup';
 import { DataTable } from './data-table';
@@ -68,7 +68,7 @@ describe('ConsoleNav', () => {
   });
 });
 
-describe('ConsoleSearch', () => {
+describe('HeaderSearch', () => {
   const pages = [
     { id: 'users', label: 'Users', detail: 'Directory › Users' },
     { id: 'sso', label: 'Single sign-on', detail: 'Security › Authentication › Single sign-on', keywords: 'saml' },
@@ -76,16 +76,39 @@ describe('ConsoleSearch', () => {
 
   it('jumps to what is picked', async () => {
     const onSelect = vi.fn();
-    render(<ConsoleSearch label="Search the Admin console" placeholder="Search people, settings and help" emptyLabel="Nothing matches" items={pages} onSelect={onSelect} />);
+    render(<HeaderSearch label="Search the Admin console" placeholder="Search people, settings and help" emptyLabel="Nothing matches" items={pages} onSelect={onSelect} />);
     await userEvent.type(screen.getByRole('combobox', { name: 'Search the Admin console' }), 'saml');
     await userEvent.click(await screen.findByRole('option', { name: /Single sign-on/ }));
     expect(onSelect).toHaveBeenCalledWith('sso');
   });
 
   it('says when nothing matches', async () => {
-    render(<ConsoleSearch label="Search" placeholder="Search" emptyLabel="Nothing matches" items={pages} onSelect={vi.fn()} />);
+    render(<HeaderSearch label="Search" placeholder="Search" emptyLabel="Nothing matches" items={pages} onSelect={vi.fn()} />);
     await userEvent.type(screen.getByRole('combobox', { name: 'Search' }), 'billing');
     expect(await screen.findByText('Nothing matches')).toBeInTheDocument();
+  });
+
+  it('goes to the first match on Enter when none is highlighted, and to the highlighted one otherwise', async () => {
+    const onSelect = vi.fn();
+    render(<HeaderSearch label="Search" placeholder="Search" emptyLabel="Nothing matches" items={pages} onSelect={onSelect} />);
+    const input = screen.getByRole('combobox', { name: 'Search' });
+    await userEvent.type(input, 's{Enter}');
+    expect(onSelect).toHaveBeenLastCalledWith('users');
+    await userEvent.type(input, 's{ArrowDown}{ArrowDown}{Enter}');
+    expect(onSelect).toHaveBeenLastCalledWith('sso');
+    await userEvent.type(input, 's{ArrowUp}{Enter}');
+    expect(onSelect).toHaveBeenLastCalledWith('sso');
+  });
+
+  it('lets go of the highlighted option when the list changes, so it never points at one that has gone', async () => {
+    const one = [pages[1]!];
+    const { rerender } = render(<HeaderSearch label="Search" placeholder="Search" emptyLabel="Nothing matches" items={one} onSelect={vi.fn()} />);
+    const input = screen.getByRole('combobox', { name: 'Search' });
+    await userEvent.type(input, 's{ArrowDown}');
+    expect(input).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: /Single sign-on/ }).id);
+    rerender(<HeaderSearch label="Search" placeholder="Search" emptyLabel="Nothing matches" items={pages} onSelect={vi.fn()} />);
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+    expect(screen.getAllByRole('option').every((option) => option.getAttribute('aria-selected') === 'false')).toBe(true);
   });
 });
 

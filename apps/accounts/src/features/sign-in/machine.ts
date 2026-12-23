@@ -1,6 +1,6 @@
-import type { RecoveryMethod } from '@yahel/api-client';
+import type { RecoveryMethod, SecondStep } from '@yahel/api-client';
 
-export const signInSteps = ['choose', 'email', 'password', 'passkey', 'code', 'change-password', 'confirm-email', 'recover', 'recover-code', 'new-password', 'help', 'help-sent', 'done'] as const;
+export const signInSteps = ['choose', 'email', 'password', 'passkey', 'code', 'change-password', 'confirm-email', 'recover', 'recover-code', 'new-password', 'help', 'help-sent', 'passkey-offer', 'done'] as const;
 export type SignInStep = (typeof signInSteps)[number];
 
 /**
@@ -16,6 +16,8 @@ export interface SignInState {
   fromChooser: boolean;
   /** Proof that the password was right, needed to submit the second-step code. */
   challengeToken: string | null;
+  /** The second steps the account has set up, and whether backup codes are left, as sign-in answered. */
+  secondSteps: { methods: SecondStep[]; backupCodes: boolean } | null;
   /** The person asked for the passkey prompt in this page session. */
   passkeyStarted: boolean;
   /** Where the reset code was sent. */
@@ -43,12 +45,15 @@ export interface SignInState {
   removing: boolean;
   /** Asked for an administrator account (Admin sent the person here): the address of the one just refused. */
   notAdmin: string | null;
+  /** Signed in with a password on a device with no passkey of the account: "Simplify your sign-in" is offered first. */
+  passkeyOffer: boolean;
 }
 
 export const initialSignInState: SignInState = {
   email: null,
   fromChooser: false,
   challengeToken: null,
+  secondSteps: null,
   passkeyStarted: false,
   recovery: null,
   resetCode: null,
@@ -60,13 +65,14 @@ export const initialSignInState: SignInState = {
   passwordPrompt: null,
   removing: false,
   notAdmin: null,
+  passkeyOffer: false,
 };
 
 export type SignInEvent =
   | { type: 'account-chosen'; email: string }
   | { type: 'email-entered'; email: string }
   | { type: 'another-account-wanted' }
-  | { type: 'second-step-required'; challengeToken: string }
+  | { type: 'second-step-required'; challengeToken: string; methods: SecondStep[]; backupCodes: boolean }
   | { type: 'challenge-expired' }
   | { type: 'password-change-required'; token: string }
   | { type: 'password-change-refused'; why: 'change-expired' | 'temporary-expired' }
@@ -80,6 +86,7 @@ export type SignInEvent =
   | { type: 'reset-code-rejected'; spent?: boolean }
   | { type: 'help-requested' }
   | { type: 'signed-in' }
+  | { type: 'passkey-offered' }
   | { type: 'signed-out' }
   | { type: 'removing'; on: boolean }
   | { type: 'not-admin'; email: string };
@@ -94,12 +101,12 @@ export function reduce(state: SignInState, event: SignInEvent): SignInState {
     case 'signed-out':
       return initialSignInState;
     case 'second-step-required':
-      return { ...state, challengeToken: event.challengeToken, passwordPrompt: null };
+      return { ...state, challengeToken: event.challengeToken, secondSteps: { methods: event.methods, backupCodes: event.backupCodes }, passwordPrompt: null };
     case 'challenge-expired':
-      return { ...state, challengeToken: null, passwordPrompt: 'challenge-expired' };
+      return { ...state, challengeToken: null, secondSteps: null, passwordPrompt: 'challenge-expired' };
     case 'password-change-required':
       // The second step, if any, is spent by now: only the new password remains.
-      return { ...state, challengeToken: null, passwordChangeToken: event.token, passwordPrompt: null };
+      return { ...state, challengeToken: null, secondSteps: null, passwordChangeToken: event.token, passwordPrompt: null };
     case 'password-change-refused':
       return { ...state, passwordChangeToken: null, passwordPrompt: event.why };
     case 'email-unconfirmed':
@@ -125,6 +132,8 @@ export function reduce(state: SignInState, event: SignInEvent): SignInState {
     case 'signed-in':
       // Keep only who signed in; every credential-like value is dropped the moment it has been used.
       return { ...initialSignInState, email: state.email };
+    case 'passkey-offered':
+      return { ...state, passkeyOffer: true };
     case 'removing':
       return { ...state, removing: event.on };
     case 'not-admin':
@@ -155,6 +164,8 @@ export function resumeStep(step: SignInStep, state: SignInState, facts: SignInFa
   switch (step) {
     case 'done':
       return facts.signedIn ? 'done' : entry;
+    case 'passkey-offer':
+      return facts.signedIn && state.passkeyOffer ? 'passkey-offer' : resumeStep('done', state, facts);
     case 'choose':
       return entry;
     case 'email':
@@ -188,6 +199,7 @@ export function backOf(step: SignInStep, state: SignInState, facts: SignInFacts)
     case 'choose':
     case 'done':
     case 'help-sent':
+    case 'passkey-offer':
       return null;
     case 'email':
       return facts.knownAccounts === 0 ? null : 'choose';

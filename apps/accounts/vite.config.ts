@@ -33,8 +33,19 @@ export default defineConfig(({ command, mode }) => {
               { name: 'business-steps', test: /features\/business\/steps\/|routes\/business\/.*tsr-split=component|ui\/src\/components\/flow\/(chips|order)\./ },
               // With the provider and its requests: they are used by nothing else.
               { name: 'admin-steps', test: /features\/admin\/(steps\/|admin-flow|requests|feedback|messages|validation)|routes\/admin\/.*tsr-split=component/ },
+              // "Confirm it's you". Its search check stays in the entry.
+              { name: 'confirm-steps', test: /features\/confirm\/(?!search\.)|routes\/challenge\/.*tsr-split=component/ },
+              // The security client on its own: sign-in's passkey offer check uses it too, without the challenge's screens.
+              { name: 'security-client', test: /api-client\/src\/security\.ts/ },
               // What only steps are built from, the whole-screen states among them: one file beside the first flow shown, not a dozen.
               { name: 'step-kit', test: /src\/flow\/(email-confirmation|step-frame|state-screen|resend-link|use-step-field|credentials|use-debounced-value|emailed-code-form|country-select|list-unavailable|birth-fields|birth-date|countries|dates)|ui\/src\/components\/flow\/(flow-field|code-input|choice|flow-select|flow-search-select|progress|suggestions)\./ },
+              // The libraries the entry imports, apart from the app's own code: a deploy that changes only the app leaves this
+              // file's address, and the browser's copy of it, as they were.
+              { name: 'first-load-vendor', tags: ['$initial'], test: /node_modules[\\/]/ },
+              // The app's own code the entry imports, in one file with it rather than a dozen small ones split by which lazy
+              // screens also use them: the same code, loaded at the same moment, compresses better whole. Last, so the groups
+              // above keep their own modules. (A negative priority is not lowest here: it took every module, libraries too.)
+              { name: 'first-load', tags: ['$initial'] },
             ],
           },
         },

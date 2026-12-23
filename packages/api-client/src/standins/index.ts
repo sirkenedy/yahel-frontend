@@ -6,14 +6,12 @@ import { createHelpDeskStandIn } from './help-desk';
 import { createPreferencesStandIn } from './preferences';
 import { createRecoveryByPhoneStandIn } from './recovery-by-phone';
 import { createServiceStatusStandIn } from './service-status';
-import { createTextCodeStandIn } from './text-codes';
 import { createWorkspaceBillingStandIn } from './workspace-billing';
 import { realDelay } from './timing';
 import type { Delay } from './timing';
 
 export const createStandIns = (delay: Delay = realDelay): StandIns => {
   return {
-    textCodes: createTextCodeStandIn(delay),
     recoveryByPhone: createRecoveryByPhoneStandIn(delay),
     helpDesk: createHelpDeskStandIn(delay),
     preferences: createPreferencesStandIn(delay),

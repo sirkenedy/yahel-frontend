@@ -1,4 +1,4 @@
-import type { ClientAccount, ConfirmedIdentity, PasskeySignInResult } from './types';
+import type { ClientAccount, PasskeySignInResult } from './types';
 
 // Things the account flows need that the backend may not offer yet. Each is a small interface so the
 // interface code never knows whether a real endpoint or a stand-in is answering. See account-capabilities.ts.
@@ -34,10 +34,10 @@ export interface PasskeyCeremony {
   finish(challengeToken: string, assertion: PasskeyAssertion): Promise<PasskeySignInResult>;
 }
 
-/** "Confirm it's you" with a passkey: the sign-in ceremony, ending in a confirm of this session rather than a new one. */
-export interface PasskeyConfirmation {
+/** A passkey check that is not a sign-in ("Confirm it's you", "Try it out"): the sign-in ceremony, ending in `Result`. */
+export interface PasskeyCheck<Result> {
   begin(): Promise<PasskeyAssertionOptions>;
-  finish(challengeToken: string, assertion: PasskeyAssertion): Promise<ConfirmedIdentity>;
+  finish(challengeToken: string, assertion: PasskeyAssertion): Promise<Result>;
 }
 
 /** Sends the second-step code by text message instead of an authenticator app. */
@@ -94,6 +94,8 @@ export interface PasskeyAttestation {
   clientDataJSON: string;
   attestationObject: string;
   transports: string[];
+  /** Where the device says the passkey lives (`authenticatorAttachment`), when it says. */
+  attachment?: 'platform' | 'cross-platform';
 }
 
 /**
@@ -102,7 +104,8 @@ export interface PasskeyAttestation {
  */
 export interface PasskeyRegistration {
   beginForAccount(): Promise<PasskeyCreationOptions>;
-  finish(challengeToken: string, attestation: PasskeyAttestation): Promise<void>;
+  /** `deviceName` labels it in the account's list (1 to 20 characters). */
+  finish(challengeToken: string, attestation: PasskeyAttestation, deviceName?: string): Promise<void>;
 }
 
 export interface AddressCheck {
@@ -349,12 +352,12 @@ export interface AdminAccess {
   membership(): Promise<WorkspaceMembership | null>;
 }
 
-export type StandInName = 'textCodes' | 'recoveryByPhone' | 'helpDesk' | 'preferences' | 'serviceStatus' | 'domainMarket' | 'workspaceBilling';
+export type StandInName = 'recoveryByPhone' | 'helpDesk' | 'preferences' | 'serviceStatus' | 'domainMarket' | 'workspaceBilling';
 
 export interface AccountCapabilities {
   /** `null` when the feature is not available; the interface then does not offer it. */
   passkeys: PasskeyCeremony;
-  textCodes: TextCodeSender | null;
+  textCodes: TextCodeSender;
   directory: AccountDirectory;
   recovery: RecoveryChannels;
   helpDesk: AccountHelpDesk | null;

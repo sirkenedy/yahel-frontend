@@ -15,6 +15,8 @@ export interface AccountSection {
   label: string;
   icon: FlowIconName;
   href: string;
+  /** A count beside the label, such as the recommendations left: `text` is drawn, `label` is read ("5 recommendations"). */
+  badge?: { text: string; label: string };
 }
 
 export interface AccountShellLabels {
@@ -38,6 +40,8 @@ export interface AccountShellProps {
   labels: AccountShellLabels;
   /** The header every app shares: the mark, Help and the account menu. The side menu's toggle goes before the mark. */
   header: Omit<AppHeaderProps, 'start' | 'children'>;
+  /** The header's search, between the mark and Help (`HeaderSearch`). */
+  search?: ReactNode;
   sections: readonly AccountSection[];
   /** The section shown now. */
   currentId: string | null;
@@ -53,7 +57,7 @@ export interface AccountShellProps {
  * narrows the menu to its icons; at 900 pixels and below the menu slides in over the page as a modal dialog,
  * which keeps focus inside it and closes with Escape, a press outside or a choice.
  */
-export function AccountShell({ labels, header, sections, currentId, footer, toast, children }: AccountShellProps) {
+export function AccountShell({ labels, header, search, sections, currentId, footer, toast, children }: AccountShellProps) {
   const navId = useId();
   const compact = useCompactConsole();
   const [collapsed, setCollapsed] = useState(false);
@@ -75,11 +79,25 @@ export function AccountShell({ labels, header, sections, currentId, footer, toas
       <ul className="ws-acct__sections">
         {sections.map((section) => (
           <li key={section.id}>
-            <Link className="ws-acct__section" href={section.href} aria-current={section.id === currentId ? 'page' : undefined} aria-label={narrow ? section.label : undefined} onPress={() => setOpen(false)}>
+            <Link
+              className="ws-acct__section"
+              href={section.href}
+              aria-current={section.id === currentId ? 'page' : undefined}
+              aria-label={narrow ? [section.label, section.badge?.label].filter(Boolean).join(', ') : undefined}
+              onPress={() => setOpen(false)}
+            >
               <span className="ws-acct__glyph" title={narrow ? section.label : undefined}>
                 <FlowIcon name={section.icon} />
               </span>
               <span className="ws-acct__label">{section.label}</span>
+              {section.badge ? (
+                <>
+                  <span className="ws-acct__badge" aria-hidden="true">
+                    {section.badge.text}
+                  </span>
+                  <span className="ws-flow-hidden">, {section.badge.label}</span>
+                </>
+              ) : null}
             </Link>
           </li>
         ))}
@@ -100,7 +118,9 @@ export function AccountShell({ labels, header, sections, currentId, footer, toas
             <FlowIcon name="menu" />
           </button>
         }
-      />
+      >
+        {search}
+      </AppHeader>
       <div className="ws-acct__body">
         {compact ? (
           // A press on the backdrop lands on the dialog itself.

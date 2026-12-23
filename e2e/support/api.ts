@@ -1,4 +1,12 @@
 import type { Page, Route } from '@playwright/test';
+import { passkeyOfferKey } from '../../packages/auth/src/passkey-offer';
+import { createSecurityMock } from './security-api';
+import type { MockDevice, SecurityAccount, SecurityMockState, SecuritySetup } from './security-api';
+
+import { textedCode } from './security-api';
+
+export { appCode, appSecret, boardDevices, emailedCode, firstBackupCode, textedCode } from './security-api';
+export type { MockDevice, MockEvent, MockPhone, SecuritySetup } from './security-api';
 
 export const profile = {
   id: '64f000000000000000000001',
@@ -17,35 +25,14 @@ export const profile = {
 export const signInCredentialId = 'AQID';
 
 export const credentials = { email: profile.email, password: 'correct horse battery staple' };
-/** What Amara's authenticator app shows while she sets it up, and the code that turns it off. */
-export const appCode = '246810';
-/** The authenticator app's secret the mock hands out, and what the QR code carries. */
-export const appSecret = 'JBSWY3DPEHPK3PXP';
 /** A new password that meets the backend's rule (upper and lower case, a digit, a symbol). */
 export const newPassword = 'Sunny-mango-river-42'; // gitleaks:allow
-
-/** A device the account signed in from, as `GET /v1/auth/devices` lists it. */
-export interface MockDevice {
-  clientId: string;
-  deviceName: string | null;
-  os: string | null;
-  firstSeenAt: string;
-  lastSeenAt: string;
-  lastKnownLocation: { city: string; country: string } | null;
-  current: boolean;
-}
-
-const hoursAgo = (days: number, hours = 0) => new Date(Date.now() - days * 86_400_000 - hours * 3_600_000).toISOString();
-/** The boards' three devices: this MacBook, an iPhone, and a Windows PC first seen a week ago that the board asks about. */
-export const boardDevices = (): MockDevice[] => [
-  { clientId: 'client-macbook', deviceName: 'MacBook Pro', os: 'macOS', firstSeenAt: hoursAgo(200), lastSeenAt: hoursAgo(0), lastKnownLocation: { city: 'Lagos', country: 'NG' }, current: true },
-  { clientId: 'client-iphone', deviceName: 'iPhone 15', os: 'iOS 18', firstSeenAt: hoursAgo(120), lastSeenAt: hoursAgo(0, 2), lastKnownLocation: { city: 'Lagos', country: 'NG' }, current: false },
-  { clientId: 'client-windows', deviceName: 'Windows PC', os: 'Windows 11', firstSeenAt: hoursAgo(7), lastSeenAt: hoursAgo(7), lastKnownLocation: { city: 'Abuja', country: 'NG' }, current: false },
-];
 
 /** An account with two-step sign-in turned on. */
 export const twoStepProfile = { ...profile, id: '64f000000000000000000002', globalId: 'g-kofi-001', email: 'kofi@northwind.example', firstName: 'Kofi', lastName: 'Mensah', displayName: 'Kofi Mensah' };
 export const twoStepCredentials = { email: twoStepProfile.email, password: 'harmattan morning in accra' };
+/** An account with a long name and address, for checking that the account chip keeps them in bounds. */
+export const longNamedProfile = { ...profile, id: '64f000000000000000000009', globalId: 'g-oluwadamilare-001', email: 'oluwadamilare.adebayo-ogunleye@northwind-studio-and-partners.example', firstName: 'Oluwadamilare', lastName: 'Adebayo-Ogunleye-Fashola', displayName: 'Oluwadamilare Adebayo-Ogunleye-Fashola' };
 export const secondStepCode = '482910';
 export const backupCode = 'a1b2c3d4e5';
 /** The reset code the mock accepts, in the backend's format: six letters and numbers. */
@@ -166,13 +153,13 @@ const ok = (route: Route, data: unknown, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ success: true, data, meta: { requestId } }) });
 // `retryAfter` sends the header the backend's rate limiter sends. A browser can read it across origins
 // only if the backend lists it in `Access-Control-Expose-Headers`, which it does not yet: `exposed` models the day it does.
-const fail = (route: Route, status: number, code: string, retry?: { retryAfter: number; exposed: boolean }) =>
+const fail = (route: Route, status: number, code: string, retry?: { retryAfter: number; exposed: boolean }, meta: Record<string, unknown> = {}) =>
   route.fulfill({
     status,
     contentType: 'application/json',
     // Requests carry the browser's cookies, so CORS must name the origin and allow credentials, as the backend does.
     headers: retry ? { 'Retry-After': String(retry.retryAfter), 'Access-Control-Allow-Origin': route.request().headers()['origin'] ?? '*', 'Access-Control-Allow-Credentials': 'true', ...(retry.exposed ? { 'Access-Control-Expose-Headers': 'Retry-After' } : {}) } : undefined,
-    body: JSON.stringify({ success: false, error: { code, message: `Server said: ${code}` }, meta: { requestId } }),
+    body: JSON.stringify({ success: false, error: { code, message: `Server said: ${code}` }, meta: { requestId, ...meta } }),
   });
 
 export interface MockApi {
@@ -185,9 +172,11 @@ export interface MockApi {
    * Makes the next request to `path` go wrong, once. A status answers with that failure and does nothing.
    * `lost` does what was asked and then drops the answer, as when a connection dies after the server has acted.
    */
-  failNext(path: string, how: number | 'lost', code?: string, retry?: { retryAfter: number; exposed: boolean }): void;
+  failNext(path: string, how: number | 'lost', code?: string, retry?: { retryAfter: number; exposed: boolean }, times?: number): void;
   /** Lets this account's last "Confirm it's you" run out, as ten minutes would. */
   forgetConfirm(email?: string): void;
+  /** Security and sign-in as the backend keeps it: the confirm challenges started, and answering one. */
+  security: SecurityMockState;
 }
 
 interface Account {
@@ -231,8 +220,8 @@ const statesOf: Record<string, { name: string; isoCode: string }[]> = {
 };
 
 const emptyRecovery = () => ({
-  recoveryEmail: { configured: false, value: null as string | null, lastUpdatedAt: null, pending: null as { value: string; requestedAt: string; usableAt: string } | null },
-  phone: { configured: false, verified: false, value: null as string | null, lastUpdatedAt: null, pending: null as { value: string; verified: boolean; requestedAt: string; usableAt: string } | null },
+  recoveryEmail: { configured: false, verified: false, value: null as string | null, lastUpdatedAt: null as string | null, pending: null as { value: string; requestedAt: string; usableAt: string } | null },
+  phone: { configured: false, verified: false, value: null as string | null, lastUpdatedAt: null as string | null, pending: null as { value: string; verified: boolean; requestedAt: string; usableAt: string } | null },
 });
 
 /** Whole years between a date of birth and now, counted as the backend counts them. */
@@ -288,21 +277,34 @@ export interface MockApiOptions {
   linkedApps?: MockLinkedApp[];
   /** One account's own linked apps, by address, in place of `linkedApps`. */
   linkedAppsByAccount?: Record<string, MockLinkedApp[]>;
-  /** Every account's devices, for Security and sign-in. The boards' three unless said. */
+  /** Every account's devices, for Security and sign-in. The boards' five unless said. */
   devices?: MockDevice[];
   /** Accounts, by address, with the authenticator app already on. */
   authenticatorOn?: string[];
+  /** How each account's security starts, by address, in place of the boards' (`security-api.ts`). */
+  security?: Record<string, SecuritySetup>;
   /** Accounts, by address, with no password: they confirm it's them with a passkey. */
   passwordless?: string[];
-  /** Amara starts with no passkey, so 2-Step Verification is off, as board 19 draws it. */
+  /** Amara starts with no passkey, as board 19 draws it. */
   withoutPasskey?: boolean;
-  /** Amara's recovery email, set and past its wait. */
+  /** Amara's passkey was made on this device (the board's MacBook Pro), so "Confirm it's you" opens on it. */
+  passkeyOnThisDevice?: boolean;
+  /**
+   * Offer "Simplify your sign-in" after a password sign-in. Off unless asked for: every account starts as if "Not now"
+   * had been pressed on this browser, so flows that don't test the offer go straight on, as they did before it.
+   */
+  passkeyOffer?: boolean;
+  /** Other accounts, by address, that also have the stubbed device's passkey (`stubPasskeys`): Kofi's answers his second step with it. */
+  passkeysFor?: string[];
+  /** Amara's recovery email, set and confirmed by a code. */
   recoveryEmail?: string;
+  /** Amara's recovery email is set but not confirmed by a code, as board 19 draws it. */
+  unverifiedRecoveryEmail?: string;
 }
 
 /** Stands in for the backend. Tokens rotate on every refresh so tests can tell them apart. */
 export async function mockApi(page: Page, options: MockApiOptions = {}): Promise<MockApi> {
-  const failures = new Map<string, { how: number | 'lost'; code?: string; retry?: { retryAfter: number; exposed: boolean } }>();
+  const failures = new Map<string, { how: number | 'lost'; code?: string; retry?: { retryAfter: number; exposed: boolean }; times: number }>();
   // The browser's accounts, as the server keeps them against its cookie: a slot each, kept while remembered.
   type Seat = Required<RememberedAccount> & { slot: number; handle: string };
   let seats: Seat[] = (options.remembered ?? rememberedByDefault).map((account, slot) => ({ kind: 'personal', organisation: null, role: null, signedIn: false, ...account, slot, handle: handleFor(slot, account.email) }));
@@ -320,24 +322,12 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       seat.signedIn = true;
       return seat.slot;
     },
-    failNext: (path, how, code, retry) => void failures.set(path, { how, code, retry }),
-    forgetConfirm: (email = profile.email) => void confirmedAt.delete(email),
+    failNext: (path, how, code, retry, times = 1) => void failures.set(path, { how, code, retry, times }),
+    forgetConfirm: (email = profile.email) => securityMock.state.forgetConfirm(email),
+    get security() {
+      return securityMock.state;
+    },
   };
-  // "Confirm it's you", by account: when it last confirmed, and wrong passwords since. A sign-in within ten minutes counts as one.
-  const confirmedAt = new Map<string, number>();
-  const confirmTries = new Map<string, number>();
-  const CONFIRM_FOR = 10 * 60_000;
-  // Each account's security, as the backend keeps it.
-  const security = new Map<string, { changedAt: string | null; app: { on: boolean; enrolling: boolean; codes: string[]; since: string | null }; devices: MockDevice[] }>();
-  const securityOf = (email: string) => {
-    const known = security.get(email);
-    if (known) return known;
-    const on = (options.authenticatorOn ?? []).includes(email);
-    const fresh = { changedAt: '2026-11-20T10:00:00.000Z', app: { on, enrolling: false, codes: on ? ['1111 2222', '3333 4444'] : [], since: on ? '2026-10-01T10:00:00.000Z' : null }, devices: structuredClone(options.devices ?? boardDevices()) };
-    security.set(email, fresh);
-    return fresh;
-  };
-  const newBackupCodes = () => Array.from({ length: 10 }, (_, index) => [4821 + index * 731, 9073 + index * 517].map((part) => String(part % 10_000).padStart(4, '0')).join(' '));
   let issued = 0;
   // Which account each live access token belongs to. A slot signed out takes its tokens with it.
   const access = new Map<string, string>();
@@ -349,6 +339,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     { profile: { ...profile, id: '64f000000000000000000004', globalId: 'g-kemi-002', email: registeredEmail, firstName: 'Kemi', lastName: 'Adeyemi', displayName: 'Kemi Adeyemi', accountType: 'personal' }, password: 'Harmattan-in-Ibadan-88', twoStep: false, emailVerified: true },
     { profile: { ...profile, id: '64f000000000000000000007', globalId: 'g-kayode-001', email: newAdmin.email, firstName: newAdmin.firstName, lastName: 'Balogun', displayName: 'Kayode Balogun', accountType: 'business' }, password: newAdmin.password, twoStep: false, emailVerified: true, phoneRequired: true, membership: { organisation: 'Northwind Studio', role: 'OWNER' } },
     { profile: { ...profile, id: '64f000000000000000000008', globalId: 'g-efe-001', email: temporaryCredentials.email, firstName: 'Efe', lastName: 'Okon', displayName: 'Efe Okon', accountType: 'managed' }, password: temporaryCredentials.password, twoStep: false, emailVerified: true, mustChangePassword: true, membership: { organisation: 'Northwind Studio', role: 'MEMBER' } },
+    { profile: longNamedProfile, password: credentials.password, twoStep: false, emailVerified: true, membership: { organisation: 'Northwind Studio', role: 'MEMBER' } },
     { profile: { ...profile, id: '64f000000000000000000005', globalId: 'g-pending-001', email: pendingEmail, firstName: 'Ngozi', lastName: 'Eze', displayName: 'Ngozi Eze', accountType: 'personal' }, password: pendingPassword, twoStep: false, emailVerified: false },
   ];
   for (const account of accounts) account.membership = options.memberships?.[account.profile.email] ?? account.membership;
@@ -358,13 +349,14 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   // Workspaces that exist: the seeded one, whose short name is taken too, and any made by a test.
   const tenants: { id: string; slug: string; domain: string }[] = [{ id: '64f000000000000000000200', slug: 'northwind-studio', domain: claimedDomain }];
   // Each account's passkeys by credential id, as the server stores them once a registration is verified.
-  const passkeys = new Map<string, { credentialId: string; deviceName: string | null; createdAt: string }[]>();
+  const passkeys = new Map<string, SecurityAccount['passkeys']>();
   const passkeysOf = (email: string) => passkeys.get(email) ?? passkeys.set(email, []).get(email)!;
   // Amara has one already: the credential the stubbed device signs in with (`stubPasskeys`).
-  if (!options.withoutPasskey) passkeysOf(profile.email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' });
+  if (!options.withoutPasskey) passkeysOf(profile.email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z', ...(options.passkeyOnThisDevice ? { kind: 'platform' as const, createdFromClientId: 'client-macbook' } : {}) });
+  for (const email of options.passkeysFor ?? []) passkeysOf(email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' });
   // Challenges the server handed out and has not yet consumed, by token. Each is used once.
-  const webauthnChallenges = new Map<string, { kind: 'authentication' | 'registration'; email?: string }>();
-  const webauthnChallengeFor = (kind: 'authentication' | 'registration', email?: string) => {
+  const webauthnChallenges = new Map<string, { kind: 'authentication' | 'registration' | 'test'; email?: string }>();
+  const webauthnChallengeFor = (kind: 'authentication' | 'registration' | 'test', email?: string) => {
     const challengeToken = `webauthn-${kind}-${webauthnChallenges.size + 1}`;
     webauthnChallenges.set(challengeToken, { kind, email });
     return challengeToken;
@@ -374,8 +366,12 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   const recovery = new Map<string, ReturnType<typeof emptyRecovery>>();
   const recoveryOf = (email: string) => recovery.get(email) ?? recovery.set(email, emptyRecovery()).get(email)!;
   for (const email of options.verifiedPhones ?? []) recoveryOf(email).phone = { ...emptyRecovery().phone, configured: true, verified: true, value: '***0199' };
-  if (options.recoveryEmail) recoveryOf(profile.email).recoveryEmail = { ...emptyRecovery().recoveryEmail, configured: true, value: options.recoveryEmail };
-  const challenges = new Map<string, { account: (typeof accounts)[number]; attempts: number }>();
+  if (options.recoveryEmail) recoveryOf(profile.email).recoveryEmail = { ...emptyRecovery().recoveryEmail, configured: true, verified: true, value: options.recoveryEmail };
+  if (options.unverifiedRecoveryEmail) recoveryOf(profile.email).recoveryEmail = { ...emptyRecovery().recoveryEmail, configured: true, verified: false, value: options.unverifiedRecoveryEmail };
+  // Saved through PUT /me/recovery/phone, so usable but never proven by a code; masked as the backend masks it.
+  for (const [email, setup] of Object.entries(options.security ?? {}))
+    if (setup.recoveryPhone) recoveryOf(email).phone = { ...emptyRecovery().phone, configured: true, verified: false, value: `***${setup.recoveryPhone.slice(-4)}`, lastUpdatedAt: '2026-11-20T10:00:00.000Z' };
+  const challenges = new Map<string, { account: (typeof accounts)[number]; attempts: number; texted: boolean }>();
   // One-time tokens of sign-ins refused until a new password is chosen, by token.
   const passwordChanges = new Map<string, (typeof accounts)[number]>();
   // Phone checks: issued by register-business and by a sign-in while the phone is unverified. Each takes one number and five tries.
@@ -386,12 +382,66 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     return challengeToken;
   };
 
+  // Kofi, the seeded account with 2-Step Verification, signs in with an authenticator code or a backup code.
+  const setups: Record<string, SecuritySetup> = { [twoStepProfile.email]: { authenticator: true, twoStepOn: true, backupCodes: 10 } };
+  for (const email of options.authenticatorOn ?? []) setups[email] = { ...setups[email], authenticator: true, backupCodes: 2 };
+  if (options.devices) for (const account of accounts) setups[account.profile.email] = { ...setups[account.profile.email], devices: options.devices };
+  Object.assign(setups, options.security);
+  const securityMock = createSecurityMock({
+    ok,
+    fail: (route, status, code, meta) => fail(route, status, code, undefined, meta),
+    setups,
+    webauthnChallengeFor,
+    takeWebauthnChallenge: (token) => {
+      const challenge = webauthnChallenges.get(token);
+      webauthnChallenges.delete(token);
+      return challenge;
+    },
+    base64url,
+  });
+  /** An account as the security routes see it: its own record, password and passkeys, shared with the rest of this file. */
+  const securityAccountOf = (account: Account): SecurityAccount => ({
+    get email() {
+      return account.profile.email;
+    },
+    get password() {
+      return account.password;
+    },
+    set password(value) {
+      account.password = value;
+    },
+    get hasPassword() {
+      return !(options.passwordless ?? []).includes(account.profile.email);
+    },
+    set hasPassword(_value) {},
+    passkeys: passkeysOf(account.profile.email),
+    recovery: recoveryOf(account.profile.email),
+    linkedApps: linkedAppsOf(account.profile.email),
+  });
+
+  // "Not now" (`snoozePasskeyOffer` in @yahel/auth) for every handle this mock can give any of its accounts, or, asked
+  // for the offer, none: a later call's script runs after an earlier one's, so a screen can turn the offer back on.
+  const emails = [...new Set([...accounts.map((account) => account.profile.email), ...seats.map((seat) => seat.email)])];
+  const handles = emails.flatMap((email) => [...Array(MAX_ACCOUNTS).keys()].map((slot) => handleFor(slot, email)));
+  await page.addInitScript(
+    ({ keys, offer, origin }) => {
+      // Only the accounts app makes the offer: other apps' storage is left as it is.
+      if (window.location.origin !== origin) return;
+      for (const key of keys) {
+        if (offer) window.localStorage.removeItem(key);
+        else window.localStorage.setItem(key, String(Date.now()));
+      }
+    },
+    { keys: handles.map(passkeyOfferKey), offer: options.passkeyOffer ?? false, origin: new URL(process.env.ACCOUNTS_URL ?? 'http://localhost:4175').origin },
+  );
+
   await page.route('**/api/v1/**', async (incoming) => {
     const request = incoming.request();
     const path = new URL(request.url()).pathname.replace(/^\/api/, '');
     const body = request.postDataJSON() as Record<string, string> | null;
-    const { how: failure, code: failureCode, retry } = failures.get(path) ?? { how: undefined };
-    failures.delete(path);
+    const failing = failures.get(path);
+    const { how: failure, code: failureCode, retry } = failing ?? { how: undefined };
+    if (failing && --failing.times <= 0) failures.delete(path);
     // A lost answer: everything below still happens, but the browser never hears of it.
     const route = failure === 'lost' ? ({ fulfill: () => incoming.abort('connectionreset'), abort: (reason?: string) => incoming.abort(reason) } as unknown as Route) : incoming;
     const authorization = request.headers()['authorization'];
@@ -422,7 +472,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
         seats = [...seats, seat].sort((a, b) => a.slot - b.slot);
       }
       seat.signedIn = true;
-      confirmedAt.set(seat.email, Date.now());
+      securityMock.state.signedIn(seat.email, account.twoStep ? 'secondStep' : 'password');
       return accessFor(seat);
     };
     const tokensFor = (account: (typeof accounts)[number]) => {
@@ -567,8 +617,9 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       if (account.phoneRequired) return ok(route, { phoneRequired: true, challengeToken: phoneCheckFor(account) }, 201);
       if (!account.twoStep) return signedInWithPassword(account);
       const challengeToken = `challenge-${challenges.size + 1}`;
-      challenges.set(challengeToken, { account, attempts: 0 });
-      return ok(route, { mfaRequired: true, challengeToken }, 201);
+      challenges.set(challengeToken, { account, attempts: 0, texted: false });
+      const { methods, backupCodes } = securityMock.secondStepsOf(securityAccountOf(account));
+      return ok(route, { mfaRequired: true, challengeToken, methods, backupCodes }, 201);
     }
     // No credentials are listed, whatever the address: the server never says which passkeys an account has.
     if (path === '/v1/auth/passkey/authenticate/begin') return ok(route, { options: { challenge: 'c2lnbi1pbi1jaGFsbGVuZ2U', timeout: 60000, rpId: 'localhost', userVerification: 'required' }, challengeToken: webauthnChallengeFor('authentication') });
@@ -587,16 +638,30 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       if (account.phoneRequired) return ok(route, { phoneRequired: true, challengeToken: phoneCheckFor(account) }, 201);
       return tokensFor(account);
     }
+    if (path === '/v1/auth/mfa/challenge/sms/send') {
+      const challenge = challenges.get(body?.challengeToken ?? '');
+      if (!challenge) return fail(route, 401, 'INVALID_TOKEN');
+      const { readyPhone } = securityMock.secondStepsOf(securityAccountOf(challenge.account));
+      if (!readyPhone) return fail(route, 409, 'TWO_STEP_PHONE_NOT_READY');
+      challenge.texted = true;
+      return ok(route, { message: 'Code sent.', sentTo: `***${readyPhone.number.slice(-4)}`, resendInSeconds: 30, sendsLeft: 4 });
+    }
     if (path === '/v1/auth/mfa/challenge') {
       const challenge = challenges.get(body?.challengeToken ?? '');
       if (!challenge) return fail(route, 401, 'INVALID_TOKEN');
-      if (body?.code !== secondStepCode && body?.code !== backupCode) {
+      const sent = request.postDataJSON() as { method?: string; passkeyChallengeToken?: string; passkeyResponse?: { id?: string } } | null;
+      // A passkey of the account answers the second step, from `passkey/authenticate/begin`.
+      const passkeyAnswer = sent?.passkeyChallengeToken ? webauthnChallenges.get(sent.passkeyChallengeToken) : undefined;
+      if (sent?.passkeyChallengeToken) webauthnChallenges.delete(sent.passkeyChallengeToken);
+      const passkeyRight = passkeyAnswer?.kind === 'authentication' && passkeysOf(challenge.account.profile.email).some((passkey) => passkey.credentialId === sent?.passkeyResponse?.id);
+      const textRight = sent?.method === 'sms' && challenge.texted && body?.code === textedCode;
+      if (!passkeyRight && !textRight && (sent?.method === 'sms' || sent?.passkeyChallengeToken || (body?.code !== secondStepCode && body?.code !== backupCode))) {
         challenge.attempts += 1;
         if (challenge.attempts < MAX_SECOND_STEP_ATTEMPTS) return fail(route, 401, 'MFA_INVALID');
         challenges.delete(body?.challengeToken ?? '');
         return fail(route, 429, 'MFA_MAX_ATTEMPTS');
       }
-      challenges.delete(body.challengeToken ?? '');
+      challenges.delete(body?.challengeToken ?? '');
       return signedInWithPassword(challenge.account);
     }
     if (path === '/v1/auth/password-change-required') {
@@ -690,113 +755,8 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       const personal = { type: 'personal', tenantId: null, displayName: null, logoUrl: null, role: null, isCurrent: !membership };
       return ok(route, membership ? [personal, { type: 'tenant', tenantId: '64f000000000000000000200', displayName: membership.organisation, logoUrl: null, role: membership.role, isCurrent: true }] : [personal]);
     }
-    // As the backend's RecentConfirmGuard: a sensitive change needs "Confirm it's you" in the last ten minutes, from any route.
-    const unconfirmed = () => Date.now() - (confirmedAt.get(signedIn.email) ?? 0) > CONFIRM_FOR;
-    const sensitive = [
-      ['POST', '/v1/auth/passkey/register/begin'],
-      ['POST', '/v1/me/mfa/totp/enrol'],
-      ['POST', '/v1/me/mfa/backup-codes/regenerate'],
-      ['DELETE', '/v1/me/mfa/totp'],
-      ['PATCH', '/v1/me/recovery/email'],
-      ['PATCH', '/v1/me/recovery/phone'],
-      ['POST', '/v1/auth/sessions/revoke-others'],
-    ].some(([method, guarded]) => method === request.method() && guarded === path) || (request.method() === 'DELETE' && /^\/v1\/auth\/(passkey|devices|sessions)\//.test(path));
-    if (sensitive && unconfirmed()) return fail(route, 403, 'CONFIRM_REQUIRED');
     const me = accounts.find((known) => known.profile === signedIn)!;
-    const hasPassword = !(options.passwordless ?? []).includes(signedIn.email);
-    const mine = securityOf(signedIn.email);
-    if (path === '/v1/me/confirm' && request.method() === 'POST') {
-      if (!hasPassword) return fail(route, 403, 'FORBIDDEN');
-      const tries = (confirmTries.get(signedIn.email) ?? 0) + 1;
-      confirmTries.set(signedIn.email, tries);
-      if (tries > 5) return fail(route, 429, 'TOO_MANY_REQUESTS');
-      if (body?.password !== me.password) return fail(route, 401, 'INVALID_CREDENTIALS');
-      confirmTries.delete(signedIn.email);
-      confirmedAt.set(signedIn.email, Date.now());
-      return ok(route, { confirmedUntil: new Date(Date.now() + CONFIRM_FOR).toISOString() });
-    }
-    if (path === '/v1/me/confirm/passkey/begin') return ok(route, { options: { challenge: 'Y29uZmlybQ', timeout: 60000, rpId: 'localhost', userVerification: 'required' }, challengeToken: webauthnChallengeFor('authentication', signedIn.email) });
-    if (path === '/v1/me/confirm/passkey/finish') {
-      const sent = request.postDataJSON() as { challengeToken?: string; response?: { id?: string } } | null;
-      const challenge = webauthnChallenges.get(sent?.challengeToken ?? '');
-      webauthnChallenges.delete(sent?.challengeToken ?? '');
-      if (challenge?.email !== signedIn.email || !passkeysOf(signedIn.email).some((passkey) => passkey.credentialId === sent?.response?.id)) return fail(route, 401, 'INVALID_CREDENTIALS');
-      confirmedAt.set(signedIn.email, Date.now());
-      return ok(route, { confirmedUntil: new Date(Date.now() + CONFIRM_FOR).toISOString() });
-    }
-    if (path === '/v1/me/security') {
-      const recovery = recoveryOf(signedIn.email);
-      const others = mine.devices.filter((device) => !device.current).length;
-      const contact = (configured: boolean, value: string | null, pending: unknown) => ({ set: configured, active: configured, value, pending });
-      return ok(route, {
-        password: { set: hasPassword, changedAt: hasPassword ? mine.changedAt : null },
-        twoStep: { on: mine.app.on || passkeysOf(signedIn.email).length > 0, methods: [...(mine.app.on ? ['totp'] : []), ...(passkeysOf(signedIn.email).length ? ['passkey'] : [])], backupCodesLeft: mine.app.codes.length, onSince: mine.app.since },
-        passkeys: { count: passkeysOf(signedIn.email).length },
-        recoveryEmail: contact(recovery.recoveryEmail.configured, recovery.recoveryEmail.value, recovery.recoveryEmail.pending),
-        recoveryPhone: contact(recovery.phone.configured, recovery.phone.value, recovery.phone.pending),
-        otherSessions: others,
-      });
-    }
-    if (path === '/v1/me/password' && request.method() === 'PUT') {
-      const tries = (confirmTries.get(signedIn.email) ?? 0) + 1;
-      confirmTries.set(signedIn.email, tries);
-      if (tries > 5) return fail(route, 429, 'TOO_MANY_REQUESTS');
-      const sent = request.postDataJSON() as { currentPassword?: string; newPassword?: string; revokeOtherSessions?: boolean } | null;
-      if (sent?.currentPassword !== me.password) return fail(route, 401, 'INVALID_CREDENTIALS');
-      confirmTries.delete(signedIn.email);
-      // The backend's rule is length only: 8 to 128 characters, passphrases welcome.
-      const length = (sent?.newPassword ?? '').length;
-      if (length < 8 || length > 128) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Validation failed' }, meta: { requestId, validationErrors: ['newPassword must be between 8 and 128 characters'] } }) });
-      me.password = sent!.newPassword!;
-      mine.changedAt = new Date().toISOString();
-      if (sent?.revokeOtherSessions === true) mine.devices = mine.devices.filter((device) => device.current);
-      return ok(route, null);
-    }
-    if (path === '/v1/me/mfa/totp/enrol') {
-      mine.app.enrolling = true;
-      return ok(route, { secret: appSecret, otpAuthUrl: `otpauth://totp/Yahel:${encodeURIComponent(signedIn.email)}?secret=${appSecret}&issuer=Yahel` });
-    }
-    if (path === '/v1/me/mfa/totp/confirm') {
-      if (!mine.app.enrolling) return fail(route, 401, 'INVALID_TOKEN');
-      if (body?.code !== appCode) return fail(route, 401, 'MFA_INVALID');
-      mine.app = { on: true, enrolling: false, codes: newBackupCodes(), since: new Date().toISOString() };
-      me.twoStep = true;
-      return ok(route, { backupCodes: mine.app.codes });
-    }
-    if (path === '/v1/me/mfa/backup-codes/regenerate') {
-      if (body?.code !== appCode) return fail(route, 401, 'MFA_INVALID');
-      mine.app.codes = newBackupCodes().reverse();
-      return ok(route, { backupCodes: mine.app.codes });
-    }
-    if (path === '/v1/me/mfa/totp' && request.method() === 'DELETE') {
-      if (body?.code !== appCode) return fail(route, 401, 'MFA_INVALID');
-      mine.app = { on: false, enrolling: false, codes: [], since: null };
-      me.twoStep = false;
-      return ok(route, null);
-    }
-    if (path === '/v1/auth/devices') return ok(route, mine.devices.map((device) => ({ ...device, lastKnownIp: null, trusted: false, trustedUntil: null })));
-    const devicePath = /^\/v1\/auth\/devices\/([^/]+)$/.exec(path);
-    if (devicePath && request.method() === 'DELETE') {
-      // This device signs out from the account menu, never from here.
-      if (mine.devices.some((device) => device.current && device.clientId === decodeURIComponent(devicePath[1]!))) return fail(route, 400, 'BAD_REQUEST');
-      mine.devices = mine.devices.filter((device) => device.clientId !== decodeURIComponent(devicePath[1]!));
-      return ok(route, null);
-    }
-    if (path === '/v1/auth/sessions/revoke-others') {
-      const revokedCount = mine.devices.filter((device) => !device.current).length;
-      mine.devices = mine.devices.filter((device) => device.current);
-      return ok(route, { revokedCount });
-    }
-    const passkeyPath = /^\/v1\/auth\/passkey\/([^/]+)$/.exec(path);
-    if (passkeyPath && request.method() === 'DELETE' && !['list'].includes(passkeyPath[1]!)) {
-      const list = passkeysOf(signedIn.email);
-      const at = list.findIndex((passkey) => passkey.credentialId === decodeURIComponent(passkeyPath[1]!));
-      if (at < 0) return fail(route, 404, 'RESOURCE_NOT_FOUND');
-      // An account without a password keeps its last way to sign in.
-      if (!hasPassword && list.length === 1) return fail(route, 409, 'PASSKEY_LAST_SIGN_IN_METHOD');
-      list.splice(at, 1);
-      return ok(route, { revoked: true });
-    }
+    if (await securityMock.handle(route, request.method(), path, body, securityAccountOf(me), new URL(request.url()).searchParams)) return;
     if (path === '/v1/auth/passkey/register/begin') {
       const excludeCredentials = passkeysOf(signedIn.email).map(({ credentialId }) => ({ id: credentialId, type: 'public-key', transports: ['internal'] }));
       const options = { challenge: 'cmVnaXN0ZXItY2hhbGxlbmdl', rp: { name: 'Yahel', id: 'localhost' }, user: { id: base64urlOf(signedIn.id), name: signedIn.email, displayName: signedIn.displayName }, pubKeyCredParams: [{ alg: -8, type: 'public-key' }, { alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }], timeout: 60000, attestation: 'none', excludeCredentials, authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' } };
@@ -812,10 +772,15 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       const fields = [answer?.response?.clientDataJSON, answer?.response?.attestationObject];
       if (!answer?.id || answer.id !== answer.rawId || answer.type !== 'public-key' || !base64url.test(answer.id) || !fields.every((field) => typeof field === 'string' && base64url.test(field))) return fail(route, 401, 'PASSKEY_VERIFICATION_FAILED');
       if ([...passkeys.values()].flat().some((passkey) => passkey.credentialId === answer.id)) return fail(route, 401, 'PASSKEY_VERIFICATION_FAILED');
-      passkeysOf(signedIn.email).push({ credentialId: answer.id, deviceName: sent?.deviceName ?? null, createdAt: new Date().toISOString() });
-      return ok(route, { credentialId: answer.id, aaguid: null, deviceName: sent?.deviceName ?? null }, 201);
+      // As the backend's `passkeyKindOf`: the attachment first, then the transports.
+      const attachment = (answer as { authenticatorAttachment?: string }).authenticatorAttachment;
+      const transports = (answer.response?.['transports'] as string[] | undefined) ?? [];
+      const kind = attachment === 'platform' ? 'platform' : attachment === 'cross-platform' ? (transports.includes('hybrid') ? 'hybrid' : 'securityKey') : transports.includes('hybrid') ? 'hybrid' : transports.some((one) => ['usb', 'nfc', 'ble'].includes(one)) ? 'securityKey' : 'platform';
+      const createdFromClientId = securityMock.securityOf(signedIn.email).devices.find((device) => device.current)?.clientId ?? null;
+      passkeysOf(signedIn.email).push({ credentialId: answer.id, deviceName: sent?.deviceName ?? null, createdAt: new Date().toISOString(), kind, createdFromClientId, lastUsedAt: null });
+      securityMock.record(securityMock.securityOf(signedIn.email), 'passkey_added', 'passkey', answer.id);
+      return ok(route, { credentialId: answer.id, aaguid: null, deviceName: sent?.deviceName ?? null, kind, createdFromClientId }, 201);
     }
-    if (path === '/v1/auth/passkey/list') return ok(route, passkeysOf(signedIn.email).map((passkey) => ({ ...passkey, aaguid: null, transports: ['internal'], lastUsedAt: null })));
     const methods = recoveryOf(signedIn.email);
     if (path === '/v1/auth/phone/send-otp') {
       if (!wellFormedPhone(body)) return fail(route, 400, 'BAD_REQUEST');

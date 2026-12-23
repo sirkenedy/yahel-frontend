@@ -1,7 +1,10 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
 import { accountsUrl, at, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openBrokenStep, openRecoverCodeStep, openRecoverStep, signInWithPassword, stubApp, stubPasskeys, visit } from './support/accounts';
-import { backupCode, credentials, emailCode, mockApi, oauthRequest, pendingEmail, pendingPassword, resetCode, secondStepCode, temporaryCredentials, twoStepCredentials } from './support/api';
+import { backupCode, credentials, emailCode, mockApi, oauthRequest, pendingEmail, pendingPassword, resetCode, secondStepCode, temporaryCredentials, textedCode, twoStepCredentials } from './support/api';
+import type { MockPhone } from './support/api';
+
+const readyPhone: MockPhone = { id: 'phone-1', number: '+2348031230142', first: true, addedAt: '2026-11-01T09:00:00.000Z', usableAt: '2026-11-02T09:00:00.000Z' };
 
 const newPassword = 'Sunrise over Lekki 94!';
 const password = (page: Page) => page.getByLabel('Password', { exact: true });
@@ -118,8 +121,9 @@ test.describe('accounts: sign in with a password', () => {
     }
     const stored = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }));
     for (const secret of [twoStepCredentials.password, secondStepCode, 'access-', 'challenge-', 'refresh', 'handle-']) expect(stored).not.toContain(secret);
-    // Only which of this browser's accounts the tab uses, so a reload returns to it: no token of any kind.
-    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+    // Only which of this browser's accounts the tab uses, so a reload returns to it, and when "Not now" was pressed on
+    // "Simplify your sign-in", by a hash of the account's handle: no token of any kind.
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => !/^yahel\.passkey-offer\.[0-9a-f]{8}$/.test(key)))).toEqual([]);
     expect(await page.evaluate(() => ({ ...sessionStorage }))).toEqual({ 'yahel.slot': '2' });
   });
 
@@ -241,15 +245,46 @@ test.describe('accounts: two-step sign-in', () => {
     await expect(page).toHaveURL(at('/signin/code'));
   });
 
-  test('sign-in by a texted code', async ({ page }) => {
-    await mockApi(page);
+  test('sign-in by a code texted to a ready 2-Step phone', async ({ page }) => {
+    const api = await mockApi(page, { security: { [twoStepCredentials.email]: { authenticator: true, twoStepOn: true, backupCodes: 10, phones: [readyPhone] } } });
     await openCodeStep(page);
 
     await page.getByRole('button', { name: 'Text me a code instead' }).click();
-    await expect(page.getByText('We texted a code to +234')).toBeVisible();
+    await expect(page.getByText('Enter the 6-digit code we texted to ***0142.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Send a new code in 0:/ })).toBeVisible();
 
-    await page.getByLabel('6-digit code').fill(secondStepCode);
+    await page.getByLabel('6-digit code').fill(textedCode);
     await expect(page.getByRole('heading', { name: 'Welcome back, Kofi.' })).toBeVisible();
+    expect(api.calls.find((call) => call.path === '/v1/auth/mfa/challenge')!.body).toMatchObject({ code: textedCode, method: 'sms' });
+  });
+
+  test('without a ready 2-Step phone no text is offered', async ({ page }) => {
+    await mockApi(page);
+    await openCodeStep(page);
+    await expect(page.getByRole('button', { name: 'Use a backup code' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Text me a code instead' })).toHaveCount(0);
+  });
+
+  test('sign-in with a passkey as the second step', async ({ page }) => {
+    await stubPasskeys(page, 'success');
+    const api = await mockApi(page, { passkeysFor: [twoStepCredentials.email] });
+    await openCodeStep(page);
+
+    await page.getByRole('button', { name: 'Use a passkey' }).click();
+    await page.getByRole('button', { name: 'Use your passkey' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Welcome back, Kofi.' })).toBeVisible();
+    expect(api.calls.find((call) => call.path === '/v1/auth/mfa/challenge')!.body).toMatchObject({ challengeToken: 'challenge-1', passkeyResponse: { id: 'AQID' } });
+  });
+
+  test('with no authenticator app, the second step opens on a passkey, and a text is there too', async ({ page }) => {
+    await stubPasskeys(page, 'success');
+    await mockApi(page, { passkeysFor: [twoStepCredentials.email], security: { [twoStepCredentials.email]: { twoStepOn: true, backupCodes: 0, phones: [readyPhone] } } });
+    await openCodeStep(page);
+
+    await expect(page.getByText('Use your passkey: your fingerprint, face or screen lock.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Text me a code instead' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Use a backup code|Use your authenticator app/ })).toHaveCount(0);
   });
 
   test('a complete code is sent on its own, once, and an incomplete one waits for Verify', async ({ page }) => {

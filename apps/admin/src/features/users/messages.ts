@@ -624,7 +624,7 @@ export const securityMessages = {
   off: 'Off',
   required: (organisation: string) => `${organisation} requires it.`,
   notRequired: (organisation: string) => `${organisation} doesn’t require it yet.`,
-  methods: { totp: 'Authenticator app', passkey: 'Passkey' },
+  methods: { totp: 'Authenticator app', passkey: 'Passkey', sms: 'Text message' },
   resetTitle: 'Reset the password',
   resetBody: 'Their current password stops working straight away.',
   reset: 'Reset password',
