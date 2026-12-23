@@ -266,3 +266,18 @@ describe('AccountInlineLink and AccountInlineButton', () => {
     expect(onPress).toHaveBeenCalledOnce();
   });
 });
+
+describe('AccountRow with its tags beside the title', () => {
+  it('marks the row so a phone keeps the tags on the title’s line', () => {
+    render(
+      <LinkRouter navigate={vi.fn()}>
+        <ul>
+          <AccountRow href="/a" title="1 session on Windows computer" detail="Windows 11" tags={<span>Check this</span>} tagsBeside />
+          <AccountRow href="/b" title="Recovery phone" detail="Not set" />
+        </ul>
+      </LinkRouter>,
+    );
+    expect(screen.getByRole('link', { name: /^1 session on Windows computer/ })).toHaveAttribute('data-tags-beside');
+    expect(screen.getByRole('link', { name: /^Recovery phone/ })).not.toHaveAttribute('data-tags-beside');
+  });
+});

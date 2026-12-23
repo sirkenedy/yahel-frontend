@@ -151,6 +151,7 @@ function Devices({ groups }: { groups: DeviceGroupsRead }) {
             title={m.deviceKinds.sessions(row.sessionCount, row.kind, row.devices[0]?.os ?? null)}
             detail={familyDetail(row) || undefined}
             tags={row.needsCheck ? <FlowTag tone="warning">{m.checkThis}</FlowTag> : null}
+            tagsBeside
           />
         ))}
         <AccountRow href={path('find')} tile={<FlowIcon name="target" />} title={o.findDevice} />

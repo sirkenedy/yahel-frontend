@@ -77,13 +77,15 @@ export interface AccountRowProps {
   trailing?: 'chevron' | 'add';
   /** No tile and no space for one: for a list where no row has one, such as recent activity. */
   flush?: boolean;
+  /** Keeps the tags beside the title on a phone too, as a flush row does, rather than under the detail. */
+  tagsBeside?: boolean;
 }
 
 /** A row of a list that opens what it names. */
-export function AccountRow({ href, tile, tone, title, detail, tags, trailing = 'chevron', flush = false }: AccountRowProps) {
+export function AccountRow({ href, tile, tone, title, detail, tags, trailing = 'chevron', flush = false, tagsBeside = false }: AccountRowProps) {
   return (
     <li>
-      <Link className="ws-acct-row" href={href} data-flush={flush || undefined}>
+      <Link className="ws-acct-row" href={href} data-flush={flush || undefined} data-tags-beside={tagsBeside || undefined}>
         {flush ? null : (
           <span className="ws-acct-row__tile" data-tone={tone}>
             {tile}

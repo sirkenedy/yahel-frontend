@@ -186,3 +186,16 @@
 .ws-flow-strength[data-look='heading'][data-score='1'] .ws-flow-strength__bar[data-on='true'] { background: var(--ws-color-daylight-danger); }
 .ws-flow-strength[data-look='heading'][data-score='3'] .ws-flow-strength__label { color: var(--ws-color-daylight-success); }
 .ws-flow-strength[data-look='heading'][data-score='3'] .ws-flow-strength__bar[data-on='true'] { background: var(--ws-color-daylight-success); }
+/* Your devices (board 36): a large tile for each kind of device, and the lede in semibold ink. */
+.ws-acct-devgroup__icon { width: calc(var(--ws-space-64) + var(--ws-space-20)); height: calc(var(--ws-space-64) + var(--ws-space-20)); }
+.ws-acct-devgroup__icon .ws-flow-icon { width: var(--ws-space-32); height: var(--ws-space-32); }
+.ws-acct-devgroup__title { padding-block-start: calc(var(--ws-space-24) + var(--ws-space-4)); }
+.ws-acct-page:has(.ws-acct-devgroup) .ws-acct-page__lede { color: var(--ws-color-daylight-ink); font-weight: var(--ws-weight-semibold); }
+@media (max-width: 640px) {
+  .ws-acct-devgroup__icon { width: var(--ws-space-64); height: var(--ws-space-64); }
+  .ws-acct-devgroup__title { padding-block-start: var(--ws-space-12); }
+}
+@media (max-width: 640px) {
+  .ws-acct-row[data-tags-beside] { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: 'tile title tags chevron' 'tile detail tags chevron'; }
+  .ws-acct-row[data-tags-beside] .ws-acct-row__tags { margin-block-start: 0; }
+}
