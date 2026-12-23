@@ -77,6 +77,8 @@ test.describe('accounts: Confirm it’s you', () => {
     await openChallenge(page, everyWay);
     await page.getByRole('link', { name: 'Try another way' }).click();
 
+    // One list, so its length is announced: each way, then help.
+    await expect(page.getByRole('main').getByRole('list').getByRole('listitem')).toHaveCount(6);
     const ways = page.getByRole('main').getByRole('link', { name: /^(?!Back$)/ });
     await expect(ways).toHaveText([/^Use your passkey/, /^Enter your password/, /^Get a code from your authenticator app/, /^Get a code by text message/, /^Enter a backup code/, /^Get help/]);
     await expect(page.getByRole('link', { name: /^Enter your password/ })).toContainText(`The password for ${credentials.email}`);

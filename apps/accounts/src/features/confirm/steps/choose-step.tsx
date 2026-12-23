@@ -1,4 +1,4 @@
-import { FlowIcon, FlowLinkCard, FlowStep } from '@yahel/ui';
+import { FlowIcon, FlowStep, FlowWay, FlowWays } from '@yahel/ui';
 import type { FlowIconName } from '@yahel/ui';
 import { useConfirmFlow } from '../confirm-flow';
 import type { ConfirmWay } from '../machine';
@@ -15,18 +15,18 @@ export function ChooseStep() {
   return (
     <StepFrame title={m.chooseTitle} lede={m.chooseLede}>
       <FlowStep.Body>
-        <div className="ws-flow-choices">
+        <FlowWays>
           {state.ways.map((way) => (
-            <FlowLinkCard key={way} href={meta.hrefOfWay(way)} icon={<FlowIcon name={icons[way]} />} title={m.ways[way].title}>
+            <FlowWay key={way} href={meta.hrefOfWay(way)} icon={<FlowIcon name={icons[way]} />} title={m.ways[way].title}>
               {detailOf(way)}
-            </FlowLinkCard>
+            </FlowWay>
           ))}
           {meta.helpHref ? (
-            <FlowLinkCard href={meta.helpHref} icon={<FlowIcon name="help" />} title={m.helpTitle}>
+            <FlowWay href={meta.helpHref} icon={<FlowIcon name="help" />} title={m.helpTitle}>
               {m.helpDetail}
-            </FlowLinkCard>
+            </FlowWay>
           ) : null}
-        </div>
+        </FlowWays>
       </FlowStep.Body>
     </StepFrame>
   );

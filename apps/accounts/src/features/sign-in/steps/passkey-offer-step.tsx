@@ -1,4 +1,5 @@
-import { FlowButton, FlowCallout, FlowIcon, FlowNotice, FlowStep, FlowWaiting } from '@yahel/ui';
+import '@yahel/ui/flow-security.css';
+import { FlowArtCard, FlowButton, FlowNotice, FlowStep, FlowWaiting } from '@yahel/ui';
 import { signInMessages as m } from '../messages';
 import { useSignInFlow } from '../sign-in-flow';
 import { StepFrame } from './step-frame';
@@ -21,9 +22,9 @@ export function PasskeyOfferStep() {
   return (
     <StepFrame title={m.offerTitle} lede={m.offerLede} requests={[request]}>
       <FlowStep.Body>
-        <FlowCallout icon={<FlowIcon name="passkey" />} title={m.offerOwnDevice}>
+        <FlowArtCard illustration="passkey" title={m.offerOwnDevice}>
           {m.offerOwnDeviceDetail}
-        </FlowCallout>
+        </FlowArtCard>
         {state.passkeyOfferCancelled ? <FlowNotice>{m.offerCancelled}</FlowNotice> : null}
       </FlowStep.Body>
       <FlowStep.Actions>
