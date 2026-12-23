@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { accountMenuRoutes, forgetAccountData, refreshAccounts, useAccountMenu } from '@yahel/auth';
 import type { AccountsApp, Session } from '@yahel/auth';
-import { AccountMenu, AdminMark, ConsoleNav, ConsoleNavFooter, ConsoleSearch, ConsoleShell, FlowButton, FlowIcon, FlowToast } from '@yahel/ui';
+import { AccountMenu, AdminMark, ConsoleNav, ConsoleNavFooter, ConsoleShell, FlowButton, FlowIcon, FlowToast, HeaderSearch } from '@yahel/ui';
 import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { dismissToast, useToast } from '../../toast';
@@ -82,7 +82,7 @@ export function ConsoleFrame({ session, accountsApp, links, workspace, slot, tri
         </Link>
       }
       header={{ homeHref: `/u/${slot}/`, label: m.brand, product: m.product, help: links.helpUrl ? { href: links.helpUrl, label: m.help } : null, menu: menu ? <AccountMenu {...menu} privacyHref={links.privacyUrl} termsHref={links.termsUrl} labels={menuMessages} /> : null }}
-      search={<ConsoleSearch label={m.search} placeholder={m.searchPlaceholder} emptyLabel={m.searchEmpty} items={pages} onSelect={(id) => void router.navigate({ href: pages.find((page) => page.id === id)?.href ?? `/u/${slot}/` })} />}
+      search={<HeaderSearch label={m.search} placeholder={m.searchPlaceholder} emptyLabel={m.searchEmpty} items={pages} onSelect={(id) => void router.navigate({ href: pages.find((page) => page.id === id)?.href ?? `/u/${slot}/` })} />}
       nav={({ collapsed, id, onExpand, onNavigate }) => (
         <ConsoleNav id={id} label={m.navigation} heading={workspace.name} items={items} currentId={navIdOf(pathname)} collapsed={collapsed} onExpand={onExpand} onNavigate={onNavigate} footer={footer} />
       )}

@@ -40,8 +40,13 @@ export function HeaderSearch({ label, placeholder, items, emptyLabel, onSelect }
   const id = useId();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
   const matches = searchMatches(items, query);
+  // The highlighted option belongs to the list it was picked from: when the list changes (more typed, or the items
+  // arrive), nothing is highlighted, so the active descendant never names an option that has gone.
+  const listKey = matches.map((item) => item.id).join('\n');
+  const [highlight, setHighlight] = useState({ listKey, index: -1 });
+  const active = highlight.listKey === listKey ? highlight.index : -1;
+  const setActive = (index: number) => setHighlight({ listKey, index });
   const shown = open && query.trim() !== '';
   const choose = (item: HeaderSearchItem) => {
     setQuery('');
@@ -55,10 +60,11 @@ export function HeaderSearch({ label, placeholder, items, emptyLabel, onSelect }
       event.preventDefault();
       setOpen(true);
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      setActive((at) => (at + step + matches.length) % matches.length);
-    } else if (event.key === 'Enter' && shown && matches[active]) {
+      setActive(active < 0 && step < 0 ? matches.length - 1 : (active + step + matches.length) % matches.length);
+    } else if (event.key === 'Enter' && shown && matches.length) {
+      // With nothing highlighted, Enter goes to the first match.
       event.preventDefault();
-      choose(matches[active]);
+      choose(matches[active] ?? matches[0]!);
     } else if (event.key === 'Escape') {
       if (shown) setOpen(false);
       else setQuery('');
@@ -87,7 +93,6 @@ export function HeaderSearch({ label, placeholder, items, emptyLabel, onSelect }
           onChange={(event) => {
             setQuery(event.target.value);
             setOpen(true);
-            setActive(-1);
           }}
           onKeyDown={onKeyDown}
           onBlur={() => setOpen(false)}
@@ -119,8 +124,3 @@ export function HeaderSearch({ label, placeholder, items, emptyLabel, onSelect }
     </div>
   );
 }
-
-/** Admin's name for the header search. */
-export const ConsoleSearch = HeaderSearch;
-export type ConsoleSearchItem = HeaderSearchItem;
-export type ConsoleSearchProps = HeaderSearchProps;
