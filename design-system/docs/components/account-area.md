@@ -2,7 +2,9 @@
 
 Status: Specified
 
-Built in `@yahel/ui` as `AccountShell` and the parts `AccountPage`, `AccountCard`, `AccountRows` with `AccountRow`, `AccountFacts`, `AccountIconAction`, `AccountExternalLink`, `AccountAlert`, `AccountEmpty`, `AccountSearch`, `AccountTabs`, `AccountFilter` and `AccountDialog`, and for Security and sign-in `AccountGroup`, `AccountItem`, `AccountNote`, `AccountChecks`, `AccountCodes`, `AccountHero`, `AccountSteps`, `AccountBanner`, `QrCode` and `ConfirmIdentityDialog` with `ConfirmPersonRow`. Styles: `account.css`, loaded only with the account's pages. Boards: `canvas/project/accounts/account/` (the "Yahel Account" canvas). Decision: `../../docs/decisions.md` F-141.
+Built in `@yahel/ui` as `AccountShell` and the parts `AccountPage`, `AccountCard`, `AccountRows` with `AccountRow`, `AccountFacts`, `AccountExternalLink`, `AccountInlineLink`, `AccountInlineButton`, `AccountAlert`, `AccountEmpty`, `AccountSearch`, `AccountTabs`, `AccountFilter` and `AccountDialog` (`account-parts.tsx`); for Security and sign-in `AccountGroup`, `AccountItem`, `AccountIconButton`, `AccountCardSection`, `AccountNote`, `AccountChecks`, `AccountCodes`, `AccountCodeDialog`, `AccountHero`, `AccountIntro` with `AccountIllustration`, `AccountSteps`, `AccountBanner`, `QrCode` and `ConfirmPersonRow` (`account-security.tsx`); and for reviewing devices and activity `AccountDisclosures` with `AccountDisclosure`, `AccountExplain` with `AccountExplainer`, `AccountStatus`, `AccountDeviceGroup`, `AccountDeviceLink`, `AccountDeviceSummary`, `AccountEventLink` and `AccountTiles` (`account-review.tsx`). Styles: `account.css`, loaded only with the account's pages, and `account-security.css`, loaded only with Security and sign-in's. Boards: `canvas/project/accounts/account/` (the "Yahel Account" canvas). Decisions: `../../docs/decisions.md` F-141 and F-149.
+
+"Confirm it's you" is not a part of this area: a sensitive change goes to the accounts app's `/challenge` and comes back (F-149), so there is no in-page confirm dialog.
 
 It reuses the system's parts wherever they fit: `FlowButton` for every action (primary, quiet, `destructive` for a red-text action, `danger` for the filled red one), `FlowTag` for tags (without its icon where the words say it, as on the boards), `AppTile` for an app's initials (with `toneKey` for its colour and `size="row"` in a list), `FlowWaiting`, `FlowLink` and `FlowToast`. `account.css` only sets their sizes inside the area: 44-pixel actions with no trailing arrow and 24-pixel tags, as the boards draw them.
 
@@ -29,11 +31,27 @@ Where a signed-in person sees and changes their own account: the shell itself, w
 - **Steps.** A set-up's numbered steps in a row: done ones ticked (and read as "done"), the current one filled and `aria-current="step"`.
 - **QR code.** Dark on white in every theme, drawn on the page from the value; nothing is fetched. Its colours are the palette's own `palette.daylight.white` and `palette.daylight.ink`, not theme colours, so a camera reads it in dark mode too. This exception is the QR code's alone; nothing else in the account area takes palette tokens.
 - **Codes.** One-time codes in two columns of monospaced text on a grey panel; printing shows only them.
-- **Confirm it's you.** The dialog with the account's face, name and address, the password field (or, for an account without a password, a passkey) and the accent action. Focus starts in the field; Enter confirms; a wrong password is told at the field. Every dialog titled "Confirm it's you" has this layout, the current-password dialog of Change password too. A passkey's challenge is fetched when the dialog opens, so the device's prompt opens inside the press.
+- **Person row.** `ConfirmPersonRow`: the account's face, name and address in a line, where a screen says whose account it is acting on.
+- **Row tone, trailing and flush.** `AccountRow` takes `tone` (`warning` or `success`) to draw its tile as a tinted square, for the row that stands out (the recommendations); `trailing="add"` ends it with a round plus instead of the chevron, for something not set up yet; `flush` drops the tile and its space, for a list where no row has one (recent activity); `tagsBeside` keeps its tags on the title's line on a phone too ("Check this" on a device row).
+- **Item icon tone.** `AccountItem`'s `iconTone` (`success` or `warning`) draws its icon on a tinted circle ("2-Step Verification is on"); its `note` adds a line of advice with its own icon under the detail (a security delay).
+- **Icon button.** `AccountIconButton`: an icon-only action on an item's line (Remove, Use first), named for assistive technology by `label`.
+- **Card section.** `AccountCardSection`: a part of a card under its own small heading, with a hairline before it ("Other numbers Yahel can use").
+- **Intro and illustration.** `AccountIntro`: a page's opening words with a drawing at their end (above them on a phone). `AccountIllustration` draws one of the named drawings (`shield`, `phone`, `passkey`, `prompt`, `authenticator`, `codes`) in theme colours only; it is decorative and hidden from assistive technology.
+- **Code dialog.** `AccountCodeDialog`: "Enter the code": where the code went, the six-box `CodeInput` with one label, its error, and "Send a new code" under it; the sixth digit typed sends it.
+- **Inline link.** `AccountInlineLink` (a link, through the app's router) and `AccountInlineButton` (an action on the page, such as opening a dialog): words inside a sentence, in the link colour and semibold, that run with the text around them. Padding, not line height, makes them tall enough to press, so the lines don't move.
+- **Disclosures.** `AccountDisclosures` holds `AccountDisclosure`s in one card: each header is a button (`aria-expanded`) with a title, a detail and a marker (a status icon or a step number); its panel is rendered only while open.
+- **Explain.** `AccountExplain`: a question in a line ("What's a session?") that shows `AccountExplainer`, the note on a tint that answers it.
+- **Status.** `AccountStatus`: a short state beside or under a name, with an icon and a tone, optionally as a pill ("Your current session", "New sign-in. Was this you?").
+- **Device group.** `AccountDeviceGroup`: one kind of device in a card, its large icon tile (84 px, 64 px on a phone) and heading on one side and its `AccountDeviceLink`s on the other (a device's name, its lines and a status, opening its page). `AccountDeviceSummary` heads a device's own page: its icon in a circle, its name and what is known of it.
+- **Event link.** `AccountEventLink`: one security event in a day's list: the time, the title with its tags, the place and the system, opening the event.
+- **Tiles.** `AccountTiles`: things to act on, each an `AccountItem` on a tint of its own (the checkup).
+- **Menu badge.** A section of the side menu may carry a count ("5"), read with its meaning ("Security and sign-in, 5 recommendations"); in the narrowed menu the count is part of the section's accessible name.
 - **Row without a tile.** `AccountRow` without `tile` keeps the tile's space, so its title lines up with its neighbours' ("Manage all devices"). A row with nothing under its title keeps its count on the title's line at every width.
 - **Banner.** Good news about something just done ("You're all set!"): a tinted region named by its title, a tick, the words, one action and a close button.
 - **Dialog of several steps.** `AccountDialog` takes `leading` (Back, at the start of the actions' line) and `role="dialog"` for the steps of a task, which is not a question even with Cancel. A press refused for what was typed is taken again as soon as a field changes.
 - **Dialog with fields.** `AccountDialog` takes `fields` (focus starts in the first; Enter confirms) and `tone="primary"` for an action that takes nothing away; a dialog with fields is a `dialog`, one without an `alertdialog`.
+- **Dialog as a note.** Without `cancelLabel`, `AccountDialog` only tells something: its one action closes it ("Close"), with `tone="quiet"` for "Not now". `secondary` puts another way on where Cancel would be, such as a "Get backup codes" link.
+- **Password strength.** On Change password `PasswordStrength` takes `heading`: "Password strength:" with the verdict in its colour above four short bars (at most 320 px); without it, as in the accounts app, the verdict goes under full-width bars.
 
 ## Variants and sizes
 
@@ -43,7 +61,7 @@ Where a signed-in person sees and changes their own account: the shell itself, w
 | | Narrowed (76 px, icons only) | Wide screens, chosen with "Collapse menu" |
 | | Drawer (280 px, over the page) | 900 px and below |
 | Row | Tags beside the text | Above 640 px |
-| | Tags under the text | 640 px and below, so a long name keeps its width |
+| | Tags under the text | 640 px and below, so a long name keeps its width, unless `tagsBeside` or `flush` |
 | Facts | Columns that wrap (at least 200 px each) | Always; a `wide` fact (an email address) takes the whole row |
 | Dialog | Centred, 520 px | Above 640 px |
 | | Sheet from the bottom | 640 px and below |
