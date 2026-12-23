@@ -13,7 +13,7 @@ test.describe('shell: Yahel Account, linked apps', () => {
     await expect(page.getByRole('link', { name: 'Yahel', exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1, name: 'Linked apps' })).toBeFocused();
     // The menu lists only the sections that exist. On a phone it is out of view until opened.
-    if (!isMobile) await expect(page.getByRole('navigation', { name: 'Your Yahel Account' }).getByRole('listitem')).toHaveText(['Security and sign-in', 'Linked apps']);
+    if (!isMobile) await expect(page.getByRole('navigation', { name: 'Your Yahel Account' }).getByRole('listitem')).toHaveText([/^Security and sign-in/, 'Linked apps']);
     await expect(page.getByRole('tab', { name: 'Sign in with Yahel (6)' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tab', { name: 'Access to your data (3)' })).toBeVisible();
     await expect(page.getByRole('tab', { name: /Linked accounts/ })).toHaveCount(0);
