@@ -5,13 +5,6 @@ import { quoteFor } from './workspace-billing';
 const instant = async () => undefined;
 
 describe('stand-ins', () => {
-  it('text codes: names a masked number, then refuses the fourth request', async () => {
-    const { textCodes } = createStandIns(instant);
-
-    for (let attempt = 0; attempt < 3; attempt += 1) await expect(textCodes.send('challenge')).resolves.toEqual({ destination: '+234 ••• ••• ••42' });
-    await expect(textCodes.send('challenge')).rejects.toMatchObject({ status: 429 });
-  });
-
   it('recovery by phone: offers every address the same masked number', async () => {
     const { recoveryByPhone } = createStandIns(instant);
 

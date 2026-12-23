@@ -44,6 +44,10 @@ export interface ClientAccount {
 export interface MfaRequired {
   mfaRequired: true;
   challengeToken: string;
+  /** The second steps set up, so the screen offers only what works: `sms` for a ready 2-Step phone. */
+  methods?: SecondStep[];
+  /** Whether any backup codes are left. */
+  backupCodes?: boolean;
 }
 
 /**
@@ -202,7 +206,9 @@ export interface WorkspaceDomain {
 export type MemberRole = 'OWNER' | 'ADMIN' | 'MEMBER' | 'GUEST';
 export type MemberStatus = 'active' | 'invited' | 'suspended' | 'removed';
 
-export type TwoStepMethod = 'totp' | 'passkey';
+/** A second step after the password, as the backend names it: an authenticator app, a passkey or a 2-Step phone (`sms`). */
+export type SecondStep = 'totp' | 'passkey' | 'sms';
+export type TwoStepMethod = SecondStep;
 
 /** The person behind a membership, copied onto it so the list can be searched and sorted. `null` until the backend has filled it. */
 export interface MemberPerson {
@@ -825,16 +831,6 @@ export interface DomainVerified {
   tenantActivated: boolean;
 }
 
-/** `GET /auth/passkey/list`: one passkey of the signed-in account. */
-export interface PasskeyItem {
-  credentialId: string;
-  deviceName: string | null;
-  aaguid: string | null;
-  transports: string[];
-  lastUsedAt: string | null;
-  createdAt: string;
-}
-
 interface CredentialDescriptorJSON {
   id: string;
   type: 'public-key';
@@ -899,72 +895,6 @@ export interface PasskeyRegistered {
   credentialId: string;
   aaguid: string | null;
   deviceName: string | null;
-}
-
-/** A recovery contact that has been asked for but cannot be used yet. Values are masked by the backend. */
-export interface PendingRecoveryContact {
-  value: string | null;
-  requestedAt: string | null;
-  usableAt: string | null;
-}
-
-/** The ways back into an account, as `/me/recovery` returns them (backend: `buildRecoveryResponse`). Values are masked. */
-export interface RecoveryMethods {
-  recoveryEmail: { configured: boolean; value: string | null; lastUpdatedAt: string | null; pending: PendingRecoveryContact | null };
-  phone: { configured: boolean; verified: boolean; value: string | null; lastUpdatedAt: string | null; pending: (PendingRecoveryContact & { verified: boolean }) | null };
-}
-
-/** A recovery email or phone as the security summary gives it. `active`: usable for recovery, set and past its 7-day wait (and for a phone, confirmed by a code). */
-export interface SecurityContact {
-  set: boolean;
-  active: boolean;
-  value: string | null;
-  pending: (PendingRecoveryContact & { verified?: boolean }) | null;
-}
-
-/**
- * `GET /me/security` (backend: `buildSecuritySummary`). Written by hand: the generated schema types its dates and
- * nullable strings as objects.
- */
-export interface SecuritySummary {
-  password: { set: boolean; changedAt: string | null };
-  twoStep: { on: boolean; methods: Schemas['SecurityTwoStepDto']['methods']; backupCodesLeft: number; onSince: string | null };
-  passkeys: { count: number };
-  recoveryEmail: SecurityContact;
-  recoveryPhone: SecurityContact;
-  /** Sessions signed in besides this one, outside apps' excluded. */
-  otherSessions: number;
-}
-
-/** `POST /me/confirm` and `/me/confirm/passkey/finish`: until when this session may make sensitive changes. */
-export interface ConfirmedIdentity {
-  confirmedUntil: string;
-}
-
-/** `POST /me/mfa/totp/enrol`: the authenticator app's secret, as text and as an `otpauth://` address for a QR code. */
-export interface TotpEnrolment {
-  secret: string;
-  otpAuthUrl: string;
-}
-
-/** `POST /me/mfa/totp/confirm` and `/me/mfa/backup-codes/regenerate`: one-time codes, shown once. */
-export interface NewBackupCodes {
-  backupCodes: string[];
-}
-
-/** One device the account signed in from, as `GET /auth/devices` lists it (backend: `AuthService.listDevices`). */
-export interface AccountDevice {
-  clientId: string;
-  deviceName: string | null;
-  os: string | null;
-  firstSeenAt: string | null;
-  lastSeenAt: string | null;
-  lastKnownIp: string | null;
-  lastKnownLocation: { country?: string; city?: string } | null;
-  trusted: boolean;
-  trustedUntil: string | null;
-  /** The device this request came from. */
-  current: boolean;
 }
 
 export const isMfaRequired = (result: LoginResult): result is MfaRequired => 'mfaRequired' in result && result.mfaRequired === true;
@@ -1340,3 +1270,267 @@ export type UpdateCustomDirectoryBody = Schemas['UpdateCustomDirectoryDto'];
 
 export type CustomDirectoryListQuery = ListQuery & Pick<NonNullable<paths['/api/v1/admin/directory-settings/custom-directories']['get']['parameters']['query']>, 'search'>;
 // --- end directory settings ---
+
+// --- security and sign-in (Yahel Account) ---
+// Written from the backend's DTOs (`product/security`): the generated schema types nullable strings and dates as objects.
+
+/** A place as the backend resolves it from an address; either part may be unknown. `country` is a two-letter code. */
+export interface SecurityPlace {
+  city: string | null;
+  country: string | null;
+}
+
+/** A recovery contact asked for before the current rules and not usable yet. Values are masked. */
+export interface PendingRecoveryContact {
+  value: string | null;
+  requestedAt: string | null;
+  usableAt: string | null;
+}
+
+/** The ways back into an account, as `/me/recovery` returns them. Values are masked. */
+export interface RecoveryMethods {
+  recoveryEmail: { configured: boolean; verified?: boolean; value: string | null; lastUpdatedAt: string | null; pending: PendingRecoveryContact | null };
+  phone: { configured: boolean; verified: boolean; value: string | null; lastUpdatedAt: string | null; pending: (PendingRecoveryContact & { verified: boolean }) | null };
+}
+
+/** A recovery email or phone as the Security page gives it. `active`: usable for recovery now. */
+export interface SecurityContact {
+  set: boolean;
+  active: boolean;
+  value: string | null;
+  pending: (PendingRecoveryContact & { verified?: boolean }) | null;
+  /** The recovery email only: a code sent there was entered. */
+  verified?: boolean;
+}
+
+/** A phone that gets sign-in codes by text. A new one is ready (`usable`) 24 hours after it is added, from `usableAt`. */
+export interface TwoStepPhone {
+  id: string;
+  /** Masked: `+234 *** *** 0142`. */
+  phone: string;
+  first: boolean;
+  addedAt: string;
+  usableAt: string;
+  usable: boolean;
+}
+
+export type SecurityEventKind =
+  | 'new_sign_in'
+  | 'password_changed'
+  | 'two_step_on'
+  | 'two_step_off'
+  | 'passkey_added'
+  | 'passkey_removed'
+  | 'authenticator_added'
+  | 'authenticator_changed'
+  | 'authenticator_removed'
+  | 'backup_codes_created'
+  | 'two_step_phone_added'
+  | 'two_step_phone_removed'
+  | 'two_step_phone_first'
+  | 'recovery_email_changed'
+  | 'recovery_phone_changed';
+
+/** What an event added, which "No, secure account" can take back. */
+export type SecurityEventRef = 'passkey' | 'totp' | 'twoStepPhone' | 'recoveryPhone' | 'recoveryEmail';
+
+/** One item of "Security activity and alerts from the last 28 days". */
+export interface SecurityEvent {
+  id: string;
+  kind: SecurityEventKind;
+  createdAt: string;
+  location: SecurityPlace | null;
+  deviceName: string | null;
+  os: string | null;
+  browser: string | null;
+  /** It came from the device this request came from: "Yes, it was me" is refused there. */
+  fromThisDevice: boolean;
+  /** Not opened yet. */
+  isNew: boolean;
+  state: 'open' | 'recognised' | 'secured';
+  ref: { type: SecurityEventRef } | null;
+}
+
+/** One event with the device it came from, `null` once that device was signed out. */
+export interface SecurityEventDetails extends SecurityEvent {
+  device: { clientId: string; name: string | null; os: string | null; firstSeenAt: string | null; lastSeenAt: string | null; location: SecurityPlace | null; signedIn: boolean; recognisedAt: string | null } | null;
+}
+
+/** `POST /me/security/events/:id/secure`: the password is next; `kept` names a passwordless account's last way in, left in place. */
+export interface SecurityEventSecured {
+  next: 'password';
+  kept: SecurityEventRef[];
+}
+
+export interface SecurityEventListQuery extends ListQuery {
+  /** ISO 8601; never past the 28-day window. */
+  createdFrom?: string;
+  createdTo?: string;
+}
+
+export type SecurityRecommendationKind =
+  | 'add_recovery_email'
+  | 'add_recovery_phone'
+  | 'verify_recovery_phone'
+  | 'turn_on_two_step'
+  | 'add_passkey'
+  | 'get_backup_codes'
+  | 'check_new_sign_ins'
+  | 'review_activity'
+  | 'review_linked_apps';
+
+/** One thing the security checkup asks for, in the backend's order. The frontend words it. */
+export interface SecurityRecommendation {
+  kind: SecurityRecommendationKind;
+  /** How many: new sign-ins, events or apps. */
+  count?: number;
+  /** Backup codes left. */
+  left?: number;
+}
+
+/** `GET /me/security`: the Security page in one read. */
+export interface SecuritySummary {
+  password: { set: boolean; changedAt: string | null };
+  twoStep: { on: boolean; methods: SecondStep[]; backupCodesLeft: number; onSince: string | null; phones: TwoStepPhone[] };
+  passkeys: { count: number };
+  backupCodes: BackupCodesSummary;
+  recoveryEmail: SecurityContact;
+  recoveryPhone: SecurityContact;
+  /** Sessions signed in besides this one, outside apps' excluded. */
+  otherSessions: number;
+  /** The 3 newest events of the last 28 days. */
+  recentEvents: SecurityEvent[];
+  /** Events not opened yet. */
+  newEventsCount: number;
+  recommendations: SecurityRecommendation[];
+}
+
+export type CheckupStatus = 'ok' | 'needs_attention';
+
+/** `GET /me/security/checkup`: the four sections of the security checkup. */
+export interface SecurityCheckup {
+  status: CheckupStatus;
+  recommendations: SecurityRecommendation[];
+  signInAndRecovery: { status: CheckupStatus; recommendations: SecurityRecommendation[] };
+  devices: { status: CheckupStatus; toCheckCount: number; items: AccountDevice[] };
+  activity: { status: CheckupStatus; toCheckCount: number; items: SecurityEvent[] };
+  linkedApps: { status: CheckupStatus; toReviewCount: number; items: LinkedApp[] };
+}
+
+/** `GET /me/mfa/backup-codes`. */
+export interface BackupCodesSummary {
+  left: number;
+  createdAt: string | null;
+}
+
+/** `POST /me/mfa/totp/confirm` and `/me/mfa/backup-codes/regenerate`: ten one-time codes ("4821 9073"), shown once. */
+export interface NewBackupCodes {
+  backupCodes: string[];
+}
+
+/** `POST /me/mfa/totp/enrol`: the authenticator app's secret, as text and as an `otpauth://` address for a QR code. */
+export interface TotpEnrolment {
+  secret: string;
+  otpAuthUrl: string;
+}
+
+/** `POST /me/two-step/on` and `off`. */
+export interface TwoStepSwitch {
+  on: boolean;
+  onSince: string | null;
+}
+
+/** Where the passkey lives: this device, another device reached by QR code, or a security key. `null` for one made before kinds. */
+export type PasskeyKind = 'platform' | 'hybrid' | 'securityKey';
+
+/** `GET /auth/passkey/list`: one passkey of the signed-in account. */
+export interface PasskeyItem {
+  credentialId: string;
+  /** Its name: given when made, or by Rename (1 to 20 characters). */
+  deviceName: string | null;
+  aaguid: string | null;
+  transports: string[];
+  kind: PasskeyKind | null;
+  /** The device (`clientId` in `GET /auth/devices`) it was made on. */
+  createdFromClientId: string | null;
+  lastUsedAt: string | null;
+  createdAt: string;
+}
+
+export type DeviceKind = 'computer' | 'phone' | 'tablet';
+
+/** A live session on a device, in our own web or apps; `app` names one of our apps, `null` for a browser. */
+export interface DeviceSession {
+  sessionId: string;
+  current: boolean;
+  app: { clientId: string; name: string | null } | null;
+  browser: string | null;
+  os: string | null;
+  location: SecurityPlace | null;
+  signedInAt: string;
+  lastActiveAt: string | null;
+}
+
+/** One device the account signed in from, as `GET /auth/devices` lists it. */
+export interface AccountDevice {
+  clientId: string;
+  deviceName: string | null;
+  os: string | null;
+  kind: DeviceKind;
+  firstSeenAt: string | null;
+  lastSeenAt: string | null;
+  lastKnownIp: string | null;
+  lastKnownLocation: { country?: string; city?: string } | null;
+  trusted: boolean;
+  trustedUntil: string | null;
+  /** The device this request came from. */
+  current: boolean;
+  recognisedAt: string | null;
+  /** Not used in 28 days. */
+  inactive: boolean;
+  /** An open new sign-in on it; never this device. */
+  needsCheck: boolean;
+  sessions: DeviceSession[];
+  recentEvents: SecurityEvent[];
+}
+
+/** `GET /auth/devices?groupBy=kind`: computers, then phones, then tablets; empty kinds left out. */
+export interface DeviceGroup {
+  kind: DeviceKind;
+  sessionCount: number;
+  devices: AccountDevice[];
+}
+
+/** A Yahel prompt phone. None exist until the Yahel phone app does: the list is always empty. */
+export interface PromptPhone {
+  id: string;
+  name: string;
+}
+
+/** A text was sent: where (masked), when another may be asked for and how many are left. */
+export interface CodeSent {
+  message: string;
+  sentTo: string;
+  resendInSeconds: number;
+  sendsLeft: number;
+}
+
+/** How "Confirm it's you" can be answered, in the design's order, only those set up. */
+export type ConfirmMethod = 'passkey' | 'prompt' | 'password' | 'totp' | 'sms' | 'backupCode';
+
+/** `GET /me/confirm/challenges/:id`. */
+export interface ConfirmChallenge {
+  /** Masked: `k***@example.com`. */
+  email: string;
+  methods: ConfirmMethod[];
+  /** Masked number a text goes to, `null` without `sms`. */
+  smsTo: string | null;
+  /** A passkey of this account was made on this device: the challenge opens on it. */
+  passkeyOnThisDevice: boolean;
+}
+
+/** A challenge answered: where the shell continues. A path inside the shell, `/u/<slot>/…`. */
+export interface ConfirmPassed {
+  returnPath: string;
+}
+// --- end security and sign-in ---

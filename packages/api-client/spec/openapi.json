@@ -4,7 +4,7 @@
       "AcceptInviteDto": {
         "properties": {
           "newPassword": {
-            "description": "For an account with no password yet: the password to set. Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "description": "For an account with no password yet: the password to set. 8 to 128 characters. Any characters, spaces included; no character-type rules.",
             "example": "Secure@123",
             "minLength": 8,
             "type": "string"
@@ -463,7 +463,7 @@
             "type": "string"
           },
           "password": {
-            "description": "Required when mode is \"set\", refused when \"generate\". Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "description": "Required when mode is \"set\", refused when \"generate\". 8 to 128 characters. Any characters, spaces included; no character-type rules.",
             "minLength": 8,
             "type": "string"
           },
@@ -737,6 +737,44 @@
           "logoUrl",
           "role",
           "isCurrent"
+        ],
+        "type": "object"
+      },
+      "BackupCodesIssuedDto": {
+        "properties": {
+          "backupCodes": {
+            "description": "Ten 8-digit codes, shown once. Accepted with or without the space",
+            "example": [
+              "4821 9073",
+              "0193 5528"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "backupCodes"
+        ],
+        "type": "object"
+      },
+      "BackupCodesSummaryDto": {
+        "properties": {
+          "createdAt": {
+            "description": "When this set was made; null with none, or for an older set",
+            "example": "2026-12-01T12:00:00.000Z",
+            "nullable": true,
+            "type": "object"
+          },
+          "left": {
+            "example": 10,
+            "type": "number"
+          }
+        },
+        "required": [
+          "left",
+          "createdAt"
         ],
         "type": "object"
       },
@@ -1328,25 +1366,14 @@
       },
       "ChangePasswordDto": {
         "properties": {
-          "currentPassword": {
-            "example": "Current@123",
-            "type": "string"
-          },
           "newPassword": {
-            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "description": "8 to 128 characters. Any characters, spaces included; no character-type rules.",
             "example": "BrandNew@123",
             "minLength": 8,
             "type": "string"
-          },
-          "revokeOtherSessions": {
-            "default": false,
-            "description": "When true, also sign out every other web and device session (Yahel's own apps included). This session stays signed in, and outside apps are left to Linked apps. Left out or false, only the password changes",
-            "example": false,
-            "type": "boolean"
           }
         },
         "required": [
-          "currentPassword",
           "newPassword"
         ],
         "type": "object"
@@ -1392,6 +1419,115 @@
           "email",
           "previousEmailKeptAsAlias",
           "signInDetailsResent"
+        ],
+        "type": "object"
+      },
+      "CheckupActivityDto": {
+        "properties": {
+          "items": {
+            "description": "The 3 newest events of the last 28 days",
+            "items": {
+              "$ref": "#/components/schemas/SecurityEventResponseDto"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "needs_attention"
+            ],
+            "type": "string"
+          },
+          "toCheckCount": {
+            "description": "Events of the last 28 days neither opened nor answered",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "toCheckCount",
+          "items"
+        ],
+        "type": "object"
+      },
+      "CheckupDevicesDto": {
+        "properties": {
+          "items": {
+            "description": "Shaped as GET /v1/auth/devices items",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "needs_attention"
+            ],
+            "type": "string"
+          },
+          "toCheckCount": {
+            "description": "Devices with a new sign-in waiting for \"Was this you?\"",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "toCheckCount",
+          "items"
+        ],
+        "type": "object"
+      },
+      "CheckupLinkedAppsDto": {
+        "properties": {
+          "items": {
+            "description": "Shaped as GET /v1/me/linked-apps items, each with reviewedAt and needsReview",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "needs_attention"
+            ],
+            "type": "string"
+          },
+          "toReviewCount": {
+            "description": "Apps never reviewed, or granted a scope since their last review",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "toReviewCount",
+          "items"
+        ],
+        "type": "object"
+      },
+      "CheckupSignInAndRecoveryDto": {
+        "properties": {
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/SecurityRecommendationDto"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "needs_attention"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "recommendations"
         ],
         "type": "object"
       },
@@ -1517,6 +1653,75 @@
         },
         "required": [
           "slot"
+        ],
+        "type": "object"
+      },
+      "ConfirmChallengePassedResponseDto": {
+        "properties": {
+          "returnPath": {
+            "example": "/u/0/security/password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "returnPath"
+        ],
+        "type": "object"
+      },
+      "ConfirmChallengeResponseDto": {
+        "properties": {
+          "email": {
+            "example": "k***@example.com",
+            "type": "string"
+          },
+          "methods": {
+            "description": "The ways this account can confirm, in the order to offer them; only those it has set up",
+            "example": [
+              "passkey",
+              "password"
+            ],
+            "items": {
+              "enum": [
+                "passkey",
+                "prompt",
+                "password",
+                "totp",
+                "sms",
+                "backupCode"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "passkeyOnThisDevice": {
+            "description": "Whether one of its passkeys was created on this device",
+            "example": false,
+            "type": "boolean"
+          },
+          "smsTo": {
+            "description": "The masked 2-Step phone a text-code confirm goes to; null when `sms` is not offered",
+            "example": "***0142",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "email",
+          "methods",
+          "smsTo",
+          "passkeyOnThisDevice"
+        ],
+        "type": "object"
+      },
+      "ConfirmCodeDto": {
+        "properties": {
+          "code": {
+            "example": "123456",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
         ],
         "type": "object"
       },
@@ -2280,6 +2485,254 @@
         ],
         "type": "object"
       },
+      "DeviceGroupResponseDto": {
+        "properties": {
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceResponseDto"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "computer",
+              "phone",
+              "tablet"
+            ],
+            "type": "string"
+          },
+          "sessionCount": {
+            "example": 2,
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "sessionCount",
+          "devices"
+        ],
+        "type": "object"
+      },
+      "DevicePlaceDto": {
+        "properties": {
+          "city": {
+            "example": "Lagos",
+            "nullable": true,
+            "type": "object"
+          },
+          "country": {
+            "example": "Nigeria",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "city",
+          "country"
+        ],
+        "type": "object"
+      },
+      "DeviceRecognisedResponseDto": {
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "recognisedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recognisedEvents": {
+            "description": "Open new sign-ins on the device answered with it",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "clientId",
+          "recognisedAt",
+          "recognisedEvents"
+        ],
+        "type": "object"
+      },
+      "DeviceResponseDto": {
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "current": {
+            "description": "The caller's own device",
+            "type": "boolean"
+          },
+          "deviceName": {
+            "nullable": true,
+            "type": "object"
+          },
+          "firstSeenAt": {
+            "description": "First sign-in on this device",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "inactive": {
+            "description": "Not used in the last 28 days",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "computer",
+              "phone",
+              "tablet"
+            ],
+            "type": "string"
+          },
+          "lastKnownIp": {
+            "nullable": true,
+            "type": "object"
+          },
+          "lastKnownLocation": {
+            "nullable": true,
+            "type": "object"
+          },
+          "lastSeenAt": {
+            "description": "Last use: the newest of its last sign-in and its sessions",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "needsCheck": {
+            "description": "A new sign-in on it waits for \"Was this you?\"; never the caller's own device",
+            "type": "boolean"
+          },
+          "os": {
+            "nullable": true,
+            "type": "object"
+          },
+          "recentEvents": {
+            "description": "Its 3 newest security events of the last 28 days, shaped as GET /v1/me/security/events items",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "recognisedAt": {
+            "description": "When the person last said \"Yes, it was me\" for it",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceSessionResponseDto"
+            },
+            "type": "array"
+          },
+          "trusted": {
+            "type": "boolean"
+          },
+          "trustedUntil": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "deviceName",
+          "os",
+          "kind",
+          "firstSeenAt",
+          "lastSeenAt",
+          "lastKnownIp",
+          "lastKnownLocation",
+          "trusted",
+          "trustedUntil",
+          "current",
+          "recognisedAt",
+          "inactive",
+          "needsCheck",
+          "sessions",
+          "recentEvents"
+        ],
+        "type": "object"
+      },
+      "DeviceSessionAppDto": {
+        "properties": {
+          "clientId": {
+            "example": "yahel-mail-ios",
+            "type": "string"
+          },
+          "name": {
+            "example": "Yahel Mail",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "clientId",
+          "name"
+        ],
+        "type": "object"
+      },
+      "DeviceSessionResponseDto": {
+        "properties": {
+          "app": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeviceSessionAppDto"
+              }
+            ],
+            "description": "One of our own apps; null for a browser",
+            "nullable": true,
+            "type": "object"
+          },
+          "browser": {
+            "example": "Chrome 120",
+            "nullable": true,
+            "type": "object"
+          },
+          "current": {
+            "description": "The caller's own session",
+            "type": "boolean"
+          },
+          "lastActiveAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DevicePlaceDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "os": {
+            "example": "macOS 14",
+            "nullable": true,
+            "type": "object"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "signedInAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "current",
+          "app",
+          "browser",
+          "os",
+          "location",
+          "signedInAt",
+          "lastActiveAt"
+        ],
+        "type": "object"
+      },
       "DirectorySettingSourceDto": {
         "properties": {
           "group": {
@@ -2674,6 +3127,19 @@
           "autoProvisionRole",
           "isPrimary",
           "mxConfigured"
+        ],
+        "type": "object"
+      },
+      "E164PhoneDto": {
+        "properties": {
+          "phone": {
+            "description": "International number in E.164 form, from the country picker",
+            "example": "+2348035550142",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
         ],
         "type": "object"
       },
@@ -3245,7 +3711,7 @@
             "type": "string"
           },
           "password": {
-            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "description": "8 to 128 characters. Any characters, spaces included; no character-type rules.",
             "example": "Secure@123",
             "minLength": 8,
             "type": "string"
@@ -3562,6 +4028,16 @@
             "example": "Acme CRM",
             "type": "string"
           },
+          "needsReview": {
+            "description": "Never reviewed, or granted a scope since the last review: the checkup lists it",
+            "type": "boolean"
+          },
+          "reviewedAt": {
+            "description": "When the person last marked it reviewed in the Security checkup",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
           "signIn": {
             "allOf": [
               {
@@ -3584,6 +4060,8 @@
           "signIn",
           "dataAccess",
           "lastUsedAt",
+          "reviewedAt",
+          "needsReview",
           "about"
         ],
         "type": "object"
@@ -3610,6 +4088,16 @@
             "example": "Acme CRM",
             "type": "string"
           },
+          "needsReview": {
+            "description": "Never reviewed, or granted a scope since the last review: the checkup lists it",
+            "type": "boolean"
+          },
+          "reviewedAt": {
+            "description": "When the person last marked it reviewed in the Security checkup",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
           "signIn": {
             "allOf": [
               {
@@ -3631,7 +4119,27 @@
           "verified",
           "signIn",
           "dataAccess",
-          "lastUsedAt"
+          "lastUsedAt",
+          "reviewedAt",
+          "needsReview"
+        ],
+        "type": "object"
+      },
+      "LinkedAppReviewedResponseDto": {
+        "properties": {
+          "clientId": {
+            "example": "acme-crm",
+            "type": "string"
+          },
+          "reviewedAt": {
+            "example": "2026-12-20T09:15:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "reviewedAt"
         ],
         "type": "object"
       },
@@ -3699,6 +4207,19 @@
         },
         "required": [
           "slot"
+        ],
+        "type": "object"
+      },
+      "MakeTwoStepPhoneFirstDto": {
+        "properties": {
+          "first": {
+            "description": "Only true: use this number first for sign-in codes",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "first"
         ],
         "type": "object"
       },
@@ -4086,7 +4607,7 @@
       "MemberTwoStepStateDto": {
         "properties": {
           "backupCodesRemaining": {
-            "description": "Unused backup codes; 0 without an authenticator app",
+            "description": "Unused backup codes",
             "type": "number"
           },
           "enrolled": {
@@ -4097,7 +4618,8 @@
             "items": {
               "enum": [
                 "totp",
-                "passkey"
+                "passkey",
+                "sms"
               ],
               "type": "string"
             },
@@ -4124,7 +4646,7 @@
             "type": "string"
           },
           "code": {
-            "description": "6-digit TOTP from your authenticator app, or a 10-character hex backup code",
+            "description": "A 6-digit code from the authenticator app, or a backup code (\"4821 9073\", with or without the space; older 10-character codes still work). Send this or passkeyChallengeToken + passkeyResponse",
             "example": "123456",
             "type": "string"
           },
@@ -4133,6 +4655,22 @@
             "example": "Kehinde's iPhone",
             "type": "string"
           },
+          "method": {
+            "description": "Send \"sms\" when code is the one texted to a 2-Step phone (POST /v1/auth/mfa/challenge/sms/send)",
+            "enum": [
+              "sms"
+            ],
+            "type": "string"
+          },
+          "passkeyChallengeToken": {
+            "description": "Answer with a passkey instead: the token from POST /v1/auth/passkey/authenticate/begin",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "passkeyResponse": {
+            "description": "The AuthenticationResponseJSON from navigator.credentials.get(), sent with passkeyChallengeToken",
+            "type": "object"
+          },
           "trustDevice": {
             "description": "When true, this device is marked trusted for 30 days — future logins skip the MFA challenge.",
             "example": false,
@@ -4140,8 +4678,50 @@
           }
         },
         "required": [
-          "challengeToken",
-          "code"
+          "challengeToken"
+        ],
+        "type": "object"
+      },
+      "MfaSmsSendDto": {
+        "properties": {
+          "challengeToken": {
+            "description": "Challenge token received from the login MFA gate",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeToken"
+        ],
+        "type": "object"
+      },
+      "MfaSmsSentResponseDto": {
+        "properties": {
+          "message": {
+            "example": "Verification code sent.",
+            "type": "string"
+          },
+          "resendInSeconds": {
+            "description": "Seconds before another code can be requested",
+            "example": 30,
+            "type": "number"
+          },
+          "sendsLeft": {
+            "description": "Codes this challenge can still send",
+            "example": 4,
+            "type": "number"
+          },
+          "sentTo": {
+            "description": "The 2-Step phone the code went to, masked",
+            "example": "***0142",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "resendInSeconds",
+          "sendsLeft",
+          "sentTo"
         ],
         "type": "object"
       },
@@ -4590,6 +5170,12 @@
             "format": "date-time",
             "type": "string"
           },
+          "createdFromClientId": {
+            "description": "The browser or app the passkey was registered from (clientId in GET /v1/auth/devices). Null for passkeys made before this was recorded",
+            "example": "665f1c2e8a1b2c3d4e5f6a7b",
+            "nullable": true,
+            "type": "object"
+          },
           "credentialId": {
             "example": "DJlX9eKsZ0k...",
             "type": "string"
@@ -4598,6 +5184,16 @@
             "example": "Kehinde's iPhone",
             "nullable": true,
             "type": "object"
+          },
+          "kind": {
+            "description": "platform: on the device that made it; hybrid: on another device reached by QR code; securityKey: a security key. Null for passkeys made before this was recorded",
+            "enum": [
+              "platform",
+              "hybrid",
+              "securityKey"
+            ],
+            "nullable": true,
+            "type": "string"
           },
           "lastUsedAt": {
             "example": "2026-11-22T09:12:00.000Z",
@@ -4620,6 +5216,8 @@
           "deviceName",
           "aaguid",
           "transports",
+          "kind",
+          "createdFromClientId",
           "lastUsedAt",
           "createdAt"
         ],
@@ -4633,7 +5231,7 @@
             "type": "string"
           },
           "deviceName": {
-            "description": "Label shown in the passkey list",
+            "description": "Label shown in the passkey list. 1 to 20 characters after trimming, as on rename",
             "example": "Kehinde's iPhone",
             "type": "string"
           },
@@ -4655,6 +5253,11 @@
             "nullable": true,
             "type": "object"
           },
+          "createdFromClientId": {
+            "example": "665f1c2e8a1b2c3d4e5f6a7b",
+            "nullable": true,
+            "type": "object"
+          },
           "credentialId": {
             "example": "DJlX9eKsZ0k...",
             "type": "string"
@@ -4663,11 +5266,34 @@
             "example": "Kehinde's iPhone",
             "nullable": true,
             "type": "object"
+          },
+          "kind": {
+            "enum": [
+              "platform",
+              "hybrid",
+              "securityKey"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "credentialId",
-          "deviceName"
+          "deviceName",
+          "kind",
+          "createdFromClientId"
+        ],
+        "type": "object"
+      },
+      "PasskeyRenameDto": {
+        "properties": {
+          "name": {
+            "description": "Shown in the passkey list. 1 to 20 characters after trimming",
+            "example": "Work laptop",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -4711,10 +5337,27 @@
         ],
         "type": "object"
       },
+      "PasskeyTestResponseDto": {
+        "properties": {
+          "credentialId": {
+            "example": "DJlX9eKsZ0k...",
+            "type": "string"
+          },
+          "ok": {
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "credentialId",
+          "ok"
+        ],
+        "type": "object"
+      },
       "PasswordChangeRequiredDto": {
         "properties": {
           "newPassword": {
-            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "description": "8 to 128 characters. Any characters, spaces included; no character-type rules.",
             "example": "BrandNew@123",
             "minLength": 8,
             "type": "string"
@@ -4984,6 +5627,9 @@
               "auth.phone_otp",
               "user.recovery_email_added",
               "user.recovery_email_added_alert",
+              "user.recovery_email_code",
+              "user.password_changed",
+              "user.two_step_changed",
               "user.trusted_contact_invited",
               "user.trusted_contact_accepted",
               "user.trusted_contact_declined",
@@ -5274,6 +5920,22 @@
         },
         "type": "object"
       },
+      "PromptPhonesResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Always empty until the Yahel phone app exists; the page shows \"Get the Yahel app\"",
+            "example": [],
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "PushSubscribeDto": {
         "properties": {
           "deviceId": {
@@ -5358,6 +6020,35 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "RecoveryEmailCodeSentDto": {
+        "properties": {
+          "message": {
+            "example": "Code sent.",
+            "type": "string"
+          },
+          "resendInSeconds": {
+            "description": "Seconds before another code can be sent",
+            "example": 30,
+            "type": "number"
+          },
+          "sendsLeft": {
+            "description": "Codes left this hour",
+            "example": 4,
+            "type": "number"
+          },
+          "sentTo": {
+            "example": "a***@mail.example",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "sentTo",
+          "resendInSeconds",
+          "sendsLeft"
+        ],
         "type": "object"
       },
       "RecoveryResponseDto": {
@@ -5610,7 +6301,7 @@
             "type": "string"
           },
           "password": {
-            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "description": "8 to 128 characters. Any characters, spaces included; no character-type rules.",
             "example": "Secure@123",
             "minLength": 8,
             "type": "string"
@@ -5735,7 +6426,7 @@
             "type": "string"
           },
           "password": {
-            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "description": "8 to 128 characters. Any characters, spaces included; no character-type rules.",
             "example": "Secure@123",
             "minLength": 8,
             "type": "string"
@@ -6220,6 +6911,407 @@
         ],
         "type": "object"
       },
+      "SecurityCheckupResponseDto": {
+        "properties": {
+          "activity": {
+            "$ref": "#/components/schemas/CheckupActivityDto"
+          },
+          "devices": {
+            "$ref": "#/components/schemas/CheckupDevicesDto"
+          },
+          "linkedApps": {
+            "$ref": "#/components/schemas/CheckupLinkedAppsDto"
+          },
+          "recommendations": {
+            "description": "Every recommended action, as GET /v1/me/security returns them",
+            "items": {
+              "$ref": "#/components/schemas/SecurityRecommendationDto"
+            },
+            "type": "array"
+          },
+          "signInAndRecovery": {
+            "$ref": "#/components/schemas/CheckupSignInAndRecoveryDto"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "needs_attention"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "recommendations",
+          "signInAndRecovery",
+          "devices",
+          "activity",
+          "linkedApps"
+        ],
+        "type": "object"
+      },
+      "SecurityEventDetailsResponseDto": {
+        "properties": {
+          "browser": {
+            "example": "Chrome 131.0.0.0",
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "description": "When it happened",
+            "example": "2026-12-20T09:15:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "device": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityEventDeviceDto"
+              }
+            ],
+            "description": "Null once the device was signed out, or for a reset link",
+            "nullable": true,
+            "type": "object"
+          },
+          "deviceName": {
+            "example": "Chrome on macOS",
+            "nullable": true,
+            "type": "object"
+          },
+          "fromThisDevice": {
+            "description": "Made from the device the caller is using. \"No, secure account\" then signs out every other session and takes the change back; otherwise it signs that device out",
+            "example": false,
+            "type": "boolean"
+          },
+          "id": {
+            "example": "6765a1f0c2b9a1d2e3f40567",
+            "type": "string"
+          },
+          "isNew": {
+            "description": "Not opened yet: the \"New\" tag",
+            "example": true,
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "new_sign_in",
+              "password_changed",
+              "two_step_on",
+              "two_step_off",
+              "passkey_added",
+              "passkey_removed",
+              "authenticator_added",
+              "authenticator_changed",
+              "authenticator_removed",
+              "backup_codes_created",
+              "two_step_phone_added",
+              "two_step_phone_removed",
+              "two_step_phone_first",
+              "recovery_email_changed",
+              "recovery_phone_changed"
+            ],
+            "example": "new_sign_in",
+            "type": "string"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityEventPlaceDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "os": {
+            "example": "macOS 14.5",
+            "nullable": true,
+            "type": "object"
+          },
+          "ref": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityEventRefDto"
+              }
+            ],
+            "description": "What \"No, secure account\" takes back, when anything",
+            "nullable": true,
+            "type": "object"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "recognised",
+              "secured"
+            ],
+            "example": "open",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "createdAt",
+          "location",
+          "deviceName",
+          "os",
+          "browser",
+          "fromThisDevice",
+          "isNew",
+          "state",
+          "ref"
+        ],
+        "type": "object"
+      },
+      "SecurityEventDeviceDto": {
+        "properties": {
+          "clientId": {
+            "example": "6765a1f0c2b9a1d2e3f40999",
+            "type": "string"
+          },
+          "firstSeenAt": {
+            "nullable": true,
+            "type": "object"
+          },
+          "lastSeenAt": {
+            "nullable": true,
+            "type": "object"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityEventPlaceDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "example": "Chrome on macOS",
+            "nullable": true,
+            "type": "object"
+          },
+          "os": {
+            "example": "Chrome 131 on macOS 14.5",
+            "nullable": true,
+            "type": "object"
+          },
+          "recognisedAt": {
+            "description": "When the person said activity from it was theirs",
+            "nullable": true,
+            "type": "object"
+          },
+          "signedIn": {
+            "description": "Holds a live session now",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "os",
+          "firstSeenAt",
+          "lastSeenAt",
+          "location",
+          "signedIn",
+          "recognisedAt"
+        ],
+        "type": "object"
+      },
+      "SecurityEventPlaceDto": {
+        "properties": {
+          "city": {
+            "example": "Lagos",
+            "nullable": true,
+            "type": "object"
+          },
+          "country": {
+            "example": "Nigeria",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "city",
+          "country"
+        ],
+        "type": "object"
+      },
+      "SecurityEventRecognisedResponseDto": {
+        "properties": {
+          "id": {
+            "example": "6765a1f0c2b9a1d2e3f40567",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "recognised",
+              "secured"
+            ],
+            "example": "recognised",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "type": "object"
+      },
+      "SecurityEventRefDto": {
+        "properties": {
+          "type": {
+            "enum": [
+              "passkey",
+              "totp",
+              "twoStepPhone",
+              "recoveryPhone",
+              "recoveryEmail"
+            ],
+            "example": "passkey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "SecurityEventResponseDto": {
+        "properties": {
+          "browser": {
+            "example": "Chrome 131.0.0.0",
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "description": "When it happened",
+            "example": "2026-12-20T09:15:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "deviceName": {
+            "example": "Chrome on macOS",
+            "nullable": true,
+            "type": "object"
+          },
+          "fromThisDevice": {
+            "description": "Made from the device the caller is using. \"No, secure account\" then signs out every other session and takes the change back; otherwise it signs that device out",
+            "example": false,
+            "type": "boolean"
+          },
+          "id": {
+            "example": "6765a1f0c2b9a1d2e3f40567",
+            "type": "string"
+          },
+          "isNew": {
+            "description": "Not opened yet: the \"New\" tag",
+            "example": true,
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "new_sign_in",
+              "password_changed",
+              "two_step_on",
+              "two_step_off",
+              "passkey_added",
+              "passkey_removed",
+              "authenticator_added",
+              "authenticator_changed",
+              "authenticator_removed",
+              "backup_codes_created",
+              "two_step_phone_added",
+              "two_step_phone_removed",
+              "two_step_phone_first",
+              "recovery_email_changed",
+              "recovery_phone_changed"
+            ],
+            "example": "new_sign_in",
+            "type": "string"
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityEventPlaceDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "os": {
+            "example": "macOS 14.5",
+            "nullable": true,
+            "type": "object"
+          },
+          "ref": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecurityEventRefDto"
+              }
+            ],
+            "description": "What \"No, secure account\" takes back, when anything",
+            "nullable": true,
+            "type": "object"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "recognised",
+              "secured"
+            ],
+            "example": "open",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "createdAt",
+          "location",
+          "deviceName",
+          "os",
+          "browser",
+          "fromThisDevice",
+          "isNew",
+          "state",
+          "ref"
+        ],
+        "type": "object"
+      },
+      "SecurityEventSecuredResponseDto": {
+        "properties": {
+          "kept": {
+            "description": "What could not be taken back: ['passkey'] when it is a passwordless account's last way in. Empty when everything was undone, and on a repeat",
+            "example": [],
+            "items": {
+              "enum": [
+                "passkey",
+                "totp",
+                "twoStepPhone",
+                "recoveryPhone",
+                "recoveryEmail"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "next": {
+            "description": "The page asks for a new password next",
+            "enum": [
+              "password"
+            ],
+            "example": "password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "next",
+          "kept"
+        ],
+        "type": "object"
+      },
       "SecurityPasskeysDto": {
         "properties": {
           "count": {
@@ -6250,10 +7342,42 @@
         ],
         "type": "object"
       },
+      "SecurityRecommendationDto": {
+        "properties": {
+          "count": {
+            "description": "For check_new_sign_ins, review_activity and review_linked_apps: how many wait",
+            "example": 1,
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "add_recovery_email",
+              "add_recovery_phone",
+              "verify_recovery_phone",
+              "turn_on_two_step",
+              "add_passkey",
+              "get_backup_codes",
+              "check_new_sign_ins",
+              "review_activity",
+              "review_linked_apps"
+            ],
+            "type": "string"
+          },
+          "left": {
+            "description": "For get_backup_codes: unused codes left",
+            "example": 2,
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "SecurityRecoveryContactDto": {
         "properties": {
           "active": {
-            "description": "Usable for recovery: set and past its 7-day wait, and for a phone, confirmed by a code",
+            "description": "Usable for recovery. An email: set and confirmed by an emailed code. A phone: set (usable at once, no texted code)",
             "example": true,
             "type": "boolean"
           },
@@ -6281,8 +7405,53 @@
         ],
         "type": "object"
       },
+      "SecurityRecoveryEmailDto": {
+        "properties": {
+          "active": {
+            "description": "Usable for recovery. An email: set and confirmed by an emailed code. A phone: set (usable at once, no texted code)",
+            "example": true,
+            "type": "boolean"
+          },
+          "pending": {
+            "description": "A staged change waiting out its 7 days, as GET /v1/me/recovery returns it",
+            "nullable": true,
+            "type": "object"
+          },
+          "set": {
+            "example": true,
+            "type": "boolean"
+          },
+          "value": {
+            "description": "Masked, as GET /v1/me/recovery returns it",
+            "example": "k***@gmail.com",
+            "nullable": true,
+            "type": "object"
+          },
+          "verified": {
+            "description": "Confirmed by a code sent there",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "set",
+          "active",
+          "value",
+          "pending",
+          "verified"
+        ],
+        "type": "object"
+      },
       "SecurityResponseDto": {
         "properties": {
+          "backupCodes": {
+            "$ref": "#/components/schemas/BackupCodesSummaryDto"
+          },
+          "newEventsCount": {
+            "description": "Events of the last 28 days not opened yet: the \"Review security activity\" count",
+            "example": 2,
+            "type": "number"
+          },
           "otherSessions": {
             "description": "Sessions signed in other than this one, outside apps' excluded",
             "example": 2,
@@ -6294,8 +7463,22 @@
           "password": {
             "$ref": "#/components/schemas/SecurityPasswordDto"
           },
+          "recentEvents": {
+            "description": "The 3 newest events of the last 28 days",
+            "items": {
+              "$ref": "#/components/schemas/SecurityEventResponseDto"
+            },
+            "type": "array"
+          },
+          "recommendations": {
+            "description": "What the Security checkup asks the person to do, worked out on every read. Sign-in & recovery first",
+            "items": {
+              "$ref": "#/components/schemas/SecurityRecommendationDto"
+            },
+            "type": "array"
+          },
           "recoveryEmail": {
-            "$ref": "#/components/schemas/SecurityRecoveryContactDto"
+            "$ref": "#/components/schemas/SecurityRecoveryEmailDto"
           },
           "recoveryPhone": {
             "$ref": "#/components/schemas/SecurityRecoveryContactDto"
@@ -6308,17 +7491,21 @@
           "password",
           "twoStep",
           "passkeys",
+          "backupCodes",
           "recoveryEmail",
           "recoveryPhone",
-          "otherSessions"
+          "otherSessions",
+          "recentEvents",
+          "newEventsCount",
+          "recommendations"
         ],
         "type": "object"
       },
       "SecurityTwoStepDto": {
         "properties": {
           "backupCodesLeft": {
-            "description": "Unused backup codes; 0 while the authenticator app is off",
-            "example": 8,
+            "description": "Unused backup codes",
+            "example": 10,
             "type": "number"
           },
           "methods": {
@@ -6328,7 +7515,8 @@
             "items": {
               "enum": [
                 "totp",
-                "passkey"
+                "passkey",
+                "sms"
               ],
               "type": "string"
             },
@@ -6339,15 +7527,23 @@
             "type": "boolean"
           },
           "onSince": {
-            "description": "When the earliest method still on was added; null when off, or for an authenticator app turned on before this was recorded",
+            "description": "When 2-Step was turned on; null when off. For an account from before the switch, when its earliest second step was added",
             "example": "2026-12-01T12:00:00.000Z",
             "nullable": true,
             "type": "object"
+          },
+          "phones": {
+            "description": "2-Step phones, numbers masked",
+            "items": {
+              "$ref": "#/components/schemas/TwoStepPhoneDto"
+            },
+            "type": "array"
           }
         },
         "required": [
           "on",
           "methods",
+          "phones",
           "backupCodesLeft",
           "onSince"
         ],
@@ -6385,6 +7581,9 @@
               "auth.phone_otp",
               "user.recovery_email_added",
               "user.recovery_email_added_alert",
+              "user.recovery_email_code",
+              "user.password_changed",
+              "user.two_step_changed",
               "user.trusted_contact_invited",
               "user.trusted_contact_accepted",
               "user.trusted_contact_declined",
@@ -6441,6 +7640,18 @@
         },
         "required": [
           "phone"
+        ],
+        "type": "object"
+      },
+      "SendRecoveryEmailCodeDto": {
+        "properties": {
+          "email": {
+            "example": "amara.o@mail.example",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
         ],
         "type": "object"
       },
@@ -6565,7 +7776,7 @@
       "SetPasswordDto": {
         "properties": {
           "newPassword": {
-            "description": "Min 8 chars, must include uppercase, lowercase, number, and special character",
+            "description": "8 to 128 characters. Any characters, spaces included; no character-type rules.",
             "example": "Secure@123",
             "minLength": 8,
             "type": "string"
@@ -6654,6 +7865,36 @@
         "required": [
           "email",
           "reason"
+        ],
+        "type": "object"
+      },
+      "StartConfirmChallengeDto": {
+        "properties": {
+          "returnPath": {
+            "description": "Where the shell returns once the person has confirmed: a path under /u/<number> on the shell with an optional query, never a full URL, a dot segment or a fragment",
+            "example": "/u/0/security/password",
+            "type": "string"
+          },
+          "secondStep": {
+            "description": "For a change that needs a second step while 2-Step is on (2-Step off, the authenticator app, backup codes, removing a passkey): the password is then not offered or accepted",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "returnPath"
+        ],
+        "type": "object"
+      },
+      "StartConfirmChallengeResponseDto": {
+        "properties": {
+          "challengeId": {
+            "example": "q3n9Yv7cJ8cY0m1xQ0pD5eLkH2sV9wqf4rTzA6bNcE0",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeId"
         ],
         "type": "object"
       },
@@ -7004,6 +8245,82 @@
         },
         "required": [
           "message"
+        ],
+        "type": "object"
+      },
+      "TwoStepPhoneDto": {
+        "properties": {
+          "addedAt": {
+            "example": "2026-12-20T10:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "first": {
+            "description": "Texted first at sign-in",
+            "example": true,
+            "type": "boolean"
+          },
+          "id": {
+            "example": "6765a1f0c2a4b81d2c9e0a11",
+            "type": "string"
+          },
+          "phone": {
+            "description": "E.164; masked (\"***0142\") in GET /v1/me/security",
+            "example": "+2348035550142",
+            "type": "string"
+          },
+          "usable": {
+            "description": "Past usableAt: gets sign-in codes and counts as a step",
+            "example": false,
+            "type": "boolean"
+          },
+          "usableAt": {
+            "description": "End of the security delay: the design's \"Ready from …\"",
+            "example": "2026-12-21T10:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "phone",
+          "first",
+          "addedAt",
+          "usableAt",
+          "usable"
+        ],
+        "type": "object"
+      },
+      "TwoStepPhoneListDto": {
+        "properties": {
+          "items": {
+            "description": "The first phone, then the rest in the order added",
+            "items": {
+              "$ref": "#/components/schemas/TwoStepPhoneDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "TwoStepSwitchDto": {
+        "properties": {
+          "on": {
+            "example": true,
+            "type": "boolean"
+          },
+          "onSince": {
+            "example": "2026-12-01T12:00:00.000Z",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "on",
+          "onSince"
         ],
         "type": "object"
       },
@@ -8000,6 +9317,19 @@
         },
         "required": [
           "phone",
+          "code"
+        ],
+        "type": "object"
+      },
+      "VerifyRecoveryEmailDto": {
+        "properties": {
+          "code": {
+            "description": "The 6-digit code emailed to the new recovery email",
+            "example": "482190",
+            "type": "string"
+          }
+        },
+        "required": [
           "code"
         ],
         "type": "object"
@@ -14540,10 +15870,43 @@
     "/api/v1/auth/devices": {
       "get": {
         "operationId": "AuthController_listDevices",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "kind: groups by computer, phone and tablet",
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "enum": [
+                "kind"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "items": {
+                        "$ref": "#/components/schemas/DeviceResponseDto"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "items": {
+                        "$ref": "#/components/schemas/DeviceGroupResponseDto"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "A flat list, or groups with ?groupBy=kind"
           }
         },
         "security": [
@@ -14551,7 +15914,7 @@
             "bearer": []
           }
         ],
-        "summary": "List devices the caller has signed in from (Google-style device page)",
+        "summary": "List devices the caller has signed in from, each with its sessions, newest security events and whether a new sign-in waits for \"Was this you?\"",
         "tags": [
           "Auth"
         ]
@@ -14571,7 +15934,44 @@
           }
         ],
         "responses": {
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke another device — soft-deletes it, kills every active session on it, clears any MFA trust. Needs a recent \"Confirm it's you\"; the caller's own device is refused",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/devices/{clientId}/recognise": {
+      "post": {
+        "description": "404 when the device is not one of the caller's; 409 SECURITY_EVENT_OWN_DEVICE for the caller's own device, or when the caller's device can't be read",
+        "operationId": "AuthController_recogniseDevice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceRecognisedResponseDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -14580,7 +15980,7 @@
             "bearer": []
           }
         ],
-        "summary": "Revoke a device — soft-deletes it, kills every active session on it, clears any MFA trust",
+        "summary": "\"Yes, it was me\" for a device: marks it recognised and answers its open new sign-ins",
         "tags": [
           "Auth"
         ]
@@ -14856,7 +16256,40 @@
             "description": ""
           }
         },
-        "summary": "Submit MFA code to complete login — accepts TOTP or backup code",
+        "summary": "Submit MFA code to complete login — accepts TOTP, backup code, a passkey, or with method \"sms\" the texted code",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/challenge/sms/send": {
+      "post": {
+        "description": "409 TWO_STEP_PHONE_NOT_READY with no 2-Step phone past its security delay; 429 TOO_MANY_REQUESTS within 30 seconds of the last code or after 5 codes on one challenge",
+        "operationId": "AuthController_sendMfaSmsCode",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaSmsSendDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaSmsSentResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Text a 6-digit sign-in code to the first ready 2-Step phone, for an open MFA challenge",
         "tags": [
           "Auth"
         ]
@@ -14979,7 +16412,7 @@
             "description": ""
           },
           "403": {
-            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
           }
         },
         "security": [
@@ -15030,6 +16463,72 @@
         ]
       }
     },
+    "/api/v1/auth/passkey/test/begin": {
+      "post": {
+        "description": "404 PASSKEY_NOT_FOUND when the account has no passkey",
+        "operationId": "AuthController_passkeyTestBegin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyChallengeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start \"Try it out\" — request options limited to your own passkeys, for navigator.credentials.get()",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/passkey/test/finish": {
+      "post": {
+        "description": "401 PASSKEY_VERIFICATION_FAILED when the passkey is unknown or belongs to another account",
+        "operationId": "AuthController_passkeyTestFinish",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAuthenticateFinishDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyTestResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Finish \"Try it out\" — checks the passkey works and records its use. Signs nobody in",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/auth/passkey/{credentialId}": {
       "delete": {
         "operationId": "AuthController_revokePasskey",
@@ -15055,7 +16554,7 @@
             "description": ""
           },
           "403": {
-            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
           }
         },
         "security": [
@@ -15064,6 +16563,51 @@
           }
         ],
         "summary": "Revoke a passkey — needs a recent \"Confirm it's you\" (POST /v1/me/confirm)",
+        "tags": [
+          "Auth"
+        ]
+      },
+      "patch": {
+        "description": "422 VALIDATION_ERROR unless the name is 1 to 20 characters after trimming; 404 PASSKEY_NOT_FOUND for a passkey that is not yours",
+        "operationId": "AuthController_renamePasskey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "credentialId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRenameDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyItemResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename one of your passkeys",
         "tags": [
           "Auth"
         ]
@@ -15368,6 +16912,9 @@
               }
             },
             "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -15395,8 +16942,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -15404,7 +16951,7 @@
             "bearer": []
           }
         ],
-        "summary": "Revoke a specific session by ID",
+        "summary": "Revoke a specific session by ID — needs a recent \"Confirm it's you\"",
         "tags": [
           "Auth"
         ]
@@ -16547,6 +18094,390 @@
         ]
       }
     },
+    "/api/v1/me/confirm/challenges": {
+      "post": {
+        "description": "Single use, valid 10 minutes. The accounts app reads it and takes the answer; on success this session is confirmed.",
+        "operationId": "ConfirmController_startChallenge",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartConfirmChallengeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartConfirmChallengeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a \"Confirm it's you\" for this session, to be finished in the accounts app",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/challenges/{id}": {
+      "get": {
+        "description": "400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s",
+        "operationId": "ConfirmController_findChallenge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmChallengeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a challenge from the accounts app, signed in as the same account: the masked email and the ways to confirm",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/challenges/{id}/backup-code": {
+      "post": {
+        "description": "401 MFA_INVALID on a wrong or used code; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
+        "operationId": "ConfirmController_passWithBackupCode",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmCodeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmChallengePassedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pass a challenge with a backup code, which is then used up",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/challenges/{id}/passkey/begin": {
+      "post": {
+        "description": "400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s",
+        "operationId": "ConfirmController_beginPasskey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyChallengeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start passing a challenge with a passkey — returns request options for navigator.credentials.get()",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/challenges/{id}/passkey/finish": {
+      "post": {
+        "description": "401 INVALID_CREDENTIALS when the passkey is another account's; 401 PASSKEY_VERIFICATION_FAILED when it can't be verified; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
+        "operationId": "ConfirmController_passWithPasskey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAuthenticateFinishDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmChallengePassedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pass a challenge with a passkey of this account",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/challenges/{id}/password": {
+      "post": {
+        "description": "401 INVALID_CREDENTIALS on a wrong password; 403 FORBIDDEN when the account has no password; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
+        "operationId": "ConfirmController_passWithPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmChallengePassedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pass a challenge with the account password",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/challenges/{id}/sms": {
+      "post": {
+        "description": "401 MFA_INVALID on a wrong code, an expired one, or one whose phone was removed; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
+        "operationId": "ConfirmController_passWithSms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmCodeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmChallengePassedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pass a challenge with the code texted to the 2-Step phone (counts as a second step)",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/challenges/{id}/sms/send": {
+      "post": {
+        "description": "409 TWO_STEP_PHONE_NOT_READY with no ready phone; 429 TOO_MANY_REQUESTS within 30 seconds of the last code, after 5 on this challenge, or past 10 a day for the account or the number; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
+        "operationId": "ConfirmController_sendSms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaSmsSentResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Text a 6-digit code to the ready 2-Step phone, to pass this challenge",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/confirm/challenges/{id}/totp": {
+      "post": {
+        "description": "401 MFA_INVALID on a wrong code; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
+        "operationId": "ConfirmController_passWithTotp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmCodeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmChallengePassedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pass a challenge with a code from the authenticator app",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
     "/api/v1/me/confirm/passkey/begin": {
       "post": {
         "operationId": "ConfirmController_confirmPasskeyBegin",
@@ -16741,23 +18672,30 @@
         ]
       }
     },
-    "/api/v1/me/mfa/backup-codes/regenerate": {
+    "/api/v1/me/linked-apps/{clientId}/reviewed": {
       "post": {
-        "operationId": "MeController_mfaRegenerateBackupCodes",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MfaTotpCodeDto"
-              }
+        "description": "404 OAUTH_GRANT_NOT_FOUND when the caller has not linked it",
+        "operationId": "LinkedAppsController_markReviewed",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clientId",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
-          "403": {
-            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedAppReviewedResponseDto"
+                }
+              }
+            },
+            "description": ""
           }
         },
         "security": [
@@ -16765,7 +18703,82 @@
             "bearer": []
           }
         ],
-        "summary": "Regenerate backup codes — needs a recent \"Confirm it's you\" and a valid TOTP code. Returns new one-time codes",
+        "summary": "Mark a linked app reviewed in the Security checkup; it asks again only once the app gains a scope",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/mfa/backup-codes": {
+      "delete": {
+        "operationId": "MeController_mfaDeleteBackupCodes",
+        "parameters": [],
+        "responses": {
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete every backup code — needs a recent \"Confirm it's you\"",
+        "tags": [
+          "Me"
+        ]
+      },
+      "get": {
+        "operationId": "MeController_findBackupCodes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupCodesSummaryDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many backup codes are left, and when made",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/mfa/backup-codes/regenerate": {
+      "post": {
+        "operationId": "MeController_mfaRegenerateBackupCodes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupCodesIssuedDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a new set of ten backup codes — needs a recent \"Confirm it's you\". Shown once; every earlier code stops working",
         "tags": [
           "Me"
         ]
@@ -16775,19 +18788,9 @@
       "delete": {
         "operationId": "MeController_mfaDisableTotp",
         "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MfaTotpCodeDto"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "403": {
-            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
           }
         },
         "security": [
@@ -16795,7 +18798,7 @@
             "bearer": []
           }
         ],
-        "summary": "Disable TOTP — needs a recent \"Confirm it's you\" and a valid TOTP code",
+        "summary": "Remove the authenticator app — needs a recent \"Confirm it's you\", no code. Turns 2-Step off if it was the last second step",
         "tags": [
           "Me"
         ]
@@ -16825,7 +18828,7 @@
             "bearer": []
           }
         ],
-        "summary": "Confirm TOTP enrolment with first valid code — returns one-time backup codes",
+        "summary": "Confirm the authenticator app with its first code. Also finishes \"Change authenticator app\": the new app replaces the old one only here",
         "tags": [
           "Me"
         ]
@@ -16837,7 +18840,7 @@
         "parameters": [],
         "responses": {
           "403": {
-            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
           }
         },
         "security": [
@@ -16845,7 +18848,7 @@
             "bearer": []
           }
         ],
-        "summary": "Begin TOTP enrolment — needs a recent \"Confirm it's you\". Returns secret and OTP auth URL",
+        "summary": "Begin adding, or changing, the authenticator app — needs a recent \"Confirm it's you\". Returns secret and OTP auth URL; an app already on keeps working until POST mfa/totp/confirm",
         "tags": [
           "Me"
         ]
@@ -16853,6 +18856,7 @@
     },
     "/api/v1/me/password": {
       "put": {
+        "description": "Needs a recent \"Confirm it's you\" (403 CONFIRM_REQUIRED). This session stays signed in.",
         "operationId": "MeController_changePassword",
         "parameters": [],
         "requestBody": {
@@ -16866,8 +18870,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": ""
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
           }
         },
         "security": [
@@ -16875,7 +18879,7 @@
             "bearer": []
           }
         ],
-        "summary": "Change the current password; with revokeOtherSessions: true, also sign out every other session (this one stays signed in)",
+        "summary": "Change the password, and sign out every other session but outside apps and our own apps used in the last 28 days",
         "tags": [
           "Me"
         ]
@@ -16931,6 +18935,7 @@
     },
     "/api/v1/me/recovery/email": {
       "patch": {
+        "deprecated": true,
         "operationId": "MeController_updateRecoveryEmail",
         "parameters": [],
         "requestBody": {
@@ -16953,14 +18958,122 @@
             "bearer": []
           }
         ],
-        "summary": "Update the recovery email address for the current user",
+        "summary": "Deprecated: use POST recovery/email/send-code and recovery/email/verify. Stages a recovery email change with a 7-day wait",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/recovery/email/send-code": {
+      "post": {
+        "description": "The code lasts 10 minutes. 429 TOO_MANY_REQUESTS within 30 seconds of the last code or after 5 codes in an hour",
+        "operationId": "MeController_sendRecoveryEmailCode",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendRecoveryEmailCodeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryEmailCodeSentDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Email a 6-digit code to a new recovery email — needs a recent \"Confirm it's you\"",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/recovery/email/verify": {
+      "post": {
+        "description": "401 INVALID_TOKEN for a wrong or expired code; 429 TOKEN_MAX_ATTEMPTS after 5 wrong tries",
+        "operationId": "MeController_verifyRecoveryEmail",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRecoveryEmailDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check the emailed code; the address becomes the recovery email, verified",
         "tags": [
           "Me"
         ]
       }
     },
     "/api/v1/me/recovery/phone": {
+      "delete": {
+        "operationId": "MeController_removeRecoveryPhone",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove the recovery phone — needs a recent \"Confirm it's you\"",
+        "tags": [
+          "Me"
+        ]
+      },
       "patch": {
+        "deprecated": true,
         "operationId": "MeController_updateRecoveryPhone",
         "parameters": [],
         "requestBody": {
@@ -16983,7 +19096,45 @@
             "bearer": []
           }
         ],
-        "summary": "Update the recovery phone number and send a verification OTP",
+        "summary": "Deprecated: use PUT recovery/phone. Stages a recovery phone change, texts a verification code, and the phone is usable only after a 7-day wait",
+        "tags": [
+          "Me"
+        ]
+      },
+      "put": {
+        "operationId": "MeController_setRecoveryPhone",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/E164PhoneDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the recovery phone — needs a recent \"Confirm it's you\". Saved and usable at once; no texted code",
         "tags": [
           "Me"
         ]
@@ -16991,6 +19142,7 @@
     },
     "/api/v1/me/recovery/phone/verify": {
       "post": {
+        "deprecated": true,
         "operationId": "MeController_verifyRecoveryPhone",
         "parameters": [],
         "requestBody": {
@@ -17013,7 +19165,7 @@
             "bearer": []
           }
         ],
-        "summary": "Verify the pending recovery phone number with the OTP sent by SMS",
+        "summary": "Deprecated: use PUT recovery/phone. Verifies the pending recovery phone with the texted code; it becomes usable only after the 7-day wait",
         "tags": [
           "Me"
         ]
@@ -17133,6 +19285,429 @@
           }
         ],
         "summary": "Security page summary: password, 2-step verification, passkeys, recovery contacts and other sessions",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/security/checkup": {
+      "get": {
+        "operationId": "MeController_getCheckup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityCheckupResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Security checkup: sign-in & recovery, devices, recent activity and linked apps, each ok or needing attention",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/security/events": {
+      "get": {
+        "operationId": "SecurityEventsController_findAll",
+        "parameters": [
+          {
+            "description": "Earliest date, ISO 8601. Never before the last 28 days",
+            "in": "query",
+            "name": "createdFrom",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Latest date, ISO 8601",
+            "in": "query",
+            "name": "createdTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Defaults to page",
+            "in": "query",
+            "name": "paginationMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "page",
+                "cursor"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque cursor from a previous cursor-mode response",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SecurityEventResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Security activity and alerts from the last 28 days, newest first",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/security/events/{id}": {
+      "get": {
+        "operationId": "SecurityEventsController_findOne",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityEventDetailsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One security event with its device; opening it clears its \"New\" tag",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/security/events/{id}/recognise": {
+      "post": {
+        "operationId": "SecurityEventsController_recognise",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityEventRecognisedResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"Yes, it was me\": marks the event, and the device it came from, as recognised",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/security/events/{id}/secure": {
+      "post": {
+        "operationId": "SecurityEventsController_secure",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityEventSecuredResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"No, secure account\": needs a recent \"Confirm it's you\". From another device, signs that device out; from this one, signs out every other session. Takes back the passkey or authenticator the event added. Answers { next: \"password\", kept }; a repeat answers the same and does nothing",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/two-step/off": {
+      "post": {
+        "description": "409 TWO_STEP_REQUIRED_BY_ORGANISATION while an organisation they belong to requires 2-Step",
+        "operationId": "MeController_turnTwoStepOff",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoStepSwitchDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn 2-Step Verification off — needs a recent \"Confirm it's you\". Steps and backup codes are kept; the person is emailed",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/two-step/on": {
+      "post": {
+        "description": "409 TWO_STEP_NEEDS_A_STEP without a second step (a passkey, an authenticator app or a 2-Step phone past its security delay; backup codes alone do not count)",
+        "operationId": "MeController_turnTwoStepOn",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoStepSwitchDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn 2-Step Verification on — needs a recent \"Confirm it's you\"",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/two-step/phones": {
+      "get": {
+        "operationId": "MeController_findTwoStepPhones",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoStepPhoneListDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "2-Step phones: the first one, then the rest in the order added",
+        "tags": [
+          "Me"
+        ]
+      },
+      "post": {
+        "description": "409 TWO_STEP_PHONE_ALREADY_ADDED for a number already there; 409 TWO_STEP_PHONE_LIMIT_REACHED at 5 phones",
+        "operationId": "MeController_addTwoStepPhone",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/E164PhoneDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoStepPhoneDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a 2-Step phone — needs a recent \"Confirm it's you\" (with a second step while 2-Step is on). Saved with no texted code; gets sign-in codes from usableAt",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/two-step/phones/{id}": {
+      "delete": {
+        "operationId": "MeController_removeTwoStepPhone",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoStepPhoneListDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a 2-Step phone — needs a recent \"Confirm it's you\" (with a second step while 2-Step is on). Turns 2-Step off if it was the last ready second step",
+        "tags": [
+          "Me"
+        ]
+      },
+      "patch": {
+        "operationId": "MeController_makeTwoStepPhoneFirst",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MakeTwoStepPhoneFirstDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoStepPhoneListDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "403": {
+            "description": "CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep')"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Use this 2-Step phone first for sign-in codes — needs a recent \"Confirm it's you\" (with a second step while 2-Step is on)",
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/api/v1/me/two-step/prompt-phones": {
+      "get": {
+        "operationId": "MeController_findPromptPhones",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptPhonesResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Phones that can get a Yahel prompt. Always empty until the Yahel phone app exists",
         "tags": [
           "Me"
         ]
@@ -18081,6 +20656,9 @@
                 "auth.phone_otp",
                 "user.recovery_email_added",
                 "user.recovery_email_added_alert",
+                "user.recovery_email_code",
+                "user.password_changed",
+                "user.two_step_changed",
                 "user.trusted_contact_invited",
                 "user.trusted_contact_accepted",
                 "user.trusted_contact_declined",

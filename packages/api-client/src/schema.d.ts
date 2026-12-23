@@ -1671,7 +1671,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List devices the caller has signed in from (Google-style device page) */
+        /** List devices the caller has signed in from, each with its sessions, newest security events and whether a new sign-in waits for "Was this you?" */
         get: operations["AuthController_listDevices"];
         put?: never;
         post?: never;
@@ -1691,8 +1691,28 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Revoke a device — soft-deletes it, kills every active session on it, clears any MFA trust */
+        /** Revoke another device — soft-deletes it, kills every active session on it, clears any MFA trust. Needs a recent "Confirm it's you"; the caller's own device is refused */
         delete: operations["AuthController_revokeDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/devices/{clientId}/recognise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * "Yes, it was me" for a device: marks it recognised and answers its open new sign-ins
+         * @description 404 when the device is not one of the caller's; 409 SECURITY_EVENT_OWN_DEVICE for the caller's own device, or when the caller's device can't be read
+         */
+        post: operations["AuthController_recogniseDevice"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1844,8 +1864,28 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit MFA code to complete login — accepts TOTP or backup code */
+        /** Submit MFA code to complete login — accepts TOTP, backup code, a passkey, or with method "sms" the texted code */
         post: operations["AuthController_submitMfaChallenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/challenge/sms/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Text a 6-digit sign-in code to the first ready 2-Step phone, for an open MFA challenge
+         * @description 409 TWO_STEP_PHONE_NOT_READY with no 2-Step phone past its security delay; 429 TOO_MANY_REQUESTS within 30 seconds of the last code or after 5 codes on one challenge
+         */
+        post: operations["AuthController_sendMfaSmsCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1937,6 +1977,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/passkey/test/begin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start "Try it out" — request options limited to your own passkeys, for navigator.credentials.get()
+         * @description 404 PASSKEY_NOT_FOUND when the account has no passkey
+         */
+        post: operations["AuthController_passkeyTestBegin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/passkey/test/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish "Try it out" — checks the passkey works and records its use. Signs nobody in
+         * @description 401 PASSKEY_VERIFICATION_FAILED when the passkey is unknown or belongs to another account
+         */
+        post: operations["AuthController_passkeyTestFinish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/passkey/{credentialId}": {
         parameters: {
             query?: never;
@@ -1951,7 +2031,11 @@ export interface paths {
         delete: operations["AuthController_revokePasskey"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Rename one of your passkeys
+         * @description 422 VALIDATION_ERROR unless the name is 1 to 20 characters after trimming; 404 PASSKEY_NOT_FOUND for a passkey that is not yours
+         */
+        patch: operations["AuthController_renamePasskey"];
         trace?: never;
     };
     "/api/v1/auth/password-change-required": {
@@ -2157,7 +2241,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Revoke a specific session by ID */
+        /** Revoke a specific session by ID — needs a recent "Confirm it's you" */
         delete: operations["AuthController_revokeSession"];
         options?: never;
         head?: never;
@@ -2531,6 +2615,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/confirm/challenges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a "Confirm it's you" for this session, to be finished in the accounts app
+         * @description Single use, valid 10 minutes. The accounts app reads it and takes the answer; on success this session is confirmed.
+         */
+        post: operations["ConfirmController_startChallenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/challenges/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a challenge from the accounts app, signed in as the same account: the masked email and the ways to confirm
+         * @description 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s
+         */
+        get: operations["ConfirmController_findChallenge"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/challenges/{id}/backup-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pass a challenge with a backup code, which is then used up
+         * @description 401 MFA_INVALID on a wrong or used code; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
+         */
+        post: operations["ConfirmController_passWithBackupCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/challenges/{id}/passkey/begin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start passing a challenge with a passkey — returns request options for navigator.credentials.get()
+         * @description 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s
+         */
+        post: operations["ConfirmController_beginPasskey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/challenges/{id}/passkey/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pass a challenge with a passkey of this account
+         * @description 401 INVALID_CREDENTIALS when the passkey is another account's; 401 PASSKEY_VERIFICATION_FAILED when it can't be verified; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
+         */
+        post: operations["ConfirmController_passWithPasskey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/challenges/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pass a challenge with the account password
+         * @description 401 INVALID_CREDENTIALS on a wrong password; 403 FORBIDDEN when the account has no password; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
+         */
+        post: operations["ConfirmController_passWithPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/challenges/{id}/sms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pass a challenge with the code texted to the 2-Step phone (counts as a second step)
+         * @description 401 MFA_INVALID on a wrong code, an expired one, or one whose phone was removed; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
+         */
+        post: operations["ConfirmController_passWithSms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/challenges/{id}/sms/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Text a 6-digit code to the ready 2-Step phone, to pass this challenge
+         * @description 409 TWO_STEP_PHONE_NOT_READY with no ready phone; 429 TOO_MANY_REQUESTS within 30 seconds of the last code, after 5 on this challenge, or past 10 a day for the account or the number; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
+         */
+        post: operations["ConfirmController_sendSms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/confirm/challenges/{id}/totp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pass a challenge with a code from the authenticator app
+         * @description 401 MFA_INVALID on a wrong code; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
+         */
+        post: operations["ConfirmController_passWithTotp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/confirm/passkey/begin": {
         parameters: {
             query?: never;
@@ -2626,6 +2890,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/linked-apps/{clientId}/reviewed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a linked app reviewed in the Security checkup; it asks again only once the app gains a scope
+         * @description 404 OAUTH_GRANT_NOT_FOUND when the caller has not linked it
+         */
+        post: operations["LinkedAppsController_markReviewed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa/backup-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many backup codes are left, and when made */
+        get: operations["MeController_findBackupCodes"];
+        put?: never;
+        post?: never;
+        /** Delete every backup code — needs a recent "Confirm it's you" */
+        delete: operations["MeController_mfaDeleteBackupCodes"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/mfa/backup-codes/regenerate": {
         parameters: {
             query?: never;
@@ -2635,7 +2937,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Regenerate backup codes — needs a recent "Confirm it's you" and a valid TOTP code. Returns new one-time codes */
+        /** Get a new set of ten backup codes — needs a recent "Confirm it's you". Shown once; every earlier code stops working */
         post: operations["MeController_mfaRegenerateBackupCodes"];
         delete?: never;
         options?: never;
@@ -2653,7 +2955,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Disable TOTP — needs a recent "Confirm it's you" and a valid TOTP code */
+        /** Remove the authenticator app — needs a recent "Confirm it's you", no code. Turns 2-Step off if it was the last second step */
         delete: operations["MeController_mfaDisableTotp"];
         options?: never;
         head?: never;
@@ -2669,7 +2971,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Confirm TOTP enrolment with first valid code — returns one-time backup codes */
+        /** Confirm the authenticator app with its first code. Also finishes "Change authenticator app": the new app replaces the old one only here */
         post: operations["MeController_mfaConfirmEnrol"];
         delete?: never;
         options?: never;
@@ -2686,7 +2988,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Begin TOTP enrolment — needs a recent "Confirm it's you". Returns secret and OTP auth URL */
+        /** Begin adding, or changing, the authenticator app — needs a recent "Confirm it's you". Returns secret and OTP auth URL; an app already on keeps working until POST mfa/totp/confirm */
         post: operations["MeController_mfaEnrol"];
         delete?: never;
         options?: never;
@@ -2702,7 +3004,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Change the current password; with revokeOtherSessions: true, also sign out every other session (this one stays signed in) */
+        /**
+         * Change the password, and sign out every other session but outside apps and our own apps used in the last 28 days
+         * @description Needs a recent "Confirm it's you" (403 CONFIRM_REQUIRED). This session stays signed in.
+         */
         put: operations["MeController_changePassword"];
         post?: never;
         delete?: never;
@@ -2761,8 +3066,51 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update the recovery email address for the current user */
+        /**
+         * Deprecated: use POST recovery/email/send-code and recovery/email/verify. Stages a recovery email change with a 7-day wait
+         * @deprecated
+         */
         patch: operations["MeController_updateRecoveryEmail"];
+        trace?: never;
+    };
+    "/api/v1/me/recovery/email/send-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email a 6-digit code to a new recovery email — needs a recent "Confirm it's you"
+         * @description The code lasts 10 minutes. 429 TOO_MANY_REQUESTS within 30 seconds of the last code or after 5 codes in an hour
+         */
+        post: operations["MeController_sendRecoveryEmailCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/recovery/email/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the emailed code; the address becomes the recovery email, verified
+         * @description 401 INVALID_TOKEN for a wrong or expired code; 429 TOKEN_MAX_ATTEMPTS after 5 wrong tries
+         */
+        post: operations["MeController_verifyRecoveryEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/me/recovery/phone": {
@@ -2773,12 +3121,17 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        /** Set the recovery phone — needs a recent "Confirm it's you". Saved and usable at once; no texted code */
+        put: operations["MeController_setRecoveryPhone"];
         post?: never;
-        delete?: never;
+        /** Remove the recovery phone — needs a recent "Confirm it's you" */
+        delete: operations["MeController_removeRecoveryPhone"];
         options?: never;
         head?: never;
-        /** Update the recovery phone number and send a verification OTP */
+        /**
+         * Deprecated: use PUT recovery/phone. Stages a recovery phone change, texts a verification code, and the phone is usable only after a 7-day wait
+         * @deprecated
+         */
         patch: operations["MeController_updateRecoveryPhone"];
         trace?: never;
     };
@@ -2791,7 +3144,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Verify the pending recovery phone number with the OTP sent by SMS */
+        /**
+         * Deprecated: use PUT recovery/phone. Verifies the pending recovery phone with the texted code; it becomes usable only after the 7-day wait
+         * @deprecated
+         */
         post: operations["MeController_verifyRecoveryPhone"];
         delete?: never;
         options?: never;
@@ -2843,6 +3199,187 @@ export interface paths {
         };
         /** Security page summary: password, 2-step verification, passkeys, recovery contacts and other sessions */
         get: operations["MeController_getSecurity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/security/checkup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Security checkup: sign-in & recovery, devices, recent activity and linked apps, each ok or needing attention */
+        get: operations["MeController_getCheckup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/security/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Security activity and alerts from the last 28 days, newest first */
+        get: operations["SecurityEventsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/security/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One security event with its device; opening it clears its "New" tag */
+        get: operations["SecurityEventsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/security/events/{id}/recognise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Yes, it was me": marks the event, and the device it came from, as recognised */
+        post: operations["SecurityEventsController_recognise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/security/events/{id}/secure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "No, secure account": needs a recent "Confirm it's you". From another device, signs that device out; from this one, signs out every other session. Takes back the passkey or authenticator the event added. Answers { next: "password", kept }; a repeat answers the same and does nothing */
+        post: operations["SecurityEventsController_secure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/two-step/off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn 2-Step Verification off — needs a recent "Confirm it's you". Steps and backup codes are kept; the person is emailed
+         * @description 409 TWO_STEP_REQUIRED_BY_ORGANISATION while an organisation they belong to requires 2-Step
+         */
+        post: operations["MeController_turnTwoStepOff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/two-step/on": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn 2-Step Verification on — needs a recent "Confirm it's you"
+         * @description 409 TWO_STEP_NEEDS_A_STEP without a second step (a passkey, an authenticator app or a 2-Step phone past its security delay; backup codes alone do not count)
+         */
+        post: operations["MeController_turnTwoStepOn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/two-step/phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 2-Step phones: the first one, then the rest in the order added */
+        get: operations["MeController_findTwoStepPhones"];
+        put?: never;
+        /**
+         * Add a 2-Step phone — needs a recent "Confirm it's you" (with a second step while 2-Step is on). Saved with no texted code; gets sign-in codes from usableAt
+         * @description 409 TWO_STEP_PHONE_ALREADY_ADDED for a number already there; 409 TWO_STEP_PHONE_LIMIT_REACHED at 5 phones
+         */
+        post: operations["MeController_addTwoStepPhone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/two-step/phones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a 2-Step phone — needs a recent "Confirm it's you" (with a second step while 2-Step is on). Turns 2-Step off if it was the last ready second step */
+        delete: operations["MeController_removeTwoStepPhone"];
+        options?: never;
+        head?: never;
+        /** Use this 2-Step phone first for sign-in codes — needs a recent "Confirm it's you" (with a second step while 2-Step is on) */
+        patch: operations["MeController_makeTwoStepPhoneFirst"];
+        trace?: never;
+    };
+    "/api/v1/me/two-step/prompt-phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phones that can get a Yahel prompt. Always empty until the Yahel phone app exists */
+        get: operations["MeController_findPromptPhones"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3372,7 +3909,7 @@ export interface components {
     schemas: {
         AcceptInviteDto: {
             /**
-             * @description For an account with no password yet: the password to set. Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @description For an account with no password yet: the password to set. 8 to 128 characters. Any characters, spaces included; no character-type rules.
              * @example Secure@123
              */
             newPassword?: string;
@@ -3532,7 +4069,7 @@ export interface components {
         AdminPasswordResetDto: {
             /** @enum {string} */
             mode: "generate" | "set";
-            /** @description Required when mode is "set", refused when "generate". Min 8 chars, must include uppercase, lowercase, number, and special character */
+            /** @description Required when mode is "set", refused when "generate". 8 to 128 characters. Any characters, spaces included; no character-type rules. */
             password?: string;
             /**
              * @description When true the new password is temporary: it must be replaced at the next sign-in and expires after the organisation’s temporaryPasswordTtlDays.
@@ -3634,6 +4171,25 @@ export interface components {
              * @enum {string}
              */
             type: "personal" | "tenant";
+        };
+        BackupCodesIssuedDto: {
+            /**
+             * @description Ten 8-digit codes, shown once. Accepted with or without the space
+             * @example [
+             *       "4821 9073",
+             *       "0193 5528"
+             *     ]
+             */
+            backupCodes: string[];
+        };
+        BackupCodesSummaryDto: {
+            /**
+             * @description When this set was made; null with none, or for an older set
+             * @example 2026-12-01T12:00:00.000Z
+             */
+            createdAt: Record<string, never> | null;
+            /** @example 10 */
+            left: number;
         };
         BookerInputDto: {
             /**
@@ -3830,19 +4386,11 @@ export interface components {
             ouId: string;
         };
         ChangePasswordDto: {
-            /** @example Current@123 */
-            currentPassword: string;
             /**
-             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @description 8 to 128 characters. Any characters, spaces included; no character-type rules.
              * @example BrandNew@123
              */
             newPassword: string;
-            /**
-             * @description When true, also sign out every other web and device session (Yahel's own apps included). This session stays signed in, and outside apps are left to Linked apps. Left out or false, only the password changes
-             * @default false
-             * @example false
-             */
-            revokeOtherSessions: boolean;
         };
         ChangePrimaryAddressDto: {
             /**
@@ -3863,6 +4411,44 @@ export interface components {
             previousEmailKeptAsAlias: string | null;
             /** @description True when the person had not signed in yet, so new sign-in details (a fresh temporary password at the new address) were sent */
             signInDetailsResent: boolean;
+        };
+        CheckupActivityDto: {
+            /** @description The 3 newest events of the last 28 days */
+            items: components["schemas"]["SecurityEventResponseDto"][];
+            /** @enum {string} */
+            status: "ok" | "needs_attention";
+            /**
+             * @description Events of the last 28 days neither opened nor answered
+             * @example 1
+             */
+            toCheckCount: number;
+        };
+        CheckupDevicesDto: {
+            /** @description Shaped as GET /v1/auth/devices items */
+            items: Record<string, never>[];
+            /** @enum {string} */
+            status: "ok" | "needs_attention";
+            /**
+             * @description Devices with a new sign-in waiting for "Was this you?"
+             * @example 1
+             */
+            toCheckCount: number;
+        };
+        CheckupLinkedAppsDto: {
+            /** @description Shaped as GET /v1/me/linked-apps items, each with reviewedAt and needsReview */
+            items: Record<string, never>[];
+            /** @enum {string} */
+            status: "ok" | "needs_attention";
+            /**
+             * @description Apps never reviewed, or granted a scope since their last review
+             * @example 1
+             */
+            toReviewCount: number;
+        };
+        CheckupSignInAndRecoveryDto: {
+            recommendations: components["schemas"]["SecurityRecommendationDto"][];
+            /** @enum {string} */
+            status: "ok" | "needs_attention";
         };
         CityResponseDto: {
             /** @example NG */
@@ -3924,6 +4510,36 @@ export interface components {
         ClientSlotResponseDto: {
             /** @example 0 */
             slot: number;
+        };
+        ConfirmChallengePassedResponseDto: {
+            /** @example /u/0/security/password */
+            returnPath: string;
+        };
+        ConfirmChallengeResponseDto: {
+            /** @example k***@example.com */
+            email: string;
+            /**
+             * @description The ways this account can confirm, in the order to offer them; only those it has set up
+             * @example [
+             *       "passkey",
+             *       "password"
+             *     ]
+             */
+            methods: ("passkey" | "prompt" | "password" | "totp" | "sms" | "backupCode")[];
+            /**
+             * @description Whether one of its passkeys was created on this device
+             * @example false
+             */
+            passkeyOnThisDevice: boolean;
+            /**
+             * @description The masked 2-Step phone a text-code confirm goes to; null when `sms` is not offered
+             * @example ***0142
+             */
+            smsTo: Record<string, never> | null;
+        };
+        ConfirmCodeDto: {
+            /** @example 123456 */
+            code: string;
         };
         ConfirmPasswordDto: {
             /**
@@ -4215,6 +4831,87 @@ export interface components {
             /** @description Resources the feature was taken off */
             removedFromResources: number;
         };
+        DeviceGroupResponseDto: {
+            devices: components["schemas"]["DeviceResponseDto"][];
+            /** @enum {string} */
+            kind: "computer" | "phone" | "tablet";
+            /** @example 2 */
+            sessionCount: number;
+        };
+        DevicePlaceDto: {
+            /** @example Lagos */
+            city: Record<string, never> | null;
+            /** @example Nigeria */
+            country: Record<string, never> | null;
+        };
+        DeviceRecognisedResponseDto: {
+            clientId: string;
+            /** Format: date-time */
+            recognisedAt: string;
+            /**
+             * @description Open new sign-ins on the device answered with it
+             * @example 1
+             */
+            recognisedEvents: number;
+        };
+        DeviceResponseDto: {
+            clientId: string;
+            /** @description The caller's own device */
+            current: boolean;
+            deviceName: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description First sign-in on this device
+             */
+            firstSeenAt: string | null;
+            /** @description Not used in the last 28 days */
+            inactive: boolean;
+            /** @enum {string} */
+            kind: "computer" | "phone" | "tablet";
+            lastKnownIp: Record<string, never> | null;
+            lastKnownLocation: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description Last use: the newest of its last sign-in and its sessions
+             */
+            lastSeenAt: string | null;
+            /** @description A new sign-in on it waits for "Was this you?"; never the caller's own device */
+            needsCheck: boolean;
+            os: Record<string, never> | null;
+            /** @description Its 3 newest security events of the last 28 days, shaped as GET /v1/me/security/events items */
+            recentEvents: Record<string, never>[];
+            /**
+             * Format: date-time
+             * @description When the person last said "Yes, it was me" for it
+             */
+            recognisedAt: string | null;
+            sessions: components["schemas"]["DeviceSessionResponseDto"][];
+            trusted: boolean;
+            /** Format: date-time */
+            trustedUntil: string | null;
+        };
+        DeviceSessionAppDto: {
+            /** @example yahel-mail-ios */
+            clientId: string;
+            /** @example Yahel Mail */
+            name: Record<string, never> | null;
+        };
+        DeviceSessionResponseDto: {
+            /** @description One of our own apps; null for a browser */
+            app: components["schemas"]["DeviceSessionAppDto"] | null;
+            /** @example Chrome 120 */
+            browser: Record<string, never> | null;
+            /** @description The caller's own session */
+            current: boolean;
+            /** Format: date-time */
+            lastActiveAt: string | null;
+            location: components["schemas"]["DevicePlaceDto"] | null;
+            /** @example macOS 14 */
+            os: Record<string, never> | null;
+            sessionId: string;
+            /** Format: date-time */
+            signedInAt: string;
+        };
         DirectorySettingSourceDto: {
             group: components["schemas"]["NamedRefDto"] | null;
             /**
@@ -4348,6 +5045,13 @@ export interface components {
             verifiedAt?: Record<string, never> | null;
             verifyHost?: Record<string, never> | null;
             verifyTarget?: Record<string, never> | null;
+        };
+        E164PhoneDto: {
+            /**
+             * @description International number in E.164 form, from the country picker
+             * @example +2348035550142
+             */
+            phone: string;
         };
         EmailAvailabilityResponseDto: {
             available: boolean;
@@ -4564,7 +5268,7 @@ export interface components {
             /** @example Uti */
             lastName: string;
             /**
-             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @description 8 to 128 characters. Any characters, spaces included; no character-type rules.
              * @example Secure@123
              */
             password: string;
@@ -4695,6 +5399,13 @@ export interface components {
             lastUsedAt: string | null;
             /** @example Acme CRM */
             name: string;
+            /** @description Never reviewed, or granted a scope since the last review: the checkup lists it */
+            needsReview: boolean;
+            /**
+             * Format: date-time
+             * @description When the person last marked it reviewed in the Security checkup
+             */
+            reviewedAt: string | null;
             /** @description Sign in with Yahel; null when only data access is left */
             signIn: components["schemas"]["LinkedAppSignInDto"] | null;
             /** @description Reviewed by Yahel */
@@ -4709,10 +5420,26 @@ export interface components {
             lastUsedAt: string | null;
             /** @example Acme CRM */
             name: string;
+            /** @description Never reviewed, or granted a scope since the last review: the checkup lists it */
+            needsReview: boolean;
+            /**
+             * Format: date-time
+             * @description When the person last marked it reviewed in the Security checkup
+             */
+            reviewedAt: string | null;
             /** @description Sign in with Yahel; null when only data access is left */
             signIn: components["schemas"]["LinkedAppSignInDto"] | null;
             /** @description Reviewed by Yahel */
             verified: boolean;
+        };
+        LinkedAppReviewedResponseDto: {
+            /** @example acme-crm */
+            clientId: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-20T09:15:00.000Z
+             */
+            reviewedAt: string;
         };
         LinkedAppSignInDto: {
             /**
@@ -4751,6 +5478,13 @@ export interface components {
              * @example 0
              */
             slot: number;
+        };
+        MakeTwoStepPhoneFirstDto: {
+            /**
+             * @description Only true: use this number first for sign-in codes
+             * @example true
+             */
+            first: boolean;
         };
         MemberAddressItemDto: {
             /** @example kofi.asante@northwind.example */
@@ -4892,11 +5626,11 @@ export interface components {
             twoStep: components["schemas"]["MemberTwoStepStateDto"];
         };
         MemberTwoStepStateDto: {
-            /** @description Unused backup codes; 0 without an authenticator app */
+            /** @description Unused backup codes */
             backupCodesRemaining: number;
             /** @description An authenticator app, or at least one passkey */
             enrolled: boolean;
-            methods: ("totp" | "passkey")[];
+            methods: ("totp" | "passkey" | "sms")[];
             /** @description Whether the policy for the person’s unit requires 2-step */
             required: boolean;
         };
@@ -4907,20 +5641,58 @@ export interface components {
              */
             challengeToken: string;
             /**
-             * @description 6-digit TOTP from your authenticator app, or a 10-character hex backup code
+             * @description A 6-digit code from the authenticator app, or a backup code ("4821 9073", with or without the space; older 10-character codes still work). Send this or passkeyChallengeToken + passkeyResponse
              * @example 123456
              */
-            code: string;
+            code?: string;
             /**
              * @description Human-readable device label rendered in the sessions list
              * @example Kehinde's iPhone
              */
             deviceName?: string;
             /**
+             * @description Send "sms" when code is the one texted to a 2-Step phone (POST /v1/auth/mfa/challenge/sms/send)
+             * @enum {string}
+             */
+            method?: "sms";
+            /**
+             * @description Answer with a passkey instead: the token from POST /v1/auth/passkey/authenticate/begin
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            passkeyChallengeToken?: string;
+            /** @description The AuthenticationResponseJSON from navigator.credentials.get(), sent with passkeyChallengeToken */
+            passkeyResponse?: Record<string, never>;
+            /**
              * @description When true, this device is marked trusted for 30 days — future logins skip the MFA challenge.
              * @example false
              */
             trustDevice?: boolean;
+        };
+        MfaSmsSendDto: {
+            /**
+             * @description Challenge token received from the login MFA gate
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            challengeToken: string;
+        };
+        MfaSmsSentResponseDto: {
+            /** @example Verification code sent. */
+            message: string;
+            /**
+             * @description Seconds before another code can be requested
+             * @example 30
+             */
+            resendInSeconds: number;
+            /**
+             * @description Codes this challenge can still send
+             * @example 4
+             */
+            sendsLeft: number;
+            /**
+             * @description The 2-Step phone the code went to, masked
+             * @example ***0142
+             */
+            sentTo: string;
         };
         MfaTotpCodeDto: {
             /**
@@ -5094,10 +5866,20 @@ export interface components {
              * @example 2026-11-01T08:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description The browser or app the passkey was registered from (clientId in GET /v1/auth/devices). Null for passkeys made before this was recorded
+             * @example 665f1c2e8a1b2c3d4e5f6a7b
+             */
+            createdFromClientId: Record<string, never> | null;
             /** @example DJlX9eKsZ0k... */
             credentialId: string;
             /** @example Kehinde's iPhone */
             deviceName: Record<string, never> | null;
+            /**
+             * @description platform: on the device that made it; hybrid: on another device reached by QR code; securityKey: a security key. Null for passkeys made before this was recorded
+             * @enum {string|null}
+             */
+            kind: "platform" | "hybrid" | "securityKey" | null;
             /** @example 2026-11-22T09:12:00.000Z */
             lastUsedAt: Record<string, never> | null;
             /**
@@ -5115,7 +5897,7 @@ export interface components {
              */
             challengeToken: string;
             /**
-             * @description Label shown in the passkey list
+             * @description Label shown in the passkey list. 1 to 20 characters after trimming, as on rename
              * @example Kehinde's iPhone
              */
             deviceName?: string;
@@ -5125,10 +5907,21 @@ export interface components {
         PasskeyRegisteredResponseDto: {
             /** @example adce0002-35bc-c60a-648b-0b25f1f05503 */
             aaguid?: Record<string, never> | null;
+            /** @example 665f1c2e8a1b2c3d4e5f6a7b */
+            createdFromClientId: Record<string, never> | null;
             /** @example DJlX9eKsZ0k... */
             credentialId: string;
             /** @example Kehinde's iPhone */
             deviceName: Record<string, never> | null;
+            /** @enum {string} */
+            kind: "platform" | "hybrid" | "securityKey";
+        };
+        PasskeyRenameDto: {
+            /**
+             * @description Shown in the passkey list. 1 to 20 characters after trimming
+             * @example Work laptop
+             */
+            name: string;
         };
         PasskeyRevokedResponseDto: {
             /** @example DJlX9eKsZ0k... */
@@ -5147,9 +5940,15 @@ export interface components {
             /** @example Bearer */
             tokenType: string;
         };
+        PasskeyTestResponseDto: {
+            /** @example DJlX9eKsZ0k... */
+            credentialId: string;
+            /** @example true */
+            ok: boolean;
+        };
         PasswordChangeRequiredDto: {
             /**
-             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @description 8 to 128 characters. Any characters, spaces included; no character-type rules.
              * @example BrandNew@123
              */
             newPassword: string;
@@ -5279,7 +6078,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.recovery_email_code" | "user.password_changed" | "user.two_step_changed" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — any supported type; no tenant scope enforced */
             recipientQuery: Record<string, never>;
             /** @description Tag the broadcast with a tenantId for audit + ownership scoping (optional) */
@@ -5418,6 +6217,13 @@ export interface components {
             /** @example https://cdn.example.com/photo-thumb.jpg */
             thumbnail?: Record<string, never>;
         };
+        PromptPhonesResponseDto: {
+            /**
+             * @description Always empty until the Yahel phone app exists; the page shows "Get the Yahel app"
+             * @example []
+             */
+            items: Record<string, never>[];
+        };
         PushSubscribeDto: {
             /** @description Client-generated device fingerprint */
             deviceId: string;
@@ -5451,6 +6257,22 @@ export interface components {
             startTime?: string;
             /** @example America/New_York */
             timezone?: string;
+        };
+        RecoveryEmailCodeSentDto: {
+            /** @example Code sent. */
+            message: string;
+            /**
+             * @description Seconds before another code can be sent
+             * @example 30
+             */
+            resendInSeconds: number;
+            /**
+             * @description Codes left this hour
+             * @example 4
+             */
+            sendsLeft: number;
+            /** @example a***@mail.example */
+            sentTo: string;
         };
         RecoveryResponseDto: {
             /** @description Current recovery phone configuration with any pending change */
@@ -5579,7 +6401,7 @@ export interface components {
              */
             lastName: string;
             /**
-             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @description 8 to 128 characters. Any characters, spaces included; no character-type rules.
              * @example Secure@123
              */
             password: string;
@@ -5634,7 +6456,7 @@ export interface components {
              */
             email: string;
             /**
-             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @description 8 to 128 characters. Any characters, spaces included; no character-type rules.
              * @example Secure@123
              */
             password: string;
@@ -5819,6 +6641,149 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        SecurityCheckupResponseDto: {
+            activity: components["schemas"]["CheckupActivityDto"];
+            devices: components["schemas"]["CheckupDevicesDto"];
+            linkedApps: components["schemas"]["CheckupLinkedAppsDto"];
+            /** @description Every recommended action, as GET /v1/me/security returns them */
+            recommendations: components["schemas"]["SecurityRecommendationDto"][];
+            signInAndRecovery: components["schemas"]["CheckupSignInAndRecoveryDto"];
+            /** @enum {string} */
+            status: "ok" | "needs_attention";
+        };
+        SecurityEventDetailsResponseDto: {
+            /** @example Chrome 131.0.0.0 */
+            browser: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description When it happened
+             * @example 2026-12-20T09:15:00.000Z
+             */
+            createdAt: string;
+            /** @description Null once the device was signed out, or for a reset link */
+            device?: components["schemas"]["SecurityEventDeviceDto"] | null;
+            /** @example Chrome on macOS */
+            deviceName: Record<string, never> | null;
+            /**
+             * @description Made from the device the caller is using. "No, secure account" then signs out every other session and takes the change back; otherwise it signs that device out
+             * @example false
+             */
+            fromThisDevice: boolean;
+            /** @example 6765a1f0c2b9a1d2e3f40567 */
+            id: string;
+            /**
+             * @description Not opened yet: the "New" tag
+             * @example true
+             */
+            isNew: boolean;
+            /**
+             * @example new_sign_in
+             * @enum {string}
+             */
+            kind: "new_sign_in" | "password_changed" | "two_step_on" | "two_step_off" | "passkey_added" | "passkey_removed" | "authenticator_added" | "authenticator_changed" | "authenticator_removed" | "backup_codes_created" | "two_step_phone_added" | "two_step_phone_removed" | "two_step_phone_first" | "recovery_email_changed" | "recovery_phone_changed";
+            location: components["schemas"]["SecurityEventPlaceDto"] | null;
+            /** @example macOS 14.5 */
+            os: Record<string, never> | null;
+            /** @description What "No, secure account" takes back, when anything */
+            ref: components["schemas"]["SecurityEventRefDto"] | null;
+            /**
+             * @example open
+             * @enum {string}
+             */
+            state: "open" | "recognised" | "secured";
+        };
+        SecurityEventDeviceDto: {
+            /** @example 6765a1f0c2b9a1d2e3f40999 */
+            clientId: string;
+            firstSeenAt: Record<string, never> | null;
+            lastSeenAt: Record<string, never> | null;
+            location: components["schemas"]["SecurityEventPlaceDto"] | null;
+            /** @example Chrome on macOS */
+            name: Record<string, never> | null;
+            /** @example Chrome 131 on macOS 14.5 */
+            os: Record<string, never> | null;
+            /** @description When the person said activity from it was theirs */
+            recognisedAt: Record<string, never> | null;
+            /**
+             * @description Holds a live session now
+             * @example true
+             */
+            signedIn: boolean;
+        };
+        SecurityEventPlaceDto: {
+            /** @example Lagos */
+            city: Record<string, never> | null;
+            /** @example Nigeria */
+            country: Record<string, never> | null;
+        };
+        SecurityEventRecognisedResponseDto: {
+            /** @example 6765a1f0c2b9a1d2e3f40567 */
+            id: string;
+            /**
+             * @example recognised
+             * @enum {string}
+             */
+            state: "open" | "recognised" | "secured";
+        };
+        SecurityEventRefDto: {
+            /**
+             * @example passkey
+             * @enum {string}
+             */
+            type: "passkey" | "totp" | "twoStepPhone" | "recoveryPhone" | "recoveryEmail";
+        };
+        SecurityEventResponseDto: {
+            /** @example Chrome 131.0.0.0 */
+            browser: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description When it happened
+             * @example 2026-12-20T09:15:00.000Z
+             */
+            createdAt: string;
+            /** @example Chrome on macOS */
+            deviceName: Record<string, never> | null;
+            /**
+             * @description Made from the device the caller is using. "No, secure account" then signs out every other session and takes the change back; otherwise it signs that device out
+             * @example false
+             */
+            fromThisDevice: boolean;
+            /** @example 6765a1f0c2b9a1d2e3f40567 */
+            id: string;
+            /**
+             * @description Not opened yet: the "New" tag
+             * @example true
+             */
+            isNew: boolean;
+            /**
+             * @example new_sign_in
+             * @enum {string}
+             */
+            kind: "new_sign_in" | "password_changed" | "two_step_on" | "two_step_off" | "passkey_added" | "passkey_removed" | "authenticator_added" | "authenticator_changed" | "authenticator_removed" | "backup_codes_created" | "two_step_phone_added" | "two_step_phone_removed" | "two_step_phone_first" | "recovery_email_changed" | "recovery_phone_changed";
+            location: components["schemas"]["SecurityEventPlaceDto"] | null;
+            /** @example macOS 14.5 */
+            os: Record<string, never> | null;
+            /** @description What "No, secure account" takes back, when anything */
+            ref: components["schemas"]["SecurityEventRefDto"] | null;
+            /**
+             * @example open
+             * @enum {string}
+             */
+            state: "open" | "recognised" | "secured";
+        };
+        SecurityEventSecuredResponseDto: {
+            /**
+             * @description What could not be taken back: ['passkey'] when it is a passwordless account's last way in. Empty when everything was undone, and on a repeat
+             * @example []
+             */
+            kept: ("passkey" | "totp" | "twoStepPhone" | "recoveryPhone" | "recoveryEmail")[];
+            /**
+             * @description The page asks for a new password next
+             * @example password
+             * @enum {string}
+             */
+            next: "password";
+        };
         SecurityPasskeysDto: {
             /** @example 1 */
             count: number;
@@ -5829,9 +6794,23 @@ export interface components {
             /** @example true */
             set: boolean;
         };
+        SecurityRecommendationDto: {
+            /**
+             * @description For check_new_sign_ins, review_activity and review_linked_apps: how many wait
+             * @example 1
+             */
+            count?: number;
+            /** @enum {string} */
+            kind: "add_recovery_email" | "add_recovery_phone" | "verify_recovery_phone" | "turn_on_two_step" | "add_passkey" | "get_backup_codes" | "check_new_sign_ins" | "review_activity" | "review_linked_apps";
+            /**
+             * @description For get_backup_codes: unused codes left
+             * @example 2
+             */
+            left?: number;
+        };
         SecurityRecoveryContactDto: {
             /**
-             * @description Usable for recovery: set and past its 7-day wait, and for a phone, confirmed by a code
+             * @description Usable for recovery. An email: set and confirmed by an emailed code. A phone: set (usable at once, no texted code)
              * @example true
              */
             active: boolean;
@@ -5845,7 +6824,34 @@ export interface components {
              */
             value: Record<string, never> | null;
         };
+        SecurityRecoveryEmailDto: {
+            /**
+             * @description Usable for recovery. An email: set and confirmed by an emailed code. A phone: set (usable at once, no texted code)
+             * @example true
+             */
+            active: boolean;
+            /** @description A staged change waiting out its 7 days, as GET /v1/me/recovery returns it */
+            pending: Record<string, never> | null;
+            /** @example true */
+            set: boolean;
+            /**
+             * @description Masked, as GET /v1/me/recovery returns it
+             * @example k***@gmail.com
+             */
+            value: Record<string, never> | null;
+            /**
+             * @description Confirmed by a code sent there
+             * @example true
+             */
+            verified: boolean;
+        };
         SecurityResponseDto: {
+            backupCodes: components["schemas"]["BackupCodesSummaryDto"];
+            /**
+             * @description Events of the last 28 days not opened yet: the "Review security activity" count
+             * @example 2
+             */
+            newEventsCount: number;
             /**
              * @description Sessions signed in other than this one, outside apps' excluded
              * @example 2
@@ -5853,14 +6859,18 @@ export interface components {
             otherSessions: number;
             passkeys: components["schemas"]["SecurityPasskeysDto"];
             password: components["schemas"]["SecurityPasswordDto"];
-            recoveryEmail: components["schemas"]["SecurityRecoveryContactDto"];
+            /** @description The 3 newest events of the last 28 days */
+            recentEvents: components["schemas"]["SecurityEventResponseDto"][];
+            /** @description What the Security checkup asks the person to do, worked out on every read. Sign-in & recovery first */
+            recommendations: components["schemas"]["SecurityRecommendationDto"][];
+            recoveryEmail: components["schemas"]["SecurityRecoveryEmailDto"];
             recoveryPhone: components["schemas"]["SecurityRecoveryContactDto"];
             twoStep: components["schemas"]["SecurityTwoStepDto"];
         };
         SecurityTwoStepDto: {
             /**
-             * @description Unused backup codes; 0 while the authenticator app is off
-             * @example 8
+             * @description Unused backup codes
+             * @example 10
              */
             backupCodesLeft: number;
             /**
@@ -5868,14 +6878,16 @@ export interface components {
              *       "totp"
              *     ]
              */
-            methods: ("totp" | "passkey")[];
+            methods: ("totp" | "passkey" | "sms")[];
             /** @example true */
             on: boolean;
             /**
-             * @description When the earliest method still on was added; null when off, or for an authenticator app turned on before this was recorded
+             * @description When 2-Step was turned on; null when off. For an account from before the switch, when its earliest second step was added
              * @example 2026-12-01T12:00:00.000Z
              */
             onSince: Record<string, never> | null;
+            /** @description 2-Step phones, numbers masked */
+            phones: components["schemas"]["TwoStepPhoneDto"][];
         };
         SendBroadcastDto: {
             /** @description Override the definition default channels */
@@ -5886,7 +6898,7 @@ export interface components {
              * @description The notification event to broadcast
              * @enum {string}
              */
-            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+            event: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.recovery_email_code" | "user.password_changed" | "user.two_step_changed" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
             /** @description Recipient query — { type: "tenantMembers" | "userIds" | ... }. Scope is enforced to the caller tenant. */
             recipientQuery: Record<string, never>;
         };
@@ -5901,6 +6913,10 @@ export interface components {
              * @example +2348012345678
              */
             phone: string;
+        };
+        SendRecoveryEmailCodeDto: {
+            /** @example amara.o@mail.example */
+            email: string;
         };
         SendSignInInstructionsDto: {
             /** @example kofi.personal@example.com */
@@ -5956,7 +6972,7 @@ export interface components {
         };
         SetPasswordDto: {
             /**
-             * @description Min 8 chars, must include uppercase, lowercase, number, and special character
+             * @description 8 to 128 characters. Any characters, spaces included; no character-type rules.
              * @example Secure@123
              */
             newPassword: string;
@@ -5992,6 +7008,22 @@ export interface components {
             email: string;
             /** @enum {string} */
             reason: "NOT_FOUND" | "EXTERNAL_NOT_ALLOWED" | "SECURITY_GROUP_INTERNAL_ONLY" | "SECURITY_GROUP_NESTING" | "INVALID_ADDRESS";
+        };
+        StartConfirmChallengeDto: {
+            /**
+             * @description Where the shell returns once the person has confirmed: a path under /u/<number> on the shell with an optional query, never a full URL, a dot segment or a fragment
+             * @example /u/0/security/password
+             */
+            returnPath: string;
+            /**
+             * @description For a change that needs a second step while 2-Step is on (2-Step off, the authenticator app, backup codes, removing a passkey): the password is then not offered or accepted
+             * @example true
+             */
+            secondStep?: boolean;
+        };
+        StartConfirmChallengeResponseDto: {
+            /** @example q3n9Yv7cJ8cY0m1xQ0pD5eLkH2sV9wqf4rTzA6bNcE0 */
+            challengeId: string;
         };
         StartTenantTrialDto: {
             /**
@@ -6121,6 +7153,46 @@ export interface components {
         TrustedContactConsentResponseDto: {
             /** @example Thanks — you have been added as a trusted recovery contact. */
             message: string;
+        };
+        TwoStepPhoneDto: {
+            /**
+             * Format: date-time
+             * @example 2026-12-20T10:00:00.000Z
+             */
+            addedAt: string;
+            /**
+             * @description Texted first at sign-in
+             * @example true
+             */
+            first: boolean;
+            /** @example 6765a1f0c2a4b81d2c9e0a11 */
+            id: string;
+            /**
+             * @description E.164; masked ("***0142") in GET /v1/me/security
+             * @example +2348035550142
+             */
+            phone: string;
+            /**
+             * @description Past usableAt: gets sign-in codes and counts as a step
+             * @example false
+             */
+            usable: boolean;
+            /**
+             * Format: date-time
+             * @description End of the security delay: the design's "Ready from …"
+             * @example 2026-12-21T10:00:00.000Z
+             */
+            usableAt: string;
+        };
+        TwoStepPhoneListDto: {
+            /** @description The first phone, then the rest in the order added */
+            items: components["schemas"]["TwoStepPhoneDto"][];
+        };
+        TwoStepSwitchDto: {
+            /** @example true */
+            on: boolean;
+            /** @example 2026-12-01T12:00:00.000Z */
+            onSince: Record<string, never> | null;
         };
         UnitInheritPreviewDto: {
             /** @description Empty when nothing changes for people there */
@@ -6524,6 +7596,13 @@ export interface components {
              * @example +14155552671
              */
             phone: string;
+        };
+        VerifyRecoveryEmailDto: {
+            /**
+             * @description The 6-digit code emailed to the new recovery email
+             * @example 482190
+             */
+            code: string;
         };
         VerifyRecoveryPhoneDto: {
             /**
@@ -9678,18 +10757,24 @@ export interface operations {
     };
     AuthController_listDevices: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description kind: groups by computer, phone and tablet */
+                groupBy?: "kind";
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
+            /** @description A flat list, or groups with ?groupBy=kind */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["DeviceResponseDto"][] | components["schemas"]["DeviceGroupResponseDto"][];
+                };
             };
         };
     };
@@ -9704,11 +10789,33 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AuthController_recogniseDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceRecognisedResponseDto"];
+                };
             };
         };
     };
@@ -9919,6 +11026,29 @@ export interface operations {
             };
         };
     };
+    AuthController_sendMfaSmsCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaSmsSendDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaSmsSentResponseDto"];
+                };
+            };
+        };
+    };
     AuthController_passkeyAuthenticateBegin: {
         parameters: {
             query?: never;
@@ -10002,7 +11132,7 @@ export interface operations {
                     "application/json": components["schemas"]["PasskeyChallengeResponseDto"];
                 };
             };
-            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -10034,6 +11164,48 @@ export interface operations {
             };
         };
     };
+    AuthController_passkeyTestBegin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyChallengeResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_passkeyTestFinish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasskeyAuthenticateFinishDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyTestResponseDto"];
+                };
+            };
+        };
+    };
     AuthController_revokePasskey: {
         parameters: {
             query?: never;
@@ -10053,12 +11225,37 @@ export interface operations {
                     "application/json": components["schemas"]["PasskeyRevokedResponseDto"];
                 };
             };
-            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AuthController_renamePasskey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                credentialId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasskeyRenameDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyItemResponseDto"];
+                };
             };
         };
     };
@@ -10294,6 +11491,13 @@ export interface operations {
                     "application/json": components["schemas"]["RevokeOtherSessionsResponseDto"];
                 };
             };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     AuthController_revokeSession: {
@@ -10307,7 +11511,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10891,6 +12096,217 @@ export interface operations {
             };
         };
     };
+    ConfirmController_startChallenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartConfirmChallengeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartConfirmChallengeResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_findChallenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmChallengeResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_passWithBackupCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmChallengePassedResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_beginPasskey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyChallengeResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_passWithPasskey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasskeyAuthenticateFinishDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmChallengePassedResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_passWithPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmChallengePassedResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_passWithSms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmChallengePassedResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_sendSms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaSmsSentResponseDto"];
+                };
+            };
+        };
+    };
+    ConfirmController_passWithTotp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmChallengePassedResponseDto"];
+                };
+            };
+        };
+    };
     ConfirmController_confirmPasskeyBegin: {
         parameters: {
             query?: never;
@@ -11012,6 +12428,64 @@ export interface operations {
             };
         };
     };
+    LinkedAppsController_markReviewed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedAppReviewedResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_findBackupCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupCodesSummaryDto"];
+                };
+            };
+        };
+    };
+    MeController_mfaDeleteBackupCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     MeController_mfaRegenerateBackupCodes: {
         parameters: {
             query?: never;
@@ -11019,13 +12493,17 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaTotpCodeDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupCodesIssuedDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11041,13 +12519,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaTotpCodeDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11086,7 +12560,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11108,7 +12582,8 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11165,6 +12640,115 @@ export interface operations {
             };
         };
         responses: {
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_sendRecoveryEmailCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendRecoveryEmailCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryEmailCodeSentDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_verifyRecoveryEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyRecoveryEmailDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_setRecoveryPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["E164PhoneDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryResponseDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_removeRecoveryPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryResponseDto"];
+                };
+            };
             /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
             403: {
                 headers: {
@@ -11300,6 +12884,295 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SecurityResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_getCheckup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityCheckupResponseDto"];
+                };
+            };
+        };
+    };
+    SecurityEventsController_findAll: {
+        parameters: {
+            query?: {
+                /** @description Earliest date, ISO 8601. Never before the last 28 days */
+                createdFrom?: string;
+                /** @description Latest date, ISO 8601 */
+                createdTo?: string;
+                page?: number;
+                limit?: number;
+                /** @description Defaults to page */
+                paginationMode?: "page" | "cursor";
+                /** @description Opaque cursor from a previous cursor-mode response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityEventResponseDto"][];
+                };
+            };
+        };
+    };
+    SecurityEventsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityEventDetailsResponseDto"];
+                };
+            };
+        };
+    };
+    SecurityEventsController_recognise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityEventRecognisedResponseDto"];
+                };
+            };
+        };
+    };
+    SecurityEventsController_secure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityEventSecuredResponseDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_turnTwoStepOff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoStepSwitchDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_turnTwoStepOn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoStepSwitchDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you (POST /v1/me/confirm) in the last 10 minutes */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_findTwoStepPhones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoStepPhoneListDto"];
+                };
+            };
+        };
+    };
+    MeController_addTwoStepPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["E164PhoneDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoStepPhoneDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_removeTwoStepPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoStepPhoneListDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_makeTwoStepPhoneFirst: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MakeTwoStepPhoneFirstDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoStepPhoneListDto"];
+                };
+            };
+            /** @description CONFIRM_REQUIRED when this session has not confirmed it's you in the last 10 minutes; while 2-Step is on, only a confirm with a second step counts (meta.needs: 'secondStep') */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_findPromptPhones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptPhonesResponseDto"];
                 };
             };
         };
@@ -11818,7 +13691,7 @@ export interface operations {
                 /** @description Filter by recipient user ID */
                 userId?: string;
                 /** @description Filter by notification event */
-                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
+                event?: "auth.email_verification" | "auth.password_reset" | "auth.password_reset_by_admin" | "auth.admin_temporary_password" | "auth.passkey_removed_by_admin" | "auth.recovery_updated_by_admin" | "auth.backup_codes_generated_by_admin" | "auth.phone_otp" | "user.recovery_email_added" | "user.recovery_email_added_alert" | "user.recovery_email_code" | "user.password_changed" | "user.two_step_changed" | "user.trusted_contact_invited" | "user.trusted_contact_accepted" | "user.trusted_contact_declined" | "user.trusted_contact_pending_change_alert" | "user.trusted_contact_pending_removal_alert" | "auth.new_location_login" | "auth.new_device_login" | "tenant.setup_expired" | "tenant.invite_member" | "tenant.member_account_created" | "tenant.guest_invited" | "tenant.member_address_changed" | "tenant.domain_verified" | "tenant.member_joined" | "tenant.announcement_posted" | "group.created" | "group.deleted" | "group.members_changed" | "group.member_added" | "group.join_requested" | "group.join_approved" | "group.join_declined" | "target_audience.created" | "target_audience.deleted" | "target_audience.members_added" | "target_audience.members_removed";
                 /** @description Filter by delivery channel */
                 channel?: "in_app" | "email" | "sms" | "push";
                 /** @description Filter by delivery status */

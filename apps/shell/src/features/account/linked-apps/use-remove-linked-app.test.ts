@@ -3,7 +3,7 @@ import type { LinkedApp, LinkedAppDetail } from '@yahel/api-client';
 import { describe, expect, it } from 'vitest';
 import { settleRemoval } from './use-remove-linked-app';
 
-const kanban: LinkedApp = { clientId: 'kanban-cloud', name: 'Kanban Cloud', verified: true, signIn: { scopes: ['openid'], since: '2026-12-03T09:00:00.000Z' }, dataAccess: [{ product: 'calendar', scopes: ['calendar.read'] }], lastUsedAt: null };
+const kanban: LinkedApp = { clientId: 'kanban-cloud', name: 'Kanban Cloud', verified: true, signIn: { scopes: ['openid'], since: '2026-12-03T09:00:00.000Z' }, dataAccess: [{ product: 'calendar', scopes: ['calendar.read'] }], lastUsedAt: null, needsReview: false, reviewedAt: null };
 const rides: LinkedApp = { ...kanban, clientId: 'lagos-rides', name: 'Lagos Rides', dataAccess: [] };
 const list = ['linked-apps', 'h-0', 'list'];
 const detail = (clientId: string) => ['linked-apps', 'h-0', 'app', clientId];

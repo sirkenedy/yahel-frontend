@@ -9,6 +9,8 @@ const app = (clientId: string, overrides: Partial<LinkedApp> = {}): LinkedApp =>
   signIn: { scopes: ['openid', 'email', 'profile'], since: '2026-07-09T10:00:00.000Z' },
   dataAccess: [],
   lastUsedAt: null,
+  needsReview: false,
+  reviewedAt: null,
   ...overrides,
 });
 const kanban = app('Kanban Cloud', { dataAccess: [{ product: 'calendar', scopes: ['calendar.read', 'calendar.write'] }] });

@@ -12,5 +12,5 @@ export type { AccountsApp, AccountsAppAddresses } from './accounts-app';
 export { ACCOUNTS_KEY, forgetAccountData, keepAccountDataFor, refreshAccounts } from './account-cache';
 export { accountKindLabel, accountMenuRoutes, accountsQuery, useAccountMenu, useCurrentAccount } from './account-menu';
 export type { AccountKindWords, AccountMenuRoutes, AccountMenuState } from './account-menu';
-export { ConfirmCancelled, confirmAndRetry, createPasskeyConfirmer, isConfirmCancelled, isConfirmRequired, useConfirmGate, useConfirmIdentity } from './confirm-identity';
-export type { ConfirmFailure, ConfirmIdentityOptions, ConfirmProblem, WithConfirm } from './confirm-identity';
+export { createPasskeyChecker, isConfirmRequired, needsSecondStep } from './passkey-check';
+export type { PasskeyChecker } from './passkey-check';

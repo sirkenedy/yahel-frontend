@@ -15,6 +15,10 @@ describe('accountsAppAddresses', () => {
     expect(app.signInTo('short')).toBe(app.signIn());
   });
 
+  it('sends "Confirm it\'s you" to the challenge page with the challenge, the account\'s handle and the change, asking to come back here', () => {
+    expect(app.confirm('Zq81-x_Tc3', 'k7Qd3rLm0pA2bXyZw9TcVe', 'password')).toBe('https://accounts.yahel.example/challenge?c=Zq81-x_Tc3&account=k7Qd3rLm0pA2bXyZw9TcVe&do=password&return=https%3A%2F%2Fapp.yahel.example%2F');
+  });
+
   it('asks for an administrator account on every address when Admin is the one asking', () => {
     const admin = accountsAppAddresses({ accountsUrl: 'https://accounts.yahel.example/', home: 'https://admin.yahel.example/', purpose: 'admin' });
     expect(admin.signIn()).toBe('https://accounts.yahel.example/signin?return=https%3A%2F%2Fadmin.yahel.example%2F&for=admin');

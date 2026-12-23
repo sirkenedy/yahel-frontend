@@ -30,6 +30,12 @@ export function accountsAppAddresses({ accountsUrl, home, purpose }: AccountsApp
     addAccount: () => at('signin/email'),
     /** The password step for a signed-out account of this browser, or the chooser if the handle is not one. */
     signInTo: (handle: string) => (HANDLE.test(handle) ? at('signin', { account: handle }) : at('signin')),
+    /**
+     * "Confirm it's you" for a challenge the app started (`c`), as the account `handle` names, before `change` (what the
+     * person is about to do, a word the accounts app knows, such as `password`). The accounts app goes back to the path
+     * the challenge holds once it is answered, and to `return` (this app's home) on Cancel.
+     */
+    confirm: (challengeId: string, handle: string, change: string) => at('challenge', { c: challengeId, account: handle, do: change }),
   };
 }
 
