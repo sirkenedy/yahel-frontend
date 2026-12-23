@@ -1,3 +1,4 @@
+import '@yahel/ui/account-security.css';
 import { useMutation } from '@tanstack/react-query';
 import { isConfirmRequired, needsSecondStep } from '@yahel/auth';
 import type { ConfirmChange } from '@yahel/auth';
