@@ -65,8 +65,8 @@ export { ConsoleShell, useCompactConsole } from './components/console/console-sh
 export type { ConsoleNavState, ConsoleShellLabels, ConsoleShellProps } from './components/console/console-shell';
 export { ConsoleNav, ConsoleNavFooter, pathTo } from './components/console/console-nav';
 export type { ConsoleNavFooterProps, ConsoleNavItem, ConsoleNavProps } from './components/console/console-nav';
-export { ConsoleSearch } from './components/console/console-search';
-export type { ConsoleSearchItem, ConsoleSearchProps } from './components/console/console-search';
+export { ConsoleSearch, HeaderSearch } from './components/header-search';
+export type { ConsoleSearchItem, ConsoleSearchProps, HeaderSearchItem, HeaderSearchProps } from './components/header-search';
 export { ConsoleBanner, ConsoleCard, ConsoleColumns, ConsoleFacts, ConsolePage, ConsolePlaceholder, StatusTag } from './components/console/console-page';
 export type { ConsoleBannerProps, ConsoleCardProps, ConsoleColumnsProps, ConsoleCrumb, ConsoleFactsProps, ConsolePageProps, ConsolePlaceholderProps, StatusTagProps, StatusTagTone } from './components/console/console-page';
 export { ConsoleDialog, ConsolePoints } from './components/console/console-dialog';

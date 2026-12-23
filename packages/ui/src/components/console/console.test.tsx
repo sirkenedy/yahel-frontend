@@ -5,7 +5,7 @@ import { AdminMark } from './admin-mark';
 import { ConsoleNav, pathTo } from './console-nav';
 import type { ConsoleNavItem } from './console-nav';
 import { ConsoleCard, ConsoleColumns, ConsolePage, ConsolePlaceholder, StatusTag } from './console-page';
-import { ConsoleSearch } from './console-search';
+import { ConsoleSearch } from '../header-search';
 import { ConsoleShell } from './console-shell';
 import { SetupRail } from './setup';
 import { DataTable } from './data-table';

@@ -69,27 +69,11 @@
 .ws-console-iconbutton { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--ws-target-touch); height: var(--ws-target-touch); padding: 0; border: 0; border-radius: var(--ws-radius-full); background: transparent; color: var(--ws-color-daylight-soft); cursor: pointer; text-decoration: none; }
 .ws-console-iconbutton:hover, .ws-console-iconbutton[data-hovered] { background: var(--ws-color-daylight-selected); color: var(--ws-color-daylight-ink); }
 /* The bar's icons as the boards draw them: the menu toggle 22 px, search 18, the rest 20, all at a 1.8 stroke. */
-.ws-console-search__field .ws-flow-icon { stroke-width: 1.8; }
-.ws-console-search__field .ws-flow-icon { width: calc(var(--ws-icon-sm) + var(--ws-space-2)); height: calc(var(--ws-icon-sm) + var(--ws-space-2)); }
 
 /* Search */
 /* Admin's large face, on a person's page. */
 .ws-flow-avatar--large { width: var(--ws-flow-avatar-lg); height: var(--ws-flow-avatar-lg); font-family: var(--ws-font-display); font-size: var(--ws-type-title-2-size); font-weight: var(--ws-type-flow-display-weight); }
-.ws-console-search { position: relative; width: 100%; max-width: var(--ws-size-console-search); }
 /* On a narrow screen the search leaves the header; the side menu's pages are a press away. */
-@media (max-width: 899.98px) { .ws-console-search { display: none; } }
-.ws-console-search__field { display: flex; align-items: center; gap: calc(var(--ws-space-8) + var(--ws-space-2)); height: var(--ws-target-touch); padding: 0 var(--ws-space-16); border-radius: var(--ws-radius-full); background: var(--ws-color-daylight-surface); box-shadow: inset 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line); color: var(--ws-color-daylight-mute); transition: box-shadow var(--ws-duration-field) var(--ws-easing-standard); }
-.ws-console-search__field:focus-within { box-shadow: inset 0 0 0 var(--ws-border-control) var(--ws-color-daylight-accent), 0 0 0 var(--ws-border-ring) var(--ws-color-daylight-ring); }
-.ws-console-search__input { flex: 1 1 auto; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--ws-color-daylight-ink); font: inherit; font-size: var(--ws-type-console-search-size); outline: none; }
-.ws-console-search__input:focus-visible { outline: 0; }
-.ws-console-search__input::placeholder { color: var(--ws-color-daylight-mute); }
-.ws-console-search__panel { box-sizing: border-box; width: var(--trigger-width); max-height: var(--ws-flow-dropdown-list); overflow-y: auto; padding: var(--ws-space-4); border-radius: var(--ws-radius-xl); background: var(--ws-color-daylight-surface); box-shadow: 0 0 0 var(--ws-border-hairline) var(--ws-color-daylight-line), var(--ws-elevation-daylight); }
-.ws-console-search__list { outline: none; }
-.ws-console-search__option { display: flex; flex-direction: column; gap: var(--ws-space-2); padding: var(--ws-space-8) var(--ws-space-12); border-radius: var(--ws-radius-md); color: var(--ws-color-daylight-ink); cursor: pointer; outline: none; }
-.ws-console-search__option[data-focused] { background: var(--ws-color-daylight-selected); }
-.ws-console-search__name { font-weight: var(--ws-weight-semibold); }
-.ws-console-search__detail, .ws-console-search__empty { color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-note-size); line-height: var(--ws-type-flow-note-line); }
-.ws-console-search__empty { padding: var(--ws-space-12); }
 
 /* Frame */
 .ws-console__shell { display: flex; align-items: flex-start; gap: var(--ws-space-32); padding: var(--ws-space-24) var(--ws-space-24) var(--ws-space-40); }

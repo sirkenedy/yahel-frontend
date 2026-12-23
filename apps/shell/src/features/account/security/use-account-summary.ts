@@ -6,10 +6,12 @@ import { useStore } from 'zustand';
 import { accountKeyOf } from '../linked-apps/linked-apps';
 import { summaryQuery } from './queries';
 
-/** How many security recommendations the account in `slot` has left, from the Security page's one read; 0 until it is known. */
-export function useRecommendationCount(session: Session, slot: string) {
+/**
+ * The Security page's one read for the frame around every page of the account in `slot`: the menu counts its
+ * recommendations and the header's search says how each setting stands. `undefined` until it is known.
+ */
+export function useAccountSummary(session: Session, slot: string) {
   const handle = useStore(session.store, (state) => state.handle);
   const security = useMemo(() => createSecurityClient(session.api), [session.api]);
-  const summary = useQuery({ ...summaryQuery(security, accountKeyOf(slot, handle)), select: (data) => data.recommendations.length });
-  return summary.data ?? 0;
+  return useQuery(summaryQuery(security, accountKeyOf(slot, handle))).data;
 }

@@ -1,9 +1,11 @@
-import { AccountShell, FlowToast, LinkRouter } from '@yahel/ui';
+import type { SecuritySummary } from '@yahel/api-client';
+import { AccountShell, FlowToast, HeaderSearch, LinkRouter } from '@yahel/ui';
 import '@yahel/ui/daylight.css';
 import '@yahel/ui/account.css';
 import type { ReactNode } from 'react';
 import { accountAreaMessages as m } from './area-messages';
 import { accountSections, sectionOf } from './sections';
+import { accountSearchItems } from './search';
 import { dismissToast, useToast } from './toasts';
 
 export interface AccountFrameProps {
@@ -15,15 +17,15 @@ export interface AccountFrameProps {
   navigate: (href: string) => void;
   /** The account menu, for the account in `slot`. */
   menu: ReactNode;
-  /** The security recommendations left, counted beside Security and sign-in. */
-  recommendations?: number;
+  /** The Security page's one read, once known: the menu counts its recommendations, the search says how each setting stands. */
+  summary?: SecuritySummary;
   children: ReactNode;
 }
 
 /** Yahel Account's frame, the shell's on every page: the header every app shares, the menu of sections, and the page. */
-export function AccountFrame({ slot, pathname, links, navigate, menu, recommendations = 0, children }: AccountFrameProps) {
+export function AccountFrame({ slot, pathname, links, navigate, menu, summary, children }: AccountFrameProps) {
   const toast = useToast();
-  const sections = accountSections(slot, recommendations);
+  const sections = accountSections(slot, summary?.recommendations.length ?? 0);
   const footer = [
     [links.privacy, m.privacy],
     [links.terms, m.terms],
@@ -40,6 +42,7 @@ export function AccountFrame({ slot, pathname, links, navigate, menu, recommenda
       <AccountShell
         labels={{ skip: m.skip, showMenu: m.showMenu, hideMenu: m.hideMenu, expandMenu: m.expandMenu, collapseMenu: m.collapseMenu, menu: m.menu, heading: m.heading }}
         header={{ homeHref: sections[0]!.href, label: m.brand, product: m.brandProduct, help: links.help ? { href: links.help, label: m.help } : null, menu }}
+        search={<HeaderSearch label={m.search.label} placeholder={m.search.placeholder} emptyLabel={m.search.empty} items={accountSearchItems(slot, summary)} onSelect={navigate} />}
         sections={sections}
         currentId={sectionOf(sections, pathname)}
         footer={footer}

@@ -5,7 +5,7 @@ import { AccountFrame } from '../../features/account/account-frame';
 import { accountWords, menuMessages } from '../../features/account/messages';
 import { NotFoundPage } from '../../features/account/not-found-page';
 import { sameSectionFor } from '../../features/account/sections';
-import { useRecommendationCount } from '../../features/account/security/use-recommendation-count';
+import { useAccountSummary } from '../../features/account/security/use-account-summary';
 import { config } from '../../config';
 
 export const Route = createFileRoute('/u/$slot')({
@@ -41,14 +41,14 @@ function AccountLayout() {
     accountMenuRoutes(accountsApp, (next) => void navigate({ href: sameSectionFor(slot, String(next), pathname) }), (next) => `/u/${next}/`),
     accountWords,
   );
-  const recommendations = useRecommendationCount(session, slot);
+  const summary = useAccountSummary(session, slot);
   return (
     <AccountFrame
       slot={slot}
       pathname={pathname}
       links={{ help: config.helpUrl, privacy: config.privacyUrl, terms: config.termsUrl }}
       navigate={(href) => void router.navigate({ href })}
-      recommendations={recommendations}
+      summary={summary}
       menu={menu ? <AccountMenu {...menu} privacyHref={config.privacyUrl} termsHref={config.termsUrl} labels={menuMessages} /> : null}
     >
       <Outlet />
