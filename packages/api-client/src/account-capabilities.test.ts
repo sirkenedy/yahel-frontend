@@ -159,6 +159,17 @@ describe('createAccountCapabilities', () => {
       await expect(passkeyRegistrationOf(client).finish('pk-9', { credentialId: 'bmV3', clientDataJSON: 'cd', attestationObject: 'ao', transports: ['internal'] })).resolves.toBeUndefined();
       expect(auth.passkeys.registerFinish).toHaveBeenCalledWith({ challengeToken: 'pk-9', response: { id: 'bmV3', rawId: 'bmV3', type: 'public-key', response: { clientDataJSON: 'cd', attestationObject: 'ao', transports: ['internal'] }, clientExtensionResults: {} } });
     });
+
+    it('says where the passkey lives and names it when asked to', async () => {
+      const { client, auth } = registrationApi();
+
+      await passkeyRegistrationOf(client).finish('pk-9', { credentialId: 'bmV3', clientDataJSON: 'cd', attestationObject: 'ao', transports: ['usb'], attachment: 'cross-platform' }, 'Security key');
+      expect(auth.passkeys.registerFinish).toHaveBeenCalledWith({
+        challengeToken: 'pk-9',
+        deviceName: 'Security key',
+        response: { id: 'bmV3', rawId: 'bmV3', type: 'public-key', authenticatorAttachment: 'cross-platform', response: { clientDataJSON: 'cd', attestationObject: 'ao', transports: ['usb'] }, clientExtensionResults: {} },
+      });
+    });
   });
 
   it('masks an address using only what was typed', () => {

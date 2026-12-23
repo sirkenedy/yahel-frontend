@@ -135,8 +135,10 @@
 .ws-acct-empty__icon .ws-flow-icon { width: calc(var(--ws-space-32) + var(--ws-space-2)); height: calc(var(--ws-space-32) + var(--ws-space-2)); stroke-width: 1.8; }
 .ws-acct-empty h2 { flex: none; font-family: var(--ws-font-text); font-weight: var(--ws-weight-bold); }
 .ws-acct-empty p { max-width: calc(var(--ws-size-layer-md) - var(--ws-space-64)); color: var(--ws-color-daylight-mute); font-size: var(--ws-type-flow-link-size); line-height: 1.55; }
+.ws-acct-card.ws-acct-empty > .ws-flow-button { align-self: center; }
 .ws-acct-dialog { box-sizing: border-box; width: calc(100% - var(--ws-space-40)); max-width: calc(var(--ws-size-layer-md) + var(--ws-space-40)); padding: 0; border: 0; border-radius: calc(var(--ws-radius-xl) + var(--ws-space-4)); background: var(--ws-color-daylight-surface); color: var(--ws-color-daylight-ink); box-shadow: var(--ws-elevation-daylight-dialog); }
 .ws-acct-dialog::backdrop { background: var(--ws-color-daylight-scrim); }
+.ws-acct-dialog__leading { display: flex; margin-inline-end: auto; }
 .ws-acct-dialog__head { display: flex; align-items: center; gap: var(--ws-space-12); padding: calc(var(--ws-space-20) + var(--ws-space-2)) var(--ws-space-24) var(--ws-space-4); }
 .ws-acct-dialog__head .ws-acct__icon { margin-inline-end: calc(var(--ws-space-8) * -1); }
 .ws-acct-dialog__head .ws-flow-icon { width: var(--ws-icon-sm); height: var(--ws-icon-sm); }

@@ -330,6 +330,10 @@ export interface AccountDialogProps {
   secondary?: ReactNode;
   /** Fields the action needs, such as a password: focus starts in the first, and Enter in one confirms. */
   fields?: ReactNode;
+  /** A way a step back in a dialog of several steps ("Back"), at the start of the actions' line. */
+  leading?: ReactNode;
+  /** `dialog` for steps of a task (setting something up), which is not a question even with Cancel. */
+  role?: 'dialog';
 }
 
 /**
@@ -338,7 +342,7 @@ export interface AccountDialogProps {
  * inside, Escape closes it and gives focus back to what opened it, and a press outside does nothing. A sheet on a phone.
  * The red action is filled and there is a close button, as the account's boards and the console's dialog draw them.
  */
-export function AccountDialog({ isOpen, onClose, title, children, closeLabel, cancelLabel, confirmLabel, onConfirm, isPending = false, pendingLabel, error, retryLabel, tone = 'danger', secondary, fields }: AccountDialogProps) {
+export function AccountDialog({ isOpen, onClose, title, children, closeLabel, cancelLabel, confirmLabel, onConfirm, isPending = false, pendingLabel, error, retryLabel, tone = 'danger', secondary, fields, leading, role }: AccountDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const textId = useId();
@@ -377,7 +381,7 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
     <dialog
       ref={dialog}
       className="ws-acct-dialog"
-      role={fields || !cancelLabel ? 'dialog' : 'alertdialog'}
+      role={role ?? (fields || !cancelLabel ? 'dialog' : 'alertdialog')}
       aria-labelledby={titleId}
       aria-describedby={textId}
       onKeyDown={keepFocusIn}
@@ -401,6 +405,10 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
             <form
               className="ws-acct-dialog__fields"
               noValidate
+              // A press turned down for what was typed (a field left empty) may come again as soon as it is fixed.
+              onInput={() => {
+                if (!isPending) ran.current = false;
+              }}
               onSubmit={(event) => {
                 event.preventDefault();
                 if (!isPending) confirm();
@@ -417,6 +425,7 @@ export function AccountDialog({ isOpen, onClose, title, children, closeLabel, ca
             </p>
           ) : null}
           <div className="ws-acct-dialog__actions">
+            {leading ? <span className="ws-acct-dialog__leading">{leading}</span> : null}
             {cancelLabel ? (
               <FlowButton variant="quiet" onPress={close} isDisabled={isPending}>
                 {cancelLabel}
