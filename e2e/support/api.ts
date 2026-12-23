@@ -354,6 +354,9 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   for (const email of options.verifiedPhones ?? []) recoveryOf(email).phone = { ...emptyRecovery().phone, configured: true, verified: true, value: '***0199' };
   if (options.recoveryEmail) recoveryOf(profile.email).recoveryEmail = { ...emptyRecovery().recoveryEmail, configured: true, verified: true, value: options.recoveryEmail };
   if (options.unverifiedRecoveryEmail) recoveryOf(profile.email).recoveryEmail = { ...emptyRecovery().recoveryEmail, configured: true, verified: false, value: options.unverifiedRecoveryEmail };
+  // Saved through PUT /me/recovery/phone, so usable but never proven by a code; masked as the backend masks it.
+  for (const [email, setup] of Object.entries(options.security ?? {}))
+    if (setup.recoveryPhone) recoveryOf(email).phone = { ...emptyRecovery().phone, configured: true, verified: false, value: `***${setup.recoveryPhone.slice(-4)}`, lastUpdatedAt: '2026-11-20T10:00:00.000Z' };
   const challenges = new Map<string, { account: (typeof accounts)[number]; attempts: number; texted: boolean }>();
   // One-time tokens of sign-ins refused until a new password is chosen, by token.
   const passwordChanges = new Map<string, (typeof accounts)[number]>();
