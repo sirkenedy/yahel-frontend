@@ -31,6 +31,8 @@ export const newPassword = 'Sunny-mango-river-42'; // gitleaks:allow
 /** An account with two-step sign-in turned on. */
 export const twoStepProfile = { ...profile, id: '64f000000000000000000002', globalId: 'g-kofi-001', email: 'kofi@northwind.example', firstName: 'Kofi', lastName: 'Mensah', displayName: 'Kofi Mensah' };
 export const twoStepCredentials = { email: twoStepProfile.email, password: 'harmattan morning in accra' };
+/** An account with a long name and address, for checking that the account chip keeps them in bounds. */
+export const longNamedProfile = { ...profile, id: '64f000000000000000000009', globalId: 'g-oluwadamilare-001', email: 'oluwadamilare.adebayo-ogunleye@northwind-studio-and-partners.example', firstName: 'Oluwadamilare', lastName: 'Adebayo-Ogunleye-Fashola', displayName: 'Oluwadamilare Adebayo-Ogunleye-Fashola' };
 export const secondStepCode = '482910';
 export const backupCode = 'a1b2c3d4e5';
 /** The reset code the mock accepts, in the backend's format: six letters and numbers. */
@@ -337,6 +339,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     { profile: { ...profile, id: '64f000000000000000000004', globalId: 'g-kemi-002', email: registeredEmail, firstName: 'Kemi', lastName: 'Adeyemi', displayName: 'Kemi Adeyemi', accountType: 'personal' }, password: 'Harmattan-in-Ibadan-88', twoStep: false, emailVerified: true },
     { profile: { ...profile, id: '64f000000000000000000007', globalId: 'g-kayode-001', email: newAdmin.email, firstName: newAdmin.firstName, lastName: 'Balogun', displayName: 'Kayode Balogun', accountType: 'business' }, password: newAdmin.password, twoStep: false, emailVerified: true, phoneRequired: true, membership: { organisation: 'Northwind Studio', role: 'OWNER' } },
     { profile: { ...profile, id: '64f000000000000000000008', globalId: 'g-efe-001', email: temporaryCredentials.email, firstName: 'Efe', lastName: 'Okon', displayName: 'Efe Okon', accountType: 'managed' }, password: temporaryCredentials.password, twoStep: false, emailVerified: true, mustChangePassword: true, membership: { organisation: 'Northwind Studio', role: 'MEMBER' } },
+    { profile: longNamedProfile, password: credentials.password, twoStep: false, emailVerified: true, membership: { organisation: 'Northwind Studio', role: 'MEMBER' } },
     { profile: { ...profile, id: '64f000000000000000000005', globalId: 'g-pending-001', email: pendingEmail, firstName: 'Ngozi', lastName: 'Eze', displayName: 'Ngozi Eze', accountType: 'personal' }, password: pendingPassword, twoStep: false, emailVerified: false },
   ];
   for (const account of accounts) account.membership = options.memberships?.[account.profile.email] ?? account.membership;

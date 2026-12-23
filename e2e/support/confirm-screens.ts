@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { Screen } from './accounts-screens';
 import { appUrl, openCodeStep, signInWithPassword, stubPasskeys } from './accounts';
-import { credentials, mockApi, twoStepCredentials } from './api';
+import { credentials, longNamedProfile, mockApi, twoStepCredentials } from './api';
 import type { MockPhone } from './api';
 import { everyWay, openChallenge } from './confirm';
 
@@ -45,6 +45,7 @@ export const confirmScreens: Screen[] = [
     },
   },
   { name: 'confirm: password', open: (page) => openChallenge(page).then(() => heading(page, 'Enter your password.')) },
+  { name: 'confirm: password, long name and address', open: (page) => openChallenge(page, { email: longNamedProfile.email }).then(() => heading(page, 'Enter your password.')) },
   { name: 'confirm: authenticator code', open: (page) => chooseWay(page, /^Get a code from your authenticator app/).then(() => heading(page, 'Enter a code from your authenticator app.')) },
   {
     name: 'confirm: text code',
