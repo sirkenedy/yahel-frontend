@@ -4682,6 +4682,19 @@
         ],
         "type": "object"
       },
+      "MfaPasskeyBeginDto": {
+        "properties": {
+          "challengeToken": {
+            "description": "Challenge token received from the login MFA gate",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeToken"
+        ],
+        "type": "object"
+      },
       "MfaSmsSendDto": {
         "properties": {
           "challengeToken": {
@@ -15869,7 +15882,7 @@
     },
     "/api/v1/auth/devices": {
       "get": {
-        "operationId": "AuthController_listDevices",
+        "operationId": "SecurityController_listDevices",
         "parameters": [
           {
             "description": "kind: groups by computer, phone and tablet",
@@ -15922,7 +15935,7 @@
     },
     "/api/v1/auth/devices/{clientId}": {
       "delete": {
-        "operationId": "AuthController_revokeDevice",
+        "operationId": "SecurityController_revokeDevice",
         "parameters": [
           {
             "in": "path",
@@ -15952,7 +15965,7 @@
     "/api/v1/auth/devices/{clientId}/recognise": {
       "post": {
         "description": "404 when the device is not one of the caller's; 409 SECURITY_EVENT_OWN_DEVICE for the caller's own device, or when the caller's device can't be read",
-        "operationId": "AuthController_recogniseDevice",
+        "operationId": "SecurityController_recogniseDevice",
         "parameters": [
           {
             "in": "path",
@@ -15988,7 +16001,7 @@
     },
     "/api/v1/auth/devices/{clientId}/trust": {
       "delete": {
-        "operationId": "AuthController_untrustDevice",
+        "operationId": "SecurityController_untrustDevice",
         "parameters": [
           {
             "in": "path",
@@ -16015,7 +16028,7 @@
         ]
       },
       "post": {
-        "operationId": "AuthController_trustDevice",
+        "operationId": "SecurityController_trustDevice",
         "parameters": [
           {
             "in": "path",
@@ -16262,6 +16275,39 @@
         ]
       }
     },
+    "/api/v1/auth/mfa/challenge/passkey/begin": {
+      "post": {
+        "description": "401 INVALID_TOKEN when the challenge is unknown, expired, already answered or a phone-verification challenge; 429 MFA_MAX_ATTEMPTS after too many wrong answers; 404 PASSKEY_NOT_FOUND when the account has no passkey. Finish by sending passkeyChallengeToken + passkeyResponse to POST /v1/auth/mfa/challenge",
+        "operationId": "AuthController_beginMfaPasskey",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaPasskeyBeginDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyChallengeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Start answering an open MFA challenge with a passkey — request options for navigator.credentials.get(), limited to the challenge account's own passkeys",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/auth/mfa/challenge/sms/send": {
       "post": {
         "description": "409 TWO_STEP_PHONE_NOT_READY with no 2-Step phone past its security delay; 429 TOO_MANY_REQUESTS within 30 seconds of the last code or after 5 codes on one challenge",
@@ -16368,7 +16414,7 @@
     },
     "/api/v1/auth/passkey/list": {
       "get": {
-        "operationId": "AuthController_listPasskeys",
+        "operationId": "SecurityController_listPasskeys",
         "parameters": [],
         "responses": {
           "200": {
@@ -16398,7 +16444,7 @@
     },
     "/api/v1/auth/passkey/register/begin": {
       "post": {
-        "operationId": "AuthController_passkeyRegisterBegin",
+        "operationId": "SecurityController_passkeyRegisterBegin",
         "parameters": [],
         "responses": {
           "200": {
@@ -16428,7 +16474,7 @@
     },
     "/api/v1/auth/passkey/register/finish": {
       "post": {
-        "operationId": "AuthController_passkeyRegisterFinish",
+        "operationId": "SecurityController_passkeyRegisterFinish",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -16466,7 +16512,7 @@
     "/api/v1/auth/passkey/test/begin": {
       "post": {
         "description": "404 PASSKEY_NOT_FOUND when the account has no passkey",
-        "operationId": "AuthController_passkeyTestBegin",
+        "operationId": "SecurityController_passkeyTestBegin",
         "parameters": [],
         "responses": {
           "200": {
@@ -16494,7 +16540,7 @@
     "/api/v1/auth/passkey/test/finish": {
       "post": {
         "description": "401 PASSKEY_VERIFICATION_FAILED when the passkey is unknown or belongs to another account",
-        "operationId": "AuthController_passkeyTestFinish",
+        "operationId": "SecurityController_passkeyTestFinish",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -16531,7 +16577,7 @@
     },
     "/api/v1/auth/passkey/{credentialId}": {
       "delete": {
-        "operationId": "AuthController_revokePasskey",
+        "operationId": "SecurityController_revokePasskey",
         "parameters": [
           {
             "in": "path",
@@ -16569,7 +16615,7 @@
       },
       "patch": {
         "description": "422 VALIDATION_ERROR unless the name is 1 to 20 characters after trimming; 404 PASSKEY_NOT_FOUND for a passkey that is not yours",
-        "operationId": "AuthController_renamePasskey",
+        "operationId": "SecurityController_renamePasskey",
         "parameters": [
           {
             "in": "path",
@@ -16711,7 +16757,7 @@
     },
     "/api/v1/auth/phone/send-otp": {
       "post": {
-        "operationId": "AuthController_sendPhoneOtp",
+        "operationId": "SecurityController_sendPhoneOtp",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -16741,7 +16787,7 @@
     },
     "/api/v1/auth/phone/verify": {
       "post": {
-        "operationId": "AuthController_verifyPhone",
+        "operationId": "SecurityController_verifyPhone",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -16879,7 +16925,7 @@
     "/api/v1/auth/sessions": {
       "get": {
         "description": "Sessions in our own web and apps. Outside apps' sessions are listed under /v1/me/linked-apps.",
-        "operationId": "AuthController_listSessions",
+        "operationId": "SecurityController_listSessions",
         "parameters": [],
         "responses": {
           "200": {
@@ -16900,7 +16946,7 @@
     "/api/v1/auth/sessions/revoke-others": {
       "post": {
         "description": "Outside apps' sessions are left alone; remove those under /v1/me/linked-apps. /logout-all signs out everywhere, this session included.",
-        "operationId": "AuthController_revokeOtherSessions",
+        "operationId": "SecurityController_revokeOtherSessions",
         "parameters": [],
         "responses": {
           "200": {
@@ -16930,7 +16976,7 @@
     },
     "/api/v1/auth/sessions/{sessionId}": {
       "delete": {
-        "operationId": "AuthController_revokeSession",
+        "operationId": "SecurityController_revokeSession",
         "parameters": [
           {
             "in": "path",
@@ -18059,7 +18105,7 @@
     "/api/v1/me/confirm": {
       "post": {
         "description": "401 INVALID_CREDENTIALS on a wrong password; 429 TOO_MANY_REQUESTS after repeated wrong passwords; 403 FORBIDDEN when the account has no password (use the passkey routes)",
-        "operationId": "ConfirmController_confirmWithPassword",
+        "operationId": "SecurityController_confirmWithPassword",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -18097,7 +18143,7 @@
     "/api/v1/me/confirm/challenges": {
       "post": {
         "description": "Single use, valid 10 minutes. The accounts app reads it and takes the answer; on success this session is confirmed.",
-        "operationId": "ConfirmController_startChallenge",
+        "operationId": "SecurityController_startChallenge",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -18135,7 +18181,7 @@
     "/api/v1/me/confirm/challenges/{id}": {
       "get": {
         "description": "400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s",
-        "operationId": "ConfirmController_findChallenge",
+        "operationId": "SecurityController_findChallenge",
         "parameters": [
           {
             "in": "path",
@@ -18172,7 +18218,7 @@
     "/api/v1/me/confirm/challenges/{id}/backup-code": {
       "post": {
         "description": "401 MFA_INVALID on a wrong or used code; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
-        "operationId": "ConfirmController_passWithBackupCode",
+        "operationId": "SecurityController_passWithBackupCode",
         "parameters": [
           {
             "in": "path",
@@ -18218,8 +18264,8 @@
     },
     "/api/v1/me/confirm/challenges/{id}/passkey/begin": {
       "post": {
-        "description": "400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s",
-        "operationId": "ConfirmController_beginPasskey",
+        "description": "400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 404 PASSKEY_NOT_FOUND when the account has no passkey",
+        "operationId": "SecurityController_beginPasskey",
         "parameters": [
           {
             "in": "path",
@@ -18247,7 +18293,7 @@
             "bearer": []
           }
         ],
-        "summary": "Start passing a challenge with a passkey — returns request options for navigator.credentials.get()",
+        "summary": "Start passing a challenge with a passkey — returns request options for navigator.credentials.get(), limited to the challenge account's own passkeys",
         "tags": [
           "Me"
         ]
@@ -18256,7 +18302,7 @@
     "/api/v1/me/confirm/challenges/{id}/passkey/finish": {
       "post": {
         "description": "401 INVALID_CREDENTIALS when the passkey is another account's; 401 PASSKEY_VERIFICATION_FAILED when it can't be verified; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
-        "operationId": "ConfirmController_passWithPasskey",
+        "operationId": "SecurityController_passWithPasskey",
         "parameters": [
           {
             "in": "path",
@@ -18303,7 +18349,7 @@
     "/api/v1/me/confirm/challenges/{id}/password": {
       "post": {
         "description": "401 INVALID_CREDENTIALS on a wrong password; 403 FORBIDDEN when the account has no password; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
-        "operationId": "ConfirmController_passWithPassword",
+        "operationId": "SecurityController_passWithPassword",
         "parameters": [
           {
             "in": "path",
@@ -18350,7 +18396,7 @@
     "/api/v1/me/confirm/challenges/{id}/sms": {
       "post": {
         "description": "401 MFA_INVALID on a wrong code, an expired one, or one whose phone was removed; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
-        "operationId": "ConfirmController_passWithSms",
+        "operationId": "SecurityController_passWithSms",
         "parameters": [
           {
             "in": "path",
@@ -18397,7 +18443,7 @@
     "/api/v1/me/confirm/challenges/{id}/sms/send": {
       "post": {
         "description": "409 TWO_STEP_PHONE_NOT_READY with no ready phone; 429 TOO_MANY_REQUESTS within 30 seconds of the last code, after 5 on this challenge, or past 10 a day for the account or the number; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
-        "operationId": "ConfirmController_sendSms",
+        "operationId": "SecurityController_sendSms",
         "parameters": [
           {
             "in": "path",
@@ -18434,7 +18480,7 @@
     "/api/v1/me/confirm/challenges/{id}/totp": {
       "post": {
         "description": "401 MFA_INVALID on a wrong code; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers",
-        "operationId": "ConfirmController_passWithTotp",
+        "operationId": "SecurityController_passWithTotp",
         "parameters": [
           {
             "in": "path",
@@ -18480,7 +18526,8 @@
     },
     "/api/v1/me/confirm/passkey/begin": {
       "post": {
-        "operationId": "ConfirmController_confirmPasskeyBegin",
+        "description": "404 PASSKEY_NOT_FOUND when the account has no passkey",
+        "operationId": "SecurityController_confirmPasskeyBegin",
         "parameters": [],
         "responses": {
           "200": {
@@ -18499,7 +18546,7 @@
             "bearer": []
           }
         ],
-        "summary": "Start confirming it's you with a passkey — returns request options for navigator.credentials.get()",
+        "summary": "Start confirming it's you with a passkey — returns request options for navigator.credentials.get(), limited to your own passkeys",
         "tags": [
           "Me"
         ]
@@ -18508,7 +18555,7 @@
     "/api/v1/me/confirm/passkey/finish": {
       "post": {
         "description": "401 INVALID_CREDENTIALS when the passkey is unknown or belongs to another account",
-        "operationId": "ConfirmController_confirmWithPasskey",
+        "operationId": "SecurityController_confirmWithPasskey",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -18711,7 +18758,7 @@
     },
     "/api/v1/me/mfa/backup-codes": {
       "delete": {
-        "operationId": "MeController_mfaDeleteBackupCodes",
+        "operationId": "SecurityController_mfaDeleteBackupCodes",
         "parameters": [],
         "responses": {
           "403": {
@@ -18729,7 +18776,7 @@
         ]
       },
       "get": {
-        "operationId": "MeController_findBackupCodes",
+        "operationId": "SecurityController_findBackupCodes",
         "parameters": [],
         "responses": {
           "200": {
@@ -18756,7 +18803,7 @@
     },
     "/api/v1/me/mfa/backup-codes/regenerate": {
       "post": {
-        "operationId": "MeController_mfaRegenerateBackupCodes",
+        "operationId": "SecurityController_mfaRegenerateBackupCodes",
         "parameters": [],
         "responses": {
           "200": {
@@ -18786,7 +18833,7 @@
     },
     "/api/v1/me/mfa/totp": {
       "delete": {
-        "operationId": "MeController_mfaDisableTotp",
+        "operationId": "SecurityController_mfaDisableTotp",
         "parameters": [],
         "responses": {
           "403": {
@@ -18806,7 +18853,7 @@
     },
     "/api/v1/me/mfa/totp/confirm": {
       "post": {
-        "operationId": "MeController_mfaConfirmEnrol",
+        "operationId": "SecurityController_mfaConfirmEnrol",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -18836,7 +18883,7 @@
     },
     "/api/v1/me/mfa/totp/enrol": {
       "post": {
-        "operationId": "MeController_mfaEnrol",
+        "operationId": "SecurityController_mfaEnrol",
         "parameters": [],
         "responses": {
           "403": {
@@ -18857,7 +18904,7 @@
     "/api/v1/me/password": {
       "put": {
         "description": "Needs a recent \"Confirm it's you\" (403 CONFIRM_REQUIRED). This session stays signed in.",
-        "operationId": "MeController_changePassword",
+        "operationId": "SecurityController_changePassword",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -18915,7 +18962,7 @@
     },
     "/api/v1/me/recovery": {
       "get": {
-        "operationId": "MeController_getRecovery",
+        "operationId": "SecurityController_getRecovery",
         "parameters": [],
         "responses": {
           "200": {
@@ -18936,7 +18983,7 @@
     "/api/v1/me/recovery/email": {
       "patch": {
         "deprecated": true,
-        "operationId": "MeController_updateRecoveryEmail",
+        "operationId": "SecurityController_updateRecoveryEmail",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -18967,7 +19014,7 @@
     "/api/v1/me/recovery/email/send-code": {
       "post": {
         "description": "The code lasts 10 minutes. 429 TOO_MANY_REQUESTS within 30 seconds of the last code or after 5 codes in an hour",
-        "operationId": "MeController_sendRecoveryEmailCode",
+        "operationId": "SecurityController_sendRecoveryEmailCode",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -19008,7 +19055,7 @@
     "/api/v1/me/recovery/email/verify": {
       "post": {
         "description": "401 INVALID_TOKEN for a wrong or expired code; 429 TOKEN_MAX_ATTEMPTS after 5 wrong tries",
-        "operationId": "MeController_verifyRecoveryEmail",
+        "operationId": "SecurityController_verifyRecoveryEmail",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -19045,7 +19092,7 @@
     },
     "/api/v1/me/recovery/phone": {
       "delete": {
-        "operationId": "MeController_removeRecoveryPhone",
+        "operationId": "SecurityController_removeRecoveryPhone",
         "parameters": [],
         "responses": {
           "200": {
@@ -19074,7 +19121,7 @@
       },
       "patch": {
         "deprecated": true,
-        "operationId": "MeController_updateRecoveryPhone",
+        "operationId": "SecurityController_updateRecoveryPhone",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -19102,7 +19149,7 @@
         ]
       },
       "put": {
-        "operationId": "MeController_setRecoveryPhone",
+        "operationId": "SecurityController_setRecoveryPhone",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -19143,7 +19190,7 @@
     "/api/v1/me/recovery/phone/verify": {
       "post": {
         "deprecated": true,
-        "operationId": "MeController_verifyRecoveryPhone",
+        "operationId": "SecurityController_verifyRecoveryPhone",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -19173,7 +19220,7 @@
     },
     "/api/v1/me/recovery/trusted-contact": {
       "delete": {
-        "operationId": "MeController_requestRemoveTrustedContact",
+        "operationId": "SecurityController_requestRemoveTrustedContact",
         "parameters": [],
         "responses": {
           "200": {
@@ -19198,7 +19245,7 @@
         ]
       },
       "patch": {
-        "operationId": "MeController_updateTrustedContact",
+        "operationId": "SecurityController_updateTrustedContact",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -19238,7 +19285,7 @@
     },
     "/api/v1/me/recovery/trusted-contact/cancel-removal": {
       "post": {
-        "operationId": "MeController_cancelRemoveTrustedContact",
+        "operationId": "SecurityController_cancelRemoveTrustedContact",
         "parameters": [],
         "responses": {
           "200": {
@@ -19265,7 +19312,7 @@
     },
     "/api/v1/me/security": {
       "get": {
-        "operationId": "MeController_getSecurity",
+        "operationId": "SecurityController_getSecurity",
         "parameters": [],
         "responses": {
           "200": {
@@ -19292,7 +19339,7 @@
     },
     "/api/v1/me/security/checkup": {
       "get": {
-        "operationId": "MeController_getCheckup",
+        "operationId": "SecurityController_getCheckup",
         "parameters": [],
         "responses": {
           "200": {
@@ -19319,7 +19366,7 @@
     },
     "/api/v1/me/security/events": {
       "get": {
-        "operationId": "SecurityEventsController_findAll",
+        "operationId": "SecurityController_findAllSecurityEvents",
         "parameters": [
           {
             "description": "Earliest date, ISO 8601. Never before the last 28 days",
@@ -19408,7 +19455,7 @@
     },
     "/api/v1/me/security/events/{id}": {
       "get": {
-        "operationId": "SecurityEventsController_findOne",
+        "operationId": "SecurityController_findOneSecurityEvent",
         "parameters": [],
         "responses": {
           "200": {
@@ -19435,7 +19482,7 @@
     },
     "/api/v1/me/security/events/{id}/recognise": {
       "post": {
-        "operationId": "SecurityEventsController_recognise",
+        "operationId": "SecurityController_recogniseSecurityEvent",
         "parameters": [],
         "responses": {
           "200": {
@@ -19462,7 +19509,7 @@
     },
     "/api/v1/me/security/events/{id}/secure": {
       "post": {
-        "operationId": "SecurityEventsController_secure",
+        "operationId": "SecurityController_secureSecurityEvent",
         "parameters": [],
         "responses": {
           "200": {
@@ -19493,7 +19540,7 @@
     "/api/v1/me/two-step/off": {
       "post": {
         "description": "409 TWO_STEP_REQUIRED_BY_ORGANISATION while an organisation they belong to requires 2-Step",
-        "operationId": "MeController_turnTwoStepOff",
+        "operationId": "SecurityController_turnTwoStepOff",
         "parameters": [],
         "responses": {
           "200": {
@@ -19524,7 +19571,7 @@
     "/api/v1/me/two-step/on": {
       "post": {
         "description": "409 TWO_STEP_NEEDS_A_STEP without a second step (a passkey, an authenticator app or a 2-Step phone past its security delay; backup codes alone do not count)",
-        "operationId": "MeController_turnTwoStepOn",
+        "operationId": "SecurityController_turnTwoStepOn",
         "parameters": [],
         "responses": {
           "200": {
@@ -19554,7 +19601,7 @@
     },
     "/api/v1/me/two-step/phones": {
       "get": {
-        "operationId": "MeController_findTwoStepPhones",
+        "operationId": "SecurityController_findTwoStepPhones",
         "parameters": [],
         "responses": {
           "200": {
@@ -19580,7 +19627,7 @@
       },
       "post": {
         "description": "409 TWO_STEP_PHONE_ALREADY_ADDED for a number already there; 409 TWO_STEP_PHONE_LIMIT_REACHED at 5 phones",
-        "operationId": "MeController_addTwoStepPhone",
+        "operationId": "SecurityController_addTwoStepPhone",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -19620,7 +19667,7 @@
     },
     "/api/v1/me/two-step/phones/{id}": {
       "delete": {
-        "operationId": "MeController_removeTwoStepPhone",
+        "operationId": "SecurityController_removeTwoStepPhone",
         "parameters": [],
         "responses": {
           "200": {
@@ -19648,7 +19695,7 @@
         ]
       },
       "patch": {
-        "operationId": "MeController_makeTwoStepPhoneFirst",
+        "operationId": "SecurityController_makeTwoStepPhoneFirst",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -19688,7 +19735,7 @@
     },
     "/api/v1/me/two-step/prompt-phones": {
       "get": {
-        "operationId": "MeController_findPromptPhones",
+        "operationId": "SecurityController_findPromptPhones",
         "parameters": [],
         "responses": {
           "200": {
