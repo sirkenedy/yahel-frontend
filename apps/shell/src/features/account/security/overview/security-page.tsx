@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { dayOf } from '../../linked-apps/linked-apps';
 import { linkedAppsQuery } from '../../linked-apps/queries';
 import { useSecurity } from '../context';
+import { needsChecking } from '../events/events';
 import { securityMessages as m } from '../messages';
 import { Loaded, PartFailed, SecurityScreen } from '../page';
 import { deviceGroupsQuery, summaryQuery } from '../queries';
@@ -53,9 +54,6 @@ function RecommendationsBanner({ count }: { count: number }) {
     </AccountRows>
   );
 }
-
-/** A new sign-in on another device that nobody has answered yet: the overview asks to check it. */
-export const needsChecking = (event: SecurityEvent) => event.kind === 'new_sign_in' && event.state === 'open' && !event.fromThisDevice;
 
 function RecentActivity({ events, newCount }: { events: readonly SecurityEvent[]; newCount: number }) {
   const { path, eventPath, locale } = useSecurity();
