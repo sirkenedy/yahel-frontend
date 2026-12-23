@@ -18,3 +18,5 @@ export type { AccountKindWords, AccountMenuRoutes, AccountMenuState } from './ac
 export { createPasskeyChecker, isConfirmRequired, needsSecondStep } from './passkey-check';
 export type { PasskeyChecker } from './passkey-check';
 export { PASSKEY_OFFER_SNOOZE, passkeyOfferKey, passkeyOfferSnoozed, snoozePasskeyOffer } from './passkey-offer';
+export { confirmNonce, holdConfirm, takeConfirm } from './confirm-hold';
+export type { HeldConfirm } from './confirm-hold';

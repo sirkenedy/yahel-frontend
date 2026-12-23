@@ -612,7 +612,7 @@ export function createSecurityMock(context: SecurityMockContext) {
     // "Confirm it's you": started by Yahel Account, answered in the accounts app as the same account.
     if (method === 'POST' && path === '/v1/me/confirm/challenges') {
       const returnPath = String(body?.['returnPath'] ?? '');
-      if (!/^\/u\/\d\/[A-Za-z0-9/_-]*(\?[A-Za-z0-9=&_%-]*)?$/.test(returnPath) || /\/\.\.?(\/|$)|\/\//.test(returnPath)) return refuse(400, 'VALIDATION_ERROR');
+      if (!/^\/u\/\d+\/[A-Za-z0-9/_-]*(\?[A-Za-z0-9=&_%-]*)?$/.test(returnPath) || /\/\.\.?(\/|$)|\/\//.test(returnPath)) return refuse(400, 'VALIDATION_ERROR');
       const challengeId = nextId('challenge');
       challenges.set(challengeId, { email: account.email, returnPath, secondStep: body?.['secondStep'] === true, passkeyToken: null, texted: false });
       return answer({ challengeId });

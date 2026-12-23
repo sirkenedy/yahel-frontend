@@ -69,7 +69,7 @@ test.describe('shell: 2-Step Verification phones', () => {
 
     await page.getByRole('button', { name: 'Use +234 *** *** 2233 first' }).click();
     await passConfirm(page, api);
-    expect(calls(api, 'POST', '/v1/me/confirm/challenges').at(-1)?.body).toEqual({ returnPath: '/u/0/security/two-step/phones?confirmed=1&resume=phone-first&target=ph-backup', secondStep: true });
+    expect(calls(api, 'POST', '/v1/me/confirm/challenges').at(-1)?.body).toEqual({ returnPath: expect.stringMatching(/^\/u\/0\/security\/two-step\/phones\?confirmed=[\w-]{16,}$/), secondStep: true });
     await expect(toast(page, '+234 *** *** 2233 is now used first.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Use +234 *** *** 0142 first' })).toBeVisible();
 

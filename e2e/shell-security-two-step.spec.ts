@@ -21,7 +21,7 @@ test.describe('shell: the authenticator app', () => {
     await page.getByRole('button', { name: 'Set up authenticator' }).click();
     const sentTo = await passConfirm(page, api);
     expect(sentTo.searchParams.get('do')).toBe('authenticator');
-    expect(lastChallenge(api)).toEqual({ returnPath: '/u/0/security/two-step/authenticator?confirmed=1&resume=authenticator' });
+    expect(lastChallenge(api)).toEqual({ returnPath: expect.stringMatching(/^\/u\/0\/security\/two-step\/authenticator\?confirmed=[\w-]{16,}$/) });
 
     // Back from confirming, the secret is fetched by itself and the set-up opens.
     const setup = page.getByRole('dialog', { name: 'Set up authenticator app' });
@@ -65,7 +65,7 @@ test.describe('shell: the authenticator app', () => {
 
   test('changing the app while 2-Step Verification is on confirms with a second step, and keeps the codes', async ({ page }) => {
     const api = await openAuthenticatorSetup(page, { security: { [credentials.email]: { twoStepOn: true, authenticator: true, backupCodes: 8 } } }, 'Change authenticator app');
-    expect(lastChallenge(api)).toEqual({ returnPath: '/u/0/security/two-step/authenticator?confirmed=1&resume=authenticator', secondStep: true });
+    expect(lastChallenge(api)).toEqual({ returnPath: expect.stringMatching(/^\/u\/0\/security\/two-step\/authenticator\?confirmed=[\w-]{16,}$/), secondStep: true });
     await page.getByRole('button', { name: 'Next' }).click();
     await codeField(page).fill(appCode);
     await expect(toast(page, 'Authenticator changed. Codes from your old app no longer work.')).toBeVisible();
@@ -80,7 +80,7 @@ test.describe('shell: the authenticator app', () => {
     await expect(dialog).toContainText('This is your only second step, so 2-Step Verification will turn off.');
     await dialog.getByRole('button', { name: 'Remove' }).click();
     await passConfirm(page, api);
-    expect(lastChallenge(api)).toEqual({ returnPath: '/u/0/security/two-step/authenticator?confirmed=1&resume=authenticator-remove', secondStep: true });
+    expect(lastChallenge(api)).toEqual({ returnPath: expect.stringMatching(/^\/u\/0\/security\/two-step\/authenticator\?confirmed=[\w-]{16,}$/), secondStep: true });
     await expect(toast(page, 'Authenticator removed. 2-Step Verification is now off.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Set up authenticator' })).toBeVisible();
     expect(calls(api, 'DELETE', '/v1/me/mfa/totp')).toHaveLength(2);
@@ -134,7 +134,7 @@ test.describe('shell: backup codes', () => {
     await expect(dialog).toContainText('Your old codes stop working straight away.');
     await dialog.getByRole('button', { name: 'Get new codes' }).click();
     await passConfirm(page, api);
-    expect(lastChallenge(api)).toEqual({ returnPath: '/u/0/security/two-step/backup-codes?confirmed=1&resume=backup-codes', secondStep: true });
+    expect(lastChallenge(api)).toEqual({ returnPath: expect.stringMatching(/^\/u\/0\/security\/two-step\/backup-codes\?confirmed=[\w-]{16,}$/), secondStep: true });
     await expect(toast(page, 'New codes created. Your old codes no longer work.')).toBeVisible();
     await expect(page.getByRole('list', { name: 'Your new backup codes' }).getByRole('listitem')).toHaveCount(10);
     await expect(page.getByText('10 backup codes left')).toBeVisible();
@@ -210,7 +210,7 @@ test.describe('shell: passkeys and security keys', () => {
 
   test('creates one on this device after Confirm it’s you, opening the device’s prompt in the press, then tries it out', async ({ page }) => {
     const api = await openCreate(page);
-    expect(lastChallenge(api)).toEqual({ returnPath: '/u/0/security/passkeys?confirmed=1&resume=passkey-add' });
+    expect(lastChallenge(api)).toEqual({ returnPath: expect.stringMatching(/^\/u\/0\/security\/passkeys\?confirmed=[\w-]{16,}$/) });
     const create = page.getByRole('dialog', { name: 'Create a passkey for your Yahel Account' });
     await expect(create).toContainText('The passkey is saved on MacBook Pro. To use your phone or a security key instead, choose Use another device.');
     await create.getByRole('button', { name: 'Create a passkey' }).click();
@@ -294,7 +294,7 @@ test.describe('shell: passkeys and security keys', () => {
     await expect(dialog).not.toContainText('2-Step Verification will turn off');
     await dialog.getByRole('button', { name: 'Remove' }).click();
     await passConfirm(page, api);
-    expect(lastChallenge(api)).toEqual({ returnPath: `/u/0/security/passkeys?confirmed=1&resume=passkey-remove&target=${signInCredentialId}` });
+    expect(lastChallenge(api)).toEqual({ returnPath: expect.stringMatching(/^\/u\/0\/security\/passkeys\?confirmed=[\w-]{16,}$/) });
     await expect(toast(page, 'Passkey removed.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove Passkey' })).toHaveCount(0);
     expect(calls(api, 'DELETE', `/v1/auth/passkey/${signInCredentialId}`)).toHaveLength(2);

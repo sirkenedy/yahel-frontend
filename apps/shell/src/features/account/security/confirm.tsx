@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { isConfirmRequired, needsSecondStep } from '@yahel/auth';
+import { confirmNonce, holdConfirm, isConfirmRequired, needsSecondStep, takeConfirm } from '@yahel/auth';
 import type { ConfirmChange } from '@yahel/auth';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -8,8 +8,9 @@ import type { ConfirmReturnSearch } from './confirm-return';
 import { useSecurity } from './context';
 
 // "Confirm it's you" happens in the accounts app (sign-in boards 12 to 19). A change the server refuses with
-// CONFIRM_REQUIRED starts a challenge holding the way back here, `?confirmed=1&resume=<change>[&target=<id>]`, and the
-// page goes to the accounts app; back here, the change named runs once more by itself. A change that needs something
+// CONFIRM_REQUIRED starts a challenge holding the way back here, `?confirmed=<nonce>`; the change and its target are held
+// in this tab against that nonce (`holdConfirm`), and the page goes to the accounts app. Back here, the change held for it
+// runs once more by itself. A change that needs something
 // typed first (a new password, a phone number) asks before the form opens instead, so nothing typed is lost.
 
 /** The server keeps a confirm 10 minutes; this tab trusts its own for a little less. */
@@ -26,6 +27,8 @@ interface ConfirmGate {
   take: (change: ConfirmChange) => { target?: string } | null;
   /** Whether `change` is waiting to be finished, without taking it. */
   isWaiting: (change: ConfirmChange) => boolean;
+  /** The change waiting to be finished, if any, without taking it. */
+  waitingChange: () => ConfirmChange | null;
   /** This tab came back from confirming in the last few minutes. */
   isFresh: () => boolean;
 }
@@ -53,26 +56,34 @@ export interface ConfirmProviderProps {
 export function ConfirmProvider({ pathname, returned, clearReturn, leave, children }: ConfirmProviderProps) {
   const { security, account, handle, accountsApp } = useSecurity();
   const [leavingFor, setLeavingFor] = useState<ConfirmChange | null>(null);
-  // What to finish, read from the address once; taking it changes nothing on screen.
-  const waiting = useRef<{ held: { change: ConfirmChange; target?: string } | null } | null>(null);
-  if (waiting.current == null) waiting.current = { held: returned.confirmed && returned.resume ? { change: returned.resume, ...(returned.target ? { target: returned.target } : {}) } : null };
+  // What to finish: only the change this tab held for the nonce the way back carries, read once. A crafted link names a
+  // nonce nobody held, so it finishes nothing and counts as no confirm.
+  const waiting = useRef<{ held: { change: ConfirmChange; target?: string } | null; genuine: boolean } | null>(null);
+  if (waiting.current == null) {
+    const held = takeConfirm(returned.confirmed, account);
+    waiting.current = { held: held ? { change: held.change, ...(held.target ? { target: held.target } : {}) } : null, genuine: held !== null };
+  }
   useEffect(() => {
-    if (returned.confirmed) confirmedAt.set(account, Date.now());
-    if (returned.confirmed || returned.resume) clearReturn();
+    if (waiting.current?.genuine) confirmedAt.set(account, Date.now());
+    if (returned.returning) clearReturn();
   }, [returned, clearReturn, account]);
 
   const start = useCallback(
     async (change: ConfirmChange, { target, secondStep }: { target?: string; secondStep?: boolean } = {}) => {
+      // The accounts app finds the account by its handle; without one it would have nothing to confirm as.
+      if (!handle) throw new Error('This account has no handle in this browser');
       setLeavingFor(change);
       try {
-        const { challengeId } = await security.confirm.start({ returnPath: returnPathOf(pathname, change, target), ...(secondStep ? { secondStep } : {}) });
-        leave(accountsApp.confirm(challengeId, handle ?? '', change));
+        const nonce = confirmNonce();
+        const { challengeId } = await security.confirm.start({ returnPath: returnPathOf(pathname, nonce), ...(secondStep ? { secondStep } : {}) });
+        holdConfirm({ nonce, challengeId, change, ...(target ? { target } : {}), account });
+        leave(accountsApp.confirm(challengeId, handle, change));
       } catch (error) {
         setLeavingFor(null);
         throw error;
       }
     },
-    [security, pathname, leave, accountsApp, handle],
+    [security, pathname, leave, accountsApp, handle, account],
   );
   const take = useCallback(
     (change: ConfirmChange) => {
@@ -85,8 +96,9 @@ export function ConfirmProvider({ pathname, returned, clearReturn, leave, childr
     [],
   );
   const isWaiting = useCallback((change: ConfirmChange) => waiting.current?.held?.change === change, []);
+  const waitingChange = useCallback(() => waiting.current?.held?.change ?? null, []);
   const isFresh = useCallback(() => Date.now() - (confirmedAt.get(account) ?? 0) < FRESH_FOR, [account]);
-  const gate = useMemo(() => ({ start, leavingFor, take, isWaiting, isFresh }), [start, leavingFor, take, isWaiting, isFresh]);
+  const gate = useMemo(() => ({ start, leavingFor, take, isWaiting, waitingChange, isFresh }), [start, leavingFor, take, isWaiting, waitingChange, isFresh]);
   return <ConfirmContext value={gate}>{children}</ConfirmContext>;
 }
 
@@ -185,4 +197,11 @@ export function useConfirmFirst(change: ConfirmChange, { secondStep = false }: {
     [gate, change, secondStep],
   );
   return { isOpen, ask, again, close: useCallback(() => setOpen(false), []), isLeaving: gate.leavingFor === change, error };
+}
+
+/** The change this page is back to finish, read once as it opens: a page opens the part that finishes it. */
+export function useReturningChange() {
+  const gate = useConfirmGate();
+  const [change] = useState(gate.waitingChange);
+  return change;
 }

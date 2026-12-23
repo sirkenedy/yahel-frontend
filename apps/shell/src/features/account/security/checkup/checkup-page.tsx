@@ -7,6 +7,7 @@ import { dayOf } from '../../linked-apps/linked-apps';
 import { EventTags } from '../activity/event-tags';
 import { UnfamiliarDialog } from '../activity/unfamiliar-dialog';
 import { activityMessages } from '../activity/messages';
+import { useReturningChange } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { Loaded, SecurityScreen } from '../page';
@@ -15,6 +16,7 @@ import { describeRecommendation } from '../recommendations';
 import { placeName } from '../security';
 import { firstOpen, sectionSummaries } from './checkup';
 import type { SectionSummary } from './checkup';
+import { sectionOf } from './checkup-search';
 import type { CheckupSection } from './checkup-search';
 import { CheckupApps } from './checkup-apps';
 import { CheckupDevices } from './checkup-devices';
@@ -25,7 +27,8 @@ export function CheckupPage({ open }: { open: CheckupSection | null }) {
   const { security, account, path } = useSecurity();
   const checkup = useQuery(checkupQuery(security, account));
   // Read as the page opens: the way back from "Confirm it's you" leaves the address before the checkup has loaded.
-  const [asked] = useState(open);
+  const returning = useReturningChange();
+  const [asked] = useState(() => open ?? sectionOf({}, returning));
   const count = checkup.data?.recommendations.length ?? 0;
   return (
     <SecurityScreen title={checkup.data ? c.title(count) : c.back} back={path()} lede={checkup.data ? c.lede(count) : undefined}>

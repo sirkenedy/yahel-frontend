@@ -49,8 +49,8 @@ describe('security checkup', () => {
   it('opens the section the address names, or the devices on the way back from confirming a sign-out', () => {
     expect(checkupSearchOf({ open: 'devices' })).toEqual({ open: 'devices' });
     expect(checkupSearchOf({ open: 'elsewhere' })).toEqual({});
-    expect(sectionOf({ resume: 'device-sign-out' })).toBe('devices');
-    expect(sectionOf({ resume: 'secure-account' })).toBe('devices');
-    expect(sectionOf({ resume: 'password' })).toBeNull();
+    expect(sectionOf({}, 'device-sign-out')).toBe('devices');
+    expect(sectionOf({}, 'secure-account')).toBe('devices');
+    expect(sectionOf({}, 'password')).toBeNull();
   });
 });

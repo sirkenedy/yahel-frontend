@@ -15,5 +15,5 @@ export const checkupSearchOf = (search: Record<string, unknown>): CheckupSearch 
  * The section to open first: the one the address names, or the devices on the way back from "Confirm it's you" for
  * signing one out, so the change finishes where it started.
  */
-export const sectionOf = (search: CheckupSearch & { resume?: string }): CheckupSection | null =>
-  search.open ?? (search.resume === 'device-sign-out' || search.resume === 'secure-account' ? 'devices' : null);
+export const sectionOf = (search: CheckupSearch, returning: string | null = null): CheckupSection | null =>
+  search.open ?? (returning === 'device-sign-out' || returning === 'secure-account' ? 'devices' : null);

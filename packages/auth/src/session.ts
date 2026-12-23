@@ -337,6 +337,15 @@ export const browserStorage = (): KeyValueStorage | null => {
   }
 };
 
+/** This tab's storage, for what must last only as long as the tab; `null` where it can't be reached. */
+export const tabStorage = (): KeyValueStorage | null => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+};
+
 export const createBrowserSession = (baseUrl: string, { rememberSlot = false }: BrowserSessionOptions = {}) =>
   createSession({
     baseUrl,

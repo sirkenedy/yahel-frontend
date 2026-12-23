@@ -1,6 +1,6 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
-import { credentials, shellAccountsUrl } from './support/api';
+import { credentials, shellAccountsUrl, signInCredentialId } from './support/api';
 import type { MockApi } from './support/api';
 import { openSecurity, passConfirm } from './support/security';
 import { boardAccount } from './support/security-screens/overview';
@@ -65,7 +65,7 @@ test.describe('shell: Confirm it’s you in the accounts app', () => {
     const sentTo = await passConfirm(page, api);
     expect(sentTo.origin).toBe(shellAccountsUrl);
     expect(Object.fromEntries(sentTo.searchParams)).toMatchObject({ account: 'handle-0-amara', do: 'password', return: expect.stringMatching(/^http:\/\/localhost:\d+\/$/) });
-    expect(calls(api, 'POST', '/v1/me/confirm/challenges').map((call) => call.body)).toEqual([{ returnPath: '/u/0/security/password?confirmed=1&resume=password' }]);
+    expect(calls(api, 'POST', '/v1/me/confirm/challenges').map((call) => call.body)).toEqual([{ returnPath: expect.stringMatching(/^\/u\/0\/security\/password\?confirmed=[\w-]{16,}$/) }]);
     // Back from confirming, the address is clean again, so a reload doesn't pretend to be confirmed.
     await expect(page).toHaveURL(/\/u\/0\/security\/password$/);
 
@@ -146,8 +146,47 @@ test.describe('shell: 2-Step Verification', () => {
     await expect(dialog).toContainText('Anyone who learns your password could get into your account.');
     await dialog.getByRole('button', { name: 'Turn off' }).click();
     await passConfirm(page, api);
-    expect(calls(api, 'POST', '/v1/me/confirm/challenges').at(-1)?.body).toEqual({ returnPath: '/u/0/security/two-step?confirmed=1&resume=two-step-off', secondStep: true });
+    expect(calls(api, 'POST', '/v1/me/confirm/challenges').at(-1)?.body).toEqual({ returnPath: expect.stringMatching(/^\/u\/0\/security\/two-step\?confirmed=[\w-]{16,}$/), secondStep: true });
     await expect(toast(page, '2-Step Verification is off. Your account is now easier to break into.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Turn on 2-Step Verification' })).toBeVisible();
+  });
+});
+
+test.describe('shell: a crafted way back', () => {
+  const forged = 'Zk9yZ2VkLW5vbmNlLTEyMzQ1';
+
+  test('opening a resume address directly finishes no change, whatever it names, and the address is cleaned', async ({ page }) => {
+    const api = await openSecurity(page, '', withTwoStepOn);
+    for (const address of [
+      `/u/0/security/passkeys?confirmed=${forged}&resume=passkey-remove&target=${signInCredentialId}`,
+      `/u/0/security/passkeys?confirmed=1&resume=passkey-remove&target=${signInCredentialId}`,
+      `/u/0/security/two-step?confirmed=${forged}&resume=two-step-off`,
+    ]) {
+      await page.goto(address);
+      await expect(page).toHaveURL(new RegExp(`${address.split('?')[0]!.replace(/\//g, '\\/')}$`));
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    }
+    expect(calls(api, 'DELETE', /^\/v1\/auth\/passkey\//)).toHaveLength(0);
+    expect(calls(api, 'POST', '/v1/me/two-step/off')).toHaveLength(0);
+    expect(calls(api, 'POST', '/v1/me/confirm/challenges')).toHaveLength(0);
+  });
+
+  test('a forged confirmed mark doesn’t skip Confirm it’s you before the password, phone and recovery forms', async ({ page }) => {
+    const api = await openSecurity(page, '', { withoutPasskey: true });
+    await page.goto(`/u/0/security/password?confirmed=${forged}`);
+    await page.waitForURL(`${shellAccountsUrl}/challenge?**`);
+    expect(new URL(page.url()).searchParams.get('do')).toBe('password');
+
+    for (const [path, button, change] of [
+      ['two-step/phones', 'Add phone number', 'phone-add'],
+      ['recovery-phone', 'Add recovery phone', 'recovery-phone'],
+      ['recovery-email', 'Add recovery email', 'recovery-email'],
+    ] as const) {
+      await page.goto(`/u/0/security/${path}?confirmed=${forged}`);
+      await page.getByRole('button', { name: button }).click();
+      await page.waitForURL(`${shellAccountsUrl}/challenge?**`);
+      expect(new URL(page.url()).searchParams.get('do')).toBe(change);
+    }
+    expect(calls(api, 'POST', '/v1/me/confirm/challenges')).toHaveLength(4);
   });
 });
