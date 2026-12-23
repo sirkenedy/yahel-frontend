@@ -44,6 +44,18 @@ type SignInOutcome = 'signed-in' | 'offer' | 'second-step' | 'phone-check' | 'ch
 
 const isExpiredChallenge = (error: unknown) => isApiError(error) && error.code === 'INVALID_TOKEN';
 
+const loadSecurityClient = () => import('@yahel/api-client/security');
+// The steps whose sign-in can end on "Simplify your sign-in".
+const offerFollows: ReadonlySet<SignInStep> = new Set(['password', 'confirm-email', 'code', 'new-password', 'change-password']);
+
+/**
+ * Fetches the offer check's code as a step that can lead to it opens, where this browser can make a passkey, so after
+ * the sign-in only the check's two reads are waited for.
+ */
+export function preloadPasskeyOfferCheck(step: SignInStep, registrar: PasskeyRegistrar | null) {
+  if (offerFollows.has(step) && registrar?.isSupported()) void loadSecurityClient().catch(() => undefined);
+}
+
 /**
  * Every request the sign-in flow makes and where each outcome leads. Nothing here renders; the provider
  * turns these into `actions` and `meta.requests`. A new flow gets its own file of this shape.
@@ -99,7 +111,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     const { handle } = session.store.getState();
     if (!registrar?.isSupported() || !handle || passkeyOfferSnoozed(handle)) return false;
     try {
-      const { createSecurityClient } = await import('@yahel/api-client/security');
+      const { createSecurityClient } = await loadSecurityClient();
       const security = createSecurityClient(session.api);
       const [devices, passkeysOfAccount] = await Promise.all([security.devices.list(), security.passkeys.list()]);
       return !hasPasskeyHere(devices, passkeysOfAccount);
