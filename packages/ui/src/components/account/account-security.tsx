@@ -2,9 +2,7 @@ import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { encode } from 'uqr';
 import { AccountFace } from '../flow/account';
-import { FlowPasswordField } from '../flow/flow-field';
 import { FlowIcon } from '../flow/flow-icon';
-import { AccountDialog } from './account-parts';
 import type { FlowIconName } from '../flow/flow-icon';
 
 /**
@@ -76,6 +74,8 @@ export function AccountGroup({ title, aside, lede, children }: AccountGroupProps
 
 export interface AccountItemProps {
   icon?: FlowIconName;
+  /** Draws the icon on a tinted circle: `success` for something that is on. */
+  iconTone?: 'success' | 'warning';
   title: ReactNode;
   detail?: ReactNode;
   /** At the end of the line: a button. */
@@ -83,11 +83,11 @@ export interface AccountItemProps {
 }
 
 /** One thing in a card, with what it is, a line about it and what can be done to it. */
-export function AccountItem({ icon, title, detail, action }: AccountItemProps) {
+export function AccountItem({ icon, iconTone, title, detail, action }: AccountItemProps) {
   return (
     <div className="ws-acct-item">
       {icon ? (
-        <span className="ws-acct-item__icon">
+        <span className="ws-acct-item__icon" data-tone={iconTone}>
           <FlowIcon name={icon} />
         </span>
       ) : null}
@@ -135,6 +135,44 @@ export function AccountCodes({ label, codes }: { label: string; codes: readonly 
   );
 }
 
+const illustrations = {
+  /** 2-Step Verification: a shield with a lock. */
+  shield: (
+    <>
+      <circle className="ws-acct-art__tint" cx="100" cy="72" r="58" />
+      <path className="ws-acct-art__accent" d="M100 26l34 14v24c0 22-14 40-34 48-20-8-34-26-34-48V40z" />
+      <path className="ws-acct-art__pale" d="M100 36l26 10v18c0 17-11 31-26 38z" />
+      <rect className="ws-acct-art__paper" x="86" y="58" width="28" height="22" rx="5" />
+      <path className="ws-acct-art__shackle" d="M92 58v-6a8 8 0 0 1 16 0v6" />
+      <circle className="ws-acct-art__accent" cx="100" cy="69" r="3.2" />
+      <circle className="ws-acct-art__warm" cx="38" cy="40" r="7" />
+      <circle className="ws-acct-art__fresh" cx="162" cy="104" r="9" />
+      <path className="ws-acct-art__spark" d="M150 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" />
+    </>
+  ),
+};
+
+export type AccountIllustrationName = keyof typeof illustrations;
+
+/** A decorative drawing beside a page's introduction, in the theme's own colours. Hidden from assistive technology. */
+export function AccountIllustration({ name }: { name: AccountIllustrationName }) {
+  return (
+    <svg className="ws-acct-art" viewBox="0 0 200 140" aria-hidden="true">
+      {illustrations[name]}
+    </svg>
+  );
+}
+
+/** A page's introduction: its words, and a drawing beside them (above them on a phone). */
+export function AccountIntro({ illustration, children }: { illustration: AccountIllustrationName; children: ReactNode }) {
+  return (
+    <div className="ws-acct-intro">
+      <div className="ws-acct-intro__text">{children}</div>
+      <AccountIllustration name={illustration} />
+    </div>
+  );
+}
+
 /** The large icon tile at the top of an explaining card. */
 export function AccountHero({ icon, tone }: { icon: FlowIconName; tone?: 'success' }) {
   return (
@@ -160,81 +198,5 @@ export function ConfirmPersonRow({ person }: { person: ConfirmPerson }) {
         <span className="ws-acct-note">{person.email}</span>
       </span>
     </div>
-  );
-}
-
-export interface ConfirmIdentityLabels {
-  title: string;
-  text: string;
-  /** For an account without a password: what the device will ask. */
-  passkeyText: string;
-  password: string;
-  next: string;
-  usePasskey: string;
-  checking: string;
-  cancel: string;
-  close: string;
-  tryAgain: string;
-  show: string;
-  hide: string;
-  showPassword: string;
-  hidePassword: string;
-}
-
-export interface ConfirmIdentityDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  /** An account without a password confirms with a passkey: no field, and the action opens the device's prompt. */
-  withPasskey: boolean;
-  person: ConfirmPerson;
-  password: string;
-  onPasswordChange: (value: string) => void;
-  /** Told at the field: nothing typed, or the wrong password. */
-  fieldError?: string | null;
-  /** Told in the dialog: too many tries, the connection, a passkey that didn't work. */
-  error?: string | null;
-  isPending: boolean;
-  onConfirm: () => void;
-  labels: ConfirmIdentityLabels;
-}
-
-/**
- * "Confirm it's you" (board 24) as a dialog, for any request the server answers with `CONFIRM_REQUIRED`. Presentational:
- * `useConfirmGate` and `useConfirmIdentity` in `@yahel/auth` hold the request and the retry.
- */
-export function ConfirmIdentityDialog({ isOpen, onClose, withPasskey, person, password, onPasswordChange, fieldError, error, isPending, onConfirm, labels }: ConfirmIdentityDialogProps) {
-  return (
-    <AccountDialog
-      isOpen={isOpen}
-      onClose={onClose}
-      tone="primary"
-      title={labels.title}
-      closeLabel={labels.close}
-      cancelLabel={labels.cancel}
-      confirmLabel={withPasskey ? labels.usePasskey : labels.next}
-      pendingLabel={labels.checking}
-      isPending={isPending}
-      error={error}
-      retryLabel={labels.tryAgain}
-      onConfirm={onConfirm}
-      fields={
-        withPasskey ? undefined : (
-          <FlowPasswordField
-            label={labels.password}
-            value={password}
-            onChange={onPasswordChange}
-            error={fieldError ?? undefined}
-            autoComplete="current-password"
-            showText={labels.show}
-            hideText={labels.hide}
-            showLabel={labels.showPassword}
-            hideLabel={labels.hidePassword}
-          />
-        )
-      }
-    >
-      <p>{withPasskey ? labels.passkeyText : labels.text}</p>
-      <ConfirmPersonRow person={person} />
-    </AccountDialog>
   );
 }

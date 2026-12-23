@@ -15,6 +15,8 @@ export interface AccountSection {
   label: string;
   icon: FlowIconName;
   href: string;
+  /** A count beside the label, such as the recommendations left: `text` is drawn, `label` is read ("5 recommendations"). */
+  badge?: { text: string; label: string };
 }
 
 export interface AccountShellLabels {
@@ -75,11 +77,25 @@ export function AccountShell({ labels, header, sections, currentId, footer, toas
       <ul className="ws-acct__sections">
         {sections.map((section) => (
           <li key={section.id}>
-            <Link className="ws-acct__section" href={section.href} aria-current={section.id === currentId ? 'page' : undefined} aria-label={narrow ? section.label : undefined} onPress={() => setOpen(false)}>
+            <Link
+              className="ws-acct__section"
+              href={section.href}
+              aria-current={section.id === currentId ? 'page' : undefined}
+              aria-label={narrow ? [section.label, section.badge?.label].filter(Boolean).join(', ') : undefined}
+              onPress={() => setOpen(false)}
+            >
               <span className="ws-acct__glyph" title={narrow ? section.label : undefined}>
                 <FlowIcon name={section.icon} />
               </span>
               <span className="ws-acct__label">{section.label}</span>
+              {section.badge ? (
+                <>
+                  <span className="ws-acct__badge" aria-hidden="true">
+                    {section.badge.text}
+                  </span>
+                  <span className="ws-flow-hidden">, {section.badge.label}</span>
+                </>
+              ) : null}
             </Link>
           </li>
         ))}

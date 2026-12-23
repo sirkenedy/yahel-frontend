@@ -92,10 +92,12 @@ export interface FlowPasswordFieldProps extends Omit<FlowTextFieldProps, 'type' 
   hideLabel: string;
   isRevealed?: boolean;
   onRevealedChange?: (isRevealed: boolean) => void;
+  /** Draws the control as an eye instead of its words, as Yahel Account does; its accessible name is unchanged. */
+  eye?: boolean;
 }
 
 /** A password field with a show and hide control inside its border. */
-export function FlowPasswordField({ showText, hideText, showLabel, hideLabel, isRevealed, onRevealedChange, ...props }: FlowPasswordFieldProps) {
+export function FlowPasswordField({ showText, hideText, showLabel, hideLabel, isRevealed, onRevealedChange, eye = false, ...props }: FlowPasswordFieldProps) {
   const [internal, setInternal] = useState(false);
   const revealed = isRevealed ?? internal;
   const change = (next: boolean) => {
@@ -110,7 +112,7 @@ export function FlowPasswordField({ showText, hideText, showLabel, hideLabel, is
       spellCheck="false"
       trailing={
         <ToggleButton className="ws-flow-field__toggle" isSelected={revealed} isDisabled={props.isDisabled} onChange={change} aria-label={revealed ? hideLabel : showLabel}>
-          {revealed ? hideText : showText}
+          {eye ? <FlowIcon name={revealed ? 'eye-off' : 'eye'} /> : revealed ? hideText : showText}
         </ToggleButton>
       }
     />

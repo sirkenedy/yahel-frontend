@@ -23,6 +23,14 @@ const outlines = {
   computer: 'M3.5 5h17v11h-17zM9 20h6M12 16v4',
   send: 'M20.5 3.5 3.5 10.5l7 3 3 7zM20.5 3.5l-10 10',
   printer: 'M7 9.5V4h10v5.5M7 17.5H4.5v-8h15v8H17M7 14.5h10V20H7z',
+  /** An authenticator app: a QR code. */
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 19v1M19 14h1',
+  /** The Yahel prompt: a phone with a tick. */
+  'phone-check': 'M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5zM9.5 11.5l2 2 3.5-3.5',
+  /** A 2-Step Verification phone: a phone with a message. */
+  'phone-message': 'M5 6.5h9a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1zM8.5 17.5h2M7 10.5h5M14.5 3h5.5v4.5h-3.5L15 9V7.5h-.5',
+  /** Backup codes: a list. */
+  codes: 'M6 3.5h12v17H6zM9 8h6M9 11.5h6M9 15h4',
   phone: 'M8 3.5h8a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5zM11 17.5h2',
   mail: 'M4.5 6h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 7.5l8 6 8-6',
   moon: 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z',
