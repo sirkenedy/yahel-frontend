@@ -38,6 +38,7 @@ What exists and what is next. Tick items when they merge; never delete or reorde
 - [x] Hand the shell's sign-in over to the accounts app (`VITE_ACCOUNTS_URL`, `decisions.md` F-93)
 - [x] Yahel Account, Linked apps (OAuth 2b-3, boards 38 to 43 and 45 of the "Yahel Account" canvas), in the shell, whose home `/u/<slot>/` it is (`decisions.md` F-141): the frame, the list by Sign in with Yahel and by access to data with search and a product filter, an app's page, and taking away sign-in, data access or both. Not built: board 44 (the prompts setting, no backend), "Report this app" and "Linked accounts" (no backend), Home and Personal info
 - [x] Yahel Account, Security and sign-in, part 3a (boards 19 and 22 to 36, `decisions.md` F-147): the overview, change password, 2-Step Verification with an authenticator app and backup codes, passkeys, the recovery email and phone with their 7-day wait, devices with "Was this you?" and signing out, and one "Confirm it's you" for every change that needs it. Not built: the recommendations and security checkup, recent activity and "Find a lost phone" (3b, 3c), the Yahel prompt and text message as second steps (no backend), the device's browser ("Signed in with", not in `GET /auth/devices`)
+- [x] Yahel Account, Security and sign-in, the updated design (`decisions.md` F-148, F-149): "Confirm it's you" in the accounts app for every sensitive change, the "Simplify your sign-in" passkey offer, the sign-in second step with a passkey and a texted code; in the shell the overview (recommendations, recent activity, devices by kind, Find, linked apps), password with "Where you'll stay signed in", the 2-Step hub, authenticator, backup codes (shown once), Yahel prompt (no phones yet), passkeys (create here, on another device or a key, try, rename, remove), 2-Step phones and the recovery phone saved after a confirm, the recovery email with its emailed code, devices and a device's page, Find your phone, security events and the activity list, the security checkup, and the header search. Not built: ringing, locating or locking a phone (no backend; Find says so), the Yahel prompt itself (no phone app), voice calls (owner)
 - [ ] "Trust this device" on the second step, "Keep me signed in", the language menu (decisions O-10). The account menu is done (F-91)
 
 ## Then: organisations
@@ -74,7 +75,7 @@ What exists and what is next. Tick items when they merge; never delete or reorde
 Each is in `packages/api-client/src/standins/`, behind an interface in `capabilities.ts`. When the endpoint exists: add the client method, select it in `createAccountCapabilities`, extend `e2e/support/api.ts`, delete the stand-in.
 
 - [x] Passkey sign-in: now real, `POST /v1/auth/passkey/authenticate/begin` and `/finish` (simplewebauthn JSON; the challenge token goes from begin to finish; a phone check can come before the session, as after a password). The stand-in is removed (`decisions.md` F-107)
-- [ ] Second-step code by text (`text-codes.ts`): `POST /v1/auth/mfa/challenge/sms` for an open challenge; the code is then accepted by the existing `POST /v1/auth/mfa/challenge`
+- [x] Second-step code by text: now real, `POST /v1/auth/mfa/challenge/sms/send` for an open challenge, then `POST /v1/auth/mfa/challenge` with `method: 'sms'`; offered only when the sign-in names `sms` among its second steps. The stand-in is removed (`decisions.md` F-149)
 - [x] Accounts known on this device: now real, `GET /v1/auth/accounts` and `DELETE /v1/auth/accounts/{handle}`, scoped to the browser's own cookie (the stand-in is removed, F-91)
 - [ ] Recovery destinations and a texted reset code (`recovery-by-phone.ts`): `POST /v1/auth/recovery/options` returning masked destinations, identical for unknown addresses, and a `channel` on `POST /v1/auth/forgot-password`
 - [ ] Help finding an account (`help-desk.ts`): `POST /v1/auth/account-help`
@@ -155,7 +156,7 @@ These are requirements on the backend, written down so the stand-ins are not mis
 
   Until then nothing stops an administrator without a passkey from opening Admin's address directly, and the app keeps `passkeyRequired: false` (below).
 - **Admin access** (`GET /v1/auth/contexts` and `GET /v1/auth/passkey/list`, real): the current context comes from the session's token, never from the request. `passkeyRequired` must become the server’s own statement that every rule under “Admins must use a passkey” is enforced for this workspace; until there is one the app assumes `false`.
-- **Still missing** (stand-ins remain): the second-step code by text, recovery by phone, account help, the sign-up choices, the maintenance window, domains to buy, and plans, prices and checkout.
+- **Still missing** (stand-ins remain): recovery by phone, account help, the sign-up choices, the maintenance window, domains to buy, and plans, prices and checkout.
 - **Second-step code by text** and **account help**: rate limit by challenge or by caller, and answer the same way whether or not anything was sent.
 
 ## Admin: Groups
