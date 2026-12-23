@@ -157,7 +157,8 @@ export function createApiClient(options: ApiClientOptions) {
       removeAccount: (handle: string) => request<Schemas['ClientRemovedResponseDto']>('DELETE', '/api/v1/auth/accounts/{handle}', { params: { handle } }),
       /** Finishes a sign-in refused with `FIRST_LOGIN_PASSWORD_CHANGE_REQUIRED`: the new password, with the token that refusal carried, signs in as login does. */
       completePasswordChange: (body: Schemas['PasswordChangeRequiredDto']) => request<AuthTokens>('POST', '/api/v1/auth/password-change-required', { body }),
-      mfaChallenge: (body: Schemas['MfaChallengeSubmitDto']) => request<AuthTokens>('POST', '/api/v1/auth/mfa/challenge', { body }),
+      /** The second step: a code (`method: 'sms'` for a texted one), or a passkey's answer to `passkeys.authenticateBegin`. */
+      mfaChallenge: (body: Omit<Schemas['MfaChallengeSubmitDto'], 'passkeyResponse'> & { passkeyResponse?: AuthenticationResponseJSON }) => request<AuthTokens>('POST', '/api/v1/auth/mfa/challenge', { body }),
       /** Texts a sign-in code to the account's ready 2-Step phone; `mfaChallenge` takes it with `method: 'sms'`. */
       mfaSmsSend: (challengeToken: string) => request<CodeSent>('POST', '/api/v1/auth/mfa/challenge/sms/send', { body: { challengeToken } }),
       forgotPassword: (body: Schemas['ForgotPasswordDto']) => request<Acknowledgement>('POST', '/api/v1/auth/forgot-password', { body }),

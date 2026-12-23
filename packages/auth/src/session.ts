@@ -1,5 +1,5 @@
 import { accountDirectoryOf, createApiClient, isApiError, isMfaRequired, isPhoneRequired } from '@yahel/api-client';
-import type { ApiClient, AuthTokens, PhoneChallengeSendBody, Profile, RegisterBusinessBody } from '@yahel/api-client';
+import type { ApiClient, AuthTokens, PhoneChallengeSendBody, Profile, RegisterBusinessBody, SecondStep } from '@yahel/api-client';
 import { createStore } from 'zustand/vanilla';
 
 export type SessionStatus = 'unknown' | 'signed-out' | 'signed-in';
@@ -17,8 +17,14 @@ export interface SignedInAccount {
   handle: string;
 }
 
-/** `phone-required`: no session until a code texted to the account's phone is checked (`completePhoneCheck`). */
-export type SignInResult = ({ ok: true } & SignedInAccount) | { ok: false; reason: 'mfa-required' | 'phone-required'; challengeToken: string };
+/**
+ * `phone-required`: no session until a code texted to the account's phone is checked (`completePhoneCheck`).
+ * `mfa-required` says which second steps are set up and whether backup codes are left, as the server does.
+ */
+export type SignInResult =
+  | ({ ok: true } & SignedInAccount)
+  | { ok: false; reason: 'mfa-required'; challengeToken: string; methods?: SecondStep[]; backupCodes?: boolean }
+  | { ok: false; reason: 'phone-required'; challengeToken: string };
 
 /**
  * What happened to the accounts that this tab did not do itself: in another tab, or on the server.
@@ -250,7 +256,7 @@ export function createSession(options: SessionOptions) {
     async signIn(email: string, password: string): Promise<SignInResult> {
       const result = await api.auth.login({ email, password });
       if (isPhoneRequired(result)) return { ok: false, reason: 'phone-required', challengeToken: result.challengeToken };
-      if (isMfaRequired(result)) return { ok: false, reason: 'mfa-required', challengeToken: result.challengeToken };
+      if (isMfaRequired(result)) return { ok: false, reason: 'mfa-required', challengeToken: result.challengeToken, methods: result.methods, backupCodes: result.backupCodes };
       return { ok: true, ...(await signedIn(result)) };
     },
 
