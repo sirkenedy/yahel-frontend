@@ -15,7 +15,15 @@ import { eventsMessages as e } from './messages';
 const s = e.secure;
 
 /** What "No, secure …" answers about: a device to sign out, or an event, whose device decides what is signed out. */
-export type SecureSubject = { kind: 'device'; name: string } | { kind: 'event'; device: EventDevice; name: string; undo: string };
+export type SecureSubject = { kind: 'device'; name: string } | { kind: 'event'; device: EventDevice; name: string; undo: string | null };
+
+/** The dialog's points: what is signed out, what is taken back, and what the person does next. */
+export function securePoints(subject: SecureSubject, passwordless: boolean) {
+  const undo = subject.kind === 'event' ? subject.undo : null;
+  if (subject.kind === 'event' && subject.device === 'this') return passwordless ? s.thisDevicePointsNoPassword(undo ?? s.undoNothing) : s.thisDevicePoints(undo ?? s.undoNothing);
+  const [signOut, ...after] = passwordless ? s.otherDeviceNoPassword(subject.name) : s.otherDevice(subject.name);
+  return [signOut!, ...(undo ? [s.otherDeviceUndo(undo)] : []), ...after];
+}
 
 /** What is said once secured, on the way to the password (or the passkeys, for an account without one). */
 export function securedText(subject: SecureSubject, passwordless: boolean, kept: readonly string[]) {
@@ -82,14 +90,8 @@ export function SecureAccountDialog({ isOpen, onClose, subject, passwordless, is
       retryLabel={m.tryAgain}
       onConfirm={onConfirm}
     >
-      {here ? (
-        <>
-          <p>{s.thisDevice}</p>
-          <AccountChecks items={passwordless ? s.thisDevicePointsNoPassword(subject.undo) : s.thisDevicePoints(subject.undo)} />
-        </>
-      ) : (
-        <AccountChecks items={passwordless ? s.otherDeviceNoPassword(subject.name) : s.otherDevice(subject.name)} />
-      )}
+      {here ? <p>{s.thisDevice}</p> : null}
+      <AccountChecks items={securePoints(subject, passwordless)} />
     </AccountDialog>
   );
 }

@@ -7,6 +7,7 @@ import { boardEvents } from './support/security-api';
 import type { MockEvent } from './support/security-api';
 import { allProtected, openCheckup, openDevice, openPhone, passkeyEvent, withMoreEvents } from './support/security-screens/devices';
 import { boardAccount } from './support/security-screens/overview';
+import { boardPhones } from './support/security-screens/phones';
 
 const calls = (api: MockApi, method: string, path: string | RegExp) => api.calls.filter((call) => call.method === method && (typeof path === 'string' ? call.path === path : path.test(call.path)));
 const toast = (page: Page, text: string) => page.getByText(text, { exact: true });
@@ -185,6 +186,22 @@ test.describe('shell: Security events', () => {
     await passConfirm(page, api);
     await expect(toast(page, 'Signed out everywhere else. Now check your passkeys. We kept your passkey, as it’s how you sign in.')).toBeVisible();
     await expect(page).toHaveURL(/\/u\/0\/security\/passkeys$/);
+  });
+
+  test('securing a 2-Step phone added from another device says it will remove the phone, and removes it', async ({ page }) => {
+    const phoneAdded: MockEvent = { id: 'ev-phone', kind: 'two_step_phone_added', createdAt: new Date(Date.now() - 3_600_000).toISOString(), clientId: 'client-windows', isNew: true, state: 'open', ref: 'twoStepPhone', added: 'ph-backup' };
+    const api = await openSecurity(page, 'activity/ev-phone', { security: { [credentials.email]: { phones: boardPhones(), events: [phoneAdded, ...boardEvents()] } } });
+    await page.getByRole('button', { name: 'No, secure account' }).click();
+    const dialog = page.getByRole('alertdialog', { name: 'Let’s secure your account' });
+    await expect(dialog.getByRole('listitem')).toHaveText(['We’ll sign out Windows PC now', 'We’ll undo the change: remove the new phone number', 'Then you’ll change your password', 'Turn on 2-Step Verification after, so this can’t happen again']);
+    await dialog.getByRole('button', { name: 'Sign out and continue' }).click();
+    await passConfirm(page, api);
+    await expect(toast(page, 'We signed out Windows PC. Now change your password.')).toBeVisible();
+
+    await page.goto('/u/0/security/two-step/phones');
+    await expect(page.getByRole('heading', { name: 'Yahel will use this number first' })).toBeVisible();
+    await expect(page.getByText('+234 *** *** 0142')).toBeVisible();
+    await expect(page.getByText('+234 *** *** 2233')).toHaveCount(0);
   });
 
   test('an event older than 28 days, or not this account’s, isn’t here', async ({ page }) => {

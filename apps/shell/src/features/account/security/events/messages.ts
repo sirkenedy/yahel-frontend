@@ -78,8 +78,17 @@ export const eventsMessages = {
     thisDevice: 'This happened on the device you’re using now, so someone may know your password or had this device. We’ll:',
     thisDevicePoints: (undo: string) => ['Sign you out everywhere else', 'Ask you to change your password', `Undo the change: ${undo}`],
     thisDevicePointsNoPassword: (undo: string) => ['Sign you out everywhere else', 'Ask you to check your passkeys', `Undo the change: ${undo}`],
-    undo: { passkey_added: 'remove the new passkey', authenticator_added: 'remove the authenticator' } as Partial<Record<SecurityEventKind, string>>,
+    /** What the backend's secure takes back for each kind; a kind not here changes nothing but the sign-out. */
+    undo: {
+      passkey_added: 'remove the new passkey',
+      authenticator_added: 'remove the authenticator',
+      two_step_phone_added: 'remove the new phone number',
+      recovery_phone_changed: 'put back your previous recovery phone',
+      recovery_email_changed: 'put back your previous recovery email',
+    } as Partial<Record<SecurityEventKind, string>>,
     undoNothing: 'check your recent changes',
+    /** Added to another device's points when the event changed something the backend takes back. */
+    otherDeviceUndo: (undo: string) => `We’ll undo the change: ${undo}`,
     signedOutDevice: (device: string) => `We signed out ${device}. Now change your password.`,
     signedOutDeviceNoPassword: (device: string) => `We signed out ${device}. Now check your passkeys.`,
     signedOutElsewhere: 'Signed out everywhere else. Now change your password.',

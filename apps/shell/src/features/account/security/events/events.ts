@@ -33,8 +33,11 @@ export function eventWording(event: Pick<SecurityEventDetails, 'kind' | 'deviceN
   return { heading: words.heading(event.deviceName), text: helpSignOut ? `${words.text} ${e.helpSignOut}` : words.text };
 }
 
-/** What "No, secure account" takes back, as the dialog says it: only what the backend undoes (a passkey or an authenticator it added). */
-export const undoOf = (event: Pick<SecurityEvent, 'kind'>) => e.secure.undo[event.kind] ?? e.secure.undoNothing;
+/**
+ * What "No, secure account" takes back, as the dialog says it: only what the backend undoes (a passkey, an authenticator
+ * or a 2-Step phone it added, a recovery contact it changed), or null when it only signs out.
+ */
+export const undoOf = (event: Pick<SecurityEvent, 'kind'>) => e.secure.undo[event.kind] ?? null;
 
 /** An event names only its device's system: a phone's for iOS and Android, a computer's otherwise. */
 export const eventDeviceIcon = (os: string | null) => (os && /ios|iphone|ipad|android/i.test(os) ? ('phone' as const) : ('computer' as const));

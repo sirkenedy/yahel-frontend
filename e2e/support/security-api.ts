@@ -71,7 +71,11 @@ export interface MockEvent {
   ref: EventRef | null;
   /** The passkey, phone or app it added, for "No, secure account" to take back. */
   added?: string;
+  /** The recovery contact as it was before, put back by "No, secure account" while the contact is still `value`. */
+  restores?: { value: string | null; previous: RecoveryContact };
 }
+
+type RecoveryContact = SecurityAccount['recovery']['phone'] | SecurityAccount['recovery']['recoveryEmail'];
 
 const session = (sessionId: string, browser: string | null, minutesAgo: number, app?: string, current = false): MockSession => ({
   sessionId,
@@ -272,9 +276,9 @@ export function createSecurityMock(context: SecurityMockContext) {
       .map((event) => eventOut(mine, event)),
   });
   const devicesOut = (mine: Security) => [...mine.devices].sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt)).map((device) => deviceOut(mine, device));
-  const record = (mine: Security, kind: EventKind, ref: EventRef | null = null, added?: string) => {
+  const record = (mine: Security, kind: EventKind, ref: EventRef | null = null, added?: string, restores?: MockEvent['restores']) => {
     const current = mine.devices.find((device) => device.current);
-    mine.events.push({ id: nextId('ev'), kind, createdAt: new Date().toISOString(), clientId: current?.clientId ?? null, isNew: true, state: 'open', ref, added });
+    mine.events.push({ id: nextId('ev'), kind, createdAt: new Date().toISOString(), clientId: current?.clientId ?? null, isNew: true, state: 'open', ref, added, restores });
   };
 
   const recommendationsOf = (account: SecurityAccount, mine: Security) => {
@@ -400,15 +404,25 @@ export function createSecurityMock(context: SecurityMockContext) {
         return answer({ id: event.id, state: event.state });
       }
       if (eventPath[2] === 'secure' && method === 'POST') {
+        // As the backend: a secured event does nothing again, and each take-back skips what has changed since.
+        if (event.state === 'secured') return answer({ next: 'password', kept: [] });
         const kept: EventRef[] = [];
         if (device && !device.current) mine.devices = mine.devices.filter((known) => known !== device);
         else mine.devices = mine.devices.filter((known) => known.current);
-        if (event.ref === 'passkey' && event.added) {
+        const addedPasskey = account.passkeys.findIndex((passkey) => passkey.credentialId === event.added);
+        if (event.ref === 'passkey' && addedPasskey >= 0) {
           if (!account.hasPassword && account.passkeys.length === 1) kept.push('passkey');
-          else account.passkeys.splice(account.passkeys.findIndex((passkey) => passkey.credentialId === event.added), 1);
+          else account.passkeys.splice(addedPasskey, 1);
         }
-        if (event.ref === 'twoStepPhone' && event.added) mine.phones = mine.phones.filter((phone) => phone.id !== event.added);
+        const addedPhone = mine.phones.find((phone) => phone.id === event.added);
+        if (event.ref === 'twoStepPhone' && addedPhone) {
+          mine.phones = mine.phones.filter((phone) => phone !== addedPhone);
+          if (addedPhone.first && mine.phones[0]) mine.phones[0].first = true;
+        }
         if (event.ref === 'totp') mine.totp = { on: false, enrolling: false, since: null };
+        const contactKey = event.ref === 'recoveryPhone' ? 'phone' : event.ref === 'recoveryEmail' ? 'recoveryEmail' : null;
+        if (contactKey && event.restores && account.recovery[contactKey].value === event.restores.value) Object.assign(account.recovery[contactKey], structuredClone(event.restores.previous));
+        if (!methodsOf(account, mine).length) mine.switchOn = false;
         event.state = 'secured';
         return answer({ next: 'password', kept });
       }
@@ -444,8 +458,8 @@ export function createSecurityMock(context: SecurityMockContext) {
       if (method === 'POST') {
         const number = String(body?.['phone'] ?? '');
         if (!/^\+\d{8,15}$/.test(number)) return refuse(400, 'VALIDATION_ERROR');
-        if (mine.phones.some((phone) => phone.number === number)) return refuse(409, 'TWO_STEP_PHONE_EXISTS');
-        if (mine.phones.length >= 5) return refuse(409, 'TWO_STEP_PHONE_LIMIT');
+        if (mine.phones.some((phone) => phone.number === number)) return refuse(409, 'TWO_STEP_PHONE_ALREADY_ADDED');
+        if (mine.phones.length >= 5) return refuse(409, 'TWO_STEP_PHONE_LIMIT_REACHED');
         const phone = { id: nextId('ph'), number, first: mine.phones.length === 0, addedAt: new Date().toISOString(), usableAt: ahead(24) };
         mine.phones.push(phone);
         record(mine, 'two_step_phone_added', 'twoStepPhone', phone.id);
@@ -455,7 +469,7 @@ export function createSecurityMock(context: SecurityMockContext) {
     const phonePath = /^\/v1\/me\/two-step\/phones\/([^/]+)$/.exec(path);
     if (phonePath) {
       const phone = mine.phones.find((known) => known.id === decodeURIComponent(phonePath[1]!));
-      if (!phone) return refuse(404, 'RESOURCE_NOT_FOUND');
+      if (!phone) return refuse(404, 'TWO_STEP_PHONE_NOT_FOUND');
       if (method === 'DELETE') {
         mine.phones = mine.phones.filter((known) => known !== phone);
         if (phone.first && mine.phones[0]) mine.phones[0].first = true;
@@ -531,12 +545,13 @@ export function createSecurityMock(context: SecurityMockContext) {
     }
     if (method === 'GET' && path === '/v1/me/recovery') return answer(account.recovery);
     if (path === '/v1/me/recovery/phone' && (method === 'PUT' || method === 'DELETE')) {
+      const previous = structuredClone(account.recovery.phone);
       if (method === 'PUT') {
         const number = String(body?.['phone'] ?? '');
         if (!/^\+\d{8,15}$/.test(number)) return refuse(400, 'VALIDATION_ERROR');
         account.recovery.phone = { configured: true, verified: false, value: maskNumber(number), lastUpdatedAt: new Date().toISOString(), pending: null };
       } else account.recovery.phone = { configured: false, verified: false, value: null, lastUpdatedAt: new Date().toISOString(), pending: null };
-      record(mine, 'recovery_phone_changed', 'recoveryPhone');
+      record(mine, 'recovery_phone_changed', 'recoveryPhone', undefined, { value: account.recovery.phone.value, previous });
       return answer(account.recovery);
     }
     if (method === 'POST' && path === '/v1/me/recovery/email/send-code') {
@@ -556,9 +571,10 @@ export function createSecurityMock(context: SecurityMockContext) {
       }
       if (body?.['code'] !== emailedCode) return refuse(401, 'INVALID_TOKEN');
       const [local = '', domain = ''] = mine.emailCode.email.split('@');
+      const previous = structuredClone(account.recovery.recoveryEmail);
       account.recovery.recoveryEmail = { configured: true, verified: true, value: `${local.charAt(0)}***@${domain}`, lastUpdatedAt: new Date().toISOString(), pending: null };
       mine.emailCode = null;
-      record(mine, 'recovery_email_changed', 'recoveryEmail');
+      record(mine, 'recovery_email_changed', 'recoveryEmail', undefined, { value: account.recovery.recoveryEmail.value, previous });
       return answer(account.recovery);
     }
     if (method === 'GET' && path === '/v1/auth/devices') {
