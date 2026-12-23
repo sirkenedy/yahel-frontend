@@ -94,6 +94,8 @@ export interface PasskeyAttestation {
   clientDataJSON: string;
   attestationObject: string;
   transports: string[];
+  /** Where the device says the passkey lives (`authenticatorAttachment`), when it says. */
+  attachment?: 'platform' | 'cross-platform';
 }
 
 /**
@@ -102,7 +104,8 @@ export interface PasskeyAttestation {
  */
 export interface PasskeyRegistration {
   beginForAccount(): Promise<PasskeyCreationOptions>;
-  finish(challengeToken: string, attestation: PasskeyAttestation): Promise<void>;
+  /** `deviceName` labels it in the account's list (1 to 20 characters). */
+  finish(challengeToken: string, attestation: PasskeyAttestation, deviceName?: string): Promise<void>;
 }
 
 export interface AddressCheck {

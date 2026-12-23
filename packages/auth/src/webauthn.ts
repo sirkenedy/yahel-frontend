@@ -13,3 +13,6 @@ export const toBase64Url = (buffer: ArrayBuffer) =>
 
 /** Closing the prompt and letting it time out are not errors to show. */
 export const isDismissal = (error: unknown) => error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'AbortError');
+
+/** The device refused to make a passkey because it already holds one of the account's (`excludeCredentials`). */
+export const isExistingPasskey = (error: unknown) => error instanceof DOMException && error.name === 'InvalidStateError';

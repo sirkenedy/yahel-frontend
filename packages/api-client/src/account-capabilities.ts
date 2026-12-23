@@ -122,7 +122,7 @@ export const passkeyRegistrationOf = (api: Pick<ApiClient, 'auth'>): PasskeyRegi
       excludeCredentials: (options.excludeCredentials ?? []).map(({ id }) => id),
     };
   },
-  async finish(challengeToken, attestation) {
+  async finish(challengeToken, attestation, deviceName) {
     await api.auth.passkeys.registerFinish({
       challengeToken,
       response: {
@@ -130,8 +130,10 @@ export const passkeyRegistrationOf = (api: Pick<ApiClient, 'auth'>): PasskeyRegi
         rawId: attestation.credentialId,
         type: 'public-key',
         response: { clientDataJSON: attestation.clientDataJSON, attestationObject: attestation.attestationObject, transports: attestation.transports },
+        ...(attestation.attachment ? { authenticatorAttachment: attestation.attachment } : {}),
         clientExtensionResults: {},
       },
+      ...(deviceName ? { deviceName } : {}),
     });
   },
 });

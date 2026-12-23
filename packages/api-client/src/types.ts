@@ -877,6 +877,8 @@ export interface RegistrationResponseJSON {
   rawId: string;
   type: 'public-key';
   response: { clientDataJSON: string; attestationObject: string; transports?: string[] };
+  /** Where the passkey lives; the backend's `kind` follows it first (`passkeyKindOf`). */
+  authenticatorAttachment?: 'platform' | 'cross-platform';
   clientExtensionResults: Record<string, never>;
 }
 
