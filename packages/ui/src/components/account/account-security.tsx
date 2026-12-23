@@ -185,15 +185,15 @@ const illustrations = {
     <>
       <circle className="ws-acct-art__tint" cx="100" cy="72" r="58" />
       <rect className="ws-acct-art__pale" x="78" y="20" width="44" height="104" rx="9" />
-      <rect className="ws-acct-art__line" x="78" y="20" width="44" height="104" rx="9" />
-      <path className="ws-acct-art__line" d="M94 114h12" />
+      <rect className="ws-acct-art__line" strokeWidth="3" x="78" y="20" width="44" height="104" rx="9" />
+      <path className="ws-acct-art__line" strokeWidth="3" d="M94 114h12" />
       <rect className="ws-acct-art__accent" x="104" y="38" width="62" height="28" rx="14" />
       <circle className="ws-acct-art__paper" cx="120" cy="52" r="3.6" />
       <circle className="ws-acct-art__paper" cx="135" cy="52" r="3.6" />
       <circle className="ws-acct-art__paper" cx="150" cy="52" r="3.6" />
       <rect className="ws-acct-art__warm" x="40" y="80" width="50" height="22" rx="11" />
       <path className="ws-acct-art__spark" d="M58 96a7 7 0 0 1 14 0z" />
-      <path className="ws-acct-art__line" d="M150 22l-4 6M160 28l-6 3" />
+      <path className="ws-acct-art__line" strokeWidth="3" d="M150 22l-4 6M160 28l-6 3" />
     </>
   ),
   /** Passkeys: a fingerprint beside a typed password's dots. */

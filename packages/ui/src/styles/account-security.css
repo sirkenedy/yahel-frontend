@@ -7,7 +7,6 @@
 .ws-acct-tip[data-tone='accent'] { color: var(--ws-color-daylight-soft); }
 .ws-acct-tip[data-tone='accent'] .ws-flow-icon { color: var(--ws-color-daylight-link); }
 .ws-acct-item__text > .ws-acct-tip { margin-block-start: var(--ws-space-4); }
-.ws-acct-art__line { fill: none; stroke: var(--ws-color-daylight-ink); stroke-width: 3; stroke-linecap: round; }
 .ws-acct-dialog__fields > .ws-flow-button--link { align-self: flex-start; }
 .ws-acct-dialog__body b { color: var(--ws-color-daylight-ink); }
 /* The phone dialog's country list opens over the dialog's edge rather than being cut off by it; on a phone, where the
