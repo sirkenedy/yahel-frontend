@@ -1,1 +1,18 @@
 /* Security and sign-in's own parts, loaded with its pages only: the account frame's `account.css` stays as small as every section needs. */
+
+/* Phones and recovery (boards 16 to 18, 35, 72 to 76). */
+.ws-acct-card__section { display: flex; flex-direction: column; gap: var(--ws-space-12); min-width: 0; }
+.ws-acct-card__section h2 { font-size: var(--ws-type-flow-link-size); }
+.ws-acct-card__section + .ws-acct-card__section, .ws-acct-card__section + .ws-acct-actions { padding-block-start: var(--ws-space-16); border-block-start: var(--ws-border-hairline) solid var(--ws-color-daylight-line); }
+.ws-acct-tip[data-tone='accent'] { color: var(--ws-color-daylight-soft); }
+.ws-acct-tip[data-tone='accent'] .ws-flow-icon { color: var(--ws-color-daylight-link); }
+.ws-acct-item__text > .ws-acct-tip { margin-block-start: var(--ws-space-4); }
+.ws-acct-art__line { fill: none; stroke: var(--ws-color-daylight-ink); stroke-width: 3; stroke-linecap: round; }
+.ws-acct-dialog__fields > .ws-flow-button--link { align-self: flex-start; }
+.ws-acct-dialog__body b { color: var(--ws-color-daylight-ink); }
+/* The phone dialog's country list opens over the dialog's edge rather than being cut off by it; on a phone, where the
+   dialog is a sheet at the bottom, it rises from the bottom of the screen over the sheet. */
+.ws-acct-dialog:has(.ws-flow-search-select__panel) { overflow: visible; }
+@media (max-width: 640px) {
+  .ws-acct-dialog .ws-flow-search-select__panel, .ws-acct-dialog .ws-flow-search-select__panel[data-align='end'] { position: fixed; inset: auto var(--ws-space-8) var(--ws-space-8); width: auto; min-width: 0; max-width: none; }
+}

@@ -1,9 +1,12 @@
+import { Button } from 'react-aria-components';
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { encode } from 'uqr';
 import { AccountFace } from '../flow/account';
+import { CodeInput } from '../flow/code-input';
 import { FlowIcon } from '../flow/flow-icon';
 import type { FlowIconName } from '../flow/flow-icon';
+import { AccountDialog } from './account-parts';
 
 /**
  * A QR code drawn on the page from `value`, dark on white in every theme so any camera reads it. Nothing leaves the
@@ -78,12 +81,14 @@ export interface AccountItemProps {
   iconTone?: 'success' | 'warning';
   title: ReactNode;
   detail?: ReactNode;
-  /** At the end of the line: a button. */
+  /** A line of advice under the detail, with its own icon: a security delay. */
+  note?: { icon: FlowIconName; text: ReactNode };
+  /** At the end of the line: a button, or a few `AccountIconButton`s. */
   action?: ReactNode;
 }
 
 /** One thing in a card, with what it is, a line about it and what can be done to it. */
-export function AccountItem({ icon, iconTone, title, detail, action }: AccountItemProps) {
+export function AccountItem({ icon, iconTone, title, detail, note, action }: AccountItemProps) {
   return (
     <div className="ws-acct-item">
       {icon ? (
@@ -94,8 +99,33 @@ export function AccountItem({ icon, iconTone, title, detail, action }: AccountIt
       <span className="ws-acct-item__text">
         <span className="ws-acct-item__title">{title}</span>
         {detail ? <span className="ws-acct-note">{detail}</span> : null}
+        {note ? (
+          <span className="ws-acct-tip" data-tone="accent">
+            <FlowIcon name={note.icon} />
+            <span>{note.text}</span>
+          </span>
+        ) : null}
       </span>
       {action}
+    </div>
+  );
+}
+
+/** A button that is only an icon, such as Remove or Edit on an item's line. `label` names it for assistive technology. */
+export function AccountIconButton({ icon, label, onPress, isDisabled }: { icon: FlowIconName; label: string; onPress: () => void; isDisabled?: boolean }) {
+  return (
+    <Button className="ws-acct__icon" aria-label={label} onPress={onPress} isDisabled={isDisabled}>
+      <FlowIcon name={icon} />
+    </Button>
+  );
+}
+
+/** A part of a card under its own heading, a line between it and the part before: "Other numbers Yahel can use". */
+export function AccountCardSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="ws-acct-card__section">
+      <h2>{title}</h2>
+      {children}
     </div>
   );
 }
@@ -150,6 +180,22 @@ const illustrations = {
       <path className="ws-acct-art__spark" d="M150 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" />
     </>
   ),
+  /** A phone with a code on it and an alert beside it: the phones a code is sent to. */
+  phone: (
+    <>
+      <circle className="ws-acct-art__tint" cx="100" cy="72" r="58" />
+      <rect className="ws-acct-art__pale" x="78" y="20" width="44" height="104" rx="9" />
+      <rect className="ws-acct-art__line" x="78" y="20" width="44" height="104" rx="9" />
+      <path className="ws-acct-art__line" d="M94 114h12" />
+      <rect className="ws-acct-art__accent" x="104" y="38" width="62" height="28" rx="14" />
+      <circle className="ws-acct-art__paper" cx="120" cy="52" r="3.6" />
+      <circle className="ws-acct-art__paper" cx="135" cy="52" r="3.6" />
+      <circle className="ws-acct-art__paper" cx="150" cy="52" r="3.6" />
+      <rect className="ws-acct-art__warm" x="40" y="80" width="50" height="22" rx="11" />
+      <path className="ws-acct-art__spark" d="M58 96a7 7 0 0 1 14 0z" />
+      <path className="ws-acct-art__line" d="M150 22l-4 6M160 28l-6 3" />
+    </>
+  ),
 };
 
 export type AccountIllustrationName = keyof typeof illustrations;
@@ -198,5 +244,47 @@ export function ConfirmPersonRow({ person }: { person: ConfirmPerson }) {
         <span className="ws-acct-note">{person.email}</span>
       </span>
     </div>
+  );
+}
+
+export interface AccountCodeDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  /** Where the code went: "We sent a 6-digit code to …". */
+  children: ReactNode;
+  /** The one label for the whole code: "6-digit code". */
+  codeLabel: string;
+  code: string;
+  onCodeChange: (code: string) => void;
+  /** What is wrong with the code; it marks the boxes invalid. */
+  codeError?: string;
+  /** Under the boxes: "Send a new code". */
+  resend?: ReactNode;
+  closeLabel: string;
+  cancelLabel: string;
+  confirmLabel: string;
+  pendingLabel: string;
+  isPending: boolean;
+  /** A failure that isn't the code's own (the connection), told above the actions. */
+  error?: string | null;
+  onConfirm: () => void;
+}
+
+/** "Enter the code": a code sent somewhere, typed in six boxes; the last digit typed sends it. */
+export function AccountCodeDialog({ codeLabel, code, onCodeChange, codeError, resend, children, ...dialog }: AccountCodeDialogProps) {
+  return (
+    <AccountDialog
+      {...dialog}
+      tone="primary"
+      fields={
+        <>
+          <CodeInput label={codeLabel} value={code} onChange={onCodeChange} error={codeError} isDisabled={dialog.isPending} />
+          {resend}
+        </>
+      }
+    >
+      {children}
+    </AccountDialog>
   );
 }
