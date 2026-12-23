@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as BusinessRouteRouteImport } from './routes/business/route'
+import { Route as ChallengeRouteRouteImport } from './routes/challenge/route'
 import { Route as OauthRouteRouteImport } from './routes/oauth/route'
 import { Route as PersonalRouteRouteImport } from './routes/personal/route'
 import { Route as SigninRouteRouteImport } from './routes/signin/route'
@@ -84,6 +85,11 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
 const BusinessRouteRoute = BusinessRouteRouteImport.update({
   id: '/business',
   path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengeRouteRoute = ChallengeRouteRouteImport.update({
+  id: '/challenge',
+  path: '/challenge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OauthRouteRoute = OauthRouteRouteImport.update({
@@ -381,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/business': typeof BusinessRouteRouteWithChildren
+  '/challenge': typeof ChallengeRouteRoute
   '/oauth': typeof OauthRouteRouteWithChildren
   '/personal': typeof PersonalRouteRouteWithChildren
   '/signin': typeof SigninRouteRouteWithChildren
@@ -442,6 +449,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/challenge': typeof ChallengeRouteRoute
   '/oauth': typeof OauthRouteRouteWithChildren
   '/admin/add-passkey': typeof AdminAddPasskeyRoute
   '/admin/code': typeof AdminCodeRoute
@@ -504,6 +512,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/business': typeof BusinessRouteRouteWithChildren
+  '/challenge': typeof ChallengeRouteRoute
   '/oauth': typeof OauthRouteRouteWithChildren
   '/personal': typeof PersonalRouteRouteWithChildren
   '/signin': typeof SigninRouteRouteWithChildren
@@ -569,6 +578,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/business'
+    | '/challenge'
     | '/oauth'
     | '/personal'
     | '/signin'
@@ -630,6 +640,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/challenge'
     | '/oauth'
     | '/admin/add-passkey'
     | '/admin/code'
@@ -691,6 +702,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/business'
+    | '/challenge'
     | '/oauth'
     | '/personal'
     | '/signin'
@@ -755,6 +767,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   BusinessRouteRoute: typeof BusinessRouteRouteWithChildren
+  ChallengeRouteRoute: typeof ChallengeRouteRoute
   OauthRouteRoute: typeof OauthRouteRouteWithChildren
   PersonalRouteRoute: typeof PersonalRouteRouteWithChildren
   SigninRouteRoute: typeof SigninRouteRouteWithChildren
@@ -781,6 +794,13 @@ declare module '@tanstack/react-router' {
       path: '/business'
       fullPath: '/business'
       preLoaderRoute: typeof BusinessRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/challenge': {
+      id: '/challenge'
+      path: '/challenge'
+      fullPath: '/challenge'
+      preLoaderRoute: typeof ChallengeRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oauth': {
@@ -1356,6 +1376,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   BusinessRouteRoute: BusinessRouteRouteWithChildren,
+  ChallengeRouteRoute: ChallengeRouteRoute,
   OauthRouteRoute: OauthRouteRouteWithChildren,
   PersonalRouteRoute: PersonalRouteRouteWithChildren,
   SigninRouteRoute: SigninRouteRouteWithChildren,
