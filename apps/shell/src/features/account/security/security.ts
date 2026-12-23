@@ -1,4 +1,4 @@
-import type { AccountDevice, Country, SecurityPlace } from '@yahel/api-client';
+import type { AccountDevice, Country, PasskeyItem, SecondStep, SecurityPlace } from '@yahel/api-client';
 import { isApiError } from '@yahel/api-client';
 import { dayOf, sinceToday } from '../linked-apps/linked-apps';
 
@@ -183,3 +183,39 @@ export function deviceFamilies(groups: readonly { devices: readonly AccountDevic
   }
   return [...rows.values()];
 }
+
+// ---- Second steps: the authenticator app, backup codes and passkeys ----
+
+/** When something happened, as the boards say it: `justNow` in its first minute, "2 hours ago" today, else its day. */
+export const momentOf = (iso: string, now: Date, locale: string | null, justNow: string) => (now.getTime() - new Date(iso).getTime() < 60_000 ? justNow : lastActiveOf(iso, now, locale));
+
+/**
+ * Removing `step` would leave 2-Step Verification on with no second step, so the server turns it off. A passkey is a
+ * step until the last one goes; backup codes are never one.
+ */
+export function turnsOffTwoStep(twoStep: { on: boolean; methods: readonly SecondStep[] }, step: 'totp' | 'passkey', passkeys = 0) {
+  if (!twoStep.on) return false;
+  const left = twoStep.methods.filter((method) => method !== step || (step === 'passkey' && passkeys > 1));
+  return left.length === 0;
+}
+
+/** Each passkey's name: its own, else `unnamed`, numbered when more than one has none, so each can be told apart. */
+export function passkeyNames(passkeys: readonly Pick<PasskeyItem, 'credentialId' | 'deviceName'>[], unnamed: string, numbered: (number: number) => string) {
+  const many = passkeys.filter((passkey) => !passkey.deviceName).length > 1;
+  let count = 0;
+  return new Map(passkeys.map((passkey) => [passkey.credentialId, passkey.deviceName ?? (many ? numbered((count += 1)) : unnamed)]));
+}
+
+/** What a passkey lives on, for its icon: the computer or phone it was made on, another device's phone, or a key. */
+export function passkeyIconOf(passkey: Pick<PasskeyItem, 'kind' | 'createdFromClientId'>, devices: readonly Pick<AccountDevice, 'clientId' | 'kind'>[]) {
+  if (passkey.kind === 'securityKey') return 'key' as const;
+  if (passkey.kind === 'hybrid') return 'phone' as const;
+  const madeOn = devices.find((device) => device.clientId === passkey.createdFromClientId);
+  return madeOn ? deviceIconOf(madeOn) : ('passkey' as const);
+}
+
+/** A passkey's name as the server takes it: trimmed, 1 to 20 characters. `null` when it isn't one. */
+export const passkeyNameOf = (typed: string) => {
+  const name = typed.trim();
+  return name.length >= 1 && name.length <= 20 ? name : null;
+};
