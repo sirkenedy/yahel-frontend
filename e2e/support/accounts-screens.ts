@@ -2,9 +2,10 @@ import type { Page } from '@playwright/test';
 import { adminScreens } from './admin-screens';
 import { appAccessScreens } from './app-access';
 import { businessScreens } from './business-screens';
+import { confirmScreens } from './confirm-screens';
 import { personalScreens } from './personal-screens';
 import { accountsUrl, openBrokenStep, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openRecoverCodeStep, openRecoverStep, setConnection, signInWithPassword, stubPasskeys, visit } from './accounts';
-import { credentials, requestId, suspendedCredentials } from './api';
+import { credentials, mockApi, requestId, suspendedCredentials, twoStepCredentials } from './api';
 
 const openPasskeyStep = async (page: Page, outcome: 'success' | 'cancelled') => {
   await stubPasskeys(page, outcome);
@@ -208,9 +209,10 @@ const screens: Screen[] = [
   {
     name: 'accounts code, part filled, text sent',
     open: async (page) => {
+      await mockApi(page, { security: { [twoStepCredentials.email]: { authenticator: true, twoStepOn: true, backupCodes: 10, phones: [{ id: 'phone-1', number: '+2348031230142', first: true, addedAt: '2026-11-01T09:00:00.000Z', usableAt: '2026-11-02T09:00:00.000Z' }] } } });
       await openCodeStep(page);
       await page.getByRole('button', { name: 'Text me a code instead' }).click();
-      await page.getByText('We texted a code to').waitFor();
+      await page.getByText('Enter the 6-digit code we texted to').waitFor();
       await page.getByLabel('6-digit code').fill('4829');
     },
   },
@@ -295,7 +297,7 @@ const screens: Screen[] = [
 ];
 
 /** Every state of every screen of the accounts app, for the accessibility and layout checks. */
-export const accountsScreens: Screen[] = [...screens, ...personalScreens, ...businessScreens, ...adminScreens, ...appAccessScreens].map(({ name, open }) => ({
+export const accountsScreens: Screen[] = [...screens, ...personalScreens, ...businessScreens, ...adminScreens, ...appAccessScreens, ...confirmScreens].map(({ name, open }) => ({
   name,
   open: async (page) => {
     await open(page);

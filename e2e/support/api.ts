@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test';
+import { passkeyOfferKey } from '../../packages/auth/src/passkey-offer';
 import { createSecurityMock } from './security-api';
 import type { MockDevice, SecurityAccount, SecurityMockState, SecuritySetup } from './security-api';
 
@@ -284,6 +285,15 @@ export interface MockApiOptions {
   passwordless?: string[];
   /** Amara starts with no passkey, as board 19 draws it. */
   withoutPasskey?: boolean;
+  /** Amara's passkey was made on this device (the board's MacBook Pro), so "Confirm it's you" opens on it. */
+  passkeyOnThisDevice?: boolean;
+  /**
+   * Offer "Simplify your sign-in" after a password sign-in. Off unless asked for: every account starts as if "Not now"
+   * had been pressed on this browser, so flows that don't test the offer go straight on, as they did before it.
+   */
+  passkeyOffer?: boolean;
+  /** Other accounts, by address, that also have the stubbed device's passkey (`stubPasskeys`): Kofi's answers his second step with it. */
+  passkeysFor?: string[];
   /** Amara's recovery email, set and confirmed by a code. */
   recoveryEmail?: string;
   /** Amara's recovery email is set but not confirmed by a code, as board 19 draws it. */
@@ -339,7 +349,8 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   const passkeys = new Map<string, SecurityAccount['passkeys']>();
   const passkeysOf = (email: string) => passkeys.get(email) ?? passkeys.set(email, []).get(email)!;
   // Amara has one already: the credential the stubbed device signs in with (`stubPasskeys`).
-  if (!options.withoutPasskey) passkeysOf(profile.email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' });
+  if (!options.withoutPasskey) passkeysOf(profile.email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z', ...(options.passkeyOnThisDevice ? { kind: 'platform' as const, createdFromClientId: 'client-macbook' } : {}) });
+  for (const email of options.passkeysFor ?? []) passkeysOf(email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' });
   // Challenges the server handed out and has not yet consumed, by token. Each is used once.
   const webauthnChallenges = new Map<string, { kind: 'authentication' | 'registration' | 'test'; email?: string }>();
   const webauthnChallengeFor = (kind: 'authentication' | 'registration' | 'test', email?: string) => {
@@ -404,6 +415,22 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
     recovery: recoveryOf(account.profile.email),
     linkedApps: linkedAppsOf(account.profile.email),
   });
+
+  // "Not now" (`snoozePasskeyOffer` in @yahel/auth) for every handle this mock can give any of its accounts, or, asked
+  // for the offer, none: a later call's script runs after an earlier one's, so a screen can turn the offer back on.
+  const emails = [...new Set([...accounts.map((account) => account.profile.email), ...seats.map((seat) => seat.email)])];
+  const handles = emails.flatMap((email) => [...Array(MAX_ACCOUNTS).keys()].map((slot) => handleFor(slot, email)));
+  await page.addInitScript(
+    ({ keys, offer, origin }) => {
+      // Only the accounts app makes the offer: other apps' storage is left as it is.
+      if (window.location.origin !== origin) return;
+      for (const key of keys) {
+        if (offer) window.localStorage.removeItem(key);
+        else window.localStorage.setItem(key, String(Date.now()));
+      }
+    },
+    { keys: handles.map(passkeyOfferKey), offer: options.passkeyOffer ?? false, origin: new URL(process.env.ACCOUNTS_URL ?? 'http://localhost:4175').origin },
+  );
 
   await page.route('**/api/v1/**', async (incoming) => {
     const request = incoming.request();

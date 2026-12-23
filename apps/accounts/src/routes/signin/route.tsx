@@ -31,7 +31,7 @@ export const Route = createFileRoute('/signin')({
 });
 
 function SignInLayout() {
-  const { session, capabilities, passkeys, signIn, admin, config } = Route.useRouteContext();
+  const { session, capabilities, passkeys, registrar, signIn, admin, config } = Route.useRouteContext();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const router = useRouter();
@@ -79,6 +79,8 @@ function SignInLayout() {
         session={session}
         capabilities={capabilities}
         passkeys={passkeys}
+        // "Simplify your sign-in" comes after a sign-in for Yahel, not between an outside app and its consent.
+        registrar={oauthRequest ? null : registrar}
         store={signIn}
         navigate={toStep}
         isShown={(to) => stepOfPath(router.latestLocation.pathname) === to}

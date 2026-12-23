@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiError, createAccountCapabilities } from '@yahel/api-client';
 import type { AccountCapabilities, ClientAccount, Profile } from '@yahel/api-client';
 import { createStandIns } from '@yahel/api-client/standins';
-import type { PasskeyClient, Session } from '@yahel/auth';
+import type { PasskeyClient, PasskeyEnvironment, PasskeyRegistrar, Session } from '@yahel/auth';
 import { act, render, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { dismissToast, useToast } from '../../flow/toasts';
@@ -18,6 +18,8 @@ const profile: Profile = { id: '1', globalId: 'g', email, firstName: 'Amara', la
 const tokens = { accessToken: 'a', expiresIn: 3600, tokenType: 'Bearer', slot: 0, handle: 'h-0' };
 const known = (overrides: Partial<ClientAccount> = {}): ClientAccount => ({ handle: 'h-0', slot: 0, displayName: 'Amara Okafor', initials: 'AO', avatarUrl: null, email, kind: 'personal', organisation: null, role: null, signedIn: false, ...overrides });
 const instant = async () => undefined;
+
+let offeredPasskeys: { kind: string | null; createdFromClientId: string | null }[] = [];
 
 const fakeSession = (remembered: ClientAccount[] = []) => {
   const store = createStore<{ status: 'signed-out' | 'signed-in'; profile: Profile | null; slot: number | null; handle: string | null }>(() => ({ status: 'signed-out', profile: null, slot: null, handle: null }));
@@ -43,6 +45,9 @@ const fakeSession = (remembered: ClientAccount[] = []) => {
     }),
     signOut: vi.fn(async () => void store.setState({ status: 'signed-out', profile: null, slot: null, handle: null })),
     api: {
+      // What the security client reads through the base client's own request: this device, and the account's passkeys.
+      request: vi.fn(async (_method: string, path: string) => (path.endsWith('/auth/devices') ? [{ clientId: 'client-here', current: true }] : path.endsWith('/passkey/list') ? offeredPasskeys : null)),
+      requestList: vi.fn(),
       auth: {
         accounts: vi.fn(async () => accounts),
         removeAccount: vi.fn(async (handle: string) => {
@@ -54,6 +59,9 @@ const fakeSession = (remembered: ClientAccount[] = []) => {
         verifyEmail: vi.fn().mockResolvedValue({ message: 'ok' }),
         resendVerification: vi.fn().mockResolvedValue({ message: 'ok' }),
         completePasswordChange: vi.fn().mockResolvedValue(tokens),
+        mfaSmsSend: vi.fn().mockResolvedValue({ message: 'Code sent.', sentTo: '***0142', resendInSeconds: 30, sendsLeft: 4 }),
+        mfaChallenge: vi.fn().mockResolvedValue(tokens),
+        passkeys: { list: vi.fn().mockResolvedValue([]), authenticateBegin: vi.fn().mockResolvedValue({ options: { challenge: 'Y2g', timeout: 60000, rpId: 'localhost', userVerification: 'required' }, challengeToken: 'pk-1' }) },
       },
     },
   };
@@ -65,7 +73,7 @@ function Probe({ onValue, onToast }: { onValue: (value: SignInFlowValue) => void
   return null;
 }
 
-const setup = ({ step = 'email' as SignInStep, standIns = true, passkeys = null as PasskeyClient | null, remembered = [] as ClientAccount[], returning = false, adminOnly = false, checkPhone = undefined as ((email: string, challengeToken: string) => void) | undefined } = {}) => {
+const setup = ({ step = 'email' as SignInStep, standIns = true, passkeys = null as PasskeyClient | null, remembered = [] as ClientAccount[], returning = false, adminOnly = false, checkPhone = undefined as ((email: string, challengeToken: string) => void) | undefined, passkeyEnvironment = { credentials: undefined, supported: false } as PasskeyEnvironment, registrar = null as PasskeyRegistrar | null } = {}) => {
   act(() => dismissToast());
   const session = fakeSession(remembered);
   const capabilities: AccountCapabilities = createAccountCapabilities(session.api as unknown as Session['api'], standIns ? createStandIns(instant) : undefined);
@@ -78,7 +86,7 @@ const setup = ({ step = 'email' as SignInStep, standIns = true, passkeys = null 
   let said: ReturnType<typeof useToast> = null;
   const tree = (current: SignInStep) => (
     <QueryClientProvider client={queryClient}>
-      <SignInFlowProvider step={current} session={session as unknown as Session} capabilities={capabilities} passkeys={passkeys} store={store} navigate={navigate} isShown={(at) => at === shown} leave={leave} returning={returning} adminOnly={adminOnly} checkPhone={checkPhone}>
+      <SignInFlowProvider step={current} session={session as unknown as Session} capabilities={capabilities} passkeys={passkeys} store={store} navigate={navigate} isShown={(at) => at === shown} leave={leave} returning={returning} adminOnly={adminOnly} checkPhone={checkPhone} passkeyEnvironment={passkeyEnvironment} registrar={registrar}>
         <Probe onValue={(value) => (latest = value)} onToast={(toast) => (said = toast)} />
       </SignInFlowProvider>
     </QueryClientProvider>
@@ -216,7 +224,7 @@ describe('SignInFlowProvider', () => {
     const { flow, session, navigate, store } = setup({ step: 'code' });
     act(() => {
       store.dispatch({ type: 'email-entered', email });
-      store.dispatch({ type: 'second-step-required', challengeToken: 'c-1' });
+      store.dispatch({ type: 'second-step-required', challengeToken: 'c-1', methods: ['totp'], backupCodes: true });
     });
     session.completeSecondStep.mockRejectedValue(new ApiError({ status: 401, code: 'INVALID_TOKEN', message: 'Invalid or expired token' }));
 
@@ -264,13 +272,101 @@ describe('SignInFlowProvider', () => {
     expect(passkeys.prepare).toHaveBeenCalledTimes(1);
   });
 
-  it('texts a second-step code and says where it went', async () => {
-    const { flow, store } = setup({ step: 'code' });
-    act(() => store.dispatch({ type: 'second-step-required', challengeToken: 'c-1' }));
+  describe('Simplify your sign-in', () => {
+    const registrar = () => ({ isSupported: () => true, prepare: vi.fn().mockResolvedValue(undefined), create: vi.fn().mockResolvedValue({ status: 'created', attestation: {}, challengeToken: 'r-1' }), save: vi.fn().mockResolvedValue(undefined) }) as unknown as PasskeyRegistrar & { create: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
+
+    it('is offered after a password on a device with no passkey of the account, and saves one from Continue', async () => {
+      offeredPasskeys = [{ kind: 'platform', createdFromClientId: 'client-elsewhere' }];
+      const maker = registrar();
+      const { flow, store, navigate } = setup({ step: 'password', registrar: maker });
+      act(() => store.dispatch({ type: 'email-entered', email }));
+
+      act(() => flow().actions.signInWithPassword('secret'));
+      await waitFor(() => expect(navigate).toHaveBeenCalledWith('passkey-offer', { replace: true }));
+      expect(store.getState().passkeyOffer).toBe(true);
+
+      act(() => flow().actions.createPasskey());
+      await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
+      expect(maker.save).toHaveBeenCalledTimes(1);
+    });
+
+    it('isn’t offered where this device already has one', async () => {
+      offeredPasskeys = [{ kind: 'platform', createdFromClientId: 'client-here' }];
+      const { flow, store, navigate } = setup({ step: 'password', registrar: registrar() });
+      act(() => store.dispatch({ type: 'email-entered', email }));
+      act(() => flow().actions.signInWithPassword('secret'));
+      await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
+      expect(navigate).not.toHaveBeenCalledWith('passkey-offer', expect.anything());
+    });
+
+    it('isn’t offered after Not now, for 30 days, nor where the browser can’t make passkeys', async () => {
+      offeredPasskeys = [];
+      const declined = setup({ step: 'password', registrar: registrar() });
+      act(() => declined.store.dispatch({ type: 'email-entered', email }));
+      act(() => declined.flow().actions.signInWithPassword('secret'));
+      await waitFor(() => expect(declined.navigate).toHaveBeenCalledWith('passkey-offer', { replace: true }));
+      act(() => declined.flow().actions.declinePasskey());
+      expect(declined.navigate).toHaveBeenCalledWith('done', { replace: true });
+
+      const again = setup({ step: 'password', registrar: registrar() });
+      act(() => again.store.dispatch({ type: 'email-entered', email }));
+      act(() => again.flow().actions.signInWithPassword('secret'));
+      await waitFor(() => expect(again.navigate).toHaveBeenCalledWith('done', { replace: true }));
+      expect(again.navigate).not.toHaveBeenCalledWith('passkey-offer', expect.anything());
+
+      const unable = setup({ step: 'password', registrar: null });
+      act(() => unable.store.dispatch({ type: 'email-entered', email }));
+      act(() => unable.flow().actions.signInWithPassword('secret'));
+      await waitFor(() => expect(unable.navigate).toHaveBeenCalledWith('done', { replace: true }));
+      expect(unable.navigate).not.toHaveBeenCalledWith('passkey-offer', expect.anything());
+    });
+
+    it('isn’t offered after a passkey sign-in', async () => {
+      offeredPasskeys = [];
+      const passkeys = { isSupported: () => true, prepare: vi.fn(), signIn: vi.fn().mockResolvedValue({ status: 'signed-in', tokens }) };
+      const { flow, navigate } = setup({ passkeys, registrar: registrar() });
+      act(() => flow().actions.startPasskey());
+      await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
+      expect(navigate).not.toHaveBeenCalledWith('passkey-offer', expect.anything());
+    });
+  });
+
+  it('texts a second-step code to a ready 2-Step phone and says where it went', async () => {
+    const { flow, store, session } = setup({ step: 'code' });
+    act(() => store.dispatch({ type: 'second-step-required', challengeToken: 'c-1', methods: ['totp', 'sms'], backupCodes: true }));
+    expect(flow().state.secondStep.ways).toEqual(['app', 'text', 'backup']);
 
     act(() => flow().actions.sendTextCode());
 
-    await waitFor(() => expect(flow().state.textedTo).toBe('+234 ••• ••• ••42'));
+    await waitFor(() => expect(flow().state.textedTo).toBe('***0142'));
+    expect(session.api.auth.mfaSmsSend).toHaveBeenCalledWith('c-1');
+  });
+
+  it('signs in with a texted code sent as one, and offers only the steps set up', async () => {
+    const { flow, store, session, navigate } = setup({ step: 'code' });
+    act(() => store.dispatch({ type: 'second-step-required', challengeToken: 'c-1', methods: ['sms'], backupCodes: false }));
+    expect(flow().state.secondStep).toEqual({ ways: ['text'], first: 'text', passkeyCancelled: false });
+
+    act(() => flow().actions.verifyCode('135790', true));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
+    expect(session.api.auth.mfaChallenge).toHaveBeenCalledWith({ challengeToken: 'c-1', code: '135790', method: 'sms' });
+    expect(session.establish).toHaveBeenCalledWith(tokens);
+  });
+
+  it('answers the second step with a passkey from the press, through the second step’s own route', async () => {
+    const credentials = { get: vi.fn().mockResolvedValue({ rawId: new Uint8Array([1, 2, 3]).buffer, response: { clientDataJSON: new Uint8Array([4]).buffer, authenticatorData: new Uint8Array([5]).buffer, signature: new Uint8Array([6]).buffer, userHandle: null } }) };
+    const passkeys = { isSupported: () => true, prepare: vi.fn(), signIn: vi.fn() };
+    const { flow, store, session, navigate } = setup({ step: 'code', passkeys, passkeyEnvironment: { credentials, supported: true } });
+    act(() => store.dispatch({ type: 'second-step-required', challengeToken: 'c-1', methods: ['passkey'], backupCodes: true }));
+    expect(flow().state.secondStep.first).toBe('passkey');
+
+    act(() => flow().actions.answerWithPasskey());
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
+    expect(session.api.auth.passkeys.authenticateBegin).toHaveBeenCalledWith({});
+    expect(session.api.auth.mfaChallenge).toHaveBeenCalledWith(expect.objectContaining({ challengeToken: 'c-1', passkeyChallengeToken: 'pk-1', passkeyResponse: expect.objectContaining({ id: 'AQID' }) }));
+    expect(passkeys.signIn).not.toHaveBeenCalled();
   });
 
   it('starts the passkey prompt from the press, shows the wait, and signs in when the device answers', async () => {
@@ -814,7 +910,7 @@ describe('choosing a new password an administrator asked for', () => {
 
   it('goes there after the second step too, when that is where the server asks', async () => {
     const harness = await atPassword();
-    act(() => harness.store.dispatch({ type: 'second-step-required', challengeToken: 'c-1' }));
+    act(() => harness.store.dispatch({ type: 'second-step-required', challengeToken: 'c-1', methods: ['totp'], backupCodes: true }));
     harness.goTo('code');
     harness.session.completeSecondStep.mockRejectedValueOnce(mustChange('pct-2'));
 

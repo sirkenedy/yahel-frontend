@@ -17,3 +17,4 @@ export { accountKindLabel, accountMenuRoutes, accountsQuery, useAccountMenu, use
 export type { AccountKindWords, AccountMenuRoutes, AccountMenuState } from './account-menu';
 export { createPasskeyChecker, isConfirmRequired, needsSecondStep } from './passkey-check';
 export type { PasskeyChecker } from './passkey-check';
+export { PASSKEY_OFFER_SNOOZE, passkeyOfferKey, passkeyOfferSnoozed, snoozePasskeyOffer } from './passkey-offer';

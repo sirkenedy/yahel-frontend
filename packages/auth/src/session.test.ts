@@ -78,6 +78,12 @@ describe('createSession: signing in', () => {
     expect(session.store.getState().status).toBe('unknown');
   });
 
+  it('passes on which second steps are set up and whether backup codes are left', async () => {
+    const { session } = make({ '/api/v1/auth/login': () => ok({ mfaRequired: true, challengeToken: 'challenge-1', methods: ['passkey', 'sms'], backupCodes: true }) });
+
+    await expect(session.signIn('a@b.c', 'p')).resolves.toEqual({ ok: false, reason: 'mfa-required', challengeToken: 'challenge-1', methods: ['passkey', 'sms'], backupCodes: true });
+  });
+
   it('finishes a two-step sign-in with the challenge and the code, and nothing about the device', async () => {
     const { session, fetchMock } = make({ '/api/v1/auth/mfa/challenge': () => ok(tokens(1)), '/api/v1/me': () => ok(profile) });
 

@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { isWorkspaceAdmin } from '@yahel/api-client';
 import type { AccountCapabilities, ClientAccount, Profile, RecoveryMethod, RecoveryOption } from '@yahel/api-client';
-import type { PasskeyClient, Session } from '@yahel/auth';
+import { browserPasskeyEnvironment } from '@yahel/auth';
+import type { PasskeyClient, PasskeyEnvironment, PasskeyRegistrar, Session } from '@yahel/auth';
 import type { FlowDirection } from '@yahel/ui';
 import { createContext, use } from 'react';
 import type { ReactNode } from 'react';
@@ -16,7 +17,9 @@ import type { ScreenFacts } from '../../flow/step-frame';
 import { backOf, directionOf, stepPath } from './machine';
 import type { SignInState, SignInStep } from './machine';
 import { accountsQuery } from '../../flow/accounts';
-import { passkeyChallengeQuery, recoveryOptionsQuery } from './queries';
+import { passkeyChallengeQuery, passkeyCreationQuery, recoveryOptionsQuery, secondStepPasskeyQuery } from './queries';
+import { firstSecondStepWay, secondStepWays } from './second-step';
+import type { SecondStepWay } from './second-step';
 import { useSignInRequests } from './requests';
 import type { SignInRequests } from './requests';
 import type { SignInStore } from './store';
@@ -41,6 +44,10 @@ export interface SignInFlowValue {
     /** The masked number a second-step code was texted to, once one has been. */
     textedTo: string | null;
     passkeyCancelled: boolean;
+    /** The offer's prompt was closed before a passkey was made. */
+    passkeyOfferCancelled: boolean;
+    /** How the second step can be answered here, and the one it opens on. */
+    secondStep: { ways: SecondStepWay[]; first: SecondStepWay; passkeyCancelled: boolean };
     resetCodeResent: boolean;
   };
   actions: {
@@ -61,7 +68,14 @@ export interface SignInFlowValue {
     resendEmailCode: () => void;
     /** Must be called from a press handler: the browser shows the passkey prompt only for a user action. */
     startPasskey: () => void;
-    verifyCode: (code: string) => void;
+    /** A code from the app or a backup code; `texted` for one sent by text. */
+    verifyCode: (code: string, texted?: boolean) => void;
+    /** "Simplify your sign-in": makes a passkey here. Must be called from a press handler. */
+    createPasskey: () => void;
+    /** "Not now": on without a passkey, and not asked again here for 30 days. */
+    declinePasskey: () => void;
+    /** A passkey as the second step. Must be called from a press handler. */
+    answerWithPasskey: () => void;
     sendTextCode: () => void;
     sendResetCode: (method: RecoveryMethod) => void;
     resendResetCode: () => void;
@@ -78,7 +92,7 @@ export interface SignInFlowValue {
     /** Address of the step before this one, or `null` on a first step. */
     backHref: string | null;
     offers: { passkey: boolean; textCode: boolean; help: boolean };
-    requests: Record<keyof SignInRequests | 'recoveryOptions', FlowRequest<SignInField, SignInNext>>;
+    requests: Record<Exclude<keyof SignInRequests, 'prepareSecondStepPasskey' | 'declinePasskey'> | 'recoveryOptions', FlowRequest<SignInField, SignInNext>>;
     /** What a whole-screen state needs: whose account, and where its ways out lead. */
     screens: ScreenFacts;
   };
@@ -127,6 +141,10 @@ export interface SignInFlowProviderProps {
   checkPhone?: (email: string, challengeToken: string) => void;
   /** Addresses outside the flow that a whole-screen state can lead to. */
   links?: { signUp?: string | null; help?: string | null };
+  /** The browser's passkey prompt, for a passkey as the second step; replaced in tests. */
+  passkeyEnvironment?: PasskeyEnvironment;
+  /** Makes a passkey for the account just signed in, for "Simplify your sign-in". */
+  registrar?: PasskeyRegistrar | null;
   children: ReactNode;
 }
 
@@ -135,7 +153,7 @@ export interface SignInFlowProviderProps {
  * (`machine.ts`), the requests from `requests.ts`; this component only joins them. Steps know nothing
  * about the session, the API or the router.
  */
-export function SignInFlowProvider({ step, session, capabilities, passkeys, store, navigate, isShown, leave, returning = false, adminOnly = false, continueTo = null, forApp = null, leaveFeedback = null, checkPhone = () => undefined, links, children }: SignInFlowProviderProps) {
+export function SignInFlowProvider({ step, session, capabilities, passkeys, store, navigate, isShown, leave, returning = false, adminOnly = false, continueTo = null, forApp = null, leaveFeedback = null, checkPhone = () => undefined, links, passkeyEnvironment = browserPasskeyEnvironment(), registrar = null, children }: SignInFlowProviderProps) {
   const queryClient = useQueryClient();
   const { provenPassword, passwordChangeToken, ...flow } = useStore(store);
   const profile = useStore(session.store, (snapshot) => snapshot.profile);
@@ -148,7 +166,11 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
 
   const travel = useStepTravel(step, directionOf);
 
-  const requests = useSignInRequests({ visit: travel.visit, session, capabilities, passkeys, store, queryClient, navigate, isShown, leave: returning ? leave : null, adminOnly, checkPhone, recoveryOptions: () => recoveryOptions.data ?? [] });
+  const requests = useSignInRequests({ visit: travel.visit, session, capabilities, passkeys, store, queryClient, navigate, isShown, leave: returning ? leave : null, adminOnly, checkPhone, recoveryOptions: () => recoveryOptions.data ?? [], passkeyEnvironment, registrar });
+  useQuery({ ...passkeyCreationQuery(registrar), enabled: step === 'passkey-offer' && (registrar?.isSupported() ?? false) });
+  const secondStep = secondStepWays(flow.secondSteps, { textCodes: capabilities.textCodes !== null, passkeys: passkeyOffered });
+  // Fetched when the step opens, so the device's prompt can open inside the press.
+  useQuery({ ...secondStepPasskeyQuery(requests.prepareSecondStepPasskey, flow.challengeToken), enabled: step === 'code' && secondStep.includes('passkey') });
 
   const facts = { signedIn: profile !== null, knownAccounts: accountList.isError ? null : accounts.length, passkeysOffered: passkeyOffered, helpOffered: capabilities.helpDesk !== null };
   const back = backOf(step, { ...flow, provenPassword, passwordChangeToken }, facts);
@@ -167,6 +189,8 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
       recoveryOptions: recoveryOptions.data ?? null,
       textedTo: requests.textCode.outcome ?? null,
       passkeyCancelled: requests.passkey.outcome === 'cancelled',
+      passkeyOfferCancelled: requests.createPasskey.outcome === 'cancelled' || requests.createPasskey.outcome === 'unprepared',
+      secondStep: { ways: secondStep, first: firstSecondStepWay(secondStep), passkeyCancelled: requests.passkeyCode.outcome === 'cancelled' },
       resetCodeResent: requests.resendResetCode.outcome === 'sent',
     },
     actions: {
@@ -210,7 +234,10 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
         store.dispatch({ type: 'passkey-started' });
         navigate('passkey');
       },
-      verifyCode: requests.code.start,
+      verifyCode: (value, texted = false) => void requests.code.start({ value, texted }),
+      createPasskey: () => void requests.createPasskey.start(),
+      declinePasskey: requests.declinePasskey,
+      answerWithPasskey: () => void requests.passkeyCode.start(),
       sendTextCode: requests.textCode.start,
       sendResetCode: requests.sendResetCode.start,
       resendResetCode: requests.resendResetCode.start,
@@ -226,13 +253,15 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
     meta: {
       direction: travel.direction,
       backHref: back ? stepPath(back) : null,
-      offers: { passkey: passkeyOffered, textCode: capabilities.textCodes !== null, help: capabilities.helpDesk !== null },
+      offers: { passkey: passkeyOffered, textCode: secondStep.includes('text'), help: capabilities.helpDesk !== null },
       requests: {
         password: status(requests.password),
         confirmEmail: status(requests.confirmEmail),
         resendEmailCode: status(requests.resendEmailCode, requests.resendEmailCode.start),
         passkey: status(requests.passkey, requests.passkey.start),
         code: status(requests.code),
+        passkeyCode: status(requests.passkeyCode, requests.passkeyCode.start),
+        createPasskey: status(requests.createPasskey, requests.createPasskey.start),
         textCode: status(requests.textCode, requests.textCode.start),
         sendResetCode: status(requests.sendResetCode),
         resendResetCode: status(requests.resendResetCode, requests.resendResetCode.start),
