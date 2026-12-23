@@ -15,13 +15,15 @@ export interface AccountFrameProps {
   navigate: (href: string) => void;
   /** The account menu, for the account in `slot`. */
   menu: ReactNode;
+  /** The security recommendations left, counted beside Security and sign-in. */
+  recommendations?: number;
   children: ReactNode;
 }
 
 /** Yahel Account's frame, the shell's on every page: the header every app shares, the menu of sections, and the page. */
-export function AccountFrame({ slot, pathname, links, navigate, menu, children }: AccountFrameProps) {
+export function AccountFrame({ slot, pathname, links, navigate, menu, recommendations = 0, children }: AccountFrameProps) {
   const toast = useToast();
-  const sections = accountSections(slot);
+  const sections = accountSections(slot, recommendations);
   const footer = [
     [links.privacy, m.privacy],
     [links.terms, m.terms],

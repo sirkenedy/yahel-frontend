@@ -13,6 +13,7 @@ export const accountAreaMessages = {
   privacy: 'Privacy',
   terms: 'Terms',
   dismiss: 'Dismiss',
+  recommendations: (count: number) => `${count} ${count === 1 ? 'recommendation' : 'recommendations'}`,
   notFound: {
     title: 'This page isn’t here',
     lede: 'The address may be wrong, or the page may have moved.',

@@ -1,8 +1,8 @@
 import type { Country } from '@yahel/api-client';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@yahel/api-client';
-import { browserRegion, deviceIconOf, devicesInOrder, displayNumber, firstTwoStep, groupedKey, internationalNumber, isNewDevice, isPasswordRefused, lastActiveOf, newPasswordProblems, phoneCountries, placeOf, reduceTwoStep, sixDigitsOf, stepNumberOf, strengthOf, wizardStepOf } from './security';
-import type { TwoStepState } from './security';
+import type { AccountDevice } from '@yahel/api-client';
+import { browserRegion, deviceFamilies, deviceIconOf, devicesInOrder, displayNumber, groupedKey, internationalNumber, isPasswordRefused, lastActiveOf, newPasswordProblems, phoneCountries, placeOf, sixDigitsOf, strengthOf } from './security';
 
 describe('password strength preview', () => {
   it('rates by length alone, as the accounts app and Admin do: too weak under 8, fair to 11, good to 13, strong from 14', () => {
@@ -45,68 +45,6 @@ describe('password strength preview', () => {
   });
 });
 
-describe('the 2-Step Verification set-up', () => {
-  const enrolment = { secret: 'JBSWY3DPEHPK3PXP', otpAuthUrl: 'otpauth://totp/Yahel:amara?secret=JBSWY3DPEHPK3PXP' };
-  const run = (state: TwoStepState, ...events: Parameters<typeof reduceTwoStep>[1][]) => events.reduce(reduceTwoStep, state);
-
-  it('opens on managing it when any second step is on, a passkey too, otherwise on why to turn it on', () => {
-    expect(firstTwoStep(['totp', 'passkey'])).toEqual({ step: 'manage' });
-    expect(firstTwoStep(['passkey'])).toEqual({ step: 'manage' });
-    expect(firstTwoStep([])).toEqual({ step: 'intro' });
-  });
-
-  it('after a reload in the set-up, starts it again; on the backup codes, which can’t be shown again, says so', () => {
-    expect(firstTwoStep([], 'check')).toEqual({ step: 'confirm' });
-    expect(firstTwoStep(['passkey'], 'choose')).toEqual({ step: 'confirm' });
-    expect(firstTwoStep(['totp'], 'codes')).toEqual({ step: 'manage', lostCodes: true });
-    expect(firstTwoStep(['totp'], 'check')).toEqual({ step: 'manage' });
-  });
-
-  it('Back goes a step back while nothing is on; on the backup codes it holds them; Forward never skips a step', () => {
-    const home = 'intro' as const;
-    expect(run({ step: 'check', enrolment }, { type: 'go', step: 'choose', home })).toEqual({ step: 'choose' });
-    expect(run({ step: 'check', enrolment }, { type: 'go', step: 'confirm', home })).toEqual({ step: 'confirm' });
-    expect(run({ step: 'choose' }, { type: 'go', step: null, home: 'manage' })).toEqual({ step: 'manage' });
-    const choose: TwoStepState = { step: 'choose' };
-    expect(run(choose, { type: 'go', step: 'check', home })).toBe(choose);
-    const codes: TwoStepState = { step: 'codes', codes: ['1'], saved: false, then: 'done' };
-    expect(run(codes, { type: 'go', step: 'check', home })).toEqual({ ...codes, held: true });
-    expect(wizardStepOf(codes)).toBe('codes');
-    expect(wizardStepOf({ step: 'codes', codes: ['1'], saved: false, then: 'manage' })).toBeUndefined();
-    expect(wizardStepOf({ step: 'done' })).toBeUndefined();
-  });
-
-  it('goes why → confirm it’s you → choose → check it works → save backup codes → on, numbering the four steps', () => {
-    const states = [{ type: 'start' }, { type: 'confirmed' }, { type: 'enrolled', enrolment }, { type: 'verified', codes: ['1111 2222'] }] as const;
-    let state: TwoStepState = { step: 'intro' };
-    const numbers = [stepNumberOf(state)];
-    for (const event of states) {
-      state = reduceTwoStep(state, event);
-      numbers.push(stepNumberOf(state));
-    }
-    expect(numbers).toEqual([null, 0, 1, 2, 3]);
-    expect(state).toEqual({ step: 'codes', codes: ['1111 2222'], saved: false, then: 'done' });
-  });
-
-  it('finishes only once the codes are saved, and new codes from managing go back to managing', () => {
-    const codes: TwoStepState = { step: 'codes', codes: ['1'], saved: false, then: 'done' };
-    expect(reduceTwoStep(codes, { type: 'finish' })).toBe(codes);
-    expect(run(codes, { type: 'saved', saved: true }, { type: 'finish' })).toEqual({ step: 'done' });
-    const fresh = run({ step: 'manage' }, { type: 'regenerated', codes: ['2'] });
-    expect(stepNumberOf(fresh)).toBeNull();
-    expect(run(fresh, { type: 'saved', saved: true }, { type: 'finish' })).toEqual({ step: 'manage' });
-  });
-
-  it('goes back a step, and ignores what a step does not expect', () => {
-    expect(run({ step: 'check', enrolment }, { type: 'back', home: 'intro' })).toEqual({ step: 'choose' });
-    expect(run({ step: 'choose' }, { type: 'back', home: 'intro' })).toEqual({ step: 'intro' });
-    expect(run({ step: 'intro' }, { type: 'verified', codes: [] })).toEqual({ step: 'intro' });
-    expect(run({ step: 'manage' }, { type: 'turned-off', home: 'intro' })).toEqual({ step: 'intro' });
-    expect(run({ step: 'manage' }, { type: 'turned-off', home: 'manage' })).toEqual({ step: 'manage' });
-    expect(run({ step: 'manage' }, { type: 'start' })).toEqual({ step: 'confirm' });
-  });
-});
-
 describe('the recovery phone’s countries', () => {
   const country = (isoCode: string, name: string, phonecode: string, zoneName: string) => ({ isoCode, name, flag: '', phonecode, currency: '', latitude: '0', longitude: '0', timezones: [{ zoneName, gmtOffset: 0, gmtOffsetName: 'UTC', abbreviation: 'UTC', tzName: zoneName }] }) as unknown as Country;
   const countries = [country('NG', 'Nigeria', '234', 'Africa/Lagos'), country('GH', 'Ghana', '233', 'Africa/Accra'), country('KE', 'Kenya', '254', 'Africa/Nairobi'), country('ZA', 'South Africa', '27', 'Africa/Johannesburg'), country('DE', 'Germany', '49', 'Europe/Berlin'), country('BR', 'Brazil', '55', 'America/Sao_Paulo'), country('JM', 'Jamaica', '+1-876', 'America/Jamaica')];
@@ -133,12 +71,38 @@ describe('the recovery phone’s countries', () => {
 
 describe('devices', () => {
   const now = new Date('2026-12-19T09:00:00.000Z');
-  const device = (clientId: string, overrides = {}) => ({ clientId, deviceName: clientId, os: 'macOS', firstSeenAt: '2026-01-01T00:00:00.000Z', lastSeenAt: '2026-12-01T00:00:00.000Z', lastKnownIp: null, lastKnownLocation: null, trusted: false, trustedUntil: null, current: false, ...overrides });
+  const device = (clientId: string, overrides: Partial<AccountDevice> = {}): AccountDevice => ({
+    clientId,
+    deviceName: clientId,
+    os: 'macOS',
+    kind: 'computer',
+    firstSeenAt: '2026-01-01T00:00:00.000Z',
+    lastSeenAt: '2026-12-01T00:00:00.000Z',
+    lastKnownIp: null,
+    lastKnownLocation: null,
+    trusted: false,
+    trustedUntil: null,
+    current: false,
+    recognisedAt: null,
+    inactive: false,
+    needsCheck: false,
+    sessions: [],
+    recentEvents: [],
+    ...overrides,
+  });
 
-  it('asks about a device other than this one first seen in the last 28 days', () => {
-    expect(isNewDevice(device('a', { firstSeenAt: '2026-12-12T00:00:00.000Z' }), now)).toBe(true);
-    expect(isNewDevice(device('a', { firstSeenAt: '2026-12-12T00:00:00.000Z', current: true }), now)).toBe(false);
-    expect(isNewDevice(device('a'), now)).toBe(false);
+  it('groups devices by the kind the overview names, counting sessions and whether one needs checking', () => {
+    const session = { sessionId: 's', current: false, app: null, browser: 'Safari', os: null, location: null, signedInAt: '2026-12-01T00:00:00.000Z', lastActiveAt: null };
+    const rows = deviceFamilies([
+      { devices: [device('mac'), device('pc', { os: 'Windows 11', needsCheck: true })] },
+      { devices: [device('iphone', { kind: 'phone', os: 'iOS 18', sessions: [session, session] }), device('iphone-2', { kind: 'phone', os: 'iOS 17' }), device('galaxy', { kind: 'phone', os: 'Android 13' })] },
+    ]);
+    expect(rows.map((row) => [row.family, row.devices.length, row.sessionCount, row.needsCheck])).toEqual([
+      ['mac', 1, 1, false],
+      ['windows', 1, 1, true],
+      ['iphone', 2, 3, false],
+      ['android', 1, 1, false],
+    ]);
   });
 
   it('puts this device first, then the most recently used, and names the place', () => {
@@ -150,8 +114,8 @@ describe('devices', () => {
   });
 
   it('draws a computer for anything but a phone or tablet, and says when it was last used as board 34 does', () => {
-    expect(deviceIconOf({ os: 'Windows 11' })).toBe('computer');
-    expect(deviceIconOf({ os: 'iOS 18' })).toBe('phone');
+    expect(deviceIconOf({ kind: 'computer' })).toBe('computer');
+    expect(deviceIconOf({ kind: 'tablet' })).toBe('phone');
     expect(lastActiveOf('2026-12-19T07:00:00.000Z', now, 'en-GB')).toBe('2 hours ago');
     expect(lastActiveOf('2026-12-12T07:00:00.000Z', now, 'en-GB')).toBe('12 Dec');
     expect(lastActiveOf('2025-12-12T07:00:00.000Z', now, 'en-GB')).toBe('12 Dec 2025');

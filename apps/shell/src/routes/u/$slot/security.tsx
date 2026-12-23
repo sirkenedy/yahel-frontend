@@ -1,17 +1,34 @@
-import { Outlet, createFileRoute, useLocation } from '@tanstack/react-router';
+import { Outlet, createFileRoute, useLocation, useNavigate } from '@tanstack/react-router';
+import { useCallback } from 'react';
 import { ConfirmProvider } from '../../../features/account/security/confirm';
-import { useSecurityAccount } from '../../../features/account/security/use-security-account';
+import { confirmReturnOf } from '../../../features/account/security/confirm-return';
+import { SecurityProvider, useSecurity } from '../../../features/account/security/context';
 
-export const Route = createFileRoute('/u/$slot/security')({ component: SecurityArea });
+export const Route = createFileRoute('/u/$slot/security')({
+  // The way back from "Confirm it's you" in the accounts app: read once, then taken out of the address.
+  validateSearch: confirmReturnOf,
+  component: SecurityArea,
+});
 
-/** Every Security and sign-in page shares one "Confirm it's you", one per account. */
+/** Every Security and sign-in page shares the account of the slot and one "Confirm it's you". */
 function SecurityArea() {
-  const { session } = Route.useRouteContext();
+  const { session, accountsApp } = Route.useRouteContext();
   const { slot } = Route.useParams();
-  const place = useLocation({ select: (location) => location.href });
-  const { api, account, person } = useSecurityAccount(session, slot);
   return (
-    <ConfirmProvider key={account} api={api} account={account} person={person} place={place}>
+    <SecurityProvider session={session} accountsApp={accountsApp} slot={slot}>
+      <Confirm />
+    </SecurityProvider>
+  );
+}
+
+function Confirm() {
+  const { account } = useSecurity();
+  const returned = Route.useSearch();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const navigate = useNavigate();
+  const clearReturn = useCallback(() => void navigate({ href: pathname, replace: true }), [navigate, pathname]);
+  return (
+    <ConfirmProvider key={account} pathname={pathname} returned={returned} clearReturn={clearReturn} leave={(href) => window.location.assign(href)}>
       <Outlet />
     </ConfirmProvider>
   );

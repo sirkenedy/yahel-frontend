@@ -20,4 +20,9 @@ describe('Security and sign-in', () => {
     expect(sectionOf(accountSections('1'), '/u/1/security/devices/client-1')).toBe('security');
     expect(sameSectionFor('1', '3', '/u/1/security/two-step')).toBe('/u/3/security');
   });
+
+  it('counts the recommendations left beside Security and sign-in, and says nothing when there are none', () => {
+    expect(accountSections('0', 5)[0]!.badge).toEqual({ text: '5', label: '5 recommendations' });
+    expect(accountSections('0', 0)[0]!.badge).toBeUndefined();
+  });
 });
