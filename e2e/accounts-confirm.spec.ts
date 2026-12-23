@@ -1,7 +1,7 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
 import { at } from './support/accounts';
-import { appCode, credentials, firstBackupCode, textedCode } from './support/api';
+import { appCode, boardDevices, credentials, firstBackupCode, textedCode } from './support/api';
 import { everyWay, openChallenge } from './support/confirm';
 
 const password = (page: Page) => page.getByLabel('Password', { exact: true });
@@ -54,6 +54,13 @@ test.describe('accounts: Confirm it’s you', () => {
     await verified(page);
     await page.waitForURL(returnTo);
     expect(confirmCalls(api, 'finish')).toHaveLength(1);
+  });
+
+  test('a passkey made on another device doesn’t count as this device’s', async ({ page }) => {
+    const elsewhere = boardDevices().map((device) => ({ ...device, current: device.clientId === 'client-windows' }));
+    await openChallenge(page, { passkeyOnThisDevice: true, security: { [credentials.email]: { devices: elsewhere } } });
+
+    await expect(page.getByRole('heading', { name: 'Enter your password.' })).toBeVisible();
   });
 
   test('a closed passkey prompt is no failure: it says so, and another way can be tried', async ({ page }) => {

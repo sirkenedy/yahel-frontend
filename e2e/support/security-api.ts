@@ -626,7 +626,10 @@ export function createSecurityMock(context: SecurityMockContext) {
       const withPassword = account.hasPassword && !(challenge.secondStep && twoStepOn(account, mine));
       const methods = [...(account.passkeys.length ? ['passkey'] : []), ...(withPassword ? ['password'] : []), ...(mine.totp.on ? ['totp'] : []), ...(readyPhone ? ['sms'] : []), ...(mine.codes.list.length ? ['backupCode'] : [])];
       const step = challengePath[2];
-      if (!step && method === 'GET') return answer({ email: `${account.email.charAt(0)}***@${account.email.split('@')[1]}`, methods, smsTo: readyPhone ? `***${readyPhone.number.slice(-4)}` : null, passkeyOnThisDevice: account.passkeys.some((passkey) => passkey.kind === 'platform' && passkey.createdFromClientId === 'client-macbook') });
+      // A passkey made on the device this request comes from (the one the devices list calls current), on the device itself.
+      const thisDevice = mine.devices.find((device) => device.current)?.clientId ?? null;
+      const passkeyOnThisDevice = thisDevice !== null && account.passkeys.some((passkey) => passkey.kind === 'platform' && passkey.createdFromClientId === thisDevice);
+      if (!step && method === 'GET') return answer({ email: `${account.email.charAt(0)}***@${account.email.split('@')[1]}`, methods, smsTo: readyPhone ? `***${readyPhone.number.slice(-4)}` : null, passkeyOnThisDevice });
       const passed = async (factor: 'password' | 'secondStep') => {
         challenges.delete(id);
         mine.confirm = { at: Date.now(), method: factor };
