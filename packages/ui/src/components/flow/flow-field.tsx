@@ -112,7 +112,7 @@ export function FlowPasswordField({ showText, hideText, showLabel, hideLabel, is
       spellCheck="false"
       trailing={
         <ToggleButton className="ws-flow-field__toggle" isSelected={revealed} isDisabled={props.isDisabled} onChange={change} aria-label={revealed ? hideLabel : showLabel}>
-          {eye ? <FlowIcon name={revealed ? 'eye-off' : 'eye'} /> : revealed ? hideText : showText}
+          {eye ? <FlowIcon name={revealed ? 'eye' : 'eye-off'} /> : revealed ? hideText : showText}
         </ToggleButton>
       }
     />

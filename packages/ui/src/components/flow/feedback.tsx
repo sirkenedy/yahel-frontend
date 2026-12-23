@@ -226,22 +226,38 @@ export interface PasswordStrengthProps {
   score: PasswordStrengthScore;
   /** The verdict in words, for example "Good · 14 characters". Never colour alone. */
   children: string;
+  /**
+   * Yahel Account's look: this heading ("Password strength:") and the verdict in its colour go above four short bars.
+   * Left out, the verdict goes under full-width bars.
+   */
+  heading?: string;
 }
 
 /** Four bars and a verdict in words that update as a new password is typed. */
-export function PasswordStrength({ score, children }: PasswordStrengthProps) {
+export function PasswordStrength({ score, children, heading }: PasswordStrengthProps) {
+  const bars = (
+    <span className="ws-flow-strength__bars" aria-hidden="true">
+      {[1, 2, 3, 4].map((bar) => (
+        <span key={bar} className="ws-flow-strength__bar" data-on={bar <= score} />
+      ))}
+    </span>
+  );
+  const verdict = <span className="ws-flow-strength__label">{children}</span>;
   return (
-    <div className="ws-flow-strength" data-score={score} aria-live="polite">
-      {score > 0 ? (
+    <div className="ws-flow-strength" data-score={score} data-look={heading ? 'heading' : undefined} aria-live="polite">
+      {score === 0 ? null : heading ? (
         <>
-          <span className="ws-flow-strength__bars" aria-hidden="true">
-            {[1, 2, 3, 4].map((bar) => (
-              <span key={bar} className="ws-flow-strength__bar" data-on={bar <= score} />
-            ))}
+          <span className="ws-flow-strength__head">
+            {heading} {verdict}
           </span>
-          <span className="ws-flow-strength__label">{children}</span>
+          {bars}
         </>
-      ) : null}
+      ) : (
+        <>
+          {bars}
+          {verdict}
+        </>
+      )}
     </div>
   );
 }

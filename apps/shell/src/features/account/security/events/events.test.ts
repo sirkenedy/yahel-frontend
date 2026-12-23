@@ -1,7 +1,7 @@
 import type { SecurityEventDetails } from '@yahel/api-client';
 import { describe, expect, it } from 'vitest';
 import { eventDeviceIcon, eventDeviceOf, eventWhen, eventWording, needsChecking, undoOf } from './events';
-import { securedText } from './secure-account';
+import { securedText, securePoints } from './secure-account';
 
 const device = { clientId: 'client-windows', name: 'Windows PC', os: 'Windows 11', firstSeenAt: null, lastSeenAt: null, location: null, signedIn: true, recognisedAt: null };
 const event = (overrides: Partial<SecurityEventDetails>): SecurityEventDetails => ({
@@ -51,7 +51,23 @@ describe('security events', () => {
   it('promises to undo only what the backend takes back', () => {
     expect(undoOf({ kind: 'passkey_added' })).toBe('remove the new passkey');
     expect(undoOf({ kind: 'authenticator_added' })).toBe('remove the authenticator');
-    expect(undoOf({ kind: 'two_step_phone_added' })).toBe('check your recent changes');
+    expect(undoOf({ kind: 'two_step_phone_added' })).toBe('remove the new phone number');
+    expect(undoOf({ kind: 'recovery_phone_changed' })).toBe('put back your previous recovery phone');
+    expect(undoOf({ kind: 'recovery_email_changed' })).toBe('put back your previous recovery email');
+    expect(undoOf({ kind: 'password_changed' })).toBeNull();
+  });
+
+  it('lists what securing does: from this device it undoes the change, from another it says so after the sign-out', () => {
+    const here = { kind: 'event', device: 'this', name: 'MacBook Pro' } as const;
+    expect(securePoints({ ...here, undo: 'remove the new phone number' }, false)).toEqual(['Sign you out everywhere else', 'Ask you to change your password', 'Undo the change: remove the new phone number']);
+    expect(securePoints({ ...here, undo: null }, true)).toEqual(['Sign you out everywhere else', 'Ask you to check your passkeys', 'Undo the change: check your recent changes']);
+    expect(securePoints({ kind: 'event', device: 'other', name: 'iPhone 15', undo: 'put back your previous recovery email' }, false)).toEqual([
+      'We’ll sign out iPhone 15 now',
+      'We’ll undo the change: put back your previous recovery email',
+      'Then you’ll change your password',
+      'Turn on 2-Step Verification after, so this can’t happen again',
+    ]);
+    expect(securePoints({ kind: 'device', name: 'Windows PC' }, false)).toEqual(['We’ll sign out Windows PC now', 'Then you’ll change your password', 'Turn on 2-Step Verification after, so this can’t happen again']);
   });
 
   it('draws a phone for iOS and Android, a computer otherwise', () => {

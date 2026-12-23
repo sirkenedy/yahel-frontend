@@ -38,7 +38,7 @@ export const accountAreaMessages = {
       recoveryEmail: 'Recovery email',
       notSet: 'Not set',
       devices: ['Your devices', 'Where you’re signed in'],
-      find: ['Find a lost device', 'Ring or sign out a phone'],
+      find: ['Find a lost device', 'Sign out a lost phone'],
       checkup: 'Security checkup',
       linkedApps: ['Linked apps', 'Apps that use your Yahel Account'],
       activity: ['Recent security activity', 'Sign-ins and changes'],

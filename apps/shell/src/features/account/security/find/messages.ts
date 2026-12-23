@@ -3,7 +3,7 @@
 export const findMessages = {
   title: 'Find your phone',
   pickTitle: 'Select a phone or tablet',
-  pickText: 'Then try a few simple steps, like locking the screen or signing out, to help you secure it. For your security, you may need to verify it’s you after you pick one.',
+  pickText: 'Then try a few simple steps, like locking the screen or signing out, to help you secure it. For your security, you may need to confirm it’s you after you pick one.',
   where: (place: string | null, when: string) => [place, when].filter(Boolean).join(' · '),
   lastSeen: (day: string) => `last seen ${day}`,
   noneTitle: 'No phones found',

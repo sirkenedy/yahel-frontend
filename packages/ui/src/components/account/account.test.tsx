@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { encode } from 'uqr';
-import { AccountBanner, AccountDialog, AccountIllustration, AccountRow, AccountShell, AccountSteps, AccountTabs, LinkRouter, QrCode, appInitials } from '../../index';
+import { AccountBanner, AccountDialog, AccountIllustration, AccountInlineButton, AccountInlineLink, AccountRow, AccountShell, AccountSteps, AccountTabs, LinkRouter, QrCode, appInitials } from '../../index';
 
 describe('AccountBanner', () => {
   it('is a region named by its title, with its action and a way to put it away', () => {
@@ -239,5 +239,45 @@ describe('AccountRow and AccountShell badges', () => {
     );
     expect(screen.getByRole('link', { name: /^Authenticator/ }).querySelector('.ws-acct-row__add')).not.toBeNull();
     expect(screen.getAllByRole('link', { name: 'Security and sign-in, 5 recommendations' }).length).toBeGreaterThan(0);
+  });
+});
+
+describe('AccountInlineLink and AccountInlineButton', () => {
+  // Pressed from the keyboard: AccountDialog's tests above leave its double-press guard over jsdom's one spot.
+  it('run inside a sentence: the link goes through the app’s router, the button presses', async () => {
+    const navigate = vi.fn();
+    const onPress = vi.fn();
+    render(
+      <LinkRouter navigate={navigate}>
+        <p>
+          To sign them out, <AccountInlineLink href="/u/0/linked-apps">remove the app’s access</AccountInlineLink>. Or{' '}
+          <AccountInlineButton onPress={onPress}>see where you’ll stay signed in</AccountInlineButton>
+        </p>
+      </LinkRouter>,
+    );
+    const link = screen.getByRole('link', { name: 'remove the app’s access' });
+    expect(link).toHaveClass('ws-acct-inline-link');
+    expect(link.closest('p')).toHaveTextContent('To sign them out, remove the app’s access. Or see where you’ll stay signed in');
+    link.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(navigate).toHaveBeenCalledWith('/u/0/linked-apps', undefined);
+    screen.getByRole('button', { name: 'see where you’ll stay signed in' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AccountRow with its tags beside the title', () => {
+  it('marks the row so a phone keeps the tags on the title’s line', () => {
+    render(
+      <LinkRouter navigate={vi.fn()}>
+        <ul>
+          <AccountRow href="/a" title="1 session on Windows computer" detail="Windows 11" tags={<span>Check this</span>} tagsBeside />
+          <AccountRow href="/b" title="Recovery phone" detail="Not set" />
+        </ul>
+      </LinkRouter>,
+    );
+    expect(screen.getByRole('link', { name: /^1 session on Windows computer/ })).toHaveAttribute('data-tags-beside');
+    expect(screen.getByRole('link', { name: /^Recovery phone/ })).not.toHaveAttribute('data-tags-beside');
   });
 });

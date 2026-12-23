@@ -1,4 +1,4 @@
-import { Link } from 'react-aria-components';
+import { Button, Link } from 'react-aria-components';
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { moveFocus } from '../focus-modality';
@@ -77,13 +77,15 @@ export interface AccountRowProps {
   trailing?: 'chevron' | 'add';
   /** No tile and no space for one: for a list where no row has one, such as recent activity. */
   flush?: boolean;
+  /** Keeps the tags beside the title on a phone too, as a flush row does, rather than under the detail. */
+  tagsBeside?: boolean;
 }
 
 /** A row of a list that opens what it names. */
-export function AccountRow({ href, tile, tone, title, detail, tags, trailing = 'chevron', flush = false }: AccountRowProps) {
+export function AccountRow({ href, tile, tone, title, detail, tags, trailing = 'chevron', flush = false, tagsBeside = false }: AccountRowProps) {
   return (
     <li>
-      <Link className="ws-acct-row" href={href} data-flush={flush || undefined}>
+      <Link className="ws-acct-row" href={href} data-flush={flush || undefined} data-tags-beside={tagsBeside || undefined}>
         {flush ? null : (
           <span className="ws-acct-row__tile" data-tone={tone}>
             {tile}
@@ -124,6 +126,24 @@ export function AccountFacts({ items }: { items: readonly { term: string; value:
         </div>
       ))}
     </dl>
+  );
+}
+
+/** A link inside a sentence: the words run with the text around them, in the link colour. Goes through the app's router. */
+export function AccountInlineLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link className="ws-acct-inline-link" href={href}>
+      {children}
+    </Link>
+  );
+}
+
+/** An action inside a sentence, drawn as `AccountInlineLink`: it opens something on this page, such as a dialog. */
+export function AccountInlineButton({ onPress, children }: { onPress: () => void; children: ReactNode }) {
+  return (
+    <Button className="ws-acct-inline-link" onPress={onPress}>
+      {children}
+    </Button>
   );
 }
 

@@ -78,7 +78,7 @@ function Hub({ summary }: { summary: SecuritySummary }) {
       {!dialog && failureOf(turnOff.error) ? <FlowNotice tone="danger">{failureOf(turnOff.error)}</FlowNotice> : null}
       <SecondSteps summary={summary} />
       {twoStep.on ? null : (
-        <div className="ws-acct-actions">
+        <div className="ws-acct-actions" data-start>
           {turnOn.error ? <FlowNotice tone="danger">{failureOf(turnOn.error)}</FlowNotice> : null}
           <FlowButton variant="primary" icon="shield" isPending={turnOn.isPending} pendingLabel={t.turningOn} onPress={() => (twoStep.methods.length ? turnOn.send(undefined) : setDialog('need'))}>
             {t.turnOn}
