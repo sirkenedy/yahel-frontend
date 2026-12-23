@@ -80,7 +80,7 @@ function PasswordForm({ onRefused }: { onRefused: () => void }) {
     onSuccess: async () => {
       setPassword('');
       setRepeat('');
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) });
+      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
       say(p.changed);
       void navigate({ href: path(), replace: true });
     },

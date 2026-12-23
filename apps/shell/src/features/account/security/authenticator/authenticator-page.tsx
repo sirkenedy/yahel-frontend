@@ -29,7 +29,7 @@ export function AuthenticatorPage() {
 function Authenticator({ summary, onGone }: { summary: SecuritySummary; onGone: () => void }) {
   const { security, account } = useSecurity();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
   const hasApp = summary.twoStep.methods.includes('totp');
   const secondStep = summary.twoStep.on;
   // The secret and its QR code, and backup codes made with the first app: held by the page only, never in the cache.

@@ -73,7 +73,7 @@ function Passkeys({ summary, passkeys, devices, onGone }: PasskeysProps) {
     run: (credentialId) => security.passkeys.remove(credentialId),
     onSuccess: async () => {
       setRemoving(null);
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) });
+      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
       say(turnsOff ? p.removedTurnedOff : p.removed);
       onGone();
     },

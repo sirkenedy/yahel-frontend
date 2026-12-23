@@ -33,7 +33,7 @@ function Hub({ summary }: { summary: SecuritySummary }) {
   const { security, account, locale } = useSecurity();
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<'need' | 'now-on' | 'off' | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
   const turnOn = useGuardedChange({
     change: 'two-step-on',
     run: () => security.twoStep.on(),

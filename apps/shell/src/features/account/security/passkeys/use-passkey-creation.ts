@@ -85,7 +85,7 @@ export function usePasskeyCreation({ secondStep, thisDeviceName, securityKeyName
       if (!place) return;
       setMade(place);
       setStep('made');
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) });
+      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
     },
     onError: (error) => {
       if (isExistingPasskey(error)) {

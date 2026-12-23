@@ -23,7 +23,7 @@ export function CheckupApps({ apps }: { apps: readonly LinkedApp[] }) {
   const { api, security, account, locale, linkedAppsPath } = useSecurity();
   const queryClient = useQueryClient();
   const [removing, setRemoving] = useState<LinkedApp | null>(null);
-  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: securityKey(account) }), queryClient.invalidateQueries({ queryKey: linkedAppsKey(account) })]);
+  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false }), queryClient.invalidateQueries({ queryKey: linkedAppsKey(account) })]);
   const remove = useRemoveLinkedApp(api, account, () => {
     setRemoving(null);
     void refresh();

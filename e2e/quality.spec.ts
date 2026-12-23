@@ -226,9 +226,9 @@ test.describe('focus: one ring on a field inside a box', () => {
   test('the console bar search', async ({ page, isMobile }) => {
     test.skip(isMobile, 'The bar hides its search on a narrow screen.');
     await openAdminConsole(page, '/users');
-    const input = page.locator('.ws-console-search__input');
+    const input = page.locator('.ws-header-search__input');
     await tabBackTo(page, input);
-    expect(await focusRings(input, page.locator('.ws-console-search__field'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
+    expect(await focusRings(input, page.locator('.ws-header-search__field'))).toEqual({ focusVisible: true, inputOutline: false, boxRing: true });
   });
 
   test('Add people: the name and the username', async ({ page }) => {

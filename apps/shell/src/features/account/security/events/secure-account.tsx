@@ -48,7 +48,7 @@ export function useSecureAccount(kind: SecureSubject['kind'], subjectOf: (target
       const subject = subjectOf(target);
       say(subject ? securedText(subject, withoutPassword, result?.kept ?? []) : withoutPassword ? s.checkPasskeys : s.changePassword);
       void navigate({ href: path(withoutPassword ? 'passkeys' : 'password') });
-      void queryClient.invalidateQueries({ queryKey: securityKey(account) });
+      void queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
     },
   });
   return { ...change, passwordless, failure: failureText(change.error, isTooMany) };

@@ -29,7 +29,7 @@ export function RecoveryPhonePage() {
 function RecoveryPhone({ phone }: { phone: RecoveryMethods['phone'] }) {
   const { security, account, path, locale } = useSecurity();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
   const editing = useConfirmFirst('recovery-phone');
   const [askingToRemove, setAskingToRemove] = useState(false);
   const remove = useGuardedChange({

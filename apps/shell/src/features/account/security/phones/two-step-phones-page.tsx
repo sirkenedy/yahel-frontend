@@ -30,7 +30,7 @@ export function TwoStepPhonesPage() {
 function Phones({ summary }: { summary: SecuritySummary }) {
   const { security, account } = useSecurity();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
   const { on } = summary.twoStep;
   const adding = useConfirmFirst('phone-add', { secondStep: on });
   const phones = summary.twoStep.phones;
@@ -72,7 +72,7 @@ function NoPhones({ onAdd, isLeaving }: { onAdd: () => void; isLeaving: boolean 
 function PhoneList({ summary, onAdd, isLeaving }: { summary: SecuritySummary; onAdd: () => void; isLeaving: boolean }) {
   const { security, account, path, locale } = useSecurity();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
   const { on, phones } = summary.twoStep;
   const [removing, setRemoving] = useState<TwoStepPhone | null>(null);
   const numberOf = (id: string) => phones.find((phone) => phone.id === id)?.phone ?? '';

@@ -30,7 +30,7 @@ export function RenameDialog({ passkey, isOpen, onClose }: RenameDialogProps) {
   const rename = useMutation({
     mutationFn: (name: string) => security.passkeys.rename(passkey.credentialId, name),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) });
+      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
       onClose();
       say(p.renamed);
     },

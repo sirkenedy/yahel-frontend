@@ -53,7 +53,7 @@ function Event({ event }: { event: SecurityEventDetails }) {
   const recognise = useMutation({
     mutationFn: () => security.events.recognise(event.id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) });
+      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
       say(e.thanks);
       setRefocus((count) => count + 1);
     },

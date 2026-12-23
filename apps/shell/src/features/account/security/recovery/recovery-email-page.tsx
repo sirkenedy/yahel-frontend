@@ -101,7 +101,7 @@ function RecoveryEmail({ email }: { email: RecoveryMethods['recoveryEmail'] }) {
           }}
           onVerified={async () => {
             setSent(null);
-            await queryClient.invalidateQueries({ queryKey: securityKey(account) });
+            await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
             say(e.verifiedToast);
           }}
         />

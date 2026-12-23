@@ -28,7 +28,7 @@ export function useSignOutDevice(nameOf: (clientId: string) => string, onSignedO
     onSuccess: (_, clientId) => {
       say(d.signOut.done(nameOf(clientId)));
       onSignedOut?.(clientId);
-      void queryClient.invalidateQueries({ queryKey: securityKey(account) });
+      void queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
     },
   });
   return { ...change, failure: failureText(change.error, isTooMany) };
@@ -41,7 +41,7 @@ export function useRecogniseDevice(onRecognised?: (device: AccountDevice) => voi
   const recognise = useMutation({
     mutationFn: (device: AccountDevice) => security.devices.recognise(device.clientId),
     onSuccess: async (_, device) => {
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) });
+      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
       onRecognised?.(device);
     },
   });

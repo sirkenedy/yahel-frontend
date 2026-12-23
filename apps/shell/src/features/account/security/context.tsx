@@ -1,3 +1,4 @@
+import '@yahel/ui/account-security.css';
 import type { ApiClient } from '@yahel/api-client';
 import { createSecurityClient } from '@yahel/api-client/security';
 import type { SecurityClient } from '@yahel/api-client/security';

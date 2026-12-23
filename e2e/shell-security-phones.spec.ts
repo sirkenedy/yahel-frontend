@@ -8,12 +8,6 @@ import { openAddPhone, openAddRecoveryPhone, pickCountry, unverifiedEmail, withP
 
 const calls = (api: MockApi, method: string, path: string | RegExp) => api.calls.filter((call) => call.method === method && (typeof path === 'string' ? call.path === path : path.test(call.path)));
 const toast = (page: Page, text: string) => page.getByText(text, { exact: true });
-/** A dialog's action pressed again straight after a press it turned down is taken for a double press; a person is slower. */
-const pressUntil = async (press: () => Promise<void>, shown: () => Promise<void>) =>
-  expect(async () => {
-    await press();
-    await shown();
-  }).toPass({ intervals: [600] });
 
 test.describe('shell: 2-Step Verification phones', () => {
   test.use({ timezoneId: 'Africa/Lagos' });
@@ -38,10 +32,8 @@ test.describe('shell: 2-Step Verification phones', () => {
     await expect(dialog.getByText('Enter a valid phone number.')).toBeVisible();
     await dialog.getByRole('textbox', { name: 'Phone number' }).fill('0803 555 0142');
     const confirm = page.getByRole('dialog', { name: 'Confirm your phone number' });
-    await pressUntil(
-      () => dialog.getByRole('button', { name: 'Next' }).click({ timeout: 1_000 }),
-      () => expect(confirm).toBeVisible({ timeout: 300 }),
-    );
+    await dialog.getByRole('button', { name: 'Next' }).click();
+    await expect(confirm).toBeVisible();
     await expect(confirm).toContainText('Make sure +234 803 555 0142 is the number you want to save. When you need it to sign in, we’ll send codes by text message.');
     await confirm.getByRole('button', { name: 'Back' }).click();
     await expect(dialog.getByRole('textbox', { name: 'Phone number' })).toHaveValue('0803 555 0142');
@@ -205,11 +197,9 @@ test.describe('shell: recovery email', () => {
     await dialog.getByRole('button', { name: 'Verify' }).click();
     await expect(dialog.getByText('Enter all 6 digits.')).toBeVisible();
     api.failNext('/v1/me/recovery/email/verify', 429, 'TOKEN_MAX_ATTEMPTS');
+    // A whole code is sent as soon as it is typed.
     await dialog.getByLabel('6-digit code').fill('222222');
-    await pressUntil(
-      () => dialog.getByRole('button', { name: 'Verify' }).click({ timeout: 1_000 }),
-      () => expect(dialog.getByText('Too many wrong tries. Send a new code.')).toBeVisible({ timeout: 300 }),
-    );
+    await expect(dialog.getByText('Too many wrong tries. Send a new code.')).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByText('No recovery email yet')).toBeVisible();
