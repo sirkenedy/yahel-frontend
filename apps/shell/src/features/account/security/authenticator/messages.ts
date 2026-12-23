@@ -1,0 +1,53 @@
+// The authenticator app (boards 66 to 71: Auth, AuthScan, AuthKey, AuthCode, AuthWrong, AuthAdded) and the prototype's
+// words. An instruction is [before, in bold, after].
+
+export type Instruction = readonly [before: string, strong?: string, after?: string];
+
+export const authenticatorMessages = {
+  title: 'Authenticator app',
+  intro: 'Instead of waiting for text messages, get codes from an authenticator app. It works even when your phone is offline or has no network.',
+  install: 'First, install an authenticator app from the Play Store or App Store. Any app that makes 6-digit codes works.',
+  setUp: 'Set up authenticator',
+  gettingReady: 'Getting ready…',
+  yours: 'Your authenticator',
+  name: 'Authenticator',
+  addedJustNow: 'Added just now',
+  remove: 'Remove authenticator',
+  change: 'Change authenticator app',
+  setupTitle: 'Set up authenticator app',
+  keyTitle: 'Can’t scan it?',
+  scanSteps: [
+    ['In your authenticator app, tap ', '+'],
+    ['Choose ', 'Scan a QR code'],
+  ] satisfies Instruction[],
+  qrLabel: 'QR code for your authenticator app',
+  cantScan: 'Can’t scan it?',
+  keySteps: {
+    tap: ['In your authenticator app, tap ', '+', ', then '] satisfies Instruction,
+    enterKey: 'Enter a setup key',
+    enter: 'Enter your email address and this key. Spaces don’t matter.',
+    timeBased: ['Make sure ', 'Time based', ' is selected'] satisfies Instruction,
+    add: ['Tap ', 'Add', ' to finish'] satisfies Instruction,
+  },
+  copy: 'Copy',
+  copyKey: 'Copy the key',
+  copied: 'Key copied.',
+  codeLabel: 'Enter the 6-digit code you see in the app',
+  codeHelp: 'Codes change every 30 seconds. Use the newest one.',
+  codeShort: 'Enter all 6 digits.',
+  wrongCode: 'That code didn’t work. Use the newest code from the app.',
+  expired: 'This set-up ran out of time. Cancel, then set up the app again.',
+  verify: 'Verify',
+  checking: 'Checking…',
+  added: 'Authenticator added. You can now use codes from the app.',
+  changed: 'Authenticator changed. Codes from your old app no longer work.',
+  codesTitle: 'Your backup codes',
+  codesText: 'Keep these too, in case you can’t get to your app.',
+  removeTitle: 'Remove authenticator?',
+  removeText: 'Codes from your authenticator app will stop working for this account. You can set it up again any time.',
+  lastStep: 'This is your only second step, so 2-Step Verification will turn off.',
+  removeConfirm: 'Remove',
+  removing: 'Removing…',
+  removed: 'Authenticator removed.',
+  removedTurnedOff: 'Authenticator removed. 2-Step Verification is now off.',
+};
