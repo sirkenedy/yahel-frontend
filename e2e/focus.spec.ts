@@ -84,6 +84,12 @@ test.describe('focus rings', () => {
       await quietOnArrival(page);
     });
   }
+  for (const path of ['/security', '/security/two-step', '/security/devices']) {
+    test(`no ring on arrival in the shell at ${path}`, async ({ page }) => {
+      await openAccountPage(page, path);
+      await quietOnArrival(page);
+    });
+  }
   test('no ring on an app’s page in the shell', async ({ page }) => {
     await openApp(page, 'Lagos Rides');
     await quietOnArrival(page);
