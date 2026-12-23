@@ -1,6 +1,34 @@
 /** A handle names an account in this browser only; the accounts app looks it up. It is opaque, so only its shape is checked. */
 const HANDLE = /^[A-Za-z0-9_-]{8,64}$/;
 
+/**
+ * The changes Yahel Account asks "Confirm it's you" before, by the word it sends the accounts app (`do`), which tells
+ * the person what they are about to do. The same word comes back as what to finish (`resume`).
+ */
+export const CONFIRM_CHANGES = [
+  'password',
+  'two-step-on',
+  'two-step-off',
+  'authenticator',
+  'authenticator-remove',
+  'backup-codes',
+  'backup-codes-remove',
+  'passkey-add',
+  'passkey-remove',
+  'phone-add',
+  'phone-remove',
+  'phone-first',
+  'recovery-phone',
+  'recovery-phone-remove',
+  'recovery-email',
+  'device-sign-out',
+  'session-sign-out',
+  'sign-out-others',
+  'secure-account',
+] as const;
+export type ConfirmChange = (typeof CONFIRM_CHANGES)[number];
+export const isConfirmChange = (value: unknown): value is ConfirmChange => CONFIRM_CHANGES.includes(value as ConfirmChange);
+
 export interface AccountsAppAddresses {
   /** The accounts app, with a trailing slash. */
   accountsUrl: string;
@@ -35,7 +63,7 @@ export function accountsAppAddresses({ accountsUrl, home, purpose }: AccountsApp
      * person is about to do, a word the accounts app knows, such as `password`). The accounts app goes back to the path
      * the challenge holds once it is answered, and to `return` (this app's home) on Cancel.
      */
-    confirm: (challengeId: string, handle: string, change: string) => at('challenge', { c: challengeId, account: handle, do: change }),
+    confirm: (challengeId: string, handle: string, change: ConfirmChange) => at('challenge', { c: challengeId, account: handle, do: change }),
   };
 }
 
