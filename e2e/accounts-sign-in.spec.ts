@@ -121,8 +121,9 @@ test.describe('accounts: sign in with a password', () => {
     }
     const stored = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }));
     for (const secret of [twoStepCredentials.password, secondStepCode, 'access-', 'challenge-', 'refresh', 'handle-']) expect(stored).not.toContain(secret);
-    // Only which of this browser's accounts the tab uses, so a reload returns to it: no token of any kind.
-    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+    // Only which of this browser's accounts the tab uses, so a reload returns to it, and when "Not now" was pressed on
+    // "Simplify your sign-in", by a hash of the account's handle: no token of any kind.
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => !/^yahel\.passkey-offer\.[0-9a-f]{8}$/.test(key)))).toEqual([]);
     expect(await page.evaluate(() => ({ ...sessionStorage }))).toEqual({ 'yahel.slot': '2' });
   });
 
