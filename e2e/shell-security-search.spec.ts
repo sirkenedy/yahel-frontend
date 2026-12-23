@@ -9,7 +9,7 @@ test.describe('shell: searching Yahel Account', () => {
     const search = page.getByRole('combobox', { name: 'Search your Yahel Account' });
     await search.fill('phone');
     const results = page.getByRole('listbox');
-    await expect(results.getByRole('option')).toHaveText([/^Yahel prompt\s*Tap Yes on your phone to sign in$/, /^2-Step Verification phones\s*Get codes by text$/, /^Backup codes\s*One-time codes for when you lose your phone$/, /^Recovery phone\s*Not set$/, /^Find a lost device\s*Ring or sign out a phone$/]);
+    await expect(results.getByRole('option')).toHaveText([/^Yahel prompt\s*Tap Yes on your phone to sign in$/, /^2-Step Verification phones\s*Get codes by text$/, /^Backup codes\s*One-time codes for when you lose your phone$/, /^Recovery phone\s*Not set$/, /^Find a lost device\s*Sign out a lost phone$/]);
     await search.fill('zzz');
     await expect(page.getByText('No settings match')).toBeVisible();
 
