@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import type { SecurityEvent, SecuritySummary } from '@yahel/api-client';
+import type { UseQueryResult } from '@tanstack/react-query';
+import type { DeviceGroup, LinkedApp, SecurityEvent, SecuritySummary } from '@yahel/api-client';
 import { AccountGroup, AccountRow, AccountRows, AppTile, FlowIcon, FlowTag } from '@yahel/ui';
 import type { FlowIconName } from '@yahel/ui';
 import type { ReactNode } from 'react';
@@ -19,23 +20,29 @@ const APPS_SHOWN = 3;
 
 /** Security and sign-in (board 19): recommendations, recent activity, how the account signs in, its devices and its linked apps. */
 export function SecurityPage() {
-  const { security, account } = useSecurity();
+  const { api, security, account } = useSecurity();
+  // The three reads start together: the devices and linked apps don't wait for the summary.
   const summary = useQuery(summaryQuery(security, account));
+  const groups = useQuery(deviceGroupsQuery(security, account));
+  const apps = useQuery(linkedAppsQuery(api, account));
   return (
     <SecurityScreen title={m.title}>
-      <Loaded query={summary}>{(data) => <Overview summary={data} />}</Loaded>
+      <Loaded query={summary}>{(data) => <Overview summary={data} groups={groups} apps={apps} />}</Loaded>
     </SecurityScreen>
   );
 }
 
-function Overview({ summary }: { summary: SecuritySummary }) {
+type DeviceGroupsRead = UseQueryResult<DeviceGroup[]>;
+type LinkedAppsRead = UseQueryResult<LinkedApp[]>;
+
+function Overview({ summary, groups, apps }: { summary: SecuritySummary; groups: DeviceGroupsRead; apps: LinkedAppsRead }) {
   return (
     <>
       <RecommendationsBanner count={summary.recommendations.length} />
       <RecentActivity events={summary.recentEvents} newCount={summary.newEventsCount} />
       <HowYouSignIn summary={summary} />
-      <Devices />
-      <LinkedApps />
+      <Devices groups={groups} />
+      <LinkedApps apps={apps} />
     </>
   );
 }
@@ -128,9 +135,8 @@ const Warning = ({ children }: { children: string }) => (
 /** A family's line under its title: a computer's system, a phone's models. */
 const familyDetail = (row: DeviceFamilyRow) => (row.kind === 'computer' ? [...new Set(row.devices.map((device) => device.os).filter(Boolean))].join(', ') : row.devices.map((device) => device.deviceName ?? m.unknownDevice).join(', '));
 
-function Devices() {
-  const { security, account, path } = useSecurity();
-  const groups = useQuery(deviceGroupsQuery(security, account));
+function Devices({ groups }: { groups: DeviceGroupsRead }) {
+  const { path } = useSecurity();
   const families = deviceFamilies(groups.data ?? []);
   const deviceCount = (groups.data ?? []).reduce((sum, group) => sum + group.devices.length, 0);
   return (
@@ -154,9 +160,8 @@ function Devices() {
   );
 }
 
-function LinkedApps() {
-  const { api, account, linkedAppsPath } = useSecurity();
-  const apps = useQuery(linkedAppsQuery(api, account));
+function LinkedApps({ apps }: { apps: LinkedAppsRead }) {
+  const { linkedAppsPath } = useSecurity();
   const list = apps.data ?? [];
   return (
     <AccountGroup title={o.appsTitle} aside={o.appsAside}>
