@@ -2,7 +2,7 @@
 
 Status: Specified
 
-Built in `@yahel/ui` as `AccountShell` and the parts `AccountPage`, `AccountCard`, `AccountRows` with `AccountRow`, `AccountFacts`, `AccountIconAction`, `AccountExternalLink`, `AccountAlert`, `AccountEmpty`, `AccountSearch`, `AccountTabs`, `AccountFilter` and `AccountDialog`, and for Security and sign-in `AccountGroup`, `AccountItem`, `AccountNote`, `AccountChecks`, `AccountCodes`, `AccountHero`, `AccountSteps`, `QrCode` and `ConfirmIdentityDialog` with `ConfirmPersonRow`. Styles: `account.css`, loaded only with the account's pages. Boards: `canvas/project/accounts/account/` (the "Yahel Account" canvas). Decision: `../../docs/decisions.md` F-141.
+Built in `@yahel/ui` as `AccountShell` and the parts `AccountPage`, `AccountCard`, `AccountRows` with `AccountRow`, `AccountFacts`, `AccountIconAction`, `AccountExternalLink`, `AccountAlert`, `AccountEmpty`, `AccountSearch`, `AccountTabs`, `AccountFilter` and `AccountDialog`, and for Security and sign-in `AccountGroup`, `AccountItem`, `AccountNote`, `AccountChecks`, `AccountCodes`, `AccountHero`, `AccountSteps`, `AccountBanner`, `QrCode` and `ConfirmIdentityDialog` with `ConfirmPersonRow`. Styles: `account.css`, loaded only with the account's pages. Boards: `canvas/project/accounts/account/` (the "Yahel Account" canvas). Decision: `../../docs/decisions.md` F-141.
 
 It reuses the system's parts wherever they fit: `FlowButton` for every action (primary, quiet, `destructive` for a red-text action, `danger` for the filled red one), `FlowTag` for tags (without its icon where the words say it, as on the boards), `AppTile` for an app's initials (with `toneKey` for its colour and `size="row"` in a list), `FlowWaiting`, `FlowLink` and `FlowToast`. `account.css` only sets their sizes inside the area: 44-pixel actions with no trailing arrow and 24-pixel tags, as the boards draw them.
 
@@ -31,6 +31,8 @@ Where a signed-in person sees and changes their own account: the shell itself, w
 - **Codes.** One-time codes in two columns of monospaced text on a grey panel; printing shows only them.
 - **Confirm it's you.** The dialog with the account's face, name and address, the password field (or, for an account without a password, a passkey) and the accent action. Focus starts in the field; Enter confirms; a wrong password is told at the field. Every dialog titled "Confirm it's you" has this layout, the current-password dialog of Change password too. A passkey's challenge is fetched when the dialog opens, so the device's prompt opens inside the press.
 - **Row without a tile.** `AccountRow` without `tile` keeps the tile's space, so its title lines up with its neighbours' ("Manage all devices"). A row with nothing under its title keeps its count on the title's line at every width.
+- **Banner.** Good news about something just done ("You're all set!"): a tinted region named by its title, a tick, the words, one action and a close button.
+- **Dialog of several steps.** `AccountDialog` takes `leading` (Back, at the start of the actions' line) and `role="dialog"` for the steps of a task, which is not a question even with Cancel. A press refused for what was typed is taken again as soon as a field changes.
 - **Dialog with fields.** `AccountDialog` takes `fields` (focus starts in the first; Enter confirms) and `tone="primary"` for an action that takes nothing away; a dialog with fields is a `dialog`, one without an `alertdialog`.
 
 ## Variants and sizes

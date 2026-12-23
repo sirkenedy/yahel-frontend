@@ -150,6 +150,78 @@ const illustrations = {
       <path className="ws-acct-art__spark" d="M150 30l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" />
     </>
   ),
+  /** Passkeys: a fingerprint beside a typed password's dots. */
+  passkey: (
+    <>
+      <rect className="ws-acct-art__tint" x="22" y="22" width="156" height="96" rx="48" />
+      <circle className="ws-acct-art__accent" cx="70" cy="70" r="34" />
+      <g className="ws-acct-art__tick" strokeWidth="3.4">
+        <path d="M70 70v8c0 7-2 12-5 17" />
+        <path d="M61 63a10 10 0 0 1 19 4v6" />
+        <path d="M80 82c-.5 4-1.6 8-3 11" />
+        <path d="M54 60a19 19 0 0 1 35 9v3" />
+        <path d="M60 92a28 28 0 0 0 .5-21" />
+      </g>
+      <rect className="ws-acct-art__paper" x="112" y="60" width="54" height="20" rx="10" />
+      <circle className="ws-acct-art__accent" cx="124" cy="70" r="3.5" />
+      <circle className="ws-acct-art__accent" cx="136" cy="70" r="3.5" />
+      <circle className="ws-acct-art__accent" cx="148" cy="70" r="3.5" />
+      <path className="ws-acct-art__spark" d="M158 26l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" />
+    </>
+  ),
+  /** The Yahel prompt: a phone, a "Yes?" and a tick. */
+  prompt: (
+    <>
+      <rect className="ws-acct-art__tint" x="58" y="14" width="64" height="114" rx="12" />
+      <rect className="ws-acct-art__line" x="58" y="14" width="64" height="114" rx="12" strokeWidth="2.4" />
+      <path className="ws-acct-art__line" d="M82 120h16" strokeWidth="2" />
+      <rect className="ws-acct-art__accent" x="92" y="38" width="92" height="44" rx="22" />
+      <path className="ws-acct-art__tick" d="M120 60l8 8 16-16" strokeWidth="4" />
+      <rect className="ws-acct-art__warm" x="16" y="78" width="70" height="30" rx="15" />
+      <text className="ws-acct-art__word" x="51" y="98" fontSize="13">
+        Yes?
+      </text>
+      <path className="ws-acct-art__plus" d="M170 20v8M166 24h8" strokeWidth="2.4" />
+    </>
+  ),
+  /** An authenticator app: a code that changes with the clock. */
+  authenticator: (
+    <>
+      <rect className="ws-acct-art__tint" x="14" y="46" width="172" height="52" rx="26" />
+      <rect className="ws-acct-art__line" x="14" y="46" width="172" height="52" rx="26" strokeWidth="2.2" />
+      <g className="ws-acct-art__digits" fontSize="22">
+        <text x="50" y="80">4</text>
+        <text x="72" y="80">8</text>
+        <text x="94" y="80">2</text>
+        <text x="122" y="80">9</text>
+        <text x="144" y="80">0</text>
+        <text x="166" y="80">7</text>
+      </g>
+      <circle className="ws-acct-art__accent" cx="100" cy="24" r="14" />
+      <path className="ws-acct-art__tick" d="M100 16v8l5 4" strokeWidth="3" />
+      <circle className="ws-acct-art__fresh" cx="40" cy="120" r="6" />
+      <circle className="ws-acct-art__warm" cx="162" cy="118" r="8" />
+    </>
+  ),
+  /** Backup codes: a list with the used ones ticked. */
+  codes: (
+    <>
+      <rect className="ws-acct-art__tint" x="52" y="12" width="96" height="116" rx="16" />
+      <rect className="ws-acct-art__line" x="52" y="12" width="96" height="116" rx="16" strokeWidth="2.2" />
+      <g className="ws-acct-art__digits" data-tone="ink" fontSize="16">
+        <text x="88" y="48">4821</text>
+        <text x="88" y="78">1650</text>
+        <text x="88" y="108">7704</text>
+      </g>
+      <rect className="ws-acct-art__accent" x="66" y="34" width="16" height="16" rx="5" />
+      <path className="ws-acct-art__tick" d="M69 42l3 3 6-6" strokeWidth="2.6" />
+      <rect className="ws-acct-art__accent" x="66" y="64" width="16" height="16" rx="5" />
+      <path className="ws-acct-art__tick" d="M69 72l3 3 6-6" strokeWidth="2.6" />
+      <rect className="ws-acct-art__box" x="66" y="94" width="16" height="16" rx="5" strokeWidth="2" />
+      <circle className="ws-acct-art__warm" cx="30" cy="40" r="8" />
+      <circle className="ws-acct-art__fresh" cx="172" cy="100" r="10" />
+    </>
+  ),
 };
 
 export type AccountIllustrationName = keyof typeof illustrations;
@@ -163,12 +235,40 @@ export function AccountIllustration({ name }: { name: AccountIllustrationName })
   );
 }
 
-/** A page's introduction: its words, and a drawing beside them (above them on a phone). */
-export function AccountIntro({ illustration, children }: { illustration: AccountIllustrationName; children: ReactNode }) {
+/** A page's introduction: its words, and a drawing beside them (above them on a phone) when it has one. */
+export function AccountIntro({ illustration, children }: { illustration?: AccountIllustrationName; children: ReactNode }) {
   return (
     <div className="ws-acct-intro">
       <div className="ws-acct-intro__text">{children}</div>
-      <AccountIllustration name={illustration} />
+      {illustration ? <AccountIllustration name={illustration} /> : null}
+    </div>
+  );
+}
+
+export interface AccountBannerProps {
+  title: string;
+  children: ReactNode;
+  /** One action under the words, such as "Try it out". */
+  action?: ReactNode;
+  closeLabel: string;
+  onClose: () => void;
+}
+
+/** Good news about something just done, with what to do next and a way to put it away ("You're all set!"). */
+export function AccountBanner({ title, children, action, closeLabel, onClose }: AccountBannerProps) {
+  return (
+    <div className="ws-acct-banner" role="region" aria-label={title}>
+      <span className="ws-acct-banner__icon">
+        <FlowIcon name="check-circle" />
+      </span>
+      <div className="ws-acct-banner__body">
+        <h2>{title}</h2>
+        <p>{children}</p>
+        {action ? <div>{action}</div> : null}
+      </div>
+      <button type="button" className="ws-acct__icon" aria-label={closeLabel} onClick={onClose}>
+        <FlowIcon name="close" />
+      </button>
     </div>
   );
 }

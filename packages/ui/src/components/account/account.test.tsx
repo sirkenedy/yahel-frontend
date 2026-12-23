@@ -3,7 +3,22 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { encode } from 'uqr';
-import { AccountDialog, AccountRow, AccountShell, AccountSteps, AccountTabs, LinkRouter, QrCode, appInitials } from '../../index';
+import { AccountBanner, AccountDialog, AccountIllustration, AccountRow, AccountShell, AccountSteps, AccountTabs, LinkRouter, QrCode, appInitials } from '../../index';
+
+describe('AccountBanner', () => {
+  it('is a region named by its title, with its action and a way to put it away', () => {
+    const onClose = vi.fn();
+    render(
+      <AccountBanner title="You’re all set!" action={<button type="button">Try it out</button>} closeLabel="Close" onClose={onClose}>
+        Next time, use your fingerprint.
+      </AccountBanner>,
+    );
+    const banner = screen.getByRole('region', { name: 'You’re all set!' });
+    expect(banner).toHaveTextContent('Next time, use your fingerprint.');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});
 
 describe('AccountTabs', () => {
   function Tabs() {
@@ -163,6 +178,50 @@ describe('AccountDialog as a note', () => {
     expect(screen.queryByRole('button', { name: 'Cancel', hidden: true })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Got it', hidden: true }));
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('AccountDialog with a field fixed after a refused press', () => {
+  it('takes the next press at once once the field is changed', () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const onConfirm = vi.fn();
+    render(
+      <AccountDialog isOpen onClose={vi.fn()} title="Passkey name" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Save" tone="primary" onConfirm={onConfirm} fields={<input aria-label="Name" />}>
+        <p>Pick a name.</p>
+      </AccountDialog>,
+    );
+    const save = screen.getByRole('button', { name: 'Save', hidden: true });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    expect(onConfirm).toHaveBeenCalledOnce();
+    fireEvent.input(screen.getByRole('textbox', { name: 'Name', hidden: true }), { target: { value: 'Work laptop' } });
+    fireEvent.click(save);
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('AccountDialog of several steps', () => {
+  it('is a dialog, not a question, and puts the way a step back first on the actions’ line', () => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    render(
+      <AccountDialog isOpen onClose={vi.fn()} title="Can’t scan it?" closeLabel="Close" cancelLabel="Cancel" confirmLabel="Next" tone="primary" role="dialog" onConfirm={vi.fn()} leading={<button type="button">Back</button>}>
+        <p>Enter this key.</p>
+      </AccountDialog>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Can’t scan it?', hidden: true })).toBeInTheDocument();
+    const names = screen.getAllByRole('button', { hidden: true }).map((button) => button.textContent);
+    expect(names.slice(-3)).toEqual(['Back', 'Cancel', 'Next']);
+  });
+});
+
+describe('AccountIllustration', () => {
+  it.each(['shield', 'passkey', 'prompt', 'authenticator', 'codes'] as const)('draws %s for decoration only, hidden from assistive technology', (name) => {
+    const { container } = render(<AccountIllustration name={name} />);
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 });
 
