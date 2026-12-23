@@ -4,7 +4,7 @@ import { credentials } from './support/api';
 import type { MockApi } from './support/api';
 import { emailedCode } from './support/security-api';
 import { openSecurity, passConfirm } from './support/security';
-import { openAddPhone, openAddRecoveryPhone, pickCountry, unverifiedEmail, withPhones } from './support/security-screens/phones';
+import { boardPhones, openAddPhone, openAddRecoveryPhone, pickCountry, unverifiedEmail, withPhones } from './support/security-screens/phones';
 
 const calls = (api: MockApi, method: string, path: string | RegExp) => api.calls.filter((call) => call.method === method && (typeof path === 'string' ? call.path === path : path.test(call.path)));
 const toast = (page: Page, text: string) => page.getByText(text, { exact: true });
@@ -58,6 +58,18 @@ test.describe('shell: 2-Step Verification phones', () => {
     await expect(dialog.getByText('That number is already on your list.')).toBeVisible();
     await dialog.getByRole('textbox', { name: 'Phone number' }).fill('803 555 0199');
     await expect(dialog.getByText('That number is already on your list.')).toBeHidden();
+  });
+
+  test('a sixth phone is refused, saying how many a person can have', async ({ page }) => {
+    const fivePhones = ['0142', '2233', '3344', '4455', '5566'].map((last, index) => ({ ...boardPhones()[0]!, id: `ph-${index}`, number: `+234803555${last}`, first: index === 0 }));
+    const api = await openAddPhone(page, withPhones({ phones: fivePhones }));
+    const dialog = page.getByRole('dialog', { name: 'Add a phone number' });
+    await pickCountry(page, 'nigeria', /Nigeria/);
+    await dialog.getByRole('textbox', { name: 'Phone number' }).fill('803 555 0199');
+    await dialog.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('dialog', { name: 'Confirm your phone number' }).getByRole('button', { name: 'Save' }).click();
+    await expect(dialog.getByText('You can have up to 5 phones. Remove one to add another.')).toBeVisible();
+    expect(calls(api, 'POST', '/v1/me/two-step/phones')).toHaveLength(1);
   });
 
   test('the first and backup numbers: use one first and remove one, each with a second step while 2-Step is on', async ({ page }) => {

@@ -49,7 +49,7 @@ function Phones({ summary }: { summary: SecuritySummary }) {
             say(p.added(shown));
           }}
           onConfirmAgain={adding.again}
-          refusalOf={(error) => (hasCode(error, 'TWO_STEP_PHONE_EXISTS') ? p.exists : hasCode(error, 'TWO_STEP_PHONE_LIMIT') ? p.limit : null)}
+          refusalOf={(error) => (hasCode(error, 'TWO_STEP_PHONE_ALREADY_ADDED') ? p.exists : hasCode(error, 'TWO_STEP_PHONE_LIMIT_REACHED') ? p.limit : null)}
         />
       ) : null}
     </>
