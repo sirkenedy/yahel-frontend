@@ -328,6 +328,15 @@ export interface BrowserSessionOptions {
   rememberSlot?: boolean;
 }
 
+/** This browser's lasting storage, for the few things @yahel/auth keeps there; `null` where it can't be reached. */
+export const browserStorage = (): KeyValueStorage | null => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
 export const createBrowserSession = (baseUrl: string, { rememberSlot = false }: BrowserSessionOptions = {}) =>
   createSession({
     baseUrl,
