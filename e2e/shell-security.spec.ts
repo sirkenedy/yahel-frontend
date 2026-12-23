@@ -150,4 +150,15 @@ test.describe('shell: 2-Step Verification', () => {
     await expect(toast(page, '2-Step Verification is off. Your account is now easier to break into.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Turn on 2-Step Verification' })).toBeVisible();
   });
+
+  test('turning off when the organisation requires it is refused, and the dialog says why', async ({ page }) => {
+    const api = await openSecurity(page, 'two-step', withTwoStepOn);
+    api.failNext('/v1/me/two-step/off', 409, 'TWO_STEP_REQUIRED_BY_ORGANISATION');
+    await page.getByRole('button', { name: 'Turn off' }).click();
+    const dialog = page.getByRole('alertdialog', { name: 'Turn off 2-Step Verification?' });
+    await dialog.getByRole('button', { name: 'Turn off' }).click();
+    await expect(dialog).toContainText('Your organisation requires 2-Step Verification, so it can’t be turned off.');
+    expect(calls(api, 'POST', '/v1/me/two-step/off')).toHaveLength(1);
+    expect(calls(api, 'POST', '/v1/me/confirm/challenges')).toHaveLength(0);
+  });
 });
