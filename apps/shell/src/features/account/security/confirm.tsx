@@ -157,9 +157,10 @@ export function useGuardedChange<Target extends string | undefined = undefined, 
 /**
  * "Confirm it's you" before a form whose answer can't wait in the address (a new password, a phone number). `ask()`
  * opens it at once when this tab confirmed in the last few minutes, otherwise goes to confirm and opens it on the way
- * back. `isOpen` says it may show; `close()` ends it.
+ * back. `isOpen` says it may show; `close()` ends it. `secondStep` as for `useGuardedChange` (a 2-Step phone while 2-Step
+ * Verification is on).
  */
-export function useConfirmFirst(change: ConfirmChange) {
+export function useConfirmFirst(change: ConfirmChange, { secondStep = false }: { secondStep?: boolean } = {}) {
   const gate = useConfirmGate();
   // Back from confirming for this form, it opens at once.
   const [isOpen, setOpen] = useState(() => gate.isWaiting(change));
@@ -170,12 +171,18 @@ export function useConfirmFirst(change: ConfirmChange) {
     if (gate.leavingFor) return;
     setError(null);
     if (gate.isFresh()) setOpen(true);
-    else gate.start(change).catch(setError);
-  }, [gate, change]);
-  /** The server wanted a confirm after all (it ran out meanwhile): goes now, whatever this tab thought. */
-  const again = useCallback(() => {
-    setOpen(false);
-    gate.start(change).catch(setError);
-  }, [gate, change]);
+    else gate.start(change, { secondStep }).catch(setError);
+  }, [gate, change, secondStep]);
+  /**
+   * The server wanted a confirm after all (it ran out meanwhile, or a password confirm wasn't enough): goes now, whatever
+   * this tab thought. Pass the refusal, so a second step is asked for when the server wants one.
+   */
+  const again = useCallback(
+    (refusal?: unknown) => {
+      setOpen(false);
+      gate.start(change, { secondStep: secondStep || needsSecondStep(refusal) }).catch(setError);
+    },
+    [gate, change, secondStep],
+  );
   return { isOpen, ask, again, close: useCallback(() => setOpen(false), []), isLeaving: gate.leavingFor === change, error };
 }
