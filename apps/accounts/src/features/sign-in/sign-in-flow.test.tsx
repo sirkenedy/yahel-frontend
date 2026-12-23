@@ -181,7 +181,7 @@ describe('SignInFlowProvider', () => {
 
     act(() => flow().actions.verifyCode('482910'));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
-    expect(session.completeSecondStep).toHaveBeenCalledWith('c-1', '482910');
+    expect(session.completeSecondStep).toHaveBeenCalledWith('c-1', '482910', {});
     expect(store.getState().challengeToken).toBeNull();
   });
 
@@ -350,8 +350,7 @@ describe('SignInFlowProvider', () => {
     act(() => flow().actions.verifyCode('135790', true));
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
-    expect(session.api.auth.mfaChallenge).toHaveBeenCalledWith({ challengeToken: 'c-1', code: '135790', method: 'sms' });
-    expect(session.establish).toHaveBeenCalledWith(tokens);
+    expect(session.completeSecondStep).toHaveBeenCalledWith('c-1', '135790', { method: 'sms' });
   });
 
   it('answers the second step with a passkey from the press, through the second step’s own route', async () => {

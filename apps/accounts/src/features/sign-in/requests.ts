@@ -204,8 +204,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     describe: describe('code'),
     run: ({ value, texted }: { value: string; texted: boolean }, { isCurrent }) => {
       const challengeToken = store.getState().challengeToken ?? '';
-      const signingIn = texted ? session.api.auth.mfaChallenge({ challengeToken, code: value, method: 'sms' }).then((tokens) => session.establish(tokens)) : session.completeSecondStep(challengeToken, value);
-      return signingIn.then(
+      return session.completeSecondStep(challengeToken, value, texted ? { method: 'sms' } : {}).then(
         () => orOffer('signed-in'),
         (error: unknown) => orChangePassword(error, () => isCurrent() && isShown('code')),
       );

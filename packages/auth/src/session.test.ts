@@ -87,10 +87,19 @@ describe('createSession: signing in', () => {
   it('finishes a two-step sign-in with the challenge and the code, and nothing about the device', async () => {
     const { session, fetchMock } = make({ '/api/v1/auth/mfa/challenge': () => ok(tokens(1)), '/api/v1/me': () => ok(profile) });
 
-    await expect(session.completeSecondStep('challenge-1', '482910', true)).resolves.toEqual({ slot: 1, handle: 'h-1' });
+    await expect(session.completeSecondStep('challenge-1', '482910', { trustDevice: true })).resolves.toEqual({ slot: 1, handle: 'h-1' });
 
     expect(bodiesTo(fetchMock, '/api/v1/auth/mfa/challenge')).toEqual([{ challengeToken: 'challenge-1', code: '482910', trustDevice: true }]);
     expect(session.store.getState()).toEqual({ status: 'signed-in', profile, slot: 1, handle: 'h-1' });
+  });
+
+  it('sends a texted code as one, through the same second step', async () => {
+    const { session, fetchMock } = make({ '/api/v1/auth/mfa/challenge': () => ok(tokens(1)), '/api/v1/me': () => ok(profile) });
+
+    await expect(session.completeSecondStep('challenge-1', '135790', { method: 'sms' })).resolves.toEqual({ slot: 1, handle: 'h-1' });
+
+    expect(bodiesTo(fetchMock, '/api/v1/auth/mfa/challenge')).toEqual([{ challengeToken: 'challenge-1', code: '135790', trustDevice: false, method: 'sms' }]);
+    expect(session.store.getState()).toMatchObject({ status: 'signed-in', slot: 1 });
   });
 
   it('stays signed out when the second-step code is refused', async () => {

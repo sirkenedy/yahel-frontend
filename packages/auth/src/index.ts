@@ -1,5 +1,5 @@
 export { createBrowserSession, createSession } from './session';
-export type { BrowserSessionOptions, KeyValueStorage, Session, SessionChannel, SessionEvent, SessionLocks, SessionOptions, SessionState, SessionStatus, SignedInAccount, SignInResult } from './session';
+export type { BrowserSessionOptions, KeyValueStorage, SecondStepAnswer, Session, SessionChannel, SessionEvent, SessionLocks, SessionOptions, SessionState, SessionStatus, SignedInAccount, SignInResult } from './session';
 export { CHALLENGE_FRESH_FOR, assertWithPasskey, browserPasskeyEnvironment, createPasskeyClient } from './passkeys';
 export type { PasskeyClient, PasskeyEnvironment, PasskeyResult } from './passkeys';
 export { resolveReturnAddress } from './return-address';
