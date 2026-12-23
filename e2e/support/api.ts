@@ -296,6 +296,8 @@ export interface MockApiOptions {
   passkeyOffer?: boolean;
   /** Other accounts, by address, that also have the stubbed device's passkey (`stubPasskeys`): Kofi's answers his second step with it. */
   passkeysFor?: string[];
+  /** Further passkeys, by address, as credential ids: passkeys this browser holds for other accounts. */
+  morePasskeys?: Record<string, string[]>;
   /** Amara's recovery email, set and confirmed by a code. */
   recoveryEmail?: string;
   /** Amara's recovery email is set but not confirmed by a code, as board 19 draws it. */
@@ -354,6 +356,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   // Amara has one already: the credential the stubbed device signs in with (`stubPasskeys`).
   if (!options.withoutPasskey) passkeysOf(profile.email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z', ...(options.passkeyOnThisDevice ? { kind: 'platform' as const, createdFromClientId: 'client-macbook' } : {}) });
   for (const email of options.passkeysFor ?? []) passkeysOf(email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' });
+  for (const [email, credentialIds] of Object.entries(options.morePasskeys ?? {})) passkeysOf(email).push(...credentialIds.map((credentialId) => ({ credentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' })));
   // Challenges the server handed out and has not yet consumed, by token. Each is used once.
   const webauthnChallenges = new Map<string, { kind: 'authentication' | 'registration' | 'test'; email?: string }>();
   const webauthnChallengeFor = (kind: 'authentication' | 'registration' | 'test', email?: string) => {
@@ -638,6 +641,16 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       if (account.phoneRequired) return ok(route, { phoneRequired: true, challengeToken: phoneCheckFor(account) }, 201);
       return tokensFor(account);
     }
+    // The second step's own passkey challenge: it lists the challenge account's passkeys, and no one else's.
+    if (path === '/v1/auth/mfa/challenge/passkey/begin') {
+      const challenge = challenges.get(body?.challengeToken ?? '');
+      if (!challenge) return fail(route, 401, 'INVALID_TOKEN');
+      const email = challenge.account.profile.email;
+      const own = passkeysOf(email);
+      if (!own.length) return fail(route, 404, 'PASSKEY_NOT_FOUND');
+      const allowCredentials = own.map(({ credentialId }) => ({ id: credentialId, type: 'public-key', transports: ['internal'] }));
+      return ok(route, { options: { challenge: 'dHdvLXN0ZXA', timeout: 60000, rpId: 'localhost', userVerification: 'required', allowCredentials }, challengeToken: webauthnChallengeFor('authentication', email) });
+    }
     if (path === '/v1/auth/mfa/challenge/sms/send') {
       const challenge = challenges.get(body?.challengeToken ?? '');
       if (!challenge) return fail(route, 401, 'INVALID_TOKEN');
@@ -650,7 +663,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
       const challenge = challenges.get(body?.challengeToken ?? '');
       if (!challenge) return fail(route, 401, 'INVALID_TOKEN');
       const sent = request.postDataJSON() as { method?: string; passkeyChallengeToken?: string; passkeyResponse?: { id?: string } } | null;
-      // A passkey of the account answers the second step, from `passkey/authenticate/begin`.
+      // A passkey of the account answers the second step, from `mfa/challenge/passkey/begin`.
       const passkeyAnswer = sent?.passkeyChallengeToken ? webauthnChallenges.get(sent.passkeyChallengeToken) : undefined;
       if (sent?.passkeyChallengeToken) webauthnChallenges.delete(sent.passkeyChallengeToken);
       const passkeyRight = passkeyAnswer?.kind === 'authentication' && passkeysOf(challenge.account.profile.email).some((passkey) => passkey.credentialId === sent?.passkeyResponse?.id);

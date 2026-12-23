@@ -1,6 +1,6 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
-import { accountsUrl, at, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openBrokenStep, openRecoverCodeStep, openRecoverStep, signInWithPassword, stubApp, stubPasskeys, visit } from './support/accounts';
+import { accountsUrl, at, openChangePasswordStep, openCodeStep, openEmailStep, openHelpStep, openNewPasswordStep, openPasswordStep, openBrokenStep, openRecoverCodeStep, openRecoverStep, passkeysOffered, signInWithPassword, stubApp, stubPasskeys, visit } from './support/accounts';
 import { backupCode, credentials, emailCode, mockApi, oauthRequest, pendingEmail, pendingPassword, resetCode, secondStepCode, temporaryCredentials, textedCode, twoStepCredentials } from './support/api';
 import type { MockPhone } from './support/api';
 
@@ -274,7 +274,22 @@ test.describe('accounts: two-step sign-in', () => {
     await page.getByRole('button', { name: 'Use your passkey' }).click();
 
     await expect(page.getByRole('heading', { name: 'Welcome back, Kofi.' })).toBeVisible();
-    expect(api.calls.find((call) => call.path === '/v1/auth/mfa/challenge')!.body).toMatchObject({ challengeToken: 'challenge-1', passkeyResponse: { id: 'AQID' } });
+    expect(api.calls.find((call) => call.path === '/v1/auth/mfa/challenge/passkey/begin')!.body).toEqual({ challengeToken: 'challenge-1' });
+    // The email step may fetch the public challenge ahead, for a passkey sign-in; the second step never uses it.
+    const afterPassword = api.calls.slice(api.calls.findIndex((call) => call.path === '/v1/auth/login'));
+    expect(afterPassword.some((call) => call.path === '/v1/auth/passkey/authenticate/begin')).toBe(false);
+    expect(api.calls.find((call) => call.path === '/v1/auth/mfa/challenge')!.body).toMatchObject({ challengeToken: 'challenge-1', passkeyChallengeToken: expect.stringMatching(/^webauthn-authentication-/), passkeyResponse: { id: 'AQID' } });
+  });
+
+  test("the second step's passkey prompt offers only this account's passkeys", async ({ page }) => {
+    await stubPasskeys(page, 'waiting');
+    await mockApi(page, { passkeysFor: [twoStepCredentials.email], morePasskeys: { [credentials.email]: ['BAUG'] } });
+    await openCodeStep(page);
+
+    await page.getByRole('button', { name: 'Use a passkey' }).click();
+    await page.getByRole('button', { name: 'Use your passkey' }).click();
+
+    await expect.poll(() => passkeysOffered(page)).toEqual([['AQID']]);
   });
 
   test('with no authenticator app, the second step opens on a passkey, and a text is there too', async ({ page }) => {

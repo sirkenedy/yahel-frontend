@@ -61,6 +61,7 @@ const fakeSession = (remembered: ClientAccount[] = []) => {
         completePasswordChange: vi.fn().mockResolvedValue(tokens),
         mfaSmsSend: vi.fn().mockResolvedValue({ message: 'Code sent.', sentTo: '***0142', resendInSeconds: 30, sendsLeft: 4 }),
         mfaChallenge: vi.fn().mockResolvedValue(tokens),
+        mfaChallengePasskeyBegin: vi.fn().mockResolvedValue({ options: { challenge: 'Y2g', timeout: 60000, rpId: 'localhost', userVerification: 'required', allowCredentials: [{ id: 'AQID', type: 'public-key' }] }, challengeToken: 'pk-1' }),
         passkeys: { list: vi.fn().mockResolvedValue([]), authenticateBegin: vi.fn().mockResolvedValue({ options: { challenge: 'Y2g', timeout: 60000, rpId: 'localhost', userVerification: 'required' }, challengeToken: 'pk-1' }) },
       },
     },
@@ -363,7 +364,9 @@ describe('SignInFlowProvider', () => {
     act(() => flow().actions.answerWithPasskey());
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
-    expect(session.api.auth.passkeys.authenticateBegin).toHaveBeenCalledWith({});
+    expect(session.api.auth.mfaChallengePasskeyBegin).toHaveBeenCalledWith({ challengeToken: 'c-1' });
+    expect(session.api.auth.passkeys.authenticateBegin).not.toHaveBeenCalled();
+    expect(credentials.get.mock.calls[0]![0].publicKey.allowCredentials).toEqual([{ type: 'public-key', id: new Uint8Array([1, 2, 3]) }]);
     expect(session.api.auth.mfaChallenge).toHaveBeenCalledWith(expect.objectContaining({ challengeToken: 'c-1', passkeyChallengeToken: 'pk-1', passkeyResponse: expect.objectContaining({ id: 'AQID' }) }));
     expect(passkeys.signIn).not.toHaveBeenCalled();
   });

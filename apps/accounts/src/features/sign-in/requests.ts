@@ -227,11 +227,11 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     onFailed: onSecondStepFailed,
   });
 
-  // A passkey as the second step: the sign-in ceremony's challenge, answered to the second step's own route.
+  // A passkey as the second step, begun and answered on the second step's own routes, so only this account's passkeys are offered.
   const [secondStepPasskey] = useState(() =>
     createPasskeyChecker(
       passkeyCheckOf(
-        () => session.api.auth.passkeys.authenticateBegin({}),
+        () => session.api.auth.mfaChallengePasskeyBegin({ challengeToken: store.getState().challengeToken ?? '' }),
         (body) => session.api.auth.mfaChallenge({ challengeToken: store.getState().challengeToken ?? '', passkeyChallengeToken: body.challengeToken, passkeyResponse: body.response }),
       ),
       passkeyEnvironment,

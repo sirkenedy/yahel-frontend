@@ -626,6 +626,7 @@ describe('createApiClient', () => {
   type Client = ReturnType<typeof createApiClient>;
   it.each([
     ['auth.mfaSmsSend', (api: Client) => api.auth.mfaSmsSend('challenge-1'), 'POST', '/api/v1/auth/mfa/challenge/sms/send', { challengeToken: 'challenge-1' }],
+    ['auth.mfaChallengePasskeyBegin', (api: Client) => api.auth.mfaChallengePasskeyBegin({ challengeToken: 'challenge-1' }), 'POST', '/api/v1/auth/mfa/challenge/passkey/begin', { challengeToken: 'challenge-1' }],
   ] as const)('%s calls its route, signed in only when it needs to be', async (_, call, method, path, body) => {
     const fetchMock = vi.fn().mockResolvedValue(json(200, { success: true, data: { ok: true } }));
     const api = createApiClient({ baseUrl: 'http://api.test/api', getAccessToken: () => 'token-1', fetch: fetchMock });
