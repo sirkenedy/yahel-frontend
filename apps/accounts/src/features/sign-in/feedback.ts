@@ -4,7 +4,7 @@ import type { Feedback, FeedbackMap } from '../../flow/feedback';
 import { signInMessages as m } from './messages';
 
 /** What was being attempted, because the same answer means different things at different steps. */
-export type FailureContext = 'password' | 'passkey' | 'code' | 'email-code' | 'reset' | 'change-password' | 'other';
+export type FailureContext = 'password' | 'passkey' | 'passkey-second-step' | 'code' | 'email-code' | 'reset' | 'change-password' | 'other';
 export type SignInField = 'password' | 'code';
 /** What sign-in can offer after a failure. `retry` is the frame's own. */
 export type SignInNext = 'retry' | 'reset-password' | 'sign-in-again' | 'resend' | 'support' | 'remove-account';
@@ -15,6 +15,7 @@ type Rows = FeedbackMap<SignInField, SignInNext>;
 const wrongCredentials = { place: 'field', field: 'password', text: m.wrongCredentials } as const;
 const wrongCode = { place: 'field', field: 'code', text: m.wrongCode } as const;
 const passkeyFailed = { place: 'banner', tone: 'danger', text: m.passkeyFailed } as const;
+const secondStepPasskeyFailed = { place: 'banner', tone: 'danger', text: m.secondStepPasskeyFailed } as const;
 const refusedPassword = { place: 'field', field: 'password', text: m.passwordRefused } as const;
 // The password was right; this browser just has no room for another account until one is removed.
 const tooManyAccounts = { place: 'banner', tone: 'warning', title: m.tooManyAccountsTitle, text: m.tooManyAccounts, next: 'remove-account' } as const;
@@ -25,6 +26,7 @@ const afterPassword = { ...afterPasswordRows, EMAIL_NOT_VERIFIED: { place: 'bann
 const rows: Record<FailureContext, Rows> = {
   password: { ...commonRows, ...afterPassword, INVALID_CREDENTIALS: wrongCredentials, REFUSED: wrongCredentials, TOO_MANY_ACCOUNTS: tooManyAccounts },
   passkey: { ...commonRows, ...afterPassword, INVALID_CREDENTIALS: passkeyFailed, REFUSED: passkeyFailed, CLIENT_FAULT: passkeyFailed, TOO_MANY_ACCOUNTS: tooManyAccounts },
+  'passkey-second-step': { ...commonRows, TOO_MANY_ACCOUNTS: tooManyAccounts, ...standingRows, MFA_INVALID: secondStepPasskeyFailed, INVALID_TOKEN: secondStepPasskeyFailed, REFUSED: secondStepPasskeyFailed, CLIENT_FAULT: secondStepPasskeyFailed, MFA_MAX_ATTEMPTS: { place: 'banner', tone: 'danger', title: m.codeDeadTitle, text: m.tooManyCodes, next: 'sign-in-again' } },
   code: {
     ...commonRows,
     TOO_MANY_ACCOUNTS: tooManyAccounts,

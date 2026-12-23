@@ -1,4 +1,4 @@
-import type { RecoveryMethod } from '@yahel/api-client';
+import type { RecoveryMethod, SecondStep } from '@yahel/api-client';
 
 export const signInSteps = ['choose', 'email', 'password', 'passkey', 'code', 'change-password', 'confirm-email', 'recover', 'recover-code', 'new-password', 'help', 'help-sent', 'done'] as const;
 export type SignInStep = (typeof signInSteps)[number];
@@ -16,6 +16,8 @@ export interface SignInState {
   fromChooser: boolean;
   /** Proof that the password was right, needed to submit the second-step code. */
   challengeToken: string | null;
+  /** The second steps the account has set up, and whether backup codes are left, as sign-in answered. */
+  secondSteps: { methods: SecondStep[]; backupCodes: boolean } | null;
   /** The person asked for the passkey prompt in this page session. */
   passkeyStarted: boolean;
   /** Where the reset code was sent. */
@@ -49,6 +51,7 @@ export const initialSignInState: SignInState = {
   email: null,
   fromChooser: false,
   challengeToken: null,
+  secondSteps: null,
   passkeyStarted: false,
   recovery: null,
   resetCode: null,
@@ -66,7 +69,7 @@ export type SignInEvent =
   | { type: 'account-chosen'; email: string }
   | { type: 'email-entered'; email: string }
   | { type: 'another-account-wanted' }
-  | { type: 'second-step-required'; challengeToken: string }
+  | { type: 'second-step-required'; challengeToken: string; methods: SecondStep[]; backupCodes: boolean }
   | { type: 'challenge-expired' }
   | { type: 'password-change-required'; token: string }
   | { type: 'password-change-refused'; why: 'change-expired' | 'temporary-expired' }
@@ -94,12 +97,12 @@ export function reduce(state: SignInState, event: SignInEvent): SignInState {
     case 'signed-out':
       return initialSignInState;
     case 'second-step-required':
-      return { ...state, challengeToken: event.challengeToken, passwordPrompt: null };
+      return { ...state, challengeToken: event.challengeToken, secondSteps: { methods: event.methods, backupCodes: event.backupCodes }, passwordPrompt: null };
     case 'challenge-expired':
-      return { ...state, challengeToken: null, passwordPrompt: 'challenge-expired' };
+      return { ...state, challengeToken: null, secondSteps: null, passwordPrompt: 'challenge-expired' };
     case 'password-change-required':
       // The second step, if any, is spent by now: only the new password remains.
-      return { ...state, challengeToken: null, passwordChangeToken: event.token, passwordPrompt: null };
+      return { ...state, challengeToken: null, secondSteps: null, passwordChangeToken: event.token, passwordPrompt: null };
     case 'password-change-refused':
       return { ...state, passwordChangeToken: null, passwordPrompt: event.why };
     case 'email-unconfirmed':

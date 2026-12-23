@@ -37,3 +37,16 @@ export const oauthRequestQuery = (api: ApiClient, requestId: string | undefined)
     staleTime: Infinity,
     retry: false,
   });
+
+/** Asks for a passkey challenge for the second step when that step opens, so the prompt opens inside the press. */
+export const secondStepPasskeyQuery = (prepare: () => void, challengeToken: string | null) =>
+  queryOptions({
+    queryKey: ['sign-in', 'second-step-passkey', challengeToken],
+    queryFn: () => {
+      prepare();
+      return true;
+    },
+    staleTime: CHALLENGE_LIFETIME,
+    refetchInterval: CHALLENGE_LIFETIME,
+    gcTime: 0,
+  });

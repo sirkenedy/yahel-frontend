@@ -1,8 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { currentAccountOf, isApiError, isWorkspaceAdmin } from '@yahel/api-client';
+import { currentAccountOf, isApiError, isWorkspaceAdmin, passkeyCheckOf } from '@yahel/api-client';
 import type { AccountCapabilities, RecoveryMethod, RecoveryOption } from '@yahel/api-client';
-import { forgetAccountData } from '@yahel/auth';
-import type { PasskeyClient, Session, SignInResult } from '@yahel/auth';
+import { createPasskeyChecker, forgetAccountData } from '@yahel/auth';
+import type { PasskeyClient, PasskeyEnvironment, Session, SignInResult } from '@yahel/auth';
+import { useState } from 'react';
 import { accountsQuery } from '../../flow/accounts';
 import { confirmAndSignIn, resendConfirmation, signInOrConfirm } from '../../flow/email-confirmation';
 import { useFlowRequest } from '../../flow/use-flow-request';
@@ -32,6 +33,8 @@ export interface SignInRequestDeps {
   checkPhone: (email: string, challengeToken: string) => void;
   /** The destinations currently offered on the recover step, to record where a code went. */
   recoveryOptions: () => RecoveryOption[];
+  /** The browser's passkey prompt, for a passkey as the second step. */
+  passkeyEnvironment: PasskeyEnvironment;
 }
 
 type SignInOutcome = 'signed-in' | 'second-step' | 'phone-check' | 'change-password';
@@ -42,7 +45,7 @@ const isExpiredChallenge = (error: unknown) => isApiError(error) && error.code =
  * Every request the sign-in flow makes and where each outcome leads. Nothing here renders; the provider
  * turns these into `actions` and `meta.requests`. A new flow gets its own file of this shape.
  */
-export function useSignInRequests({ visit, session, capabilities, passkeys, store, queryClient, navigate, isShown, leave = null, adminOnly = false, checkPhone, recoveryOptions }: SignInRequestDeps) {
+export function useSignInRequests({ visit, session, capabilities, passkeys, store, queryClient, navigate, isShown, leave = null, adminOnly = false, checkPhone, recoveryOptions, passkeyEnvironment }: SignInRequestDeps) {
   const email = () => store.getState().email ?? '';
   const describe = (context: FailureContext) => (error: unknown) => describeSignInFailure(error, context);
 
@@ -82,7 +85,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
       checkPhone(email(), result.challengeToken);
       return 'phone-check';
     }
-    store.dispatch({ type: 'second-step-required', challengeToken: result.challengeToken });
+    store.dispatch({ type: 'second-step-required', challengeToken: result.challengeToken, methods: result.methods ?? ['totp'], backupCodes: result.backupCodes ?? true });
     return 'second-step';
   };
   const afterSignIn = (outcome: SignInOutcome) => {
@@ -163,23 +166,59 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     },
   });
 
+  // Fails a second step whose challenge has run out: no code can work any more, so the person signs in again.
+  const onSecondStepFailed = (error: unknown) => {
+    if (!isExpiredChallenge(error)) return;
+    store.dispatch({ type: 'challenge-expired' });
+    navigate('password', { replace: true });
+  };
+
+  // A texted code goes with `method: 'sms'`; the app's code and a backup code go as they are.
   const code = useFlowRequest({
     visit,
     describe: describe('code'),
-    run: (value: string, { isCurrent }) =>
-      session.completeSecondStep(store.getState().challengeToken ?? '', value).then(
+    run: ({ value, texted }: { value: string; texted: boolean }, { isCurrent }) => {
+      const challengeToken = store.getState().challengeToken ?? '';
+      const signingIn = texted ? session.api.auth.mfaChallenge({ challengeToken, code: value, method: 'sms' }).then((tokens) => session.establish(tokens)) : session.completeSecondStep(challengeToken, value);
+      return signingIn.then(
         () => 'signed-in' as const,
         (error: unknown) => orChangePassword(error, () => isCurrent() && isShown('code')),
-      ),
+      );
+    },
     onDone: (outcome) => {
       if (outcome !== 'left') afterSignIn(outcome);
     },
-    onFailed: (error) => {
-      // The challenge has a short life. Once it is gone no code can work, so the person signs in again.
-      if (!isExpiredChallenge(error)) return;
-      store.dispatch({ type: 'challenge-expired' });
-      navigate('password', { replace: true });
+    onFailed: onSecondStepFailed,
+  });
+
+  // A passkey as the second step: the sign-in ceremony's challenge, answered to the second step's own route.
+  const [secondStepPasskey] = useState(() =>
+    createPasskeyChecker(
+      passkeyCheckOf(
+        () => session.api.auth.passkeys.authenticateBegin({}),
+        (body) => session.api.auth.mfaChallenge({ challengeToken: store.getState().challengeToken ?? '', passkeyChallengeToken: body.challengeToken, passkeyResponse: body.response }),
+      ),
+      passkeyEnvironment,
+    ),
+  );
+  const passkeyCode = useFlowRequest({
+    visit,
+    describe: describe('passkey-second-step'),
+    run: async (_: void, { isCurrent }) => {
+      let tokens;
+      try {
+        tokens = await secondStepPasskey.check();
+      } catch (error) {
+        return orChangePassword(error, () => isCurrent() && isShown('code'));
+      }
+      if (!tokens) return 'cancelled' as const;
+      await session.establish(tokens);
+      return 'signed-in' as const;
     },
+    onDone: (outcome) => {
+      if (outcome === 'signed-in' || outcome === 'change-password') afterSignIn(outcome);
+    },
+    onFailed: onSecondStepFailed,
   });
 
   const textCode = useFlowRequest({
@@ -310,7 +349,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     },
   });
 
-  return { password, confirmEmail, resendEmailCode, passkey, code, textCode, sendResetCode, resendResetCode, newPassword, changePassword, help, switchAccount, removeAccount };
+  return { password, confirmEmail, resendEmailCode, passkey, code, passkeyCode, prepareSecondStepPasskey: () => secondStepPasskey.prepare(), textCode, sendResetCode, resendResetCode, newPassword, changePassword, help, switchAccount, removeAccount };
 }
 
 export type SignInRequests = ReturnType<typeof useSignInRequests>;

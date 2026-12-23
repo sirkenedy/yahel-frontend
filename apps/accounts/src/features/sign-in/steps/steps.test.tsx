@@ -48,6 +48,7 @@ const fakeActions = () => ({
     resendEmailCode: vi.fn(),
     startPasskey: vi.fn(),
     verifyCode: vi.fn(),
+    answerWithPasskey: vi.fn(),
     sendTextCode: vi.fn(),
     sendResetCode: vi.fn(),
     resendResetCode: vi.fn(),
@@ -59,13 +60,13 @@ const fakeActions = () => ({
 });
 
 const flowValue = (actions: SignInFlowValue['actions'], { state, offers, requests, backHref = null, screens }: Overrides = {}): SignInFlowValue => ({
-  state: { ...initialSignInState, step: 'email', profile: null, accounts: [], accountsStatus: 'success', adminOnly: false, continueTo: null, forApp: null, leaveFeedback: null, recoveryOptions: null, textedTo: null, passkeyCancelled: false, resetCodeResent: false, ...state },
+  state: { ...initialSignInState, step: 'email', profile: null, accounts: [], accountsStatus: 'success', adminOnly: false, continueTo: null, forApp: null, leaveFeedback: null, recoveryOptions: null, textedTo: null, passkeyCancelled: false, resetCodeResent: false, secondStep: { ways: ['app', 'text', 'backup'], first: 'app', passkeyCancelled: false }, ...state },
   actions,
   meta: {
     direction: 'forward',
     backHref,
       offers: { passkey: true, textCode: true, help: true, ...offers },
-      requests: { password: idle, confirmEmail: idle, resendEmailCode: idle, passkey: idle, code: idle, textCode: idle, sendResetCode: idle, resendResetCode: idle, newPassword: idle, changePassword: idle, help: idle, switchAccount: idle, removeAccount: idle, recoveryOptions: idle, ...requests },
+      requests: { password: idle, confirmEmail: idle, resendEmailCode: idle, passkey: idle, code: idle, passkeyCode: idle, textCode: idle, sendResetCode: idle, resendResetCode: idle, newPassword: idle, changePassword: idle, help: idle, switchAccount: idle, removeAccount: idle, recoveryOptions: idle, ...requests },
       screens: { account: state?.email ?? null, exits: { signIn: '/signin/email', resetPassword: '/signin/recover' }, serviceStatus: null, ...screens },
     },
 });
@@ -517,7 +518,7 @@ describe('CodeStep', () => {
     await user.paste('482 910');
     await user.keyboard('{Enter}');
 
-    expect(actions.verifyCode).toHaveBeenCalledWith('482910');
+    expect(actions.verifyCode).toHaveBeenCalledWith('482910', false);
   });
 
   it('asks for all six before sending', async () => {
@@ -530,17 +531,40 @@ describe('CodeStep', () => {
     expect(actions.verifyCode).not.toHaveBeenCalled();
   });
 
-  it('can text a code instead, and says where it went', async () => {
-    const { actions, user } = setup(<CodeStep />, { state: { ...state, textedTo: '+234 ••• ••• ••42' } });
+  it('texts a code when asked for one instead', async () => {
+    const { actions, user } = setup(<CodeStep />, { state });
 
     await user.click(screen.getByRole('button', { name: m.textMeACode }));
 
     expect(actions.sendTextCode).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('status')).toHaveTextContent(m.textSent('+234 ••• ••• ••42'));
+    expect(screen.getByText(m.textLede)).toBeInTheDocument();
+  });
+
+  it('takes a texted code, says where it went, and sends it as a texted one', async () => {
+    const { actions, user } = setup(<CodeStep />, { state: { ...state, textedTo: '***0142', secondStep: { ways: ['text', 'backup'], first: 'text', passkeyCancelled: false } } });
+
+    expect(screen.getByText(m.textedLede('***0142'))).toBeInTheDocument();
+    await user.click(screen.getByLabelText(m.codeLabel));
+    await user.paste('135790');
+    await user.keyboard('{Enter}');
+
+    expect(actions.verifyCode).toHaveBeenCalledWith('135790', true);
+    expect(screen.queryByRole('button', { name: m.useAppCode })).not.toBeInTheDocument();
+  });
+
+  it('opens on a passkey when there is no authenticator app, from the press', async () => {
+    const { actions, user } = setup(<CodeStep />, { state: { ...state, secondStep: { ways: ['text', 'passkey', 'backup'], first: 'passkey', passkeyCancelled: false } } });
+
+    expect(screen.getByText(m.passkeyCodeLede)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: m.usePasskeyNow }));
+
+    expect(actions.answerWithPasskey).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: m.textMeACode })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: m.useBackupCode })).toBeInTheDocument();
   });
 
   it('does not offer a text where texting is unavailable', () => {
-    setup(<CodeStep />, { state, offers: { textCode: false } });
+    setup(<CodeStep />, { state: { ...state, secondStep: { ways: ['app', 'backup'], first: 'app', passkeyCancelled: false } } });
 
     expect(screen.queryByRole('button', { name: m.textMeACode })).not.toBeInTheDocument();
   });
@@ -550,7 +574,7 @@ describe('CodeStep', () => {
 
     await user.click(screen.getByRole('button', { name: m.useBackupCode }));
     await user.type(screen.getByLabelText(m.backupLabel), ' a1b2c3d4e5 {Enter}');
-    expect(actions.verifyCode).toHaveBeenCalledWith('a1b2c3d4e5');
+    expect(actions.verifyCode).toHaveBeenCalledWith('a1b2c3d4e5', false);
 
     await user.click(screen.getByRole('button', { name: m.useAppCode }));
     expect(screen.getByLabelText(m.codeLabel)).toHaveValue('');

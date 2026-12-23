@@ -13,15 +13,16 @@ describe('reduce', () => {
   });
 
   it('starts clean for a different account, dropping anything collected for the last one', () => {
-    const state = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1' }, { type: 'email-entered', email: 'kofi@northwind.example' });
+    const state = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1', methods: ['totp'], backupCodes: true }, { type: 'email-entered', email: 'kofi@northwind.example' });
 
     expect(state).toEqual({ ...initialSignInState, email: 'kofi@northwind.example' });
     expect(after({ type: 'email-entered', email }, { type: 'another-account-wanted' })).toEqual(initialSignInState);
   });
 
   it('holds the challenge until sign-in completes, then drops every credential-like value', () => {
-    const waiting = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1' });
+    const waiting = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1', methods: ['totp'], backupCodes: true });
     expect(waiting.challengeToken).toBe('c-1');
+    expect(waiting.secondSteps).toEqual({ methods: ['totp'], backupCodes: true });
 
     const recovering = after({ type: 'email-entered', email }, { type: 'reset-code-sent', method: 'email', destination: 'a•••@northwind.example' }, { type: 'reset-code-entered', code: 'A7kZq2' });
     expect(recovering).toMatchObject({ resetCode: 'A7kZq2', recovery: { method: 'email' } });
@@ -43,11 +44,11 @@ describe('reduce', () => {
   });
 
   it('drops an expired challenge and says why the person is back at the password step', () => {
-    const expired = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1' }, { type: 'challenge-expired' });
+    const expired = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1', methods: ['totp'], backupCodes: true }, { type: 'challenge-expired' });
 
     expect(expired).toMatchObject({ email, challengeToken: null, passwordPrompt: 'challenge-expired' });
     expect(resumeStep('code', expired, facts())).toBe('password');
-    expect(reduce(expired, { type: 'second-step-required', challengeToken: 'c-2' }).passwordPrompt).toBeNull();
+    expect(reduce(expired, { type: 'second-step-required', challengeToken: 'c-2', methods: ['totp'], backupCodes: true }).passwordPrompt).toBeNull();
   });
 
   it('treats a completed reset as final: the code is gone and only signing in remains', () => {
@@ -59,7 +60,7 @@ describe('reduce', () => {
   });
 
   it('remembers only whose account was refused for Admin, and forgets it once another is chosen', () => {
-    const refused = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1' }, { type: 'signed-in' }, { type: 'not-admin', email });
+    const refused = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1', methods: ['totp'], backupCodes: true }, { type: 'signed-in' }, { type: 'not-admin', email });
     expect(refused).toEqual({ ...initialSignInState, notAdmin: email });
     expect(reduce(refused, { type: 'account-chosen', email: 'kayode@northwind.example' }).notAdmin).toBeNull();
     expect(reduce(refused, { type: 'another-account-wanted' }).notAdmin).toBeNull();
@@ -106,7 +107,7 @@ describe('resumeStep', () => {
     expect(resumeStep('password', withEmail, facts())).toBe('password');
     expect(resumeStep('recover', withEmail, facts())).toBe('recover');
     expect(resumeStep('code', withEmail, facts())).toBe('password');
-    expect(resumeStep('code', reduce(withEmail, { type: 'second-step-required', challengeToken: 'c' }), facts())).toBe('code');
+    expect(resumeStep('code', reduce(withEmail, { type: 'second-step-required', challengeToken: 'c', methods: ['totp'], backupCodes: true }), facts())).toBe('code');
 
     expect(resumeStep('recover-code', withEmail, facts())).toBe('recover');
     const sent = reduce(withEmail, { type: 'reset-code-sent', method: 'email', destination: 'x' });

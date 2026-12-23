@@ -286,6 +286,8 @@ export interface MockApiOptions {
   withoutPasskey?: boolean;
   /** Amara's passkey was made on this device (the board's MacBook Pro), so "Confirm it's you" opens on it. */
   passkeyOnThisDevice?: boolean;
+  /** Other accounts, by address, that also have the stubbed device's passkey (`stubPasskeys`): Kofi's answers his second step with it. */
+  passkeysFor?: string[];
   /** Amara's recovery email, set and confirmed by a code. */
   recoveryEmail?: string;
   /** Amara's recovery email is set but not confirmed by a code, as board 19 draws it. */
@@ -342,6 +344,7 @@ export async function mockApi(page: Page, options: MockApiOptions = {}): Promise
   const passkeysOf = (email: string) => passkeys.get(email) ?? passkeys.set(email, []).get(email)!;
   // Amara has one already: the credential the stubbed device signs in with (`stubPasskeys`).
   if (!options.withoutPasskey) passkeysOf(profile.email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z', ...(options.passkeyOnThisDevice ? { kind: 'platform' as const, createdFromClientId: 'client-macbook' } : {}) });
+  for (const email of options.passkeysFor ?? []) passkeysOf(email).push({ credentialId: signInCredentialId, deviceName: null, createdAt: '2026-11-01T09:00:00.000Z' });
   // Challenges the server handed out and has not yet consumed, by token. Each is used once.
   const webauthnChallenges = new Map<string, { kind: 'authentication' | 'registration' | 'test'; email?: string }>();
   const webauthnChallengeFor = (kind: 'authentication' | 'registration' | 'test', email?: string) => {
