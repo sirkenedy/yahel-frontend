@@ -651,6 +651,16 @@ describe('feedback', () => {
     expect(screen.getByText('Good · 14 characters')).toBeInTheDocument();
     expect(container.querySelectorAll('[data-on="true"]')).toHaveLength(3);
   });
+
+  it('with a heading, puts it and the verdict above the bars, as Yahel Account draws it', () => {
+    const { container } = render(<PasswordStrength score={4} heading="Password strength:">Strong</PasswordStrength>);
+    const meter = container.querySelector('.ws-flow-strength')!;
+    expect(meter).toHaveAttribute('data-look', 'heading');
+    expect(meter).toHaveTextContent('Password strength: Strong');
+    expect(meter.firstElementChild).toHaveClass('ws-flow-strength__head');
+    expect(meter.lastElementChild).toHaveClass('ws-flow-strength__bars');
+    expect(container.querySelectorAll('[data-on="true"]')).toHaveLength(4);
+  });
 });
 
 describe('FlowProgress and Receipt', () => {

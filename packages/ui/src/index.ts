@@ -30,7 +30,7 @@ export type { AppHeaderProps } from './components/app-header';
 export { moveFocus } from './components/focus-modality';
 export { AccountShell } from './components/account/account-shell';
 export type { AccountSection, AccountShellLabels, AccountShellProps } from './components/account/account-shell';
-export { AccountAlert, AccountCard, AccountDialog, AccountEmpty, AccountExternalLink, AccountFacts, AccountFilter, AccountPage, AccountRow, AccountRows, AccountSearch, AccountTabs } from './components/account/account-parts';
+export { AccountAlert, AccountCard, AccountDialog, AccountEmpty, AccountExternalLink, AccountFacts, AccountFilter, AccountInlineButton, AccountInlineLink, AccountPage, AccountRow, AccountRows, AccountSearch, AccountTabs } from './components/account/account-parts';
 export type { AccountChoice, AccountDialogProps } from './components/account/account-parts';
 export { AccountBanner, AccountCardSection, AccountChecks, AccountCodeDialog, AccountCodes, AccountHero, AccountIconButton, AccountIllustration, AccountIntro, AccountItem, AccountNote, AccountGroup, AccountSteps, ConfirmPersonRow, QrCode } from './components/account/account-security';
 export type { AccountBannerProps, AccountCodeDialogProps, AccountIllustrationName, AccountItemProps, AccountGroupProps, AccountStepsProps, ConfirmPerson } from './components/account/account-security';

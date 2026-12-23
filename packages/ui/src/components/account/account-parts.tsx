@@ -1,4 +1,4 @@
-import { Link } from 'react-aria-components';
+import { Button, Link } from 'react-aria-components';
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { moveFocus } from '../focus-modality';
@@ -124,6 +124,24 @@ export function AccountFacts({ items }: { items: readonly { term: string; value:
         </div>
       ))}
     </dl>
+  );
+}
+
+/** A link inside a sentence: the words run with the text around them, in the link colour. Goes through the app's router. */
+export function AccountInlineLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link className="ws-acct-inline-link" href={href}>
+      {children}
+    </Link>
+  );
+}
+
+/** An action inside a sentence, drawn as `AccountInlineLink`: it opens something on this page, such as a dialog. */
+export function AccountInlineButton({ onPress, children }: { onPress: () => void; children: ReactNode }) {
+  return (
+    <Button className="ws-acct-inline-link" onPress={onPress}>
+      {children}
+    </Button>
   );
 }
 

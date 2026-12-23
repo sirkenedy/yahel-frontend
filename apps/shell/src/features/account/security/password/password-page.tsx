@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isConfirmRequired } from '@yahel/auth';
-import { AccountCard, AccountDialog, AccountEmpty, FlowButton, FlowLink, FlowNotice, FlowPasswordField, PasswordStrength } from '@yahel/ui';
+import { AccountCard, AccountDialog, AccountEmpty, AccountInlineButton, AccountInlineLink, FlowButton, FlowLink, FlowNotice, FlowPasswordField, PasswordStrength } from '@yahel/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { dayOf } from '../../linked-apps/linked-apps';
@@ -98,13 +98,11 @@ function PasswordForm({ onRefused }: { onRefused: () => void }) {
 
   return (
     <>
-      <p className="ws-acct-note">
-        {p.mayBeSignedOut}{' '}
-        <FlowButton variant="link" size="pill" onPress={() => setStaying(true)}>
-          {p.whereYouStay}
-        </FlowButton>
+      <p className="ws-acct-password__intro">
+        {p.mayBeSignedOut} <AccountInlineButton onPress={() => setStaying(true)}>{p.whereYouStay}</AccountInlineButton>
       </p>
       <form
+        className="ws-acct-password"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
@@ -123,7 +121,9 @@ function PasswordForm({ onRefused }: { onRefused: () => void }) {
             autoComplete="new-password"
             error={tried && problems.password ? (problems.password === 'short' ? p.tooShort : p.tooLong) : refused ? p.refused : undefined}
           />
-          <PasswordStrength score={strength?.score ?? 0}>{strength ? `${p.strength} ${p.strengthLabels[strength.label]}` : ''}</PasswordStrength>
+          <PasswordStrength score={strength?.score ?? 0} heading={p.strength}>
+            {strength ? p.strengthLabels[strength.label] : ''}
+          </PasswordStrength>
           <p className="ws-acct-note">{p.hint}</p>
           <FlowPasswordField {...reveal} label={p.confirmPassword} value={repeat} onChange={setRepeat} autoComplete="new-password" error={tried && problems.repeat ? p.mismatch : undefined} />
           {failed ? <FlowNotice tone="danger">{isTooMany(change.error) ? m.tooMany : m.failed}</FlowNotice> : null}
@@ -138,18 +138,12 @@ function PasswordForm({ onRefused }: { onRefused: () => void }) {
         <ul>
           <li>{p.stay.yours}</li>
           <li>
-            {p.stay.apps}{' '}
-            <FlowLink href={linkedAppsPath} size="pill">
-              {p.stay.removeAccess}
-            </FlowLink>
+            {p.stay.apps} <AccountInlineLink href={linkedAppsPath}>{p.stay.removeAccess}</AccountInlineLink>
           </li>
           <li>{p.stay.phones}</li>
         </ul>
         <p className="ws-acct-note">
-          {p.stay.elsewhere}{' '}
-          <FlowLink href={path('devices')} size="pill">
-            {p.stay.devices}
-          </FlowLink>
+          {p.stay.elsewhere} <AccountInlineLink href={path('devices')}>{p.stay.devices}</AccountInlineLink>
           {p.stay.end}
         </p>
       </AccountDialog>
