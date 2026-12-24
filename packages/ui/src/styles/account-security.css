@@ -165,6 +165,9 @@
 .ws-acct-lines { display: flex; flex-direction: column; }
 .ws-acct-dialog__body > .ws-acct-art { display: block; width: calc(var(--ws-space-64) * 2 + var(--ws-space-16)); margin: 0 auto var(--ws-space-8); }
 .ws-acct-dialog__body > p + p { margin-block-start: var(--ws-space-8); }
+/* A dialog's bullets and the note after them, spaced as board 33 ("Where you'll stay signed in") draws them */
+.ws-acct-bullets > li + li { margin-block-start: calc(var(--ws-space-8) + var(--ws-space-2)); }
+.ws-acct-bullets + .ws-acct-note { margin-block-start: calc(var(--ws-space-12) + var(--ws-space-2)); }
 /* A link or an action inside a sentence. Padding, not line height, makes it tall enough to tap without moving the lines. */
 .ws-acct-inline-link { --inline-reach: calc((var(--ws-target-pointer) - 1em) / 2); display: inline; margin: calc(var(--inline-reach) * -1) 0; padding: var(--inline-reach) 0; border: 0; border-radius: var(--ws-radius-xs); background: transparent; color: var(--ws-color-daylight-link); font: inherit; font-weight: var(--ws-weight-semibold); text-align: start; text-decoration: none; cursor: pointer; }
 .ws-acct-inline-link:hover { text-decoration: underline; text-underline-offset: var(--ws-space-4); }

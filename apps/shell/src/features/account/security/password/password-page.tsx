@@ -135,7 +135,7 @@ function PasswordForm({ onRefused }: { onRefused: () => void }) {
         </AccountCard>
       </form>
       <AccountDialog isOpen={staying} onClose={() => setStaying(false)} tone="primary" title={p.stay.title} closeLabel={m.close} confirmLabel={p.stay.close} onConfirm={() => setStaying(false)}>
-        <ul>
+        <ul className="ws-acct-bullets">
           <li>{p.stay.yours}</li>
           <li>
             {p.stay.apps} <AccountInlineLink href={linkedAppsPath}>{p.stay.removeAccess}</AccountInlineLink>
