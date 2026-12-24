@@ -48,8 +48,12 @@ const rows: Record<FailureContext, Rows> = {
   other: commonRows,
 };
 
+// The account has no passkey left (removed since sign-in began): trying again can't work, so it points only to another way.
+const noPasskeyForSecondStep = { place: 'banner', tone: 'danger', text: m.secondStepNoPasskey } as const satisfies SignInFeedback;
+
 /** Describes a failure of sign-in for the person, from the row of the feedback map that fits what was being attempted. */
-export const describeSignInFailure = (error: unknown, context: FailureContext): SignInFeedback => describeFailure(error, rows[context]);
+export const describeSignInFailure = (error: unknown, context: FailureContext): SignInFeedback =>
+  context === 'passkey-second-step' && isApiError(error) && error.code === 'PASSKEY_NOT_FOUND' ? noPasskeyForSecondStep : describeFailure(error, rows[context]);
 
 /** A reset that failed because of the code, not the password: the person has to go back one step. `spent` when no further try will work. */
 export const rejectedResetCode = (error: unknown): 'wrong' | 'spent' | null => (!isApiError(error) ? null : error.code === 'TOKEN_MAX_ATTEMPTS' ? 'spent' : error.code === 'INVALID_TOKEN' ? 'wrong' : null);

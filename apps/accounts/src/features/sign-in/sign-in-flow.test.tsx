@@ -398,10 +398,10 @@ describe('SignInFlowProvider', () => {
     expect(credentials.get).not.toHaveBeenCalled();
   });
 
-  it('says the passkey didn’t work when the account has none at begin, and the code still signs in', async () => {
+  it('says the account has no passkey when it has none at begin, and the code still signs in', async () => {
     const { flow, navigate, credentials, session } = refusedPasskeyBegin(new ApiError({ status: 404, code: 'PASSKEY_NOT_FOUND', message: 'No passkey' }));
 
-    await waitFor(() => expect(flow().meta.requests.passkeyCode.feedback).toMatchObject({ place: 'banner', text: m.secondStepPasskeyFailed }));
+    await waitFor(() => expect(flow().meta.requests.passkeyCode.feedback).toMatchObject({ place: 'banner', text: m.secondStepNoPasskey }));
     expect(navigate).not.toHaveBeenCalled();
     expect(credentials.get).not.toHaveBeenCalled();
     expect(flow().state.secondStep.ways).toEqual(expect.arrayContaining(['passkey', 'app']));

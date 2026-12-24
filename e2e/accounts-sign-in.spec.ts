@@ -347,7 +347,7 @@ test.describe('accounts: two-step sign-in', () => {
     await page.getByRole('button', { name: 'Use a passkey' }).click();
     await page.getByRole('button', { name: 'Use your passkey' }).click();
 
-    await expect(page.getByRole('alert')).toContainText('That passkey didn’t work here. Try again, or use another way.');
+    await expect(page.getByRole('alert')).toContainText('This account has no passkey to use. Use another way to finish signing in.');
     expect(await passkeysOffered(page)).toEqual([]);
     await expect(page.getByRole('button', { name: 'Use your passkey' })).toBeEnabled();
     await page.getByRole('button', { name: 'Use your authenticator app' }).click();
