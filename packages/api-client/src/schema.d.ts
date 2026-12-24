@@ -1672,7 +1672,7 @@ export interface paths {
             cookie?: never;
         };
         /** List devices the caller has signed in from, each with its sessions, newest security events and whether a new sign-in waits for "Was this you?" */
-        get: operations["AuthController_listDevices"];
+        get: operations["SecurityController_listDevices"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1692,7 +1692,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Revoke another device — soft-deletes it, kills every active session on it, clears any MFA trust. Needs a recent "Confirm it's you"; the caller's own device is refused */
-        delete: operations["AuthController_revokeDevice"];
+        delete: operations["SecurityController_revokeDevice"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1711,7 +1711,7 @@ export interface paths {
          * "Yes, it was me" for a device: marks it recognised and answers its open new sign-ins
          * @description 404 when the device is not one of the caller's; 409 SECURITY_EVENT_OWN_DEVICE for the caller's own device, or when the caller's device can't be read
          */
-        post: operations["AuthController_recogniseDevice"];
+        post: operations["SecurityController_recogniseDevice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1728,9 +1728,9 @@ export interface paths {
         get?: never;
         put?: never;
         /** Mark a device trusted for 30 days — future logins skip the MFA challenge. Requires the calling session to be MFA-verified. */
-        post: operations["AuthController_trustDevice"];
+        post: operations["SecurityController_trustDevice"];
         /** Clear MFA trust on a device without revoking its sessions — next login from that device will require MFA again */
-        delete: operations["AuthController_untrustDevice"];
+        delete: operations["SecurityController_untrustDevice"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1872,6 +1872,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/mfa/challenge/passkey/begin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start answering an open MFA challenge with a passkey — request options for navigator.credentials.get(), limited to the challenge account's own passkeys
+         * @description 401 INVALID_TOKEN when the challenge is unknown, expired, already answered or a phone-verification challenge; 429 MFA_MAX_ATTEMPTS after too many wrong answers; 404 PASSKEY_NOT_FOUND when the account has no passkey. Finish by sending passkeyChallengeToken + passkeyResponse to POST /v1/auth/mfa/challenge
+         */
+        post: operations["AuthController_beginMfaPasskey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/mfa/challenge/sms/send": {
         parameters: {
             query?: never;
@@ -1934,7 +1954,7 @@ export interface paths {
             cookie?: never;
         };
         /** List the passkeys registered on the current account */
-        get: operations["AuthController_listPasskeys"];
+        get: operations["SecurityController_listPasskeys"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1953,7 +1973,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Start passkey registration — returns creation options for navigator.credentials.create() */
-        post: operations["AuthController_passkeyRegisterBegin"];
+        post: operations["SecurityController_passkeyRegisterBegin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1970,7 +1990,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Verify the attestation and store the passkey */
-        post: operations["AuthController_passkeyRegisterFinish"];
+        post: operations["SecurityController_passkeyRegisterFinish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1990,7 +2010,7 @@ export interface paths {
          * Start "Try it out" — request options limited to your own passkeys, for navigator.credentials.get()
          * @description 404 PASSKEY_NOT_FOUND when the account has no passkey
          */
-        post: operations["AuthController_passkeyTestBegin"];
+        post: operations["SecurityController_passkeyTestBegin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2010,7 +2030,7 @@ export interface paths {
          * Finish "Try it out" — checks the passkey works and records its use. Signs nobody in
          * @description 401 PASSKEY_VERIFICATION_FAILED when the passkey is unknown or belongs to another account
          */
-        post: operations["AuthController_passkeyTestFinish"];
+        post: operations["SecurityController_passkeyTestFinish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2028,14 +2048,14 @@ export interface paths {
         put?: never;
         post?: never;
         /** Revoke a passkey — needs a recent "Confirm it's you" (POST /v1/me/confirm) */
-        delete: operations["AuthController_revokePasskey"];
+        delete: operations["SecurityController_revokePasskey"];
         options?: never;
         head?: never;
         /**
          * Rename one of your passkeys
          * @description 422 VALIDATION_ERROR unless the name is 1 to 20 characters after trimming; 404 PASSKEY_NOT_FOUND for a passkey that is not yours
          */
-        patch: operations["AuthController_renamePasskey"];
+        patch: operations["SecurityController_renamePasskey"];
         trace?: never;
     };
     "/api/v1/auth/password-change-required": {
@@ -2099,7 +2119,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Send a 6-digit OTP to the given phone number for verification */
-        post: operations["AuthController_sendPhoneOtp"];
+        post: operations["SecurityController_sendPhoneOtp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2116,7 +2136,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Verify phone OTP and mark phone as verified on the account */
-        post: operations["AuthController_verifyPhone"];
+        post: operations["SecurityController_verifyPhone"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2202,7 +2222,7 @@ export interface paths {
          * List active sessions for the current user
          * @description Sessions in our own web and apps. Outside apps' sessions are listed under /v1/me/linked-apps.
          */
-        get: operations["AuthController_listSessions"];
+        get: operations["SecurityController_listSessions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2224,7 +2244,7 @@ export interface paths {
          * Sign out of every other session, keeping this one
          * @description Outside apps' sessions are left alone; remove those under /v1/me/linked-apps. /logout-all signs out everywhere, this session included.
          */
-        post: operations["AuthController_revokeOtherSessions"];
+        post: operations["SecurityController_revokeOtherSessions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2242,7 +2262,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Revoke a specific session by ID — needs a recent "Confirm it's you" */
-        delete: operations["AuthController_revokeSession"];
+        delete: operations["SecurityController_revokeSession"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2608,7 +2628,7 @@ export interface paths {
          * Confirm it's you with the account password
          * @description 401 INVALID_CREDENTIALS on a wrong password; 429 TOO_MANY_REQUESTS after repeated wrong passwords; 403 FORBIDDEN when the account has no password (use the passkey routes)
          */
-        post: operations["ConfirmController_confirmWithPassword"];
+        post: operations["SecurityController_confirmWithPassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2628,7 +2648,7 @@ export interface paths {
          * Start a "Confirm it's you" for this session, to be finished in the accounts app
          * @description Single use, valid 10 minutes. The accounts app reads it and takes the answer; on success this session is confirmed.
          */
-        post: operations["ConfirmController_startChallenge"];
+        post: operations["SecurityController_startChallenge"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2646,7 +2666,7 @@ export interface paths {
          * Read a challenge from the accounts app, signed in as the same account: the masked email and the ways to confirm
          * @description 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s
          */
-        get: operations["ConfirmController_findChallenge"];
+        get: operations["SecurityController_findChallenge"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2668,7 +2688,7 @@ export interface paths {
          * Pass a challenge with a backup code, which is then used up
          * @description 401 MFA_INVALID on a wrong or used code; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
          */
-        post: operations["ConfirmController_passWithBackupCode"];
+        post: operations["SecurityController_passWithBackupCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2685,10 +2705,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Start passing a challenge with a passkey — returns request options for navigator.credentials.get()
-         * @description 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s
+         * Start passing a challenge with a passkey — returns request options for navigator.credentials.get(), limited to the challenge account's own passkeys
+         * @description 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 404 PASSKEY_NOT_FOUND when the account has no passkey
          */
-        post: operations["ConfirmController_beginPasskey"];
+        post: operations["SecurityController_beginPasskey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2708,7 +2728,7 @@ export interface paths {
          * Pass a challenge with a passkey of this account
          * @description 401 INVALID_CREDENTIALS when the passkey is another account's; 401 PASSKEY_VERIFICATION_FAILED when it can't be verified; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
          */
-        post: operations["ConfirmController_passWithPasskey"];
+        post: operations["SecurityController_passWithPasskey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2728,7 +2748,7 @@ export interface paths {
          * Pass a challenge with the account password
          * @description 401 INVALID_CREDENTIALS on a wrong password; 403 FORBIDDEN when the account has no password; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
          */
-        post: operations["ConfirmController_passWithPassword"];
+        post: operations["SecurityController_passWithPassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2748,7 +2768,7 @@ export interface paths {
          * Pass a challenge with the code texted to the 2-Step phone (counts as a second step)
          * @description 401 MFA_INVALID on a wrong code, an expired one, or one whose phone was removed; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
          */
-        post: operations["ConfirmController_passWithSms"];
+        post: operations["SecurityController_passWithSms"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2768,7 +2788,7 @@ export interface paths {
          * Text a 6-digit code to the ready 2-Step phone, to pass this challenge
          * @description 409 TWO_STEP_PHONE_NOT_READY with no ready phone; 429 TOO_MANY_REQUESTS within 30 seconds of the last code, after 5 on this challenge, or past 10 a day for the account or the number; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
          */
-        post: operations["ConfirmController_sendSms"];
+        post: operations["SecurityController_sendSms"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2788,7 +2808,7 @@ export interface paths {
          * Pass a challenge with a code from the authenticator app
          * @description 401 MFA_INVALID on a wrong code; 400 CONFIRM_CHALLENGE_INVALID when the challenge is unknown, expired, used, or another account’s; 429 TOO_MANY_REQUESTS after repeated wrong answers
          */
-        post: operations["ConfirmController_passWithTotp"];
+        post: operations["SecurityController_passWithTotp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2804,8 +2824,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start confirming it's you with a passkey — returns request options for navigator.credentials.get() */
-        post: operations["ConfirmController_confirmPasskeyBegin"];
+        /**
+         * Start confirming it's you with a passkey — returns request options for navigator.credentials.get(), limited to your own passkeys
+         * @description 404 PASSKEY_NOT_FOUND when the account has no passkey
+         */
+        post: operations["SecurityController_confirmPasskeyBegin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2825,7 +2848,7 @@ export interface paths {
          * Confirm it's you with a passkey of this account
          * @description 401 INVALID_CREDENTIALS when the passkey is unknown or belongs to another account
          */
-        post: operations["ConfirmController_confirmWithPasskey"];
+        post: operations["SecurityController_confirmWithPasskey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2918,11 +2941,11 @@ export interface paths {
             cookie?: never;
         };
         /** How many backup codes are left, and when made */
-        get: operations["MeController_findBackupCodes"];
+        get: operations["SecurityController_findBackupCodes"];
         put?: never;
         post?: never;
         /** Delete every backup code — needs a recent "Confirm it's you" */
-        delete: operations["MeController_mfaDeleteBackupCodes"];
+        delete: operations["SecurityController_mfaDeleteBackupCodes"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2938,7 +2961,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Get a new set of ten backup codes — needs a recent "Confirm it's you". Shown once; every earlier code stops working */
-        post: operations["MeController_mfaRegenerateBackupCodes"];
+        post: operations["SecurityController_mfaRegenerateBackupCodes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2956,7 +2979,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Remove the authenticator app — needs a recent "Confirm it's you", no code. Turns 2-Step off if it was the last second step */
-        delete: operations["MeController_mfaDisableTotp"];
+        delete: operations["SecurityController_mfaDisableTotp"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2972,7 +2995,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Confirm the authenticator app with its first code. Also finishes "Change authenticator app": the new app replaces the old one only here */
-        post: operations["MeController_mfaConfirmEnrol"];
+        post: operations["SecurityController_mfaConfirmEnrol"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2989,7 +3012,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Begin adding, or changing, the authenticator app — needs a recent "Confirm it's you". Returns secret and OTP auth URL; an app already on keeps working until POST mfa/totp/confirm */
-        post: operations["MeController_mfaEnrol"];
+        post: operations["SecurityController_mfaEnrol"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3008,7 +3031,7 @@ export interface paths {
          * Change the password, and sign out every other session but outside apps and our own apps used in the last 28 days
          * @description Needs a recent "Confirm it's you" (403 CONFIRM_REQUIRED). This session stays signed in.
          */
-        put: operations["MeController_changePassword"];
+        put: operations["SecurityController_changePassword"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3044,7 +3067,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get masked recovery methods for the current user */
-        get: operations["MeController_getRecovery"];
+        get: operations["SecurityController_getRecovery"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3070,7 +3093,7 @@ export interface paths {
          * Deprecated: use POST recovery/email/send-code and recovery/email/verify. Stages a recovery email change with a 7-day wait
          * @deprecated
          */
-        patch: operations["MeController_updateRecoveryEmail"];
+        patch: operations["SecurityController_updateRecoveryEmail"];
         trace?: never;
     };
     "/api/v1/me/recovery/email/send-code": {
@@ -3086,7 +3109,7 @@ export interface paths {
          * Email a 6-digit code to a new recovery email — needs a recent "Confirm it's you"
          * @description The code lasts 10 minutes. 429 TOO_MANY_REQUESTS within 30 seconds of the last code or after 5 codes in an hour
          */
-        post: operations["MeController_sendRecoveryEmailCode"];
+        post: operations["SecurityController_sendRecoveryEmailCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3106,7 +3129,7 @@ export interface paths {
          * Check the emailed code; the address becomes the recovery email, verified
          * @description 401 INVALID_TOKEN for a wrong or expired code; 429 TOKEN_MAX_ATTEMPTS after 5 wrong tries
          */
-        post: operations["MeController_verifyRecoveryEmail"];
+        post: operations["SecurityController_verifyRecoveryEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3122,17 +3145,17 @@ export interface paths {
         };
         get?: never;
         /** Set the recovery phone — needs a recent "Confirm it's you". Saved and usable at once; no texted code */
-        put: operations["MeController_setRecoveryPhone"];
+        put: operations["SecurityController_setRecoveryPhone"];
         post?: never;
         /** Remove the recovery phone — needs a recent "Confirm it's you" */
-        delete: operations["MeController_removeRecoveryPhone"];
+        delete: operations["SecurityController_removeRecoveryPhone"];
         options?: never;
         head?: never;
         /**
          * Deprecated: use PUT recovery/phone. Stages a recovery phone change, texts a verification code, and the phone is usable only after a 7-day wait
          * @deprecated
          */
-        patch: operations["MeController_updateRecoveryPhone"];
+        patch: operations["SecurityController_updateRecoveryPhone"];
         trace?: never;
     };
     "/api/v1/me/recovery/phone/verify": {
@@ -3148,7 +3171,7 @@ export interface paths {
          * Deprecated: use PUT recovery/phone. Verifies the pending recovery phone with the texted code; it becomes usable only after the 7-day wait
          * @deprecated
          */
-        post: operations["MeController_verifyRecoveryPhone"];
+        post: operations["SecurityController_verifyRecoveryPhone"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3166,11 +3189,11 @@ export interface paths {
         put?: never;
         post?: never;
         /** Request removal of the trusted contact — takes effect after a 7-day cool-off */
-        delete: operations["MeController_requestRemoveTrustedContact"];
+        delete: operations["SecurityController_requestRemoveTrustedContact"];
         options?: never;
         head?: never;
         /** Add or change the trusted-recovery contact — sends an invite; cool-off applies on change */
-        patch: operations["MeController_updateTrustedContact"];
+        patch: operations["SecurityController_updateTrustedContact"];
         trace?: never;
     };
     "/api/v1/me/recovery/trusted-contact/cancel-removal": {
@@ -3183,7 +3206,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Cancel a pending trusted-contact removal before the cool-off elapses */
-        post: operations["MeController_cancelRemoveTrustedContact"];
+        post: operations["SecurityController_cancelRemoveTrustedContact"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3198,7 +3221,7 @@ export interface paths {
             cookie?: never;
         };
         /** Security page summary: password, 2-step verification, passkeys, recovery contacts and other sessions */
-        get: operations["MeController_getSecurity"];
+        get: operations["SecurityController_getSecurity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3215,7 +3238,7 @@ export interface paths {
             cookie?: never;
         };
         /** Security checkup: sign-in & recovery, devices, recent activity and linked apps, each ok or needing attention */
-        get: operations["MeController_getCheckup"];
+        get: operations["SecurityController_getCheckup"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3232,7 +3255,7 @@ export interface paths {
             cookie?: never;
         };
         /** Security activity and alerts from the last 28 days, newest first */
-        get: operations["SecurityEventsController_findAll"];
+        get: operations["SecurityController_findAllSecurityEvents"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3249,7 +3272,7 @@ export interface paths {
             cookie?: never;
         };
         /** One security event with its device; opening it clears its "New" tag */
-        get: operations["SecurityEventsController_findOne"];
+        get: operations["SecurityController_findOneSecurityEvent"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3268,7 +3291,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** "Yes, it was me": marks the event, and the device it came from, as recognised */
-        post: operations["SecurityEventsController_recognise"];
+        post: operations["SecurityController_recogniseSecurityEvent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3285,7 +3308,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** "No, secure account": needs a recent "Confirm it's you". From another device, signs that device out; from this one, signs out every other session. Takes back the passkey or authenticator the event added. Answers { next: "password", kept }; a repeat answers the same and does nothing */
-        post: operations["SecurityEventsController_secure"];
+        post: operations["SecurityController_secureSecurityEvent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3305,7 +3328,7 @@ export interface paths {
          * Turn 2-Step Verification off — needs a recent "Confirm it's you". Steps and backup codes are kept; the person is emailed
          * @description 409 TWO_STEP_REQUIRED_BY_ORGANISATION while an organisation they belong to requires 2-Step
          */
-        post: operations["MeController_turnTwoStepOff"];
+        post: operations["SecurityController_turnTwoStepOff"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3325,7 +3348,7 @@ export interface paths {
          * Turn 2-Step Verification on — needs a recent "Confirm it's you"
          * @description 409 TWO_STEP_NEEDS_A_STEP without a second step (a passkey, an authenticator app or a 2-Step phone past its security delay; backup codes alone do not count)
          */
-        post: operations["MeController_turnTwoStepOn"];
+        post: operations["SecurityController_turnTwoStepOn"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3340,13 +3363,13 @@ export interface paths {
             cookie?: never;
         };
         /** 2-Step phones: the first one, then the rest in the order added */
-        get: operations["MeController_findTwoStepPhones"];
+        get: operations["SecurityController_findTwoStepPhones"];
         put?: never;
         /**
          * Add a 2-Step phone — needs a recent "Confirm it's you" (with a second step while 2-Step is on). Saved with no texted code; gets sign-in codes from usableAt
          * @description 409 TWO_STEP_PHONE_ALREADY_ADDED for a number already there; 409 TWO_STEP_PHONE_LIMIT_REACHED at 5 phones
          */
-        post: operations["MeController_addTwoStepPhone"];
+        post: operations["SecurityController_addTwoStepPhone"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3364,11 +3387,11 @@ export interface paths {
         put?: never;
         post?: never;
         /** Remove a 2-Step phone — needs a recent "Confirm it's you" (with a second step while 2-Step is on). Turns 2-Step off if it was the last ready second step */
-        delete: operations["MeController_removeTwoStepPhone"];
+        delete: operations["SecurityController_removeTwoStepPhone"];
         options?: never;
         head?: never;
         /** Use this 2-Step phone first for sign-in codes — needs a recent "Confirm it's you" (with a second step while 2-Step is on) */
-        patch: operations["MeController_makeTwoStepPhoneFirst"];
+        patch: operations["SecurityController_makeTwoStepPhoneFirst"];
         trace?: never;
     };
     "/api/v1/me/two-step/prompt-phones": {
@@ -3379,7 +3402,7 @@ export interface paths {
             cookie?: never;
         };
         /** Phones that can get a Yahel prompt. Always empty until the Yahel phone app exists */
-        get: operations["MeController_findPromptPhones"];
+        get: operations["SecurityController_findPromptPhones"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5667,6 +5690,13 @@ export interface components {
              * @example false
              */
             trustDevice?: boolean;
+        };
+        MfaPasskeyBeginDto: {
+            /**
+             * @description Challenge token received from the login MFA gate
+             * @example 550e8400-e29b-41d4-a716-446655440000
+             */
+            challengeToken: string;
         };
         MfaSmsSendDto: {
             /**
@@ -10755,7 +10785,7 @@ export interface operations {
             };
         };
     };
-    AuthController_listDevices: {
+    SecurityController_listDevices: {
         parameters: {
             query?: {
                 /** @description kind: groups by computer, phone and tablet */
@@ -10778,7 +10808,7 @@ export interface operations {
             };
         };
     };
-    AuthController_revokeDevice: {
+    SecurityController_revokeDevice: {
         parameters: {
             query?: never;
             header?: never;
@@ -10798,7 +10828,7 @@ export interface operations {
             };
         };
     };
-    AuthController_recogniseDevice: {
+    SecurityController_recogniseDevice: {
         parameters: {
             query?: never;
             header?: never;
@@ -10819,7 +10849,7 @@ export interface operations {
             };
         };
     };
-    AuthController_trustDevice: {
+    SecurityController_trustDevice: {
         parameters: {
             query?: never;
             header?: never;
@@ -10838,7 +10868,7 @@ export interface operations {
             };
         };
     };
-    AuthController_untrustDevice: {
+    SecurityController_untrustDevice: {
         parameters: {
             query?: never;
             header?: never;
@@ -11026,6 +11056,29 @@ export interface operations {
             };
         };
     };
+    AuthController_beginMfaPasskey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaPasskeyBeginDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasskeyChallengeResponseDto"];
+                };
+            };
+        };
+    };
     AuthController_sendMfaSmsCode: {
         parameters: {
             query?: never;
@@ -11096,7 +11149,7 @@ export interface operations {
             };
         };
     };
-    AuthController_listPasskeys: {
+    SecurityController_listPasskeys: {
         parameters: {
             query?: never;
             header?: never;
@@ -11115,7 +11168,7 @@ export interface operations {
             };
         };
     };
-    AuthController_passkeyRegisterBegin: {
+    SecurityController_passkeyRegisterBegin: {
         parameters: {
             query?: never;
             header?: never;
@@ -11141,7 +11194,7 @@ export interface operations {
             };
         };
     };
-    AuthController_passkeyRegisterFinish: {
+    SecurityController_passkeyRegisterFinish: {
         parameters: {
             query?: never;
             header?: never;
@@ -11164,7 +11217,7 @@ export interface operations {
             };
         };
     };
-    AuthController_passkeyTestBegin: {
+    SecurityController_passkeyTestBegin: {
         parameters: {
             query?: never;
             header?: never;
@@ -11183,7 +11236,7 @@ export interface operations {
             };
         };
     };
-    AuthController_passkeyTestFinish: {
+    SecurityController_passkeyTestFinish: {
         parameters: {
             query?: never;
             header?: never;
@@ -11206,7 +11259,7 @@ export interface operations {
             };
         };
     };
-    AuthController_revokePasskey: {
+    SecurityController_revokePasskey: {
         parameters: {
             query?: never;
             header?: never;
@@ -11234,7 +11287,7 @@ export interface operations {
             };
         };
     };
-    AuthController_renamePasskey: {
+    SecurityController_renamePasskey: {
         parameters: {
             query?: never;
             header?: never;
@@ -11328,7 +11381,7 @@ export interface operations {
             };
         };
     };
-    AuthController_sendPhoneOtp: {
+    SecurityController_sendPhoneOtp: {
         parameters: {
             query?: never;
             header?: never;
@@ -11350,7 +11403,7 @@ export interface operations {
             };
         };
     };
-    AuthController_verifyPhone: {
+    SecurityController_verifyPhone: {
         parameters: {
             query?: never;
             header?: never;
@@ -11457,7 +11510,7 @@ export interface operations {
             };
         };
     };
-    AuthController_listSessions: {
+    SecurityController_listSessions: {
         parameters: {
             query?: never;
             header?: never;
@@ -11474,7 +11527,7 @@ export interface operations {
             };
         };
     };
-    AuthController_revokeOtherSessions: {
+    SecurityController_revokeOtherSessions: {
         parameters: {
             query?: never;
             header?: never;
@@ -11500,7 +11553,7 @@ export interface operations {
             };
         };
     };
-    AuthController_revokeSession: {
+    SecurityController_revokeSession: {
         parameters: {
             query?: never;
             header?: never;
@@ -12073,7 +12126,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_confirmWithPassword: {
+    SecurityController_confirmWithPassword: {
         parameters: {
             query?: never;
             header?: never;
@@ -12096,7 +12149,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_startChallenge: {
+    SecurityController_startChallenge: {
         parameters: {
             query?: never;
             header?: never;
@@ -12119,7 +12172,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_findChallenge: {
+    SecurityController_findChallenge: {
         parameters: {
             query?: never;
             header?: never;
@@ -12140,7 +12193,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_passWithBackupCode: {
+    SecurityController_passWithBackupCode: {
         parameters: {
             query?: never;
             header?: never;
@@ -12165,7 +12218,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_beginPasskey: {
+    SecurityController_beginPasskey: {
         parameters: {
             query?: never;
             header?: never;
@@ -12186,7 +12239,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_passWithPasskey: {
+    SecurityController_passWithPasskey: {
         parameters: {
             query?: never;
             header?: never;
@@ -12211,7 +12264,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_passWithPassword: {
+    SecurityController_passWithPassword: {
         parameters: {
             query?: never;
             header?: never;
@@ -12236,7 +12289,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_passWithSms: {
+    SecurityController_passWithSms: {
         parameters: {
             query?: never;
             header?: never;
@@ -12261,7 +12314,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_sendSms: {
+    SecurityController_sendSms: {
         parameters: {
             query?: never;
             header?: never;
@@ -12282,7 +12335,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_passWithTotp: {
+    SecurityController_passWithTotp: {
         parameters: {
             query?: never;
             header?: never;
@@ -12307,7 +12360,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_confirmPasskeyBegin: {
+    SecurityController_confirmPasskeyBegin: {
         parameters: {
             query?: never;
             header?: never;
@@ -12326,7 +12379,7 @@ export interface operations {
             };
         };
     };
-    ConfirmController_confirmWithPasskey: {
+    SecurityController_confirmWithPasskey: {
         parameters: {
             query?: never;
             header?: never;
@@ -12449,7 +12502,7 @@ export interface operations {
             };
         };
     };
-    MeController_findBackupCodes: {
+    SecurityController_findBackupCodes: {
         parameters: {
             query?: never;
             header?: never;
@@ -12468,7 +12521,7 @@ export interface operations {
             };
         };
     };
-    MeController_mfaDeleteBackupCodes: {
+    SecurityController_mfaDeleteBackupCodes: {
         parameters: {
             query?: never;
             header?: never;
@@ -12486,7 +12539,7 @@ export interface operations {
             };
         };
     };
-    MeController_mfaRegenerateBackupCodes: {
+    SecurityController_mfaRegenerateBackupCodes: {
         parameters: {
             query?: never;
             header?: never;
@@ -12512,7 +12565,7 @@ export interface operations {
             };
         };
     };
-    MeController_mfaDisableTotp: {
+    SecurityController_mfaDisableTotp: {
         parameters: {
             query?: never;
             header?: never;
@@ -12530,7 +12583,7 @@ export interface operations {
             };
         };
     };
-    MeController_mfaConfirmEnrol: {
+    SecurityController_mfaConfirmEnrol: {
         parameters: {
             query?: never;
             header?: never;
@@ -12551,7 +12604,7 @@ export interface operations {
             };
         };
     };
-    MeController_mfaEnrol: {
+    SecurityController_mfaEnrol: {
         parameters: {
             query?: never;
             header?: never;
@@ -12569,7 +12622,7 @@ export interface operations {
             };
         };
     };
-    MeController_changePassword: {
+    SecurityController_changePassword: {
         parameters: {
             query?: never;
             header?: never;
@@ -12610,7 +12663,7 @@ export interface operations {
             };
         };
     };
-    MeController_getRecovery: {
+    SecurityController_getRecovery: {
         parameters: {
             query?: never;
             header?: never;
@@ -12627,7 +12680,7 @@ export interface operations {
             };
         };
     };
-    MeController_updateRecoveryEmail: {
+    SecurityController_updateRecoveryEmail: {
         parameters: {
             query?: never;
             header?: never;
@@ -12649,7 +12702,7 @@ export interface operations {
             };
         };
     };
-    MeController_sendRecoveryEmailCode: {
+    SecurityController_sendRecoveryEmailCode: {
         parameters: {
             query?: never;
             header?: never;
@@ -12679,7 +12732,7 @@ export interface operations {
             };
         };
     };
-    MeController_verifyRecoveryEmail: {
+    SecurityController_verifyRecoveryEmail: {
         parameters: {
             query?: never;
             header?: never;
@@ -12702,7 +12755,7 @@ export interface operations {
             };
         };
     };
-    MeController_setRecoveryPhone: {
+    SecurityController_setRecoveryPhone: {
         parameters: {
             query?: never;
             header?: never;
@@ -12732,7 +12785,7 @@ export interface operations {
             };
         };
     };
-    MeController_removeRecoveryPhone: {
+    SecurityController_removeRecoveryPhone: {
         parameters: {
             query?: never;
             header?: never;
@@ -12758,7 +12811,7 @@ export interface operations {
             };
         };
     };
-    MeController_updateRecoveryPhone: {
+    SecurityController_updateRecoveryPhone: {
         parameters: {
             query?: never;
             header?: never;
@@ -12780,7 +12833,7 @@ export interface operations {
             };
         };
     };
-    MeController_verifyRecoveryPhone: {
+    SecurityController_verifyRecoveryPhone: {
         parameters: {
             query?: never;
             header?: never;
@@ -12801,7 +12854,7 @@ export interface operations {
             };
         };
     };
-    MeController_requestRemoveTrustedContact: {
+    SecurityController_requestRemoveTrustedContact: {
         parameters: {
             query?: never;
             header?: never;
@@ -12820,7 +12873,7 @@ export interface operations {
             };
         };
     };
-    MeController_updateTrustedContact: {
+    SecurityController_updateTrustedContact: {
         parameters: {
             query?: never;
             header?: never;
@@ -12850,7 +12903,7 @@ export interface operations {
             };
         };
     };
-    MeController_cancelRemoveTrustedContact: {
+    SecurityController_cancelRemoveTrustedContact: {
         parameters: {
             query?: never;
             header?: never;
@@ -12869,7 +12922,7 @@ export interface operations {
             };
         };
     };
-    MeController_getSecurity: {
+    SecurityController_getSecurity: {
         parameters: {
             query?: never;
             header?: never;
@@ -12888,7 +12941,7 @@ export interface operations {
             };
         };
     };
-    MeController_getCheckup: {
+    SecurityController_getCheckup: {
         parameters: {
             query?: never;
             header?: never;
@@ -12907,7 +12960,7 @@ export interface operations {
             };
         };
     };
-    SecurityEventsController_findAll: {
+    SecurityController_findAllSecurityEvents: {
         parameters: {
             query?: {
                 /** @description Earliest date, ISO 8601. Never before the last 28 days */
@@ -12937,7 +12990,7 @@ export interface operations {
             };
         };
     };
-    SecurityEventsController_findOne: {
+    SecurityController_findOneSecurityEvent: {
         parameters: {
             query?: never;
             header?: never;
@@ -12956,7 +13009,7 @@ export interface operations {
             };
         };
     };
-    SecurityEventsController_recognise: {
+    SecurityController_recogniseSecurityEvent: {
         parameters: {
             query?: never;
             header?: never;
@@ -12975,7 +13028,7 @@ export interface operations {
             };
         };
     };
-    SecurityEventsController_secure: {
+    SecurityController_secureSecurityEvent: {
         parameters: {
             query?: never;
             header?: never;
@@ -13001,7 +13054,7 @@ export interface operations {
             };
         };
     };
-    MeController_turnTwoStepOff: {
+    SecurityController_turnTwoStepOff: {
         parameters: {
             query?: never;
             header?: never;
@@ -13027,7 +13080,7 @@ export interface operations {
             };
         };
     };
-    MeController_turnTwoStepOn: {
+    SecurityController_turnTwoStepOn: {
         parameters: {
             query?: never;
             header?: never;
@@ -13053,7 +13106,7 @@ export interface operations {
             };
         };
     };
-    MeController_findTwoStepPhones: {
+    SecurityController_findTwoStepPhones: {
         parameters: {
             query?: never;
             header?: never;
@@ -13072,7 +13125,7 @@ export interface operations {
             };
         };
     };
-    MeController_addTwoStepPhone: {
+    SecurityController_addTwoStepPhone: {
         parameters: {
             query?: never;
             header?: never;
@@ -13102,7 +13155,7 @@ export interface operations {
             };
         };
     };
-    MeController_removeTwoStepPhone: {
+    SecurityController_removeTwoStepPhone: {
         parameters: {
             query?: never;
             header?: never;
@@ -13128,7 +13181,7 @@ export interface operations {
             };
         };
     };
-    MeController_makeTwoStepPhoneFirst: {
+    SecurityController_makeTwoStepPhoneFirst: {
         parameters: {
             query?: never;
             header?: never;
@@ -13158,7 +13211,7 @@ export interface operations {
             };
         };
     };
-    MeController_findPromptPhones: {
+    SecurityController_findPromptPhones: {
         parameters: {
             query?: never;
             header?: never;

@@ -56,7 +56,10 @@ export async function stubPasskeys(page: Page, outcome: PasskeyOutcome) {
     Object.defineProperty(navigator, 'credentials', {
       configurable: true,
       value: {
-        get: async () => {
+        get: async (request: { publicKey?: { allowCredentials?: { id: Uint8Array }[] } }) => {
+          // What the prompt was asked to offer, by credential id in base64url, for `passkeysOffered`.
+          const offered = (request.publicKey?.allowCredentials ?? []).map(({ id }) => btoa(String.fromCharCode(...id)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+          (window as unknown as { passkeysOffered: string[][] }).passkeysOffered = [...((window as unknown as { passkeysOffered?: string[][] }).passkeysOffered ?? []), offered];
           // Long enough for the waiting screen to be seen and asserted on; `waiting` never answers.
           await new Promise((resolve) => (result === 'waiting' ? undefined : setTimeout(resolve, 400)));
           if (result === 'cancelled') throw new DOMException('The prompt was dismissed', 'NotAllowedError');
@@ -72,6 +75,9 @@ export async function stubPasskeys(page: Page, outcome: PasskeyOutcome) {
     });
   }, outcome);
 }
+
+/** The passkeys each stubbed prompt was asked to offer, in order, by credential id; an empty list offers any. */
+export const passkeysOffered = (page: Page) => page.evaluate(() => (window as unknown as { passkeysOffered?: string[][] }).passkeysOffered ?? []);
 
 /** Opens sign-in at the email step: past the account chooser when this browser remembers accounts, as it does by default. */
 export async function openEmailStep(page: Page, query = '') {
