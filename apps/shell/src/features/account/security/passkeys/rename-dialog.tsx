@@ -6,7 +6,7 @@ import { say } from '../../toasts';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { failureText } from '../page';
-import { securityKey } from '../queries';
+import { refreshSecurity } from '../queries';
 import { isTooMany, passkeyNameOf } from '../security';
 import { passkeysMessages as p } from './messages';
 
@@ -30,7 +30,7 @@ export function RenameDialog({ passkey, isOpen, onClose }: RenameDialogProps) {
   const rename = useMutation({
     mutationFn: (name: string) => security.passkeys.rename(passkey.credentialId, name),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+      await refreshSecurity(queryClient, account, ['passkeys']);
       onClose();
       say(p.renamed);
     },

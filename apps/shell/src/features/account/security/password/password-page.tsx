@@ -9,7 +9,7 @@ import { useConfirmFirst } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { Loaded, SecurityScreen } from '../page';
-import { securityKey, summaryQuery } from '../queries';
+import { refreshSecurity, summaryQuery } from '../queries';
 import { isPasswordRefused, isTooMany, newPasswordProblems, strengthOf } from '../security';
 import { Loading } from '../states';
 import { passwordMessages as p } from './messages';
@@ -80,7 +80,7 @@ function PasswordForm({ onRefused }: { onRefused: () => void }) {
     onSuccess: async () => {
       setPassword('');
       setRepeat('');
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+      await refreshSecurity(queryClient, account, ['devices']);
       say(p.changed);
       void navigate({ href: path(), replace: true });
     },

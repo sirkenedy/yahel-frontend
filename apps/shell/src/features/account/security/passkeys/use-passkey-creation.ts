@@ -6,7 +6,7 @@ import type { PasskeyPlace } from '@yahel/auth';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGuardedChange } from '../confirm';
 import { useSecurity } from '../context';
-import { securityKey } from '../queries';
+import { refreshSecurity } from '../queries';
 import { passkeyNameOf } from '../security';
 import { useOnePress } from '../states';
 
@@ -85,7 +85,7 @@ export function usePasskeyCreation({ secondStep, thisDeviceName, securityKeyName
       if (!place) return;
       setMade(place);
       setStep('made');
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+      await refreshSecurity(queryClient, account, ['passkeys']);
     },
     onError: (error) => {
       if (isExistingPasskey(error)) {

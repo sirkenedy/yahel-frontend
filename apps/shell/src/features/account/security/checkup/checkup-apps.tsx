@@ -4,13 +4,12 @@ import { AccountDialog, AccountItem, AccountStatus, AccountTiles, AppTile, FlowB
 import { useState } from 'react';
 import { listOf, productsOf } from '../../linked-apps/linked-apps';
 import { linkedAppsMessages as la } from '../../linked-apps/messages';
-import { linkedAppsKey } from '../../linked-apps/queries';
 import { useRemoveLinkedApp } from '../../linked-apps/use-remove-linked-app';
 import { say } from '../../toasts';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { failureText } from '../page';
-import { securityKey } from '../queries';
+import { refreshSecurity } from '../queries';
 import { isTooMany } from '../security';
 import { appsWithData, isRisky } from './checkup';
 import { checkupMessages as c } from './messages';
@@ -23,15 +22,15 @@ export function CheckupApps({ apps }: { apps: readonly LinkedApp[] }) {
   const { api, security, account, locale, linkedAppsPath } = useSecurity();
   const queryClient = useQueryClient();
   const [removing, setRemoving] = useState<LinkedApp | null>(null);
-  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false }), queryClient.invalidateQueries({ queryKey: linkedAppsKey(account) })]);
+  // A removal has brought Linked apps in line already (`settleRemoval`); a review changes what Linked apps says of the app.
   const remove = useRemoveLinkedApp(api, account, () => {
     setRemoving(null);
-    void refresh();
+    void refreshSecurity(queryClient, account);
   });
   const review = useMutation({
     mutationFn: (app: LinkedApp) => security.reviewLinkedApp(app.clientId),
     onSuccess: async (_, app) => {
-      await refresh();
+      await refreshSecurity(queryClient, account, ['linked-apps']);
       say(la.kept(app.name));
     },
   });

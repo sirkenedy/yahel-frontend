@@ -10,7 +10,7 @@ import { useGuardedChange } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { Loaded, SecurityScreen, failureText } from '../page';
-import { deviceGroupsQuery, passkeysQuery, securityKey, summaryQuery } from '../queries';
+import { deviceGroupsQuery, passkeysQuery, refreshSecurity, securityKeys, summaryQuery } from '../queries';
 import { isTooMany, momentOf, passkeyIconOf, passkeyNames, turnsOffTwoStep } from '../security';
 import { useOnePress } from '../states';
 import { CreateDialog } from './create-dialog';
@@ -73,7 +73,7 @@ function Passkeys({ summary, passkeys, devices, onGone }: PasskeysProps) {
     run: (credentialId) => security.passkeys.remove(credentialId),
     onSuccess: async () => {
       setRemoving(null);
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+      await refreshSecurity(queryClient, account, ['passkeys']);
       say(turnsOff ? p.removedTurnedOff : p.removed);
       onGone();
     },
@@ -179,7 +179,7 @@ function AllSet({ where, onClose }: { where: string; onClose: () => void }) {
         const passed = await checker.check();
         setState(passed ? 'works' : 'idle');
         // It was used just now.
-        if (passed) void queryClient.invalidateQueries({ queryKey: [...securityKey(account), 'passkeys'] });
+        if (passed) void queryClient.invalidateQueries({ queryKey: securityKeys.passkeys(account) }, { cancelRefetch: false });
       } catch {
         setState('failed');
       }

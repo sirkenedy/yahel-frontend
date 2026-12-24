@@ -7,7 +7,7 @@ import { useGuardedChange } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { failureText } from '../page';
-import { securityKey } from '../queries';
+import { refreshSecurity } from '../queries';
 import { isTooMany } from '../security';
 import { deviceNameOf } from './devices';
 import { devicesMessages as d } from './messages';
@@ -28,7 +28,7 @@ export function useSignOutDevice(nameOf: (clientId: string) => string, onSignedO
     onSuccess: (_, clientId) => {
       say(d.signOut.done(nameOf(clientId)));
       onSignedOut?.(clientId);
-      void queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+      void refreshSecurity(queryClient, account, ['devices']);
     },
   });
   return { ...change, failure: failureText(change.error, isTooMany) };
@@ -41,7 +41,7 @@ export function useRecogniseDevice(onRecognised?: (device: AccountDevice) => voi
   const recognise = useMutation({
     mutationFn: (device: AccountDevice) => security.devices.recognise(device.clientId),
     onSuccess: async (_, device) => {
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+      await refreshSecurity(queryClient, account, ['devices']);
       onRecognised?.(device);
     },
   });
