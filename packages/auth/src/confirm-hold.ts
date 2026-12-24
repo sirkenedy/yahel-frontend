@@ -32,8 +32,9 @@ export function holdConfirm(held: Omit<HeldConfirm, 'at'>, storage: KeyValueStor
 }
 
 /**
- * The change that waited, when `nonce` is the one held for `account` and is still fresh; `null` otherwise. Whatever was
- * held is forgotten once a nonce is offered, matched or not.
+ * The change that waited, when `nonce` is the one held for `account` and is still fresh; `null` otherwise. The hold is
+ * forgotten only when its own nonce is offered or it has expired, so a crafted link with another nonce can't cancel a
+ * genuine change still waiting for its way back.
  */
 export function takeConfirm(nonce: string | undefined, account: string, storage: KeyValueStorage | null = tabStorage(), now = Date.now()): HeldConfirm | null {
   if (!nonce || !storage) return null;
@@ -43,7 +44,9 @@ export function takeConfirm(nonce: string | undefined, account: string, storage:
   } catch {
     held = null;
   }
-  storage.removeItem(KEY);
-  if (!held || held.nonce !== nonce || held.account !== account || typeof held.at !== 'number' || now - held.at > HELD_FOR || now < held.at) return null;
+  const expired = !held || typeof held.at !== 'number' || now - held.at > HELD_FOR || now < held.at;
+  const matches = held?.nonce === nonce;
+  if (expired || matches) storage.removeItem(KEY);
+  if (expired || !matches || held?.account !== account) return null;
   return held as HeldConfirm;
 }
