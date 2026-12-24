@@ -17,7 +17,7 @@ import type { ScreenFacts } from '../../flow/step-frame';
 import { backOf, directionOf, stepPath } from './machine';
 import type { SignInState, SignInStep } from './machine';
 import { accountsQuery } from '../../flow/accounts';
-import { passkeyChallengeQuery, passkeyCreationQuery, recoveryOptionsQuery, secondStepPasskeyQuery } from './queries';
+import { passkeyChallengeQuery, passkeyCreationQuery, recoveryOptionsQuery } from './queries';
 import { firstSecondStepWay, secondStepWays } from './second-step';
 import type { SecondStepWay } from './second-step';
 import { preloadPasskeyOfferCheck, useSignInRequests } from './requests';
@@ -74,6 +74,8 @@ export interface SignInFlowValue {
     createPasskey: () => void;
     /** "Not now": on without a passkey, and not asked again here for 30 days. */
     declinePasskey: () => void;
+    /** Asks for the second step's passkey challenge ahead of the press, once the person has chosen the passkey. */
+    preparePasskeyAnswer: () => void;
     /** A passkey as the second step. Must be called from a press handler. */
     answerWithPasskey: () => void;
     sendTextCode: () => void;
@@ -170,8 +172,6 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
   useQuery({ ...passkeyCreationQuery(registrar), enabled: step === 'passkey-offer' && (registrar?.isSupported() ?? false) });
   useEffect(() => preloadPasskeyOfferCheck(step, registrar), [step, registrar]);
   const secondStep = secondStepWays(flow.secondSteps, { textCodes: capabilities.textCodes !== null, passkeys: passkeyOffered });
-  // Fetched when the step opens, so the device's prompt can open inside the press.
-  useQuery({ ...secondStepPasskeyQuery(requests.prepareSecondStepPasskey, flow.challengeToken), enabled: step === 'code' && secondStep.includes('passkey') });
 
   const facts = { signedIn: profile !== null, knownAccounts: accountList.isError ? null : accounts.length, passkeysOffered: passkeyOffered, helpOffered: capabilities.helpDesk !== null };
   const back = backOf(step, { ...flow, provenPassword, passwordChangeToken }, facts);
@@ -238,6 +238,7 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
       verifyCode: (value, texted = false) => void requests.code.start({ value, texted }),
       createPasskey: () => void requests.createPasskey.start(),
       declinePasskey: requests.declinePasskey,
+      preparePasskeyAnswer: requests.prepareSecondStepPasskey,
       answerWithPasskey: () => void requests.passkeyCode.start(),
       sendTextCode: requests.textCode.start,
       sendResetCode: requests.sendResetCode.start,

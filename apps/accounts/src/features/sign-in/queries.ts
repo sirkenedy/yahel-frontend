@@ -38,7 +38,11 @@ export const oauthRequestQuery = (api: ApiClient, requestId: string | undefined)
     retry: false,
   });
 
-/** Asks for a passkey challenge for the second step when that step opens, so the prompt opens inside the press. */
+/**
+ * Asks for a passkey challenge for the second step once the person has chosen the passkey there, and keeps it fresh while
+ * they look at it, so the prompt opens inside the press. Every begin is an audited call, so someone answering with a code
+ * never sends one.
+ */
 export const secondStepPasskeyQuery = (prepare: () => void, challengeToken: string | null) =>
   queryOptions({
     queryKey: ['sign-in', 'second-step-passkey', challengeToken],

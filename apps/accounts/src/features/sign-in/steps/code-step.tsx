@@ -1,9 +1,11 @@
+import { useQuery } from '@tanstack/react-query';
 import { CodeInput, FlowButton, FlowNotice, FlowStep, FlowTextField, FlowWaiting } from '@yahel/ui';
 import { useState } from 'react';
 import { forField } from '../../../flow/feedback';
 import { ResendLink } from '../../../flow/resend-link';
 import { useStepField } from '../../../flow/use-step-field';
 import { signInMessages as m } from '../messages';
+import { secondStepPasskeyQuery } from '../queries';
 import type { SecondStepWay } from '../second-step';
 import { useSignInFlow } from '../sign-in-flow';
 import { StepFrame } from './step-frame';
@@ -22,6 +24,7 @@ export function CodeStep() {
   const { ways, first } = state.secondStep;
   const [way, setWay] = useState<SecondStepWay>(first);
   const { code: request, textCode, passkeyCode } = meta.requests;
+  useQuery({ ...secondStepPasskeyQuery(actions.preparePasskeyAnswer, state.challengeToken), enabled: way === 'passkey' });
   const typesCode = way === 'backup' || way === 'app' || (way === 'text' && state.textedTo !== null);
   const code = useStepField({
     problemOf: (value) => (way === 'backup' ? (value.trim() === '' ? m.backupRequired : null) : value.length === CODE_LENGTH ? null : m.codeIncomplete),

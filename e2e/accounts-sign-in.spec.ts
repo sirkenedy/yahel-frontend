@@ -292,7 +292,19 @@ test.describe('accounts: two-step sign-in', () => {
     await expect.poll(() => passkeysOffered(page)).toEqual([['AQID']]);
   });
 
-  // The step fetches the passkey challenge as it opens, and again from the press when that one failed: both are refused.
+  test('signing in with the app code while a passkey is offered never begins a passkey check', async ({ page }) => {
+    await stubPasskeys(page, 'success');
+    const api = await mockApi(page, { passkeysFor: [twoStepCredentials.email] });
+    await openCodeStep(page);
+    await expect(page.getByRole('button', { name: 'Use a passkey' })).toBeVisible();
+
+    await page.getByLabel('6-digit code').fill(secondStepCode);
+
+    await expect(page.getByRole('heading', { name: 'Welcome back, Kofi.' })).toBeVisible();
+    expect(api.calls.some((call) => call.path === '/v1/auth/mfa/challenge/passkey/begin')).toBe(false);
+  });
+
+  // The step fetches the passkey challenge once the passkey is chosen, and again from the press when that one failed: both are refused.
   const passkeyBegin = '/v1/auth/mfa/challenge/passkey/begin';
 
   test("a second step that ran out by the passkey's begin sends the person back to sign in again", async ({ page }) => {
