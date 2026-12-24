@@ -119,6 +119,8 @@ export interface SecuritySetup {
   authenticator?: boolean;
   /** The 2-Step switch is on (it needs a step). */
   twoStepOn?: boolean;
+  /** The organisation requires 2-Step: turning it off is refused with 409, after "Confirm it's you", as the backend does. */
+  twoStepRequiredByOrganisation?: boolean;
   /** Backup codes left. */
   backupCodes?: number;
   phones?: MockPhone[];
@@ -447,6 +449,7 @@ export function createSecurityMock(context: SecurityMockContext) {
       return answer({ on: true, onSince: mine.onSince });
     }
     if (method === 'POST' && path === '/v1/me/two-step/off') {
+      if (context.setups?.[account.email]?.twoStepRequiredByOrganisation) return refuse(409, 'TWO_STEP_REQUIRED_BY_ORGANISATION');
       mine.switchOn = false;
       mine.onSince = null;
       record(mine, 'two_step_off');
