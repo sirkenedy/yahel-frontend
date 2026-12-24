@@ -1,0 +1,19 @@
+/*
+ * The colours of Yahel Account's drawings (`.ws-acct-art`), in one place. Imported by `account.css` (Yahel Account) and
+ * `flow-security.css` ("Confirm it's you" and "Simplify your sign-in" in the accounts app), both loaded after the first load.
+ */
+.ws-acct-art__tint { fill: var(--ws-color-daylight-tint); }
+.ws-acct-art__accent { fill: var(--ws-color-daylight-accent); }
+.ws-acct-art__pale { fill: var(--ws-color-daylight-mark-pale); opacity: 0.55; }
+.ws-acct-art__paper { fill: var(--ws-color-daylight-on-accent); }
+.ws-acct-art__shackle { fill: none; stroke: var(--ws-color-daylight-on-accent); stroke-width: 4; }
+.ws-acct-art__warm { fill: var(--ws-color-daylight-warning-tint); }
+.ws-acct-art__fresh { fill: var(--ws-color-daylight-success-tint); }
+.ws-acct-art__spark { fill: var(--ws-color-daylight-link); }
+.ws-acct-art__line { fill: none; stroke: var(--ws-color-daylight-ink); stroke-linecap: round; stroke-linejoin: round; }
+.ws-acct-art__tick { fill: none; stroke: var(--ws-color-daylight-on-accent); stroke-linecap: round; stroke-linejoin: round; }
+.ws-acct-art__box { fill: none; stroke: var(--ws-color-daylight-mute); }
+.ws-acct-art__plus { stroke: var(--ws-color-daylight-link); stroke-linecap: round; }
+.ws-acct-art__digits { fill: var(--ws-color-daylight-accent); font-family: var(--ws-font-mono); font-weight: var(--ws-weight-bold); text-anchor: middle; }
+.ws-acct-art__digits[data-tone='ink'] { fill: var(--ws-color-daylight-ink); text-anchor: start; }
+.ws-acct-art__word { fill: var(--ws-color-daylight-warning); font-family: var(--ws-font-sans); font-weight: var(--ws-weight-bold); text-anchor: middle; }
