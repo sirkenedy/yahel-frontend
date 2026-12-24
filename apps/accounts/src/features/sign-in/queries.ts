@@ -28,11 +28,11 @@ export const recoveryOptionsQuery = (recovery: RecoveryChannels, email: string |
     staleTime: Infinity,
   });
 
-/** The app an OAuth sign-in is for, by its request id; public. */
+/** The app an OAuth sign-in is for, by its request id; public. No abort signal: a page read, not a type-ahead (CLAUDE.md). */
 export const oauthRequestQuery = (api: ApiClient, requestId: string | undefined) =>
   queryOptions({
     queryKey: ['sign-in', 'oauth-request', requestId],
-    queryFn: ({ signal }) => api.oauth.request(requestId ?? '', signal),
+    queryFn: () => api.oauth.request(requestId ?? ''),
     enabled: requestId !== undefined,
     staleTime: Infinity,
     retry: false,

@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import type { Profile } from '@yahel/api-client';
 import type { ConfirmChange } from '@yahel/auth';
 import { FlowWaiting } from '@yahel/ui';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useStore } from 'zustand';
 import type { ScreenFacts } from '../../flow/step-frame';
@@ -54,8 +54,12 @@ function AsAccount(props: ChallengeScreensProps & { entry: ReadyEntry; signInHre
   const isAccount = useStore(session.store, (snapshot) => snapshot.handle === handle);
   const entering = useMutation({ mutationFn: () => enterAccount(session, handle, props.entry.account) });
   const { isIdle, mutate } = entering;
+  // Entered once: StrictMode runs the effect twice in development before `isIdle` turns false, and each run would switch.
+  const started = useRef(false);
   useEffect(() => {
-    if (!isAccount && isIdle) mutate();
+    if (isAccount || !isIdle || started.current) return;
+    started.current = true;
+    mutate();
   }, [isAccount, isIdle, mutate]);
 
   if (isAccount) return <ReadyChallenge {...props} />;
