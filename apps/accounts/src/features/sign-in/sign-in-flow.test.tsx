@@ -346,7 +346,7 @@ describe('SignInFlowProvider', () => {
   it('signs in with a texted code sent as one, and offers only the steps set up', async () => {
     const { flow, store, session, navigate } = setup({ step: 'code' });
     act(() => store.dispatch({ type: 'second-step-required', challengeToken: 'c-1', methods: ['sms'], backupCodes: false }));
-    expect(flow().state.secondStep).toEqual({ ways: ['text'], first: 'text', passkeyCancelled: false });
+    expect(flow().state.secondStep).toEqual({ ways: ['text'], first: 'text', passkeyCancelled: false, noPasskey: false });
 
     act(() => flow().actions.verifyCode('135790', true));
 
@@ -402,6 +402,7 @@ describe('SignInFlowProvider', () => {
     const { flow, navigate, credentials, session } = refusedPasskeyBegin(new ApiError({ status: 404, code: 'PASSKEY_NOT_FOUND', message: 'No passkey' }));
 
     await waitFor(() => expect(flow().meta.requests.passkeyCode.feedback).toMatchObject({ place: 'banner', text: m.secondStepNoPasskey }));
+    expect(flow().state.secondStep.noPasskey).toBe(true);
     expect(navigate).not.toHaveBeenCalled();
     expect(credentials.get).not.toHaveBeenCalled();
     expect(flow().state.secondStep.ways).toEqual(expect.arrayContaining(['passkey', 'app']));

@@ -349,7 +349,7 @@ test.describe('accounts: two-step sign-in', () => {
 
     await expect(page.getByRole('alert')).toContainText('This account has no passkey to use. Use another way to finish signing in.');
     expect(await passkeysOffered(page)).toEqual([]);
-    await expect(page.getByRole('button', { name: 'Use your passkey' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Use your passkey' })).toBeDisabled();
     await page.getByRole('button', { name: 'Use your authenticator app' }).click();
     await page.getByLabel('6-digit code').fill(secondStepCode);
 

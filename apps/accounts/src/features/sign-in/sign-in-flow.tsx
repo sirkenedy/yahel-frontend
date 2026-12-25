@@ -46,8 +46,8 @@ export interface SignInFlowValue {
     passkeyCancelled: boolean;
     /** The offer's prompt was closed before a passkey was made. */
     passkeyOfferCancelled: boolean;
-    /** How the second step can be answered here, and the one it opens on. */
-    secondStep: { ways: SecondStepWay[]; first: SecondStepWay; passkeyCancelled: boolean };
+    /** How the second step can be answered here, and the one it opens on. `noPasskey`: the server said the account has none. */
+    secondStep: { ways: SecondStepWay[]; first: SecondStepWay; passkeyCancelled: boolean; noPasskey?: boolean };
     resetCodeResent: boolean;
   };
   actions: {
@@ -94,7 +94,7 @@ export interface SignInFlowValue {
     /** Address of the step before this one, or `null` on a first step. */
     backHref: string | null;
     offers: { passkey: boolean; textCode: boolean; help: boolean };
-    requests: Record<Exclude<keyof SignInRequests, 'prepareSecondStepPasskey' | 'declinePasskey'> | 'recoveryOptions', FlowRequest<SignInField, SignInNext>>;
+    requests: Record<Exclude<keyof SignInRequests, 'prepareSecondStepPasskey' | 'declinePasskey' | 'noPasskeyFor'> | 'recoveryOptions', FlowRequest<SignInField, SignInNext>>;
     /** What a whole-screen state needs: whose account, and where its ways out lead. */
     screens: ScreenFacts;
   };
@@ -191,7 +191,7 @@ export function SignInFlowProvider({ step, session, capabilities, passkeys, stor
       textedTo: requests.textCode.outcome ?? null,
       passkeyCancelled: requests.passkey.outcome === 'cancelled',
       passkeyOfferCancelled: requests.createPasskey.outcome === 'cancelled' || requests.createPasskey.outcome === 'unprepared',
-      secondStep: { ways: secondStep, first: firstSecondStepWay(secondStep), passkeyCancelled: requests.passkeyCode.outcome === 'cancelled' },
+      secondStep: { ways: secondStep, first: firstSecondStepWay(secondStep), passkeyCancelled: requests.passkeyCode.outcome === 'cancelled', noPasskey: flow.challengeToken !== null && requests.noPasskeyFor === flow.challengeToken },
       resetCodeResent: requests.resendResetCode.outcome === 'sent',
     },
     actions: {

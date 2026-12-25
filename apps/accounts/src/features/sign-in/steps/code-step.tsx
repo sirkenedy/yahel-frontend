@@ -24,7 +24,8 @@ export function CodeStep() {
   const { ways, first } = state.secondStep;
   const [way, setWay] = useState<SecondStepWay>(first);
   const { code: request, textCode, passkeyCode } = meta.requests;
-  useQuery({ ...secondStepPasskeyQuery(actions.preparePasskeyAnswer, state.challengeToken), enabled: way === 'passkey' });
+  const noPasskey = state.secondStep.noPasskey ?? false;
+  useQuery({ ...secondStepPasskeyQuery(actions.preparePasskeyAnswer, state.challengeToken), enabled: way === 'passkey' && !noPasskey });
   const typesCode = way === 'backup' || way === 'app' || (way === 'text' && state.textedTo !== null);
   const code = useStepField({
     problemOf: (value) => (way === 'backup' ? (value.trim() === '' ? m.backupRequired : null) : value.length === CODE_LENGTH ? null : m.codeIncomplete),
@@ -65,7 +66,7 @@ export function CodeStep() {
             {state.secondStep.passkeyCancelled && !passkeyCode.isPending ? <FlowNotice>{m.passkeyCodeCancelled}</FlowNotice> : null}
           </FlowStep.Body>
           <FlowStep.Actions>
-            <FlowButton variant="primary" onPress={actions.answerWithPasskey} isDisabled={passkeyCode.isPending}>
+            <FlowButton variant="primary" onPress={actions.answerWithPasskey} isDisabled={passkeyCode.isPending || noPasskey}>
               {m.usePasskeyNow}
             </FlowButton>
           </FlowStep.Actions>
