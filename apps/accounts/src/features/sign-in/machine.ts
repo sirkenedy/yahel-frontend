@@ -18,6 +18,11 @@ export interface SignInState {
   challengeToken: string | null;
   /** The second steps the account has set up, and whether backup codes are left, as sign-in answered. */
   secondSteps: { methods: SecondStep[]; backupCodes: boolean } | null;
+  /**
+   * This sign-in was asked for a second step, so 2-Step is in effect for the account (the server asks only then). Kept
+   * past the second step and a forced password change, until the sign-in ends, for "Simplify your sign-in".
+   */
+  twoStepAsked: boolean;
   /** The person asked for the passkey prompt in this page session. */
   passkeyStarted: boolean;
   /** Where the reset code was sent. */
@@ -45,7 +50,10 @@ export interface SignInState {
   removing: boolean;
   /** Asked for an administrator account (Admin sent the person here): the address of the one just refused. */
   notAdmin: string | null;
-  /** Signed in with a password on a device with no passkey of the account: "Simplify your sign-in" is offered first. */
+  /**
+   * Signed in with a password on a device with no passkey of the account, where 2-Step is on or the device is a familiar
+   * one: "Simplify your sign-in" is offered first.
+   */
   passkeyOffer: boolean;
 }
 
@@ -54,6 +62,7 @@ export const initialSignInState: SignInState = {
   fromChooser: false,
   challengeToken: null,
   secondSteps: null,
+  twoStepAsked: false,
   passkeyStarted: false,
   recovery: null,
   resetCode: null,
@@ -101,7 +110,7 @@ export function reduce(state: SignInState, event: SignInEvent): SignInState {
     case 'signed-out':
       return initialSignInState;
     case 'second-step-required':
-      return { ...state, challengeToken: event.challengeToken, secondSteps: { methods: event.methods, backupCodes: event.backupCodes }, passwordPrompt: null };
+      return { ...state, challengeToken: event.challengeToken, secondSteps: { methods: event.methods, backupCodes: event.backupCodes }, twoStepAsked: true, passwordPrompt: null };
     case 'challenge-expired':
       return { ...state, challengeToken: null, secondSteps: null, passwordPrompt: 'challenge-expired' };
     case 'password-change-required':

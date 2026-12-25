@@ -12,7 +12,7 @@ import { say } from '../../flow/toasts';
 import { describeSignInFailure, passwordChangeTokenOf, refusedPasswordChange, rejectedResetCode } from './feedback';
 import type { FailureContext } from './feedback';
 import { signInMessages as m } from './messages';
-import { hasPasskeyHere } from './passkey-offer';
+import { hasPasskeyHere, isFamiliarDevice } from './passkey-offer';
 import type { SignInStep } from './machine';
 import type { SignInStore } from './store';
 
@@ -106,16 +106,20 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
   };
   /**
    * After a password, "Simplify your sign-in" first, where this browser can make a passkey, this device holds none of
-   * the account's, and "Not now" wasn't pressed here in the last 30 days. Anything that can't be read skips the offer.
+   * the account's, "Not now" wasn't pressed here in the last 30 days, and 2-Step is on or the device is a familiar one
+   * (owner's rule: a new device on an account without 2-Step is what a stolen password looks like). 2-Step on means this
+   * sign-in was asked for a second step, or skipped it on a trusted device, which is familiar. Anything that can't be
+   * read skips the offer.
    */
   const offersPasskey = async () => {
     const { handle } = session.store.getState();
     if (!registrar?.isSupported() || !handle || passkeyOfferSnoozed(handle)) return false;
+    const { twoStepAsked } = store.getState();
     try {
       const { createSecurityClient } = await loadSecurityClient();
       const security = createSecurityClient(session.api);
       const [devices, passkeysOfAccount] = await Promise.all([security.devices.list(), security.passkeys.list()]);
-      return !hasPasskeyHere(devices, passkeysOfAccount);
+      return (twoStepAsked || isFamiliarDevice(devices)) && !hasPasskeyHere(devices, passkeysOfAccount);
     } catch {
       return false;
     }

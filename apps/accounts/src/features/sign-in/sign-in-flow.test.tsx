@@ -4,10 +4,10 @@ import type { AccountCapabilities, ClientAccount, Profile } from '@yahel/api-cli
 import { createStandIns } from '@yahel/api-client/standins';
 import type { PasskeyClient, PasskeyEnvironment, PasskeyRegistrar, Session } from '@yahel/auth';
 import { act, render, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dismissToast, useToast } from '../../flow/toasts';
 import { createStore } from 'zustand/vanilla';
-import type { SignInStep } from './machine';
+import type { SignInEvent, SignInStep } from './machine';
 import { signInMessages as m } from './messages';
 import { SignInFlowProvider, useSignInFlow } from './sign-in-flow';
 import type { SignInFlowValue } from './sign-in-flow';
@@ -20,6 +20,11 @@ const known = (overrides: Partial<ClientAccount> = {}): ClientAccount => ({ hand
 const instant = async () => undefined;
 
 let offeredPasskeys: { kind: string | null; createdFromClientId: string | null }[] = [];
+const signedInHereAt = '2026-12-25T10:00:00.000Z';
+const familiarDevice = '2026-11-01T09:00:00.000Z';
+/** When the account first saw this device: before this sign-in (familiar) unless a test says otherwise. */
+let firstSeenHereAt = familiarDevice;
+const thisDevice = () => [{ clientId: 'client-here', current: true, firstSeenAt: firstSeenHereAt, sessions: [{ current: true, signedInAt: signedInHereAt }] }];
 
 const fakeSession = (remembered: ClientAccount[] = []) => {
   const store = createStore<{ status: 'signed-out' | 'signed-in'; profile: Profile | null; slot: number | null; handle: string | null }>(() => ({ status: 'signed-out', profile: null, slot: null, handle: null }));
@@ -46,7 +51,7 @@ const fakeSession = (remembered: ClientAccount[] = []) => {
     signOut: vi.fn(async () => void store.setState({ status: 'signed-out', profile: null, slot: null, handle: null })),
     api: {
       // What the security client reads through the base client's own request: this device, and the account's passkeys.
-      request: vi.fn(async (_method: string, path: string) => (path.endsWith('/auth/devices') ? [{ clientId: 'client-here', current: true }] : path.endsWith('/passkey/list') ? offeredPasskeys : null)),
+      request: vi.fn(async (_method: string, path: string) => (path.endsWith('/auth/devices') ? thisDevice() : path.endsWith('/passkey/list') ? offeredPasskeys : null)),
       requestList: vi.fn(),
       auth: {
         accounts: vi.fn(async () => accounts),
@@ -276,7 +281,7 @@ describe('SignInFlowProvider', () => {
   describe('Simplify your sign-in', () => {
     const registrar = () => ({ isSupported: () => true, prepare: vi.fn().mockResolvedValue(undefined), create: vi.fn().mockResolvedValue({ status: 'created', attestation: {}, challengeToken: 'r-1' }), save: vi.fn().mockResolvedValue(undefined) }) as unknown as PasskeyRegistrar & { create: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
 
-    it('is offered after a password on a device with no passkey of the account, and saves one from Continue', async () => {
+    it('is offered after a password on a familiar device with no passkey of the account, without 2-Step, and saves one from Continue', async () => {
       offeredPasskeys = [{ kind: 'platform', createdFromClientId: 'client-elsewhere' }];
       const maker = registrar();
       const { flow, store, navigate } = setup({ step: 'password', registrar: maker });
@@ -298,6 +303,43 @@ describe('SignInFlowProvider', () => {
       act(() => flow().actions.signInWithPassword('secret'));
       await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
       expect(navigate).not.toHaveBeenCalledWith('passkey-offer', expect.anything());
+    });
+
+    // Before the Not now test, whose "Not now" stays in this browser's storage.
+    describe('on a device the account first saw in this sign-in', () => {
+      afterEach(() => (firstSeenHereAt = familiarDevice));
+      const askedForSecondStep: SignInEvent = { type: 'second-step-required', challengeToken: 'c-1', methods: ['totp'], backupCodes: true };
+
+      it('isn’t offered without 2-Step: that is what a stolen password looks like', async () => {
+        offeredPasskeys = [];
+        firstSeenHereAt = signedInHereAt;
+        const { flow, store, navigate } = setup({ step: 'password', registrar: registrar() });
+        act(() => store.dispatch({ type: 'email-entered', email }));
+        act(() => flow().actions.signInWithPassword('secret'));
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith('done', { replace: true }));
+        expect(navigate).not.toHaveBeenCalledWith('passkey-offer', expect.anything());
+      });
+
+      it('is offered with 2-Step on, after the second step', async () => {
+        offeredPasskeys = [];
+        firstSeenHereAt = '2026-12-25T10:00:00.004Z';
+        const { flow, store, navigate } = setup({ step: 'code', registrar: registrar() });
+        act(() => store.dispatch({ type: 'email-entered', email }));
+        act(() => store.dispatch(askedForSecondStep));
+        act(() => flow().actions.verifyCode('482910'));
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith('passkey-offer', { replace: true }));
+      });
+
+      it('is offered with 2-Step on, after a password change asked for past the second step', async () => {
+        offeredPasskeys = [];
+        firstSeenHereAt = signedInHereAt;
+        const { flow, store, navigate } = setup({ step: 'change-password', registrar: registrar() });
+        act(() => store.dispatch({ type: 'email-entered', email }));
+        act(() => store.dispatch(askedForSecondStep));
+        act(() => store.dispatch({ type: 'password-change-required', token: 't-1' }));
+        act(() => flow().actions.changePassword('New-password-secret-1'));
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith('passkey-offer', { replace: true }));
+      });
     });
 
     it('isn’t offered after Not now, for 30 days, nor where the browser can’t make passkeys', async () => {

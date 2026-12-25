@@ -1,12 +1,14 @@
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
-import { at, openEmailStep, signInWithPassword, stubPasskeys } from './support/accounts';
+import { at, openCodeStep, openEmailStep, signInWithPassword, stubPasskeys } from './support/accounts';
 import type { PasskeyOutcome } from './support/accounts';
-import { mockApi } from './support/api';
+import { boardDevices, mockApi, secondStepCode } from './support/api';
 import type { MockApiOptions } from './support/api';
 import { passkeyOfferKey } from '../packages/auth/src/passkey-offer';
 
 const amarasKey = passkeyOfferKey('handle-0-amara');
+/** The boards' devices, but this one is new: the account first saw it after this session signed in. */
+const seenFirstNow = () => boardDevices().map((device) => (device.current ? { ...device, firstSeenAt: new Date().toISOString() } : device));
 
 const DAY = 86_400_000;
 const offer = (page: Page) => page.getByRole('heading', { name: 'Simplify your sign-in.' });
@@ -68,6 +70,26 @@ test.describe('accounts: Simplify your sign-in', () => {
     await fresh.addInitScript(({ key, day }) => window.localStorage.setItem(key, String(Date.now() - 31 * day)), { key: amarasKey, day: DAY });
     await signInWithPassword(fresh);
     await expect(offer(fresh)).toBeVisible();
+  });
+
+  test('only with 2-Step on or on a familiar device: never on a new device without 2-Step', async ({ page }) => {
+    await stubPasskeys(page, 'success');
+    await mockApi(page, { withoutPasskey: true, passkeyOffer: true, devices: seenFirstNow() });
+    await signInWithPassword(page);
+    await expect(welcome(page)).toBeVisible();
+
+    const twoStep = await page.context().newPage();
+    await stubPasskeys(twoStep, 'success');
+    await mockApi(twoStep, { passkeyOffer: true, devices: seenFirstNow() });
+    await openCodeStep(twoStep);
+    await twoStep.getByLabel('6-digit code').fill(secondStepCode);
+    await expect(offer(twoStep)).toBeVisible();
+
+    const familiar = await page.context().newPage();
+    await stubPasskeys(familiar, 'success');
+    await mockApi(familiar, { withoutPasskey: true, passkeyOffer: true, devices: boardDevices() });
+    await signInWithPassword(familiar);
+    await expect(offer(familiar)).toBeVisible();
   });
 
   test('not offered after a passkey sign-in, on a device that has one, or where the browser can’t make one', async ({ page }) => {

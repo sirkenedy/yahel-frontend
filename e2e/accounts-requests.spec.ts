@@ -1,6 +1,6 @@
 import { expect, test } from './support/test';
 import { openCodeStep, stubPasskeys } from './support/accounts';
-import { mockApi, twoStepCredentials } from './support/api';
+import { mockApi, secondStepCode, twoStepCredentials } from './support/api';
 import { openChallenge } from './support/confirm';
 import { countApiRequests } from './support/request-count';
 
@@ -33,5 +33,21 @@ test.describe('accounts: each API call happens once', () => {
     await requests.settle();
     requests.expectEachOnce('choosing the passkey');
     expect(requests.sent()).toEqual(['POST /api/v1/auth/mfa/challenge/passkey/begin']);
+  });
+
+  test('the second step reads this device and the passkeys once to decide on Simplify your sign-in', async ({ page }) => {
+    await stubPasskeys(page, 'success');
+    await mockApi(page, { passkeyOffer: true });
+    const requests = countApiRequests(page);
+    await openCodeStep(page);
+    await requests.settle();
+    requests.reset();
+
+    await page.getByLabel('6-digit code').fill(secondStepCode);
+    await expect(page.getByRole('heading', { name: 'Simplify your sign-in.' })).toBeVisible();
+    await requests.settle();
+    requests.expectEachOnce('the second step and the offer');
+    expect(requests.reads()).toEqual(expect.arrayContaining(['GET /api/v1/auth/devices', 'GET /api/v1/auth/passkey/list']));
+    expect(requests.reads().filter((name) => name.startsWith('GET /api/v1/me/security'))).toEqual([]);
   });
 });

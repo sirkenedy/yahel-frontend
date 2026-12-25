@@ -30,6 +30,15 @@ describe('reduce', () => {
     for (const state of [waiting, recovering]) expect(reduce(state, { type: 'signed-in' })).toEqual({ ...initialSignInState, email });
   });
 
+  it('remembers that this sign-in asked for a second step, past a forced password change, until the sign-in ends', () => {
+    expect(after({ type: 'email-entered', email }).twoStepAsked).toBe(false);
+    const asked = after({ type: 'email-entered', email }, { type: 'second-step-required', challengeToken: 'c-1', methods: ['totp'], backupCodes: true });
+    expect(asked.twoStepAsked).toBe(true);
+    expect(reduce(asked, { type: 'password-change-required', token: 't-1' })).toMatchObject({ challengeToken: null, twoStepAsked: true });
+    expect(reduce(asked, { type: 'signed-in' }).twoStepAsked).toBe(false);
+    expect(reduce(asked, { type: 'email-entered', email: 'kofi@northwind.example' }).twoStepAsked).toBe(false);
+  });
+
   it('clears a rejected reset code and says so, until a new one is sent or entered', () => {
     const rejected = after({ type: 'email-entered', email }, { type: 'reset-code-sent', method: 'email', destination: 'x' }, { type: 'reset-code-entered', code: 'A7kZq2' }, { type: 'reset-code-rejected' });
     expect(rejected).toMatchObject({ resetCode: null, resetCodeRejected: true, resetCodeSpent: false });
