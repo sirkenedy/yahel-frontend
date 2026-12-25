@@ -8,7 +8,7 @@ import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { failureText, Loaded, SecurityScreen } from '../page';
 import { PhoneDialog } from '../phones/phone-dialog';
-import { recoveryQuery, securityKey } from '../queries';
+import { recoveryQuery, refreshSecurity } from '../queries';
 import { addedWhen, isTooMany } from '../security';
 import { recoveryPhoneMessages as r } from './messages';
 
@@ -29,7 +29,7 @@ export function RecoveryPhonePage() {
 function RecoveryPhone({ phone }: { phone: RecoveryMethods['phone'] }) {
   const { security, account, path, locale } = useSecurity();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+  const refresh = () => refreshSecurity(queryClient, account, ['recovery']);
   const editing = useConfirmFirst('recovery-phone');
   const [askingToRemove, setAskingToRemove] = useState(false);
   const remove = useGuardedChange({

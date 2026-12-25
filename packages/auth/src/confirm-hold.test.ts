@@ -17,15 +17,31 @@ describe('holding a change while the person confirms it is them', () => {
     expect(takeConfirm(nonce, '0:h', storage, 2_000)).toBeNull();
   });
 
-  it('refuses a forged or missing nonce, another account, or a stale hold, and forgets the hold either way', () => {
-    for (const [nonceOf, account, at] of [[() => 'forged', '0:h', 2_000], [() => undefined, '0:h', 2_000], [(n: string) => n, '1:other', 2_000], [(n: string) => n, '0:h', 1_000 + 11 * 60_000]] as const) {
+  it('refuses its own nonce for another account, or a stale hold, and forgets the hold', () => {
+    for (const [account, at] of [['1:other', 2_000], ['0:h', 1_000 + 11 * 60_000]] as const) {
       const storage = memory();
       const nonce = confirmNonce();
       holdConfirm({ nonce, challengeId: 'ch-1', change: 'two-step-off', account: '0:h' }, storage, 1_000);
-      const offered = (nonceOf as (n: string) => string | undefined)(nonce);
-      expect(takeConfirm(offered, account, storage, at)).toBeNull();
-      if (offered) expect(storage.data.size).toBe(0);
+      expect(takeConfirm(nonce, account, storage, at)).toBeNull();
+      expect(storage.data.size).toBe(0);
     }
+  });
+
+  it('refuses a forged or missing nonce and keeps the genuine change waiting for its own way back', () => {
+    for (const offered of [confirmNonce(), 'forged', undefined]) {
+      const storage = memory();
+      const nonce = confirmNonce();
+      holdConfirm({ nonce, challengeId: 'ch-1', change: 'two-step-off', account: '0:h' }, storage, 1_000);
+      expect(takeConfirm(offered, '0:h', storage, 2_000)).toBeNull();
+      expect(takeConfirm(nonce, '0:h', storage, 3_000)).toMatchObject({ challengeId: 'ch-1', change: 'two-step-off' });
+    }
+  });
+
+  it('forgets an expired hold whatever nonce is offered', () => {
+    const storage = memory();
+    holdConfirm({ nonce: confirmNonce(), challengeId: 'ch-1', change: 'two-step-off', account: '0:h' }, storage, 1_000);
+    expect(takeConfirm('forged', '0:h', storage, 1_000 + 11 * 60_000)).toBeNull();
+    expect(storage.data.size).toBe(0);
   });
 
   it('keeps nothing secret: only the change, its id, the account key, the challenge and the time', () => {

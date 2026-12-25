@@ -17,6 +17,8 @@ const wrongCode = { place: 'field', field: 'code', text: m.wrongCode } as const;
 const passkeyFailed = { place: 'banner', tone: 'danger', text: m.passkeyFailed } as const;
 const passkeyNotMade = { place: 'banner', tone: 'warning', text: m.passkeyNotMade } as const;
 const secondStepPasskeyFailed = { place: 'banner', tone: 'danger', text: m.secondStepPasskeyFailed } as const;
+// The account has no passkey left (removed since sign-in began): trying again can't work, so it points only to another way.
+const noPasskeyForSecondStep = { place: 'banner', tone: 'danger', text: m.secondStepNoPasskey } as const;
 const refusedPassword = { place: 'field', field: 'password', text: m.passwordRefused } as const;
 // The password was right; this browser just has no room for another account until one is removed.
 const tooManyAccounts = { place: 'banner', tone: 'warning', title: m.tooManyAccountsTitle, text: m.tooManyAccounts, next: 'remove-account' } as const;
@@ -26,10 +28,10 @@ const afterPassword = { ...afterPasswordRows, EMAIL_NOT_VERIFIED: { place: 'bann
 
 const rows: Record<FailureContext, Rows> = {
   password: { ...commonRows, ...afterPassword, INVALID_CREDENTIALS: wrongCredentials, REFUSED: wrongCredentials, TOO_MANY_ACCOUNTS: tooManyAccounts },
-  passkey: { ...commonRows, ...afterPassword, INVALID_CREDENTIALS: passkeyFailed, REFUSED: passkeyFailed, CLIENT_FAULT: passkeyFailed, TOO_MANY_ACCOUNTS: tooManyAccounts },
+  passkey: { ...commonRows, ...afterPassword, INVALID_CREDENTIALS: passkeyFailed, REFUSED: passkeyFailed, PASSKEY_NOT_FOUND: passkeyFailed, CLIENT_FAULT: passkeyFailed, TOO_MANY_ACCOUNTS: tooManyAccounts },
   // Making the passkey failed (or the server wants a fresh confirm first): the person can try again, or go on without one.
   'passkey-offer': { ...commonRows, FORBIDDEN: passkeyNotMade, REFUSED: passkeyNotMade, CLIENT_FAULT: passkeyNotMade, UNKNOWN: passkeyNotMade },
-  'passkey-second-step': { ...commonRows, TOO_MANY_ACCOUNTS: tooManyAccounts, ...standingRows, MFA_INVALID: secondStepPasskeyFailed, INVALID_TOKEN: secondStepPasskeyFailed, REFUSED: secondStepPasskeyFailed, CLIENT_FAULT: secondStepPasskeyFailed, MFA_MAX_ATTEMPTS: { place: 'banner', tone: 'danger', title: m.codeDeadTitle, text: m.tooManyCodes, next: 'sign-in-again' } },
+  'passkey-second-step': { ...commonRows, TOO_MANY_ACCOUNTS: tooManyAccounts, ...standingRows, MFA_INVALID: secondStepPasskeyFailed, INVALID_TOKEN: secondStepPasskeyFailed, REFUSED: secondStepPasskeyFailed, PASSKEY_NOT_FOUND: noPasskeyForSecondStep, CLIENT_FAULT: secondStepPasskeyFailed, MFA_MAX_ATTEMPTS: { place: 'banner', tone: 'danger', title: m.codeDeadTitle, text: m.tooManyCodes, next: 'sign-in-again' } },
   code: {
     ...commonRows,
     TOO_MANY_ACCOUNTS: tooManyAccounts,

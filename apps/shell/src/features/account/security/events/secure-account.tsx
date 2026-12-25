@@ -7,7 +7,7 @@ import { useGuardedChange } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { failureText } from '../page';
-import { securityKey, summaryQuery } from '../queries';
+import { refreshSecurity, summaryQuery } from '../queries';
 import { isTooMany } from '../security';
 import type { EventDevice } from './events';
 import { eventsMessages as e } from './messages';
@@ -45,7 +45,9 @@ export function useSecureAccount(kind: SecureSubject['kind'], subjectOf: (target
   const { security, account, path } = useSecurity();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const summary = useQuery(summaryQuery(security, account));
+  // The frame reads the summary; this only looks at it. Opening an event marks the summary out of date to be read when
+  // next shown, not again as this part of the event's page appears.
+  const summary = useQuery({ ...summaryQuery(security, account), refetchOnMount: false });
   const passwordless = summary.data?.password.set === false;
   const change = useGuardedChange<string, SecurityEventSecured | null>({
     change: 'secure-account',
@@ -56,7 +58,9 @@ export function useSecureAccount(kind: SecureSubject['kind'], subjectOf: (target
       const subject = subjectOf(target);
       say(subject ? securedText(subject, withoutPassword, result?.kept ?? []) : withoutPassword ? s.checkPasskeys : s.changePassword);
       void navigate({ href: path(withoutPassword ? 'passkeys' : 'password') });
-      void queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+      // Securing from an event also takes back what it reports: a passkey, a recovery contact, or (in the summary) an
+      // authenticator or a 2-Step phone.
+      void refreshSecurity(queryClient, account, kind === 'event' ? ['devices', 'passkeys', 'recovery', { event: target }] : ['devices']);
     },
   });
   return { ...change, passwordless, failure: failureText(change.error, isTooMany) };

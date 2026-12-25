@@ -8,7 +8,7 @@ import { useConfirmFirst, useGuardedChange } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { failureText, Loaded, SecurityScreen } from '../page';
-import { securityKey, summaryQuery } from '../queries';
+import { refreshSecurity, summaryQuery } from '../queries';
 import { isLastStep, isTooMany, readyFromOf } from '../security';
 import { phonesMessages as p } from './messages';
 import { PhoneDialog } from './phone-dialog';
@@ -30,7 +30,7 @@ export function TwoStepPhonesPage() {
 function Phones({ summary }: { summary: SecuritySummary }) {
   const { security, account } = useSecurity();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+  const refresh = () => refreshSecurity(queryClient, account);
   const { on } = summary.twoStep;
   const adding = useConfirmFirst('phone-add', { secondStep: on });
   const phones = summary.twoStep.phones;
@@ -72,7 +72,7 @@ function NoPhones({ onAdd, isLeaving }: { onAdd: () => void; isLeaving: boolean 
 function PhoneList({ summary, onAdd, isLeaving }: { summary: SecuritySummary; onAdd: () => void; isLeaving: boolean }) {
   const { security, account, path, locale } = useSecurity();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+  const refresh = () => refreshSecurity(queryClient, account);
   const { on, phones } = summary.twoStep;
   const [removing, setRemoving] = useState<TwoStepPhone | null>(null);
   const numberOf = (id: string) => phones.find((phone) => phone.id === id)?.phone ?? '';

@@ -185,4 +185,5 @@ export const signInMessages = {
   passkeySaved: 'Passkey saved. Next time, sign in with your fingerprint, face or screen lock.',
   passkeyNotMade: 'We couldn’t save a passkey just now. Try again, or choose Not now and add one later in your Yahel Account.',
   secondStepPasskeyFailed: 'That passkey didn’t work here. Try again, or use another way.',
+  secondStepNoPasskey: 'This account has no passkey to use. Use another way to finish signing in.',
 } as const;

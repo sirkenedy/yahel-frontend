@@ -9,7 +9,7 @@ import { useConfirmFirst } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { failureText, Loaded, SecurityScreen } from '../page';
-import { recoveryQuery, securityKey } from '../queries';
+import { recoveryQuery, refreshSecurity } from '../queries';
 import { isEmailAddress, isTooMany } from '../security';
 import { EmailCodeDialog, sentCodeOf } from './email-code-dialog';
 import type { SentCode } from './email-code-dialog';
@@ -101,7 +101,7 @@ function RecoveryEmail({ email }: { email: RecoveryMethods['recoveryEmail'] }) {
           }}
           onVerified={async () => {
             setSent(null);
-            await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+            await refreshSecurity(queryClient, account, ['recovery']);
             say(e.verifiedToast);
           }}
         />

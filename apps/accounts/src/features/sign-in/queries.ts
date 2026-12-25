@@ -28,17 +28,21 @@ export const recoveryOptionsQuery = (recovery: RecoveryChannels, email: string |
     staleTime: Infinity,
   });
 
-/** The app an OAuth sign-in is for, by its request id; public. */
+/** The app an OAuth sign-in is for, by its request id; public. No abort signal: a page read, not a type-ahead (CLAUDE.md). */
 export const oauthRequestQuery = (api: ApiClient, requestId: string | undefined) =>
   queryOptions({
     queryKey: ['sign-in', 'oauth-request', requestId],
-    queryFn: ({ signal }) => api.oauth.request(requestId ?? '', signal),
+    queryFn: () => api.oauth.request(requestId ?? ''),
     enabled: requestId !== undefined,
     staleTime: Infinity,
     retry: false,
   });
 
-/** Asks for a passkey challenge for the second step when that step opens, so the prompt opens inside the press. */
+/**
+ * Asks for a passkey challenge for the second step once the person has chosen the passkey there, and keeps it fresh while
+ * they look at it, so the prompt opens inside the press. Every begin is an audited call, so someone answering with a code
+ * never sends one.
+ */
 export const secondStepPasskeyQuery = (prepare: () => void, challengeToken: string | null) =>
   queryOptions({
     queryKey: ['sign-in', 'second-step-passkey', challengeToken],

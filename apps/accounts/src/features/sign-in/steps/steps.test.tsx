@@ -49,6 +49,7 @@ const fakeActions = () => ({
     resendEmailCode: vi.fn(),
     startPasskey: vi.fn(),
     verifyCode: vi.fn(),
+    preparePasskeyAnswer: vi.fn(),
     answerWithPasskey: vi.fn(),
     createPasskey: vi.fn(),
     declinePasskey: vi.fn(),
@@ -562,8 +563,30 @@ describe('CodeStep', () => {
     await user.click(screen.getByRole('button', { name: m.usePasskeyNow }));
 
     expect(actions.answerWithPasskey).toHaveBeenCalledTimes(1);
+    expect(actions.preparePasskeyAnswer).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: m.textMeACode })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: m.useBackupCode })).toBeInTheDocument();
+  });
+
+  it('turns the passkey off once the server says the account has none, and asks for no challenge', async () => {
+    const { actions } = setup(<CodeStep />, { state: { ...state, secondStep: { ways: ['passkey', 'backup'], first: 'passkey', passkeyCancelled: false, noPasskey: true } } });
+
+    expect(screen.getByRole('button', { name: m.usePasskeyNow })).toBeDisabled();
+    expect(screen.getByRole('button', { name: m.useBackupCode })).toBeEnabled();
+    expect(actions.preparePasskeyAnswer).not.toHaveBeenCalled();
+  });
+
+  it('asks for the passkey challenge only once the passkey is chosen, so answering with a code sends none', async () => {
+    const { actions, user } = setup(<CodeStep />, { state: { ...state, secondStep: { ways: ['app', 'passkey', 'backup'], first: 'app', passkeyCancelled: false } } });
+
+    await user.click(screen.getByLabelText(m.codeLabel));
+    await user.paste('482910');
+    await user.keyboard('{Enter}');
+    expect(actions.verifyCode).toHaveBeenCalledWith('482910', false);
+    expect(actions.preparePasskeyAnswer).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: m.usePasskey }));
+    await waitFor(() => expect(actions.preparePasskeyAnswer).toHaveBeenCalledTimes(1));
   });
 
   it('does not offer a text where texting is unavailable', () => {

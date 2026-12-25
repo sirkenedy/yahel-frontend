@@ -22,7 +22,7 @@ const passkeyFailed = { place: 'banner', tone: 'warning', text: m.passkeyFailed,
 const rows: Record<FailureContext, Rows> = {
   code: { ...commonRows, ...sentCodeRows, TOKEN_MAX_ATTEMPTS: challengeLost },
   phone: { ...commonRows, PHONE_ALREADY_IN_USE: phoneRefused, REFUSED: phoneRefused, VALIDATION_ERROR: phoneRefused, INVALID_TOKEN: challengeLost },
-  passkey: { ...commonRows, CLIENT_FAULT: passkeyFailed, REFUSED: passkeyFailed, INVALID_TOKEN: passkeyFailed },
+  passkey: { ...commonRows, CLIENT_FAULT: passkeyFailed, REFUSED: passkeyFailed, PASSKEY_NOT_FOUND: passkeyFailed, INVALID_TOKEN: passkeyFailed },
   other: commonRows,
 };
 

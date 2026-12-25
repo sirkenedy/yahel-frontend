@@ -6,6 +6,7 @@ import type { PasskeyClient, PasskeyEnvironment, PasskeyRegistrar, Session, Sign
 import { useState } from 'react';
 import { accountsQuery } from '../../flow/accounts';
 import { confirmAndSignIn, resendConfirmation, signInOrConfirm } from '../../flow/email-confirmation';
+import { hasCode } from '../../flow/feedback';
 import { useFlowRequest } from '../../flow/use-flow-request';
 import { say } from '../../flow/toasts';
 import { describeSignInFailure, passwordChangeTokenOf, refusedPasswordChange, rejectedResetCode } from './feedback';
@@ -237,6 +238,8 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
       passkeyEnvironment,
     ),
   );
+  // The second step for which the server said the account has no passkey: offering the passkey again can't work.
+  const [noPasskeyFor, setNoPasskeyFor] = useState<string | null>(null);
   const passkeyCode = useFlowRequest({
     visit,
     describe: describe('passkey-second-step'),
@@ -254,7 +257,10 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     onDone: (outcome) => {
       if (outcome === 'signed-in' || outcome === 'change-password') afterSignIn(outcome);
     },
-    onFailed: onSecondStepFailed,
+    onFailed: (error) => {
+      if (hasCode(error, 'PASSKEY_NOT_FOUND')) setNoPasskeyFor(store.getState().challengeToken);
+      onSecondStepFailed(error);
+    },
   });
 
   const textCode = useFlowRequest({
@@ -412,7 +418,7 @@ export function useSignInRequests({ visit, session, capabilities, passkeys, stor
     finish();
   };
 
-  return { password, confirmEmail, resendEmailCode, passkey, code, passkeyCode, prepareSecondStepPasskey: () => secondStepPasskey.prepare(), createPasskey, declinePasskey, textCode, sendResetCode, resendResetCode, newPassword, changePassword, help, switchAccount, removeAccount };
+  return { password, confirmEmail, resendEmailCode, passkey, code, passkeyCode, noPasskeyFor, prepareSecondStepPasskey: () => secondStepPasskey.prepare(), createPasskey, declinePasskey, textCode, sendResetCode, resendResetCode, newPassword, changePassword, help, switchAccount, removeAccount };
 }
 
 export type SignInRequests = ReturnType<typeof useSignInRequests>;

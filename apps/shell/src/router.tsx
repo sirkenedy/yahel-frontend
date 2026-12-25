@@ -11,7 +11,12 @@ export interface RouterContext {
   accountsApp: AccountsApp;
 }
 
-export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
+// Every read here is the account's own (security, linked apps), and a change made in this tab marks what it touched out
+// of date at once, so a read stays fresh for 5 minutes: moving between pages, a remount or coming back to the tab reads
+// nothing again.
+const ACCOUNT_READ_STALE_TIME = 5 * 60_000;
+
+export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: ACCOUNT_READ_STALE_TIME, retry: 1 } } });
 
 export const router = createRouter({ routeTree, context: { session, queryClient, accountsApp }, defaultPreload: 'intent' });
 

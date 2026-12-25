@@ -10,7 +10,7 @@ import { useGuardedChange } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { Loaded, SecurityScreen } from '../page';
-import { securityKey, summaryQuery } from '../queries';
+import { refreshSecurity, summaryQuery } from '../queries';
 import type { SecurityPage } from '../security';
 import { isTooMany } from '../security';
 import { twoStepMessages as t } from './messages';
@@ -33,7 +33,7 @@ function Hub({ summary }: { summary: SecuritySummary }) {
   const { security, account, locale } = useSecurity();
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<'need' | 'now-on' | 'off' | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+  const refresh = () => refreshSecurity(queryClient, account);
   const turnOn = useGuardedChange({
     change: 'two-step-on',
     run: () => security.twoStep.on(),

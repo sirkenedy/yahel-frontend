@@ -15,7 +15,7 @@ const passkeyFailed = { place: 'banner', tone: 'danger', text: m.passkeyFailed }
 // A wrong answer stays at its field; too many in a row is a wait (`TOO_MANY_REQUESTS`, from `commonRows`).
 const rows: Record<ConfirmAttempt, Rows> = {
   password: { ...commonRows, INVALID_CREDENTIALS: { place: 'field', field: 'password', text: m.wrongPassword }, FORBIDDEN: { place: 'banner', tone: 'warning', text: m.noPassword } },
-  passkey: { ...commonRows, INVALID_CREDENTIALS: passkeyFailed, REFUSED: passkeyFailed, CLIENT_FAULT: passkeyFailed },
+  passkey: { ...commonRows, INVALID_CREDENTIALS: passkeyFailed, REFUSED: passkeyFailed, PASSKEY_NOT_FOUND: passkeyFailed, CLIENT_FAULT: passkeyFailed },
   code: { ...commonRows, MFA_INVALID: wrongCode, INVALID_MFA_CODE: wrongCode },
   'backup-code': { ...commonRows, MFA_INVALID: { place: 'field', field: 'code', text: m.wrongBackupCode } },
   // The one answer of its own a send can give is 409 `TWO_STEP_PHONE_NOT_READY`, which the map knows by no other name.

@@ -1,5 +1,7 @@
 /* The account area ("Yahel Account"): its frame and the parts its pages are built from. Daylight's colours and type,
    loaded only with the account's pages. Every value is a --ws-* token (check-css-tokens.mjs). */
+@import './account-art.css';
+
 .ws-acct {
   --acct-title: calc(var(--ws-type-flow-digit-size) + var(--ws-space-4));
   --acct-h2: calc(var(--ws-type-flow-input-size) + var(--ws-space-2));
@@ -247,14 +249,6 @@
 .ws-acct-intro__text { display: flex; flex-direction: column; gap: var(--ws-space-8); color: var(--ws-color-daylight-soft); }
 .ws-acct-intro__text p { margin: 0; }
 .ws-acct-art { width: calc(var(--ws-space-64) * 2.5); height: auto; }
-.ws-acct-art__tint { fill: var(--ws-color-daylight-tint); }
-.ws-acct-art__accent { fill: var(--ws-color-daylight-accent); }
-.ws-acct-art__pale { fill: var(--ws-color-daylight-mark-pale); opacity: 0.55; }
-.ws-acct-art__paper { fill: var(--ws-color-daylight-on-accent); }
-.ws-acct-art__shackle { fill: none; stroke: var(--ws-color-daylight-on-accent); stroke-width: 4; }
-.ws-acct-art__warm { fill: var(--ws-color-daylight-warning-tint); }
-.ws-acct-art__fresh { fill: var(--ws-color-daylight-success-tint); }
-.ws-acct-art__spark { fill: var(--ws-color-daylight-link); }
 @media (max-width: 640px) {
   .ws-acct-intro { grid-template-columns: minmax(0, 1fr); }
   .ws-acct-intro > .ws-acct-art { grid-row: 1; justify-self: center; }

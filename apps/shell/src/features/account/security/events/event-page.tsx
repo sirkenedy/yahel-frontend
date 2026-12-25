@@ -8,7 +8,7 @@ import { useSecurity } from '../context';
 import { isOwnDevice } from '../devices/device-changes';
 import { securityMessages as m } from '../messages';
 import { SecurityScreen, failureText } from '../page';
-import { eventQuery, securityKey } from '../queries';
+import { eventQuery, refreshSecurity } from '../queries';
 import { isTooMany } from '../security';
 import { Loading, LoadFailed } from '../states';
 import { EventDetail } from './event-detail';
@@ -48,12 +48,12 @@ function Event({ event }: { event: SecurityEventDetails }) {
   const [refocus, setRefocus] = useState(0);
   // Opening the event marked it seen: the list and the menu's count are out of date, and read again when next shown.
   useEffect(() => {
-    void queryClient.invalidateQueries({ queryKey: securityKey(account), refetchType: 'none', predicate: (query) => query.queryKey[2] !== 'event' });
+    void refreshSecurity(queryClient, account, [], { refetchType: 'none' });
   }, [queryClient, account, event.id]);
   const recognise = useMutation({
     mutationFn: () => security.events.recognise(event.id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+      await refreshSecurity(queryClient, account, ['devices', { event: event.id }]);
       say(e.thanks);
       setRefocus((count) => count + 1);
     },

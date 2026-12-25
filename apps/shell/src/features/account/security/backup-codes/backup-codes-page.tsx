@@ -7,7 +7,7 @@ import { useGuardedChange } from '../confirm';
 import { useSecurity } from '../context';
 import { securityMessages as m } from '../messages';
 import { Loaded, SecurityScreen, failureText } from '../page';
-import { securityKey, summaryQuery } from '../queries';
+import { refreshSecurity, summaryQuery } from '../queries';
 import { isTooMany, momentOf } from '../security';
 import { backupCodesMessages as b } from './messages';
 import { NewCodes } from './new-codes';
@@ -31,7 +31,7 @@ function BackupCodes({ summary, onGone }: { summary: SecuritySummary; onGone: ()
   // The codes just made, held by the page only: never read into the cache, and gone with the page.
   const [shown, setShown] = useState<readonly string[] | null>(null);
   const [dialog, setDialog] = useState<'new' | 'delete' | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: securityKey(account) }, { cancelRefetch: false });
+  const refresh = () => refreshSecurity(queryClient, account);
   const secondStep = summary.twoStep.on;
 
   const make = useGuardedChange<undefined, NewBackupCodes>({

@@ -16,6 +16,7 @@ Read first: the task issue's acceptance criteria, `docs/rulebook.md` §5, and th
 3. Read the tests for honesty: does each one actually exercise the behaviour, through the interface, with realistic data? A test that passes without the feature is a blocker.
 4. Probe the gaps. For the changed screens, check that tests cover: empty, loading, error and offline states; keyboard-only use; 200% text; right to left; all four themes in the accessibility scan; very long names and content; double activation of buttons; back and reload mid-flow. Each missing case that the criteria imply is a major.
 5. Confirm new screens were added to the `screens` list in `e2e/quality.spec.ts`.
+6. Network: every API call happens once per page load or action, with no cancelled duplicates or needless refetches; the request-count guard covers new pages.
 
 ## Verdict
 
