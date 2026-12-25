@@ -17,7 +17,10 @@ export interface ApiRequests {
   reset: () => void;
   /** Waits until the page has sent nothing for a while, so a late or repeated request is counted too. */
   settle: () => Promise<void>;
-  /** Fails if a read was sent more than once, or any request failed or was cancelled, since the last `reset`. */
+  /**
+   * Fails if any request (a read, or a change such as a double submit) was sent more than once, or any request failed or
+   * was cancelled, since the last `reset`. Reset between actions: each counts on its own.
+   */
   expectEachOnce: (step: string) => void;
 }
 
@@ -49,9 +52,9 @@ export function countApiRequests(page: Page): ApiRequests {
       await page.waitForLoadState('networkidle');
     },
     expectEachOnce: (step) => {
-      const repeated = [...new Set(reads().filter((name, index, all) => all.indexOf(name) !== index))];
+      const repeated = [...new Set(sent.filter((name, index, all) => all.indexOf(name) !== index))];
       expect(failed, `${step}: API requests cancelled or failed`).toEqual([]);
-      expect(repeated, `${step}: API reads sent more than once`).toEqual([]);
+      expect(repeated, `${step}: API requests sent more than once`).toEqual([]);
     },
   };
 }
