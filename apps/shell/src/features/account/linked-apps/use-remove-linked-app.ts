@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import type { ApiClient, LinkedApp, LinkedAppDetail, LinkedAppPart } from '@yahel/api-client';
+import { refreshSecurity } from '../security/queries';
 import { say } from '../toasts';
 import { without } from './linked-apps';
 import { linkedAppsMessages as m } from './messages';
@@ -32,6 +33,8 @@ export function useRemoveLinkedApp(api: ApiClient, account: string, onRemoved: (
     mutationFn: ({ app, part }: { app: LinkedApp; part: LinkedAppPart }) => api.linkedApps.remove(app.clientId, part),
     onSuccess: async (_, { app, part }) => {
       const anythingLeft = await settleRemoval(queryClient, account, app, part);
+      // The checkup and the summary's recommendations count the apps that can see data.
+      void refreshSecurity(queryClient, account);
       say(m.removed[part](app.name));
       onRemoved(anythingLeft);
     },

@@ -58,7 +58,9 @@ export function useSecureAccount(kind: SecureSubject['kind'], subjectOf: (target
       const subject = subjectOf(target);
       say(subject ? securedText(subject, withoutPassword, result?.kept ?? []) : withoutPassword ? s.checkPasskeys : s.changePassword);
       void navigate({ href: path(withoutPassword ? 'passkeys' : 'password') });
-      void refreshSecurity(queryClient, account, kind === 'event' ? ['devices', { event: target }] : ['devices']);
+      // Securing from an event also takes back what it reports: a passkey, a recovery contact, or (in the summary) an
+      // authenticator or a 2-Step phone.
+      void refreshSecurity(queryClient, account, kind === 'event' ? ['devices', 'passkeys', 'recovery', { event: target }] : ['devices']);
     },
   });
   return { ...change, passwordless, failure: failureText(change.error, isTooMany) };

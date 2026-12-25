@@ -57,6 +57,26 @@ test.describe('shell: each API call of Security and sign-in happens once', () =>
     requests.expectEachOnce('moving between pages');
   });
 
+  test('coming back to the tab reads the summary and the activity list again once, and only after 30 seconds', async ({ page }) => {
+    await page.clock.install();
+    const requests = countApiRequests(page);
+    await openSecurity(page, 'activity', boardAccount);
+    await requests.settle();
+    const comeBack = () => page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+
+    requests.reset();
+    await page.clock.fastForward(20_000);
+    await comeBack();
+    await requests.settle();
+    expect(requests.sent(), 'within 30 seconds').toEqual([]);
+
+    await page.clock.fastForward(11_000);
+    await comeBack();
+    await requests.settle();
+    requests.expectEachOnce('coming back after 30 seconds');
+    expect(requests.sent().sort()).toEqual(['GET /api/v1/me/security', 'GET /api/v1/me/security/events?paginationMode=cursor&limit=20']);
+  });
+
   test('adding an authenticator reads again only what it changed, once', async ({ page }) => {
     const requests = countApiRequests(page);
     const api = await openSecurity(page, 'two-step/authenticator', nothingYet);

@@ -22,11 +22,8 @@ export function CheckupApps({ apps }: { apps: readonly LinkedApp[] }) {
   const { api, security, account, locale, linkedAppsPath } = useSecurity();
   const queryClient = useQueryClient();
   const [removing, setRemoving] = useState<LinkedApp | null>(null);
-  // A removal has brought Linked apps in line already (`settleRemoval`); a review changes what Linked apps says of the app.
-  const remove = useRemoveLinkedApp(api, account, () => {
-    setRemoving(null);
-    void refreshSecurity(queryClient, account);
-  });
+  // A removal refreshes Linked apps and Security itself (`useRemoveLinkedApp`); a review changes what Linked apps says of the app.
+  const remove = useRemoveLinkedApp(api, account, () => setRemoving(null));
   const review = useMutation({
     mutationFn: (app: LinkedApp) => security.reviewLinkedApp(app.clientId),
     onSuccess: async (_, app) => {
